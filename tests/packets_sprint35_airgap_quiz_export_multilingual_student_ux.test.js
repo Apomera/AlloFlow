@@ -23,7 +23,7 @@ describe('Sprint 35: Air-Gapped Offline Quiz Builder (Mode A Included), RTL Stud
   it('enforces strict air-gapped CSP on packets-quiz-export.html and includes it in --offline-only Mode A builds', () => {
     const html = read('packets-quiz-export.html');
     const js = read('packets_quiz_export.js');
-    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'");
+    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'");
     expect(html).toContain('<meta name="referrer" content="no-referrer">');
     expect(html).toContain('<span id="product-name">AlloFlow Packets</span>');
     expect(html).toContain('<script src="packets-page.js" defer></script>');

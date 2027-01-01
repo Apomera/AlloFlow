@@ -21,6 +21,24 @@
 
 .editor-panel { margin-top: 0.75rem; }
 .editor-panel h3 { margin-top: 0; }
+
+.tw-extras { margin-block: 1.25rem; overflow-wrap: anywhere; }
+.tw-extras h4, .tw-extras .hint { margin-block: .4rem; }
+.tw-extras details { padding: .45rem .8rem; margin-top: .6rem; background: var(--card); border: 1px solid var(--line); border-radius: .75rem; }
+.tw-extras summary { cursor: pointer; font-weight: 700; min-height: 2.75rem; padding-block: .6rem; }
+.tw-extras summary span { color: var(--muted); font-weight: 400; }
+.tw-extras summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: .35rem; }
+.tw-extras fieldset { min-inline-size: 0; padding: .4rem .75rem .75rem; margin: 1rem 0 .65rem; border: 1px solid var(--line); border-radius: .65rem; }
+.tw-extras legend { font-weight: 700; padding-inline: .35rem; max-inline-size: 100%; }
+.tw-extras .tw-include { display: flex; align-items: center; gap: .55rem; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
+.tw-extras input[type="checkbox"] { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+.tw-extras button { margin-block: .5rem; max-inline-size: 100%; white-space: normal; }
+.tw-extras textarea + label { display: block; margin-top: .8rem; }
+.tw-drafts { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.tw-drafts > div { min-width: 0; }
+.tw-extras [aria-invalid="true"] { border: 2px solid var(--accent); }
+#tw-support-problem { font-weight: 700; color: var(--ink); }
+
 .field-row { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-top: 0.75rem; }
 @media (min-width: 40rem) { .field-row { grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); } }
 .field-row .field { margin-top: 0; }

@@ -852,8 +852,10 @@ describe('Upgrade #5 — CASAS STEPS & GOALS Practice Simulator', () => {
     expect(sim.getState().activeFormKey).toBe('formA');
     expect(sim.getState().remainingSec).toBe(25 * 60);
 
-    // Pause / Resume timer
-    const pauseBtn = Array.from(mount.querySelectorAll('button')).find(b => b.textContent === 'Pause Timer');
+    // Merely opening an area leaves the full practice time available.
+    const pauseBtn = Array.from(mount.querySelectorAll('button')).find(b => b.textContent === 'Start Timer');
+    pauseBtn.click();
+    expect(pauseBtn.textContent).toBe('Pause Timer');
     pauseBtn.click();
     expect(sim.getState().paused).toBe(true);
     pauseBtn.click();
@@ -1561,7 +1563,7 @@ describe('Phase 13 — Compact Slip QR (PAE1) & 4 Pure-DOM Inline-SVG Visual Mat
   }, 15000);
 });
 
-describe('Phase 15 — Maine Career Resume Workshop, 60-Term Vocab Flashcards & USCIS 6/10 Officer Mock', () => {
+describe('Phase 15 — Maine Career Resume Workshop, 60-Term Vocab Flashcards & USCIS practice interviews', () => {
   it('mounts Career Resume & Cover Letter Workshop across 4 Maine sectors with tap-to-add bullets, print/download callbacks, reset wipe, and 0 axe violations', async () => {
     const templatesData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/career_resume_templates.json'), 'utf8'));
     expect(templatesData.industries).toHaveLength(4);
@@ -1642,7 +1644,7 @@ describe('Phase 15 — Maine Career Resume Workshop, 60-Term Vocab Flashcards & 
     expect(ctrl.getState().masteredCount).toBe(0);
   }, 15000);
 
-  it('runs the USCIS 10-Question Oral Officer Mock with auto-pass at 6/10, auto-stop at 5 misses, 65/20 mode, studio audio, and 0 axe violations', async () => {
+  it('separates general study, both standard stopping rules, both 65/20 modes and local audio', async () => {
     const mockCivics = Array.from({ length: 25 }, (_, i) => ({
       id: i + 1,
       q: 'Civics question ' + (i + 1) + '?',
@@ -1665,23 +1667,44 @@ describe('Phase 15 — Maine Career Resume Workshop, 60-Term Vocab Flashcards & 
     expect(played[0].url).toMatch(/^\.\/pae_bridge_audio\/uscis-civics-\d{3}\.mp3$/);
     expect(played[1].url).toMatch(/^\.\/pae_bridge_audio\/uscis-civics-ans-\d{3}\.mp3$/);
 
-    // 6 accurate answers auto-passes immediately!
-    for (let i = 0; i < 6; i += 1) {
-      mount.querySelector('.pae-officer-accurate-btn').click();
+    // No predictive stopping rule for the general-purpose deck.
+    for (let i = 0; i < 6; i++) ctrl.grade(true);
+    expect(ctrl.getState().status).toBe('active');
+    for (let i = 0; i < 4; i++) ctrl.grade(false);
+    expect(ctrl.getState().status).toBe('complete');
+    expect(mount.textContent).toContain('6 of 10 self-rated correct');
+    expect(mount.textContent).not.toMatch(/passed|failed/i);
+    for (const [year, special, goal, limit] of [
+      ['2008', false, 6, 5], ['2025', false, 12, 9], ['2008', true, 6, 5], ['2025', true, 6, 5]
+    ]) {
+      ctrl.setMode(year, special, mockCivics);
+      expect(ctrl.getState()).toMatchObject({ status: 'idle', edition: year, only6520: special, asked: 0 });
+      for (const outcome of [true, false]) {
+        ctrl.start();
+        const count = outcome ? goal : limit;
+        for (let i = 0; i < count; i++) {
+          const s = ctrl.getState();
+          expect(s.status).toBe('active');
+          if (special) expect(s.currentItem.is6520).toBe(true);
+          mount.querySelector(outcome ? '.pae-officer-accurate-btn' : '.pae-officer-miss-btn').click();
+        }
+        const state = ctrl.getState();
+        expect(state.asked).toBe(count);
+        expect(state.status).toBe(outcome ? 'target' : 'review');
+        expect(mount.textContent).not.toMatch(/passed|failed/i);
+        ctrl.grade(!outcome);
+        expect(ctrl.getState().asked).toBe(count);
+      }
+      // Reach the last possible question by alternating 11/8 or 5/4 before a final hit.
+      ctrl.start();
+      for (let i = 1; i < goal; i++) ctrl.grade(true);
+      for (let i = 1; i < limit; i++) ctrl.grade(false);
+      expect(ctrl.getState().status).toBe('active');
+      ctrl.grade(true);
+      expect(ctrl.getState()).toMatchObject({ asked: goal + limit - 1, status: 'target' });
     }
-    expect(ctrl.getState().status).toBe('passed');
-    expect(mount.textContent).toContain('Passed Official 6/10');
     await expectZeroAxeViolations(win, doc.documentElement);
-
-    // 65/20 mode + 5 misses auto-ends in retry state
-    mount.querySelector('.pae-officer-6520-btn').click();
-    expect(ctrl.getState().only6520).toBe(true);
-    for (let i = 0; i < 5; i += 1) {
-      mount.querySelector('.pae-officer-miss-btn').click();
-    }
-    expect(ctrl.getState().status).toBe('retry');
-    expect(ctrl.getState().missed).toBe(5);
-  }, 15000);
+  }, 30000);
 });
 
 describe('Phase 16 — CASAS Listening STEPS, HiSET Chart/Experiment Lab, Score 2/4/6 Model Essays & Maine Paycheck/Budget Simulator', () => {
@@ -1852,10 +1875,17 @@ describe('Phase 16 — CASAS Listening STEPS, HiSET Chart/Experiment Lab, Score 
       expect(numPlayed.at(-1).lang).toBe(code);
     }
 
-    // 3. PPS Parent & Family Digital Bridge (Portal 4 tasks + Classroom 3 scenarios, reset wipe)
+    // 3. PPS Parent & Family Digital Bridge (dynamic Portal tasks + Classroom scenarios, reset wipe)
     activeLang = 'en';
     Addons.localizeDom(mount, t);
-    expect(ppsCtrl.getState()).toMatchObject({ total: 7, portalTasks: 4, classroomScenarios: 3, answered: 0 });
+    const expectedPortalCount = pps.campusPortal.tasks.length;
+    const expectedMsgCount = pps.classroomMessaging.scenarios.length;
+    expect(ppsCtrl.getState()).toMatchObject({
+      total: expectedPortalCount + expectedMsgCount,
+      portalTasks: expectedPortalCount,
+      classroomScenarios: expectedMsgCount,
+      answered: 0,
+    });
     const t0 = pps.campusPortal.tasks[0];
     ppsHost.querySelector('[data-pps-item-id="' + t0.id + '"] [data-choice-idx="' + t0.answerIndex + '"]').click();
     expect(ppsCtrl.getState()).toMatchObject({ answered: 1, correct: 1 });
@@ -1875,5 +1905,605 @@ describe('Phase 16 — CASAS Listening STEPS, HiSET Chart/Experiment Lab, Score 
     expect(growthSvg.textContent).toContain('+67%');
 
     await expectZeroAxeViolations(win, doc.documentElement);
+  }, 15000);
+});
+
+describe('Phase 21: Synced Per-Sentence Read-Along, PPS Spoken Audio & Take-Home Practice Packet', () => {
+  it('mountReadAlongStudio plays per-sentence clips, chains synced playback with aria-current highlight, supports 0.75x/Stop, and has 0 axe violations', async () => {
+    const storiesData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/read_along_stories.json'), 'utf8'));
+    const i18n = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/ui_i18n.json'), 'utf8'));
+    const { win, doc, mount } = createTestHost();
+
+    expect(Addons.mountReadAlongStories).toBe(Addons.mountReadAlongStudio);
+
+    const played = [];
+    let stopCalls = 0;
+    let activeLang = 'en';
+    const t = (key, fb) => (i18n.languages[activeLang]?.strings?.[key]) || fb;
+
+    const ctrl = Addons.mountReadAlongStudio(mount, storiesData, {
+      t,
+      playItemAudio: (url, text, opts) => {
+        played.push({ url, text, opts });
+      },
+      stopItemAudio: () => { stopCalls += 1; },
+    });
+    cleanups.push(() => ctrl.cleanup());
+
+    const firstStory = storiesData.stories[0];
+    const sentCount = firstStory.sentences.length;
+    expect(sentCount).toBeGreaterThanOrEqual(4);
+
+    // 1. Clicking sentence 1 play button requests locked ./pae_bridge_audio/<story.id>-s1.mp3 at 1.0x
+    const playBtn0 = mount.querySelector('.read-along-sent-play-btn[data-sentence-play="0"]');
+    expect(playBtn0).not.toBeNull();
+    expect(playBtn0.dataset.audioUrl).toBe('./pae_bridge_audio/' + firstStory.id + '-s1.mp3');
+    expect(playBtn0.dataset.audioUrl).not.toContain('story-story-');
+    playBtn0.click();
+    expect(played.length).toBe(1);
+    expect(played[0].url).toBe('./pae_bridge_audio/' + firstStory.id + '-s1.mp3');
+    expect(played[0].opts.rate).toBe(1);
+    const activeRow0 = mount.querySelector('.read-along-sentence[data-sentence-idx="0"]');
+    expect(activeRow0.getAttribute('aria-current')).toBe('true');
+    expect(activeRow0.classList.contains('is-active')).toBe(true);
+    expect(activeRow0.classList.contains('is-playing')).toBe(true);
+
+    // 2. Clicking sentence 2 text plays -s2.mp3; clicking inline vocab pill does NOT trigger sentence audio
+    const sentRow1Text = mount.querySelector('.read-along-sentence[data-sentence-idx="1"] .read-along-sent-text');
+    sentRow1Text.click();
+    expect(played.length).toBe(2);
+    expect(played[1].url).toBe('./pae_bridge_audio/' + firstStory.id + '-s2.mp3');
+    const inlineVocab = mount.querySelector('.read-along-sentence .read-along-vocab-btn');
+    if (inlineVocab) {
+      const countBeforeVocab = played.length;
+      inlineVocab.click();
+      expect(played.length).toBe(countBeforeVocab);
+      expect(mount.querySelector('.read-along-vocab-card').hidden).toBe(false);
+    }
+
+    // 3. Switch to Slow (0.75x) and run Synced Read-Along chaining s1 -> s2 -> ... -> sN
+    ctrl.stepSentence(-1);
+    mount.querySelector('.pae-ra-speed-slow').click();
+    expect(ctrl.getState().playRate).toBe(0.75);
+    expect(mount.querySelector('.pae-ra-speed-slow').getAttribute('aria-pressed')).toBe('true');
+
+    played.length = 0;
+    mount.querySelector('.pae-ra-sync-play-btn').click();
+    expect(ctrl.getState().syncedPlaying).toBe(true);
+    expect(played.length).toBe(1);
+    expect(played[0].url).toBe('./pae_bridge_audio/' + firstStory.id + '-s1.mp3');
+    expect(played[0].opts.rate).toBe(0.75);
+    expect(mount.querySelector('.read-along-sentence[data-sentence-idx="0"]').getAttribute('aria-current')).toBe('true');
+
+    // Step through remaining sentences via async onEnd()
+    for (let i = 1; i < sentCount; i += 1) {
+      const prevCall = played[played.length - 1];
+      prevCall.opts.onEnd();
+      expect(played.length).toBe(i + 1);
+      expect(played[i].url).toBe('./pae_bridge_audio/' + firstStory.id + '-s' + (i + 1) + '.mp3');
+      expect(played[i].opts.rate).toBe(0.75);
+      expect(mount.querySelector('.read-along-sentence[data-sentence-idx="' + i + '"]').getAttribute('aria-current')).toBe('true');
+      expect(mount.querySelector('.read-along-sentence[data-sentence-idx="' + (i - 1) + '"]').hasAttribute('aria-current')).toBe(false);
+    }
+    // Finish last sentence
+    played[played.length - 1].opts.onEnd();
+    expect(ctrl.getState().syncedPlaying).toBe(false);
+    expect(ctrl.getState().playingSentenceIdx).toBe(-1);
+
+    // 4. Stop button aborts mid-chain and stale onEnd is ignored
+    mount.querySelector('.pae-ra-speed-normal').click();
+    played.length = 0;
+    mount.querySelector('.pae-ra-sync-play-btn').click();
+    expect(played.length).toBe(1);
+    expect(played[0].url).toBe('./pae_bridge_audio/' + firstStory.id + '-s1.mp3');
+    const staleEnd = played[0].opts.onEnd;
+    const stopBefore = stopCalls;
+    mount.querySelector('.pae-ra-sync-stop-btn').click();
+    expect(stopCalls).toBe(stopBefore + 1);
+    expect(ctrl.getState().syncedPlaying).toBe(false);
+    staleEnd();
+    expect(played.length).toBe(1);
+
+    // 5. Phase 21 Read-Along i18n keys localize via Addons.localizeDom
+    for (const code of ['ar', 'fa']) {
+      activeLang = code;
+      Addons.localizeDom(mount, t);
+      const s = i18n.languages[code].strings;
+      expect(mount.querySelector('.pae-ra-sync-play-btn').textContent).toBe(s.storyPlaySynced);
+      expect(mount.querySelector('.pae-ra-speed-normal').textContent).toBe(s.storyNormalSpeed);
+      expect(mount.querySelector('.pae-ra-speed-slow').textContent).toBe(s.storySlowSpeed);
+      expect(mount.querySelector('.pae-ra-tap-hint').textContent).toBe(s.storyTapSentence);
+    }
+
+    // 6. Guard against synchronous onEnd fallback recursion when audio API is absent
+    const syncHost = doc.createElement('div');
+    mount.append(syncHost);
+    let syncCalls = 0;
+    const syncCtrl = Addons.mountReadAlongStudio(syncHost, storiesData, {
+      playItemAudio: (url, text, opts) => {
+        syncCalls += 1;
+        if (opts && typeof opts.onEnd === 'function') opts.onEnd();
+      },
+    });
+    cleanups.push(() => syncCtrl.cleanup());
+    syncHost.querySelector('.pae-ra-sync-play-btn').click();
+    expect(syncCalls).toBe(1);
+    expect(syncCtrl.getState().syncedPlaying).toBe(false);
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+  }, 15000);
+
+  it('mountPpsParentBridge wires spoken audio buttons across all portal tasks and messaging scenarios (incl. 6+5 fixture) with 0 axe violations', async () => {
+    const livePps = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/pps_parent_bridge.json'), 'utf8'));
+    const i18n = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/ui_i18n.json'), 'utf8'));
+    const { win, doc, mount } = createTestHost();
+
+    // Build a 6-portal + 5-messaging fixture if live JSON hasn't finished expanding yet
+    const ppsFixture = JSON.parse(JSON.stringify(livePps));
+    while (ppsFixture.campusPortal.tasks.length < 6) {
+      const n = ppsFixture.campusPortal.tasks.length + 1;
+      ppsFixture.campusPortal.tasks.push({
+        ...ppsFixture.campusPortal.tasks[0],
+        id: 'pps-portal-extra-' + n,
+        prompt: 'Extra portal task ' + n + '?',
+      });
+    }
+    while (ppsFixture.classroomMessaging.scenarios.length < 5) {
+      const n = ppsFixture.classroomMessaging.scenarios.length + 1;
+      ppsFixture.classroomMessaging.scenarios.push({
+        ...ppsFixture.classroomMessaging.scenarios[0],
+        id: 'pps-msg-extra-' + n,
+        prompt: 'Extra messaging scenario ' + n + '?',
+      });
+    }
+
+    const played = [];
+    let stops = 0;
+    let activeLang = 'en';
+    const t = (key, fb) => (i18n.languages[activeLang]?.strings?.[key]) || fb;
+
+    const ctrl = Addons.mountPpsParentBridge(mount, ppsFixture, {
+      t,
+      playItemAudio: (url, text, opts) => played.push({ url, text, opts }),
+      stopItemAudio: () => { stops += 1; },
+    });
+    cleanups.push(() => ctrl.cleanup());
+
+    // Verify all 6 portal audio buttons
+    const portalBtns = Array.from(mount.querySelectorAll('.pae-pps-listen-btn'));
+    expect(portalBtns.length).toBe(6);
+    portalBtns.forEach((btn, idx) => {
+      expect(btn.dataset.ppsAudioUrl).toBe('./pae_bridge_audio/pps-portal-' + (idx + 1) + '.mp3');
+      expect(btn.querySelector('[data-i18n="ppsListenNotice"]').textContent).toBe(i18n.languages.en.strings.ppsListenNotice);
+    });
+    portalBtns[0].click();
+    portalBtns[5].click();
+    expect(played.map(p => p.url)).toEqual([
+      './pae_bridge_audio/pps-portal-1.mp3',
+      './pae_bridge_audio/pps-portal-6.mp3',
+    ]);
+
+    // Switch to Classroom Messaging tab -> stops audio & renders all 5 message audio buttons
+    const stopsBefore = stops;
+    mount.querySelector('[data-pps-tab="classroom"]').click();
+    expect(stops).toBe(stopsBefore + 1);
+
+    const msgBtns = Array.from(mount.querySelectorAll('.pae-pps-listen-btn'));
+    expect(msgBtns.length).toBe(5);
+    msgBtns.forEach((btn, idx) => {
+      expect(btn.dataset.ppsAudioUrl).toBe('./pae_bridge_audio/pps-msg-' + (idx + 1) + '.mp3');
+      expect(btn.querySelector('[data-i18n="ppsListenReply"]').textContent).toBe(i18n.languages.en.strings.ppsListenReply);
+    });
+    msgBtns[0].click();
+    msgBtns[4].click();
+    expect(played.slice(-2).map(p => p.url)).toEqual([
+      './pae_bridge_audio/pps-msg-1.mp3',
+      './pae_bridge_audio/pps-msg-5.mp3',
+    ]);
+
+    // Verify localization of ppsListenReply & ppsListenNotice
+    activeLang = 'ar';
+    Addons.localizeDom(mount, t);
+    expect(mount.querySelector('[data-i18n="ppsListenReply"]').textContent).toBe(i18n.languages.ar.strings.ppsListenReply);
+    mount.querySelector('[data-pps-tab="portal"]').click();
+    expect(mount.querySelector('[data-i18n="ppsListenNotice"]').textContent).toBe(i18n.languages.ar.strings.ppsListenNotice);
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+  }, 15000);
+
+  it('mountTakeHomePacketBuilder generates zero-PII worksheets, LESLLA writing lines, 16pt large print, detachable Page 2 key, and clean print isolation with 0 axe violations', async () => {
+    const esol = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/esol_workforce.json'), 'utf8'));
+    const casasDocs = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/casas_authentic_docs.json'), 'utf8'));
+    const civics = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/civics.json'), 'utf8'));
+    const diglit = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/digital_literacy.json'), 'utf8'));
+    const prelitPhonics = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/preliterate_phonics.json'), 'utf8'));
+    const ppsParentBridge = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/pps_parent_bridge.json'), 'utf8'));
+    const i18n = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/ui_i18n.json'), 'utf8'));
+
+    const { win, doc, mount } = createTestHost();
+
+    let missedItems = [
+      {
+        id: 'miss-1',
+        trackTitle: 'HiSET Math',
+        prompt: 'A Maine worker earns $18 per hour for 8 hours. What is the gross pay?',
+        choices: ['$128', '$144', '$152', '$160'],
+        answerIndex: 1,
+        rationale: 'Multiply $18 × 8 hours = $144 gross pay.',
+      },
+      {
+        id: 'miss-2',
+        trackTitle: 'CASAS Reading',
+        prompt: 'When does the METRO Route 2 bus depart Monument Square?',
+        choices: ['7:15 AM', '7:30 AM', '7:45 AM', '8:00 AM'],
+        answerIndex: 2,
+        rationale: 'The departure column lists 7:45 AM from Monument Square.',
+      },
+    ];
+    let printCalls = 0;
+    let activeLang = 'en';
+    const t = (key, fb) => (i18n.languages[activeLang]?.strings?.[key]) || fb;
+
+    const ctrl = Addons.mountTakeHomePacketBuilder(
+      mount,
+      { esol, casasDocs, civics, diglit, ppsParentBridge, prelitPhonics },
+      {
+        t,
+        getMissedItems: () => missedItems,
+        onPrint: () => { printCalls += 1; },
+      },
+    );
+    cleanups.push(() => ctrl.cleanup());
+
+    // 1. Default Missed & Review preview with live missed items
+    mount.querySelector('.pae-packet-preview-btn').click();
+    const preview = mount.querySelector('#pae-packet-preview');
+    expect(preview.hidden).toBe(false);
+    expect(preview.querySelectorAll('.pae-packet-q-item').length).toBe(2);
+    expect(preview.querySelectorAll('.pae-packet-bubble').length).toBe(8);
+    expect(preview.querySelector('.pae-packet-tvm-table')).not.toBeNull();
+    expect(preview.querySelector('.pae-packet-answer-key')).not.toBeNull();
+    expect(preview.querySelectorAll('.pae-packet-key-item').length).toBe(2);
+    expect(preview.querySelector('.pae-packet-answer-key').textContent).toContain('$144');
+    // Strict zero-PII: ZERO <input> or <textarea> inside printable preview!
+    expect(preview.querySelectorAll('input, textarea').length).toBe(0);
+
+    // 2. Empty missed items gracefully falls back to balanced starter worksheet
+    missedItems = [];
+    mount.querySelector('.pae-packet-preview-btn').click();
+    expect(ctrl.getState().usedFallback).toBe(true);
+    expect(preview.querySelector('.pae-packet-fallback-note')).not.toBeNull();
+    expect(preview.querySelectorAll('.pae-packet-q-item').length).toBe(10);
+
+    // 3. LESLLA Survival Math renders 5 items with writing lines and real-world visual cues
+    const topicSel = mount.querySelector('[data-packet-topic]');
+    const countSel = mount.querySelector('[data-packet-count]');
+    topicSel.value = 'leslla';
+    topicSel.dispatchEvent(new win.Event('change'));
+    countSel.value = '5';
+    countSel.dispatchEvent(new win.Event('change'));
+    expect(preview.querySelectorAll('.pae-packet-q-item').length).toBe(5);
+    expect(preview.querySelectorAll('.pae-packet-writing-lines').length).toBe(5);
+    expect(preview.querySelectorAll('.pae-packet-visual-note').length).toBeGreaterThan(0);
+
+    // 4. Large print (16pt) toggle & Detachable Answer Key toggle
+    const largeChk = mount.querySelector('[data-packet-large-print]');
+    largeChk.checked = true;
+    largeChk.dispatchEvent(new win.Event('change'));
+    expect(preview.classList.contains('is-large-print')).toBe(true);
+
+    const keyChk = mount.querySelector('[data-packet-include-key]');
+    keyChk.checked = false;
+    keyChk.dispatchEvent(new win.Event('change'));
+    expect(preview.querySelector('.pae-packet-answer-key')).toBeNull();
+    expect(ctrl.getState().hasAnswerKey).toBe(false);
+
+    keyChk.checked = true;
+    keyChk.dispatchEvent(new win.Event('change'));
+    expect(preview.querySelector('.pae-packet-answer-key')).not.toBeNull();
+
+    // 5. Print Paper Packet toggles body.pae-printing-packet and cleans up on afterprint
+    mount.querySelector('.pae-packet-print-btn').click();
+    expect(printCalls).toBe(1);
+    expect(doc.body.classList.contains('pae-printing-packet')).toBe(true);
+    win.dispatchEvent(new win.Event('afterprint'));
+    expect(doc.body.classList.contains('pae-printing-packet')).toBe(false);
+
+    // 6. All Phase 21 packet* keys localize cleanly via Addons.localizeDom
+    activeLang = 'fr';
+    Addons.localizeDom(mount, t);
+    const fr = i18n.languages.fr.strings;
+    expect(mount.querySelector('[data-i18n="packetTrackLabel"]').textContent).toBe(fr.packetTrackLabel);
+    expect(mount.querySelector('[data-i18n="packetCountLabel"]').textContent).toBe(fr.packetCountLabel);
+    expect(mount.querySelector('[data-i18n="packetLargePrint"]').textContent).toBe(fr.packetLargePrint);
+    expect(mount.querySelector('[data-i18n="packetIncludeKey"]').textContent).toBe(fr.packetIncludeKey);
+    expect(mount.querySelector('[data-i18n="packetPreviewBtn"]').textContent).toBe(fr.packetPreviewBtn);
+    expect(mount.querySelector('[data-i18n="packetPrintBtn"]').textContent).toBe(fr.packetPrintBtn);
+    expect(mount.querySelector('[data-i18n="packetTvmLogLabel"]').textContent).toBe(fr.packetTvmLogLabel);
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    // 7. Reset wipes preview and restores defaults
+    ctrl.reset();
+    expect(preview.hidden).toBe(true);
+    expect(ctrl.getState()).toMatchObject({ topic: 'missed', count: 10, largePrint: false, includeKey: true, previewBuilt: false });
+  }, 15000);
+});
+
+describe('Phase 22: Stripped Packet Bubble Prefix, Minimal-Pair Blind Ear Lab, Spoken NMRC Mock & Maine Everyday Forms Lab', () => {
+  it('mountTakeHomePacketBuilder strips redundant A./B) prefixes inside (A) bubble rows cleanly', () => {
+    const { mount } = createTestHost();
+    const ctrl = Addons.mountTakeHomePacketBuilder(mount, {}, {
+      getMissedItems: () => [
+        {
+          id: 'strip-1',
+          trackTitle: 'HiSET Reading',
+          prompt: 'What does the author plan to do next year?',
+          choices: ['A. He plans to retire in Maine.', 'B) Move to Bangor', 'C. Open a bakery', 'D) Teach adult education'],
+          answerIndex: 0,
+          rationale: 'Paragraph 2 states he plans to retire in Maine.',
+        },
+      ],
+    });
+    cleanups.push(() => ctrl.cleanup());
+    mount.querySelector('.pae-packet-preview-btn').click();
+    const texts = Array.from(mount.querySelectorAll('#pae-packet-preview .pae-packet-choice-text')).map(n => n.textContent);
+    expect(texts).toEqual([
+      'He plans to retire in Maine.',
+      'Move to Bangor',
+      'Open a bakery',
+      'Teach adult education',
+    ]);
+    const bubbles = Array.from(mount.querySelectorAll('#pae-packet-preview .pae-packet-bubble')).map(n => n.textContent);
+    expect(bubbles).toEqual(['A', 'B', 'C', 'D']);
+    expect(mount.querySelector('.pae-packet-answer-key').textContent).toContain('A — He plans to retire in Maine.');
+  });
+
+  it('mountPronunciationLab supports Hear Word A/B clips, randomized Blind Ear-Discrimination Quiz, i18n, and 0 axe violations', async () => {
+    const i18n = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/ui_i18n.json'), 'utf8'));
+    const { win, doc, mount } = createTestHost();
+    expect(Addons.mountPronunciationGrammarStudio).toBe(Addons.mountPronunciationLab);
+
+    const played = [];
+    const rngSeq = [0.1, 0.9, 0.2]; // A, B, A
+    let rngPos = 0;
+    let activeLang = 'en';
+    const t = (key, fb) => (i18n.languages[activeLang]?.strings?.[key]) || fb;
+
+    const ctrl = Addons.mountPronunciationLab(mount, esolLabData.minimalPairs, {
+      t,
+      randomFn: () => rngSeq[rngPos++ % rngSeq.length],
+      playItemAudio: (url, text, opts) => played.push({ url, text, opts }),
+    });
+    cleanups.push(() => ctrl.cleanup());
+
+    const p0 = esolLabData.minimalPairs[0];
+    // 1. Hear Word A & Hear Word B locked clip URLs
+    const btnA = mount.querySelector('.pae-pron-word-a-btn');
+    const btnB = mount.querySelector('.pae-pron-word-b-btn');
+    expect(btnA.dataset.audioUrl).toBe('./pae_bridge_audio/pron-' + p0.id + '-a.mp3');
+    expect(btnB.dataset.audioUrl).toBe('./pae_bridge_audio/pron-' + p0.id + '-b.mp3');
+    btnA.click();
+    btnB.click();
+    expect(played.map(p => p.url)).toEqual([
+      './pae_bridge_audio/pron-' + p0.id + '-a.mp3',
+      './pae_bridge_audio/pron-' + p0.id + '-b.mp3',
+    ]);
+
+    // 2. Blind Ear Test: disabled before Play Mystery Word, replays same word before answering, tracks score & streak
+    const choiceA = mount.querySelector('[data-blind-choice="A"]');
+    const choiceB = mount.querySelector('[data-blind-choice="B"]');
+    expect(choiceA.disabled).toBe(true);
+    expect(choiceB.disabled).toBe(true);
+
+    played.length = 0;
+    mount.querySelector('.pae-pron-blind-play-btn').click(); // picks A (0.1)
+    expect(played.length).toBe(1);
+    expect(played[0].url).toBe('./pae_bridge_audio/pron-' + p0.id + '-a.mp3');
+    expect(choiceA.disabled).toBe(false);
+
+    // Replay same mystery word before guessing
+    mount.querySelector('.pae-pron-blind-play-btn').click();
+    expect(played.length).toBe(2);
+    expect(played[1].url).toBe('./pae_bridge_audio/pron-' + p0.id + '-a.mp3');
+
+    // Correct guess A -> 1/1, streak 1
+    choiceA.click();
+    expect(ctrl.getState()).toMatchObject({ blindScore: 1, blindTotal: 1, blindStreak: 1, blindBestStreak: 1 });
+    expect(mount.querySelector('.pae-pron-blind-fb').textContent).toContain(p0.tip);
+    expect(mount.querySelector('.pae-pron-blind-next-btn').hidden).toBe(false);
+
+    // Next Mystery Word -> picks B (0.9), wrong guess A -> 1/2, streak 0
+    mount.querySelector('.pae-pron-blind-next-btn').click();
+    expect(played.at(-1).url).toBe('./pae_bridge_audio/pron-' + p0.id + '-b.mp3');
+    mount.querySelector('[data-blind-choice="A"]').click();
+    expect(ctrl.getState()).toMatchObject({ blindScore: 1, blindTotal: 2, blindStreak: 0, blindBestStreak: 1 });
+    expect(mount.querySelector('.pae-pron-blind-fb').classList.contains('is-wrong')).toBe(true);
+
+    // 3. Localization of all 5 Phase 22 pron* keys
+    activeLang = 'ar';
+    Addons.localizeDom(mount, t);
+    const ar = i18n.languages.ar.strings;
+    expect(mount.querySelector('[data-i18n="pronHearA"]').textContent).toBe(ar.pronHearA);
+    expect(mount.querySelector('[data-i18n="pronHearB"]').textContent).toBe(ar.pronHearB);
+    expect(mount.querySelector('[data-i18n="pronBlindPlay"]').textContent).toBe(ar.pronBlindPlay);
+    expect(mount.querySelector('[data-i18n="pronBlindPrompt"]').textContent).toBe(ar.pronBlindPrompt);
+    expect(mount.querySelector('[data-i18n="pronBlindNext"]').textContent).toBe(ar.pronBlindNext);
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    // 4. Reset clears blind score & streak
+    ctrl.reset();
+    expect(ctrl.getState()).toMatchObject({ blindScore: 0, blindTotal: 0, blindStreak: 0 });
+  }, 15000);
+
+  it('createNmrcSpokenMock plays hiring-manager question & STAR answer clips and runs/clears the 60-sec practice timer', () => {
+    vi.useFakeTimers();
+    try {
+      const { doc, mount } = createTestHost();
+      const qBtn = doc.createElement('button');
+      const qSlowBtn = doc.createElement('button');
+      const aBtn = doc.createElement('button');
+      const aSlowBtn = doc.createElement('button');
+      const timerBtn = doc.createElement('button');
+      const timerSecEl = doc.createElement('strong');
+      const timerBadge = doc.createElement('span');
+      mount.append(qBtn, qSlowBtn, aBtn, aSlowBtn, timerBtn, timerSecEl, timerBadge);
+
+      const played = [];
+      let stops = 0;
+      let timerDoneCount = 0;
+      const ctrl = Addons.createNmrcSpokenMock({
+        playQuestionBtn: qBtn,
+        playQuestionSlowBtn: qSlowBtn,
+        playAnswerBtn: aBtn,
+        playAnswerSlowBtn: aSlowBtn,
+        timerBtn,
+        timerSecEl,
+        timerBadge,
+      }, {
+        playItemAudio: (url, text, opts) => played.push({ url, rate: opts.rate, kind: opts.kind }),
+        stopItemAudio: () => { stops += 1; },
+        onTimerComplete: () => { timerDoneCount += 1; },
+      });
+      cleanups.push(() => ctrl.cleanup());
+
+      const q0 = nmrcData.questions[0];
+      ctrl.setQuestion(q0);
+      expect(qBtn.dataset.audioUrl).toBe('./pae_bridge_audio/nmrc-q-' + q0.id + '.mp3');
+      expect(aBtn.dataset.audioUrl).toBe('./pae_bridge_audio/nmrc-ans-' + q0.id + '.mp3');
+
+      qBtn.click();
+      qSlowBtn.click();
+      aBtn.click();
+      aSlowBtn.click();
+      expect(played).toEqual([
+        { url: './pae_bridge_audio/nmrc-q-' + q0.id + '.mp3', rate: 1, kind: 'question' },
+        { url: './pae_bridge_audio/nmrc-q-' + q0.id + '.mp3', rate: 0.75, kind: 'question' },
+        { url: './pae_bridge_audio/nmrc-ans-' + q0.id + '.mp3', rate: 1, kind: 'answer' },
+        { url: './pae_bridge_audio/nmrc-ans-' + q0.id + '.mp3', rate: 0.75, kind: 'answer' },
+      ]);
+
+      // Start 60-sec Spoken Mock: auto-plays hiring manager question and counts down
+      timerBtn.click();
+      expect(ctrl.getState()).toMatchObject({ running: true, secondsLeft: 60 });
+      expect(played.at(-1)).toEqual({ url: './pae_bridge_audio/nmrc-q-' + q0.id + '.mp3', rate: 1, kind: 'question' });
+      vi.advanceTimersByTime(5000);
+      expect(timerSecEl.textContent).toBe('55s');
+      expect(ctrl.getState().secondsLeft).toBe(55);
+
+      // Toggling stops timer and audio cleanly
+      timerBtn.click();
+      expect(ctrl.getState()).toMatchObject({ running: false, secondsLeft: 60 });
+      expect(stops).toBe(1);
+
+      // Full 60-second completion triggers onTimerComplete
+      timerBtn.click();
+      vi.advanceTimersByTime(60000);
+      expect(timerDoneCount).toBe(1);
+      expect(timerSecEl.textContent).toBe('0s');
+      expect(ctrl.getState().running).toBe(false);
+
+      // Switching question resets timer cleanly
+      ctrl.setQuestion(nmrcData.questions[1]);
+      expect(timerSecEl.textContent).toBe('60s');
+      expect(qBtn.dataset.audioUrl).toBe('./pae_bridge_audio/nmrc-q-' + nmrcData.questions[1].id + '.mp3');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('mountMaineFormsLab validates US MM/DD/YYYY vs DD/MM/YYYY swap, Maine 207 phone, rental tip, Portland 211 card, reset, and has 0 axe violations', async () => {
+    const i18n = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/ui_i18n.json'), 'utf8'));
+    const { win, doc, mount } = createTestHost();
+
+    const spoken = [];
+    let activeLang = 'en';
+    const t = (key, fb) => (i18n.languages[activeLang]?.strings?.[key]) || fb;
+
+    const ctrl = Addons.mountMaineFormsLab(mount, {
+      t,
+      speakText: txt => spoken.push(txt),
+    });
+    cleanups.push(() => ctrl.cleanup());
+
+    // 1. Fictional practice persona banner present
+    expect(mount.querySelector('.pae-forms-persona-banner').textContent).toContain('Amina Hassan');
+    expect(mount.querySelector('.pae-forms-persona-banner').textContent).toContain('207-555-0148');
+
+    // 2. Clinic Intake catches DD/MM/YYYY swap (18/04/1992) & Last/First name swap
+    const setField = (key, value) => {
+      const inp = mount.querySelector('[data-form-field="' + key + '"]');
+      inp.value = value;
+      inp.dispatchEvent(new win.Event('input', { bubbles: true }));
+    };
+    setField('clinic-last', 'Amina');
+    setField('clinic-first', 'Hassan');
+    setField('clinic-dob', '18/04/1992');
+    setField('clinic-phone', '555-0148');
+    setField('clinic-emergency', 'Yusuf Hassan 207-555-0192');
+    mount.querySelector('.pae-forms-check-btn').click();
+    const stSwap = ctrl.getState();
+    expect(stSwap.lastValidation.valid).toBe(false);
+    expect(stSwap.lastValidation.detectedDateSwap).toBe(true);
+    expect(mount.querySelector('[data-form-field="clinic-dob"]').getAttribute('aria-invalid')).toBe('true');
+    expect(mount.querySelector('.pae-forms-fb').textContent).toContain('04/18/1992');
+    expect(mount.querySelector('.pae-forms-fb').textContent).toContain('207');
+
+    // Fill with Sample Character -> validates cleanly
+    mount.querySelector('.pae-forms-autofill-btn').click();
+    mount.querySelector('.pae-forms-check-btn').click();
+    expect(ctrl.getState().lastValidation.valid).toBe(true);
+
+    // 3. Job Application tab validation & autofill
+    mount.querySelector('[data-forms-tab="job"]').click();
+    mount.querySelector('.pae-forms-check-btn').click();
+    expect(ctrl.getState().lastValidation.valid).toBe(false);
+    mount.querySelector('.pae-forms-autofill-btn').click();
+    mount.querySelector('.pae-forms-check-btn').click();
+    expect(ctrl.getState().lastValidation.valid).toBe(true);
+
+    // 4. Rental Repair tab catches DD/MM/YYYY swap and shows Maine Tenant Tip
+    mount.querySelector('[data-forms-tab="rental"]').click();
+    setField('rental-unit', 'Apt 2B');
+    setField('rental-date', '25/01/2026');
+    setField('rental-desc', 'No heat in the bedroom radiator.');
+    mount.querySelector('.pae-forms-check-btn').click();
+    expect(ctrl.getState().lastValidation.detectedDateSwap).toBe(true);
+    mount.querySelector('.pae-forms-autofill-btn').click();
+    mount.querySelector('.pae-forms-check-btn').click();
+    expect(ctrl.getState().lastValidation.valid).toBe(true);
+    expect(mount.querySelector('.pae-forms-tenant-tip').textContent).toContain('keep a photo');
+
+    // 5. Portland 211 & Help tab + Title VI Interpreter Rights Card
+    mount.querySelector('[data-forms-tab="community"]').click();
+    const commText = mount.querySelector('.pae-forms-panel').textContent;
+    expect(commText).toContain('14 Locust St');
+    expect(commText).toContain('2-1-1');
+    expect(commText).toContain('5 Monument Square');
+    expect(commText).toContain('Greater Portland Health');
+    expect(commText).toContain('METRO');
+    expect(commText).toContain('free interpreter');
+    mount.querySelector('.pae-forms-speak-script-btn').click();
+    expect(spoken.length).toBe(1);
+    expect(spoken[0]).toContain('free interpreter');
+
+    // 6. Localization of Phase 22 forms* keys via Addons.localizeDom
+    activeLang = 'fr';
+    Addons.localizeDom(mount, t);
+    const fr = i18n.languages.fr.strings;
+    expect(mount.querySelector('[data-i18n="formsClinicTab"]').textContent).toBe(fr.formsClinicTab);
+    expect(mount.querySelector('[data-i18n="formsJobTab"]').textContent).toBe(fr.formsJobTab);
+    expect(mount.querySelector('[data-i18n="formsRentalTab"]').textContent).toBe(fr.formsRentalTab);
+    expect(mount.querySelector('[data-i18n="formsCommunityTab"]').textContent).toBe(fr.formsCommunityTab);
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    // 7. Reset wipes all fictional fields and returns to clinic tab
+    ctrl.reset();
+    expect(ctrl.getState().activeTab).toBe('clinic');
+    expect(ctrl.getState().values.clinicLast).toBe('');
+    expect(ctrl.getState().values.jobPosition).toBe('');
+    expect(ctrl.getState().values.rentalUnit).toBe('');
   }, 15000);
 });

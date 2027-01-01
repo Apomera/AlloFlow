@@ -1358,67 +1358,36 @@
             : null;
           var exGrid = exEl('div', { class: 'tw-ex-grid' }, [
             exEl('div', { class: 'tw-ex-card tw-ex-weak', 'data-tw-exemplar-weak': '1' }, [
-              exEl('span', { class: 'tw-ex-badge tw-ex-badge-weak', text: '\u2717 NEEDS REVISION (Weak Draft)' }),
+              exEl('span', { class: 'tw-ex-badge tw-ex-badge-weak', text: 'First draft' }),
               exEl('p', { class: 'tw-ex-body', text: ex.weak }),
               weakList,
             ].filter(Boolean)),
             exEl('div', { class: 'tw-ex-card tw-ex-strong', 'data-tw-exemplar-strong': '1' }, [
-              exEl('span', { class: 'tw-ex-badge tw-ex-badge-strong', text: '\u2713 STRONG MODEL (Exemplar)' }),
+              exEl('span', { class: 'tw-ex-badge tw-ex-badge-strong', text: 'Revised draft' }),
               exEl('p', { class: 'tw-ex-body', text: ex.strong }),
               strongList,
             ].filter(Boolean)),
           ]);
-          var checkRows = (Array.isArray(ex.checks) && ex.checks.length ? ex.checks : [
-            { label: 'Clear claim or topic opening', weakPass: false, strongPass: true },
-            { label: 'Specific details or evidence', weakPass: false, strongPass: true },
-            { label: 'Transitions & complete sentences', weakPass: false, strongPass: true },
-          ]).map(function (ck) {
+          var checkRows = (ex.checks || []).map(function (ck) {
+            var appearsIn = ck.weakPass ? (ck.strongPass ? 'Both drafts' : 'First draft') : (ck.strongPass ? 'Revised draft' : 'Neither draft');
             return exEl('li', { class: 'tw-ex-check-row' }, [
               exEl('span', { class: 'tw-ex-ck-lbl', text: ck.label }),
-              exEl('span', { class: 'tw-ex-ck-val', text: 'Weak: ' + (ck.weakPass ? '\u2713' : '\u2717') + '  \u00b7  Strong: ' + (ck.strongPass ? '\u2713' : '\u2717') }),
+              exEl('span', { class: 'tw-ex-ck-val', text: appearsIn }),
             ]);
           });
-          var liveRow = exEl('div', { class: 'tw-ex-live-row', 'data-tw-exemplar-live': '1' });
-          var exChecklist = exEl('div', { class: 'tw-ex-checklist', 'data-tw-exemplar-checklist': '1' }, [
-            exEl('p', { class: 'tw-ex-ck-head', text: 'Deterministic Structural Checklist (Weak vs. Strong Model):' }),
+          var exChecklist = checkRows.length ? exEl('div', { class: 'tw-ex-checklist', 'data-tw-exemplar-checklist': '1' }, [
+            exEl('p', { class: 'tw-ex-ck-head', text: 'Where can you find each feature?' }),
             exEl('ul', { class: 'tw-ex-ck-list' }, checkRows),
-            liveRow,
-          ]);
-          var exPanel = exEl('details', { class: 'tw-exemplar-panel', 'data-tw-exemplar': '1', open: true }, [
-            exEl('summary', { class: 'tw-ex-summary', text: 'Compare Models: Weak vs. Strong Exemplar (Annotated)' }),
+          ]) : null;
+          // The writing editor already has a live checklist. Keep these examples optional.
+          var exPanel = exEl('details', { class: 'tw-exemplar-panel', 'data-tw-exemplar': '1' }, [
+            exEl('summary', { class: 'tw-ex-summary', text: 'Compare a first draft with a revision' }),
             exGrid,
             exChecklist,
-          ]);
-          var refreshLive = function () {
-            var ed = ctx.root.querySelector('[data-tw-editor]');
-            var val = ed ? String(ed.value || '').trim() : '';
-            var words = val ? val.split(/\s+/).filter(Boolean) : [];
-            var minW = Math.max(3, Number(item.minWords) || 12);
-            var hasBounds = /^[A-Z"\u201c]/.test(val) && /[.!?]["'\u201d]?$/.test(val);
-            var low = val.toLowerCase();
-            var tBank = Array.isArray(item.transitionBank) ? item.transitionBank : [];
-            var hasTrans = /\b(?:first|next|then|finally|because|however|although|therefore|for example|in addition|also|overall|consequently|whereas|specifically|according to)\b/i.test(val)
-              || tBank.some(function (t) { return low.indexOf(String(t || '').toLowerCase().replace(/,$/, '')) >= 0; });
-            var wb = Array.isArray(item.wordBank) ? item.wordBank : [];
-            var wbHits = wb.filter(function (w) { return w && low.indexOf(String(w).toLowerCase()) >= 0; }).length;
-            liveRow.textContent = '';
-            var pills = [
-              { ok: words.length >= minW, text: 'Word goal (' + words.length + '/' + minW + '+)' },
-              { ok: hasBounds, text: 'Complete sentences' },
-              { ok: hasTrans, text: 'Academic transition' },
-            ];
-            if (wb.length) pills.push({ ok: wbHits >= 2, text: 'Word bank (' + wbHits + '/2+)' });
-            liveRow.appendChild(exEl('span', { class: 'tw-ex-live-lbl', text: 'Your draft now: ' }));
-            pills.forEach(function (pl) {
-              liveRow.appendChild(exEl('span', { class: 'tw-ex-pill' + (pl.ok ? ' is-ok' : ''), text: (pl.ok ? '\u2713 ' : '\u25CB ') + pl.text }));
-            });
-          };
+          ].filter(Boolean));
           var anchorNode = ctx.root.querySelector('[data-tw-combine-warmup]') || ctx.root.querySelector('.tw-levels') || ctx.root.querySelector('[data-tw-editor]');
           if (anchorNode && anchorNode.parentNode) anchorNode.parentNode.insertBefore(exPanel, anchorNode);
           else ctx.root.appendChild(exPanel);
-          var edNode = ctx.root.querySelector('[data-tw-editor]');
-          if (edNode) edNode.addEventListener('input', refreshLive);
-          refreshLive();
         } catch (_) {}
       }
       if (!ctx || typeof ctx.readAloud !== 'function') return handle;
@@ -1522,7 +1491,7 @@
   }
 
   var READ_ALOUD_CSS = '[data-read-aloud-btn][aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}[data-read-aloud-btn]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}@media (forced-colors:active){[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;border:2px solid Highlight;background:Highlight;color:HighlightText}}@media print{[data-read-aloud-btn]{display:none!important}}';
-  var WRITING_EXEMPLAR_CSS = '.tw-exemplar-panel{margin:10px 0;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft)}.tw-ex-summary{font-weight:800;cursor:pointer}.tw-ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}.tw-ex-card{padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card)}.tw-ex-weak{border-color:#9a3412}.tw-ex-strong{border-color:#15803d}.tw-ex-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.78rem;font-weight:800;margin-bottom:6px}.tw-ex-badge-weak{background:#fff7ed;color:#9a3412;border:1px solid #9a3412}.tw-ex-badge-strong{background:#ecfdf5;color:#065f46;border:1px solid #15803d}.tw-ex-body{margin:0 0 6px;font-size:.96rem;line-height:1.45}.tw-ex-notes{margin:0;padding-left:1.1rem;font-size:.86rem;line-height:1.4}.tw-ex-checklist{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card)}.tw-ex-ck-head{margin:0 0 4px;font-size:.86rem;font-weight:700}.tw-ex-ck-list{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:4px}.tw-ex-check-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:.86rem;border-bottom:1px dashed var(--line);padding-bottom:3px}.tw-ex-ck-val{font-weight:700}.tw-ex-live-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.tw-ex-live-lbl{font-size:.82rem;font-weight:700}.tw-ex-pill{display:inline-block;padding:2px 8px;border-radius:999px;border:1.5px solid var(--line);font-size:.8rem;font-weight:700}.tw-ex-pill.is-ok{border-color:#15803d;color:#065f46}';
+  var WRITING_EXEMPLAR_CSS = '.tw-exemplar-panel{margin:10px 0;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft)}.tw-ex-summary{font-weight:800;cursor:pointer;min-height:44px;padding-block:.5rem}.tw-ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:10px 0}.tw-ex-card{min-width:0;overflow-wrap:anywhere;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card)}.tw-ex-weak{border-color:#9a3412}.tw-ex-strong{border-color:#15803d}.tw-ex-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.78rem;font-weight:800;margin-bottom:6px}.tw-ex-badge-weak{background:#fff7ed;color:#9a3412;border:1px solid #9a3412}.tw-ex-badge-strong{background:#ecfdf5;color:#065f46;border:1px solid #15803d}.tw-ex-body{margin:0 0 6px;font-size:.96rem;line-height:1.45}.tw-ex-notes{margin:0;padding-inline-start:1.1rem;font-size:.86rem;line-height:1.4}.tw-ex-checklist{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card)}.tw-ex-ck-head{margin:0 0 4px;font-size:.86rem;font-weight:700}.tw-ex-ck-list{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:4px}.tw-ex-check-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:.86rem;border-bottom:1px dashed var(--line);padding-bottom:3px}.tw-ex-ck-val{font-weight:700}';
 
   function fileName(title, mode, learner) {
     var base = slug(title || 'choice-packet', 48);

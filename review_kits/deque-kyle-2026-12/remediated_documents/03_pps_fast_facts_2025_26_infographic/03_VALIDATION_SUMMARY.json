@@ -57,8 +57,8 @@
     },
     "brf": {
       "file": "08_BRAILLE_GRADE1.brf",
-      "bytes": 6325,
-      "sha256": "b6fb9d3579b5910ac0e5c9d051707563ba38de9367e2b899bc7b7a655c2adb1b",
+      "bytes": 5839,
+      "sha256": "8b1985546774e309733a64a474b0ab64ebd0fc173b9efc31377862b2c210e9e8",
       "standard": "UEB-Grade-1",
       "engine": "fallback-nabcc",
       "reviewRequired": true

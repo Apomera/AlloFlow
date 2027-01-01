@@ -1088,7 +1088,13 @@
             ],
             "correctAnswer": "He could not explain what force would move the continents",
             "conceptLabel": "evidence needs mechanism",
-            "studyKey": "question-e8c75137fc"
+            "studyKey": "question-e8c75137fc",
+            "optionFeedback": [
+              "Matching fossils helped Wegener make his case. What question was still open even if those fossils matched?",
+              "A map can suggest a fit. What would a scientist still want to know about the movement itself?",
+              "Wegener offered evidence that continents had moved. His model lacked a convincing way to make them move.",
+              "Think about the evidence and the model. What part of the process still needed an explanation?"
+            ]
           },
           {
             "type": "mcq",
@@ -1100,7 +1106,18 @@
               "A past land connection explains the pattern better than an ocean crossing"
             ],
             "correctAnswer": "A past land connection explains the pattern better than an ocean crossing",
-            "conceptLabel": "fossil evidence"
+            "conceptLabel": "fossil evidence",
+            "optionFeedback": [
+              "Imagine a continent splitting in two after a species leaves fossils there. Where might those fossils end up?",
+              "Finding the same fossils in two places tells us where remains were found. Does it show an animal swimming between them?",
+              "Picture a fossil forming first and the ocean opening later. Could the rocks be older than the water between them?",
+              "The fossil sites line up when the land is joined. The same species could have lived in this area before the ocean opened."
+            ],
+            "transferPrompt": "Two coasts far apart today have matching fossils of a land plant in rocks of the same age. How could plate movement explain the match? What other evidence would help you check?",
+            "transferCriteria": [
+              "I explained where the land might have been when the plant lived.",
+              "I named another pattern I could compare across the two coasts."
+            ]
           },
           {
             "type": "mcq",
@@ -1113,7 +1130,13 @@
             ],
             "correctAnswer": "Convergent — India is pushing into Asia and both crumple upward",
             "conceptLabel": "boundary types",
-            "studyKey": "question-7b1dd7fcdd"
+            "studyKey": "question-7b1dd7fcdd",
+            "optionFeedback": [
+              "India and Asia move toward each other. The collision thickens the crust and pushes rock upward.",
+              "Pull your hands apart. Would that squeeze rock layers together or open a gap?",
+              "Slide two books past each other. What motion would make the pages bunch up and rise?",
+              "Folded rock layers can rise when squeezed. Which plate motion could do that?"
+            ]
           },
           {
             "type": "mcq",
@@ -1126,7 +1149,13 @@
             ],
             "correctAnswer": "Sea-floor spreading discovered by mapping the ocean bottom",
             "conceptLabel": "evidence needs mechanism",
-            "studyKey": "question-09b7c3d386"
+            "studyKey": "question-09b7c3d386",
+            "optionFeedback": [
+              "A better outline helps test the fit. What evidence would show how the ground beneath the ocean moves?",
+              "New crust forms at ocean ridges and moves away on both sides. This showed that the ocean floor itself moves.",
+              "Fossils tell us where land may once have joined. What discovery gave a way for it to separate?",
+              "Look for a pattern scientists could map near the surface. Could a drill reach the core?"
+            ]
           },
           {
             "type": "mcq",
@@ -1138,7 +1167,18 @@
               "A few centimeters a year — about as fast as fingernails grow"
             ],
             "correctAnswer": "A few centimeters a year — about as fast as fingernails grow",
-            "conceptLabel": "rate of plate motion"
+            "conceptLabel": "rate of plate motion",
+            "optionFeedback": [
+              "At that rate, how far would a city move in a week? Compare that with changes people actually notice.",
+              "A fault can stick while the plate keeps moving. What builds up before a sudden slip?",
+              "One kilometer is 100,000 centimeters. Compare that distance with the everyday growth example in the reading.",
+              "Most plates move only a small distance each year. Over millions of years those small moves add up."
+            ],
+            "transferPrompt": "Two points on separate plates move 3 centimeters farther apart each year. If that rate stays steady, how much farther apart will they be after 100 years? Give your answer in meters.",
+            "transferCriteria": [
+              "I used the yearly change and the number of years.",
+              "I converted centimeters to meters and included the unit."
+            ]
           },
           {
             "type": "shortAnswer",

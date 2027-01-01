@@ -3246,7 +3246,7 @@
               saveWordBank(current, props.readingScope); setWordBank(loadWordBank(props.readingScope));
               [READER_BM_KEY, READER_POS_KEY].forEach(function (key) { var oldMap = readMap(key), nowMap = readMap(readerStorageKey(key, props.readingScope)); Object.keys(oldMap).forEach(function (slug) { if (nowMap[slug] == null) nowMap[slug] = oldMap[slug]; }); writeMap(readerStorageKey(key, props.readingScope), nowMap); });
               setBookmarks(loadBookmarks(book.slug, props.readingScope));
-              props.addToast && props.addToast('Older device words and bookmarks copied to this profile. The originals are preserved.', 'info');
+              props.addToast && props.addToast(tr('readinglib_legacy_imported_toast', 'Older device words and bookmarks copied to this profile. The originals are preserved.'), 'info');
             } }, tr('readinglib_import_legacy', 'Import older device words & bookmarks')) : null,
             wordBank.length === 0 ? e('div', { className: 'text-sm text-slate-500 italic py-4 text-center' },
               tr('readinglib_words_empty', 'No words yet — turn on Define mode and tap any word in a book.')) :
@@ -4969,7 +4969,7 @@
         document.body.removeChild(a);
         setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
         setCiteMsg(tr('readinglib_wc_exported', 'Printable Country Fact Sheet downloaded (zero-script HTML).'));
-        if (props.addToast) props.addToast(country.name + ' fact sheet downloaded.', 'success');
+        if (props.addToast) props.addToast(tr('readinglib_country_fact_sheet_downloaded', '{country} fact sheet downloaded.').replace('{country}', country.name), 'success');
       } catch (_) {
         setCiteMsg(tr('readinglib_wc_export_err', 'Could not download the fact sheet right now.'));
       }
@@ -5377,7 +5377,7 @@
       var cite = dataMod.formatCitation(art);
       var done = function () {
         setStatusMsg('Citation copied: ' + cite);
-        props.addToast && props.addToast('Elementary citation copied.', 'success');
+        props.addToast && props.addToast(tr('readinglib_elementary_citation_copied', 'Elementary citation copied.'), 'success');
       };
       try {
         if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -5401,7 +5401,7 @@
         a.remove();
         setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
         setStatusMsg('Saved printable Mini Fact Sheet for ' + art.title + '.');
-        props.addToast && props.addToast('Saved Mini Fact Sheet (' + art.title + ').', 'success');
+        props.addToast && props.addToast(tr('readinglib_mini_fact_sheet_saved', 'Saved Mini Fact Sheet ({title}).').replace('{title}', art.title), 'success');
       } catch (_) {
         setStatusMsg('Could not save Mini Fact Sheet.');
       }
@@ -5497,7 +5497,7 @@
             e('p', { className: 'text-lg leading-relaxed text-slate-900' }, tab.text)
           ),
           // Interactive Glossary Words
-          e('section', { 'aria-label': 'Words to know', className: 'rounded-2xl border border-teal-200 bg-teal-50/70 p-4 space-y-2' },
+          e('section', { 'aria-label': tr('readinglib_words_to_know_aria', 'Words to know'), className: 'rounded-2xl border border-teal-200 bg-teal-50/70 p-4 space-y-2' },
             e('div', { className: 'text-sm font-extrabold text-teal-950' }, '💡 Words to Know (tap any word to read or hear its meaning)'),
             e('div', { className: 'flex flex-wrap gap-2' },
               activeArticle.glossary.map(function (g) {

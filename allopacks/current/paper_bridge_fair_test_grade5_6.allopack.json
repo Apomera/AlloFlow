@@ -1306,7 +1306,18 @@
               "The waiting time after adding a counter: shorter or longer."
             ],
             "correctAnswer": "The paper shape: flat or accordion-folded.",
-            "conceptLabel": "fair-test variable control"
+            "conceptLabel": "fair-test variable control",
+            "optionFeedback": [
+              "Each run uses a new sheet of the same paper. The team changes how it folds the sheet to compare two shapes.",
+              "Find the 10 cm mark in the method. Does the team move either support between the two tests?",
+              "Look at where the team gets every fresh sheet. Would thicker paper let the team isolate the effect of folding?",
+              "Count the seconds after each counter goes in. Does the time rule change when the team switches designs?"
+            ],
+            "transferPrompt": "Two ramps have the same length and surface. One starts 10 cm high and one starts 20 cm high. What changes? What stays the same?",
+            "transferCriteria": [
+              "I named the feature that changes.",
+              "I gave one feature that stays the same."
+            ]
           },
           {
             "type": "mcq",
@@ -1318,7 +1329,18 @@
               "17 counters, by adding the last successful count to the first failing count."
             ],
             "correctAnswer": "8 counters, because this was the last count meeting the full success rule.",
-            "conceptLabel": "measurement rule (last successful count)"
+            "conceptLabel": "measurement rule (last successful count)",
+            "optionFeedback": [
+              "The ninth counter went in. Did the cup stay in place for all five seconds after that?",
+              "Eight counters passed every rule. The cup slipped on the ninth, so eight is the last count the team can record.",
+              "Check the trial at eight counters. Which part of the rule, if any, failed then?",
+              "The cup stays loaded between steps. If you add two counts together, which counters would you count twice?"
+            ],
+            "transferPrompt": "A model shelf must hold each load for ten seconds. It holds five books for ten seconds and tilts at six books after seven seconds. What do you record?",
+            "transferCriteria": [
+              "I gave the last passing number of books.",
+              "I used the time rule to explain my choice."
+            ]
           },
           {
             "type": "mcq",
@@ -1330,7 +1352,18 @@
               "Use a new folded sheet of thicker paper and narrow the support gap."
             ],
             "correctAnswer": "Use a fresh sheet of the same paper with the same fold, cup, supports, and loading rule.",
-            "conceptLabel": "repeated fresh-sheet trials"
+            "conceptLabel": "repeated fresh-sheet trials",
+            "optionFeedback": [
+              "Rereading a number can catch a copying error. What new observation would you collect by reading the same number twice?",
+              "Look at the creases that the first load left behind. Would the sheet start in the same condition as before?",
+              "A fresh sheet resets the test. Keeping the paper type, folds, cup, gap and loading rule the same makes this a repeat.",
+              "List the changes to the sheet and supports. Which ones would make it hard to compare the new count with the old one?"
+            ],
+            "transferPrompt": "A class tests how much water a dry sponge absorbs in ten seconds. Describe a fair repeat after the first sponge is wet.",
+            "transferCriteria": [
+              "I explained how to start with the same condition.",
+              "I kept the soaking time and sponge type the same."
+            ]
           },
           {
             "type": "mcq",
@@ -1342,7 +1375,18 @@
               "Under these conditions, all three folded trials had higher last successful counts than the flat trials; other materials and setups remain untested."
             ],
             "correctAnswer": "Under these conditions, all three folded trials had higher last successful counts than the flat trials; other materials and setups remain untested.",
-            "conceptLabel": "evidence-bounded conclusion"
+            "conceptLabel": "evidence-bounded conclusion",
+            "optionFeedback": [
+              "Name the quantity the team counted. What would it need to measure to make a claim about the paper material itself?",
+              "Compare the three flat counts. Could the same setup give slightly different results on separate runs?",
+              "Compare the smallest folded count with the largest flat count. What do the other four trials add to the evidence?",
+              "Even the lowest folded count, 10, exceeds the highest flat count, 7. That supports a claim about these six trials."
+            ],
+            "transferPrompt": "Three toy cars on one track roll 12, 14 and 13 cm. On a second track they roll 15, 18 and 16 cm. Give a conclusion and a limit.",
+            "transferCriteria": [
+              "I used a measurement from each track.",
+              "I limited my claim to what these trials tested."
+            ]
           },
           {
             "type": "shortAnswer",

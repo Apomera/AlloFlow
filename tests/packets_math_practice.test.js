@@ -117,7 +117,9 @@ describe('the two practice activities in the engine', () => {
     // 2026-11-12: the three vocabulary activities (packet_vocab_builder.js) joined them; tests/packet_vocab_adapter.test.js covers them.
     // 2026-11-12: and the two picture activities of vocabulary files (tests/packets_vocab_pictures.test.js).
     // 2026-11-16: and Read along, the one activity of a read-along file (packet_read_along_builder.js; tests/packets_read_along_2026_11_16.test.js).
-    expect(Object.keys(TH.CHECK_ADAPTERS).sort()).toEqual(['math_ccc', 'math_computation', 'math_rehearsal', 'missing_number', 'quantity_discrimination', 'read_along', 'symbol_runner', 'vocab_blank', 'vocab_meaning', 'vocab_picture', 'vocab_picture_word', 'vocab_word']);
+    const adapterFiles = readdirSync('word_sounds_take_home/check_adapters').filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
+    expect(Object.keys(TH.CHECK_ADAPTERS).sort()).toEqual(adapterFiles);
+    expect(adapterFiles).toEqual(expect.arrayContaining(['math_ccc', 'math_computation', 'math_rehearsal', 'missing_number', 'quantity_discrimination', 'read_along', 'symbol_runner', 'vocab_blank', 'vocab_meaning', 'vocab_picture', 'vocab_picture_word', 'vocab_word']));
     expect(readdirSync('word_sounds_take_home/check_adapters').filter((f) => /^math_(ccc|rehearsal)\.js$/.test(f)).sort()).toEqual(['math_ccc.js', 'math_rehearsal.js']);
     for (const id of ['math_ccc', 'math_rehearsal']) {
       expect(TH.ADAPTERS[id], id).toBeUndefined();
@@ -379,7 +381,8 @@ describe('the file', () => {
       // Re-pinned 2026-12-09 from 225000 (253,014 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
       // Re-pinned 2026-12-12 from 265000 (277,734 B): collision-free parallel examples, 5-grouped strategy teachCard, 2-teach adult cap, plus concurrent loader additions.
       // 2026-12-25: re-pinned from 290000 (~308.6 KB) for takeHomeMathFactCore, extended math diagnostics, try-1/2 copy cue, 14-lang glossaries & keypad.
-      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(320000);
+      // 2027-01-01, measured 319,532 / 320,189 bytes with the shared player and restored math fact support.
+      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(made === ccc ? 320000 : 320500);
       expect(lessonOf(html)).toMatchObject({ mode: 'practice', audio: {}, images: {}, submit: null });
       // Its answers are the arithmetic of its facts.
       for (const it of lessonOf(html).blocks[0].items) {
@@ -888,7 +891,7 @@ describe('the page, run in jsdom with the scripts it names', () => {
     expect(page.ticks()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => ['7 ' + X + ' ' + k, k !== 8]));
     expect(page.$('known-hint').textContent).toBe('Chosen from the teaching order: a fact is chosen when it, or its turnaround, is in a set that comes earlier. Change the choices to fit the student.');
     expect(page.$('known-line').textContent).toBe('New fact in this file: 7 ' + X + ' 8.');
-    expect(page.$('known-sub').textContent).toBe('12 cards. 8 are facts the student knows.');
+    expect(page.$('known-sub').textContent).toBe('1 new fact and 5 review facts · 12 cards total (4 new, 8 review).');
     page.tick('7 ' + X + ' 6', false);
     expect(page.$('known-line').textContent).toBe('New facts in this file: 7 ' + X + ' 6 and 7 ' + X + ' 8.');
     const savedDraftRaw = page.w.localStorage.getItem(DRAFT_KEY);
@@ -898,9 +901,9 @@ describe('the page, run in jsdom with the scripts it names', () => {
     await page.made();
     expect(page.seen('summary')).toBe(true);
     const rows = page.rows();
-    expect(rows.Facts).toBe('Multiplication: ' + X + ' 7. 10 facts.');
+    expect(rows['Starting set']).toBe('Multiplication: ' + X + ' 7. 10 facts.');
     expect(rows.How).toMatch(/^Rehearsal with known facts\. New facts: 7 × 6 and 7 × 8\. Known facts: .+\.$/);
-    expect(rows.Cards).toBe('24 cards. 16 are facts the student knows. Each new fact is asked 4 times, and shown with its answer the first time.');
+    expect(rows.Cards).toBe('2 new facts and 8 review facts · 24 cards total (8 new, 16 review). Each new fact is asked 4 times, and shown with its answer the first time.');
     expect(rows.Clock).toBe('None.');
     expect(rows.File).toMatch(/^math-facts-mul-7-rehearsal\.html, \d+ KB\.$/);
     expect(page.$('try').getAttribute('href')).toMatch(/^packets-try\.html#blob:/);
@@ -921,6 +924,27 @@ describe('the page, run in jsdom with the scripts it names', () => {
     expect([again.seen('step-2'), again.ticks().filter(([, on]) => !on).map(([f]) => f)]).toEqual([true, ['7 ' + X + ' 6', '7 ' + X + ' 8']]);
     again.$('forget').click();
     expect([again.w.localStorage.getItem(KEY), again.seen('step-1'), again.$('forget-said').textContent]).toEqual([null, true, 'Done. The page is back to how it started.']);
+  });
+
+  it('offers one read-aloud switch and can turn off either older voice preference', async () => {
+    for (const voice of ['deviceVoice', 'readAloud']) {
+      const page = openPage({ storage: { [KEY]: JSON.stringify({
+        v: 1, kind: 'mul', sets: { mul: 'mul-7' }, method: 'ccc', [voice]: true
+      }) } });
+      page.$('next-1').click();
+      expect(page.$('f-read-aloud').checked, voice).toBe(true);
+      expect(page.$('mp-device-voice')).toBeNull();
+      expect(page.$('math-help-now').textContent.match(/Read aloud/g)).toHaveLength(1);
+      if (voice === 'deviceVoice') page.$('f-read-aloud').click();
+      page.$('next-2').click();
+      await page.made();
+      expect(page.seen('summary')).toBe(true);
+      const file = page.built();
+      expect(lessonOf(file).deviceVoice === true).toBe(voice === 'readAloud');
+      expect(page.rows()['Read aloud'] !== undefined).toBe(voice === 'readAloud');
+      expect(verify.verifyPacket(file).result).toBe('closed');
+      expect(page.asked).toEqual([]);
+    }
   });
 
   it('says why a rehearsal file cannot be made yet, and makes a cover, copy, compare file of the same set', async () => {
@@ -950,7 +974,7 @@ describe('the page, run in jsdom with the scripts it names', () => {
     page.choose('set', 'add-doubles');
     page.$('next-1').click();
     page.choose('method', 'rehearsal');
-    expect(page.$('known-sub').textContent).toBe('36 cards. 24 are facts the student knows. Only 1 fact is chosen, so 3 + 0 and 0 + 1 from + 0 and + 1, the set before, are used as known facts too. 5 more new facts wait for another file: 5 + 5, 6 + 6, 7 + 7, 8 + 8 and 9 + 9.');
+    expect(page.$('known-sub').textContent).toBe('3 new facts and 3 review facts · 36 cards total (12 new, 24 review). Only 1 fact is chosen, so 3 + 0 and 0 + 1 from + 0 and + 1, the set before, are used as known facts too. 5 more new facts wait for another file: 5 + 5, 6 + 6, 7 + 7, 8 + 8 and 9 + 9.');
     page.wordsAreRight();
     expect(page.asked).toEqual([]);
   });
@@ -1197,6 +1221,80 @@ describe('the front door', () => {
 });
 
 describe('recall-first option and non-spoiling scaffolded math worksheets', () => {
+  it('offers two optional hints without marking helped recall as independent', async () => {
+    const lesson = MP.lessonFromMathPractice({ loader: TH, mode: 'ccc', facts: '7 x 8, 6 x 7', recallFirst: true });
+    const original = JSON.stringify(lesson);
+    const { html } = MP.buildMathPracticePacket({ lesson, loader: TH, includeWordProblems: true, includeStrategyHints: true });
+    expect(JSON.stringify(lesson)).toBe(original);
+    expect(verify.verifyPacket(html).result).toBe('closed');
+    const t = play(html);
+    t.start();
+    const panel = t.q('[data-mp-strategy-hint]');
+    const toggle = panel.querySelector('summary');
+    const steps = [...panel.querySelectorAll('li')];
+    expect(t.q('[data-mp-word-story]').textContent).toContain('7');
+    expect(panel.open).toBe(false);
+    toggle.click();
+    expect(panel.open).toBe(true);
+    expect(steps.map((li) => li.hidden)).toEqual([false, true]);
+    expect(steps[0].textContent).toContain('(5 ' + X + ' 8) + (2 ' + X + ' 8)');
+    toggle.click();
+    toggle.click();
+    const more = panel.querySelector('[data-mp-hint-more]');
+    more.click();
+    expect(steps[1].textContent).toContain('40 + 16');
+    expect(steps[1].hidden).toBe(false);
+    expect(t.d.activeElement).toBe(steps[1]);
+    expect(more.hidden).toBe(true);
+    t.type('56');
+    expect(panel.hidden || !panel.isConnected).toBe(true);
+    t.next();
+    expect(t.q('[data-mp-strategy-hint]').open).toBe(false);
+    t.type('42');
+    t.next();
+    expect(t.d.getElementById('app').textContent).toContain('without a hint');
+    const csv = t.csv(), json = t.json();
+    expect(TH.parseResult(json)).toMatchObject({ ok: true, integrity: 'ok' });
+    const [header, helped, solo] = parseCsv(csv.body);
+    const field = (row, key) => row[header.indexOf(key)];
+    expect(field(helped, 'supports')).toBe('math_hint:1');
+    expect(field(helped, 'first_try')).toBe('0');
+    expect(field(solo, 'first_try')).toBe('1');
+    // A legacy result has the strategy token, but still claims a first try.
+    const older = parseCsv(csv.body).slice(0, 3);
+    older[1][header.indexOf('first_try')] = '1';
+    older[1][header.indexOf('supports')] = 'strategy_hint:1';
+    const legacy = older.map((r) => r.map((v) => '"' + v.replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    expect(field(parseCsv(legacy)[1], 'first_try')).toBe('1');
+    for (const [text, name] of [[csv.body, csv.name], [legacy, 'older.csv'], [JSON.stringify(json), 'current.json']]) {
+      const readBack = await reader.read(text, { name, lastModified: Date.UTC(2027, 0, 1) });
+      expect(readBack.ok).toBe(true);
+      const out = readBack.sessions[0];
+      expect(out.summary).toMatchObject({ attempted: 2, correct: 2, firstTry: 1 });
+      expect(reader.mathTeachingReport([out]).evidence).toEqual(expect.arrayContaining([
+        expect.objectContaining({ key: 'independent', count: 1 }),
+        expect.objectContaining({ key: 'prompted', count: 1, helped: 1 }),
+      ]));
+    }
+  });
+
+  it('offers usable prompts for the whole-number sets without reading an answer as a hint', () => {
+    for (const f of MP.FAMILIES.flatMap((family) => family.facts)) {
+      const hints = MP.buildStrategyHintSteps(f);
+      expect(hints).toHaveLength(2);
+      expect(hints.join(' ')).not.toMatch(/NaN|undefined|nonzero number|equals 0|leaves 0|any nonzero number is 0/);
+      expect(MP.buildContextualWordProblem(f)).toMatch(/\?$/);
+    }
+    for (const [expr, answer] of [['20 x 4', '80'], ['10 + 20', '30'], ['6 + 4', '10']]) {
+      expect(MP.buildStrategyHintSteps(expr).join(' ')).not.toContain(answer);
+    }
+    expect(MP.buildStrategyHintSteps('0 + 0').join(' ')).not.toMatch(/nonzero/);
+    for (const f of [{ a: 7, b: 0, op: 'div' }, { a: 7, b: 3, op: 'div' }, { a: 2, b: 4, op: 'sub' }, { allowExtended: true, word: '4 + 2' }]) {
+      expect(MP.buildStrategyHintSteps(f)).toEqual([]);
+      expect(MP.buildContextualWordProblem(f)).toBe('');
+    }
+  });
+
   it('plans and plays recall-first math_ccc and math_rehearsal packets with every card starting covered (study: false)', () => {
     const cccPlan = MP.planMathPractice({ mode: 'ccc', factSet: 'mul-7', recallFirst: true });
     expect(cccPlan.recallFirst).toBe(true);

@@ -4,7 +4,7 @@
 //   Connected 3-Part Performance Tasks (carry-through consistency + partial credit 0/3-3/3), and
 //   K-5 Contextual Word-Problem Transfer + 2-Step Strategy Hint Ladder.
 // - Wave 18B: Live CRA Studio #12 (Data, Statistics & Probability), 23 Visual Math Routines (3 new 6-12 routines +
-//   studio links), Studio Hub (12 studios / 50 skills), and Pathway Step 17 -> packets-data-teach.html.
+//   studio links), Studio Hub (12 studios / 50 skills), and Pathway Step 19 -> packets-data-teach.html.
 // - Wave 18C: Student-facing Calm Math Growth & Resolved Celebrations (packets-my-progress), Class PLC Math Heatmap +
 //   .docx, 5-Day Tiered Math CRA Rotation Planner + .docx, Studio #12 routing across MI/Reader/Triage/LessonBlock/SiteBuilder.
 import { describe, it, expect, afterEach } from 'vitest';
@@ -297,13 +297,14 @@ describe('Wave 18 — 1. Wave 18A: HS Equivalence Engine, 3-Part Performance Tas
 
     // Maker HTML & UI checkboxes + Printable worksheet story opt-in
     const mpHtml = read('packets-math-practice.html');
-    expect(mpHtml).toContain('<span id="file-count">fifteen</span>');
+    expect(mpHtml).toContain('<span id="file-count">twenty</span>');
     expect(mpHtml).toContain('id="f-word-problems"');
     expect(mpHtml).toContain('id="f-strategy-hints"');
     expect(mpHtml).not.toMatch(/\sstyle\s*=/i);
 
     const makerDom = new JSDOM(mpHtml, { url: 'http://localhost/packets-math-practice.html', runScripts: 'outside-only' });
     openedDoms.push(makerDom.window);
+    expect(1 + makerDom.window.document.head.querySelectorAll('script[src], link[rel="stylesheet"], link[rel="icon"]').length).toBe(20);
     makerDom.window.AlloWordSoundsTakeHome = Loader;
     makerDom.window.AlloPacketMathPractice = MP;
     makerDom.window.AlloPacketZip = Zip;
@@ -362,7 +363,7 @@ describe('Wave 18 — 2. Wave 18B: Data/Stats/Prob CRA Studio #12, 23 Visual Mat
     assertVerifyClosed(exitHtml);
   });
 
-  it('Visual Math Routines ships 23 routines (3 new 6-12 routines + studioHref/studioLabel on all 23 + VerifyCore closed 0/0), Studio Hub lists 12 studios / 50 skills & Pathway Step 17 routes to Data Studio', () => {
+  it('Visual Math Routines ships 23 routines (3 new 6-12 routines + studioHref/studioLabel on all 23 + VerifyCore closed 0/0), Studio Hub lists 12 studios / 50 skills & Pathway Step 19 routes to Data Studio', () => {
     expect(Routines.routines.length).toBe(23);
     const byId = Object.fromEntries(Routines.routines.map((r) => [r.id, r]));
     expect(byId['linear-systems-intersect'].studioHref).toBe('packets-coord-teach.html');
@@ -395,18 +396,40 @@ describe('Wave 18 — 2. Wave 18B: Data/Stats/Prob CRA Studio #12, 23 Visual Mat
     expect(StudioHub.SKILL_CATALOG.length).toBe(50);
     expect(StudioHub.LIVE_TEACH_STUDIOS.some((s) => s.href === 'packets-data-teach.html')).toBe(true);
 
-    // Pathway Step 17 -> packets-data-teach.html
-    const pwDom = new JSDOM(read('packets-math-pathway.html'), { runScripts: 'outside-only', url: 'http://localhost/packets-math-pathway.html' });
+    // Load the real controller and check the rendered destination, including the lesson selection.
+    const pwDom = new JSDOM(read('packets-math-pathway.html'), {
+      runScripts: 'outside-only', url: 'http://localhost/packets-math-pathway.html#step=19&zen=0'
+    });
     openedDoms.push(pwDom.window);
     const ctx = pwDom.getInternalVMContext();
-    vm.runInContext(read('packets_math_pathway_bank.js'), ctx, { filename: 'packets_math_pathway_bank.js' });
-    vm.runInContext(read('packets_math_pathway_engine.js'), ctx, { filename: 'packets_math_pathway_engine.js' });
-    ctx.AlloPacketManipulatives = ctx.AlloPacketManipulatives || { mount: () => {} };
-    vm.runInContext(read('packets-math-pathway.js'), ctx, { filename: 'packets-math-pathway.js' });
-    if (pwDom.window.document.readyState === 'loading') {
-      pwDom.window.document.dispatchEvent(new pwDom.window.Event('DOMContentLoaded'));
+    const doc = pwDom.window.document;
+    pwDom.window.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
+    pwDom.window.fetch = async () => { throw new Error('Offline'); };
+    for (const script of doc.querySelectorAll('script[src]')) {
+      const filename = script.getAttribute('src').split('?')[0];
+      vm.runInContext(read(filename), ctx, { filename });
     }
-    expect(pwDom.window.AlloMathPathwayUi.resolveLiveStudioForStep({ step: 17 }).href).toContain('packets-data-teach.html');
+    if (doc.readyState === 'loading') doc.dispatchEvent(new pwDom.window.Event('DOMContentLoaded'));
+    const studio = doc.getElementById('mpw-current-studio-link');
+    const maker = doc.getElementById('mpw-current-manip-link');
+    expect(studio.getAttribute('href')).toBe('packets-data-teach.html#preset=dot-center');
+    expect(maker.hash).toContain('unit=ms_geo_u8');
+    const picker = doc.getElementById('mpw-step-select');
+    for (let step = 1; step <= 20; step++) {
+      picker.value = String(step);
+      doc.getElementById('mpw-jump-step').click();
+      expect(studio.textContent).toContain('Step ' + step + ' ·');
+      if (step < 14) expect(maker.hash).toMatch(/^#activity=manip_/);
+      else {
+        expect(maker.pathname).toBe('/packets-math-secondary.html');
+        const params = new URLSearchParams(maker.hash.slice(1));
+        expect(MS.unitById(params.get('unit')).strand).toBe(params.get('strand'));
+      }
+      if (step === 14) expect(studio.hash).toBe('#preset=slope_two_points_g78');
+      if (step === 15) expect(studio.hash).toBe('#preset=linear_systems_g89');
+      if (step === 17) expect(studio.hash).toContain('unit=ms_alg_u10');
+      if (step === 18) expect(studio.hash).toBe('#preset=geom_pythagorean_g89');
+    }
   });
 });
 
@@ -446,10 +469,11 @@ describe('Wave 18 — 3. Wave 18C: Student Calm Math Growth, Class PLC Heatmap, 
   it('My Progress renders calm student-facing Math Skills Growing & Mastered (resolved celebrations + active next-step tip -> Data Studio, zero grade labels, zero inline styles)', async () => {
     const mpHtml = read('packets-my-progress.html');
     expect(mpHtml).toContain("connect-src 'none'");
-    expect(mpHtml).toContain('<span id="file-count">eight</span>');
+    expect(mpHtml).toContain('<span id="file-count">ten</span>');
     expect(mpHtml).not.toMatch(/\sstyle\s*=\s*"/i);
 
     const dom = new JSDOM(mpHtml, { url: 'http://localhost/packets-my-progress.html' });
+    expect(1 + dom.window.document.head.querySelectorAll('script[src], link[rel="stylesheet"], link[rel="icon"]').length).toBe(10);
     openedDoms.push(dom.window);
     dom.window.AlloPacketResults = RR;
     dom.window.AlloPacketMathInstruction = MI;

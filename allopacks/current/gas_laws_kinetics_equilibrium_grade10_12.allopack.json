@@ -911,7 +911,13 @@
             ],
             "correctAnswer": "Both gases share the same average kinetic energy, but lighter helium atoms move faster",
             "conceptLabel": "kinetic molecular theory equal temperature different molar mass",
-            "studyKey": "question-00df5482a3"
+            "studyKey": "question-00df5482a3",
+            "optionFeedback": [
+              "The same temperature gives the same average translational kinetic energy per atom. At that energy, a lighter particle has a greater characteristic speed.",
+              "Mass is only one factor in kinetic energy. How does the speed term change for a heavier atom at the same temperature?",
+              "Both gases fill the same tank. Which measured quantity sets their average translational kinetic energy?",
+              "Compare the mass term and the squared speed term in kinetic energy. Can both gases have the same typical speed and the same average energy?"
+            ]
           },
           {
             "type": "mcq",
@@ -924,7 +930,13 @@
             ],
             "correctAnswer": "Particles hit the smaller wall area twice as often per second at the same average speed",
             "conceptLabel": "boyles law microscopic wall collision frequency",
-            "studyKey": "question-6ef3e0ac1a"
+            "studyKey": "question-6ef3e0ac1a",
+            "optionFeedback": [
+              "The temperature is fixed. What does that imply about the distribution of molecular speeds?",
+              "The space between molecules can change. Does the ideal gas model require the molecules themselves to shrink?",
+              "Halving the volume doubles the number of particles per unit volume. At the same temperature, twice as many impacts occur per second on each unit of wall area.",
+              "Check what “sealed” tells you about the number of particles. Which quantity actually changed?"
+            ]
           },
           {
             "type": "mcq",
@@ -937,7 +949,13 @@
             ],
             "correctAnswer": "It lowers Ea for both directions so balance is reached faster, with K unchanged",
             "conceptLabel": "catalyst lowers activation energy without changing k or delta h",
-            "studyKey": "question-93c57ab51d"
+            "studyKey": "question-93c57ab51d",
+            "optionFeedback": [
+              "Distinguish time to reach equilibrium from the ratio at equilibrium. Does the temperature change here?",
+              "The energy difference between products and reactants sets the heat of reaction. Does a different pathway change the endpoints?",
+              "Imagine following the new reaction path in reverse. What barrier would the products encounter?",
+              "An alternative pathway speeds both directions. The equilibrium composition at the same temperature stays the same even though it is reached sooner."
+            ]
           },
           {
             "type": "mcq",
@@ -950,7 +968,13 @@
             ],
             "correctAnswer": "A much larger fraction of colliding molecules clears Ea at the higher temperature",
             "conceptLabel": "temperature shifts maxwell boltzmann fraction above activation energy",
-            "studyKey": "question-1ef7cce04b"
+            "studyKey": "question-1ef7cce04b",
+            "optionFeedback": [
+              "Mark the barrier height on an energy diagram. Is warming the sample the same as providing an alternative reaction pathway?",
+              "A small rise in temperature can greatly increase the fraction of collisions with enough energy to react. The effect depends on the barrier.",
+              "Even fast molecules can meet at unhelpful angles. Which feature of the energy distribution changes when a gas warms?",
+              "The vessel is sealed. Does adding energy by itself supply more reactant molecules?"
+            ]
           },
           {
             "type": "mcq",
@@ -963,7 +987,13 @@
             ],
             "correctAnswer": "Decreasing container volume AND lowering reactor temperature below equilibrium",
             "conceptLabel": "le chatelier pressure moles and exothermic temperature shift",
-            "studyKey": "question-ae80b0f921"
+            "studyKey": "question-ae80b0f921",
+            "optionFeedback": [
+              "The product side has fewer moles of gas, so compression favors it. Cooling also favors the direction that releases heat.",
+              "Compare the gas coefficients on each side. Then decide which direction absorbs heat when the temperature rises.",
+              "Check the reactant partial pressures at fixed volume and temperature. Then distinguish the effect of a catalyst on speed from its effect on composition.",
+              "Consider how the system responds to removing a reactant. Which direction would replace some of what was lost?"
+            ]
           },
           {
             "type": "mcq",
@@ -976,7 +1006,13 @@
             ],
             "correctAnswer": "Because Q > K, the net reaction shifts left toward reactants until Q equals K",
             "conceptLabel": "comparing reaction quotient q to equilibrium constant k",
-            "studyKey": "question-07432023d2"
+            "studyKey": "question-07432023d2",
+            "optionFeedback": [
+              "At equilibrium, the current reaction quotient must equal the equilibrium constant. Compare the two numbers given.",
+              "Making more products increases the numerator of Q. Would that move 12 closer to 4 or farther away?",
+              "The current product-to-reactant ratio in the quotient is too high. Net formation of reactants lowers Q toward 4 at this temperature.",
+              "At fixed temperature, which quantity describes the current mixture and can change as the reaction proceeds?"
+            ]
           },
           {
             "type": "shortAnswer",

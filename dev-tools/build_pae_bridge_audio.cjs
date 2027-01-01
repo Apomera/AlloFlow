@@ -72,6 +72,7 @@ const LONG_CLIP_CATEGORIES = new Set([
   'library-mcq-casas',
   'library-mcq-acc',
   'library-read-along',
+  'library-pps-msg',
 ]);
 const PASSAGE_CLIP_CATEGORIES = new Set(['library-hiset-passage']);
 const MIN_MAX_VOLUME_DB = -40.0;
@@ -164,6 +165,17 @@ const CATEGORY_VOICE_MAP = Object.freeze({
   'library-guide-en': 'Leda',
   'library-guide-local': 'Kore',
   'library-leslla-local': 'Leda',
+  'library-read-along-sentence': 'Leda',
+  'library-pps-portal': 'Zephyr',
+  'library-pps-msg': 'Zephyr',
+  'library-pronunciation-word': 'Leda',
+  'library-nmrc-question': 'Orus',
+  'library-uscis-civics-sup': 'Kore',
+  'library-uscis-civics-sup-ans': 'Kore',
+  'library-read-along-vocab': 'Leda',
+  'library-esol-shadow': 'Leda',
+  'library-math-reading': 'Orus',
+  'library-job-task': 'Zephyr',
   challenge: 'Aoede',
   question: 'Aoede',
   answer: 'Orus',
@@ -316,6 +328,7 @@ function loadBridgeContent() {
     vocabFlashcards: loadJsonFile('dev-tools/pae-study/track_vocab_flashcards.json'),
     casasListening: loadJsonFile('dev-tools/pae-study/casas_listening_steps.json'),
     hisetLabs: loadJsonFile('dev-tools/pae-study/hiset_science_social_lab.json'),
+    ppsParentBridge: loadJsonFile('dev-tools/pae-study/pps_parent_bridge.json'),
     i18n: loadJsonFile('dev-tools/pae-study/ui_i18n.json'),
   };
 }

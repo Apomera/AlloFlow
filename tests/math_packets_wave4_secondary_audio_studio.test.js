@@ -256,7 +256,7 @@ describe('W4-2. AlloPacketMathRender & packets_math_visual_practice integration 
     const qStart = [...qd.querySelectorAll('button')].find((b) => /start|begin/i.test(b.textContent) && !b.hidden);
     if (qStart) qStart.click();
     expect(qd.querySelector('.am-frac')).toBeTruthy();
-    const qInputs = [...qd.querySelectorAll('input.q-num, input.q-text, input[data-q-num]')];
+    const qInputs = [...qd.querySelectorAll('input.q-num, textarea.q-text, input[data-q-num]')];
     expect(qInputs.length).toBeGreaterThanOrEqual(3);
     ['0.5', '(x + 4)(x + 3)', '5 < x'].forEach((ans, i) => {
       qInputs[i].value = ans;

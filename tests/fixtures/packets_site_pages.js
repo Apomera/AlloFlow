@@ -23,6 +23,15 @@ export const PACKETS_SITE_PAGES = [
   'packets-story-trail.html',
   'packets-pathway.html', 'packets-math-pathway.html', 'packets-my-progress.html',
   'packets-grammar.html', 'packets-morphology.html', 'packets-comprehension.html',
-  'packets-reading-plan.html', 'packets-district-console.html'
+  'packets-reading-plan.html', 'packets-district-console.html',
+  // Subject hubs, placement, teaching and classroom tools.
+  'packets-literacy.html', 'packets-math.html', 'packets-math-placement.html', 'packets-math-secondary.html',
+  'packets-coord-teach.html', 'packets-data-teach.html', 'packets-geom-teach.html', 'packets-ratio-teach.html',
+  'packets-desk-cards.html', 'packets-projector.html', 'packets-typing.html',
+  // STEM Labs, pilot materials and accessibility reports.
+  'packets-stem-suite.html', 'packets-graphcalc.html', 'packets-algebra.html', 'packets-calculus.html',
+  'packets-stats.html', 'packets-physics.html', 'packets-optics.html', 'packets-magnetism.html',
+  'packets-chemistry.html', 'packets-genetics.html', 'packets-dna.html',
+  'packets-pilot-kit.html', 'packets-typing-vpat.html', 'packets-vpat.html'
 ].sort();
 export const PACKETS_SITE_PLAN = 'Packets site plan OK (' + PACKETS_SITE_PAGES.length + ' pages)';

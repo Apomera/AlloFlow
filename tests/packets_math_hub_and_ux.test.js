@@ -91,15 +91,15 @@ describe('Math Hub & Tool Chooser (packets-math.html): security, a11y, and compl
     expect(html).not.toMatch(/\son[a-z]+\s*=/i);
     expect(html).not.toMatch(/https?:\/\//i);
 
-    // Proof file counts: 6 files (1 html + 2 css + 2 js + 1 icon)
+    // Each hub includes the local Page Reader and its stylesheet.
     const scripts = doc.querySelectorAll('script[src]').length;
     const styles = doc.querySelectorAll('link[rel="stylesheet"]').length;
     const icons = doc.querySelectorAll('link[rel="icon"]').length;
-    expect(scripts).toBe(2);
-    expect(styles).toBe(2);
+    expect(scripts).toBe(3);
+    expect(styles).toBe(3);
     expect(icons).toBe(1);
-    expect(1 + scripts + styles + icons).toBe(6);
-    expect(html).toContain('six files');
+    expect(1 + scripts + styles + icons).toBe(8);
+    expect(html).toContain('eight files');
 
     // Product name written once in #product-name; zero British spellings; clean headings
     expect((html.match(/AlloFlow Packets/g) || []).length).toBe(1);
@@ -247,9 +247,9 @@ describe('Home Wizard #math-checks, Quick-Find, unified Math workspace ribbon & 
     expect(hrefs).toEqual([
       'packets-check.html?via=math-checks',
       'packets-math-placement.html?via=math-checks',
-      'packets-math-secondary.html?via=math-checks',
-      'packets-manipulatives.html?via=math-checks',
-      'packets-symbol-runner.html?via=math-checks#check-mode',
+      'packets-math-secondary.html?via=math-checks#check-mode',
+      'packets-manipulatives.html?via=math-checks#check-mode',
+      'packets-symbol-runner.html?via=math-checks#check-mode&mode=math_make_10',
     ]);
     expect(d.querySelector('.guide-shortcut')?.getAttribute('href')).toBe('packets-math.html?via=math-checks');
 
@@ -300,7 +300,9 @@ describe('Home Wizard #math-checks, Quick-Find, unified Math workspace ribbon & 
     expect(factPractice).toContain('packets-symbol-runner.html#mode=math_make_10');
 
     const secondary = read('packets-math-secondary.html');
-    expect(secondary).toContain('33 Developmental Units');
+    const secondaryDoc = new JSDOM(secondary).window.document;
+    expect(secondaryDoc.querySelector('.kicker').textContent).toContain('33 units');
+    expect(secondaryDoc.querySelector('label[for="ms-unit-search"]').textContent).toContain('33 units');
     expect(secondary).toContain('Rational &amp; Integers (11)');
     expect(secondary).toContain('Proportions &amp; Algebra (11)');
     expect(secondary).toContain('Linear, Geometry &amp; Data (11)');

@@ -90,6 +90,17 @@ describe('Portland Adult Education (PAE) six-pack credential quality & integrity
     expect(loaded.accessibilityGate.essentialVisualItems).toBe(0);
   });
 
+  it('compares the terms in short equations as well as their instructions', () => {
+    const { tokenSet, jaccardSets } = require('../dev-tools/pae_foundation_core.cjs');
+    const first = tokenSet('Solve the quadratic equation 2x^2 + 5x − 3 = 0.');
+    const same = tokenSet('Solve the quadratic equation `2 x^2 + 5 x - 3 = 0`.');
+    const other = tokenSet('Solve the quadratic equation `3x^2 + 10x - 8 = 0`.');
+    expect(jaccardSets(first, same)).toBe(1);
+    expect(jaccardSets(first, other)).toBeLessThan(0.8);
+    // Keep the original prose comparison for questions without equations.
+    expect(tokenSet('A train is 15 minutes late.')).toEqual(new Set(['train', 'minutes', 'late']));
+  });
+
   it('checks key domain-factual accuracy on Maine CNA, Maine Driver/CDL-B, and ACCUPLACER packs', () => {
     const readPack = stem => JSON.parse(readFileSync(resolve(root, `test_prep/${stem}.json`), 'utf8'));
     const keyedOf = (pack, id) => {

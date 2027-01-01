@@ -117,8 +117,10 @@
     if (pending[file]) return pending[file];
     var p = fetchJsonWithFallback(win, SHARD_DIR + file).then(function (parsed) {
       delete pending[file];
-      var map = parsed && parsed.words ? parsed.words : parsed;
-      if (map && typeof map === 'object') {
+      // Flat shards can contain a recording of the word "words" (w-20).
+      // Only unwrap a nested dictionary, never a clip with that name.
+      var map = parsed && parsed.words && typeof parsed.words === 'object' ? parsed.words : parsed;
+      if (map && typeof map === 'object' && !Array.isArray(map)) {
         cache[file] = map;
         return map;
       }

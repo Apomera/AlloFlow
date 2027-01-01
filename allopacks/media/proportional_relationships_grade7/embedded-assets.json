@@ -146,11 +146,15 @@
   {
     "id": "prx-sort-1",
     "kind": "sort",
-    "file": "prx-sort-1.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A rising teal graph line crosses the vertical axis at 0; 3 red points are marked.",
-    "altHash": "img-gej-938e221a"
+    "file": "current-sort/prx-sort-1.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A straight line rises from the origin. Three red dots mark the points in the table.",
+    "altHash": "img-1sn-6e269c08",
+    "itemId": "pp1",
+    "source": "embedded-webp",
+    "supersedes": "prx-sort-1.webp",
+    "review": "educator review pending"
   },
   {
     "id": "prx-sort-2",
@@ -164,29 +168,41 @@
   {
     "id": "prx-sort-3",
     "kind": "sort",
-    "file": "prx-sort-3.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A rising teal graph line crosses the vertical axis at 0; 0 red points are marked.",
-    "altHash": "img-g7z-0a16b5e3"
+    "file": "current-sort/prx-sort-3.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A steep rising teal graph line passes straight through the origin on a coordinate grid with no separate plotted points.",
+    "altHash": "img-1hj-4431af7d",
+    "itemId": "pp3",
+    "source": "embedded-webp",
+    "supersedes": "prx-sort-3.webp",
+    "review": "educator review pending"
   },
   {
     "id": "prx-sort-4",
     "kind": "sort",
-    "file": "prx-sort-4.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A rising teal graph line crosses the vertical axis at 5; 0 red points are marked.",
-    "altHash": "img-fxb-67675336"
+    "file": "current-sort/prx-sort-4.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A straight line slopes upward from left to right. It crosses the vertical axis five grid spaces above zero.",
+    "altHash": "img-1rj-7718111d",
+    "itemId": "pp4",
+    "source": "embedded-webp",
+    "supersedes": "prx-sort-4.webp",
+    "review": "educator review pending"
   },
   {
     "id": "prx-sort-5",
     "kind": "sort",
-    "file": "prx-sort-5.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A rising teal graph line crosses the vertical axis at 0; 3 red points are marked.",
-    "altHash": "img-gej-938e221a"
+    "file": "current-sort/prx-sort-5.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A rising teal graph line with four evenly spaced red points passes through a gold-highlighted origin where the axes meet.",
+    "altHash": "img-213-7b59c57f",
+    "itemId": "pp5",
+    "source": "embedded-webp",
+    "supersedes": "prx-sort-5.webp",
+    "review": "educator review pending"
   },
   {
     "id": "prx-sort-6",
@@ -200,29 +216,41 @@
   {
     "id": "prx-sort-7",
     "kind": "sort",
-    "file": "prx-sort-7.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A rising teal graph line crosses the vertical axis at 0; 0 red points are marked.",
-    "altHash": "img-g7z-0a16b5e3"
+    "file": "current-sort/prx-sort-7.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A vintage teal fuel pump with a blank display filling a compact yellow car next to a neat stack of plain gold coins.",
+    "altHash": "img-5tz-9912fa38",
+    "itemId": "pp7",
+    "source": "embedded-webp",
+    "supersedes": "prx-sort-7.webp",
+    "review": "educator review pending"
   },
   {
     "id": "prx-sort-8",
     "kind": "sort",
-    "file": "prx-sort-8.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A rising teal graph line crosses the vertical axis at 10; 0 red points are marked.",
-    "altHash": "img-fxb-67675336"
+    "file": "current-sort/prx-sort-8.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A dark-blue smartphone with a blank screen and glowing wireless signal arcs beside a sealed brown envelope on a wooden table.",
+    "altHash": "img-3dj-7d1c4163",
+    "itemId": "pp8",
+    "source": "embedded-webp",
+    "supersedes": "prx-sort-8.webp",
+    "review": "educator review pending"
   },
   {
     "id": "prx-sort-9",
     "kind": "sort",
-    "file": "prx-sort-9.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A rising teal graph line crosses the vertical axis at 0; 0 red points are marked.",
-    "altHash": "img-g7z-0a16b5e3"
+    "file": "current-sort/prx-sort-9.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A blue car is on a straight road. Above it, a needle points to a mark on a speedometer.",
+    "altHash": "img-6sz-5205f768",
+    "itemId": "pp9",
+    "source": "embedded-webp",
+    "supersedes": "prx-sort-9.webp",
+    "review": "educator review pending"
   },
   {
     "id": "prx-lesson-1",

@@ -285,6 +285,13 @@ describe('manual resource opening through the real unsaved-support session', () 
 });
 
 describe('History production wiring', () => {
+  it('uses the same saved-resource decoder on the Lesson Map and its viewer rail', () => {
+    const map = section('<CDNModuleGate moduleKey="LessonMapView"', '</CDNModuleGate>');
+    const rail = section('React.createElement(window.AlloModules.LessonMapRail,', '})}');
+    expect(map).toMatch(/\bhandleRestoreView:\s*handleOpenHistoryResource\b/);
+    expect(rail).toMatch(/\bonOpenResource:\s*handleOpenHistoryResource\b/);
+  });
+
   it('passes the loading-safe opener and its pending resource to the actual HistoryPanel', () => {
     // 2026-12-14: cf737513fd moved the <HistoryPanel> element out of the host into WorkspaceHistory
     // (view_sidebar_tabs_nav_source.jsx). The host hands that view the panel, the opener and the pending resource.

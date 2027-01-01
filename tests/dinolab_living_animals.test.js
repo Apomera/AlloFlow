@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 import { internals, renderTab } from './helpers/dino_lab_harness.js';
 
 // The living-animal engine is private to the tool, so it is read from the
@@ -9,8 +11,14 @@ const start = src.indexOf('  // ══ LIVING ANIMALS ═');
 const end = src.indexOf('  // ══ END LIVING ANIMALS ═', start);
 if (start < 0 || end < 0) throw Error('Living animal engine bounds missing');
 const I = internals();
-const names = ['DINO_VALLEY', 'DINO_VALLEY_PLACES', 'DINO_VALLEY_TESTS', 'dinoLivingValley', 'dinoLivingValleyCast', 'dinoLivingValleyTrials', 'dinoLivingValleyScore', 'dinoLivingValleyPrefs', 'dinoLivingValleyPlants', 'dinoLivingValleyWords', 'dinoLivingValleyLine', 'dinoLivingValleyStates', 'dinoLivingValleyWhy', 'dinoLivingFootfall', 'dinoLivingRestSetup', 'DINO_LIVING_HIT', 'dinoLivingHit', 'dinoLivingDefence', 'dinoLivingDefenceWords', 'dinoLivingRestWords', 'dinoLivingLimb', 'dinoLivingLimbParts', 'DINO_LIVING_YOU', 'dinoLivingShape', 'dinoLivingMesh', 'dinoLivingPrim', 'dinoLivingWet', 'DINO_LIVING_PLANS', 'DINO_LIVING_REGIONS', 'DINO_LIVING_CHICKEN', 'dinoLivingPlanFor', 'dinoLivingRig', 'dinoLivingSculpt', 'dinoLivingPack', 'dinoLivingWorkerSource', 'dinoLivingMeasure', 'dinoLivingMotionSetup', 'dinoLivingGaitInfo', 'dinoLivingPose', 'dinoLivingForward', 'dinoLivingQRot', 'dinoLivingPrefs', 'dinoLivingEvidenceInUse', 'dinoLivingRegionWords', 'dinoLivingRegionNote', 'DINO_LIVING_QUIZ', 'DINO_LIVING_LINE', 'DINO_LIVING_TIMES', 'dinoLivingBoneWords', 'dinoLivingTraits', 'dinoLivingGroup', 'dinoLivingPlantWords', 'dinoLivingVoice', 'dinoLivingPipe', 'dinoLivingBooms', 'dinoLivingStride', 'dinoLivingPickCast', 'dinoLivingDiet', 'dinoLivingLine', 'dinoLivingScene', 'dinoLivingFlora', 'DINO_LIVING_ORGANS', 'dinoLivingAirSacs', 'dinoLivingLeafy', 'dinoLivingPulse', 'dinoLivingOrganWords', 'dinoLivingInsideNote', 'dinoLivingPipeLength', 'dinoLivingGrowth', 'dinoLivingAges', 'dinoLivingRings', 'dinoLivingTooth', 'dinoLivingToothWords', 'dinoLivingToothArt', 'dinoLivingHard', 'dinoLivingNotes', 'dinoLivingNoteText', 'DINO_LIVING_TASKS'];
-const E = new Function('mulberry32', 'habitatProfileFor', 'T', src.slice(start, end) + '\nreturn {' + names.join(',') + '};')(() => () => 0.5, () => ({}), {});
+const names = ['DINO_VALLEY', 'DINO_VALLEY_PLACES', 'DINO_VALLEY_TESTS', 'dinoLivingValley', 'dinoLivingValleyCast', 'dinoLivingValleyTrials', 'dinoLivingValleyScore', 'dinoLivingValleyPrefs', 'dinoLivingValleyPlants', 'dinoLivingValleyWords', 'dinoLivingValleyLine', 'dinoLivingValleyStates', 'dinoLivingValleyWhy', 'dinoLivingFootfall', 'dinoLivingRestSetup', 'DINO_LIVING_HIT', 'dinoLivingHit', 'dinoLivingDefence', 'dinoLivingDefenceWords', 'dinoLivingRestWords', 'dinoLivingLimb', 'dinoLivingLimbParts', 'DINO_LIVING_YOU', 'dinoLivingShape', 'dinoLivingMesh', 'dinoLivingPrim', 'dinoLivingWet', 'DINO_LIVING_PLANS', 'DINO_LIVING_REGIONS', 'DINO_LIVING_CHICKEN', 'DINO_LIVING_SCALE_PROPS', 'dinoLivingScaleProp', 'dinoLivingDossierText', 'dinoLivingPlanFor', 'dinoLivingRig', 'dinoLivingSculpt', 'dinoLivingPack', 'dinoLivingAssemble', 'dinoLivingCoverageMap', 'dinoLivingFieldCardMeta', 'dinoLivingFieldCard', 'dinoLivingCompareCard', 'dinoLivingEvidenceRig', 'dinoLivingPartPoint', 'dinoLivingShapeOverlayData', 'dinoLivingWorkerSource', 'dinoLivingMeasure', 'dinoLivingMotionSetup', 'dinoLivingGaitInfo', 'dinoLivingPose', 'dinoLivingForward', 'dinoLivingQRot', 'dinoLivingWebTips', 'dinoLivingFit', 'dinoLivingFrameBudget', 'dinoLivingPaddle', 'dinoLivingPrefs', 'dinoLivingEvidenceInUse', 'dinoLivingRegionWords', 'dinoLivingRegionNote', 'DINO_LIVING_QUIZ', 'DINO_LIVING_LINE', 'DINO_LIVING_TIMES', 'dinoLivingBoneWords', 'dinoLivingTraits', 'dinoLivingGroup', 'dinoLivingPlantWords', 'dinoLivingVoice', 'dinoLivingPipe', 'dinoLivingBooms', 'dinoLivingStride', 'dinoLivingPickCast', 'dinoLivingDiet', 'dinoLivingLine', 'dinoLivingScene', 'dinoLivingFlora', 'DINO_LIVING_ORGANS', 'dinoLivingAirSacs', 'dinoLivingLeafy', 'dinoLivingPulse', 'dinoLivingOrganWords', 'dinoLivingInsideNote', 'dinoLivingPipeLength', 'dinoLivingGrowth', 'dinoLivingAges', 'dinoLivingRings', 'dinoLivingTooth', 'dinoLivingToothWords', 'dinoLivingToothArt', 'dinoLivingHard', 'dinoLivingNotes', 'dinoLivingNoteText', 'DINO_LIVING_TASKS'];
+const E = new Function('mulberry32', 'habitatProfileFor', 'T', 'dinoBodyLabelLayout', 'dinoShapeLimbPerspectiveRows', src.slice(start, end) + '\nreturn {' + names.join(',') + '};')(
+  () => () => 0.5,
+  () => ({}),
+  {},
+  I.dinoBodyLabelLayout,
+  chains => chains.map(c => ({ id: c.id, modelPercent: 90, viewPercent: 85, status: 'ready' }))
+);
 const low = { quality: 'low' };
 const packed = {};
 function pack(id) {
@@ -24,11 +32,19 @@ function partBox(p, part) {
 }
 
 describe('living animals: catalog coverage', () => {
-  it('gives every dinosaur a body plan and leaves non-dinosaurs to the evidence model', () => {
+  it('gives every catalog species a body plan and flags non-dinosaurs as comparison outgroups', () => {
     const missing = I.DINOS.filter(d => !E.dinoLivingPlanFor(d)).map(d => d.id).sort();
-    expect(missing).toEqual(['dimetrodon', 'mosasaurus', 'pteranodon']);
+    expect(missing).toEqual([]);
+    const outgroups = I.DINOS.filter(d => E.dinoLivingPlanFor(d)?.outgroup).map(d => d.id).sort();
+    expect(outgroups).toEqual(['dimetrodon', 'mosasaurus', 'pteranodon']);
     expect(E.dinoLivingPlanFor(E.DINO_LIVING_CHICKEN).key).toBe('bird');
-  });
+    for (const id of outgroups) {
+      const { p } = pack(id);
+      expect(p.skin.pos.length / 3, id + ' skin').toBeGreaterThan(200);
+      expect(p.skeleton.pos.length / 3, id + ' skeleton').toBeGreaterThan(200);
+      expect(p.skin.pos.every(Number.isFinite), id + ' finite').toBe(true);
+    }
+  }, 60000);
   it('scales each body to the catalog length', () => {
     for (const id of ['tyrannosaurus', 'triceratops', 'velociraptor', 'brachiosaurus']) {
       const entry = E.dinoLivingPlanFor(I.byId(id)), m = E.dinoLivingMeasure(entry);
@@ -54,7 +70,7 @@ describe('living animals: sculpted geometry', () => {
     expect(Math.abs(left + right) / right).toBeLessThan(0.02);
   }, 60000);
   it('builds the same animal inside the worker as on the page', () => {
-    for (const animal of ['velociraptor', 'yi', 'pachyrhinosaurus', 'stegouros']) { const { entry, p } = pack(animal); const sent = [];
+    for (const animal of ['velociraptor', 'yi', 'pachyrhinosaurus', 'stegouros', 'mosasaurus']) { const { entry, p } = pack(animal); const sent = [];
     const run = new Function('postMessage', 'var onmessage;' + E.dinoLivingWorkerSource() + ';return onmessage;')((m) => sent.push(m));
     run({ data: { id: 7, entry: JSON.parse(JSON.stringify({ key: entry.key, coat: entry.coat, plan: entry.plan, scale: entry.scale })), options: low } });
     expect(sent[0].error).toBeUndefined(); expect(sent[0].id).toBe(7);
@@ -124,18 +140,27 @@ describe('living animals: saved state and page', () => {
     for (const raw of [null, 5, 'x', [], { layer: '<img>', clock: {}, habitat: 0, person: 'yes', region: '__proto__', scale: [], chicken: {} }]) expect(E.dinoLivingPrefs(raw)).toEqual({});
     expect(E.dinoLivingPrefs({ layer: 'xray', clock: 'evening', habitat: false, person: true, region: 'hips', scale: 'true', map: false, chicken: 'none' })).toEqual({ layer: 'xray', clock: 'evening', habitat: false, person: true, region: 'hips', scale: 'true', map: false, chicken: 'none' });
   });
-  it('opens on the living animal but returns learners to evidence work in progress', () => {
+  it('opens the unified living field station on Life view by default and preserves evidence work in progress', () => {
     expect(E.dinoLivingEvidenceInUse({ field3dSelected: 'tyrannosaurus', field3dDrawerOpen: false, field3dFocusMode: false, field3dScanLogged: {} })).toBe(false);
     for (const d of [{ field3dScanLogged: { skull: true } }, { field3dShowSkeleton: false }, { field3dWorkflowStarted: true }, { field3dChallengeDone: 2 }]) expect(E.dinoLivingEvidenceInUse(d)).toBe(true);
     const fresh = renderTab({ tab: 'field3d', field3dSelected: 'tyrannosaurus' }), work = renderTab({ tab: 'field3d', field3dSelected: 'tyrannosaurus', field3dScanLogged: { skull: true }, field3dScanSpecies: 'tyrannosaurus' });
-    expect(fresh).toContain('data-dinolab-field-view="living"'); expect(fresh).toContain('data-dinolab-view="evidence"');
-    expect(work).not.toContain('data-dinolab-field-view="living"'); expect(work).toContain('data-dinolab-view="living"');
-    expect(renderTab({ tab: 'field3d', field3dSelected: 'tyrannosaurus', livingView: false })).not.toContain('data-dinolab-field-view="living"');
+    expect(fresh).toContain('data-dinolab-field-view="unified"');
+    expect(fresh).toContain('data-dinolab-living="tyrannosaurus"');
+    expect(fresh).toContain('data-dino-model-lens="life"');
+    expect(fresh).not.toContain('data-dinolab-view="evidence"');
+    expect(work).toContain('data-dinolab-field-view="unified"');
+    expect(work).toContain('data-dinolab-living="tyrannosaurus"');
+    expect(work).toContain('dinolab-3d-evidence-route');
   });
-  it('explains why an animal outside Dinosauria has no living model', () => {
+  it('renders sculpted outgroups with a clear not-a-dinosaur badge in both Field Station and Compare', () => {
     const html = renderTab({ tab: 'field3d', field3dSelected: 'pteranodon' });
-    expect(html).toContain('is not a dinosaur'); expect(html).not.toContain('data-dinolab-living=');
-    expect(renderTab({ tab: 'compare', compareA: 'tyrannosaurus', compareB: 'pteranodon' })).toContain('data-dinolab-anatomy="unsupported"');
+    expect(html).toContain('is not a dinosaur');
+    expect(html).toContain('data-dinolab-outgroup="pteranodon"');
+    expect(html).toContain('data-dinolab-living="pteranodon"');
+    const cmpOut = renderTab({ tab: 'compare', compareA: 'tyrannosaurus', compareB: 'pteranodon' });
+    expect(cmpOut).toContain('data-dinolab-anatomy="tyrannosaurus-pteranodon"');
+    expect(cmpOut).toContain('data-compare-outgroup="pteranodon"');
+    expect(cmpOut).toContain('Not a dinosaur — comparison animal');
   });
   it('compares T. rex with a living chicken until two species are chosen', () => {
     expect(renderTab({ tab: 'compare' })).toContain('data-dinolab-anatomy="tyrannosaurus-chicken"');
@@ -146,8 +171,8 @@ describe('living animals: saved state and page', () => {
   });
   it('registers every new English string for translation', () => {
     const reg = JSON.parse(readFileSync('i18n_src/en/stem/dinolab.json', 'utf8')).dinolab; let count = 0;
-    for (const m of src.matchAll(/__alloT\('stem\.dinolab\.((?:living|anat)_[a-z0-9_]+)',\s*('(?:[^'\\]|\\.)*')/g)) { count++; expect(reg[m[1]], m[1]).toBe(new Function('return ' + m[2])()); }
-    expect(count).toBeGreaterThan(150);
+    for (const m of src.matchAll(/(?:\b__alloT|\bt)\('stem\.dinolab\.((?:living|anat|journal|play|map|not)_[a-z0-9_]+)',\s*('(?:[^'\\]|\\.)*')/g)) { count++; expect(reg[m[1]], m[1]).toBe(new Function('return ' + m[2])()); }
+    expect(count).toBeGreaterThan(250);
   });
 });
 
@@ -549,5 +574,415 @@ describe('living valley: a world that runs by rules', { timeout: 90000 }, () => 
     Object.keys(states).forEach(state => { expect(states[state].length).toBeGreaterThan(3); expect(E.dinoLivingValleyWhy(t, { state }).length, state).toBeGreaterThan(10); });
     for (const k of ['caught', 'starved', 'thirst', 'old', 'escape', 'stood', 'gaveup', 'nest', 'born', 'arrive', 'left']) for (const young of [true, false]) { const line = E.dinoLivingValleyLine(t, { k, s: 0, young, count: 2 }, ['Edmontosaurus']); expect(line, k).toContain('Edmontosaurus'); expect(line).not.toMatch(/\{|undefined|\b[Aa] [AEIOU]/); }
     E.DINO_VALLEY_TESTS.forEach(T => { const W = E.dinoLivingValleyWords(t, T.id); for (const k of ['title', 'ask', 'metric', 'why', 'evidence']) expect(W[k].length, T.id + k).toBeGreaterThan(5); });
+  });
+});
+
+describe('living Field Station Phase 3 deep enhancements', () => {
+  const req = createRequire(import.meta.url);
+  const THREE = req(resolve(process.cwd(), 'vendor/three-r128/three.min.js'));
+
+  function assembleFor(id) {
+    const dn = I.byId(id);
+    const entry = E.dinoLivingPlanFor(dn);
+    const S = E.dinoLivingSculpt(entry, low);
+    const A = E.dinoLivingAssemble(THREE, S, { low: true });
+    A.root.updateMatrixWorld(true);
+    return { dn, entry, S, A };
+  }
+
+  it('supports smooth skin-to-skeleton cutaway (uSlice) across 0%, 50%, and 100%', () => {
+    const { A, S } = assembleFor('tyrannosaurus');
+    const pk = S.packed;
+    A.setVisual({ showBody: true, showSkeleton: false, bodyOpacity: 100, cutaway: 0 });
+    expect(A.layer).toBe('skin');
+    expect(A.uniforms.uSlice.value).toBeGreaterThan(1e6);
+    expect(A.parts.bone[0].visible).toBe(false);
+
+    A.setVisual({ showBody: true, showSkeleton: true, bodyOpacity: 100, cutaway: 50 });
+    expect(A.layer).toBe('cutaway');
+    expect(A.uniforms.uSlice.value).toBeCloseTo((pk.min[0] + pk.max[0]) / 2, 2);
+    expect(A.parts.skin[0].visible).toBe(true);
+    expect(A.parts.skin[0].material.side).toBe(THREE.DoubleSide);
+    expect(A.parts.bone[0].visible).toBe(true);
+    expect(A.ghost.visible).toBe(false);
+
+    A.setVisual({ showBody: true, showSkeleton: true, bodyOpacity: 100, cutaway: 100 });
+    expect(A.layer).toBe('skeleton');
+    expect(A.parts.skin[0].visible).toBe(false);
+    expect(A.parts.bone[0].visible).toBe(true);
+    A.dispose();
+  });
+
+  it('builds pickable 3D scan beacons, sculpted fossil tray pieces, and graduated metric rulers', () => {
+    const { dn, A } = assembleFor('tyrannosaurus');
+    const cam = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 1000);
+    cam.position.set(0, 4, 20); cam.lookAt(0, 2, 0); cam.updateMatrixWorld(true);
+    const rig = E.dinoLivingEvidenceRig(THREE, A, dn);
+    expect(rig.rulerAnchors.lengthM).toBe(dn.lengthM);
+    expect(rig.rulerAnchors.heightM).toBe(dn.heightM);
+    rig.update(cam, 0.5, { show: true, target: 'skull', logged: {} }, { unlocked: false, placed: {}, placedCount: 0 }, true);
+    expect(rig.pickTargets().map(t => t.userData.dinoPickId)).toEqual(['skull', 'shoulder', 'hip']);
+    rig.update(cam, 0.5, { show: true, target: 'skull', logged: { skull: true, shoulder: true, hip: true } }, { unlocked: true, placed: { skull: true }, placedCount: 1, focus: 'spine' }, true);
+    const ids = rig.pickTargets().map(t => t.userData.dinoPickKind + ':' + t.userData.dinoPickId);
+    expect(ids).toContain('beacon:skull');
+    expect(ids).toContain('tray:spine');
+    expect(ids).not.toContain('tray:skull');
+    rig.setHover('tray', 'spine');
+    rig.update(cam, 1.0, { show: true, target: 'skull', logged: {} }, { unlocked: true, placed: { skull: true }, placedCount: 1, focus: 'spine' }, true);
+    rig.dispose(); A.dispose();
+  });
+
+  it('projects live shape-study scientific overlays from real rigged Living 3D bones', () => {
+    const { dn: rex, A: rexA } = assembleFor('tyrannosaurus');
+    const cam = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 1000);
+    cam.position.set(0, 2.5, 28); cam.lookAt(0, 2, 0); cam.updateMatrixWorld(true);
+    const ovRex = E.dinoLivingShapeOverlayData(THREE, rexA, cam, 800, 450, { species: rex, family: { id: 'theropods', fullBody: true } }, { limbTrace: true, perspective: true, hand: true, handRay: 2 });
+    expect(ovRex.limb.chains.length).toBe(2);
+    expect(ovRex.perspective.length).toBe(2);
+    expect(ovRex.hand.present).toBe(true);
+    expect(ovRex.hand.polygons.length).toBe(1);
+    const ovMissingRay = E.dinoLivingShapeOverlayData(THREE, rexA, cam, 800, 450, { species: rex, family: { id: 'theropods', fullBody: true } }, { hand: true, handRay: 4 });
+    expect(ovMissingRay.present).toBeUndefined();
+    expect(ovMissingRay.hand.present).toBe(false);
+    expect(ovMissingRay.hand.polygons.length).toBe(0);
+    rexA.dispose();
+
+    const { dn: rap, A: rapA } = assembleFor('velociraptor');
+    const camR = new THREE.PerspectiveCamera(30, 16 / 9, 0.05, 500);
+    camR.position.set(0, 0.6, 5); camR.lookAt(0, 0.5, 0); camR.updateMatrixWorld(true);
+    const ovRap = E.dinoLivingShapeOverlayData(THREE, rapA, camR, 800, 450, { species: rap, family: { id: 'dromaeosaur-skulls' } }, { pelvic: true, skull: true, pedal: true });
+    expect(ovRap.pelvic.map(p => p.label).sort()).toEqual(['Ilium', 'Ischium', 'Pubis']);
+    expect(ovRap.skull.map(s => s.label).sort()).toEqual(['Antorbital rim', 'Dentary']);
+    expect(ovRap.pedal.map(t => t.roman).sort()).toEqual(['I', 'II', 'III', 'IV']);
+    rapA.dispose();
+  });
+
+  it('adapts a stalled animated scene early without reacting to still views or an isolated delay', () => {
+    let ratio = 1.5;
+    const renderer = { getPixelRatio: () => ratio, setPixelRatio: r => { ratio = r; }, shadowMap: { enabled: true } };
+    const st = { plain: false };
+    const budget = E.dinoLivingFrameBudget(renderer, {});
+    for (let i = 0; i < 55; i++) budget(st, false, 440);
+    for (let i = 0; i < 55; i++) budget(st, true, i === 3 ? 900 : 16);
+    expect(ratio).toBe(1.5);
+    expect(st.plain).toBe(false);
+    for (let i = 0; i < 4; i++) budget(st, true, 330);
+    expect(st.plain).toBe(true);
+    expect(ratio).toBeLessThan(1);
+    expect(renderer.shadowMap.enabled).toBe(true);
+    for (let i = 0; i < 4; i++) budget(st, true, 200);
+    expect(renderer.shadowMap.enabled).toBe(false);
+    expect(ratio).toBeGreaterThanOrEqual(.7);
+  });
+
+  it('keeps four swimming paddles and their digit rays up off the seafloor', () => {
+    const { p, entry } = pack('mosasaurus');
+    for (const [limb, part] of [[entry.plan.arm, 9], [entry.plan.leg, 14]]) {
+      const blade = E.dinoLivingPaddle(limb);
+      expect(blade.digits).toHaveLength(5);
+      expect(blade.width).toBeGreaterThan(2 * limb.r[2]);
+      const box = partBox(p.skeleton, part);
+      expect(box.count).toBeGreaterThan(0);
+      expect(box.lo[1]).toBeGreaterThan(.25);
+      expect(box.hi[2]).toBeGreaterThan(limb.j[3][2] + .25);
+      expect(box.lo[2]).toBeCloseTo(-box.hi[2], 2);
+    }
+    for (const part of [p.skin, p.hard, p.skeleton]) expect(part.pos.every(Number.isFinite)).toBe(true);
+    let z = 0;
+    for (let i = 2; i < p.skin.pos.length; i += 3) z = Math.max(z, p.skin.pos[i]);
+    expect(z).toBeGreaterThan(partBox(p.skeleton, 9).hi[2] - .03);
+  });
+
+  it('animates Mosasaurus with sinuous aquatic swimming undulation and no terrestrial footprints', () => {
+    const entry = E.dinoLivingPlanFor(I.byId('mosasaurus'));
+    const rig = E.dinoLivingRig(entry.plan);
+    const mot = E.dinoLivingMotionSetup(rig, entry.plan, entry.scale);
+    const slowPose = E.dinoLivingPose(rig, entry.plan, mot, { speed: 0, time: 0.7, phase: 0 });
+    const fastPose = E.dinoLivingPose(rig, entry.plan, mot, { speed: mot.max, time: 0.7, phase: 0.4 });
+    expect(slowPose.feet).toEqual([]);
+    expect(fastPose.feet).toEqual([]);
+    expect(Math.abs(fastPose.q.tail10[1])).toBeGreaterThan(0);
+    expect(Number.isFinite(fastPose.shift[1])).toBe(true);
+  });
+
+  it('renders Cutaway controls and 3D ruler badge overlay in the unified Field Station', () => {
+    const html = renderTab({ tab: 'field3d', field3dSelected: 'tyrannosaurus' });
+    expect(html).toContain('data-living-layer="cutaway"');
+    expect(html).toContain('data-living-layer="half"');
+    expect(html).toContain('Peel skin');
+    expect(html).toContain('dinolab-ruler-badge-overlay');
+    expect(html).toContain('dinolab-3d-hover-hint');
+    expect(html).not.toMatch(/undefined|NaN|\[object/);
+  });
+
+  it('supports Half-body sagittal split (uSliceAxis=1) and simultaneous beating organs inside cutaway', () => {
+    const { A } = assembleFor('tyrannosaurus');
+    A.setVisual({ showBody: true, showSkeleton: true, bodyOpacity: 100, cutaway: 50, cutawayAxis: 'side', cutawayOrgans: true });
+    expect(A.layer).toBe('cutaway');
+    expect(A.uniforms.uSliceAxis.value).toBe(1);
+    expect(Math.abs(A.uniforms.uSlice.value)).toBeLessThan(0.05);
+    expect(A.parts.skin[0].visible).toBe(true);
+    expect(A.parts.bone[0].visible).toBe(true);
+    expect(A.parts.bone[0].material.transparent).toBe(true);
+    const organMeshes = A.root.children.filter(c => /living-organs|living-airsacs/.test(c.name));
+    expect(organMeshes.length).toBeGreaterThan(0);
+    expect(organMeshes.every(m => m.visible)).toBe(true);
+    A.dispose();
+  });
+
+  it('launches parabolic 3D fossil fly-in arcs and arrival confirmation ring bursts when placing pieces', () => {
+    const { dn, A } = assembleFor('tyrannosaurus');
+    const cam = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 1000);
+    cam.position.set(0, 4, 20); cam.lookAt(0, 2, 0); cam.updateMatrixWorld(true);
+    const rig = E.dinoLivingEvidenceRig(THREE, A, dn);
+    const ev = { show: true, target: 'skull', logged: { skull: true, shoulder: true, hip: true } };
+    rig.update(cam, 1.0, ev, { unlocked: true, placed: {}, placedCount: 0, focus: 'ribs' }, true, false);
+    expect(rig.isAnimating()).toBe(false);
+    // Place ribs fossil → launches fly-in arc
+    rig.update(cam, 1.1, ev, { unlocked: true, placed: { ribs: true }, placedCount: 1, focus: 'spine' }, true, false);
+    expect(rig.activeFlights()).toEqual(['ribs']);
+    expect(rig.isAnimating()).toBe(true);
+    // Mid-flight → still flying
+    rig.update(cam, 1.4, ev, { unlocked: true, placed: { ribs: true }, placedCount: 1, focus: 'spine' }, true, false);
+    expect(rig.activeFlights()).toEqual(['ribs']);
+    // Arrival → finishes flight and triggers expanding confirmation burst ring
+    rig.update(cam, 1.8, ev, { unlocked: true, placed: { ribs: true }, placedCount: 1, focus: 'spine' }, true, false);
+    expect(rig.activeFlights()).toEqual([]);
+    expect(rig.activeBursts()).toBe(1);
+    expect(rig.isAnimating()).toBe(true);
+    // After burst fades → idle again
+    rig.update(cam, 2.5, ev, { unlocked: true, placed: { ribs: true }, placedCount: 1, focus: 'spine' }, true, false);
+    expect(rig.activeBursts()).toBe(0);
+    expect(rig.isAnimating()).toBe(false);
+    rig.dispose(); A.dispose();
+  });
+
+  it('wires underwater Cretaceous Seaway seabed, surface caustics, kelp, and bubbles for aquatic outgroups', () => {
+    const habIdx = src.indexOf('function dinoLivingHabitat');
+    const habEnd = src.indexOf('function dinoLivingSmallLife', habIdx);
+    const habSlice = src.slice(habIdx, habEnd);
+    expect(habSlice).toContain('living-seabed');
+    expect(habSlice).toContain('living-sea-surface');
+    expect(habSlice).toContain('living-kelp');
+    expect(habSlice).toContain('living-bubbles');
+    expect(src).toContain('aquatic: !!animal.sculpt.plan.aquatic');
+  });
+
+  it('computes Fossil Coverage Maps and drives uAsm blueprint shading without overriding active assembly', () => {
+    const strong = E.dinoLivingCoverageMap(I.byId('tyrannosaurus'), { coverage: 'strong' });
+    expect(strong.knownCount).toBe(7);
+    expect(strong.inferred).toEqual([]);
+
+    const partial = E.dinoLivingCoverageMap(
+      { howKnow: 'Known from a partial skull, tall dorsal vertebrae, and tail bones.', uncertain: 'Hands and pelvis are incomplete.' },
+      { coverage: 'partial' }
+    );
+    expect(partial.known).toContain('skull');
+    expect(partial.known).toContain('spine');
+    expect(partial.known).toContain('tail');
+    expect(partial.inferred.length).toBeGreaterThan(0);
+
+    const sparse = E.dinoLivingCoverageMap(
+      { howKnow: 'Named from isolated jaw teeth and a single femur.', uncertain: 'No skull roof or tail is known.' },
+      { coverage: 'limited' }
+    );
+    expect(sparse.inferred.length).toBeGreaterThanOrEqual(4);
+    expect(sparse.parts[5]).toBe(-1); // tail inferred
+
+    const { A } = assembleFor('tyrannosaurus');
+    A.setAssembly({ active: false, coverageMap: sparse });
+    expect(A.uniforms.uAsm.value[5]).toBe(-1); // tail blueprint
+    expect(A.uniforms.uAsm.value[11]).toBe(1); // femur documented
+    // Active assembly takes precedence over coverageMap
+    A.setAssembly({ active: true, placed: { tail: true }, focus: 'tail', coverageMap: sparse });
+    expect(A.uniforms.uAsm.value[5]).toBe(2);
+    A.dispose();
+  });
+
+  it('supports Half-body sagittal cutaway in setLayer, saved prefs, and Comparative Anatomy theatre', () => {
+    const { A } = assembleFor('triceratops');
+    A.setLayer('half');
+    expect(A.layer).toBe('cutaway');
+    expect(A.uniforms.uSliceAxis.value).toBe(1);
+    expect(Math.abs(A.uniforms.uSlice.value)).toBeLessThan(0.05);
+    A.dispose();
+
+    expect(E.dinoLivingPrefs({ layer: 'half' })).toEqual({ layer: 'half' });
+    const cmpHtml = renderTab({ tab: 'compare' });
+    expect(cmpHtml).toContain('Half-body');
+    expect(cmpHtml).not.toMatch(/undefined|NaN|\[object/);
+  });
+
+  it('builds annotated Museum Field Card metadata and exports safely with or without 2D canvas', () => {
+    const mosa = I.byId('mosasaurus');
+    const meta = E.dinoLivingFieldCardMeta(mosa, { outgroup: true, layerLabel: 'Half-body', hypothesisLabel: 'Evidence-based', coverageLabel: 'Fossils: strong' });
+    expect(meta.common).toBe(mosa.common);
+    expect(meta.outgroup).toBe(true);
+    expect(meta.outgroupBadge).toContain('Not a dinosaur');
+    expect(meta.metrics).toContain('L ');
+    expect(meta.layerLabel).toBe('Half-body');
+    expect(meta.disclaimer).toContain('Dino Lab');
+
+    const fakeCanvas = { width: 800, height: 450, toDataURL: () => 'data:image/jpeg;base64,RAW' };
+    const url = E.dinoLivingFieldCard(fakeCanvas, meta);
+    expect(url).toMatch(/^data:image\/jpeg;base64,/);
+  });
+
+  it('exposes Fossil map button and keyboard layer hotkeys on the Field Station canvas', () => {
+    const html = renderTab({ tab: 'field3d', field3dSelected: 'tyrannosaurus' });
+    expect(html).toContain('data-living-evidence-map="true"');
+    expect(html).toContain('data-living-bone-map="true"');
+    expect(html).toContain('Fossil map');
+    expect(html).toContain('Color bones');
+    expect(html).toContain('1 2 3 4 5 C F Space');
+  });
+
+  it('keeps Field Station labels, investigations and recorded notes consistent with the scene', () => {
+    const marine = renderTab({ tab: 'field3d', field3dSelected: 'mosasaurus' });
+    expect(marine).toContain('Swim faster');
+    expect(marine).toContain('data-living-motion="swim"');
+    expect(marine).not.toMatch(/Feet on the ground|Measure its tracks|Meet the plants|All weight on the feet|Plants shown:|are dragonflies/);
+    expect(renderTab({ tab: 'compare', compareA: 'tyrannosaurus', compareB: 'mosasaurus' })).toContain('Move together');
+    const flier = renderTab({ tab: 'field3d', field3dSelected: 'pteranodon' });
+    expect(flier).toContain('Soar');
+    expect(flier).toContain('Feet on the ground');
+    const journal = renderTab({ tab: 'notes', livingPrefs: { notes: { mosasaurus: ['tracks', 'plants'], dimetrodon: ['plants'] } } });
+    expect(journal).toContain('conifers, ferns and horsetails');
+    expect(journal).not.toMatch(/Flowering plants were spreading|field-mosasaurus/);
+  });
+
+  it('frames the beak, crest and both wingtips from a walk through a full wingbeat', () => {
+    const { entry, p } = pack('pteranodon');
+    const { plan, scale } = entry;
+    const rig = E.dinoLivingRig(plan);
+    const m = E.dinoLivingMotionSetup(rig, plan, scale);
+    const tip = E.dinoLivingWebTips(plan).finger;
+    const landmarks = [['head', rig.skull(1, 0, 0)], ['head', rig.skull(-.58, .32, 0)], ['handR', tip], ['handL', [tip[0], tip[1], -tip[2]]]];
+    const animal = { sculpt: { packed: p, plan, scale, rig } };
+    for (const aspect of [.78, 1.2, 1.8]) {
+      const cam = new THREE.PerspectiveCamera(30, aspect, .01, 1000);
+      const { yaw, pitch, tx, ty, tz, dist } = E.dinoLivingFit(animal, cam, .76, .35);
+      cam.position.set(tx + dist * Math.sin(yaw) * Math.cos(pitch), ty + dist * Math.sin(pitch), tz + dist * Math.cos(yaw) * Math.cos(pitch));
+      cam.lookAt(tx, ty, tz);
+      cam.updateMatrixWorld(true);
+      let extent = 0, ground = Infinity;
+      for (const speed of [0, m.walk, m.max * .85, m.max]) {
+        for (let k = 0; k < 16; k++) {
+          const phase = k / 16;
+          const frame = E.dinoLivingForward(rig, E.dinoLivingPose(rig, plan, m, { speed, phase, time: phase * 2 * Math.PI / 3.8 }));
+          for (const [name, point] of landmarks) {
+            const v = E.dinoLivingQRot(frame.rot[name], point.map((x, n) => x - rig.byName[name].at[n]));
+            const world = new THREE.Vector3(...v.map((x, n) => (x + frame[name][n]) * scale));
+            ground = Math.min(ground, world.y);
+            const { x, y } = world.project(cam);
+            extent = Math.max(extent, Math.abs(x), Math.abs(y));
+          }
+        }
+      }
+      expect(extent).toBeLessThan(.95);
+      expect(ground).toBeGreaterThan(0);
+    }
+  });
+
+  it('animates Pteranodon soaring flight when moving fast and wires coastal chalk cliffs & Permian redbed mesas', () => {
+    const entry = E.dinoLivingPlanFor(I.byId('pteranodon'));
+    const rig = E.dinoLivingRig(entry.plan);
+    const mot = E.dinoLivingMotionSetup(rig, entry.plan, entry.scale);
+    const standPose = E.dinoLivingPose(rig, entry.plan, mot, { speed: 0, time: 0.4, phase: 0 });
+    // Exercise the speed a student can actually reach with the slider.
+    const walkPose = E.dinoLivingPose(rig, entry.plan, mot, { speed: mot.walk, time: 0.4, phase: 0.25 });
+    const soarPose = E.dinoLivingPose(rig, entry.plan, mot, { speed: mot.max, time: 0.4, phase: 0.25 });
+    expect(walkPose.soaring).toBe(false);
+    expect(soarPose.soaring).toBe(true);
+    expect(soarPose.feet.some(foot => foot.planted)).toBe(false);
+    const at = E.dinoLivingForward(rig, soarPose);
+    for (const foot of soarPose.feet) expect(at['toe' + foot.side][1]).toBeGreaterThan(mot.h * .65);
+    expect(soarPose.shift[1]).toBeGreaterThan(standPose.shift[1] + 0.2);
+    expect(soarPose.open).toBeGreaterThan(0.5);
+    expect(Object.values(soarPose.q).every(q => q.every(Number.isFinite))).toBe(true);
+
+    const habIdx = src.indexOf('function dinoLivingHabitat');
+    const habEnd = src.indexOf('function dinoLivingSmallLife', habIdx);
+    const habSlice = src.slice(habIdx, habEnd);
+    expect(habSlice).toContain('living-coastal-sea');
+    expect(habSlice).toContain('living-chalk-cliffs');
+    expect(habSlice).toContain('living-permian-mesas');
+    expect(src).toContain("dn.period !== 'triassic' && dn.period !== 'permian'");
+  });
+
+  it('supports Compare hover hints, side-by-side Comparison Card export, and Field Station homologous bone coloring', () => {
+    const cmpHtml = renderTab({ tab: 'compare' });
+    expect(cmpHtml).toContain('dinolab-compare-hover-hint');
+    expect(cmpHtml).toContain('data-compare-save="true"');
+    expect(cmpHtml).toContain('Save comparison card');
+
+    const fakeCanvas = { width: 960, height: 520, toDataURL: () => 'data:image/jpeg;base64,CMP' };
+    const cardUrl = E.dinoLivingCompareCard(fakeCanvas, { aName: 'T. rex', bName: 'Chicken', regionLabel: 'Leg', layerLabel: 'half' });
+    expect(cardUrl).toMatch(/^data:image\/jpeg;base64,/);
+
+    const { A } = assembleFor('tyrannosaurus');
+    A.select([1, 2], true);
+    expect(A.uniforms.uMap.value).toBe(1);
+    A.select(null, false);
+    expect(A.uniforms.uMap.value).toBe(0);
+    A.dispose();
+  });
+
+  it('builds 3D Scale Reference props (Human, School bus, Elephant, House cat) with metadata and clean disposal', () => {
+    for (const kind of ['human', 'bus', 'elephant', 'cat']) {
+      const prop = E.dinoLivingScaleProp(THREE, kind);
+      expect(prop.name).toBe('dinolab-scale-prop-' + kind);
+      expect(prop.children.length).toBeGreaterThan(0);
+      expect(prop.userData.scaleMeta).toEqual(E.DINO_LIVING_SCALE_PROPS[kind]);
+      expect(typeof prop.userData.dispose).toBe('function');
+      prop.userData.dispose();
+    }
+    const fieldHtml = renderTab({ tab: 'field3d', field3dSelected: 'tyrannosaurus', field3dShowHuman: true });
+    expect(fieldHtml).toContain('data-living-scale-prop="bus"');
+    expect(fieldHtml).toContain('data-living-scale-prop="elephant"');
+    expect(fieldHtml).toContain('data-living-scale-prop="cat"');
+    expect(fieldHtml).toContain('data-living-copy-dossier="true"');
+  });
+
+  it('generates structured Field Dossiers and wires 3D hover/save controls in Lineage and Ecosystem scenes', () => {
+    const rex = I.byId('tyrannosaurus');
+    const cov = E.dinoLivingCoverageMap(rex, { coverage: 'strong' });
+    const dossier = E.dinoLivingDossierText({
+      species: rex, outgroup: false, hypothesis: 'Evidence-based',
+      coverageMap: cov, loggedAnchors: ['skull', 'hip'], assembledParts: ['skull', 'ribs'], completedTasks: ['Measure its tracks']
+    });
+    expect(dossier).toContain('Field Dossier: ' + rex.common);
+    expect(dossier).toContain('Directly documented in fossils');
+    expect(dossier).toContain('Logged 3D field scan anchors: skull, hip');
+    expect(dossier).toContain('Completed biology investigations: Measure its tracks');
+
+    const linHtml = renderTab({ tab: 'birds' });
+    expect(linHtml).toContain('dinolab-cast-hover-hint');
+    expect(linHtml).toContain('Half-body');
+    expect(linHtml).toContain('data-cast-save="true"');
+
+    const ecoHtml = renderTab({ tab: 'ecosystem', ecoOpen: 'Hell Creek' });
+    expect(ecoHtml).toContain('dinolab-cast-hover-hint');
+    expect(ecoHtml).toContain('data-cast-save="true"');
+  });
+
+  it('supports outgroup comparison with scientific distinction banner, synced Cutaway slider in Compare, and Living Valley hover + snapshot', () => {
+    const outCmp = renderTab({ tab: 'compare', compareA: 'tyrannosaurus', compareB: 'mosasaurus' });
+    expect(outCmp).toContain('data-dinolab-anatomy="tyrannosaurus-mosasaurus"');
+    expect(outCmp).toContain('data-compare-outgroup="mosasaurus"');
+    expect(outCmp).toContain('Not a dinosaur — comparison animal');
+    expect(outCmp).toContain('data-compare-cutaway="true"');
+    expect(outCmp).not.toMatch(/undefined|NaN|\[object/);
+
+    const mMosa = E.dinoLivingMeasure(E.dinoLivingPlanFor(I.byId('mosasaurus')));
+    const mPter = E.dinoLivingMeasure(E.dinoLivingPlanFor(I.byId('pteranodon')));
+    expect(E.dinoLivingRegionNote((k, en) => en, 'arm', mMosa)).toContain('flipper');
+    expect(E.dinoLivingRegionNote((k, en) => en, 'tail', mMosa)).toContain('swimming tail');
+    expect(E.dinoLivingRegionNote((k, en) => en, 'arm', mPter)).toContain('fourth finger');
+
+    const valHtml = renderTab({ tab: 'valley' });
+    expect(valHtml).toContain('dinolab-valley-hover-hint');
+    expect(valHtml).toContain('data-valley-save="true"');
+    expect(valHtml).toContain('Save snapshot');
   });
 });

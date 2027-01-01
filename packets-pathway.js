@@ -772,6 +772,12 @@
       state.feedbackText = 'Reopened your work from this tab. Save a backpack before closing.';
     }
     var currentStoryPanel = null;
+    var readingTaskNames = {
+      elkonin_sound_tap: 'Tap and map sounds',
+      morpheme_tile_build: 'Build a word from parts',
+      text_evidence_click: 'Find a sentence as evidence',
+      organizer_slot_match: 'Match ideas to headings',
+    };
     var listening = null;
     var listenPrefs = { auto: true, words: false };
     var cachedWlBuckets = null;
@@ -825,6 +831,8 @@
         }
       }
       state.extraItems = list.map(bank.preparePracticeItem);
+      fillFirstTask($('pw-step-select'), $('pw-first-task'));
+      fillFirstTask($('pw-student-step-select'), $('pw-student-first-task'));
     }
 
     rebuildExtraItems(null);
@@ -1916,6 +1924,11 @@
         readPictureRound(it, br.phase);
         return;
       }
+      // A word replay must not speak the separate sounds or the legacy choices.
+      if (it.itemType === 'elkonin_sound_tap' && br.phase !== 'micro_lesson') {
+        playPictureParts([['words', it.targetWord]], clearSpeakingHighlights);
+        return;
+      }
       var turn = br.phase === 'micro_lesson' ? 'mini' : br.phase;
       var answers = turn === 'mini' ? it.microLesson.checkChoices : turn === 'guided' ? it.guidedChoices : it.choices;
       var done = clearSpeakingHighlights;
@@ -2161,6 +2174,39 @@
         if (ms.step === profile.currentStep) opt.selected = true;
         sel.appendChild(opt);
       });
+      fillFirstTask(sel, $('pw-first-task'));
+    }
+
+    function fillFirstTask(steps, picker) {
+      if (!steps || !picker) return;
+      var value = picker.value;
+      var types = (state.extraItems || []).filter(function (item) {
+        return item.step === Number(steps.value);
+      }).map(function (item) { return item.itemType; });
+      clear(picker);
+      var auto = el('option', '', 'Choose for me');
+      auto.value = '';
+      picker.appendChild(auto);
+      Object.keys(readingTaskNames).forEach(function (type) {
+        if (types.indexOf(type) === -1) return;
+        var opt = el('option', '', readingTaskNames[type]);
+        opt.value = type;
+        picker.appendChild(opt);
+      });
+      picker.value = types.indexOf(value) !== -1 ? value : '';
+      picker.parentNode.hidden = picker.options.length === 1;
+    }
+
+    function firstTaskPicker(steps, id) {
+      var label = el('label', 'pw-first-task', 'First activity');
+      var select = el('select', 'pw-inline-select');
+      select.id = id;
+      label.setAttribute('for', id);
+      label.appendChild(select);
+      function update() { select.value = ''; fillFirstTask(steps, select); }
+      steps.addEventListener('change', update);
+      update();
+      return label;
     }
 
     function resetTactileDraft(item) {
@@ -2341,24 +2387,28 @@
     if ($('pw-unit-progress') && window.matchMedia && window.matchMedia('(max-width: 44rem)').matches) $('pw-unit-progress').open = false;
     // Move existing nodes only when entering or leaving a listening round. Keep
     // the live status, step details and the active exercise intact.
-    function setPictureLayout(enabled) {
+    function setPictureLayout(enabled, readingFocus) {
       var details = $('pw-picture-progress');
-      if (!details || details.hidden !== enabled) return;
       var stage = $('pw-stage-section');
+      if (!details || !stage) return;
+      var compact = enabled || readingFocus;
+      if (details.hidden !== compact && stage.classList.contains('pw-reading-focus') === readingFocus) return;
       var feedback = $('pw-feedback');
       var scene = $('pw-world-scene');
       var units = $('pw-step-units');
       var meta = $('pw-zen-meta');
       var phase = $('pw-phase-pill');
-      details.hidden = !enabled;
-      $('pw-unit-progress').hidden = enabled;
+      details.hidden = !compact;
+      $('pw-unit-progress').hidden = compact;
       stage.classList.toggle('pw-picture-focus', enabled);
-      if (enabled) {
+      stage.classList.toggle('pw-reading-focus', readingFocus);
+      if (compact) {
         details.appendChild(phase);
         details.appendChild(meta);
+        if (readingFocus) details.appendChild(scene);
         details.appendChild(units);
-        stage.insertBefore(feedback, details);
-        stage.insertBefore(scene, details);
+        stage.insertBefore(feedback, readingFocus ? $('pw-stage-host') : details);
+        if (!readingFocus) stage.insertBefore(scene, details);
       } else {
         $('pw-stage-heading').parentNode.appendChild(phase);
         $('pw-zen-bar').insertBefore(meta, $('pw-zen-bar').firstChild);
@@ -2394,18 +2444,22 @@
       if ($('pw-zen-backpack')) $('pw-zen-backpack').setAttribute('aria-expanded', bpOpen ? 'true' : 'false');
     }
 
-    function jumpToStep(stepNum, closeDrawer) {
+    function jumpToStep(stepNum, closeDrawer, firstTask) {
       var nextStep = Math.max(1, Math.min(maxStepNum, Number(stepNum) || 1));
       profile.currentStep = nextStep;
       if (profile.currentStep >= 11) profile.skin = 'cards';
       if (profile.currentStep <= 2) state.audioFirstK1 = true;
       if (profile.milestones[profile.currentStep]) profile.milestones[profile.currentStep].unlocked = true;
       if ($('pw-step-select')) $('pw-step-select').value = String(profile.currentStep);
+      fillFirstTask($('pw-step-select'), $('pw-first-task'));
       if (closeDrawer) state.studentDrawerOpen = false;
-      setFeedback('Opened Step ' + profile.currentStep + ' — ' + getMs(profile.currentStep).name + '.', '');
+      setFeedback(state.zenMode ? '' : 'Opened Step ' + profile.currentStep + ' — ' + getMs(profile.currentStep).name + '.', '');
       persistIfEnabled();
-      loadNextPracticeItem({ step: profile.currentStep });
-      if (closeDrawer) focusReadingHeading('pw-stage-heading');
+      loadNextPracticeItem({ step: profile.currentStep, firstTask: firstTask });
+      if (firstTask && state.activeItem && state.activeItem.itemType !== firstTask) {
+        setFeedback('That activity has no new questions here. Try this one in the same step.', '');
+      }
+      if (closeDrawer || firstTask) focusReadingHeading('pw-stage-heading');
     }
 
     function exportStudentBackpack() {
@@ -2552,11 +2606,12 @@
           stepSel.appendChild(opt);
         });
         stepRow.appendChild(stepSel);
+        stepRow.appendChild(firstTaskPicker(stepSel, 'pw-student-first-task'));
         var goBtn = el('button', 'pw-btn pw-btn-primary', 'Practice step');
         goBtn.type = 'button';
         goBtn.id = 'pw-student-jump-step';
         goBtn.addEventListener('click', function () {
-          jumpToStep(Number(stepSel.value) || 1, true);
+          jumpToStep(Number(stepSel.value) || 1, true, $('pw-student-first-task').value);
         });
         stepRow.appendChild(goBtn);
         pickCard.appendChild(stepRow);
@@ -2640,9 +2695,10 @@
 
     function setZenMode(enabled) {
       state.zenMode = Boolean(enabled);
-      setPictureLayout(!!(state.zenMode && state.mode === 'practice' && state.activeItem && state.branchState &&
-        (state.activeItem.itemType === 'picture_sound_match' ||
-          (state.branchState.phase === 'standard' && listeningTask(state.activeItem)))));
+      var practice = !!(state.zenMode && state.mode === 'practice' && state.activeItem && state.branchState);
+      var picture = practice && (state.activeItem.itemType === 'picture_sound_match' ||
+        (state.branchState.phase === 'standard' && listeningTask(state.activeItem)));
+      setPictureLayout(!!picture, practice && !picture);
       if (speech) speech.moveControls(state.zenMode);
       if (document.body && document.body.classList) {
         document.body.classList.toggle('pw-zen-mode', state.zenMode);
@@ -3301,6 +3357,261 @@
       if (listening && row) wrap.appendChild(row);
     }
 
+    // These four activities have structured answers. Keep edits unscored
+    // until Check, and keep the current selection through a layout refresh.
+    function renderReadingTask(wrap, it, br) {
+      var type = it.itemType;
+      var tapping = type === 'elkonin_sound_tap';
+      var building = type === 'morpheme_tile_build';
+      var evidence = type === 'text_evidence_click';
+      if (!tapping && !building && !evidence && type !== 'organizer_slot_match') return false;
+
+      var guided = br.phase === 'guided';
+      var draft = state.tactileDraft;
+      if (!draft || draft.taskId !== it.id || draft.phase !== br.phase) {
+        draft = state.tactileDraft = {
+          taskId: it.id, phase: br.phase, taps: 0, parts: [], sentence: -1, assignments: {}, slot: 0,
+        };
+      }
+      var section = el('div', 'pw-reading-task');
+      var status = el('p', 'pw-task-status');
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-atomic', 'true');
+      var body = el('div', 'pw-task-work');
+      var actions = el('div', 'pw-task-actions');
+      var keys = el('p', 'hint pw-task-keys');
+      if ($('pw-kbd-hint')) $('pw-kbd-hint').hidden = true;
+      var check = button('Check answer', 'pw-btn pw-btn-primary', 'check', submit);
+      check.setAttribute('data-reading-task-check', '');
+      var undo = button('Undo', 'pw-btn pw-btn-quiet', 'undo', undoLast);
+      var taskSize = tapping ? it.boxes.length : (building ? it.expectedMorphemes.length : 0);
+
+      function current() {
+        return br === state.branchState && it === state.activeItem && !br.resolved && draft === state.tactileDraft;
+      }
+      function button(label, cls, key, action) {
+        var b = el('button', cls, label);
+        b.type = 'button';
+        b.setAttribute('data-task-action', key);
+        b.addEventListener('click', function () {
+          if (!current() || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
+          markUserActive();
+          action();
+        });
+        return b;
+      }
+      function shortcut(b, index) {
+        b.setAttribute('data-pw-choice', String(index));
+        b.setAttribute('aria-keyshortcuts', String(index + 1));
+      }
+      function update(focusKey) {
+        clear(body);
+        var ready;
+        if (tapping || building) ready = drawTiles();
+        else if (evidence) ready = drawSentences();
+        else ready = drawOrganizer();
+        check.disabled = !ready;
+        undo.disabled = !draft.parts.length && !draft.taps;
+        var choices = body.querySelectorAll('[data-pw-choice]');
+        var instructions = ['R to listen', guided ? 'H to hear the clue' : 'H for a clue'];
+        if (choices.length) {
+          var numbers = Array.from(choices, function (b) { return b.getAttribute('aria-keyshortcuts'); });
+          var range = numbers.length <= 2 ? numbers.join(' or ') : numbers[0] + '–' + numbers[numbers.length - 1];
+          instructions.push(range + (tapping || building ? ' to choose a tile' : evidence ? ' to select a sentence' : ' to choose a card'));
+        }
+        if (!undo.disabled) instructions.push('Backspace to undo');
+        keys.textContent = instructions.join(' · ');
+        if (focusKey) {
+          var next = section.querySelector('[data-task-action="' + focusKey + '"]:not(:disabled)');
+          if (!next) next = body.querySelector('button:not(:disabled)') || check;
+          next.focus();
+        }
+      }
+      function submit() {
+        if (check.disabled) return;
+        var answer;
+        if (tapping) answer = { tappedCount: draft.taps, tileValues: draft.parts.slice() };
+        else if (building) answer = { morphemes: draft.parts.slice() };
+        else if (evidence) answer = { sentenceIndex: draft.sentence };
+        else answer = { slotAssignments: Object.assign({}, draft.assignments) };
+        handlePracticeChoice(answer);
+      }
+      function undoLast() {
+        if (draft.parts.length) draft.parts.pop();
+        else if (draft.taps) draft.taps--;
+        update(tapping && draft.taps < taskSize ? 'sound-' + draft.taps : 'part-0');
+      }
+      function drawTiles() {
+        var tappingNow = tapping && draft.taps < taskSize;
+        var done = draft.parts.length === taskSize;
+        var places = el('div', 'pw-task-parts');
+        places.setAttribute('role', 'group');
+        places.setAttribute('aria-label', tapping ? 'Sound boxes' : 'Word parts in order');
+        var addTap = function () {
+          draft.taps++;
+          update(draft.taps === taskSize ? 'part-0' : 'sound-' + draft.taps);
+        };
+        for (var i = 0; i < taskSize; i++) {
+          var part = draft.parts[i];
+          var position = (tapping ? 'Sound ' : 'Part ') + (i + 1) + ' of ' + taskSize;
+          var cell;
+          if (tappingNow) {
+            cell = button(i < draft.taps ? '\u2713' : String(i + 1), 'pw-sound-box', 'sound-' + i, addTap);
+            cell.disabled = i !== draft.taps;
+            cell.setAttribute('aria-label', position + (i < draft.taps ? ', tapped' : ''));
+          } else {
+            cell = el('span', 'pw-task-piece', part || String(i + 1));
+            cell.setAttribute('aria-hidden', 'true');
+          }
+          if (part || (tappingNow && i < draft.taps)) cell.classList.add('is-filled');
+          if (i === (tappingNow ? draft.taps : draft.parts.length)) cell.classList.add('is-next');
+          places.appendChild(cell);
+        }
+        body.appendChild(places);
+        if (tappingNow) {
+          status.textContent = 'Tap once for each sound. Box ' + (draft.taps + 1) + ' of ' + taskSize + '.';
+          return false;
+        }
+        var count = draft.parts.length;
+        if (done) {
+          status.textContent = 'You built ' + draft.parts.join('') + '. Check it or undo the last part.';
+          return true;
+        }
+        status.textContent = (count ? draft.parts.join(' + ') + '. ' : '') +
+          (tapping ? 'Choose letters for sound ' : 'Choose word part ') + (count + 1) + ' of ' + taskSize + '.';
+        var tray = el('div', 'pw-tile-tray');
+        tray.setAttribute('role', 'group');
+        tray.setAttribute('aria-label', tapping ? 'Letter tiles' : 'Word parts');
+        var bankTiles = guided && it.guidedTileBank ? it.guidedTileBank : it.tileBank;
+        // The authored list often starts with the answer. Mix once per item,
+        // keeping positions stable while the learner adds and undoes parts.
+        var seed = it.id.split('').reduce(function (s, ch) { return (s * 31 + ch.charCodeAt(0)) >>> 0; }, 17);
+        var tiles = bankTiles.slice();
+        for (var n = tiles.length - 1; n > 0; n--) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          var j = seed % (n + 1);
+          var tmp = tiles[n]; tiles[n] = tiles[j]; tiles[j] = tmp;
+        }
+        tiles.forEach(function (tile, idx) {
+          var value = typeof tile === 'string' ? tile : tile.text;
+          var key = 'part-' + idx;
+          var choice = button(value, 'pw-tile-btn', key, function () {
+            draft.parts.push(value);
+            update(draft.parts.length === taskSize ? 'check' : key);
+          });
+          var kbd = el('span', 'pw-key-number', String(idx + 1));
+          kbd.setAttribute('aria-hidden', 'true');
+          choice.appendChild(kbd);
+          if (guided && tile.meaning) choice.appendChild(el('small', '', tile.meaning));
+          shortcut(choice, idx);
+          tray.appendChild(choice);
+        });
+        body.appendChild(tray);
+        return false;
+      }
+      function drawSentences() {
+        var indices = guided ? it.guidedSentenceIndices : null;
+        var rows = el('div', 'pw-task-sentences');
+        rows.setAttribute('role', 'group');
+        rows.setAttribute('aria-label', 'Choose the sentence that proves your answer');
+        it.sentences.forEach(function (line, i) {
+          var canPick = !indices || indices.indexOf(i) !== -1;
+          var key = 'line-' + i;
+          var row = canPick ? button('', 'pw-task-option', key, function () {
+            draft.sentence = i;
+            update(key);
+          }) : el('p', 'pw-task-context');
+          row.appendChild(el('strong', '', String(i + 1)));
+          row.appendChild(el('span', '', line));
+          if (canPick) {
+            row.setAttribute('aria-pressed', String(draft.sentence === i));
+            shortcut(row, i);
+          }
+          rows.appendChild(row);
+        });
+        body.appendChild(rows);
+        status.textContent = draft.sentence < 0
+          ? (indices ? 'Choose between sentences ' + indices.map(function (i) { return i + 1; }).join(' and ') + '.' : 'Select one sentence, then check your answer.')
+          : 'Sentence ' + (draft.sentence + 1) + ' selected. Change it or check below.';
+        return draft.sentence >= 0;
+      }
+      function drawOrganizer() {
+        var slot = it.slots[draft.slot];
+        var filled = Object.keys(draft.assignments).length;
+        var places = el('div', 'pw-task-slots');
+        places.setAttribute('role', 'group');
+        places.setAttribute('aria-label', 'Your matches. Choose one to change it.');
+        it.slots.forEach(function (s, i) {
+          var placed = it.cards.find(function (card) { return card.id === draft.assignments[s.id]; });
+          if (!placed) return;
+          var place = button('', 'pw-task-slot', 'slot-' + i, function () {
+            draft.slot = i;
+            update('card-' + it.cards.indexOf(placed));
+          });
+          place.appendChild(el('strong', '', (i + 1) + '. ' + s.label));
+          place.appendChild(el('span', '', placed.text));
+          place.setAttribute('aria-pressed', String(i === draft.slot));
+          places.appendChild(place);
+        });
+        if (!slot) {
+          status.textContent = 'All headings matched. Choose a match to change it, or check your answer.';
+          body.appendChild(places);
+          return true;
+        }
+        status.textContent = 'Match ' + (draft.slot + 1) + ' of ' + it.slots.length + ' · Choose a card for “' + slot.label + '.”';
+        var deck = el('div', 'pw-task-sentences');
+        deck.setAttribute('role', 'group');
+        deck.setAttribute('aria-label', status.textContent);
+        it.cards.forEach(function (card, idx) {
+          var old = it.slots.find(function (s) { return draft.assignments[s.id] === card.id; });
+          var pick = button('', 'pw-task-option', 'card-' + idx, function () {
+            if (old && old.id !== slot.id) delete draft.assignments[old.id];
+            draft.assignments[slot.id] = card.id;
+            draft.slot = it.slots.findIndex(function (s) { return !draft.assignments[s.id]; });
+            var nextCard = it.cards.findIndex(function (c) {
+              return !it.slots.some(function (s) { return draft.assignments[s.id] === c.id; });
+            });
+            update(draft.slot < 0 ? 'check' : 'card-' + nextCard);
+          });
+          pick.appendChild(el('strong', '', String(idx + 1)));
+          var label = el('span', '', card.text);
+          if (old) label.appendChild(el('small', '', old === slot ? 'Keep this match' : 'Move from ' + old.label));
+          pick.appendChild(label);
+          pick.setAttribute('aria-pressed', String(old === slot));
+          shortcut(pick, idx);
+          deck.appendChild(pick);
+        });
+        body.appendChild(deck);
+        if (filled) {
+          body.appendChild(el('p', 'pw-matched-label', 'Your matches · Choose one to edit'));
+          body.appendChild(places);
+        }
+        return filled === it.slots.length;
+      }
+
+      if (evidence || type === 'organizer_slot_match') {
+        var heading = el('div', 'pw-task-text-head');
+        heading.appendChild(el('h4', '', evidence ? it.passageTitle : it.organizerTitle));
+        var listen = button('Read passage aloud', 'pw-btn pw-btn-quiet', 'read', function () {
+          br.listenRequested = true;
+          var sentences = evidence ? it.sentences : [it.passage];
+          playPractice(sentences.map(function (s) { return ['lines', s]; }), it.step, clearSpeakingHighlights, listen);
+        });
+        heading.appendChild(listen);
+        section.appendChild(heading);
+        if (!evidence) section.appendChild(el('p', 'pw-task-passage', it.passage));
+      }
+      section.appendChild(status);
+      section.appendChild(body);
+      if (tapping || building) actions.appendChild(undo);
+      actions.appendChild(check);
+      section.appendChild(actions);
+      section.appendChild(keys);
+      wrap.appendChild(section);
+      update();
+      return true;
+    }
+
     function renderStage() {
       stopNarration();
       listening = null;
@@ -3309,6 +3620,7 @@
       var heading = $('pw-stage-heading');
       if (!host) return;
       clear(host);
+      if ($('pw-kbd-hint')) $('pw-kbd-hint').hidden = false;
 
       // The printed directions and clues also use the narration helpers.
       // Keep the backpack and other activities available in an incomplete copy.
@@ -3671,7 +3983,8 @@
       var br = state.branchState;
       var ms = getMs(stageStep());
       var focusLabel = it && it._secondarySkill ? secondaryNames[it._secondarySkill] + ' · ' : '';
-      if (heading) heading.textContent = focusLabel + 'Step ' + ms.step + ' — ' + ms.name;
+      var taskName = it && state.zenMode && readingTaskNames[it.itemType];
+      if (heading) heading.textContent = focusLabel + 'Step ' + ms.step + ' — ' + (taskName || ms.name);
       if (!it || !br) {
         if (profile.schoolMode) {
           var status = engine.coverageFor(profile, ms.step);
@@ -3762,7 +4075,7 @@
                       : (iType === 'audio_dictation_spell' ? 'Hear & Spell Mapping'
                         : (iType === 'clause_assemble' ? 'Academic Clause Builder'
                           : (it.strand === 'fluency' ? (profile.untimedMode ? 'Heart Word (Untimed)' : 'Fluency Automaticity') : 'Practice')))))))));
-        pill.textContent = 'Step ' + it.step + ' · ' + typeTag + (isGuided ? ' · Guided Clue' : '');
+        pill.textContent = 'Step ' + it.step + ' · ' + (readingTaskNames[iType] || typeTag) + (isGuided ? ' · Guided Clue' : '');
         pill.className = 'pw-pill' + (isGuided ? ' pw-pill-guided' : '');
       }
       var wrap = el('div');
@@ -3776,25 +4089,29 @@
       var singleTarget = iType !== 'picture_sound_match' && /^[a-zA-Z]{2,18}$/.test(target) &&
         (auditoryTask || String(preview || '').toLowerCase().trim() === target.toLowerCase()) ? target : '';
       var fullQuestion = !isGuided && listeningTask(it);
+      var soundTap = iType === 'elkonin_sound_tap';
+      var hearParts = soundTap && isGuided && Array.isArray(it.modelSounds);
       var audioRow = buildAudioRow({
         picture: iType === 'picture_sound_match',
         fullQuestion: fullQuestion,
-        promptLabel: fullQuestion ? 'Play question and choices' : '🔊 Listen to question',
-        pictureParts: it.listening ? [['lines', it.prompt]] : null,
-        onSound: it.listening || it.letterKey ? function () { modelSound(it, br); } : null,
-        soundLabel: (it.soundTask === 'rhyme' ? 'Hear a rhyme' : 'Hear the sound') + (!isGuided && (it.listening || it.letterKey) ? ' (clue)' : ''),
+        promptLabel: soundTap ? 'Hear word' : fullQuestion ? 'Play question and choices' : (readingTaskNames[iType] ? 'Read question' : '🔊 Listen to question'),
+        pictureParts: soundTap ? [['words', it.targetWord]] : it.listening ? [['lines', it.prompt]] : null,
+        onSound: hearParts ? function () {
+          playPictureParts(it.modelSounds.map(function (sound) { return ['sounds', sound]; }), clearSpeakingHighlights);
+        } : it.listening || it.letterKey ? function () { modelSound(it, br); } : null,
+        soundLabel: hearParts ? 'Hear sounds' : (it.soundTask === 'rhyme' ? 'Hear a rhyme' : 'Hear the sound') + (!isGuided && (it.listening || it.letterKey) ? ' (clue)' : ''),
         soundHelp: !isGuided && (it.listening || it.letterKey),
         shortSound: it.soundTask === 'rhyme' ? (isGuided ? 'Rhyme' : 'Rhyme clue') : (isGuided ? 'Sound' : 'Sound clue'),
         pictureHint: iType === 'picture_sound_match' && isGuided ? it.guidedHint : '',
         item: it, turn: isGuided ? 'guided' : 'standard',
         phonemeKey: it.phonemeKey || '',
         letterKey: isGuided ? it.letterKey : '',
-        singleWord: it.letterKey ? target : singleTarget,
+        singleWord: soundTap ? '' : it.letterKey ? target : singleTarget,
         audioDataUri: it.audioDataUri || '',
         choices: (iType === 'mc' || iType === 'sentence_cloze')
           ? list
           : (iType === 'picture_sound_match' ? (isGuided ? (it.guidedPictureChoices || list) : (it.pictureChoices || list)) : null),
-        extraLabel: isGuided ? '🔊 Listen to tip' : '',
+        extraLabel: isGuided ? (readingTaskNames[iType] ? 'Read clue' : '🔊 Listen to tip') : '',
         extraSpeech: isGuided ? spokenClue(it) : '',
       });
       if (!isGuided && engine.requestClue && !it.listening && !it.letterKey) {
@@ -3845,6 +4162,11 @@
           scaf.appendChild(l1Box);
         }
         wrap.appendChild(scaf);
+      }
+
+      if (renderReadingTask(wrap, it, br)) {
+        host.appendChild(wrap);
+        return;
       }
 
       // Tactile Renderer 1: Elkonin Sound-Box Map
@@ -6455,7 +6777,10 @@
       }
       if (e.key === 'h' || e.key === 'H') {
         e.preventDefault();
-        if (state.mode === 'practice' && state.branchState && state.branchState.phase === 'guided' && state.activeItem) {
+        var clue = document.querySelector('#pw-stage-host [data-pw-help="clue"]');
+        if (state.mode === 'practice' && state.branchState && state.branchState.phase === 'standard' && clue && !clue.disabled) {
+          clue.click();
+        } else if (state.mode === 'practice' && state.branchState && state.branchState.phase === 'guided' && state.activeItem) {
           if (state.activeItem.itemType === 'picture_sound_match') {
             playPictureAudio('lines', state.activeItem.guidedHint);
             return;
@@ -6474,7 +6799,13 @@
         var btn = document.querySelector('#pw-stage-host [data-sort-bin="' + (Number(e.key) - 1) + '"]');
         if (btn) { e.preventDefault(); btn.click(); return; }
       }
-      if (/^[1-4]$/.test(e.key) && !state.celebration && (state.mode === 'practice' || state.mode === 'capstone' || state.mode === 'placement')) {
+      var readingTask = !state.celebration && state.mode === 'practice' && document.querySelector('#pw-stage-host .pw-reading-task');
+      if (readingTask && e.key === 'Backspace') {
+        var undo = readingTask.querySelector('[data-task-action="undo"]:not(:disabled)');
+        if (undo) { e.preventDefault(); undo.click(); }
+        return;
+      }
+      if ((/^[1-4]$/.test(e.key) || (readingTask && /^[5-9]$/.test(e.key))) && !state.celebration && (state.mode === 'practice' || state.mode === 'capstone' || state.mode === 'placement')) {
         var cIdx = Number(e.key) - 1;
         var pChoice = document.querySelector('#pw-stage-host [data-pw-choice="' + cIdx + '"]')
           || document.querySelectorAll('#pw-stage-host .pw-choices-grid .pw-choice-btn')[cIdx];
@@ -6494,7 +6825,14 @@
           return;
         }
       }
+      // Enter on a focused tile, undo or read-aloud button activates that control.
+      if (e.key === 'Enter' && (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY')) return;
       if (e.key === 'Enter' && !state.celebration && state.mode === 'practice' && state.tactileDraft) {
+        if (readingTask) {
+          var check = readingTask.querySelector('[data-reading-task-check]:not(:disabled)');
+          if (check) { e.preventDefault(); check.click(); }
+          return;
+        }
         var subBtn = $('pw-dict-check') || $('pw-clause-check') || document.querySelector('#pw-stage-host .pw-btn-primary');
         if (subBtn && !subBtn.disabled) { e.preventDefault(); subBtn.click(); }
       }
@@ -6687,10 +7025,12 @@
     }
     if ($('pw-start-placement')) $('pw-start-placement').addEventListener('click', startPlacement);
     if ($('pw-jump-step')) {
+      var stepButton = $('pw-jump-step');
+      stepButton.parentNode.insertBefore(firstTaskPicker($('pw-step-select'), 'pw-first-task'), stepButton);
       $('pw-jump-step').addEventListener('click', function () {
         var sel = $('pw-step-select');
         var step = sel ? Number(sel.value) : 1;
-        jumpToStep(step, false);
+        jumpToStep(step, false, $('pw-first-task').value);
       });
     }
     if ($('pw-import-file')) {

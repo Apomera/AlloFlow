@@ -71,6 +71,7 @@ function cleanBackpackKey(studentCode, domain) {
 
 function detectSessionDomain(sessionObj) {
   if (!sessionObj || typeof sessionObj !== 'object') return 'reading';
+  if (((sessionObj.packet && sessionObj.packet.measure) || sessionObj.measure) === 'typing_drill') return 'typing';
   const rawDom = String(sessionObj.domain || (sessionObj.packet && sessionObj.packet.domain) || '').toLowerCase();
   if (rawDom === 'typing') return 'typing';
   if (rawDom === 'math') return 'math';
@@ -153,7 +154,8 @@ function countScoredSessionItems(items) {
   for (const it of (Array.isArray(items) ? items : [])) {
     if (!it || typeof it !== 'object') continue;
     const act = String(it.activity || '').toLowerCase();
-    if (it.practice === true || it.scored === false || act === 'pathway_oral_wcpm' || act === 'pathway_warmup') {
+    if (it.practice === true || it.scored === false || act === 'pathway_oral_wcpm' || act === 'pathway_warmup' ||
+        act === 'pathway_cer_write' || act === 'comp_reflect') {
       continue;
     }
     itemsTotal += 1;
@@ -165,70 +167,6 @@ function countScoredSessionItems(items) {
     if (ok && isFirstTry) itemsFirstTry += 1;
   }
   return { itemsTotal, itemsCorrect, itemsFirstTry };
-}
-
-function parseOralTimestamp(raw) {
-  if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) return raw;
-  const s = String(raw || '').trim();
-  if (!s) return 0;
-  const p = Date.parse(s);
-  return Number.isFinite(p) ? p : 0;
-}
-
-function collectTimedOralSummary(sessionEntries, readingBackpack) {
-  const obs = [];
-  let order = 0;
-  const bpChecks = (readingBackpack && Array.isArray(readingBackpack.oralChecks)) ? readingBackpack.oralChecks : [];
-  for (const oc of bpChecks) {
-    if (!oc || typeof oc !== 'object') continue;
-    const wcpm = Math.round(Number(oc.wcpm) || 0);
-    if (wcpm <= 0) continue;
-    const accRaw = oc.accuracyPct != null ? oc.accuracyPct : oc.accuracy_pct;
-    const acc = accRaw != null ? Math.round(Number(accRaw) || 0) : 0;
-    const scRaw = oc.selfCorrections != null ? oc.selfCorrections : oc.self_corrections;
-    const sc = Math.max(0, Math.round(Number(scRaw) || 0));
-    const ts = parseOralTimestamp(oc.recordedAt || oc.date || readingBackpack.updatedAt);
-    const seq = Number(oc.seq) || 0;
-    const title = cleanText(oc.passageTitle || oc.word || '', 100).toLowerCase();
-    obs.push({ ts, seq, order: order++, wcpm, acc, sc, title, source: 'backpack' });
-  }
-  for (const entry of (Array.isArray(sessionEntries) ? sessionEntries : [])) {
-    if (!entry || !entry.payload) continue;
-    const pItems = Array.isArray(entry.payload.items) ? entry.payload.items : [];
-    const baseTs = parseOralTimestamp(entry.finishedLocal || entry.receivedAt);
-    for (let idx = 0; idx < pItems.length; idx += 1) {
-      const pit = pItems[idx];
-      if (!pit || pit.activity !== 'pathway_oral_wcpm') continue;
-      const wcpm = Math.round(Number(pit.wcpm) || 0);
-      if (wcpm <= 0) continue;
-      const accRaw = pit.accuracy_pct != null ? pit.accuracy_pct : pit.accuracyPct;
-      const acc = accRaw != null ? Math.round(Number(accRaw) || 0) : 0;
-      const scRaw = pit.self_corrections != null ? pit.self_corrections : pit.selfCorrections;
-      const sc = Math.max(0, Math.round(Number(scRaw) || 0));
-      const ts = parseOralTimestamp(pit.recordedAt || pit.date) || (baseTs ? baseTs + idx : 0);
-      const title = cleanText(pit.word || pit.passageTitle || '', 100).toLowerCase();
-      const isDup = obs.some((ex) => {
-        if (ex.wcpm !== wcpm || ex.acc !== acc || ex.sc !== sc) return false;
-        if (ex.title && title && ex.title !== title) return false;
-        if (ex.ts > 0 && ts > 0) return Math.abs(ex.ts - ts) <= 15 * 60 * 1000;
-        return ex.source !== 'session';
-      });
-      if (isDup) continue;
-      obs.push({ ts, seq: 0, order: order++, wcpm, acc, sc, title, source: 'session' });
-    }
-  }
-  if (!obs.length) {
-    return { latestWcpm: null, latestOralAccuracy: null, latestSelfCorrections: null, wcpmDelta: null };
-  }
-  obs.sort((a, b) => (a.ts - b.ts) || (a.seq - b.seq) || (a.order - b.order));
-  const latest = obs[obs.length - 1];
-  const prev = obs.length >= 2 ? obs[obs.length - 2] : null;
-  return {
-    latestWcpm: latest.wcpm,
-    latestOralAccuracy: latest.acc,
-    latestSelfCorrections: latest.sc,
-    wcpmDelta: prev ? (latest.wcpm - prev.wcpm) : null,
-  };
 }
 
 function cleanIsoDate(val) {
@@ -380,7 +318,7 @@ function oralRecord(it, session, until) {
   if (confirmed && timed && it.untimed === false && !(it.supports && it.supports.untimed) &&
       ['watch', 'timer'].includes(it.oral_timing) && valid(it.oral_seconds, 1, 60) &&
       valid(rate, 0, 600) && rate === Math.round(60 * (words - errors) / it.oral_seconds)) {
-    return { stamp, use: it.oral_use, form, title, rate, accuracy: it.accuracy_pct, seconds: it.oral_seconds };
+    return { stamp, use: it.oral_use, form, title, rate, accuracy: it.accuracy_pct, seconds: it.oral_seconds, selfCorrections: it.self_corrections };
   }
   if (confirmed && ['untimed', 'supported'].includes(it.oral_use) && it.untimed === true && it.wcpm == null && it.oral_seconds == null) {
     return { stamp, use: it.oral_use, form, title, accuracy: it.accuracy_pct };
@@ -393,7 +331,7 @@ function oralRecord(it, session, until) {
   return null;
 }
 
-function readingSummary(sessions, until) {
+function readingSummary(sessions, until, backpack) {
   const observations = [];
   let total = 0, first = 0;
   for (const session of sessions) {
@@ -418,20 +356,40 @@ function readingSummary(sessions, until) {
     total += Number(session.items_total || 0);
     first += Number(session.items_first_try || 0);
   }
+  // The backpack and returned file can contain the same observation. Use
+  // the same count and timing checks for both, including a measured zero.
+  for (const check of (Array.isArray(backpack?.oralChecks) ? backpack.oralChecks : [])) {
+    if (!check || typeof check !== 'object') continue;
+    const row = oralRecord({
+      oral_rule: check.oralRule, oral_confirmed: check.confirmed, oral_use: check.use,
+      recordedAt: check.recordedAt, oral_form: check.passageId, word: check.passageTitle,
+      passage_words: check.wordCount, words_read: check.wordsRead, oral_errors: check.errors,
+      self_corrections: check.selfCorrections, accuracy_pct: check.accuracyPct,
+      oral_seconds: check.seconds, oral_timing: check.timing, untimed: check.untimed,
+      wcpm: check.wcpm, practice_wcpm: check.wcpm,
+    }, {}, until);
+    if (row && row.use !== 'earlier') observations.push(row);
+  }
   const latest = {}, seen = new Set(), weekly = Array(6).fill(null);
+  const distinct = new Set();
+  let delta = null;
   observations.sort((a, b) => a.stamp - b.stamp);
   for (const row of observations) {
+    const identity = JSON.stringify([row.stamp, row.use, row.form, row.title, row.rate, row.accuracy]);
+    if (distinct.has(identity)) continue;
+    distinct.add(identity);
     // A repeat from another device is practice, even when both said first.
     if (row.form && row.use === 'first' && seen.has(row.form)) {
       if (seen.has(row.form + '/' + row.stamp)) continue;
       row.use = 'reread';
     }
-    if (row.form) { seen.add(row.form); seen.add(row.form + '/' + row.stamp); }
+    if (row.form && row.use !== 'earlier') { seen.add(row.form); seen.add(row.form + '/' + row.stamp); }
+    if (row.use === 'first' && latest.first) delta = row.rate - latest.first.rate;
     latest[row.use] = row;
     const age = Math.floor((until - row.stamp) / (7 * 86400000));
     if (row.use === 'first' && age >= 0 && age < 6) weekly[5 - age] = row.rate;
   }
-  return { total, first, latest, weekly };
+  return { total, first, latest, weekly, delta };
 }
 
 function districtJson(object) {
@@ -1119,17 +1077,15 @@ class DistrictHubStore {
   _buildStudentSummary(st, sessions, cutoffMs) {
     let weeklyMs = 0;
     let totalMs = 0;
-    const observations = readingSummary(sessions, cutoffMs + 7 * 86400000);
-    const { total: itemsTotal, first: itemsFirstTry, latest } = observations;
     let latestFinished = '';
     let hasReading = false;
     let hasMath = false;
     let maxReadingStep = 0;
     let maxMathStep = 0;
     let typingAcc = null;
+    const pathwaySessions = [];
     const activeAlertsMap = new Map();
     const teacherChecksMap = new Map();
-    const oralSessionEntries = [];
 
     const followUpRank = (chk) => {
       const fu = String((chk && chk.followUp) || '').toLowerCase();
@@ -1180,38 +1136,40 @@ class DistrictHubStore {
     };
 
     for (const s of sessions) {
-      // A typing drill is separate from reading practice time and goals.
-      if (s.measure === 'typing_drill') continue;
-      totalMs += Number(s.active_ms || 0);
       const ts = Date.parse(s.finished_local || s.received_at || '') || Date.parse(s.received_at || '') || 0;
-      if (ts >= cutoffMs) weeklyMs += Number(s.active_ms || 0);
-      if ((s.finished_local || s.received_at) > latestFinished) latestFinished = s.finished_local || s.received_at;
-
       let parsedPayload = null;
       if (s.payload_json) {
         try { parsedPayload = safeParseJson(s.payload_json); } catch (_) {}
       }
       const sDom = parsedPayload ? detectSessionDomain(parsedPayload) : (String(s.title || '').toLowerCase().includes('guided math pathway') ? 'math' : 'reading');
       const hs = Number(s.highest_step || 0);
-      if (sDom === 'typing') {
+      if (s.measure === 'typing_drill' || sDom === 'typing') {
         if (!typingAcc) {
           typingAcc = {
-            sessionsCount: 0, latestWpm: 0, bestWpm: 0, accSum: 0, accCount: 0,
+            sessionsCount: 0, comparableCount: 0, latestWpm: null, bestWpm: null, accSum: 0, accCount: 0,
+            latestAccuracyPct: null, latestComparable: false, latestFinished: '',
             masteryLevel: 0, activeMs: 0, latestTs: -1, latestLayout: 'qwerty',
-            accommodationsSet: new Set(), errorChars: {},
+            accommodationsSet: new Set(), errorChars: Object.create(null),
           };
         }
         const tm = (parsedPayload && parsedPayload.typingMetrics && typeof parsedPayload.typingMetrics === 'object') ? parsedPayload.typingMetrics : {};
         typingAcc.sessionsCount += 1;
         typingAcc.activeMs += Number(s.active_ms || 0);
-        const wpmVal = Math.max(0, Math.round(Number(tm.wpm) || 0));
-        const accVal = Number(tm.accuracyPct);
-        if (Number.isFinite(accVal)) { typingAcc.accSum += accVal; typingAcc.accCount += 1; }
-        if (tm.metricComparable !== false && wpmVal > typingAcc.bestWpm) typingAcc.bestWpm = wpmVal;
+        const comparable = tm.metricComparable !== false && tm.measurementComparable !== false;
+        const wpmVal = comparable && Number.isFinite(tm.wpm) && tm.wpm >= 0 ? Math.round(tm.wpm) : null;
+        const accVal = Number.isFinite(tm.accuracyPct) && tm.accuracyPct >= 0 && tm.accuracyPct <= 100 ? tm.accuracyPct : null;
+        if (comparable) {
+          typingAcc.comparableCount += 1;
+          if (accVal != null) { typingAcc.accSum += accVal; typingAcc.accCount += 1; }
+          if (wpmVal != null) typingAcc.bestWpm = Math.max(typingAcc.bestWpm || 0, wpmVal);
+        }
         if (Number(tm.masteryLevel) > typingAcc.masteryLevel) typingAcc.masteryLevel = Math.round(Number(tm.masteryLevel));
         if (ts >= typingAcc.latestTs) {
           typingAcc.latestTs = ts;
           typingAcc.latestWpm = wpmVal;
+          typingAcc.latestComparable = comparable;
+          typingAcc.latestAccuracyPct = accVal;
+          typingAcc.latestFinished = s.finished_local || s.received_at || '';
           if (tm.keyboardLayout) typingAcc.latestLayout = String(tm.keyboardLayout);
         }
         if (Array.isArray(tm.accommodationsUsed)) {
@@ -1219,10 +1177,18 @@ class DistrictHubStore {
         }
         if (tm.topErrorChars && typeof tm.topErrorChars === 'object') {
           for (const [ch, cnt] of Object.entries(tm.topErrorChars)) {
-            typingAcc.errorChars[ch] = (typingAcc.errorChars[ch] || 0) + (Number(cnt) || 0);
+            if (Array.from(ch).length === 1 && Number.isSafeInteger(cnt) && cnt > 0) typingAcc.errorChars[ch] = (typingAcc.errorChars[ch] || 0) + cnt;
           }
         }
-      } else if (sDom === 'math') {
+        // Include the drill in typing reports only. It cannot advance a pathway.
+        continue;
+      }
+
+      pathwaySessions.push(s);
+      totalMs += Number(s.active_ms || 0);
+      if (ts >= cutoffMs) weeklyMs += Number(s.active_ms || 0);
+      if ((s.finished_local || s.received_at) > latestFinished) latestFinished = s.finished_local || s.received_at;
+      if (sDom === 'math') {
         hasMath = true;
         if (hs > maxMathStep) maxMathStep = Math.min(17, hs);
       } else {
@@ -1240,11 +1206,7 @@ class DistrictHubStore {
         if (Array.isArray(parsedPayload.teacherChecks) && parsedPayload.teacherChecks.length) {
           addChecks(parsedPayload.teacherChecks, sDom, 2, ts);
         }
-        oralSessionEntries.push({
-          finishedLocal: s.finished_local || '',
-          receivedAt: s.received_at || '',
-          payload: parsedPayload,
-        });
+
       }
     }
 
@@ -1294,9 +1256,14 @@ class DistrictHubStore {
       }
     }
 
-    const oralSummary = collectTimedOralSummary(oralSessionEntries, parsedReadBp);
+    const observations = readingSummary(pathwaySessions, cutoffMs + 7 * 86400000, parsedReadBp);
+    const { total: itemsTotal, first: itemsFirstTry, latest } = observations;
     const typingSummary = typingAcc ? {
       sessionsCount: typingAcc.sessionsCount,
+      comparableCount: typingAcc.comparableCount,
+      latestFinished: typingAcc.latestFinished,
+      latestAccuracyPct: typingAcc.latestAccuracyPct,
+      latestComparable: typingAcc.latestComparable,
       latestWpm: typingAcc.latestWpm,
       bestWpm: typingAcc.bestWpm,
       avgAccuracyPct: typingAcc.accCount ? Math.round(typingAcc.accSum / typingAcc.accCount) : null,
@@ -1336,10 +1303,10 @@ class DistrictHubStore {
       initialStep: Number(st.initial_step || 1),
       currentStep: effectiveCurrentStep,
       stepsGained: Math.max(0, effectiveCurrentStep - Number(st.initial_step || 1)),
-      latestWcpm: oralSummary.latestWcpm != null ? oralSummary.latestWcpm : (latest.first?.rate ?? null),
-      latestOralAccuracy: oralSummary.latestOralAccuracy != null ? oralSummary.latestOralAccuracy : (latest.first?.accuracy ?? null),
-      latestSelfCorrections: oralSummary.latestSelfCorrections,
-      wcpmDelta: oralSummary.wcpmDelta,
+      latestWcpm: latest.first?.rate ?? null,
+      latestOralAccuracy: latest.first?.accuracy ?? null,
+      latestSelfCorrections: latest.first?.selfCorrections ?? null,
+      wcpmDelta: observations.delta,
       latestUntimedAccuracy: latest.untimed?.accuracy ?? null,
       oralObservations: latest,
       sixWeekWcpm: observations.weekly,
@@ -1354,7 +1321,7 @@ class DistrictHubStore {
           ? 'targeted_5min_di'
           : (usageStatus === 'needs_minutes' ? 'boost_minutes' : 'on_pace')),
       totalMinutes: Math.round(totalMs / 60000),
-      sessionCount: sessions.length,
+      sessionCount: pathwaySessions.length,
       itemsTotal,
       firstTryPct,
       latestFinished,
@@ -1371,8 +1338,12 @@ class DistrictHubStore {
     if (!st) return null;
     const nowMs = now instanceof Date ? now.getTime() : Date.now();
     const cutoffMs = nowMs - 7 * 86400000;
-    const sessions = this.db.prepare("SELECT * FROM sessions WHERE student_code = ? AND measure <> 'typing_drill' ORDER BY received_at DESC, rowid DESC").all(code);
-    const drill = this.db.prepare("SELECT payload_json, active_ms FROM sessions WHERE student_code = ? AND measure = 'typing_drill' ORDER BY finished_local DESC LIMIT 1").get(code);
+    const allSessions = this.db.prepare('SELECT * FROM sessions WHERE student_code = ? ORDER BY received_at DESC, rowid DESC').all(code);
+    const sessions = allSessions.filter(s => s.measure !== 'typing_drill');
+    const drill = allSessions.reduce((latest, row) => {
+      if (row.measure !== 'typing_drill') return latest;
+      return !latest || row.finished_local > latest.finished_local ? row : latest;
+    }, null);
     let latestTyping = null;
     if (drill) {
       try {
@@ -1383,7 +1354,7 @@ class DistrictHubStore {
         }
       } catch (_) { /* A malformed drill cannot replace reading evidence. */ }
     }
-    const summary = this._buildStudentSummary(st, sessions, cutoffMs);
+    const summary = this._buildStudentSummary(st, allSessions, cutoffMs);
 
     // 6-week rolling active minutes, highest step, and latest Oral WCPM [5w ago ... this week]
     const sixWeekMinutes = [0, 0, 0, 0, 0, 0];

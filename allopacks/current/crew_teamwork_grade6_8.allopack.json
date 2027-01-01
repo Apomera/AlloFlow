@@ -703,7 +703,13 @@
             ],
             "correctAnswer": "The work belongs to the group, so no piece belongs to anyone",
             "conceptLabel": "the trap",
-            "studyKey": "question-75cc7d81fc"
+            "studyKey": "question-75cc7d81fc",
+            "optionFeedback": [
+              "Calling people lazy guesses at their motives. Could a willing group still forget a task if everyone thinks someone else has it?",
+              "A group can agree on a goal without naming who will do each part. That is how a task can slip through the cracks.",
+              "Even a short task can get missed. How does the group know who has taken it on?",
+              "Having a leader and having clear tasks are different. Could a group with a leader still leave a job unclaimed?"
+            ]
           },
           {
             "type": "mcq",
@@ -716,7 +722,13 @@
             ],
             "correctAnswer": "Putting in less effort because responsibility is spread out",
             "conceptLabel": "social loafing",
-            "studyKey": "question-49fab38e66"
+            "studyKey": "question-49fab38e66",
+            "optionFeedback": [
+              "This describes when the work happens. Look for how sharing responsibility can affect a person's effort.",
+              "Someone can join a group and still contribute less than usual. What change does the reading describe?",
+              "Talking can happen for many reasons. What link does the reading make between effort and responsibility?",
+              "When no single person feels responsible for a task, each person may put in less effort. Clear roles can help."
+            ]
           },
           {
             "type": "mcq",
@@ -729,7 +741,13 @@
             ],
             "correctAnswer": "She used the approved group channel to get a shared record",
             "conceptLabel": "ask early",
-            "studyKey": "question-4485f41880"
+            "studyKey": "question-4485f41880",
+            "optionFeedback": [
+              "The group still needed the numbers while Omar was away. What resource could the group use to get them?",
+              "A graph needs real observations. Which action would let Lena use the group's actual numbers?",
+              "Lena asked through the group's approved channel. A shared copy of the data let the team continue.",
+              "Omar had recorded the data. What was the problem with where the team kept it?"
+            ]
           },
           {
             "type": "mcq",
@@ -742,7 +760,13 @@
             ],
             "correctAnswer": "What, where, and by when",
             "conceptLabel": "name your part",
-            "studyKey": "question-213940ff54"
+            "studyKey": "question-213940ff54",
+            "optionFeedback": [
+              "The sentence names the task, where teammates will find it and when it will be ready.",
+              "Knowing how long a task takes is useful. Would teammates know where to find the result?",
+              "Those words put steps in order. What would someone need to know to locate the finished part on time?",
+              "Difficulty ratings can help divide jobs. What would turn a rating into a clear commitment?"
+            ]
           },
           {
             "type": "mcq",
@@ -755,7 +779,13 @@
             ],
             "correctAnswer": "Help if you want to, and say which part was yours",
             "conceptLabel": "parts have names",
-            "studyKey": "question-89075fad04"
+            "studyKey": "question-89075fad04",
+            "optionFeedback": [
+              "Doing extra work silently can hide a problem. How would the team know who completed each part?",
+              "Think about the difference between keeping your own responsibility clear and punishing a teammate.",
+              "Before changing groups, what might you say about the work that is done and the support still needed?",
+              "You can offer help while naming your contribution. That keeps responsibility clear and leaves you a choice about taking on more."
+            ]
           },
           {
             "type": "shortAnswer",

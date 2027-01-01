@@ -182,11 +182,15 @@
   {
     "id": "flx-sort-6",
     "kind": "sort",
-    "file": "flx-sort-6.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A numberless clock outline sits above a rightward arrow.",
-    "altHash": "img-eev-14fced6d"
+    "file": "current-sort/flx-sort-6.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A felt raccoon tiptoes away carrying a gold pocket watch.",
+    "altHash": "img-71r-5ae1e4be",
+    "itemId": "f6",
+    "source": "embedded-webp",
+    "supersedes": "flx-sort-6.webp",
+    "review": "educator review pending"
   },
   {
     "id": "flx-sort-7",
@@ -200,11 +204,15 @@
   {
     "id": "flx-sort-8",
     "kind": "sort",
-    "file": "flx-sort-8.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A numberless clock outline sits above a rightward arrow.",
-    "altHash": "img-eev-14fced6d"
+    "file": "current-sort/flx-sort-8.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A stitched felt wooden bus shelter with cobwebs in the eaves sits beside a sleepy snail, a small backpack, and a blank post sign.",
+    "altHash": "img-a7b-42d626de",
+    "itemId": "f8",
+    "source": "embedded-webp",
+    "supersedes": "flx-sort-8.webp",
+    "review": "educator review pending"
   },
   {
     "id": "flx-sort-9",

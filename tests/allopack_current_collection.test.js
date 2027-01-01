@@ -23,6 +23,38 @@ describe('current AlloPack collection', () => {
     expect(index.map(e => e.path).sort()).toEqual(files.map(f => dir + f).filter(p => !withheld.has(p)));
     expect(new Set(index.map(e => e.share_slug)).size).toBe(index.length);
   });
+  it('gives each listed quiz choice its own feedback and a way to keep practicing', () => {
+    const listed = new Set(index.map(entry => entry.path));
+    let checked = 0;
+    for (const [file, pack] of packs) {
+      if (!listed.has(dir + file)) continue;
+      for (const quiz of pack.history.filter(row => row.type === 'quiz')) {
+        for (const q of quiz.data.questions) {
+          if (q.type !== 'mcq') continue;
+          const at = file + ' — ' + q.question;
+          expect(q.options, at).toContain(q.correctAnswer);
+          expect(q.optionFeedback, at).toHaveLength(q.options.length);
+          const hints = q.optionFeedback.map(value => value.trim().toLowerCase());
+          expect(new Set(hints).size, at).toBe(q.options.length);
+          for (const [i, hint] of hints.entries()) {
+            expect(hint.length, at).toBeGreaterThan(10);
+            if (q.options[i] !== q.correctAnswer && q.correctAnswer.split(/\s+/).length >= 3) {
+              expect(hint, at).not.toContain(q.correctAnswer.toLowerCase());
+            }
+          }
+          if (!q.studyKey) {
+            expect(q.transferPrompt.trim().length, at).toBeGreaterThan(20);
+            expect(q.transferPrompt, at).not.toBe(q.question);
+            expect(q.transferCriteria, at).toHaveLength(2);
+            expect(new Set(q.transferCriteria).size, at).toBe(2);
+            for (const line of q.transferCriteria) expect(line, at).toMatch(/^I .+\.$/);
+          }
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThanOrEqual(529);
+  });
   it('passes native validation and complete media checks', () => {
     const bad = [];
     for (const [f, pack] of packs) {

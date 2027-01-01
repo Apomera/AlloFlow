@@ -1017,7 +1017,13 @@
             ],
             "correctAnswer": "Gas is present; its source still needs investigation",
             "conceptLabel": "an indicator is not proof",
-            "studyKey": "question-b4f5d3f2b8"
+            "studyKey": "question-b4f5d3f2b8",
+            "optionFeedback": [
+              "Water can bubble when it boils. Would that mean a different substance formed?",
+              "The gas might already have been dissolved in the liquid. What evidence tells you how it got there?",
+              "Many liquids can bubble. What observation would actually tell you about acidity?",
+              "Bubbles show gas in the liquid. To decide whether a reaction made it, you need evidence about the gas and where it came from."
+            ]
           },
           {
             "type": "mcq",
@@ -1030,7 +1036,13 @@
             ],
             "correctAnswer": "Tests identify a new substance and rule out physical causes",
             "conceptLabel": "properties are the real test",
-            "studyKey": "question-6379ae92a6"
+            "studyKey": "question-6379ae92a6",
+            "optionFeedback": [
+              "A temperature change is a clue. Could energy also enter the mixture from outside?",
+              "A reaction changes which substances are present. Identifying a product and ruling out a physical change gives evidence for that claim.",
+              "Adding water can make a colored solution paler. What would distinguish dilution from a reaction?",
+              "Heating can cause boiling or release dissolved gas. How could you tell if a new material formed?"
+            ]
           },
           {
             "type": "mcq",
@@ -1043,7 +1055,13 @@
             ],
             "correctAnswer": "Sugar molecules remain sugar while spreading through water",
             "conceptLabel": "physical change keeps the substance",
-            "studyKey": "question-06dd6f8f6f"
+            "studyKey": "question-06dd6f8f6f",
+            "optionFeedback": [
+              "The particles spread among the water molecules but keep their chemical identity. The sugar can be recovered.",
+              "Some reactions have few visible signs. What happens to the sugar particles themselves?",
+              "The starting states describe the ingredients. What would you need to know about the material after mixing?",
+              "Temperature alone cannot classify a change. Think about what is still present in the solution."
+            ]
           },
           {
             "type": "mcq",
@@ -1056,7 +1074,13 @@
             ],
             "correctAnswer": "The comparison omits incoming oxygen and outgoing gases",
             "conceptLabel": "mass is conserved",
-            "studyKey": "question-3d01fb4ec8"
+            "studyKey": "question-3d01fb4ec8",
+            "optionFeedback": [
+              "Heat and light carry energy. Try locating the atoms that started in the wood and the air.",
+              "A lid makes the mass easier to track. Does removing the lid change what happens to the atoms?",
+              "Oxygen joins the reaction, and gases leave. A complete mass comparison counts the air used and all products, including the ash.",
+              "Density describes mass for a given volume. What products escaped before the ash reached the balance?"
+            ]
           },
           {
             "type": "mcq",
@@ -1069,7 +1093,13 @@
             ],
             "correctAnswer": "They are rearranged into different groupings, none lost",
             "conceptLabel": "mass is conserved",
-            "studyKey": "question-f800b6e6a3"
+            "studyKey": "question-f800b6e6a3",
+            "optionFeedback": [
+              "Picture a model with colored pieces for each element. Can you build the products using the same pieces?",
+              "Bonds change as atoms form new groups. Count each element before and after to see that its atoms are still present.",
+              "Bringing particles closer can change volume. Would that remove any of the particles from the total?",
+              "Compare the atoms in the products with those in the starting materials. Which ones would need to appear from nowhere?"
+            ]
           },
           {
             "type": "shortAnswer",

@@ -54,7 +54,7 @@ const SKIP_KEYS = new Set(['type', 'start', 'end', 'loc']);
 // screenerLabel: Student Analytics host translator; tx: Applied Challenge; _ceTx: Content Engine;
 // wt: QuickStart wizard; _alloE2T: Story Forge; _chatText: UDL Chat; _lmTx: Lesson Map;
 // _mathT: Math Studio; L: DBQ; viewText/_simplifiedSafeT: Simplified; _alloS2T: Submission Inbox; _alloF2T: Poet Tree.
-const T_FN = /^(__alloT|t|tt|tr|__t|translate|_gxText|printTr|screenerLabel|tx|_ceTx|wt|_alloE2T|_alloW2T|_alloS2T|_alloF2T|_chatText|_lmTx|_mathT|L|viewText|_simplifiedSafeT|analysisLabel)$/;
+const T_FN = /^(__alloT|t|tt|tr|__t|translate|_gxText|printTr|screenerLabel|tx|_ceTx|wt|_alloE2T|_alloW2T|_alloS2T|_alloF2T|_chatText|_lmTx|_mathT|L|viewText|readerText|builderText|label|_timelineReviewLabel|_conceptSortText|_simplifiedSafeT|analysisLabel)$/;
 
 function defaultFiles() {
   const files = [];

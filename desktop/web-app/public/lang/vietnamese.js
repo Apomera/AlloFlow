@@ -16133,7 +16133,8 @@
     "restart_all": "Làm lại tất cả các cặp",
     "mode_smart": "Thông minh (Hình ảnh & Định nghĩa)",
     "mode_mixed": "Thử thách tổng hợp",
-    "mixed_instructions": "Ghép mỗi từ với định nghĩa, hình ảnh hoặc bản dịch tương ứng."
+    "mixed_instructions": "Ghép mỗi từ với định nghĩa, hình ảnh hoặc bản dịch tương ứng.",
+    "language_print_instructions": "Viết chữ cái của bản dịch tương ứng bên cạnh mỗi từ."
   },
   "baking": {
     "title": "Phòng Bánh nướng",

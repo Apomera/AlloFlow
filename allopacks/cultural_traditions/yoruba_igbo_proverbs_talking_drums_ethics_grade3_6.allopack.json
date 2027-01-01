@@ -1,0 +1,831 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Àṣẹ, Ọmọlúàbí & Talking Drums — Yoruba & Igbo Proverbs, Rhythm & Community Ethics",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 3–6 Yoruba & Igbo cultural, tonal-language, and acoustics UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "3rd–6th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Geography (honoring living Yoruba & Igbo West African languages, ethics, and art objectively); NGSS 4-PS4-1 (Sound Waves & Pitch Modulation in Talking Drums); CCSS ELA Proverbs & Oral Literature; UDL Guidelines 3.0",
+    "createdAt": "2027-01-01T01:52:14.022Z",
+    "updatedAt": "2027-01-01T01:52:14.022Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Yoruba and Igbo cultural brokers or fluent Yoruba and Igbo translators. Before classroom or community distribution, confirm Yoruba tone marks and sub-dots (ẹ, ọ, ṣ), Igbo sub-dots (ị, ọ, ụ), natural definitions, and respectful pluralistic framing.",
+      "requiredReviewers": [
+        "Yoruba Cultural Broker & Native Yoruba Translator (tone marks & sub-dots)",
+        "Igbo Cultural Broker & Native Igbo Translator (standard Igbo orthography)"
+      ],
+      "verificationChecklist": [
+        "Confirm accurate Yoruba high/mid/low tone diacritics and sub-dots (ẹ, ọ, ṣ) across all 10 terms and definitions.",
+        "Confirm accurate Standard Igbo orthography (ị, ọ, ụ, ṅ) and authentic Igbo proverb attribution (\"Ilu bụ mmanụ e ji eri okwu\").",
+        "Verify respectful, joyful representation of living Yoruba and Igbo communities without flattening Nigeria or West Africa into one monolith.",
+        "Review upcoming Adire Indigo & Igbo Uli Linear Art brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Introduces learners to tonal languages, West African talking-drum acoustics, base-20 Yoruba counting, and treasured Yoruba & Igbo proverbs with toggleable transliteration and keyboard-friendly sub-dot folding!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "West African Yoruba & Igbo Tonal Languages, Talking Drums & Community Ethics",
+    "languages": [
+      "English",
+      "Yoruba",
+      "Igbo"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Yoruba Adire Indigo Resist-Dye Textile & Igbo Uli Flowing Linear Wall-Art (deep indigo, warm ochre, kola terracotta, cassava cream, zero Yoruba/Igbo/English text)",
+    "publicSchoolGuidance": "100% objective cultural, linguistic, and acoustics study aligned with NCSS C3 World Cultures, CCSS ELA Proverbs, and NGSS Sound Waves (how hourglass tension cords shift drum pitch to mirror tonal speech)."
+  },
+  "sourceTopic": "Àṣẹ, Ọmọlúàbí & Talking Drums: Yoruba & Igbo Proverbs, Rhythm & Community Ethics",
+  "history": [
+    {
+      "id": "yi-ng-directions",
+      "type": "directions",
+      "title": "Explore Yoruba & Igbo Tonal Languages, Talking Drums & Proverbs",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nCan a **drum actually speak sentences**? In West Africa, Yoruba **dùndún** talking drummers squeeze leather cords around an hourglass drum to raise and lower the drumhead’s pitch — copying the **high, mid, and low musical tones** of spoken Yoruba!\n\n1. Read or listen to **When Drums Speak: Tonal Languages, Base-20 Math & Living Proverbs**.\n2. Explore **Yoruba & Igbo Word Bank** — switch between **Yoruba** and **Igbo**, notice how under-dots (`ẹ`, `ọ`, `ṣ`, `ụ`) change vowel and consonant sounds, and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword**!\n3. Keep **Tonal Language, Talking-Drum Physics & Proverb Decoder** open as a visual reference.\n4. Sort the cultural, linguistic, and acoustics clues in **Sort Tonal Sound, Proverb Wisdom & Community Craft** and click **Why?**.\n5. Practice **West African Language & Sound Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Talking-Drum & Proverb Visual Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Yoruba and Igbo cultural brokers and fluent translators before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "yi-ng-goal-match",
+            "label": "Win Matching in Yoruba, Igbo, or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "yi-ng-glossary"
+          },
+          {
+            "id": "yi-ng-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "yi-ng-glossary"
+          },
+          {
+            "id": "yi-ng-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "yi-ng-goal-drum",
+            "label": "I explained how drumhead tension matches speech tones and shared one Yoruba or Igbo proverb",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "yi-ng-reading"
+          },
+          {
+            "resourceRef": "yi-ng-glossary"
+          },
+          {
+            "resourceRef": "yi-ng-anchor"
+          },
+          {
+            "resourceRef": "yi-ng-sort"
+          },
+          {
+            "resourceRef": "yi-ng-frames"
+          },
+          {
+            "resourceRef": "yi-ng-memory"
+          },
+          {
+            "resourceRef": "yi-ng-quiz"
+          },
+          {
+            "resourceRef": "yi-ng-faq"
+          },
+          {
+            "resourceRef": "yi-ng-challenge"
+          },
+          {
+            "resourceRef": "yi-ng-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • Yoruba & Igbo tonal speech, drum acoustics & ethics"
+    },
+    {
+      "id": "yi-ng-reading",
+      "type": "simplified",
+      "title": "When Drums Speak: Tonal Languages, Base-20 Math & Living Proverbs",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": "## When Drums Speak: Tonal Languages, Base-20 Math & Living Proverbs\n\nAcross Nigeria, Benin, Togo, and vibrant diaspora neighborhoods around the world, more than **80 million people** speak **Yoruba** (*Èdè Yorùbá*) and **Igbo** (*Asụsụ Igbo*) — two powerhouse West African languages famed for musical tones, brilliant proverbs, textile artistry, and deep community ethics.\n\n### Tonal Speech & Talking-Drum Physics\nIn English, saying \"hello\" in a high voice or low voice keeps the same word meaning. In **Yoruba** and **Igbo**, musical pitch changes the word itself! Yoruba uses **three tones** marked right on vowels: **High (`á`, like Mi)**, **Mid (`a`, like Re)**, and **Low (`à`, like Do)**. Because Yoruba sentences rise and fall like melodies, master drummers playing the hourglass **dùndún** drum tuck it under their arm and squeeze its leather tension cords: tighter skin vibrates faster for a **higher pitch**, looser skin vibrates slower for a **lower pitch**! That pitch control lets a drum \"speak\" proverbs and warm greetings across a busy courtyard — just as Igbo **ekwe** wooden slit drums send rhythmic messages across villages.\n\n### Proverbs: Horses of Speech & Palm Oil of Words\nBoth traditions treasure proverbs as tools of gentle wisdom and careful thinking:\n- A famous Yoruba proverb says: **\"Òwe l'ẹṣin ọ̀rọ̀\"** (*A proverb is the horse of speech — when meaning gets lost, a proverb helps us find it again!*)\n- A celebrated Igbo proverb says: **\"Ilu bụ mmanụ e ji eri okwu\"** (*Proverbs are the palm oil with which words are eaten!*)\n\n### Noble Character, Base-20 Math & Flowing Art\nYoruba ethics celebrates **Ọmọlúàbí** — growing into a person of honesty, courage, hard work, and respect for everyone in the **ìdílé** (family/community). Traditional Yoruba counting even uses a clever **base-20** system built around multiples of twenty (*ogún*), blending addition and subtraction! Meanwhile, artists create breathtaking **Adìrẹ** indigo resist-dyed cloth and Igbo **Uli** curvilinear botanical wall designs — proving that language, math, science, and art flow together seamlessly.",
+      "meta": "Grades 3–6 • Yoruba & Igbo language, acoustics & culture"
+    },
+    {
+      "id": "yi-ng-glossary",
+      "type": "glossary",
+      "title": "Yoruba & Igbo Word Bank",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": [
+        {
+          "term": "Àṣẹ / Ndu (Creative Energy & Life)",
+          "def": "Positive creative power and the gift of vibrant life — invoked in Yoruba (\"Àṣẹ!\") to affirm good words and celebrated in Igbo as Ndu (life).",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "ah-SHEH / nn-DOO",
+          "syllables": [
+            "ah",
+            "sheh"
+          ],
+          "stressedSyllable": 1,
+          "example": "After wishing a classmate well, listeners affirm good intentions with a warm \"Àṣẹ!\"",
+          "translations": {
+            "Yoruba": {
+              "term": "Àṣẹ",
+              "definition": "Agbára rere àti ìfọwọ́sowọ́pọ̀ láti mú kí ọ̀rọ̀ rere ṣẹ.",
+              "transliteration": "ah-SHEH"
+            },
+            "Igbo": {
+              "term": "Ndu",
+              "definition": "Ndụ dị oké ọnụ ahịa na ike dị mma n’ime obodo.",
+              "transliteration": "nn-DOO"
+            }
+          },
+          "etymology": "Notice the dot under Yoruba ṣ (\"sh\") and ẹ (\"eh\") — one tiny dot guides clear pronunciation!",
+          "roots": [
+            {
+              "root": "ṣ = \"sh\" · ẹ = \"eh\"",
+              "lang": "Yoruba",
+              "meaning": "sub-dot pronunciation guide"
+            }
+          ]
+        },
+        {
+          "term": "Ọmọlúàbí / Ezigbo (Noble Character)",
+          "def": "A person of integrity, respect, honesty, humility, and thoughtful care for neighbors — the heart of Yoruba and Igbo character education.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "oh-moh-loo-AH-bee / eh-ZEE-gboh",
+          "syllables": [
+            "oh",
+            "moh",
+            "loo",
+            "ah",
+            "bee"
+          ],
+          "stressedSyllable": 3,
+          "example": "Listening patiently to elders and classmates alike shows the true spirit of an Ọmọlúàbí.",
+          "translations": {
+            "Yoruba": {
+              "term": "Ọmọlúàbí",
+              "definition": "Ènìyàn tí ó ní ìwà rere, ọ̀wọ̀, òtítọ́ àti ìrẹ̀lẹ̀.",
+              "transliteration": "oh-moh-loo-AH-bee"
+            },
+            "Igbo": {
+              "term": "Ezigbo",
+              "definition": "Ezigbo àgwà ọma, eziokwu na nkwanye ùgwù n’ebe mmadụ niile nọ.",
+              "transliteration": "eh-ZEE-gboh"
+            }
+          },
+          "etymology": "In Yoruba, good character (ìwà) is prized above wealth: \"Ìwà l’ẹwà\" (Character is true beauty!).",
+          "roots": [
+            {
+              "root": "Ìwà l’ẹwà",
+              "lang": "Yoruba",
+              "meaning": "character is beauty"
+            }
+          ]
+        },
+        {
+          "term": "Àlàáfíà / Udo (Peace)",
+          "def": "Deep peace, health, safety, and calm harmony shared across homes and neighborhoods.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ah-lah-AH-fee-ah / OO-doh",
+          "syllables": [
+            "oo",
+            "doh"
+          ],
+          "stressedSyllable": 0,
+          "example": "Friends greet one another warmly by wishing Àlàáfíà and Udo upon each other’s families.",
+          "translations": {
+            "Yoruba": {
+              "term": "Àlàáfíà",
+              "definition": "Ìbàlẹ̀ ọkàn, ìlera rere àti ìṣọ̀kan láàárín àwùjọ.",
+              "transliteration": "ah-lah-AH-fee-ah"
+            },
+            "Igbo": {
+              "term": "Udo",
+              "definition": "Udo, obi iru ala na ịdị n’otu n’etiti ndị agbata obi.",
+              "transliteration": "OO-doh"
+            }
+          },
+          "etymology": "Yoruba Àlàáfíà traveled along ancient trans-Saharan trade routes from Arabic al-‘āfiyah (well-being)!"
+        },
+        {
+          "term": "Káàbọ̀ / Nnọọ (Warm Welcome)",
+          "def": "Joyful everyday greetings welcoming guests, neighbors, and travelers home with open arms.",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "kah-ah-BOH / nn-NOH-oh",
+          "syllables": [
+            "kah",
+            "ah",
+            "boh"
+          ],
+          "stressedSyllable": 2,
+          "example": "Stepping inside a Yoruba or Igbo household, you immediately hear a smiling \"Káàbọ̀!\" or \"Nnọọ!\"",
+          "translations": {
+            "Yoruba": {
+              "term": "Káàbọ̀",
+              "definition": "Ìkíni ayọ̀ láti gba àlejò tàbí ẹbí padà sí ilé.",
+              "transliteration": "kah-ah-BOH"
+            },
+            "Igbo": {
+              "term": "Nnọọ",
+              "definition": "Ekele ọma e ji anabata ọbịa na ndị enyi n’obi ụtọ.",
+              "transliteration": "nn-NOH-oh"
+            }
+          },
+          "etymology": "Notice Yoruba high tone á followed by low tone à in Káàbọ̀ — a gentle musical glide!"
+        },
+        {
+          "term": "Ọpẹ́ / Daalụ (Gratitude & Thanks)",
+          "def": "Heartfelt thankfulness and appreciation expressed to helpers, teachers, farmers, and friends.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "oh-PEH / DAH-loo",
+          "syllables": [
+            "dah",
+            "loo"
+          ],
+          "stressedSyllable": 0,
+          "example": "Saying \"Daalụ!\" in Igbo honors both a kindness received and a job well done!",
+          "translations": {
+            "Yoruba": {
+              "term": "Ọpẹ́",
+              "definition": "Ìdúpẹ́ àti ọkàn ìmoore fún oore tí a gbà.",
+              "transliteration": "oh-PEH"
+            },
+            "Igbo": {
+              "term": "Daalụ",
+              "definition": "Okwu ekele dị ụtọ e ji egosi obi ekele maka ezi ọrụ.",
+              "transliteration": "DAH-loo"
+            }
+          },
+          "etymology": "Spot the Igbo sub-dot under ụ in Daalụ — distinguishing Igbo’s two crisp vowel sets!"
+        },
+        {
+          "term": "Dùndún / Ekwe (Talking & Slit Drums)",
+          "def": "Iconic West African drums — the Yoruba hourglass tension drum (dùndún) and Igbo carved slit drum (ekwe) — engineered to imitate spoken pitch patterns.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "doon-DOON / EH-kweh",
+          "syllables": [
+            "doon",
+            "doon"
+          ],
+          "stressedSyllable": 1,
+          "example": "Squeezing the leather ropes of a dùndún increases membrane tension and raises pitch to match high Yoruba tones.",
+          "translations": {
+            "Yoruba": {
+              "term": "Dùndún",
+              "definition": "Ìlù gángan tí a ń fún okùn rẹ̀ láti gbé ohùn sókè tàbí sísàlẹ̀ bí ọ̀rọ̀ ẹnu.",
+              "transliteration": "doon-DOON"
+            },
+            "Igbo": {
+              "term": "Ekwe",
+              "definition": "Ọgba osisi e ji akpọ ụda ozi na egwu omenala n’obodo.",
+              "transliteration": "EH-kweh"
+            }
+          },
+          "etymology": "A living bridge between music and physics: higher string tension = faster vibration = higher sound frequency!",
+          "roots": [
+            {
+              "root": "Dùndún",
+              "lang": "Yoruba",
+              "meaning": "sweet-sounding hourglass talking drum"
+            }
+          ]
+        },
+        {
+          "term": "Òwe / Ilu (Proverb)",
+          "def": "A vivid traditional saying using everyday nature and community images to share clear, practical wisdom.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "OH-weh / EE-loo",
+          "syllables": [
+            "oh",
+            "weh"
+          ],
+          "stressedSyllable": 0,
+          "example": "Both Yoruba òwe and Igbo ilu turn short metaphors into memorable ethical lessons.",
+          "translations": {
+            "Yoruba": {
+              "term": "Òwe",
+              "definition": "Ọ̀rọ̀ ọgbọ́n ṣókí tí ó ń tan ìmọ́lẹ̀ sí ìjíròrò.",
+              "transliteration": "OH-weh"
+            },
+            "Igbo": {
+              "term": "Ilu",
+              "definition": "Okwu amamihe dị mkpirikpi e ji eme ka okwu tọọ ụtọ ma doo anya.",
+              "transliteration": "EE-loo"
+            }
+          },
+          "etymology": "Yoruba: \"Òwe l’ẹṣin ọ̀rọ̀\" (horse of speech); Igbo: \"Ilu bụ mmanụ e ji eri okwu\" (palm oil of speech)!"
+        },
+        {
+          "term": "Ìdílé / Ezinụlọ (Family & Household)",
+          "def": "Extended family and community circle sharing stories, celebrations, meals, and mutual support.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ee-DEE-leh / eh-zee-noo-LOH",
+          "syllables": [
+            "ee",
+            "dee",
+            "leh"
+          ],
+          "stressedSyllable": 1,
+          "example": "In both ìdílé and ezinụlọ, grandparents, aunts, uncles, and cousins all help guide young learners.",
+          "translations": {
+            "Yoruba": {
+              "term": "Ìdílé",
+              "definition": "Ẹbí àti àwọn ará ilé tí wọ́n ń ṣe ìtọ́jú àti ìrànlọ́wọ́ fún ara wọn.",
+              "transliteration": "ee-DEE-leh"
+            },
+            "Igbo": {
+              "term": "Ezinụlọ",
+              "definition": "Ezinụlọ na ndị ikwu jikọtara ọnụ n’ịhụnanya na nkwado.",
+              "transliteration": "eh-zee-noo-LOH"
+            }
+          },
+          "etymology": "Yoruba ìdí-ilé literally blends \"root\" (ìdí) + \"home\" (ilé) — the root of the house!"
+        },
+        {
+          "term": "Ọgbọ́n / Amamihe (Wisdom)",
+          "def": "Deep insight gained through listening, experience, observation, and fair judgment.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "ohg-BOHN / ah-mah-MEE-heh",
+          "syllables": [
+            "ah",
+            "mah",
+            "mee",
+            "heh"
+          ],
+          "stressedSyllable": 2,
+          "example": "Listening carefully to two sides before deciding is a mark of true ọgbọ́n and amamihe.",
+          "translations": {
+            "Yoruba": {
+              "term": "Ọgbọ́n",
+              "definition": "Ìmọ̀ jíjinlẹ̀, ìrònú rere àti ìdájọ́ òdodo.",
+              "transliteration": "ohg-BOHN"
+            },
+            "Igbo": {
+              "term": "Amamihe",
+              "definition": "Nghọta miri emi, uche dị mma na mmụta bara uru.",
+              "transliteration": "ah-mah-MEE-heh"
+            }
+          },
+          "etymology": "Igbo amamihe joins \"knowing\" (ama) + \"things\" (ihe) = thoughtful understanding of the world!"
+        },
+        {
+          "term": "Adìrẹ / Uli (Indigo Cloth & Flowing Art)",
+          "def": "Celebrated Nigerian artistic traditions — Yoruba Adìrẹ tie-and-starch indigo cloth and Igbo Uli rhythmic curvilinear wall painting.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "ah-DEE-reh / OO-lee",
+          "syllables": [
+            "ah",
+            "dee",
+            "reh"
+          ],
+          "stressedSyllable": 1,
+          "example": "Adìrẹ artists paint cassava-paste patterns onto cotton before dipping it into deep natural indigo dye.",
+          "translations": {
+            "Yoruba": {
+              "term": "Adìrẹ",
+              "definition": "Aṣọ aró àtọwọ́dọ́wọ́ tí a fi ìdè tàbí èlùbọ́ ṣe ọnà rẹ̀.",
+              "transliteration": "ah-DEE-reh"
+            },
+            "Igbo": {
+              "term": "Uli",
+              "definition": "Nkà ịse ahịrị dị mma n’elu mgbidi site na mmiri mkpụrụ osisi.",
+              "transliteration": "OO-lee"
+            }
+          },
+          "etymology": "Yoruba Adìrẹ literally means \"tie and dye\" (di = tie, rẹ = soak in indigo)!"
+        }
+      ],
+      "meta": "10 Yoruba & Igbo tonal, acoustics & cultural terms"
+    },
+    {
+      "id": "yi-ng-anchor",
+      "type": "anchor-chart",
+      "title": "Tonal Language, Talking-Drum Physics & Proverb Decoder",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "title": "Tonal Language, Talking-Drum Physics & Proverb Decoder",
+        "layout": "columns",
+        "sections": [
+          {
+            "label": "1. THREE YORUBA MUSICAL TONES & SUB-DOTS",
+            "bullets": [
+              "High tone (á = Mi), Mid tone (a = Re), Low tone (à = Do) — pitch changes word meaning!",
+              "Sub-dots guide clear sounds: ṣ = \"sh\", ẹ = \"eh\", ọ = \"aw\", Igbo ụ = \"oo\".",
+              "UDL Tip: On standard US keyboards, AlloFlow accepts plain letters (\"ase\", \"omoluabi\") in Scramble and Gap games!"
+            ]
+          },
+          {
+            "label": "2. SOUND WAVES & TALKING-DRUM PHYSICS (NGSS)",
+            "bullets": [
+              "Squeezing the dùndún’s leather cords tightens the drumhead → faster vibrations → higher pitch!",
+              "Releasing the cords loosens the drumhead → slower vibrations → lower pitch!",
+              "Igbo ekwe wooden slit drums carve two different lip thicknesses for contrasting speech pitches."
+            ]
+          },
+          {
+            "label": "3. LIVING PROVERB WISDOM & CHARACTER",
+            "bullets": [
+              "Yoruba: \"Òwe l’ẹṣin ọ̀rọ̀\" — A proverb is the horse of speech.",
+              "Igbo: \"Ilu bụ mmanụ e ji eri okwu\" — Proverbs are the palm oil with which words are eaten.",
+              "Ọmọlúàbí & Ezigbo: Character, honesty, and respect shine brighter than possessions."
+            ]
+          }
+        ]
+      },
+      "meta": "Visual anchor chart: tones, acoustics & proverbs"
+    },
+    {
+      "id": "yi-ng-sort",
+      "type": "concept-sort",
+      "title": "Sort Tonal Sound, Proverb Wisdom & Community Craft",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "categories": [
+          {
+            "id": "sound-tone",
+            "label": "Tonal Speech & Drum Physics"
+          },
+          {
+            "id": "ethics-proverb",
+            "label": "Proverbs, Greetings & Character"
+          },
+          {
+            "id": "art-math",
+            "label": "Visual Art, Math & Community"
+          }
+        ],
+        "items": [
+          {
+            "id": "yi-s1",
+            "content": "Squeezing a dùndún drum’s cords to tighten the skin and raise pitch",
+            "categoryId": "sound-tone",
+            "explanation": "Higher drumhead tension creates faster vibrations and higher frequency — mimicking high Yoruba tones!"
+          },
+          {
+            "id": "yi-s2",
+            "content": "Marking High (á), Mid (a), and Low (à) tones on Yoruba vowels",
+            "categoryId": "sound-tone",
+            "explanation": "Tonal diacritics show musical pitch so readers distinguish words with the same base letters."
+          },
+          {
+            "id": "yi-s3",
+            "content": "Carving two lip thicknesses on an Igbo ekwe slit drum for high and low tones",
+            "categoryId": "sound-tone",
+            "explanation": "Different wood thicknesses vibrate at distinct frequencies, letting the ekwe send tonal rhythms!"
+          },
+          {
+            "id": "yi-s4",
+            "content": "Sharing \"Ilu bụ mmanụ e ji eri okwu\" (proverbs are the palm oil of words)",
+            "categoryId": "ethics-proverb",
+            "explanation": "This famous Igbo proverb explains how figurative sayings make wisdom smooth and memorable."
+          },
+          {
+            "id": "yi-s5",
+            "content": "Practicing Ọmọlúàbí through honesty, humility, and kindness to neighbors",
+            "categoryId": "ethics-proverb",
+            "explanation": "Ọmọlúàbí is Yoruba character ethics — teaching that good character is true beauty."
+          },
+          {
+            "id": "yi-s6",
+            "content": "Greeting visitors warmly with \"Káàbọ̀!\" or \"Nnọọ!\" and \"Daalụ!\"",
+            "categoryId": "ethics-proverb",
+            "explanation": "Warm hospitality and gratitude greetings strengthen community bonds across Yoruba and Igbo homes."
+          },
+          {
+            "id": "yi-s7",
+            "content": "Painting cassava-starch patterns onto cotton before dipping into Adìrẹ indigo",
+            "categoryId": "art-math",
+            "explanation": "Adìrẹ resist-dyeing uses natural plant chemistry and geometric motifs to craft indigo textiles."
+          },
+          {
+            "id": "yi-s8",
+            "content": "Drawing flowing Uli botanical curves across Igbo courtyard walls",
+            "categoryId": "art-math",
+            "explanation": "Igbo Uli art celebrates graceful negative space, rhythm, and nature-inspired line harmony."
+          },
+          {
+            "id": "yi-s9",
+            "content": "Counting in traditional Yoruba base-20 groups built around ogún (20)",
+            "categoryId": "art-math",
+            "explanation": "Yoruba’s traditional vigesimal (base-20) math system shows creative mental arithmetic using multiples of 20."
+          }
+        ]
+      },
+      "meta": "9-card concept sort with Why? feedback"
+    },
+    {
+      "id": "yi-ng-frames",
+      "type": "sentence-frames",
+      "title": "West African Language & Sound Talk Frames",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "When a dùndún drummer squeezes the cords tighter, the drumhead ____ and the pitch becomes ____.",
+            "studyKey": "drum-physics"
+          },
+          {
+            "text": "The proverb \"____\" uses the image of ____ to teach listeners about ____.",
+            "studyKey": "proverb-meaning"
+          },
+          {
+            "text": "Both Yoruba (____) and Igbo (____) celebrate ____ in everyday community life.",
+            "studyKey": "yoruba-igbo-bridge"
+          },
+          {
+            "text": "Accent marks and sub-dots help readers pronounce ____ accurately because ____.",
+            "studyKey": "tonal-orthography"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Global Linguist |\n|---|---|---|---|\n| Drum & Tone Science | Mentions talking drum | Explains tension → vibration speed → tonal pitch cleanly | Connects sound-wave physics directly to Yoruba 3-tone speech |\n| Cultural Pluralism | Names 1 proverb | Honors Yoruba and Igbo as distinct living traditions accurately | Integrates proverbs, ethics (Ọmọlúàbí), and Adìrẹ/Uli craft |"
+      },
+      "meta": "4 UDL discussion & writing frames"
+    },
+    {
+      "id": "yi-ng-memory",
+      "type": "memory-aid",
+      "title": "Memory Cues for Yoruba & Igbo Words",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Memory Cues for Yoruba & Igbo Words",
+        "instructions": "Two memorable sound-and-image hooks for talking-drum pitch physics and Yoruba/Igbo proverb wisdom!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Yoruba dùndún drummers squeeze leather cords to raise drumhead tension and pitch to match High (á), Mid (a), and Low (à) speech tones.",
+        "lessonRef": {
+          "resourceId": "yi-ng-reading",
+          "title": "When Drums Speak: Tonal Languages, Base-20 Math & Living Proverbs"
+        },
+        "cards": [
+          {
+            "id": "yi-ng-ma-drum",
+            "target": "Connecting dùndún drum tension to Yoruba musical tones",
+            "essentialFacts": [
+              "Tighter cords = faster vibration = High tone (á).",
+              "Looser cords = slower vibration = Low tone (à)."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Picture squeezing an hourglass dùndún under your arm: SQUEEZE UP = HIGH pitch (á), RELAX DOWN = LOW pitch (à)!",
+            "mapping": "Physical squeeze-and-release anchors both acoustics and tonal pitch in memory.",
+            "scaffoldStarter": "When the dùndún drummer squeezes tighter, the drumhead vibrates ____ and matches a ____ Yoruba tone!",
+            "scaffoldSteps": [
+              "Test pitch on a stretched rubber band: tight = high, loose = low.",
+              "Spot high á vs. low à inside Káàbọ̀!"
+            ],
+            "coachPrompts": [
+              "How does an Igbo ekwe wooden slit drum also produce two contrasting tones?"
+            ],
+            "studentPrompt": "Clap and hum the high-low glide of \"Káàbọ̀!\" (Welcome!)",
+            "reasoningPrompt": "Why can a talking drum imitate tonal languages like Yoruba more easily than non-tonal English?",
+            "hookFact": {
+              "text": "Tightening a dùndún drumhead increases vibration frequency to match high Yoruba tones.",
+              "sourceTitle": "When Drums Speak: Tonal Languages, Base-20 Math & Living Proverbs"
+            }
+          },
+          {
+            "id": "yi-ng-ma-proverb",
+            "target": "Remembering Yoruba Òwe and Igbo Ilu proverb metaphors",
+            "essentialFacts": [
+              "Yoruba Òwe: horse of speech.",
+              "Igbo Ilu: palm oil with which words are eaten."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "H-P Wisdom: Yoruba Horse (Òwe) carries speech swiftly; Igbo Palm Oil (Ilu) makes words rich and smooth!",
+            "mapping": "Pairing the two vivid metaphors makes both distinct traditions unforgettable.",
+            "scaffoldStarter": "Yoruba compares a proverb to a ____, while Igbo compares a proverb to ____!",
+            "scaffoldSteps": [
+              "Match Òwe (Yoruba) and Ilu (Igbo) in the Word Bank.",
+              "Share a proverb from your own family or neighborhood."
+            ],
+            "coachPrompts": [
+              "How do proverbs help people discuss tricky situations gently and wisely?"
+            ],
+            "studentPrompt": "Create a 1-sentence nature metaphor proverb encouraging teamwork.",
+            "reasoningPrompt": "Why do cultures worldwide use vivid everyday images inside proverbs?",
+            "hookFact": {
+              "text": "Yoruba calls proverbs the horse of speech; Igbo calls proverbs the palm oil with which words are eaten.",
+              "sourceTitle": "When Drums Speak: Tonal Languages, Base-20 Math & Living Proverbs"
+            }
+          }
+        ]
+      },
+      "meta": "2 UDL Yoruba & Igbo memory cues"
+    },
+    {
+      "id": "yi-ng-quiz",
+      "type": "quiz",
+      "title": "Check-In: Tonal Languages, Drums & Proverbs",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "How does a Yoruba dùndún talking drummer raise the pitch of the drum to match a high speech tone?",
+            "options": [
+              "By painting stripes across the wooden body",
+              "By squeezing leather cords to tighten the drumhead",
+              "By pouring cold water onto the wooden mallet",
+              "By holding the drum still without touching strings"
+            ],
+            "correctAnswer": "By squeezing leather cords to tighten the drumhead",
+            "optionFeedback": [
+              "Decoration does not change vibration speed; focus on membrane tension.",
+              "Spot-on! Tightening the drumhead makes it vibrate faster, raising the sound pitch to match high Yoruba tones.",
+              "Water would loosen a drumhead rather than raise pitch cleanly.",
+              "Keeping cords loose produces only a single low tone without pitch glides."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What does the famous Igbo proverb \"Ilu bụ mmanụ e ji eri okwu\" compare proverbs to?",
+            "options": [
+              "Heavy stone walls that keep ideas apart",
+              "Cold river water that erases old stories",
+              "Rich palm oil that makes spoken words flavorful",
+              "Fast sailing ships crossing the wide Atlantic"
+            ],
+            "correctAnswer": "Rich palm oil that makes spoken words flavorful",
+            "optionFeedback": [
+              "Igbo proverbs clarify and connect ideas rather than walling them off.",
+              "Proverbs preserve memory rather than erasing stories.",
+              "Exactly! Just as palm oil enriches yam, proverbs make wisdom vivid, memorable, and clear.",
+              "This proverb uses a beloved culinary metaphor rather than a sailing ship."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Why do Yoruba and Igbo writers place small dots beneath letters like ṣ, ẹ, ọ, and ụ?",
+            "options": [
+              "To mark where a sentence stops at the end",
+              "To show the number of syllables in a poem",
+              "To replace capital letters at paragraph starts",
+              "To distinguish distinct consonant and vowel sounds"
+            ],
+            "correctAnswer": "To distinguish distinct consonant and vowel sounds",
+            "optionFeedback": [
+              "Periods end sentences; sub-dots change how individual letters sound.",
+              "Sub-dots guide letter pronunciation rather than counting syllables.",
+              "Both languages still use capital letters normally.",
+              "Yes! Sub-dots help readers hear the difference between s/ṣ (\"s\"/\"sh\"), e/ẹ, o/ọ, and u/ụ."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which traditional craft uses cassava-starch resist patterns dipped in deep indigo dye?",
+            "options": [
+              "Yoruba Adìrẹ textile art",
+              "Igbo ekwe wooden slit drums",
+              "Base-20 mental counting songs",
+              "Courtyard spoken proverb duels"
+            ],
+            "correctAnswer": "Yoruba Adìrẹ textile art",
+            "optionFeedback": [
+              "Correct! Adìrẹ (\"tie and dye\") combines hand-painted cassava resist patterns with natural indigo dye.",
+              "Ekwe is a carved wooden slit drum used for rhythm and tonal messages.",
+              "Base-20 ogún counting is a mathematical system rather than a textile dye process.",
+              "Proverb exchanges are oral literature rather than indigo cloth-making."
+            ]
+          }
+        ],
+        "reflections": [
+          "What is one everyday saying or proverb in your family or neighborhood, and what image does it use?",
+          "How does squeezing a talking drum connect music class directly to science class (sound waves)?"
+        ]
+      },
+      "meta": "4 balanced MCQs + 2 reflections"
+    },
+    {
+      "id": "yi-ng-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Yoruba, Igbo & Talking Drums",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": [
+        {
+          "question": "Are Yoruba and Igbo the same language?",
+          "answer": "No! They are two distinct, rich, thriving languages spoken by tens of millions of people in Nigeria and worldwide — each with its own vocabulary, grammar, proverbs, music, and visual arts, while sharing tonal musicality and warm community hospitality."
+        },
+        {
+          "question": "Do I need a special keyboard to type Yoruba or Igbo words in AlloFlow games?",
+          "answer": "Nope! AlloFlow’s UDL answer folding accepts standard US-keyboard letters (like typing \"ase\" for \"Àṣẹ\" or \"omoluabi\" for \"Ọmọlúàbí\") while displaying full authentic tone marks and sub-dots on every card!"
+        },
+        {
+          "question": "Where can we hear Yoruba and Igbo influences around the Americas?",
+          "answer": "Yoruba and Igbo rhythms, words, proverbs, and visual traditions deeply shaped music, cuisine, and storytelling across Brazil, Cuba, Haiti, Trinidad, and the United States!"
+        }
+      ],
+      "meta": "3 Yoruba & Igbo FAQs"
+    },
+    {
+      "id": "yi-ng-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Talking-Drum Acoustics & Proverb\" Poster Card",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Talking-Drum Acoustics & Proverb\" Poster Card",
+        "instructions": "Create a visual poster card combining ONE sound-wave diagram of a dùndún talking drum (showing tight cords = high pitch vs. loose cords = low pitch) with ONE Yoruba or Igbo proverb and 2 accurately spelled Yoruba/Igbo words.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Connects NGSS sound-wave vibration physics with West African tonal language and proverb interpretation.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school’s STEAM & World Cultures hall is displaying student cards showing how musical instruments work with world languages.",
+          "role": "Sound-Science & Cultural Language Illustrator",
+          "audience": "Grades 3–6 classmates and families",
+          "drivingQuestion": "How do talking drums use sound-wave physics to carry tonal language and community wisdom?",
+          "seedDirection": "Sketch an hourglass dùndún drum with tight vs. loose cord arrows, frame the border with indigo Adìrẹ or flowing Uli patterns, and highlight 1 proverb + 2 Yoruba/Igbo vocabulary words.",
+          "lockedLessonFacts": [
+            "Yoruba uses High (á), Mid (a), and Low (à) tones that change word meaning.",
+            "Squeezing a dùndún drum’s leather cords increases tension, causing faster vibration and higher pitch.",
+            "Both Yoruba (\"horse of speech\") and Igbo (\"palm oil of words\") honor proverbs as tools of wisdom."
+          ],
+          "openQuestions": [
+            "How could you test pitch change safely with a rubber band in science class?",
+            "Which Yoruba or Igbo value reminds you of your classroom agreements?"
+          ],
+          "stakeholders": [
+            "Students exploring sound waves and world languages",
+            "Yoruba, Igbo, and West African diaspora families"
+          ],
+          "criteria": [
+            "Accurate drum-tension pitch explanation",
+            "Includes 1 proverb with clear meaning",
+            "Accurate Yoruba/Igbo terms with sub-dots noted"
+          ],
+          "constraints": [
+            "One single-page poster card or 60-second audio/video explanation"
+          ],
+          "deliverable": "One \"Talking-Drum Acoustics & Proverb\" Poster Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 5th grader illustrated a dùndún drum beside a stretched rubber-band pitch model.",
+            "move": "They labeled tight cords → high tone (á) and loose cords → low tone (à), bordered the page with indigo Adìrẹ stars, and explained how Ọmọlúàbí guides respectful speech.",
+            "whyItHelps": "Classmates immediately see how physics, music, and language reinforce each other."
+          },
+          "frameStarter": "A dùndún drum changes pitch by ____ so it can match the tones of ____ and share the proverb ____.",
+          "frameChoices": [
+            "squeezing its cords",
+            "Yoruba",
+            "Òwe l’ẹṣin ọ̀rọ̀"
+          ],
+          "coachPrompts": [
+            "Did you connect cord tension directly to vibration speed and pitch?",
+            "Did you honor Yoruba and Igbo as two distinct living languages?"
+          ]
+        },
+        "coachHint": "1 drum pitch diagram + 1 proverb + 2 Yoruba/Igbo words + indigo Adìrẹ or Uli border!",
+        "sourceExcerpt": "Yoruba dùndún talking drums modulate membrane tension to mirror spoken tones, pairing acoustics with living proverbs and Adìrẹ/Uli art.",
+        "lessonRef": {
+          "resourceId": "yi-ng-reading",
+          "title": "When Drums Speak: Tonal Languages, Base-20 Math & Living Proverbs"
+        }
+      },
+      "meta": "Grades 3–6 • Acoustics & proverb poster challenge"
+    },
+    {
+      "id": "yi-ng-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 Yoruba & Igbo Tonal-Language UDL Guide",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Yoruba Cultural Broker & Native Yoruba Translator; Igbo Cultural Broker & Native Igbo Translator**.\n> **Before classroom use, confirm:**\n> - Verify Yoruba tone marks and sub-dots (ẹ, ọ, ṣ) and Standard Igbo orthography (ị, ọ, ụ).\n> - Confirm authentic proverb phrasing and distinct, joyful representation of both traditions.\n> - Review upcoming Adire Indigo & Uli artwork brief before generating illustrations.\n\n## Educator Guide — Yoruba & Igbo Tonal Speech & Acoustics (Grades 3–6)\n\n- **Multisensory UDL hook:** Let students pluck a stretched rubber band across a cup (loose = low tone `à`, tight = high tone `á`) to feel dùndún tension physics kinesthetically!",
+      "meta": "NCSS C3 + Yoruba/Igbo UDL teacher note"
+    }
+  ]
+}

@@ -163,6 +163,22 @@ describe('moving through a lesson and its resources', () => {
     expect(handleGenerate).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['ui-tool-wordsounds', 'glossary'],
+    ['quiz', 'quiz']
+  ])('carries a short paste to an editable field after using %s', (previous, expected) => {
+    const inputText = 'Water cycle intro';
+    open({ inputText });
+    press('[data-lesson-map-branch="grab"]');
+    press('[data-lesson-map-grab-tool="' + previous + '"]');
+    press('[data-lesson-map-branch="lesson"]');
+    press('[data-lesson-map-source="paste"]');
+    press('[data-lesson-map-short-paste-hint] button');
+    expect(document.activeElement).toBe($('#lesson-map-grab-input'));
+    expect(document.activeElement.value).toBe(inputText);
+    expect($('[data-lesson-map-grab-tool="' + expected + '"]').getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('reveals the whole picker only when the lesson scrolls with the page', () => {
     host = document.createElement('div');
     host.id = 'allo-resource';
@@ -347,6 +363,65 @@ describe('moving through a lesson and its resources', () => {
       expect($(stepper).getAttribute('aria-current')).toBe('step');
       expect($$('.lm-steps [aria-current]')).toHaveLength(1);
     }
+    expect($('[data-lesson-map-edit-source]')).not.toBeNull();
+    expect($('[data-lesson-map-paste-textarea]')).toBeNull();
+    act(() => $('[data-lesson-map-to-activities]').focus());
+    expect($('.lm-steps [aria-current]')).toBe($('.lm-steps button:nth-of-type(2)'));
+    expect(document.activeElement).toBe($('[data-lesson-map-to-activities]'));
+  });
+
+  it('follows the section in view without stealing focus and lets a short pane scroll the steps away', () => {
+    open({ inputText: SOURCE, history: HISTORY }, true);
+    const path = $('.lm-step-bar');
+    const flow = $('#lesson-map-steps');
+    let height = 560;
+    host.style.overflowY = 'auto';
+    Object.defineProperty(host, 'clientHeight', { get: () => height });
+    Object.defineProperty(path, 'offsetHeight', { value: 56 });
+    host.getBoundingClientRect = () => ({ top: 40, bottom: 40 + height });
+    const sections = $$('[data-lesson-map-step]');
+    sections.forEach((section, i) => {
+      section.getBoundingClientRect = () => {
+        const top = 108 + i * 600 - host.scrollTop;
+        return { top, height: 560, bottom: top + 560 };
+      };
+    });
+    const frames = [];
+    vi.stubGlobal('requestAnimationFrame', callback => frames.push(callback));
+    const scroll = offset => act(() => {
+      host.scrollTop = offset;
+      host.dispatchEvent(new Event('scroll'));
+      frames.splice(0).forEach(fn => fn());
+    });
+    try {
+      act(() => window.dispatchEvent(new Event('resize')));
+      expect(flow.hasAttribute('data-lm-pinned')).toBe(true);
+      const edit = $('[data-lesson-map-edit-source]');
+      act(() => edit.focus());
+      for (const n of [2, 3, 4, 1]) {
+        scroll((n - 1) * 600);
+        expect($('.lm-steps [aria-current]')).toBe($('.lm-steps button:nth-of-type(' + n + ')'));
+        expect(document.activeElement).toBe(edit);
+      }
+      const tune = $('[data-lesson-map-step="2"] h3');
+      tune.getBoundingClientRect = () => ({ top: 728 - host.scrollTop, bottom: 756 - host.scrollTop, height: 28 });
+      act(() => tune.focus());
+      scroll(300);
+      expect($('.lm-steps [aria-current]')).toBe($('.lm-steps button:nth-of-type(2)'));
+      scroll(1200);
+      expect($('.lm-steps [aria-current]')).toBe($('.lm-steps button:nth-of-type(3)'));
+      expect(document.activeElement).toBe(tune);
+      height = 240;
+      act(() => window.dispatchEvent(new Event('resize')));
+      expect(flow.hasAttribute('data-lm-pinned')).toBe(false);
+      height = 560;
+      host.style.overflowY = 'visible';
+      act(() => window.dispatchEvent(new Event('resize')));
+      expect(flow.hasAttribute('data-lm-pinned')).toBe(false);
+      press('[data-lesson-map-branch="grab"]');
+      act(() => host.dispatchEvent(new Event('scroll')));
+      expect(frames).toHaveLength(0);
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it('lets quick tools with saved work reach delivery without a source passage', () => {
@@ -523,6 +598,7 @@ describe('starting and changing a task', () => {
     expect(document.activeElement).toBe($('#lesson-map-grab-input'));
     press('[data-lesson-map-change-tool]');
     expect(document.activeElement).toBe($('[data-lesson-map-grab] h3'));
+    expect(text(document.activeElement)).toBe('Use one tool');
   });
 
   it('keeps the editor visible when pasted text is long enough to start a lesson', () => {
@@ -548,6 +624,7 @@ describe('starting and changing a task', () => {
     expect(field.value).toBe(SOURCE);
     press('[data-lesson-map-use-material]');
     expect(document.activeElement).toBe($('[data-lesson-map-step="2"] h3'));
+    expect($('.lm-steps [aria-current]')).toBe($('.lm-steps button:nth-of-type(2)'));
     expect($('[data-lesson-map-start]').getAttribute('data-lesson-map-start')).toBe('compact');
   });
 
@@ -658,7 +735,34 @@ describe('teacher shortcuts and the resource title', () => {
     }
   });
 
-  it('gets from teacher home to an editable passage in two actions and preserves the text through an original preview', () => {
+  it('opens a blank passage in one action without starting the keyboard or losing the other sources', () => {
+    const teacherGuide = guide(), callGemini = vi.fn(), setInputText = vi.fn();
+    open({ teacherGuide, callGemini, setInputText, onOpenReadingLibrary: vi.fn(), onOpenSavedLesson: vi.fn(), onLoadFinishedExample: vi.fn() });
+    expect($('[data-lesson-map-paste-textarea]')).toBeNull();
+    press('[data-lesson-map-branch="lesson"]');
+    const field = $('[data-lesson-map-paste-textarea]');
+    expect(document.activeElement).toBe($('[data-lesson-map-step="1"] h3'));
+    expect(field.value).toBe('');
+    expect(text($('#' + field.getAttribute('aria-describedby')))).toContain('5+');
+    expect($('[data-lesson-map-use-material]').disabled).toBe(true);
+    expect($$('[data-lesson-map-source]').map(b => b.dataset.lessonMapSource)).toEqual(['paste', 'upload', 'url', 'write_ai']);
+    expect($('[data-lesson-map-source="paste"]').getAttribute('aria-pressed')).toBe('true');
+    expect($$('[data-lesson-map-starter]')).toHaveLength(3);
+    for (const option of ['step1-library', 'step1-open-saved', 'step1-wizard', 'finished-example-step1']) {
+      expect($('[data-lesson-map-' + option + ']')).toBeTruthy();
+    }
+    press('[data-lesson-map-source="write_ai"]');
+    expect(document.activeElement).toBe($('[data-lesson-map-write-ai] input'));
+    press('[data-lesson-map-source="url"]');
+    press('[data-lesson-map-return]');
+    press('[data-lesson-map-branch="lesson"]');
+    expect($('[data-lesson-map-source="url"]').getAttribute('aria-pressed')).toBe('true');
+    expect($('[data-lesson-map-url-input]')).toBeTruthy();
+    expect(setInputText).not.toHaveBeenCalled();
+    expect(callGemini).not.toHaveBeenCalled();
+  });
+
+  it('keeps the paste shortcut, passage and both ways to read the original without AI', () => {
     const handleGenerate = vi.fn(), callGemini = vi.fn(), onReadOriginal = vi.fn();
     const teacherGuide = guide();
     function Teacher() {
@@ -680,10 +784,15 @@ describe('teacher shortcuts and the resource title', () => {
     expect(document.activeElement).toBe(field);
     press('[data-lesson-map-use-material]');
     expect(document.activeElement).toBe($('[data-lesson-map-step="2"] h3'));
+    expect(text(document.activeElement)).toBe('Class settings');
+    expect(text($('.lm-steps button:nth-child(2)'))).toContain('Class settings');
     press('[data-lesson-map-to-activities]');
     expect(document.activeElement).toBe($('[data-lesson-map-step="3"] h3'));
-    press('[data-lesson-map-card-read-original]');
+    expect(onReadOriginal).not.toHaveBeenCalled();
+    press('[data-lesson-map-step3-read-original]');
     expect(onReadOriginal).toHaveBeenCalledOnce();
+    press('[data-lesson-map-card-read-original]');
+    expect(onReadOriginal).toHaveBeenCalledTimes(2);
     press('[data-lesson-map-edit-source]');
     expect($('[data-lesson-map-paste-textarea]').value).toBe(SOURCE);
     expect(handleGenerate).not.toHaveBeenCalled();

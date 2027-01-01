@@ -120,7 +120,9 @@
     '.mp-word-hero{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}',
     '.mp-word-big{font-size:1.55rem;font-weight:800;letter-spacing:.02em;line-height:1.2}',
     '.mp-sentence{margin:0;padding:12px 14px;border-radius:12px;border-inline-start:4px solid var(--accent);background:var(--soft);font-size:1.04rem;line-height:1.55}',
-    '.mp-peel-strip{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:14px 10px;border-radius:14px;border:2px solid var(--line);background:var(--card);justify-content:center}',
+    '.mp-peel-strip{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;padding:12px 8px;border-radius:14px;border:2px solid var(--line);background:var(--card);min-width:0;max-width:100%;overflow-x:auto;scroll-padding-inline:8px}',
+    '.mp-peel-strip>*{flex:none}.mp-peel-strip>:first-child{margin-inline-start:auto}.mp-peel-strip>:last-child{margin-inline-end:auto}',
+    '@media(max-width:540px){.mp-peel-strip{gap:0;padding:8px 4px}.mp-peel-strip .mp-letter{min-width:1.05rem;padding:0 1px;font-size:1.22rem}.mp-peel-strip .mp-gap{min-width:26px;min-height:44px;padding:0 3px}}',
     '.mp-letter{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:44px;padding:2px 4px;font-size:1.45rem;font-weight:800;border-radius:6px}',
     '.mp-gap{min-width:26px;min-height:44px;padding:0 4px;border:1.5px dashed var(--line);border-radius:8px;background:transparent;color:var(--muted);font-size:1.15rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}',
     '.mp-gap[aria-pressed="true"]{border-style:solid;border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}',
@@ -618,9 +620,17 @@
             class: 'mp-gap',
             'data-morph-gap': String(pos),
             'aria-pressed': 'false',
-            'aria-label': 'Split between ' + word.charAt(pos - 1) + ' and ' + word.charAt(pos),
+            'aria-label': 'Split between ' + word.charAt(pos - 1) + ' and ' + word.charAt(pos) + ', gap ' + pos + ' of ' + (word.length - 1),
             text: '\u00b7',
             on: {
+              keydown: function (event) {
+                var target = event.key === 'ArrowLeft' ? pos - 2 : event.key === 'ArrowRight' ? pos
+                  : event.key === 'Home' ? 0 : event.key === 'End' ? gaps.length - 1 : null;
+                if (target === null) return;
+                event.preventDefault();
+                event.stopPropagation();
+                if (gaps[target]) gaps[target].btn.focus();
+              },
               click: function () {
                 if (locked || ctx.isDone()) return;
                 selected[pos] = !selected[pos];
@@ -636,8 +646,9 @@
         })(ci + 1);
       }
     }
-    wrap.appendChild(strip);
     wrap.appendChild(preview);
+    wrap.appendChild(strip);
+    if (word.length > 6) wrap.appendChild(el('p', { class: 'mp-sub', text: 'For a long word, swipe along the letters or use the left and right arrow keys.' }));
 
     var scaffoldSlot = el('div', { 'data-mp-scaffold': '', hidden: true });
     wrap.appendChild(scaffoldSlot);

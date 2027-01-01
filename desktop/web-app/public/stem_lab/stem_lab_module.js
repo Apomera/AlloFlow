@@ -12486,7 +12486,7 @@
             return React.createElement("div", {
               id: "stem-catalog-direct-links",
               role: "region",
-              "aria-label": "Shareable Cloudflare links for matching STEAM Lab tools",
+              "aria-label": t('stem.tools_menu.shareable_cloudflare_links_aria') || "Shareable Cloudflare links for matching STEAM Lab tools",
               className: "mb-4 rounded-xl border p-4",
               style: {
                 backgroundColor: isContrast ? '#000' : (isDark ? '#0f172a' : '#f0f9ff'),
@@ -12509,7 +12509,7 @@
                   type: "button",
                   className: "stem-direct-link-action min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold border",
                   onClick: function () { _setShowCatalogDirectLinks(false); },
-                  "aria-label": "Close Cloudflare links list",
+                  "aria-label": t('stem.tools_menu.close_cloudflare_links_aria') || "Close Cloudflare links list",
                   style: {
                     backgroundColor: isContrast ? '#111' : (isDark ? '#1e293b' : '#ffffff'),
                     color: _pal.text,
@@ -12521,7 +12521,7 @@
                 ? React.createElement("p", { className: "text-xs", style: { color: _pal.textMuted } }, "No tools match the current filter.")
                 : React.createElement("ul", {
                     className: "space-y-2 max-h-80 overflow-y-auto pr-1 list-none p-0 m-0",
-                    "aria-label": "Matching STEAM tool Cloudflare URLs"
+                    "aria-label": t('stem.tools_menu.matching_cloudflare_urls_aria') || "Matching STEAM tool Cloudflare URLs"
                   },
                     _linkItems.map(function (tool) {
                       var _url = _getStemCloudflareUrl(tool.id);

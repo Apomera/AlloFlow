@@ -60,7 +60,7 @@ it('keeps the complete band inclusive and collapsed with no call on opening',()=
     {origin:'source-analysis'}, {onCheckSourceLevel:request});
   const details=container.querySelector('details[data-analysis-level-details]');
   expect(details.open).toBe(false);
-  expect(details.querySelector('summary').textContent).toContain('All three on target');
+  expect(details.querySelector('summary').textContent).toContain('3 of 3 rubric areas on target');
   expect(rows.map(r=>r.dataset.rubricFit)).toEqual(['within','within','within']);
   act(()=>details.querySelector('summary').click());
   expect(details.open).toBe(true);

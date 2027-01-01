@@ -23,6 +23,24 @@
     <noscript><h1>AlloFlow Learning Lab</h1>Open this page in a browser with JavaScript enabled.</noscript>
   </main>
   <footer id="foot"><a href="./pae-library.html">Full study library</a></footer>
+  <dialog id="gr-reader-dock" aria-labelledby="step-title">
+    <div class="between">
+      <h2 id="step-title"></h2>
+      <button type="button" id="step-close" class="subtle"></button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <bdi id="step-position"></bdi>
+      <p id="step-line" dir="auto"></p>
+    </div>
+    <p id="step-missing" role="status" hidden></p>
+    <div class="step-controls">
+      <button type="button" id="step-say" class="primary"></button>
+      <button type="button" id="step-stop" class="outline"></button>
+      <button type="button" id="step-prev" class="outline"></button>
+      <button type="button" id="step-next" class="outline"></button>
+    </div>
+    <button type="button" id="step-find" class="subtle"></button>
+  </dialog>
   <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="message" role="alert" hidden></div>
   <input type="file" id="backup-file" accept=".json,application/json" hidden aria-hidden="true" tabindex="-1">

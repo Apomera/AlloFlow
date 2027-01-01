@@ -189,6 +189,9 @@
   // On-demand local script loader (strict CSP 'self' allowlist; supports http/https/file).
   var OPTIONAL_VOCAB_LOADS = Object.create(null);
   var OPTIONAL_VOCAB_SCRIPTS = {
+    'packets_family_note.js': function () { return window.AlloPacketFamilyNote || null; },
+    'packets_literacy_desk_cards.js': function () { return window.AlloPacketLiteracyDeskCards || null; },
+    'packets_cognate_bridge.js': function () { return window.AlloPacketCognateBridge || null; },
     'packets_check_directions.js': function () { return window.AlloPacketCheckDirections || null; },
     'packets-print-cards.js': function () { return window.AlloPacketPrintCards || window.AlloPacketsPrintCards || null; }
   };
@@ -2649,10 +2652,16 @@
     }
     if (tpLink) {
       var typingWords = rows.map(function (r) { return String(r.word || '').trim(); }).filter(Boolean).slice(0, 40);
-      var joined = typingWords.join(' ').slice(0, 500).trim();
+      var joined = typingWords.join(' ');
+      // Keep the last word whole within the typing link limit.
+      while (joined.length > 500 && typingWords.length) {
+        typingWords.pop();
+        joined = typingWords.join(' ');
+      }
       if (typingWords.length >= 2 && joined.length >= 5) {
         var listTitle = String(($('v-title') && $('v-title').value) || 'Vocabulary words').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Vocabulary words';
-        tpLink.setAttribute('href', 'packets-typing.html#custom=' + encodeURIComponent(joined) + '&customLabel=' + encodeURIComponent(listTitle) + '&zen=1');
+        tpLink.setAttribute('href', 'packets-typing.html#custom=' + encodeURIComponent(joined) + '&customLabel=' + encodeURIComponent(listTitle.replace(/[\uD800-\uDBFF]$/, '')) + '&zen=1');
+        setText('typing-practice-label', 'Practice typing · ' + typingWords.length + ' words');
         tpLink.hidden = false;
       } else {
         tpLink.setAttribute('href', 'packets-typing.html');
@@ -2744,6 +2753,10 @@
     show('btn-vocab-frayer-cards', false);
     show('btn-vocab-family-slip', false);
     show('week-prior-fold', false);
+    show('vocab-deep-week', false);
+    show('vocab-practice-extras', false);
+    setText('vocab-extra-status', '');
+    setText('week-status', '');
     show('send-to-playlist', false);
     show('print-vocab-di-script', false);
     if ($('vocab-preteach-links')) $('vocab-preteach-links').hidden = true;
@@ -3290,6 +3303,13 @@
     show('btn-vocab-frayer-cards', !!(state.mode !== 'check' && rows && rows.length));
     show('btn-vocab-family-slip', !!(state.mode !== 'check' && rows && rows.length));
     show('week-prior-fold', canWeek);
+    show('vocab-deep-week', canWeek && typeof builder.buildDeepVocabCycleZip === 'function');
+    show('vocab-practice-extras', state.mode === 'practice' && rows && rows.length);
+    var comparison = $('vocab-cognate-lang');
+    if (comparison && !comparison.hasAttribute('data-chosen')) {
+      var languages = cleanHomeLanguages(state.homeLanguages);
+      comparison.value = languages.indexOf('fr') >= 0 ? 'fr' : (languages.indexOf('pt') >= 0 ? 'pt' : 'es');
+    }
     show('send-to-playlist', !!(window.AlloPacketHandoff && typeof window.AlloPacketHandoff.sendToPlaylist === 'function'));
     show('print-vocab-di-script', !!(state.mode !== 'check' && canDiScript));
     syncVocabPreteachLinks();
@@ -3952,7 +3972,7 @@
       btn.textContent = on ? 'Simple view: on' : 'Simple view: off';
     }
     if (on) {
-      ['question-choices', 'picture-more', 'mode-choices', 'more', 'week-prior-fold', 'paper-more', 'station-bilingual-fold', 'batch'].forEach(function (id) {
+      ['question-choices', 'picture-more', 'mode-choices', 'more', 'week-prior-fold', 'vocab-practice-extras', 'paper-more', 'station-bilingual-fold', 'batch'].forEach(function (id) {
         var fold = $(id);
         if (fold && fold.tagName === 'DETAILS') fold.open = false;
       });
@@ -4910,218 +4930,121 @@
         window.AlloPacketHandoff.sendToPlaylist({ name: built.name || 'vocabulary.html', bytes: bytes.buffer });
       } catch (_) {}
     });
-    if ($('btn-cognate-detective')) $('btn-cognate-detective').addEventListener('click', function () {
-      var btn = $('btn-cognate-detective');
-      if (btn) btn.disabled = true;
-      var loadScript = function (src) {
-        return new Promise(function (resolve, reject) {
-          var ex = doc.querySelector('script[src="' + src + '"]');
-          if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
-          var s = doc.createElement('script');
-          s.src = src; s.async = false;
-          s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
-          s.onerror = function () { reject(new Error('Could not load ' + src)); };
-          doc.head.appendChild(s);
-        });
-      };
-      loadScript('packets_cognate_bridge.js').then(function () {
-        var api = window.AlloPacketCognateBridge;
-        if (!api || typeof api.buildCognateBridgePacket !== 'function') throw new Error('Cognate bridge did not load.');
-        var langs = cleanHomeLanguages(state.homeLanguages);
-        var pickLang = langs.indexOf('fr') >= 0 ? 'fr' : (langs.indexOf('pt') >= 0 ? 'pt' : 'es');
-        var listWords = (rows || []).map(function (r) { return r && r.word; }).filter(Boolean);
-        var res = api.buildCognateBridgePacket({ loader: loader, lang: pickLang, words: listWords });
-        var url = URL.createObjectURL(new Blob([res.html], { type: 'text/html;charset=utf-8' }));
-        var link = doc.createElement('a');
-        link.href = url; link.download = res.fileName;
-        doc.body.appendChild(link);
-        link.click();
-        doc.body.removeChild(link);
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-        say('Saved ' + res.fileName + ' (' + res.itemCount + ' bilingual cognate & false-friend items).');
-      }).catch(function (err) {
-        problem('Could not build Cognate Detective: ' + (said(err) || 'try again.'));
-      }).finally(function () { if (btn) btn.disabled = false; });
+    if ($('vocab-cognate-lang')) $('vocab-cognate-lang').addEventListener('change', function () {
+      this.setAttribute('data-chosen', '1');
+      setText('vocab-extra-status', '');
     });
-    if ($('btn-vocab-frayer-cards')) $('btn-vocab-frayer-cards').addEventListener('click', function () {
-      var btn = $('btn-vocab-frayer-cards');
-      if (btn) btn.disabled = true;
-      var loadScript = function (src) {
-        return new Promise(function (resolve, reject) {
-          var ex = doc.querySelector('script[src="' + src + '"]');
-          if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
-          var s = doc.createElement('script');
-          s.src = src; s.async = false;
-          s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
-          s.onerror = function () { reject(new Error('Could not load ' + src)); };
-          doc.head.appendChild(s);
-        });
-      };
-      loadScript('packets_literacy_desk_cards.js').then(function () {
-        var api = window.AlloPacketLiteracyDeskCards;
-        if (!api || typeof api.buildFrayerVocabCardsHtml !== 'function') throw new Error('Frayer card builder did not load.');
-        var activeRows = (state.rows || []).map(function (r) {
-          var wp = (builder && typeof builder.analyzeWordParts === 'function') ? builder.analyzeWordParts(r.word) : null;
-          return {
-            word: r.word,
-            def: r.def || '',
-            parts: wp && wp.partsLabel ? wp.partsLabel : '',
-            example: r.example || (Array.isArray(r.sentences) && r.sentences[0]) || ''
-          };
-        });
-        var title = String(($('f-title') && $('f-title').value) || 'Vocabulary Frayer Study Cards').trim();
-        var res = api.buildFrayerVocabCardsHtml({ title: title, rows: activeRows });
-        var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
-        var a = doc.createElement('a');
-        a.href = url; a.download = res.fileName;
-        doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-        setText('making-said', 'Downloaded ' + res.fileName + ' (' + res.cardCount + ' printable Frayer cards).');
-      }).catch(function (err) {
-        setText('making-said', 'Could not build Frayer Study Cards: ' + String((err && err.message) || err));
-      }).finally(function () { if (btn) btn.disabled = false; });
+    // Use the same approved local scripts and the same list as the maker. A
+    // pending script load must never download a previous list or a new check.
+    function wirePracticeFile(id, loadTools, buildFile) {
+      var btn = $(id);
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var practice = built;
+        if (!practice || !practice.lesson || state.mode !== 'practice') return;
+        var status = id === 'download-deep-week-zip' ? 'week-status' : 'vocab-extra-status';
+        var choice = $('vocab-cognate-lang');
+        var lang = choice && choice.value || 'es';
+        var title = practice.lesson.title || state.title || 'Unit Vocabulary';
+        var readyRows = rows.filter(function (r) { return r && r.word && r.def; });
+        if (!readyRows.length) { setText(status, 'Add word meanings first.'); return; }
+        btn.disabled = true;
+        setText(status, 'Preparing the file…');
+        Promise.resolve().then(function () {
+          return loadTools(ensureVocabOptionalScript);
+        }).then(function (tools) {
+          if (built !== practice || state.mode !== 'practice') return;
+          var file = buildFile(readyRows, title, lang, tools);
+          var url = URL.createObjectURL(new Blob(file.parts || [file.html], { type: file.parts ? 'application/zip' : 'text/html;charset=utf-8' }));
+          try {
+            download(url, file.fileName);
+            setText(status, 'Download started for ' + file.fileName + '.' + (file.note ? ' ' + file.note : ''));
+          } finally {
+            window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
+          }
+        }).catch(function (err) {
+          if (built === practice) setText(status, 'Could not make the file. ' + (said(err) || 'Try again.'));
+        }).finally(function () { btn.disabled = false; });
+      });
+    }
+    function needTool(api, method) {
+      if (!api || typeof api[method] !== 'function') throw new Error('The extra activity did not load. Reconnect and try again.');
+      return api;
+    }
+    wirePracticeFile('btn-cognate-detective', function (loadScript) {
+      return loadScript('packets_cognate_bridge.js');
+    }, function (list, title, lang, bridge) {
+      var api = needTool(bridge, 'buildCognateBridgePacket');
+      var words = list.map(function (r) { return r.word; });
+      var res = api.buildCognateBridgePacket({ loader: loader, lang: lang, words: words });
+      var matches = api.findCognatesInText(words.join(' '), lang).cognates;
+      res.note = matches.length >= 2 ? 'Includes matching words from your list.' : 'Uses built-in examples because fewer than two words matched.';
+      return res;
     });
-    if ($('btn-vocab-cognate-poster')) $('btn-vocab-cognate-poster').addEventListener('click', function () {
-      var btn = $('btn-vocab-cognate-poster');
-      if (btn) btn.disabled = true;
-      var loadScript = function (src) {
-        return new Promise(function (resolve, reject) {
-          var ex = doc.querySelector('script[src="' + src + '"]');
-          if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
-          var s = doc.createElement('script');
-          s.src = src; s.async = false;
-          s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
-          s.onerror = function () { reject(new Error('Could not load ' + src)); };
-          doc.head.appendChild(s);
-        });
-      };
-      Promise.all([
-        loadScript('packets_cognate_bridge.js'),
-        loadScript('packets_literacy_desk_cards.js'),
-      ]).then(function () {
-        var api = window.AlloPacketLiteracyDeskCards;
-        if (!api || typeof api.buildCognateAnchorPosterHtml !== 'function') throw new Error('Cognate anchor builder did not load.');
-        var res = api.buildCognateAnchorPosterHtml({ cognateBridge: window.AlloPacketCognateBridge || null });
-        var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
-        var a = doc.createElement('a');
-        a.href = url; a.download = res.fileName;
-        doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-        setText('making-said', 'Downloaded ' + res.fileName + ' (' + res.cognateCount + ' academic cognates + ' + res.falseFriendCount + ' false-friend watchouts, zero scripts).');
-      }).catch(function (err) {
-        setText('making-said', 'Could not build Cognate Anchor Chart: ' + String((err && err.message) || err));
-      }).finally(function () { if (btn) btn.disabled = false; });
+    wirePracticeFile('btn-vocab-frayer-cards', function (loadScript) {
+      return loadScript('packets_literacy_desk_cards.js');
+    }, function (list, title, lang, cards) {
+      var activeRows = list.slice(0, 12).map(function (r) {
+        var wp = typeof builder.analyzeWordParts === 'function' ? builder.analyzeWordParts(r.word) : null;
+        return { word: r.word, def: r.def, parts: wp && wp.partsExpr || '', example: r.example || '' };
+      });
+      return needTool(cards, 'buildFrayerVocabCardsHtml').buildFrayerVocabCardsHtml({ title: title, rows: activeRows });
     });
-    if ($('btn-vocab-family-slip')) $('btn-vocab-family-slip').addEventListener('click', function () {
-      var btn = $('btn-vocab-family-slip');
-      if (btn) btn.disabled = true;
-      var loadScript = function (src) {
-        return new Promise(function (resolve, reject) {
-          var ex = doc.querySelector('script[src="' + src + '"]');
-          if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
-          var s = doc.createElement('script');
-          s.src = src; s.async = false;
-          s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
-          s.onerror = function () { reject(new Error('Could not load ' + src)); };
-          doc.head.appendChild(s);
-        });
-      };
-      loadScript('packets_family_note.js').then(function () {
-        var fnApi = window.AlloPacketFamilyNote;
-        if (!fnApi || typeof fnApi.buildFamilyPracticeNoteHtml !== 'function') throw new Error('Family note builder did not load.');
-        var items = (state.rows || []).slice(0, 8).map(function (r) {
-          return { primary: r.word, secondary: r.def || '' };
-        });
-        var title = String(($('f-title') && $('f-title').value) || 'Unit Vocabulary').trim();
-        var firstLang = (Array.isArray(state.homeLanguages) && state.homeLanguages[0]) || 'en';
-        var html = fnApi.buildFamilyPracticeNoteHtml({
-          title: title,
-          studioLabel: 'AlloFlow Deep Vocabulary',
-          homeLang: firstLang,
-          literacySkill: 'deep_vocab',
-          items: items,
-          stationBilingual: window.AlloPacketStationBilingual,
-        });
-        var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'vocabulary';
-        var fname = slug + '__family-vocab-slip.html';
-        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
-        var a = doc.createElement('a');
-        a.href = url; a.download = fname;
-        doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-        setText('making-said', 'Downloaded ' + fname + ' (2-up zero-script Family Vocabulary Slip).');
-      }).catch(function (err) {
-        setText('making-said', 'Could not build Family Vocabulary Slip: ' + String((err && err.message) || err));
-      }).finally(function () { if (btn) btn.disabled = false; });
+    wirePracticeFile('btn-vocab-cognate-poster', function (loadScript) {
+      return Promise.all([loadScript('packets_cognate_bridge.js'), loadScript('packets_literacy_desk_cards.js')]);
+    }, function (list, title, lang, tools) {
+      return needTool(tools[1], 'buildCognateAnchorPosterHtml').buildCognateAnchorPosterHtml({
+        cognateBridge: needTool(tools[0], 'buildCognateBridgePacket'), lang: lang
+      });
     });
-    if ($('download-deep-week-zip')) $('download-deep-week-zip').addEventListener('click', function () {
-      var zipKit = window.AlloPacketZip;
-      if (!zipKit || typeof zipKit.create !== 'function' || !built || !built.lesson || typeof builder.buildDeepVocabCycleZip !== 'function') return;
-      var btn = $('download-deep-week-zip');
-      var prevText = btn ? btn.textContent : '';
-      if (btn) { btn.disabled = true; btn.textContent = 'Building Deep 4-Day Cycle...'; }
-      var restore = function () { if (btn) { btn.disabled = false; btn.textContent = prevText || 'Make a Deep 4-Day Cycle (.zip)'; } };
-      var loadOpt = function (src) {
-        return new Promise(function (resolve) {
-          var ex = doc.querySelector('script[src="' + src + '"]');
-          if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
-          var s = doc.createElement('script');
-          s.src = src; s.async = false;
-          s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
-          s.onerror = function () { resolve(); };
-          doc.head.appendChild(s);
-        });
-      };
-      Promise.all([
-        loadOpt('packets_cognate_bridge.js'),
-        loadOpt('packets_family_note.js'),
-      ]).then(function () {
-        var readyRows = (rows || []).filter(function (r) { return r && r.def; });
-        if (!readyRows.length) return;
-        var baseTitle = (built.lesson && built.lesson.title) || state.title || 'Unit Vocabulary';
-        var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
-        var res = builder.buildDeepVocabCycleZip({
-          zipApi: zipKit,
-          loader: activeLoader,
-          rows: readyRows,
-          bank: bankState === 'ready' ? bank : null,
-          title: baseTitle,
-          clips: built.clips || null,
-          meaningClips: meaningClipsNow || null,
-          voices: state.voices,
-          syllables: sylTbl,
-          stationMode: !!state.stationMode,
-          homeLanguages: cleanHomeLanguages(state.homeLanguages),
-          stationBilingual: window.AlloPacketStationBilingual || null,
-          cognateBridge: window.AlloPacketCognateBridge || null,
-          familyNote: window.AlloPacketFamilyNote || null,
-        });
-        var zipName = fileName(baseTitle, '-deep-4day-cycle.zip');
-        var url = URL.createObjectURL(new Blob(res.parts, { type: 'application/zip' }));
-        var link = doc.createElement('a');
-        link.href = url;
-        link.download = zipName;
-        doc.body.appendChild(link);
-        link.click();
-        doc.body.removeChild(link);
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-        say('Saved ' + zipName + ' (' + res.files.length + ' files: 4-Day Spaced Cycle + Family Slip & bonus Cognate Detective when matched).');
-      }).catch(function (err) {
-        problem('Could not build Deep 4-Day Cycle: ' + (said(err) || 'try again.'));
-      }).finally(restore);
+    wirePracticeFile('btn-vocab-family-slip', function (loadScript) {
+      return loadScript('packets_family_note.js');
+    }, function (list, title, lang, notes) {
+      var html = needTool(notes, 'buildFamilyPracticeNoteHtml').buildFamilyPracticeNoteHtml({
+        title: title,
+        studioLabel: 'AlloFlow Vocabulary',
+        homeLang: cleanHomeLanguages(state.homeLanguages)[0] || 'en',
+        literacySkill: 'deep_vocab',
+        items: list.slice(0, 8).map(function (r) { return { primary: r.word, secondary: r.def }; }),
+        stationBilingual: window.AlloPacketStationBilingual
+      });
+      return { fileName: fileName(title, '__family-vocab-slip.html'), html: html };
+    });
+    wirePracticeFile('download-deep-week-zip', function (loadOpt) {
+      return Promise.all([loadOpt('packets_cognate_bridge.js'), loadOpt('packets_family_note.js')]);
+    }, function (list, title) {
+      var res = builder.buildDeepVocabCycleZip({
+        zipApi: window.AlloPacketZip,
+        loader: autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader,
+        rows: list,
+        bank: bankState === 'ready' ? bank : null,
+        title: title,
+        clips: built.clips || null,
+        meaningClips: meaningClipsNow || null,
+        voices: state.voices,
+        readAloud: effectiveReadAloud(),
+        syllables: (window.AlloModules && window.AlloModules.SyllableTableEn) || null,
+        stationMode: !!state.stationMode,
+        homeLanguages: cleanHomeLanguages(state.homeLanguages),
+        stationBilingual: window.AlloPacketStationBilingual || null,
+        cognateBridge: window.AlloPacketCognateBridge || null,
+        familyNote: window.AlloPacketFamilyNote || null
+      });
+      var extras = res.files.some(function (f) { return f.fileName === 'Family_Vocabulary_Slip.html'; }) ? ' Includes a family sheet.' : '';
+      if (res.files.some(function (f) { return f.fileName === 'Bonus_Cognate_Detective.html'; })) extras += ' Includes Cognate Detective.';
+      return { fileName: fileName(title, '-deep-4day-cycle.zip'), parts: res.parts, note: 'Day 4 is a one-try check.' + extras };
     });
     if ($('download-week-zip')) $('download-week-zip').addEventListener('click', function () {
       if (!built || !built.html || state.mode === 'check') return;
       var zipKit = window.AlloPacketZip;
       if (!zipKit || typeof zipKit.create !== 'function') return;
       var btn = $('download-week-zip');
+      var practice = built;
+      setText('week-status', 'Preparing the mixed review week…');
       var prevText = btn ? btn.textContent : '';
-      if (btn) { btn.disabled = true; btn.textContent = 'Building 4-day week...'; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Preparing mixed review…'; }
       var restore = function () {
-        if (btn) { btn.disabled = false; btn.textContent = prevText || 'Make a 4-day week (.zip)'; }
+        if (btn) { btn.disabled = false; btn.textContent = prevText || 'Save mixed review plan (.zip)'; }
       };
       var esc = function (s) {
         return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -5230,9 +5153,10 @@
       };
       withVocabPicturesReady(function () {
         try {
+          if (built !== practice || state.mode === 'check') return;
           var baseTitle = (built.lesson && built.lesson.title) || state.title || 'Vocabulary Week';
           var readyRows = (rows || []).filter(function (r) { return r && r.def; });
-          if (!readyRows.length) { restore(); return; }
+          if (!readyRows.length) { setText('week-status', 'Add word meanings first.'); return; }
           var priorWordsRaw = $('f-prior-words') ? String($('f-prior-words').value || '').trim() : '';
           var priorRows = [];
           if (priorWordsRaw && bankState === 'ready' && bank && typeof builder.draftRows === 'function') {
@@ -5306,7 +5230,10 @@
             download(url, zipName);
             window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
           }
-          setText('week-status', '4-day week ZIP downloaded (' + readyRows.length + ' words' + (priorRows.length ? ' + ' + priorRows.length + ' earlier-week review words on Day 4' : '') + ').');
+          if (!url) throw new Error('Could not start the download.');
+          var priorNote = priorRows.length ? ' Day 4 adds ' + count(priorRows.length, 'earlier word') + '.'
+            : priorWordsRaw ? ' No earlier words were added. Check the spelling and separate new words with commas.' : '';
+          setText('week-status', 'Download started for the mixed review week with ' + count(readyRows.length, 'word') + '.' + priorNote);
         } catch (err) {
           setText('week-status', 'Could not build the 4-day week ZIP: ' + (said(err) || 'try again.'));
         } finally {

@@ -52,7 +52,8 @@ function makeTaggedCsv({
   const given = items.filter((it) => it.scored !== false).length;
   const right = items.filter((it) => it.scored !== false && it.correct).length;
   const acc = given ? Math.round((right / given) * 100) : 0;
-  const summary = ['#summary', sid, 'items_given=' + given, 'items_attempted=' + given, 'correct=' + right, 'first_try=' + right, 'accuracy_pct=' + acc, 'title=' + title]
+  const firstTry = items.filter((it) => it.scored !== false && it.correct && it.firstTry !== false).length;
+  const summary = ['#summary', sid, 'items_given=' + given, 'attempted=' + given, 'correct=' + right, 'first_try=' + firstTry, 'accuracy_pct=' + acc, 'title=' + title]
     .map((c) => reader.csvCell(c)).join(',');
   const score = mode === 'check'
     ? ['#score', sid, 'measure=compiled_quiz', 'score=' + right, 'score_unit=items_correct', 'completion=complete', 'elapsed_s=600']
@@ -272,6 +273,42 @@ describe('buildClassResultsHeatmap (pure reader helper)', () => {
 });
 
 describe('Class Mastery Heatmap UI in packets-results.html', () => {
+  it('keeps drill percentages out of question scores and hands measured keys to practice', async () => {
+    const page = openResultsPage();
+    try {
+      const drill = {
+        kind: 'alloflow-typing-practice-result', schemaVersion: 1, learner: 'SeaFinch',
+        slowestKeys: [{ key: 'f', ewmaMs: 605 }, { key: 'j', ewmaMs: 920 }],
+        sessions: [{ date: '2026-12-20T15:00:00Z', drillId: 'lesson', drillName: 'F and J',
+          wpm: 44, accuracyPct: 92, durationSec: 30, errors: 9, charsTyped: 110 }],
+      };
+      const json = new page.w.File([JSON.stringify(drill)], 'typing.json', { type: 'application/json' });
+      await page.drop([json]);
+      const group = page.$('group-typing-summary');
+      expect(group.textContent).toContain('92%');
+      expect(group.textContent).toContain('920');
+      expect(group.textContent).toContain('605');
+      expect(page.$('group-heatmap').hidden).toBe(true);
+      const link = group.querySelector('a[href*="packets-typing.html"]');
+      const args = new URLSearchParams(link.hash.slice(1));
+      expect(args.get('student')).toBe('SeaFinch');
+      expect(args.get('focusKeys')).toBe('j,f');
+      const quiz = makeTaggedCsv({
+        sid: 'fractions-2', learner: 'SeaFinch', title: 'Fractions Check', packetId: 'fractions-check-2',
+        items: [{ word: 'One half', correct: true }, { word: 'Three quarters', correct: false }],
+      });
+      await page.drop([page.file(quiz, 'fractions.csv')]);
+      const table = page.$('group-heatmap');
+      expect(table.hidden).toBe(false);
+      expect(table.textContent).toContain('Fractions Check');
+      expect(table.textContent).toContain('50%');
+      expect(table.textContent).not.toMatch(/Typing Practice|F and J/);
+      expect(page.$('group-typing-summary').textContent).toContain('92%');
+    } finally {
+      page.dom.window.close();
+    }
+  });
+
   it('renders heatmap automatically on CSV drop, supports toggles, reteach filter, keyboard navigation, copy/CSV export, print classes, and passes axe-core', async () => {
     const page = openResultsPage();
     try {
@@ -377,8 +414,14 @@ describe('Class Mastery Heatmap UI in packets-results.html', () => {
       expect(csvDl.body.charCodeAt(0)).toBe(0xFEFF);
       expect(csvDl.body).toContain("'=EvilCode");
 
-      // Exact script count and zero network invariant preserved
-      expect(page.d.querySelectorAll('script')).toHaveLength(9);
+      // Require the complete ordered list of local scripts, including the delivered reader.
+      expect([...page.d.scripts].map((script) => script.getAttribute('src'))).toEqual([
+        'packets-page.js', 'packets_guided_reader.js', 'packets_handoff.js', 'packets_station_bilingual.js',
+        'packets_runtime/packets_results_reader.js', 'packets_math_instruction.js', 'packets_results_math_ui.js',
+        'packets_followup.js', 'packets_studio_helpers.js', 'packets_at_report.js', 'packets_iep_family.js',
+        'packets_plaafp.js', 'packets-results.js',
+      ]);
+      expect(page.$('single-return')).toBeNull();
       expect(page.reached).toEqual([]);
 
       // axe-core accessibility check on the rendered Class Mastery Heatmap inside JSDOM
@@ -390,6 +433,35 @@ describe('Class Mastery Heatmap UI in packets-results.html', () => {
         },
       });
       expect(axeResults.violations).toEqual([]);
+    } finally {
+      page.dom.window.close();
+    }
+  });
+
+  it('shows words, questions and retries before import controls for one vocabulary return', async () => {
+    const page = openResultsPage();
+    try {
+      const meaning = { activity: 'vocab_meaning', activityTitle: 'Word to meaning', word: 'magnet' };
+      const gap = { activity: 'vocab_gap', activityTitle: 'Fill the blank' };
+      const csv = makeTaggedCsv({
+        sid: 'word-review', learner: 'Birch17', title: 'Science', packetId: 'vocab-science', mode: 'practice',
+        items: [
+          { ...meaning, correct: true },
+          { ...gap, word: 'magnet', correct: true, firstTry: false, tries: 2, responses: 'B | A' },
+          { ...gap, word: 'pull', correct: false },
+        ],
+      });
+      await page.drop([page.file(csv, 'science.csv')]);
+      const card = page.$('single-return');
+      expect(card.querySelector('h3').textContent).toContain('2 words, 3 questions');
+      expect([...card.querySelectorAll('.return-number')].map((stat) => stat.textContent)).toEqual(['1 of 3', '1', '1']);
+      expect(card.textContent).toContain('1 missed question');
+      expect(card.nextElementSibling.classList.contains('results-tools')).toBe(true);
+      const totals = page.d.querySelector('[data-heatmap-summary-row]');
+      expect(totals.textContent).toContain('0 of 1');
+      card.querySelector('button').click();
+      expect(page.$('view-learner').hidden).toBe(false);
+      expect(page.d.activeElement).toBe(page.$('learner-title'));
     } finally {
       page.dom.window.close();
     }

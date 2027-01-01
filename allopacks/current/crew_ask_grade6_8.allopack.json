@@ -738,7 +738,13 @@
             ],
             "correctAnswer": "Because asking is how persevering actually works",
             "conceptLabel": "asking is persevering",
-            "studyKey": "question-6c56e03441"
+            "studyKey": "question-6c56e03441",
+            "optionFeedback": [
+              "A question can get you past the spot where you are stuck so you can try the next step yourself.",
+              "Would a question still help if no one gave points? Look at what happens after someone answers.",
+              "Think about what you do with an example after someone shows it to you. Who tries the next one?",
+              "Working alone can be useful. What other move can help when the same approach keeps failing?"
+            ]
           },
           {
             "type": "mcq",
@@ -751,7 +757,13 @@
             ],
             "correctAnswer": "Describe, express, ask, reinforce",
             "conceptLabel": "four moves order",
-            "studyKey": "question-2eb201e468"
+            "studyKey": "question-2eb201e468",
+            "optionFeedback": [
+              "If you start with a request, how will the listener know what happened? Look at the way Tomas opens.",
+              "Tomas gives the facts, shares the effect on him, requests a specific action and says how it would help.",
+              "Before Tomas shares a feeling, what does he tell the listener about the homework?",
+              "Find the line about frustration. Does Tomas say it before or after requesting examples?"
+            ]
           },
           {
             "type": "mcq",
@@ -763,7 +775,18 @@
               "It shows the teacher which grade to record before checking the work"
             ],
             "correctAnswer": "It can help the learner and adult choose a next step together",
-            "conceptLabel": "details support clarification"
+            "conceptLabel": "details support clarification",
+            "optionFeedback": [
+              "A detail gives the conversation a starting point. What could the two people discuss next?",
+              "Knowing where to start can help even when the task is still hard. Check the word “guarantees.”",
+              "“I got lost when I set up the equation” helps both people choose a part to practice. Asking for help is already a good start.",
+              "A question signals a need for support. What could an adult offer before evaluating the work?"
+            ],
+            "transferPrompt": "A fictional student says, “I need help.” They found two sources but cannot tell which one is more reliable. Write one detail and one request they could add.",
+            "transferCriteria": [
+              "I said where the student got stuck.",
+              "I asked for a specific kind of help that leaves the next step to the student."
+            ]
           },
           {
             "type": "mcq",
@@ -776,7 +799,13 @@
             ],
             "correctAnswer": "\"Could you show me two examples of setting one up, and then watch me try one?\"",
             "conceptLabel": "identify the ask",
-            "studyKey": "question-1edf66be1a"
+            "studyKey": "question-1edf66be1a",
+            "optionFeedback": [
+              "This sentence names something that happened several times. What does Tomas want the listener to do?",
+              "“Frustrated” tells you how Tomas feels. Which sentence names an action someone else can take?",
+              "Faster homework is a possible benefit. Which sentence requests the help that could lead to it?",
+              "Tomas names the help he wants and his own next step. The listener can act on that request."
+            ]
           },
           {
             "type": "mcq",
@@ -789,7 +818,13 @@
             ],
             "correctAnswer": "Decide you do not deserve support",
             "conceptLabel": "options after first ask",
-            "studyKey": "question-36259c5246"
+            "studyKey": "question-36259c5246",
+            "optionFeedback": [
+              "Switching who you ask is one strategy in the reading. Look for the choice that closes off support.",
+              "Changing how you ask can be useful. The question asks for the option outside the list.",
+              "A first request can fall short for many reasons. You still deserve help and can try another route.",
+              "Trying again at an agreed time keeps a path open. Find the option that gives up on getting help."
+            ]
           },
           {
             "type": "shortAnswer",

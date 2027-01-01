@@ -1,6 +1,6 @@
 'use strict';
 
-// Local companion to the two sets of cut-out cards in pilot_print.py.
+// The pilot kit reuses these six pictures for its cut-out listening cards.
 // Only the staff handout includes the six complete spoken sentences.
 const fs = require('node:fs');
 const path = require('node:path');

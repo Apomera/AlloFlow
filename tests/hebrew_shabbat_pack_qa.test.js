@@ -100,7 +100,7 @@ describe('Hebrew Shabbat AlloPack & Cultural Traditions Pool QA', () => {
     const sortGuard = require(path.join(ROOT, 'dev-tools', 'check_concept_sort_image_integrity.cjs'));
 
     const diskPacks = fs.readdirSync(CULTURAL_DIR).filter((f) => f.endsWith('.allopack.json')).sort();
-    expect(diskPacks.length).toBeGreaterThanOrEqual(20);
+    expect(diskPacks.length).toBeGreaterThanOrEqual(32);
 
     for (const label of diskPacks) {
       const targetPack = JSON.parse(fs.readFileSync(path.join(CULTURAL_DIR, label), 'utf8'));
@@ -125,8 +125,12 @@ describe('Hebrew Shabbat AlloPack & Cultural Traditions Pool QA', () => {
       expect(previewHtml).toContain(label);
     }
     expect(previewHtml).toContain('id="filter-bar"');
+    expect(previewHtml).toContain('id="tab-flashcards"');
     expect(previewHtml).toContain('id="tab-matching"');
+    expect(previewHtml).toContain('id="tab-wordsearch"');
     expect(previewHtml).toContain('id="tab-reading-quiz"');
+    expect(previewHtml).toContain('id="btn-export-all-reviews"');
+    expect(previewHtml).toContain('id="btn-import-reviews"');
     expect(previewHtml).toContain('data-review-gate-banner="1"');
     expect(previewHtml).toContain('Awaiting Cultural Broker');
 
@@ -175,6 +179,31 @@ describe('Hebrew Shabbat AlloPack & Cultural Traditions Pool QA', () => {
     const celticNordic = JSON.parse(fs.readFileSync(path.join(CULTURAL_DIR, 'celtic_nordic_folklore_calendars_sealora_grade4_7.allopack.json'), 'utf8'));
     const gaGlossary = celticNordic.history.find((r) => r.type === 'glossary').data;
     expect(gaGlossary.every((g) => typeof g.translations?.Irish?.term === 'string' && g.translations.Irish.term.length > 0)).toBe(true);
+
+    const yiLa = JSON.parse(fs.readFileSync(path.join(CULTURAL_DIR, 'yiddish_ladino_diaspora_proverbs_music_grade4_7.allopack.json'), 'utf8'));
+    const yiGlossary = yiLa.history.find((r) => r.type === 'glossary').data;
+    expect(yiGlossary.every((g) => /[\u0590-\u05FF]/.test(g.translations?.Yiddish?.term || ''))).toBe(true);
+
+    const trPack = JSON.parse(fs.readFileSync(path.join(CULTURAL_DIR, 'turkish_ebru_marbling_vowel_harmony_grade4_7.allopack.json'), 'utf8'));
+    const trGlossary = trPack.history.find((r) => r.type === 'glossary').data;
+    expect(trGlossary.every((g) => typeof g.translations?.Turkish?.term === 'string' && g.translations.Turkish.term.length > 0)).toBe(true);
+
+    const htPack = JSON.parse(fs.readFileSync(path.join(CULTURAL_DIR, 'caribbean_haitian_creole_proverbs_ecology_grade3_6.allopack.json'), 'utf8'));
+    const htGlossary = htPack.history.find((r) => r.type === 'glossary').data;
+    expect(htGlossary.every((g) => typeof g.translations?.['Haitian Creole']?.term === 'string' && g.translations['Haitian Creole'].term.length > 0)).toBe(true);
+
+    const yoIgPack = JSON.parse(fs.readFileSync(path.join(CULTURAL_DIR, 'yoruba_igbo_proverbs_talking_drums_ethics_grade3_6.allopack.json'), 'utf8'));
+    const yoIgGlossary = yoIgPack.history.find((r) => r.type === 'glossary').data;
+    expect(yoIgGlossary.every((g) => typeof g.translations?.Yoruba?.term === 'string' && g.translations.Yoruba.term.length > 0)).toBe(true);
+    expect(yoIgGlossary.every((g) => typeof g.translations?.Igbo?.term === 'string' && g.translations.Igbo.term.length > 0)).toBe(true);
+
+    const taPack = JSON.parse(fs.readFileSync(path.join(CULTURAL_DIR, 'tamil_kolam_geometry_sangam_poetry_pongal_grade4_7.allopack.json'), 'utf8'));
+    const taGlossary = taPack.history.find((r) => r.type === 'glossary').data;
+    expect(taGlossary.every((g) => /[\u0B80-\u0BFF]/.test(g.translations?.Tamil?.term || ''))).toBe(true);
+
+    const ptPack = JSON.parse(fs.readFileSync(path.join(CULTURAL_DIR, 'brazilian_portuguese_capoeira_choro_amazon_ecology_grade3_6.allopack.json'), 'utf8'));
+    const ptGlossary = ptPack.history.find((r) => r.type === 'glossary').data;
+    expect(ptGlossary.every((g) => typeof g.translations?.['Portuguese (Brazil)']?.term === 'string' && g.translations['Portuguese (Brazil)'].term.length > 0)).toBe(true);
   });
 
   it('uses strict Academy nikud and clean structured Hebrew translations across both packs', () => {
@@ -466,5 +495,61 @@ describe('Hebrew Shabbat AlloPack & Cultural Traditions Pool QA', () => {
     expect(guide).toContain('community-reviewed');
     expect(fs.readFileSync(path.join(CULTURAL_DIR, 'README.md'), 'utf8')).toContain('CULTURAL_BROKER_REVIEW_GUIDE.md');
     expect(fs.readFileSync(path.join(CULTURAL_DIR, 'preview.html'), 'utf8')).toContain('CULTURAL_BROKER_REVIEW_GUIDE.md');
+  });
+
+  it('enforces dual-role Cultural Broker + Native Translator governance in apply_cultural_review_signoff.cjs (in-memory)', () => {
+    const signoffTool = require(path.join(ROOT, 'dev-tools', 'apply_cultural_review_signoff.cjs'));
+    const core = require(path.join(ROOT, 'agent_core_resource_pack_module.js'));
+    const media = require(path.join(ROOT, 'agent_core_pack_media_module.js'));
+    const ans = require(path.join(ROOT, 'dev-tools', 'lib', 'allopack_answer_integrity.cjs'));
+    const sortGuard = require(path.join(ROOT, 'dev-tools', 'check_concept_sort_image_integrity.cjs'));
+
+    const allPassRubric = { orthography: 'pass', translit: 'pass', cultural: 'pass', visuals: 'pass', ncss: 'pass' };
+    const checklistLen = pack.allopack.reviewGate.verificationChecklist.length;
+    const allChecked = Object.fromEntries(Array.from({ length: checklistLen }, (_, i) => [String(i), true]));
+
+    // 1. Single-role sign-off (Cultural Broker only) MUST be rejected
+    const singleRole = signoffTool.promotePackInMemory(pack, [
+      { review: { reviewerName: 'Rabbi Sample', reviewerRole: 'Cultural Broker', rubric: allPassRubric, checklist: allChecked } }
+    ]);
+    expect(singleRole.ok).toBe(false);
+    expect(singleRole.evaluation.reasons.some((r) => /Native Speaker \/ Translator/i.test(r))).toBe(true);
+
+    // 2. Dual-role sign-off with a Needs Edit rubric flag MUST be rejected
+    const needsEdit = signoffTool.promotePackInMemory(pack, [
+      { review: { reviewerName: 'Rabbi Sample', reviewerRole: 'Cultural Broker', rubric: allPassRubric, checklist: allChecked } },
+      { review: { reviewerName: 'Native Translator', reviewerRole: 'Native Speaker / Translator', rubric: { ...allPassRubric, orthography: 'edit' }, checklist: allChecked } }
+    ]);
+    expect(needsEdit.ok).toBe(false);
+    expect(needsEdit.evaluation.reasons.some((r) => /orthography.*Needs Edit/i.test(r))).toBe(true);
+
+    // 3. Dual-role sign-off missing a checklist item MUST be rejected
+    const partialChecklist = { ...allChecked };
+    delete partialChecklist['0'];
+    const incompleteChk = signoffTool.promotePackInMemory(pack, [
+      { review: { reviewerName: 'Rabbi Sample', reviewerRole: 'Cultural Broker', rubric: allPassRubric, checklist: partialChecklist } },
+      { review: { reviewerName: 'Native Translator', reviewerRole: 'Native Speaker / Translator', rubric: allPassRubric, checklist: partialChecklist } }
+    ]);
+    expect(incompleteChk.ok).toBe(false);
+    expect(incompleteChk.evaluation.reasons.some((r) => /checklist item #1/i.test(r))).toBe(true);
+
+    // 4. Complete dual-role passing sign-off promotes in-memory copy cleanly & passes all 4 validation gates
+    const promoted = signoffTool.promotePackInMemory(pack, [
+      { review: { reviewerName: 'Rabbi Sample', reviewerRole: 'Cultural Broker', rubric: allPassRubric, checklist: allChecked } },
+      { review: { reviewerName: 'Native Hebrew Translator', reviewerRole: 'Native Speaker / Translator', rubric: allPassRubric, checklist: allChecked } }
+    ]);
+    expect(promoted.ok).toBe(true);
+    expect(promoted.pack.allopack.reviewStatus).toBe('community-reviewed');
+    expect(promoted.pack.allopack.reviewGate.status).toBe('community-reviewed');
+    expect(promoted.pack.allopack.reviewGate.reviewers.length).toBe(2);
+    // Original pack in memory stays completely untouched
+    expect(pack.allopack.reviewStatus).toBe('draft-awaiting-cultural-broker-and-translator');
+
+    // Promoted pack passes all 4 native validation gates
+    expect(core.validatePack(promoted.pack, { profile: 'native' }).ok).toBe(true);
+    expect(media.validatePackMedia(promoted.pack, { profile: 'native' }).ok).toBe(true);
+    const ansRes = ans.validateAnswers(promoted.pack);
+    expect(Array.isArray(ansRes) ? ansRes : ansRes?.errors || []).toEqual([]);
+    expect(sortGuard.checkPackConceptSortImages(promoted.pack, 'promoted_shabbat').errors).toEqual([]);
   });
 });

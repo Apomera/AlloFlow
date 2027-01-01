@@ -64,7 +64,9 @@ const harness = new GlHarness({
 // press "Step Onto the Moon" first. Both established by probing the running tool,
 // after guessing wrong twice from the source alone.
 const AT_EVA = { moonMission: { missionPhase: 6, evaStarted: true } };
-const EVA_READY = 'document.querySelector(\'canvas[data-eva-canvas="true"]\')';
+// The canvas is present while Three is downloading. Start interaction
+// checks when the surface has replaced its loading illustration.
+const EVA_READY = 'document.querySelector(\'canvas[data-eva-canvas="true"]:not([aria-busy="true"])\')';
 
 test.beforeAll(async () => { await harness.start(); });
 test.afterAll(async () => { await harness.stop(); });
@@ -126,7 +128,7 @@ test.describe('Moon Mission — real WebGL EVA', () => {
     test.setTimeout(90000);
     await harness.mount(page, AT_EVA, EVA_READY);
     expect(await page.evaluate(() => (window as any).__focusEva())).toBe(true);
-    await page.waitForTimeout(1500);   // let the astronaut settle onto the ground first
+    await expect(page.locator('.mm-walk-wait')).toBeHidden();
     const airtime = await page.evaluate(() => new Promise<number>((resolve) => {
       const cv = document.querySelector('canvas[data-eva-canvas="true"]') as HTMLCanvasElement;
       let t0 = 0;
@@ -151,6 +153,62 @@ test.describe('Moon Mission — real WebGL EVA', () => {
     expect(timed, 'the hop timer never reached saved state').not.toBeNull();
     expect(timed as number).toBeGreaterThan(1.6);
     expect(timed as number).toBeLessThan(3.2);
+  });
+
+  test('a slow display shows the landing cue and times the hop at contact', async ({ page }) => {
+    // Keep the real WebGL scene. Feed its animation loop one resume frame
+    // with no elapsed time, then four long frames which straddle touchdown.
+    await page.addInitScript(() => {
+      const next = window.requestAnimationFrame.bind(window);
+      let stamp = 0;
+      window.requestAnimationFrame = paint => {
+        if (paint.name !== 'animateEva') return next(paint);
+        return next(now => {
+          const step = (window as any).__surfaceStep;
+          stamp = typeof step === 'number' ? stamp + step : now;
+          paint(stamp);
+        });
+      };
+    });
+    await harness.mount(page, AT_EVA, EVA_READY);
+    const prediction = page.locator('[data-moonmission-predict="hop_time"]');
+    await prediction.locator('[data-moonmission-predict-option="six"]').press('Enter');
+    await expect(prediction.getByRole('status')).toContainText('About six times as long');
+    expect(await page.evaluate(() => (window as any).__focusEva())).toBe(true);
+    const impacts = await page.evaluate(async () => {
+      const cv = document.querySelector<HTMLCanvasElement>('canvas[data-eva-canvas]')!;
+      const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      await frame();
+      (window as any).__surfaceStep = 0;
+      cv.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+      cv.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }));
+      await frame();
+      (window as any).__surfaceStep = 650;
+      const samples = [];
+      for (let i = 0; i < 5; i++) {
+        await frame();
+        samples.push(Number(cv.dataset.evaLandingImpact));
+      }
+      // Also exercise a single repaint covering a whole arc. The suit
+      // limits the oxygen charge for this stall to one second.
+      (window as any).__surfaceStep = 0;
+      cv.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+      cv.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }));
+      await frame();
+      (window as any).__surfaceStep = 2500;
+      await frame();
+      const afterStall = Number(cv.dataset.evaLandingImpact);
+      delete (window as any).__surfaceStep;
+      return { samples, afterStall };
+    });
+    // 1.95 seconds is still airborne. The fourth frame contains contact,
+    // with the same 1.7 m/s speed as takeoff. By the fifth the cue fades.
+    expect(impacts.samples).toEqual([0, 0, 0, 0.467, 0]);
+    expect(impacts.afterStall).toBe(0.467);
+    await expect.poll(() => page.evaluate(() => (window as any).__toolData.moonMission.evaHopTime)).toBe(2.1);
+    await expect(prediction.getByRole('status')).toContainText('Your prediction matched the flight');
+    await expect(prediction.getByRole('status')).toContainText('Your last hop: 2.1 s in the air.');
+    await expect(page.locator('canvas[data-eva-canvas]')).toBeFocused();
   });
 
   test('arrow keys walk too, for students who never learned WASD', async ({ page }) => {
@@ -225,12 +283,19 @@ test.describe('Moon Mission — real WebGL EVA', () => {
 
     expect(await bag(), 'started the EVA with rocks already collected').toEqual([]);
 
-    // Hold F down rather than tapping it: the pickup cooldown is 60 FRAMES, and
-    // SwiftShader renders this scene at ~13fps, so a fixed tap interval collects on
-    // some presses and not others. Holding lets the loop bank one rock per cooldown
-    // however fast it happens to be running — and the wait is on the BAG reaching three
-    // rather than on a wall-clock guess, because 12s at 13fps is 156 frames and three
-    // pickups need 180. The 40s ceiling still fails if collection is broken outright.
+    // All the rocks are in reach. A quick tap between frames should collect
+    // exactly the specimen named in the guidance strip.
+    await expect(page.locator('#eva-target')).toContainText('Collect with F');
+    const nearest = await page.locator('#eva-goal').innerText();
+    await page.locator('[data-eva-pad] button').last().evaluate(button => {
+      for (const type of ['pointerdown', 'pointerup']) {
+        button.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch' }));
+      }
+    });
+    await expect.poll(bag, { timeout: 20000 }).toEqual([nearest]);
+
+    // Hold F through the next two cooldowns, independent of GPU frame rate.
+    await page.evaluate(() => (window as any).__focusEva());
     await page.keyboard.down('KeyF');
     await page.waitForFunction(
       () => ((((window as any).__toolData || {}).moonMission || {}).lunarSamples || []).length >= 3,
@@ -261,6 +326,9 @@ test.describe('Moon Mission — real WebGL EVA', () => {
     expect([...new Set(samples)].length, 'canvas size unstable:\n' + [...new Set(samples)].join('\n')).toBe(1);
 
     const eva = await page.evaluate(() => (window as any).__eva());
+    // An inline-size container in a flex row can collapse even when WebGL
+    // is rendering a full-sized fallback canvas. Check the host box too.
+    expect(eva.parentBox.w).toBeGreaterThan(200);
     expect(eva.box.w).toBeLessThanOrEqual(eva.parentBox.w + 1);
     expect(eva.box.h).toBeLessThanOrEqual(eva.parentBox.h + 1);
   });
@@ -714,7 +782,7 @@ test.describe('Moon Mission — real WebGL EVA', () => {
 
   test('lunar insertion reports radio loss and requires measured capture before undocking', async ({ page }) => {
     await harness.mount(page, { moonMission: { missionPhase: 4, animPaused: true } }, undefined, { expectCanvas: false });
-    await expect(page.getByRole('heading', { name: 'Lunar orbit insertion', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Brake into lunar orbit', exact: true })).toBeVisible();
     await expect(page.locator('[data-loi-proceed]')).toBeDisabled();
     await page.locator('[data-loi-milestone="ignition"]').click();
     await expect(page.locator('[data-loi-value="radio"]')).toHaveText('Loss of signal');

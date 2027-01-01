@@ -737,6 +737,13 @@
     return count;
   }
 
+  // Read just the requested lesson before legacy studios consume their learner
+  // codes. Never treat arbitrary fragment text as a lesson or a custom problem.
+  function initialStudioPreset(presets, hash) {
+    var requested = parseSharedStudioHash(null, { hash: hash || '', clear: false }).preset;
+    return presets.find(function (entry) { return entry.id === requested; }) || presets[0];
+  }
+
   function parseSharedStudioHash(win, opts) {
     var o = opts || {};
     var hashStr = typeof o.hash === 'string'
@@ -2100,6 +2107,7 @@
     copyTextViaTextarea: copyTextViaTextarea,
     copyTextOffline: copyTextOffline,
     readFragmentParams: readFragmentParams,
+    initialStudioPreset: initialStudioPreset,
     parseSharedStudioHash: parseSharedStudioHash,
     applySharedStudioHash: applySharedStudioHash,
     resolveFromContext: resolveFromContext,

@@ -970,7 +970,13 @@
             ],
             "correctAnswer": "The Midwest",
             "conceptLabel": "midwest plains and great lakes resources",
-            "studyKey": "question-182ea217e9"
+            "studyKey": "question-182ea217e9",
+            "optionFeedback": [
+              "The Northeast has many coastal cities. Look on a map for a wide farming region that reaches the Great Lakes.",
+              "The Midwest has broad plains with rich soil. Many farms there grow grain, which helps explain the nickname.",
+              "Compare the dry areas in the Southwest with the broad plains near the Great Lakes. Which fits both clues?",
+              "Use the lakes as a map clue. Are those islands near the Great Lakes?"
+            ]
           },
           {
             "type": "mcq",
@@ -983,7 +989,13 @@
             ],
             "correctAnswer": "Adaptation, because they adjust their home design to fit rising floodwater",
             "conceptLabel": "adaptation vs environmental modification",
-            "studyKey": "question-416708accb"
+            "studyKey": "question-416708accb",
+            "optionFeedback": [
+              "Read what the builders changed. Do the details mention a mountain or the height of a house?",
+              "The family still lives near the marsh. What did they change so they could stay there?",
+              "The family raises its living space to fit a place where water can rise. The marsh is still there.",
+              "A rain shadow forms near mountains. Do the stilts change the clouds or the house?"
+            ]
           },
           {
             "type": "mcq",
@@ -996,7 +1008,13 @@
             ],
             "correctAnswer": "People physically altered river flow and land to meet water needs",
             "conceptLabel": "identifying environmental modification",
-            "studyKey": "question-c51b1f4eb9"
+            "studyKey": "question-c51b1f4eb9",
+            "optionFeedback": [
+              "A hat changes what a person wears. What did the builders change about the river?",
+              "Look for an action by people in the story. Does the climate have to change for water to reach the farms?",
+              "Find the two structures the engineers built. What do those structures do to the water?",
+              "The dam and canals change where the water goes. People changed part of the landscape to supply farms."
+            ]
           },
           {
             "type": "mcq",
@@ -1009,7 +1027,13 @@
             ],
             "correctAnswer": "Waterways provided drinking water, trade shipping routes, and fertile valley soil",
             "conceptLabel": "natural resources and human settlement patterns",
-            "studyKey": "question-f2d0ab3652"
+            "studyKey": "question-f2d0ab3652",
+            "optionFeedback": [
+              "Water routes let boats bring supplies and carry goods to other places. Nearby water also helped people meet daily needs.",
+              "Check the locations of the cities in the question. Are they far from rivers and lakes or close to them?",
+              "The question is about cities by water. How could boats have helped those cities grow?",
+              "Find Boston on a map. What does its location tell you about building near the coast?"
+            ]
           },
           {
             "type": "mcq",
@@ -1022,7 +1046,13 @@
             ],
             "correctAnswer": "Climate describes long-term seasonal weather patterns measured over many years",
             "conceptLabel": "climate vs daily weather",
-            "studyKey": "question-10ea4b5ac0"
+            "studyKey": "question-10ea4b5ac0",
+            "optionFeedback": [
+              "One storm tells what happened on one day. What would you learn by comparing many summers?",
+              "Weather describes conditions now or on a particular day. Climate describes patterns across many years.",
+              "A town anywhere can have rain today and a usual rainy season. What time span does each describe?",
+              "Imagine a chart of rainfall for 30 years. What pattern could you find in those records?"
+            ]
           },
           {
             "type": "mcq",
@@ -1035,7 +1065,13 @@
             ],
             "correctAnswer": "Dams create stored water and clean electricity, yet can flood upstream valleys and block fish",
             "conceptLabel": "weighing benefits and trade-offs of modification",
-            "studyKey": "question-a1897868c5"
+            "studyKey": "question-a1897868c5",
+            "optionFeedback": [
+              "Think about why a community might want a dam. What could people do with stored water?",
+              "Look at where the dam is built. Does holding back river water turn ocean water into fresh water?",
+              "A dam can store water and produce power. It can also cover land with water and get in the way of fish moving upriver.",
+              "A dam changes where river water flows. What does it change on the ground, even when the same amount of rain falls?"
+            ]
           },
           {
             "type": "shortAnswer",

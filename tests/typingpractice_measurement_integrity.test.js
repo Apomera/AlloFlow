@@ -64,8 +64,8 @@ describe('Typing Practice measurement integrity', () => {
     expect(context.inputMethods).toContain('Pasted text');
     expect(context.inputEventCounts.paste).toBe(1);
     expect(context.measurementComparable).toBe(false);
-    expect(context.measurementNote).toContain('retained as practice');
-    expect(context.measurementNote).toContain('excluded from comparative performance metrics');
+    expect(context.measurementNote).toContain('counts as practice');
+    expect(context.measurementNote).toContain('excluded from performance comparisons');
   });
 
   it('keeps legacy sessions comparable and excludes only explicitly assisted runs', () => {
@@ -86,7 +86,7 @@ describe('Typing Practice measurement integrity', () => {
     expect(source).toContain("commitTypingText(committedKey, 'keyboard')");
     expect(source).toContain("commitTypingText(slowKey, 'keyboard')");
     expect(source).toContain("commitTypingText(value, 'ime')");
-    expect(source).toContain("pendingInputKindRef.current = 'paste'");
+    expect(source).toContain("typingPracticeRememberInput(pendingInputKindRef, 'paste')");
     expect(source).toContain("pendingInputKindRef.current = 'text-input'");
     expect(source).toContain('onPaste: onTypingPaste');
     expect(source).toContain('typingPracticeInputKindFromType(inputType)');
@@ -106,10 +106,10 @@ describe('Typing Practice measurement integrity', () => {
   it('discloses measurement context in summaries, progress, reports, and CSV exports', () => {
     expect(source).toContain('Assisted practice saved.');
     expect(source).toContain('Measurement context: ');
-    expect(source).toContain('retained in history and excluded from comparative performance metrics');
+    expect(source).toContain('These sessions stay in the history and are excluded from speed comparisons.');
     // Current performance comes from benchmark checks; practice stays labelled as practice.
     expect(source).toContain("lines.push('CURRENT PERFORMANCE (benchmark checks, band ' + probeBand + ')');");
-    expect(source).toContain('PRACTICE SESSIONS (last 5 comparable sessions, all drills; not used for growth)');
+    expect(source).toContain('PRACTICE SESSIONS (up to 5 recent comparable sessions)');
     expect(source).toContain('Comparable sessions used for performance calculations: ');
     expect(source).toContain("'input_methods', 'primary_input_method', 'measurement_comparable', 'metric_comparable', 'measurement_note'");
   });

@@ -1,0 +1,820 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Quipu Knots, Maya Zero & Living Words — Andean & Mesoamerican Math, Astronomy & Loanwords",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 4–7 Mesoamerican & Andean STEM, history & linguistics UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "4th–7th Grade",
+    "standards": "NCSS C3 Framework World History & Geography (honoring distinct living Maya, Nahua & Andean Quechua/Aymara communities); CCSS Math Place Value & Base Systems (Maya Base-20 Zero & Andean Base-10 Quipu); NGSS Astronomy & Ecosystems; CCSS ELA Etymology; UDL Guidelines 3.0",
+    "createdAt": "2027-01-01T00:48:57.214Z",
+    "updatedAt": "2027-01-01T00:48:57.214Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Maya, Nahua, or Andean Quechua cultural brokers and a native Latin American Spanish translator. Before classroom or community distribution, confirm present-tense attribution of living Indigenous communities, Nahuatl/Quechua/Maya etymologies, mathematical accuracy, and natural Spanish.",
+      "requiredReviewers": [
+        "Maya & Nahua Cultural Broker / Mesoamerican Historian",
+        "Andean Quechua Cultural Broker & Quipu / Textile Educator",
+        "Native Latin American Spanish Translator & Math/STEM Educator"
+      ],
+      "verificationChecklist": [
+        "Verify respectful, present-tense recognition that Maya, Nahua, and Quechua peoples are vibrant living communities speaking living languages today (never \"vanished\").",
+        "Confirm mathematical accuracy of Maya base-20 (vigesimal) dot-bar-shell zero notation and Inca/Andean base-10 positional quipu knots.",
+        "Verify Nahuatl, Maya, and Quechua loanword etymologies (chocolate, tomato, avocado, quinoa, maize, milpa) and natural Latin American Spanish definitions.",
+        "Review upcoming Mesoamerican Codex & Andean Textile artwork brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Connects STEM place value with global history and everyday English vocabulary: how Maya mathematicians invented an explicit placeholder Zero in base-20, how Andean engineers tracked census & grain totals on base-10 knotted Quipu cords, and how Nahuatl, Maya & Quechua gave English words like chocolate, tomato, avocado, and quinoa!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Mesoamerican & Andean Mathematical, Astronomical & Living Indigenous Linguistic Traditions (Maya, Nahua, Quechua)",
+    "languages": [
+      "English",
+      "Spanish (Latin America)"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Mesoamerican Codex Mural & Andean Woven Textile Geometry (deep Maya turquoise-blue, cochineal crimson, terracotta ochre, cacao brown, warm parchment cream, stepped woven textile borders, zero text or numerals)",
+    "publicSchoolGuidance": "100% objective historical, mathematical, astronomical, and linguistic study aligned with NCSS C3 World History, CCSS Math Place Value, NGSS Astronomy, and CCSS ELA Etymology; emphasizes living Maya, Nahua, and Quechua peoples in the present tense."
+  },
+  "sourceTopic": "Quipu Knots, Maya Zero & Living Words: Andean & Mesoamerican Math, Astronomy & Loanwords",
+  "history": [
+    {
+      "id": "ma-directions",
+      "type": "directions",
+      "title": "Explore Maya Zero, Andean Quipu Math & Living Indigenous Words",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nDid you know you probably speak **Nahuatl**, **Maya**, and **Quechua** every week at lunch? Words like **chocolate**, **tomato**, **avocado**, and **quinoa** traveled straight from Indigenous languages of Mesoamerica and the Andes into Spanish and English — right alongside two of world history’s greatest mathematical inventions: the **Maya placeholder Zero** and **Andean knotted Quipu cords**!\n\n1. Read or listen to **Shells for Zero, Knots for Numbers & Words at Your Lunch Table**.\n2. Explore **Mesoamerican & Andean Word Bank** in English and **Spanish (Latin America)** — play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword**!\n3. Keep **Three Innovations: Maya Base-20, Quipu Base-10 & Living Loanwords** open as a visual math & word guide.\n4. Sort the cultural, math, and word clues in **Sort Math Systems, Engineering & Living Words** and click **Why?**.\n5. Practice **Math & Etymology Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Base-20 / Quipu Math & Loanword Codex Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Maya, Nahua, and Andean Quechua cultural brokers and a native Latin American Spanish translator before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "ma-goal-match",
+            "label": "Win Matching in Spanish (Latin America) or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "ma-glossary"
+          },
+          {
+            "id": "ma-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "ma-glossary"
+          },
+          {
+            "id": "ma-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "ma-goal-math",
+            "label": "I wrote a number using Maya dots/bars/shell zero OR explained how Andean Quipu knots show place value",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ma-reading"
+          },
+          {
+            "resourceRef": "ma-glossary"
+          },
+          {
+            "resourceRef": "ma-anchor"
+          },
+          {
+            "resourceRef": "ma-sort"
+          },
+          {
+            "resourceRef": "ma-frames"
+          },
+          {
+            "resourceRef": "ma-memory"
+          },
+          {
+            "resourceRef": "ma-quiz"
+          },
+          {
+            "resourceRef": "ma-faq"
+          },
+          {
+            "resourceRef": "ma-challenge"
+          },
+          {
+            "resourceRef": "ma-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • Maya base-20 zero, Andean quipu math & living loanwords"
+    },
+    {
+      "id": "ma-reading",
+      "type": "simplified",
+      "title": "Shells for Zero, Knots for Numbers & Words at Your Lunch Table",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": "## Shells for Zero, Knots for Numbers & Words at Your Lunch Table\n\nAcross **Mesoamerica** (Mexico and Central America) and the high **Andes Mountains** (Peru, Bolivia, Ecuador, and beyond), **Maya**, **Nahua**, **Quechua**, and **Aymara** peoples — whose millions of descendants speak living languages and preserve vibrant scholarship today — built astronomical observatories, engineered mountain highways, and created brilliant mathematical systems independently of Afro-Eurasia!\n\n### Maya Base-20 Mathematics & the Shell Symbol for Zero\nLong before European merchants adopted Hindu-Arabic zero from India and the Arab world (explored in our *Sifr to Algebra* pack!), **Maya mathematicians** independently invented an explicit **placeholder zero** drawn as a graceful **conch shell**! Using just **three symbols** — a **dot = 1**, a **bar = 5**, and a **shell = 0** — stacked vertically in **base-20 (vigesimal)** place values (1s, 20s, 400s), Maya astronomers tracked solar years, lunar eclipses, and the 584-day cycle of planet Venus from stone observatories like El Caracol at Chichén Itzá!\n\n### Andean Quipu Knots & Qhapaq Ñan Relay Runners\nHigh in the Andes, **Inca** and earlier Andean record-keepers (*quipucamayocs*) tracked harvests, censuses, and calendars without paper using **Quipu** (Quechua *khipu*) — colorful cotton or alpaca cords tied with **base-10 positional knots** (1s near the bottom, 10s above, 100s higher still, and an empty space for zero)! Swift relay messengers called **Chasquis** ran in teams along the 40,000-kilometer **Qhapaq Ñan** stone road system across suspension bridges to deliver quipu records and news across mountain peaks.\n\n### Living Indigenous Words in Everyday English & Spanish\nBecause Mesoamerican and Andean farmers domesticated extraordinary crops in sustainable **Milpa** companion gardens and mountain terraces, their languages shaped kitchens worldwide: **chocolate** (*xocolātl*), **tomato** (*tomatl*), and **avocado** (*āhuacatl*) come from **Nahuatl** (spoken by over 1.6 million people today!), **cacao** comes from **Maya** (*kakaw*), and **quinoa** (*kinwa*) comes from **Quechua** (spoken by over 7 million people across the Andes today!).",
+      "meta": "Grades 4–7 • Maya zero, Andean quipu math & living loanwords"
+    },
+    {
+      "id": "ma-glossary",
+      "type": "glossary",
+      "title": "Mesoamerican & Andean Math & Language Word Bank",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": [
+        {
+          "term": "Quipu",
+          "def": "An Andean knotted-cord recording system (Quechua khipu) using dyed cotton or alpaca strings and base-10 positional knots to store numbers, censuses, and accounts.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "KEE-poo",
+          "syllables": [
+            "kee",
+            "poo"
+          ],
+          "stressedSyllable": 0,
+          "example": "On a base-10 quipu cord, a gap with no knot in the tens position acts as a placeholder zero!",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Quipu",
+              "definition": "Sistema andino de cuerdas anudadas en base 10 usado para registrar cosechas, censos e información.",
+              "transliteration": "KEE-poo"
+            }
+          },
+          "etymology": "From Quechua khipu (\"knot\") — a tactile, portable base-10 data system engineered in the Andes!",
+          "roots": [
+            {
+              "root": "khipu",
+              "lang": "Quechua",
+              "meaning": "knot, knotted record"
+            }
+          ]
+        },
+        {
+          "term": "Maya Zero",
+          "def": "An explicit mathematical placeholder zero drawn as a stylized shell — allowing Maya astronomers to write enormous numbers cleanly in base-20 place value.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "MAH-yah ZEE-roh",
+          "syllables": [
+            "mah",
+            "yah",
+            "zee",
+            "roh"
+          ],
+          "stressedSyllable": 0,
+          "example": "Independent invention of zero in both South Asia (sifr/shūnya) and Mesoamerica (Maya shell) shows human math creativity worldwide.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Cero maya",
+              "definition": "Símbolo en forma de concha que representa el cero posicional en las matemáticas mayas de base 20.",
+              "transliteration": "SEH-roh MAH-yah"
+            }
+          },
+          "etymology": "Pair Maya Zero with Arabic Sifr (Zero) in our STEM Loanwords pack to compare two independent inventions of placeholder zero!"
+        },
+        {
+          "term": "Vigesimal",
+          "def": "A base-20 place-value number system (counting 1s, 20s, 400s) used in Maya mathematics with just three clean symbols: dots (1), bars (5), and shell (0).",
+          "tier": "Academic",
+          "pos": "adjective",
+          "phoneticSpelling": "vy-JES-ih-muhl",
+          "syllables": [
+            "vy",
+            "jes",
+            "ih",
+            "muhl"
+          ],
+          "stressedSyllable": 1,
+          "example": "In Maya vigesimal notation, two bars and three dots equal 13 — and one dot stacked above a shell equals 20!",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Vigesimal",
+              "definition": "Sistema numérico posicional de base 20 que utiliza puntos (1), barras (5) y una concha (0).",
+              "transliteration": "bee-heh-see-MAHL"
+            }
+          },
+          "etymology": "Many living Maya languages still count in twenties today — connecting everyday speech to ancient calendar math!"
+        },
+        {
+          "term": "Milpa",
+          "def": "A sustainable Mesoamerican polyculture garden planting maize, beans, squash, and herbs together so each crop nourishes the soil and the others.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "MEEL-pah",
+          "syllables": [
+            "meel",
+            "pah"
+          ],
+          "stressedSyllable": 0,
+          "example": "Living Maya and Nahua farmers still cultivate biodiverse milpas that protect soil moisture and native pollinators.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Milpa",
+              "definition": "Sistema agrícola tradicional mesoamericano que cultiva maíz, frijol y calabaza en armonía ecológica.",
+              "transliteration": "MEEL-pah"
+            }
+          },
+          "etymology": "From Nahuatl mīlpan (\"in the cultivated field\") — directly linked to the Haudenosaunee Three Sisters companion garden!",
+          "roots": [
+            {
+              "root": "mīlpan",
+              "lang": "Nahuatl",
+              "meaning": "cultivated field / companion garden"
+            }
+          ]
+        },
+        {
+          "term": "Cacao & Chocolate",
+          "def": "Tropical rainforest seeds domesticated in Mesoamerica and South America — prized in warm spiced drinks, trade, and ceremonies long before reaching Europe.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "kah-KOW / CHAWK-lit",
+          "syllables": [
+            "kah",
+            "kow"
+          ],
+          "stressedSyllable": 1,
+          "example": "Both Spanish chocolate and English chocolate preserve the Nahuatl root xocolātl alongside Maya kakaw!",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Cacao",
+              "definition": "Semilla originaria de Mesoamérica y Sudamérica de la cual provienen las palabras cacao y chocolate.",
+              "transliteration": "kah-KOW"
+            }
+          },
+          "etymology": "Maya kakaw gave us \"cacao\" and Nahuatl xocolātl gave the world \"chocolate\"!",
+          "roots": [
+            {
+              "root": "kakaw / xocolātl",
+              "lang": "Maya & Nahuatl",
+              "meaning": "cacao bean / chocolate drink"
+            }
+          ]
+        },
+        {
+          "term": "Tomate (Tomato)",
+          "def": "A vibrant red or golden fruit domesticated in Mesoamerica whose Nahuatl name tomatl traveled into Spanish tomate and English tomato.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "toh-MAH-teh",
+          "syllables": [
+            "toh",
+            "mah",
+            "teh"
+          ],
+          "stressedSyllable": 1,
+          "example": "Notice how the Nahuatl suffix -tl often softens to -te in Latin American Spanish: tomatl → tomate, āhuacatl → aguacate!",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Tomate",
+              "definition": "Fruto domesticado en Mesoamérica cuyo nombre proviene directamente de la palabra náhuatl tomatl.",
+              "transliteration": "toh-MAH-teh"
+            }
+          },
+          "etymology": "From Nahuatl tomatl — a classic example of how -tl nouns entered Spanish (-te) and English!",
+          "roots": [
+            {
+              "root": "tomatl",
+              "lang": "Nahuatl",
+              "meaning": "plump fruit / tomato"
+            }
+          ]
+        },
+        {
+          "term": "Aguacate (Avocado)",
+          "def": "A creamy, nutrient-rich orchard fruit native to central Mexico whose Nahuatl name āhuacatl became Spanish aguacate and English avocado.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ah-gwah-KAH-teh",
+          "syllables": [
+            "ah",
+            "gwah",
+            "kah",
+            "teh"
+          ],
+          "stressedSyllable": 2,
+          "example": "In the Andes, people also call avocado palta — a Quechua word showing South American regional vocabulary!",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Aguacate",
+              "definition": "Fruto nutritivo originario de México cuyo nombre viene del náhuatl āhuacatl (llamado palta en los Andes).",
+              "transliteration": "ah-gwah-KAH-teh"
+            }
+          },
+          "etymology": "From Nahuatl āhuacatl (and also known as palta in Quechua-influenced Andean Spanish!).",
+          "roots": [
+            {
+              "root": "āhuacatl",
+              "lang": "Nahuatl",
+              "meaning": "avocado tree & fruit"
+            }
+          ]
+        },
+        {
+          "term": "Chasqui",
+          "def": "An athletic Andean relay messenger who sprinted between mountain waystations along the Qhapaq Ñan stone road network carrying spoken news and quipu cords.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "CHAHS-kee",
+          "syllables": [
+            "chahs",
+            "kee"
+          ],
+          "stressedSyllable": 0,
+          "example": "By passing messages hand-to-hand like an Olympic relay, chasquis moved information hundreds of kilometers across the Andes in a single day.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Chasqui",
+              "definition": "Mensajero andino de relevos que recorría los caminos del Qhapaq Ñan llevando noticias y quipus.",
+              "transliteration": "CHAHS-kee"
+            }
+          },
+          "etymology": "From Quechua chaski (\"receiver / relay messenger\").",
+          "roots": [
+            {
+              "root": "chaski",
+              "lang": "Quechua",
+              "meaning": "to receive, relay messenger"
+            }
+          ]
+        },
+        {
+          "term": "Observatorio (Solar Observatory)",
+          "def": "Precision stone architecture — such as Maya El Caracol and Andean Intihuatana — aligned with solstices, equinoxes, and planetary cycles.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "ohb-sehr-bah-TOH-ryoh",
+          "syllables": [
+            "ohb",
+            "sehr",
+            "bah",
+            "toh",
+            "ryoh"
+          ],
+          "stressedSyllable": 3,
+          "example": "Windows in the round Maya observatory at Chichén Itzá line up with the northernmost and southernmost settings of Venus!",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Observatorio",
+              "definition": "Edificio astronómico alineado con solsticios, equinoccios y ciclos planetarios como Venus.",
+              "transliteration": "ohb-sehr-bah-TOH-ryoh"
+            }
+          },
+          "etymology": "Connects Mesoamerican & Andean astronomy directly with Celtic Newgrange (solstice) and Persian Nowruz (equinox)!"
+        },
+        {
+          "term": "Quinua (Quinoa)",
+          "def": "A protein-rich, frost-hardy grain domesticated thousands of years ago in the high Andes — prized by Quechua and Aymara farmers for mountain resilience.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "KEE-nwah",
+          "syllables": [
+            "kee",
+            "nwah"
+          ],
+          "stressedSyllable": 0,
+          "example": "Quechua farmers bred hundreds of colorful quinoa and potato varieties suited to different Andean elevations.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Quinua",
+              "definition": "Grano nutritivo de gran altura domesticado en los Andes hace miles de años por pueblos quechuas y aimaras.",
+              "transliteration": "KEE-nwah"
+            }
+          },
+          "etymology": "From Quechua kinwa — still a staple food across the Andes and kitchens worldwide!",
+          "roots": [
+            {
+              "root": "kinwa",
+              "lang": "Quechua",
+              "meaning": "Andean high-altitude grain"
+            }
+          ]
+        }
+      ],
+      "meta": "10 concepts • English, Spanish (Latin America) & Maya/Nahuatl/Quechua roots"
+    },
+    {
+      "id": "ma-anchor",
+      "type": "anchor-chart",
+      "title": "Three Innovations: Maya Base-20, Quipu Base-10 & Living Loanwords",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "title": "Three Innovations: Maya Base-20, Quipu Base-10 & Living Loanwords",
+        "layout": "columns",
+        "sections": [
+          {
+            "label": "1. MAYA BASE-20 ZERO (DOT · BAR · SHELL)",
+            "bullets": [
+              "Dot = 1, Bar = 5, Conch Shell = 0 — stacked vertically in 1s, 20s, and 400s!",
+              "Independent invention of explicit placeholder zero in the Americas"
+            ]
+          },
+          {
+            "label": "2. ANDEAN QUIPU & QHAPAQ ÑAN",
+            "bullets": [
+              "Base-10 knotted cotton/alpaca cords (empty knot zone = zero!) tracked harvests & censuses",
+              "Chasqui relay runners linked 40,000 km of stone mountain roads and rope bridges"
+            ]
+          },
+          {
+            "label": "3. LIVING WORDS AT YOUR TABLE",
+            "bullets": [
+              "Nahuatl -tl → Spanish -te: tomatl (tomate), āhuacatl (aguacate), xocolātl (chocolate)",
+              "Quechua & Maya live on today in millions of speakers and words like quinoa & cacao!"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Maya zero, Quipu math & Nahuatl/Quechua loanwords"
+    },
+    {
+      "id": "ma-sort",
+      "type": "concept-sort",
+      "title": "Sort Math Systems, Engineering & Living Words (Mesoamerica & Andes)",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "categories": [
+          {
+            "id": "ma-cat-math",
+            "label": "Math & Astronomy",
+            "color": "bg-indigo-500"
+          },
+          {
+            "id": "ma-cat-eng",
+            "label": "Engineering & Ecology",
+            "color": "bg-emerald-500"
+          },
+          {
+            "id": "ma-cat-words",
+            "label": "Living Indigenous Loanwords",
+            "color": "bg-amber-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "ma-s1",
+            "content": "Drawing a stylized shell to hold an empty place value in base-20 notation (Maya Zero / Cero maya).",
+            "categoryId": "ma-cat-math",
+            "explanation": "Maya mathematicians independently invented an explicit placeholder zero for vigesimal math."
+          },
+          {
+            "id": "ma-s2",
+            "content": "Tying base-10 positional knots along dyed cotton and alpaca cords to store numbers (Quipu).",
+            "categoryId": "ma-cat-math",
+            "explanation": "Andean quipus encoded base-10 place value by knot height and knot type."
+          },
+          {
+            "id": "ma-s3",
+            "content": "Aligning curved stone observatory windows with solstices and the 584-day cycle of Venus (Observatorio).",
+            "categoryId": "ma-cat-math",
+            "explanation": "Maya and Andean astronomers achieved extraordinary naked-eye precision."
+          },
+          {
+            "id": "ma-s4",
+            "content": "Sprinting in organized relay teams along 40,000 km of high-altitude stone roads (Chasqui).",
+            "categoryId": "ma-cat-eng",
+            "explanation": "Chasqui relays moved quipu records and news rapidly across steep Andean peaks."
+          },
+          {
+            "id": "ma-s5",
+            "content": "Planting maize, climbing beans, and squash together in a biodiverse companion garden (Milpa).",
+            "categoryId": "ma-cat-eng",
+            "explanation": "Milpa polyculture restores soil nitrogen and retains rainwater naturally."
+          },
+          {
+            "id": "ma-s6",
+            "content": "Breeding frost-hardy highland quinoa varieties across terraced Andean microclimates (Quinua).",
+            "categoryId": "ma-cat-eng",
+            "explanation": "Andean farmers engineered terraced biodiversity across extreme mountain altitudes."
+          },
+          {
+            "id": "ma-s7",
+            "content": "Tracing English \"chocolate\" to Nahuatl xocolātl and \"cacao\" to Maya kakaw.",
+            "categoryId": "ma-cat-words",
+            "explanation": "Mesoamerican languages gave the whole world the words cacao and chocolate!"
+          },
+          {
+            "id": "ma-s8",
+            "content": "Spotting the Nahuatl -tl → Spanish -te pattern in tomatl → tomate (\"tomato\").",
+            "categoryId": "ma-cat-words",
+            "explanation": "Nahuatl words like tomatl entered Spanish as tomate and traveled directly into English."
+          },
+          {
+            "id": "ma-s9",
+            "content": "Comparing Mexican Spanish aguacate (from Nahuatl āhuacatl) with Andean palta (from Quechua).",
+            "categoryId": "ma-cat-words",
+            "explanation": "Regional Spanish reflects the living Indigenous languages spoken across different parts of the Americas!"
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "ma-frames",
+      "type": "sentence-frames",
+      "title": "Mesoamerican & Andean Math & Etymology Talk Frames",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "In Maya base-20 (vigesimal) notation, a dot equals ____, a bar equals ____, and a shell represents ____.",
+            "studyKey": "maya-zero"
+          },
+          {
+            "text": "Andean quipucamayocs recorded base-10 numbers without paper by ____.",
+            "studyKey": "quipu-math"
+          },
+          {
+            "text": "Everyday words like ____ (from Nahuatl ____) and ____ (from Quechua ____) show how Indigenous languages live on today.",
+            "studyKey": "living-loanwords"
+          },
+          {
+            "text": "Comparing Maya zero with Arabic Sifr (zero) demonstrates that ____.",
+            "studyKey": "global-stem"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Global STEM Historian |\n|---|---|---|---|\n| Math Accuracy | Names 1 symbol | Explains Maya base-20 zero or Quipu base-10 place value accurately | Converts sample numbers cleanly and compares base-10 vs. base-20 |\n| Living Languages | Names 1 loanword | Credits Nahuatl, Maya, or Quechua in the present tense | Connects linguistic patterns (-tl → -te) to regional history & ecology |"
+      },
+      "meta": "4 Grades 4–7 math & etymology talk frames"
+    },
+    {
+      "id": "ma-memory",
+      "type": "memory-aid",
+      "title": "Remember Maya Dot-Bar-Shell & the Nahuatl -tl Pattern",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Maya Dot-Bar-Shell & the Nahuatl -tl Pattern",
+        "instructions": "Two visual math & etymology shortcuts for Maya numerals and everyday Nahuatl loanwords!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Maya math uses dots (1), bars (5), and a shell (0) in base-20. Nahuatl -tl nouns soften to -te in Spanish (tomatl → tomate, āhuacatl → aguacate).",
+        "lessonRef": {
+          "resourceId": "ma-reading",
+          "title": "Shells for Zero, Knots for Numbers & Words at Your Lunch Table"
+        },
+        "cards": [
+          {
+            "id": "ma-ma-dbs",
+            "target": "Reading any Maya numeral using just 3 symbols (1, 5, 0)",
+            "essentialFacts": [
+              "Dot = 1, Bar = 5, Shell = 0.",
+              "Each vertical level multiplies by 20 (1s, 20s, 400s)."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Count on your fingers and toes — 20 total! One hand = 1 bar (5); one finger = 1 dot (1); an empty shell = 0!",
+            "mapping": "Linking dots=fingers (1), bars=hands (5), and base-20=fingers+toes makes Maya math intuitive in seconds.",
+            "scaffoldStarter": "In Maya math, 1 bar + 2 dots equals ____, and 1 dot on the 20s row above a shell equals ____!",
+            "scaffoldSteps": [
+              "Try drawing your own age in Maya dots and bars!",
+              "How would you write the number 25 vertically? (1 dot on top + 1 bar below!)"
+            ],
+            "coachPrompts": [
+              "Why was inventing a shell symbol for zero essential once numbers stacked vertically?"
+            ],
+            "studentPrompt": "Write your birthday month and day using Maya dots, bars, and shell zero.",
+            "reasoningPrompt": "Why is it exciting that humans invented placeholder zero independently on opposite sides of the Earth?",
+            "hookFact": {
+              "text": "Maya mathematicians used three symbols — dot (1), bar (5), and shell (0) — in base-20 place value.",
+              "sourceTitle": "Shells for Zero, Knots for Numbers & Words at Your Lunch Table"
+            }
+          },
+          {
+            "id": "ma-ma-tl",
+            "target": "Spotting Nahuatl -tl loanwords in Spanish & English",
+            "essentialFacts": [
+              "Nahuatl tomatl → Spanish tomate → English tomato.",
+              "Nahuatl āhuacatl → Spanish aguacate → English avocado; xocolātl → chocolate."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "T-A-C: Tomatl (tomate/tomato), Āhuacatl (aguacate/avocado), Xocolātl (chocolate) — three Nahuatl -tl words on one lunch plate!",
+            "mapping": "Spotting the -tl → -te sound pattern turns everyday grocery words into living history clues.",
+            "scaffoldStarter": "Many Nahuatl words ending in ____ entered Spanish ending in ____, like ____ → ____!",
+            "scaffoldSteps": [
+              "Say tomatl → tomate → tomato aloud to hear the shift.",
+              "Remember: over 1.6 million people still speak Nahuatl today!"
+            ],
+            "coachPrompts": [
+              "Why is avocado called aguacate in Mexico and palta in Peru?"
+            ],
+            "studentPrompt": "Check your kitchen or school lunch menu for foods named from Nahuatl, Maya, or Quechua!",
+            "reasoningPrompt": "How does knowing where everyday food words come from honor living Indigenous peoples?",
+            "hookFact": {
+              "text": "Nahuatl words like tomatl, āhuacatl, and xocolātl entered Spanish and English worldwide.",
+              "sourceTitle": "Shells for Zero, Knots for Numbers & Words at Your Lunch Table"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • 2 UDL math & etymology memory cues"
+    },
+    {
+      "id": "ma-quiz",
+      "type": "quiz",
+      "title": "Maya Zero, Quipu & Living Words Check-In",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "In Maya base-20 (vigesimal) notation, what number is represented by ONE dot on the top (20s) row directly above a shell symbol (0) on the bottom (1s) row?",
+            "options": [
+              "10 (one ten and zero ones)",
+              "20 (one twenty and zero ones)",
+              "5 (one five-bar with no dots)",
+              "100 (one hundred and zero ones)"
+            ],
+            "correctAnswer": "20 (one twenty and zero ones)",
+            "conceptLabel": "Maya base-20 place value",
+            "studyKey": "maya-zero",
+            "optionFeedback": [
+              "Our familiar Hindu-Arabic system is base-10, whereas Maya math steps up by powers of 20!",
+              "Yes! 1 × 20 + 0 × 1 = 20 — showing why the shell placeholder zero is so powerful!",
+              "A single horizontal bar represents 5.",
+              "Five dots (one bar) on the 20s row above a shell would equal 100."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "How did Andean record-keepers encode base-10 numbers and censuses on a Quipu without paper or ink?",
+            "options": [
+              "By painting golden constellations onto silk folding fans",
+              "By stamping dark tree-bark patterns onto cotton looms",
+              "By tying specific knot types at measured base-10 heights along dyed cotton or alpaca cords",
+              "By carving cuneiform wedges into wet clay tablets"
+            ],
+            "correctAnswer": "By tying specific knot types at measured base-10 heights along dyed cotton or alpaca cords",
+            "conceptLabel": "Andean quipu base-10 system",
+            "studyKey": "quipu-math",
+            "optionFeedback": [
+              "Silk fans are an East Asian art form.",
+              "Tree-bark cloth stamping is Ghanaian Adinkra artistry.",
+              "Yes! Quipu cords stored base-10 positional data in tactile knots and cord colors!",
+              "Clay cuneiform tablets come from ancient Mesopotamia."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which trio of everyday English food words came from Nahuatl and Quechua — living Indigenous languages still spoken by millions of people today?",
+            "options": [
+              "Algebra, zenith, and saffron",
+              "Galore, fjord, and bard",
+              "Kintsugi, origami, and haiku",
+              "Tomato, avocado, and quinoa"
+            ],
+            "correctAnswer": "Tomato, avocado, and quinoa",
+            "conceptLabel": "Nahuatl & Quechua loanwords",
+            "studyKey": "living-loanwords",
+            "optionFeedback": [
+              "Algebra, zenith, and saffron traveled through Arabic.",
+              "Galore is Irish and fjord is Old Norse.",
+              "Kintsugi, origami, and haiku are Japanese terms.",
+              "Yes! Tomatl (Nahuatl), āhuacatl (Nahuatl), and kinwa (Quechua) live on in kitchens worldwide!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Why does the reading emphasize Maya, Nahua, and Quechua communities in the present tense?",
+            "options": [
+              "Because millions of Maya, Nahua, and Quechua people are living communities today who still speak their languages and sustain traditions like milpa farming",
+              "Because those communities were only founded in the last ten years",
+              "Because Spanish is no longer spoken anywhere in Latin America",
+              "Because ancient observatories are only found in Northern Europe"
+            ],
+            "correctAnswer": "Because millions of Maya, Nahua, and Quechua people are living communities today who still speak their languages and sustain traditions like milpa farming",
+            "conceptLabel": "Living Indigenous nations framing",
+            "studyKey": "living-loanwords",
+            "optionFeedback": [
+              "Yes! Accurate NCSS C3 history always recognizes Indigenous peoples as thriving, living nations today.",
+              "Maya, Nahua, and Quechua civilizations span millennia and continue vigorously today.",
+              "Spanish and dozens of Indigenous languages coexist dynamically across Latin America.",
+              "Precision solar observatories were engineered on multiple continents, including Mesoamerica and the Andes!"
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "Compare how place value works in our everyday base-10 system, Andean Quipu knots, and Maya base-20 notation. Why is a symbol or gap for zero essential in all three?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • CCSS Math & NCSS C3 check"
+    },
+    {
+      "id": "ma-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Maya Zero, Quipu & Living Languages",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": [
+        {
+          "question": "Are Maya, Nahuatl, and Quechua dead languages?",
+          "answer": "Definitely not! Over 7 million people speak Quechua across Peru, Bolivia, Ecuador, and neighboring countries, over 6 million people speak living Maya languages across Mexico and Central America, and over 1.6 million speak Nahuatl today!"
+        },
+        {
+          "question": "Why did Maya math use base-20 instead of base-10?",
+          "answer": "Just as base-10 counts 10 fingers, base-20 (vigesimal) counts all 10 fingers plus 10 toes — and 5 (one full hand) becomes a clean horizontal bar!"
+        },
+        {
+          "question": "Could Andean Quipus store more than just numbers?",
+          "answer": "Scholars and living Andean weavers are actively researching how cord spin direction, color combinations, and knot patterns also recorded categories, place names, and historical accounts — proving Quipus were remarkably sophisticated information technology!"
+        }
+      ],
+      "meta": "3 Mesoamerican & Andean STEM/linguistics FAQs"
+    },
+    {
+      "id": "ma-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Maya Base-20 & Living Loanwords\" STEM Codex Card",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Maya Base-20 & Living Loanwords\" STEM Codex Card",
+        "instructions": "Create a stepped-border STEM & language card showing ONE number above 20 in both Maya dot-bar-shell notation AND a drawn Quipu knot cord, PLUS one Nahuatl/Maya/Quechua food or science loanword credited in the present tense.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Translating a number across Base-10, Quipu knots, and Maya Base-20 builds deep place-value mastery alongside global historical respect.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your math and social studies classes are creating a \"Global Inventors of Place Value & Zero\" exhibit.",
+          "role": "Math & Etymology Codex Designer",
+          "audience": "Grades 4–7 peers and families",
+          "drivingQuestion": "How do Maya base-20 zero and Andean Quipu cords deepen our understanding of place value and living Indigenous heritage?",
+          "seedDirection": "Choose a meaningful number (like 24, 40, or 65), draw it accurately in Maya base-20 (dots/bars/shell) and as a base-10 Quipu cord, and pair it with one living Nahuatl, Maya, or Quechua loanword.",
+          "lockedLessonFacts": [
+            "Maya math stacks dots (1), bars (5), and shell (0) vertically in base-20 (1s, 20s, 400s).",
+            "Andean Quipus use base-10 positional knots on dyed cords.",
+            "Millions of Maya, Nahua, and Quechua people speak their languages and sustain traditions today."
+          ],
+          "openQuestions": [
+            "Which number is trickier to convert — 40 (needs a shell zero!) or 37?",
+            "How can your card clearly honor living Indigenous peoples today?"
+          ],
+          "stakeholders": [
+            "Students mastering place value and word origins",
+            "Latin American & Indigenous heritage families"
+          ],
+          "criteria": [
+            "Mathematically accurate Maya base-20 & Quipu base-10 drawings",
+            "Accurately credits 1 Nahuatl, Maya, or Quechua loanword",
+            "Uses respectful present-tense attribution"
+          ],
+          "constraints": [
+            "One card, string-knot mini-model, or digital slide"
+          ],
+          "deliverable": "One \"Maya Base-20 & Living Loanwords\" STEM Codex Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 6th grader showcased the number 40 alongside Tomate (tomatl).",
+            "move": "They drew 2 dots on the 20s row above 1 conch shell on the 1s row (2×20 + 0 = 40), drew a Quipu cord with 4 knots in the tens zone and a clean gap in the ones zone, and traced tomatl → tomate → tomato.",
+            "whyItHelps": "Classmates immediately see how both zero symbols/gaps hold the empty ones place!"
+          },
+          "frameStarter": "The number ____ is written in Maya base-20 as ____ and on an Andean Quipu as ____; both need zero because ____.",
+          "frameChoices": [
+            "20",
+            "40",
+            "65"
+          ],
+          "coachPrompts": [
+            "Did you check 20s × top + 1s × bottom carefully?",
+            "Did you describe Maya, Nahua, and Quechua communities in the present tense?"
+          ]
+        },
+        "coachHint": "Pick a number with a zero (like 20 or 40) to show off both Maya shell zero and Quipu knot gaps!",
+        "sourceExcerpt": "Maya mathematicians invented an explicit shell zero in base-20, while Andean record-keepers encoded base-10 totals on knotted quipu cords.",
+        "lessonRef": {
+          "resourceId": "ma-reading",
+          "title": "Shells for Zero, Knots for Numbers & Words at Your Lunch Table"
+        }
+      },
+      "meta": "Grades 4–7 • Place-value math & living loanwords challenge"
+    },
+    {
+      "id": "ma-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 & CCSS Math Mesoamerican/Andean UDL Guide",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Maya & Nahua Cultural Broker; Andean Quechua Cultural Broker; Native Latin American Spanish Translator**.\n> **Before classroom use, confirm:**\n> - Verify present-tense attribution honoring living Maya, Nahua, and Quechua communities today.\n> - Confirm mathematical precision of Maya vigesimal notation and Andean quipu descriptions.\n> - Review upcoming Mesoamerican Codex & Andean Textile artwork brief before generating illustrations.\n\n## Educator Guide — Mesoamerican & Andean STEM & Living Words (Grades 4–7)\n\n- **Cross-pack STEM bridge:** Pair Maya Zero with *From Sifr to Algebra* (Arabic/Indian zero) and Andean Milpa with *Three Sisters, Ayni & Seventh Generation* for an unforgettable global STEM + Ecology unit!\n- **Heritage affirmation:** Multilingual Spanish-speaking, Maya, Nahua, and Andean heritage students see their families’ linguistic and mathematical brilliance centered as rigorous STEM and ELA scholarship.",
+      "meta": "NCSS C3 + CCSS Math UDL teacher note"
+    }
+  ]
+}

@@ -86,7 +86,7 @@ describe('Sprint 29: Weekly Small-Group Rotation Planner, Lesson Block #preset= 
   it('mounts packets-week-planner.html with firm-up badges, day filter, Larger text (A+), Board mode, and strict CSP', () => {
     const html = read('packets-week-planner.html');
     const css = read('packets-week-planner.css');
-    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'");
+    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'");
     expect(html).toContain('<meta name="referrer" content="no-referrer">');
     expect(html).toContain('<span id="product-name">AlloFlow Packets</span>');
     expect(html).toContain('<script src="packets-page.js" defer></script>');
@@ -179,5 +179,76 @@ describe('Sprint 29: Weekly Small-Group Rotation Planner, Lesson Block #preset= 
     expect(playbook).toContain('packets-site-manifest.json');
     expect(playbook).toContain('build_multi_school_release.cjs');
     expect(playbook).toContain('alloflow-multi-school-roster/1');
+  });
+});
+
+describe('Pathway steps in small-group plans', () => {
+  const triage = require('../packets_di_triage.js');
+  const bank = require('../packets_math_pathway_bank.js');
+  const progress = require('../packets-my-progress.js');
+  const group = (step, codes) => WeekPlanner.parseIncomingWeekHash('#domain=math&step=' + step + '&learners=' + codes).groups[0];
+
+  it('keeps the specific model, learner station and parallel check aligned with the math bank', () => {
+    for (const m of bank.MILESTONES) {
+      expect(progress.MATH_STEP_META[m.step].studioHref).toBe(m.studioHref);
+      if (m.step < 14) continue;
+      const g = group(m.step, 'Lynx,Fern');
+      const actions = g.days.map(token => WeekPlanner.resolveCellAction(token, g.learners));
+      expect(actions[0].href).toBe(m.studioHref + '&learners=Lynx%2CFern');
+      expect(actions[1].href).toContain('step=' + m.step + '&zen=1&kiosk=Lynx:' + m.step + ',Fern:' + m.step);
+      expect(actions[3]).toEqual(actions[1]);
+      expect(actions[2].href).toContain('&mode=practice&form=A');
+      expect(actions[4].href).toBe(actions[2].href.replace('mode=practice&form=A', 'mode=check&form=B'));
+      expect(g.days.map(token => WeekPlanner.slotCueForToken(token).cue)).toEqual(Array(5).fill('math'));
+      g.days.forEach((token, i) => expect(LessonBlock.resolveStudioHref(token, g.learners).href).toBe(actions[i].href));
+      const link = triage.recommendFromActivity('hs_rti_problem', { step: m.step, learners: g.learners });
+      const init = triage.parseTriageHash(link.href.split('#')[1]);
+      const rec = triage.recommendPathway(init.areaId, init.signalId, 'week-5day', init);
+      expect(rec.weekDays).toEqual(g.days);
+      expect(rec.firstStudio.href).toBe(actions[0].href);
+    }
+  });
+
+  it('keeps two groups separate when launching a timed block and omits literacy or rest days from math prompts', () => {
+    const groups = [group(20, 'Oak,Reed'), group(19, 'Ash')];
+    const block = WeekPlanner.buildDayBlockHref({ groups }, 0);
+    const incoming = LessonBlock.parseIncomingBlockHash(block.href.split('#')[1]);
+    expect(LessonBlock.findUnknownStudioKeys(incoming.steps)).toEqual([]);
+    const dom = new JSDOM(read('packets-lesson-block.html'), { url: 'https://example.test/' + block.href });
+    const doc = dom.window.document;
+    try {
+      LessonBlock.mount(doc, dom.window);
+      doc.getElementById('lb-start').click();
+      const active = doc.getElementById('lb-open-studio');
+      expect(active.getAttribute('href')).toBe(bank.getMilestone(20).studioHref + '&learners=Oak%2CReed');
+      doc.getElementById('lb-complete-step').click();
+      expect(active.getAttribute('href')).toBe(bank.getMilestone(19).studioHref + '&learners=Ash');
+    } finally { dom.window.close(); }
+    const mixed = { label: '<Oak>', days: ['grammar', '-', 'data', 'reading_pathway:15', 'off'] };
+    const rotation = WeekPlanner.buildFiveDayMathRotation([mixed, { days: ['grammar'] }]);
+    expect(rotation.groups).toHaveLength(1);
+    expect(rotation.groups[0].days.filter(day => day.href).map(day => day.day)).toEqual(['Wed']);
+    expect(rotation.html).toContain('&lt;Oak&gt;');
+    expect(rotation.html).not.toContain('<Oak>');
+    expect(WeekPlanner.resolveCellAction('reading_pathway:15', ['Oak']).href).toContain('packets-pathway.html#step=15');
+    for (const token of ['math_pathway:21', 'reading_pathway:17', 'math_model:10', 'math_check:20&step=1', 'math_practice:bad']) {
+      expect(WeekPlanner.resolveCellAction(token, [])).toBeNull();
+    }
+  });
+
+  it('counts scored attempts, supports and read-aloud consistently through Step 20', () => {
+    const attemptHistory = [
+      { step: 18, itemId: 'a', correct: true, supports: ['hint_1'] },
+      { step: 19, itemId: 'b', correct: true, supports: ['listen_requested'] },
+      { step: 20, itemId: 'c', correct: true, firstTry: true, supports: ['plot_target'] },
+      { step: 20, itemId: 'skip', attempted: false, correct: false },
+      { step: 20, itemId: 'practice', scored: false, correct: true }
+    ].map(item => ({ ...item, activity: 'hs_rti_problem' }));
+    const session = progress.parseMathPathwayFile(JSON.stringify({
+      kind: 'alloflow-math-pathway-backpack', currentStep: 20, learnerCode: 'Cedar15', attemptHistory
+    }), 'math-backpack.json');
+    expect(progress.summarizeSessions([session]).guidedMathPathway).toMatchObject({
+      items: 3, firstTry: 1, correct: 3, firstTryPct: 33, highestStep: 20, latestStep: 20, totalSteps: 20
+    });
   });
 });

@@ -79,7 +79,7 @@ describe('Sprint 40: Offline Quiz Portal/iPad bridge, Form B shuffle, Word DOCX 
     const r1 = [...doc.querySelectorAll('input[name="q_1"]')].find((i) => i.value === '56');
     r0.checked = true;
     r1.checked = true;
-    doc.querySelector('input.q-text').value = '2/4 simplifies to 1/2';
+    doc.querySelector('textarea.q-text').value = '2/4 simplifies to 1/2';
 
     doc.getElementById('q-check').click();
     expect(doc.getElementById('q-status').textContent).toContain('2 of 2 auto-graded');

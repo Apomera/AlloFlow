@@ -22,6 +22,8 @@ module.exports = {
     blending_play_all: 'Hear all',
     blending_option_n: 'Option {n}',
     blending_listen: 'Listen',
+    blending_guide: 'Listen plays a word. Choose an option to answer.',
+    blending_guide_short: 'Speaker to listen \u00b7 Number to choose',
     blending_listen_option: 'Listen to option {n}',
     blending_listen_word: 'Listen to {word}',
     blending_choose_option: 'Choose option {n}',
@@ -217,6 +219,15 @@ module.exports = {
       hear ? hear.button : ctx.el('button', { type: 'button', on: { click: function () { ctx.support('optionReplays'); run(optionSteps(600)); } }, text: ctx.L.blending_play_all }),
       hear ? hear.note : null,
     ]));
+    // A replay never submits an answer. Show the two actions together
+    // once, using the same options when the compact display is on.
+    if (!ctx.showLetters && ctx.sessionCache && !ctx.sessionCache.blendGuideShown) {
+      ctx.sessionCache.blendGuideShown = true;
+      ctx.root.appendChild(ctx.el('p', { 'data-blend-guide': '', style: 'margin:6px 0;font-size:.9rem;text-align:center' }, [
+        ctx.el('span', { class: 'fw-tx', text: ctx.L.blending_guide }),
+        ctx.el('span', { class: 'fw-ic', text: ctx.L.blending_guide_short }),
+      ]));
+    }
     ctx.root.appendChild(list);
     if (typeof ctx.keys === 'function') {
       ctx.keys(function (key) {

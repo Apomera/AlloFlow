@@ -229,9 +229,10 @@ describe('Local language review', () => {
     expect(rows).toHaveLength(16);
     const row = code => rows[data.languages.findIndex(lang => lang.code === code)];
     const extraNoteCount = code => ['libraryNote', 'voiceNote'].filter(key => data.languages.find(lang => lang.code === code)?.[key]).length;
+    const { libGuides, lesllaNums } = JSON.parse(get('#content').textContent);
     const baseTotal = Object.keys(data.ui.en).length +
       Object.values(data.cards).filter(card => card.meaning).length +
-      Object.keys(data.answerClips).length;
+      Object.keys(data.answerClips).length + libGuides.length + lesllaNums.length;
     expect(extraNoteCount('km')).toBe(1);
     expect(extraNoteCount('fa')).toBe(1);
     expect(row('pt').cells[1].textContent).toContain('49 unchecked');
@@ -262,6 +263,88 @@ describe('Local language review', () => {
     change('#language', 'ar');
     expect(await exportFile()).toEqual(secondary);
     expect(w.localStorage.length + w.sessionStorage.length).toBe(0);
+  });
+
+  it('counts both library sections and opens the flagged recordings without losing a clear mark', async () => {
+    const { get, change, w, exportFile, read } = staff();
+    const entries = JSON.parse(get('#content').textContent);
+    const total = Object.keys(entries.ui.pt).length + entries.words.length + entries.replies.length +
+      entries.libGuides.length + entries.lesllaNums.length;
+    const progress = () => get('#progress-list').rows[entries.languages.findIndex(lang => lang.code === 'pt')];
+    const visible = () => [...w.document.querySelectorAll('.extra-item:not([hidden])')];
+    change('#section', 'libGuide');
+    const [welcome, english] = visible();
+    welcome.querySelector('input').click();
+    expect(welcome.querySelectorAll('input')[1].disabled).toBe(true);
+    english.querySelectorAll('input')[1].click();
+    expect(get('#review-status').textContent).toContain('1 clear · 1 flagged · 6 unchecked');
+    change('#section', 'lesllaNum');
+    change('#find-item', 'money-01');
+    expect(visible()).toHaveLength(1);
+    visible()[0].querySelector('input').click();
+    expect(get('#review-status').textContent).toContain('3 marked');
+    const saved = await exportFile();
+    expect(saved.items).toContainEqual({ id:'libGuide.libGuideEsol', result:'clear', note:'' });
+    get('#show-progress').click();
+    expect(progress().cells[2].textContent).toContain((total - 3) + ' unchecked');
+    expect(progress().cells[2].textContent).toContain('2 flagged');
+    expect(progress().querySelector('button').textContent).toBe('Check flags');
+    progress().querySelector('button').click();
+    expect(get('#section').value).toBe('libGuide');
+    expect(get('#filter').value).toBe('flagged');
+    expect(get('#lib-guide-review').open).toBe(true);
+    expect(w.document.activeElement).toBe(get('#lib-guide-summary'));
+    expect(visible().map(row => row.dataset.reviewId)).toEqual(['libGuide.libGuideWelcome']);
+    visible()[0].querySelector('input').click();
+    get('#show-progress').click();
+    expect(progress().cells[2].textContent).toContain('1 flagged');
+    progress().querySelector('button').click();
+    expect(get('#section').value).toBe('lesllaNum');
+    expect(visible().map(row => row.dataset.reviewId)).toEqual(['lesllaNum.money-01']);
+    expect(w.document.activeElement).toBe(get('#leslla-num-summary'));
+    change('#filter', 'pending');
+    expect(visible()).toHaveLength(24);
+    expect(await read(saved)).toMatch(/Opened 3/);
+    change('#section', 'libGuide');
+    expect(visible()[1].querySelectorAll('input')[1].checked).toBe(true);
+    expect(w.localStorage.length + w.sessionStorage.length).toBe(0);
+  });
+
+  it('keeps an imported recording note separate from suggested words and refuses conflicting recording reviews', async () => {
+    const { get, change, read, exportFile } = staff();
+    const { edition, lesllaNums } = JSON.parse(get('#content').textContent);
+    const audio = {
+      format: 'pae-language-review-v1', edition, language: 'ar',
+      items: [{ id: 'lesllaNum.money-01', result: 'sound', note: 'Read the price more slowly' }]
+    };
+    expect(await read(audio)).toMatch(/Opened 1/);
+    change('#section', 'lesllaNum');
+    const row = get('[data-review-id="lesllaNum.money-01"]');
+    expect(row.querySelector('textarea').value).toBe(lesllaNums.find(item => item.id === 'money-01').local.ar);
+    expect(row.querySelector('.extra-status').textContent).toContain(audio.items[0].note);
+    expect(row.querySelector('.printed-note').textContent).toContain(audio.items[0].note);
+    expect(await read({ ...audio, items:[{ ...audio.items[0], result:'clear', note:'' }] })).toMatch(/disagree/);
+    const restore = row.querySelector('button');
+    const text = row.querySelector('textarea');
+    expect(restore.hidden).toBe(true);
+    change('[data-review-id="lesllaNum.money-01"] textarea', 'مثال');
+    expect(restore.hidden).toBe(false);
+    expect(row.querySelectorAll('input')[1].disabled).toBe(true);
+    restore.click();
+    expect(restore.hidden).toBe(true);
+    expect(text.ownerDocument.activeElement).toBe(text);
+    expect(row.querySelector('input').checked).toBe(true);
+    expect(text.value).toBe(lesllaNums.find(item => item.id === 'money-01').local.ar);
+    expect(await exportFile()).toEqual(audio);
+    row.querySelector('input').click();
+    row.querySelectorAll('input')[1].click();
+    expect((await exportFile()).items).toEqual([{ id:'lesllaNum.money-01', result:'clear', note:'' }]);
+    expect(row.querySelector('textarea').hidden).toBe(false);
+    change('[data-review-id="lesllaNum.money-01"] textarea', 'مثال');
+    expect((await exportFile()).items).toEqual([{ id:'lesllaNum.money-01', result:'words', note:'مثال' }]);
+    restore.click();
+    expect(row.querySelectorAll('input')[1].disabled).toBe(false);
+    expect(row.querySelector('.extra-status').textContent).toBe('Not yet checked');
   });
 
   it('keeps every language intact on mixed editions, reviewer disagreement or an edit during a file read', async () => {
@@ -395,10 +478,12 @@ describe('Local language review', () => {
     expect(libDetails.open).toBe(false);
     expect(lesllaDetails.open).toBe(false);
 
+    expect(w.document.querySelectorAll('audio.extra-audio')).toHaveLength(0);
+    change('#section', 'libGuide');
+    expect(libDetails.open).toBe(true);
+    expect(lesllaDetails.hidden).toBe(true);
     const libRows = [...w.document.querySelectorAll('#lib-guide-rows > li')];
-    const lesllaRows = [...w.document.querySelectorAll('#leslla-num-rows > li')];
     expect(libRows).toHaveLength(8);
-    expect(lesllaRows).toHaveLength(25);
 
     // Inline <audio> tags point to exact ../site/pae_bridge_audio/<lang>/... paths (EN reference + target language).
     const arWelcomeRow = libRows.find(li => li.dataset.reviewId === 'libGuide.libGuideWelcome');
@@ -410,6 +495,20 @@ describe('Local language review', () => {
     ]);
     expect(arWelcomeRow.querySelector('textarea').dir).toBe('rtl');
 
+    // Edit the guide and flag the audio, then move to the math section.
+    const editedWelcome = 'أهلاً بكم في مكتبة الدراسة لتعليم الكبار في بورتلاند.';
+    const welcomeTextarea = arWelcomeRow.querySelector('textarea');
+    welcomeTextarea.value = editedWelcome;
+    welcomeTextarea.dispatchEvent(new w.Event('input'));
+    const welcomeFlag = arWelcomeRow.querySelector('input[type="checkbox"]');
+    welcomeFlag.checked = true;
+    welcomeFlag.dispatchEvent(new w.Event('change'));
+    change('#section', 'lesllaNum');
+    expect(libDetails.hidden).toBe(true);
+    expect(libDetails.querySelectorAll('audio')).toHaveLength(0);
+    expect(lesllaDetails.open).toBe(true);
+    const lesllaRows = [...w.document.querySelectorAll('#leslla-num-rows > li')];
+    expect(lesllaRows).toHaveLength(25);
     const arMoneyRow = lesllaRows.find(li => li.dataset.reviewId === 'lesllaNum.money-01');
     expect(arMoneyRow).toBeTruthy();
     const moneyAudios = [...arMoneyRow.querySelectorAll('audio.extra-audio')].map(a => a.getAttribute('src'));
@@ -418,15 +517,6 @@ describe('Local language review', () => {
       '../site/pae_bridge_audio/ar/leslla-num-money-01.mp3',
     ]);
     expect(arMoneyRow.querySelector('textarea').dir).toBe('rtl');
-
-    // Edit libGuide text + flag audio -> result 'both'; flag lesllaNum audio only -> result 'sound'.
-    const editedWelcome = 'أهلاً بكم في مكتبة الدراسة لتعليم الكبار في بورتلاند.';
-    const welcomeTextarea = arWelcomeRow.querySelector('textarea');
-    welcomeTextarea.value = editedWelcome;
-    welcomeTextarea.dispatchEvent(new w.Event('input'));
-    const welcomeFlag = arWelcomeRow.querySelector('input[type="checkbox"]');
-    welcomeFlag.checked = true;
-    welcomeFlag.dispatchEvent(new w.Event('change'));
 
     const moneyFlag = arMoneyRow.querySelector('input[type="checkbox"]');
     moneyFlag.checked = true;
@@ -443,10 +533,12 @@ describe('Local language review', () => {
     const fresh = staff();
     expect(await fresh.read(exported)).toMatch(/Opened 2/);
     expect(fresh.get('#language').value).toBe('ar');
+    fresh.change('#section', 'libGuide');
     const restoredWelcome = fresh.w.document.querySelector('#lib-guide-rows > li[data-review-id="libGuide.libGuideWelcome"]');
-    const restoredMoney = fresh.w.document.querySelector('#leslla-num-rows > li[data-review-id="lesllaNum.money-01"]');
     expect(restoredWelcome.querySelector('textarea').value).toBe(editedWelcome);
     expect(restoredWelcome.querySelector('input[type="checkbox"]').checked).toBe(true);
+    fresh.change('#section', 'lesllaNum');
+    const restoredMoney = fresh.w.document.querySelector('#leslla-num-rows > li[data-review-id="lesllaNum.money-01"]');
     expect(restoredMoney.querySelector('input[type="checkbox"]').checked).toBe(true);
     expect(await fresh.exportFile()).toEqual(exported);
     expect(w.localStorage.length + w.sessionStorage.length).toBe(0);
@@ -513,6 +605,7 @@ describe('Language review CLI (apply_pae_language_review.cjs)', () => {
       fs.copyFileSync(path.join(bridgeSrc, code + '.json'), path.join(bridgeDest, code + '.json'));
     }
     fs.copyFileSync(path.join(bridgeSrc, 'extra-glosses.json'), path.join(bridgeDest, 'extra-glosses.json'));
+    fs.copyFileSync(path.join(bridgeSrc, 'page-reader.json'), path.join(bridgeDest, 'page-reader.json'));
     const studyDest = path.join(tmp, 'dev-tools', 'pae-study');
     const studySrc = path.join(repoRoot, 'dev-tools', 'pae-study');
     fs.copyFileSync(path.join(studySrc, 'ui_i18n.json'), path.join(studyDest, 'ui_i18n.json'));
@@ -833,6 +926,66 @@ describe('Language review CLI (apply_pae_language_review.cjs)', () => {
       const f = writeReview(`bad-${idx}.json`, payload);
       expect(() => reviewCli.loadAndValidateReviews([f], { root: tmp }), `bad-${idx}`).toThrow(/validation failed/i);
     }
+  });
+
+  it('routes all 32 Page Reader labels to the right language and position without requesting new audio', () => {
+    const { tmp, bridgeDest, writeReview } = makeTempWorkspace();
+    const file = 'dev-tools/pae-study/bridge/page-reader.json';
+    const target = path.join(tmp, file);
+    const read = () => fs.readFileSync(target, 'utf8');
+    const before = read();
+    const expected = JSON.parse(before);
+    const context = reviewCli.loadReviewContext(tmp);
+    const reviews = reviewCli.SUPPORTED_LANGUAGES.map(language => {
+      const keys = ['stepReader', 'stepFind'];
+      expect(expected[language]).toEqual(keys.map(key => context.ui[language][key]));
+      expected[language] = expected[language].map(label => label + '!');
+      return writeReview(language + '.json', {
+        format: reviewCli.REVIEW_FORMAT, edition: context.edition, language,
+        items: keys.map((key, i) => ({
+          id: 'text.' + key, result: i ? 'both' : 'words', note: expected[language][i],
+        })),
+      });
+    });
+    const validated = reviewCli.loadAndValidateReviews(reviews, { context });
+    const plan = reviewCli.planReviewUpdates(validated, { context });
+    expect(plan.textUpdates).toHaveLength(32);
+    expect(plan.targetFiles).toEqual([file]);
+    expect(plan.uniqueAudioPaths).toEqual([]);
+    expect(plan.rerecordingQueue).toHaveLength(16);
+    expect(plan.rerecordingQueue.every(item => item.deviceVoiceNote)).toBe(true);
+    expect(plan.textUpdates.find(item => item.id === 'text.stepFind' && item.language === 'ar'))
+      .toMatchObject({ jsonPath: 'ar[1]', currentText: context.ui.ar.stepFind });
+    expect(reviewCli.applyReviewPlan(plan, { root: tmp, dryRun: true }).writtenFiles).toEqual([]);
+    expect(read()).toBe(before);
+    const ordinary = fs.readFileSync(path.join(bridgeDest, 'ar.json'), 'utf8');
+    expect(reviewCli.applyReviewPlan(plan, { root: tmp }).updatedCount).toBe(32);
+    expect(JSON.parse(read())).toEqual(expected);
+    expect(read().split('\n')).toHaveLength(before.split('\n').length);
+    expect(fs.readFileSync(path.join(bridgeDest, 'ar.json'), 'utf8')).toBe(ordinary);
+    expect(reviewCli.planReviewUpdates(validated, { context }).unchangedUpdates).toHaveLength(32);
+  });
+
+  it('keeps the newer wording and makes no partial updates when a planned translation changes', () => {
+    const { tmp, bridgeDest, writeReview } = makeTempWorkspace();
+    const context = reviewCli.loadReviewContext(tmp);
+    const review = writeReview('en.json', {
+      format: reviewCli.REVIEW_FORMAT, edition: context.edition, language: 'en',
+      items: [
+        { id: 'text.privacyNotice', result: 'words', note: 'Choose what to share.' },
+        { id: 'text.stepReader', result: 'words', note: 'Read this page aloud' },
+      ],
+    });
+    const plan = reviewCli.planReviewUpdates(reviewCli.loadAndValidateReviews([review], { context }), { context });
+    const guide = path.join(bridgeDest, 'en.json');
+    const before = fs.readFileSync(guide, 'utf8');
+    const reader = path.join(bridgeDest, 'page-reader.json');
+    const labels = JSON.parse(fs.readFileSync(reader, 'utf8'));
+    labels.en[0] = 'Another reviewer’s wording';
+    fs.writeFileSync(reader, JSON.stringify(labels));
+    expect(() => reviewCli.applyReviewPlan(plan, { root: tmp })).toThrow(/Translation changed/);
+    expect(fs.readFileSync(guide, 'utf8')).toBe(before);
+    expect(JSON.parse(fs.readFileSync(reader, 'utf8'))).toEqual(labels);
   });
 
   it('atomically updates bridge/<lang>.json and extra-glosses.json on --apply, preserves keys/formatting, and rejects PII', () => {

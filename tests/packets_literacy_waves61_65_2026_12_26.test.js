@@ -135,15 +135,28 @@ describe('AlloFlow Packets — Deep Literacy Enhancements Waves 61–65', () => 
       mode: 'practice',
       readAloud: true,
     });
-    const { doc, until } = await mountPacketDom(built.html);
+    const { dom, doc, until } = await mountPacketDom(built.html);
     const quoteBtn = await until(() => doc.querySelector('[data-cp-insert-ev]'));
     expect(quoteBtn).toBeTruthy();
     const earBtn = doc.querySelector('[data-cp-reflect-ear]');
     expect(earBtn).toBeTruthy();
 
-    quoteBtn.click();
     const ta = doc.querySelector('textarea');
-    expect(ta.value).toContain('In Paragraph 1, the text states,');
+    expect(quoteBtn.textContent).toBe('Choose a sentence to quote');
+    quoteBtn.click();
+    expect(ta.value).toBe('');
+    expect(doc.activeElement).toBe(doc.querySelector('[data-cp-cite-sent="0:0"]'));
+    expect(doc.querySelector('[data-cer-pill="evidence"]').classList.contains('is-met')).toBe(false);
+    doc.querySelector('[data-cp-cite-sent="0:1"]').click();
+    expect(ta.value).toBe('In Paragraph 1, the text states, "These tunnels keep the owls cool during hot desert afternoons."');
+    expect(doc.activeElement).toBe(ta);
+    const draft = 'a'.repeat(1397);
+    ta.value = draft;
+    ta.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    doc.querySelector('[data-cp-cite-sent="0:0"]').click();
+    expect(ta.value).toBe(draft);
+    expect(doc.body.textContent).toContain('Your draft is unchanged.');
+    dom.window.close();
   });
 
   it('Wave 65: Present & Print adds Greek & Latin Roots starter deck & Frayer vocabulary study cards sheet type', () => {

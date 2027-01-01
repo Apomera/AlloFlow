@@ -271,13 +271,13 @@
         <div class="choices" id="mode-radios">
           <label class="choice">
             <input type="radio" name="mode" value="probe">
-            <span class="choice-name">Check mode (3-minute Maze reading check)</span>
-            <span class="choice-line">Includes a 2-item warm-up practice sentence before the clock starts, one try per blank, pause and resume, and standard CBM-Maze net scoring (correct minus incorrect, floor 0).</span>
+            <span class="choice-name">Check</span>
+            <span class="choice-line">One try per blank. Review the timer and warm-up below.</span>
           </label>
           <label class="choice">
             <input type="radio" name="mode" value="practice">
-            <span class="choice-name">Practice mode (feedback and retry)</span>
-            <span class="choice-line">No clock. Students get immediate feedback on every blank and can try again before moving on.</span>
+            <span class="choice-name">Practice</span>
+            <span class="choice-line">Try each blank again with feedback. No clock.</span>
           </label>
         </div>
       </fieldset>
@@ -450,6 +450,18 @@
         <h3>What is in the file</h3>
         <dl id="summary-rows"></dl>
       </div>
+
+      <details class="paper-maze-fold no-print" id="maze-practice-extras" hidden>
+        <summary>Read the full passage together</summary>
+        <div class="paper-maze-controls">
+          <p class="hint">For practice after the Maze. The Read-Along file shows the full text without blanks. Students can turn on phrase marks and listen if their device has a voice.</p>
+          <div class="paper-maze-bar">
+            <button type="button" class="btn" id="btn-maze-read-along" hidden>Save as Read-Along (.html)</button>
+            <button type="button" class="btn" id="btn-maze-family-slip" hidden>Save family discussion sheet (.html)</button>
+          </div>
+          <p class="hint" role="status" id="maze-practice-status"></p>
+        </div>
+      </details>
 
       <details class="paper-maze-fold no-print" id="paper-maze-fold">
         <summary>Print paper check &amp; answer key</summary>

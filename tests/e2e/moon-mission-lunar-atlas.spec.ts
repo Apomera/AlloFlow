@@ -117,9 +117,16 @@ test('lunar atlas spherical light and site inspection preserve flight state acro
     const row = await page.evaluate((m: number) => {
       const P = (window as any).MoonMissionPure, s = P.moonSites().find((s: any) => s.m === m);
       const expected = Math.asin(Math.cos(s.lat * Math.PI / 180) * Math.sin((s.lon - P.terminatorLon()) * Math.PI / 180)) * 180 / Math.PI;
-      return { mission: m, expected, displayed: Number((document.querySelector('[data-lunar-atlas]') as HTMLElement).dataset.atlasElevation) };
+      const sun = document.querySelector<SVGCircleElement>('[data-mm-atlas-sun]')!;
+      const ray = sun.ownerSVGElement!.querySelector('line')!;
+      // Screen coordinates increase downwards. A site in shadow must show a negative angle.
+      const angle = Math.atan2(ray.y1.baseVal.value - sun.cy.baseVal.value,
+        sun.cx.baseVal.value - ray.x1.baseVal.value) * 180 / Math.PI;
+      return { mission: m, expected, angle, displayed: Number((document.querySelector('[data-lunar-atlas]') as HTMLElement).dataset.atlasElevation) };
     }, mission);
-    expect(row.displayed).toBeCloseTo(row.expected, 8); measuredSites.push(row);
+    expect(row.displayed).toBeCloseTo(row.expected, 8);
+    expect(row.angle).toBeCloseTo(row.expected, 4);
+    measuredSites.push(row);
     expect(await flight(page)).toEqual(initialFlight);
   }
   await expect(page.locator('[data-lunar-atlas-selection]')).toContainText('17.0°');
@@ -160,4 +167,38 @@ test('lunar atlas spherical light and site inspection preserve flight state acro
   expect((await saved(page)).missionXP).toBe(0);
   expect(errors).toEqual([]);
   await writeFile(join(REPORT, 'atlas-measured.json'), JSON.stringify({ geometry, measuredSites, desktopRadius, bounds, text, errors }, null, 2));
+});
+
+test('the full landing site name stays readable at 200% text on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await mount(page);
+  const initial = await flight(page);
+  await page.addStyleTag({ content: `
+    html { font-size: 200% !important }
+    body * { letter-spacing: .12em !important; word-spacing: .16em !important; line-height: 1.5 !important }
+  ` });
+  // At this scale a native select can shorten the current option. Its full
+  // text must also be visible in the live reading beneath the selector.
+  const sites = page.locator('[data-lunar-atlas-select]');
+  const reading = page.locator('[data-lunar-atlas-selection]');
+  const labels = await sites.locator('option').allTextContents();
+  expect(labels).toHaveLength(6);
+  await sites.focus();
+  await sites.press('Home');
+  for (const [index, label] of labels.entries()) {
+    if (index) await sites.press('ArrowDown');
+    await expect(sites).toBeFocused();
+    const title = reading.getByText(label, { exact: true });
+    await expect(title).toBeVisible();
+    const fits = await title.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const card = el.closest('[data-lunar-atlas-selection]')!.getBoundingClientRect();
+      const lines = Array.from(range.getClientRects());
+      return document.documentElement.scrollWidth <= innerWidth && lines.length > 0 &&
+        lines.every(r => r.left >= card.left && r.right <= card.right && r.top >= card.top && r.bottom <= card.bottom);
+    });
+    expect(fits, label).toBe(true);
+  }
+  expect(await flight(page)).toEqual(initial);
 });

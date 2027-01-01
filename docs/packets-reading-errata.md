@@ -54,6 +54,8 @@ Standalone word-study revision 2 uses new definitions and alternatives. In guide
 
 ## Grammar editing and practice examples
 
+January 1, 2027 update. Built-in grammar practice now uses a different sentence after the worked example. The example stays outside the question count. In older files the learner may have repeated the example as an unscored turn. Keep that turn separate from independent practice. The new question has its own identifier and uses the device voice when available. The paper worksheet follows the same question order as the practice file.
+
 Use standalone grammar and word study revision 3 or a weekly file beginning with r3-. Earlier lesson choices could refer to a letter that moved. In mod_13 the old key named two letters. The current item asks which action happens often. In pv_9 the hint named Option A. The current hint asks whether the opening clause can stand alone. Some grammar choices also stood out by length. Selecting the first longest answer matched 41 of 79 revision choices in the earlier secondary weekly files. Repeated questions count once per appearance.
 
 In Spot & Fix, some older previews replaced one word when the fix covered a longer phrase. For example, ac_1 could show “decided a decision.” The new version replaces “made a decision” with “decided.” The reader keeps earlier affected answers as practice, including returns that carry a stage prefix. Recheck the complete sentence with the learner. Keep the original target and response together. The token number can change when words are joined into phrases.
@@ -72,21 +74,21 @@ Earlier curated comprehension choices often made the correct answer stand out by
 
 Item nb_q2 in comp_lit_hilo_night_bus. The old key pointed to sneakers. The evidence is how long the walk home would take if the bus were missed. Look for forty-five minutes. The corrected display target is paragraph 1, sentence 4, with anchor nb_q2-proof.
 
-Middle school Bridge, week 8 · oer_ms_t1_w8 · p4e23639f → r2-738e19bd → r3-f7a9f4a5 → r3-6c998d38
+Middle school Bridge, week 8 · oer_ms_t1_w8 · p4e23639f → r2-738e19bd → r3-f7a9f4a5 → r3-6c998d38 → r3-c047bafa
 
-High school Bridge, week 2 · oer_hs_t1_w2 · p991cf688 → r2-311b67a1 → r3-ed92db35 → r3-5db311aa
+High school Bridge, week 2 · oer_hs_t1_w2 · p991cf688 → r2-311b67a1 → r3-ed92db35 → r3-5db311aa → r3-cd2b83df
 
 ### The Ledger at Mill Four
 
 Item ms_q2 in comp_lit_hs_mill_shift. The earlier answer showed a single discrepancy in Agnes's pay. The repeated pattern appears where Clara finds fractional yards rounded down on six other looms. The corrected display target is paragraph 2, sentence 3, with anchor ms_q2-proof.
 
-High school Builder, week 5 · oer_hs_t2_w5 · pd5fbe522 → r2-27e693fd → r3-026f7e67 → r3-78b21789
+High school Builder, week 5 · oer_hs_t2_w5 · pd5fbe522 → r2-27e693fd → r3-026f7e67 → r3-78b21789 → r3-4adf28a0
 
 ### Clearing Above the Ridge
 
 Item of_q2 in comp_lit_hs_observatory_fog. The old key pointed to the speaker's tone. The evidence is the warning that panic reboots erase the diagnostic log. The corrected display target is paragraph 3, sentence 2, with anchor of_q2-proof.
 
-High school Stretch, week 2 · oer_hs_t3_w2 · p7bd4d7d3 → r2-1312c67e → r3-1a4a99a7 → r3-35017546
+High school Stretch, week 2 · oer_hs_t3_w2 · p7bd4d7d3 → r2-1312c67e → r3-1a4a99a7 → r3-35017546 → r3-f4c60ee2
 
 Paragraph and sentence numbers in this guide start at 1. Exported answer coordinates start at 0. The two numbers can appear unchanged when punctuation is split differently. Match the evidence by its wording and version. The builder now requires a unique matching sentence and stops when a reviewed sentence changes or occurs twice.
 

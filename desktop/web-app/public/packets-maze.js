@@ -631,9 +631,8 @@
       countNote.textContent = '';
       countNote.hidden = true;
     }
-    if (!list.length) {
+    if (!list.length && !window.AlloPacketPicker) {
       host.appendChild(el('p', 'hint', 'No starter passages match "' + rawQ + '". Clear the filter to browse all ' + allPassages.length + ' passages.'));
-      return;
     }
     list.forEach(function (p) {
       var btn = el('button', 'template-card');
@@ -660,6 +659,15 @@
       });
       host.appendChild(btn);
     });
+    if (window.AlloPacketPicker) {
+      var current = allPassages.find(function (p) { return p.id === state.passageId; });
+      window.AlloPacketPicker(host, {
+        singular: 'passage', plural: 'passages', title: current ? current.title : 'Your own passage',
+        note: (current ? current.gradeBand + ' · ' : '') + (state.passage.trim() ? state.passage.trim().split(/\s+/).length : 0) + ' words',
+        next: 'Review blanks and supports', edit: 'Edit or paste a passage', editor: 'f-passage',
+        options: state.mode === 'probe' ? 'Timer, warm-up and check settings' : 'Reading support'
+      });
+    }
   }
 
   var MAZE_QUICK_RECIPES = [
@@ -747,6 +755,7 @@
     if (paperTitle) paperTitle.textContent = isProbe ? 'Print paper check & answer key' : 'Print practice & answer key';
     setText('print-paper-maze', isProbe ? 'Print paper check' : 'Print practice sheet');
     if ($('print-maze-di-script') && isProbe) $('print-maze-di-script').hidden = true;
+    if ($('maze-practice-extras') && isProbe) $('maze-practice-extras').hidden = true;
     if ($('maze-preteach-links') && isProbe) $('maze-preteach-links').hidden = true;
     $('check-opts').hidden = !isProbe;
     if ($('practice-opts')) $('practice-opts').hidden = isProbe;
@@ -1054,6 +1063,8 @@
     if ($('download-bundle')) $('download-bundle').hidden = true;
     if ($('btn-maze-read-along')) $('btn-maze-read-along').hidden = true;
     if ($('btn-maze-family-slip')) $('btn-maze-family-slip').hidden = true;
+    if ($('maze-practice-extras')) $('maze-practice-extras').hidden = true;
+    setText('maze-practice-status', '');
     if ($('print-maze-di-script')) $('print-maze-di-script').hidden = true;
     if ($('maze-preteach-links')) $('maze-preteach-links').hidden = true;
     $('after-save').hidden = true;
@@ -1558,8 +1569,9 @@
     syncMazePreteachLinks(showMazeDi ? gen : null, showMazeDi ? res : null);
     if ($('download-docx')) $('download-docx').hidden = false;
     if ($('download-bundle')) $('download-bundle').hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
-    if ($('btn-maze-read-along')) $('btn-maze-read-along').hidden = false;
-    if ($('btn-maze-family-slip')) $('btn-maze-family-slip').hidden = false;
+    if ($('maze-practice-extras')) $('maze-practice-extras').hidden = !showMazeDi;
+    if ($('btn-maze-read-along')) $('btn-maze-read-along').hidden = !showMazeDi;
+    if ($('btn-maze-family-slip')) $('btn-maze-family-slip').hidden = !showMazeDi;
     var fold = $('paper-maze-fold');
     host.hidden = !(fold && fold.open);
   }
@@ -2679,6 +2691,7 @@
       state.overrides = {};
       remember();
       updatePassageStats();
+      if (window.AlloPacketPicker) drawPassages();
       if (readAloudWanted()) {
         clearTimeout(raTimer);
         raTimer = setTimeout(drawReadAloudLine, 400);
@@ -2842,11 +2855,13 @@
     }
     if ($('btn-maze-read-along')) {
       $('btn-maze-read-along').addEventListener('click', function () {
+        var practice = built;
+        if (!practice || practice.mode !== 'practice' || state.mode !== 'practice') return;
         var passageText = String((state && state.passage) || '').trim();
-        if (!passageText) { announce('Add a passage first before building a Read-Along file.'); return; }
+        if (!passageText) { setText('maze-practice-status', 'Add a passage first.'); return; }
         var btn = $('btn-maze-read-along');
         btn.disabled = true;
-        announce('Building Phrase-Cued Read-Along file...');
+        setText('maze-practice-status', 'Preparing the Read-Along file…');
         var loadRa = function () {
           if (window.AlloPacketReadAlong && typeof window.AlloPacketReadAlong.buildReadAlongPacket === 'function') {
             return Promise.resolve(window.AlloPacketReadAlong);
@@ -2864,7 +2879,11 @@
           });
         };
         loadRa().then(function (ra) {
+          if (practice !== built || state.mode !== 'practice') return;
           var rawTitle = String((state && state.title) || 'Maze Passage').trim();
+          if (passageText.length > ra.MAX_CHARS || ra.sentenceCount(passageText) > ra.MAX_SENTENCES) {
+            throw new Error('Shorten the passage to ' + ra.MAX_CHARS + ' characters and ' + ra.MAX_SENTENCES + ' sentences or fewer to include the full text.');
+          }
           var made = ra.lessonFromReadAlong({
             loader: loader,
             title: (rawTitle + ' — Fluency Read-Along').slice(0, 80),
@@ -2878,18 +2897,10 @@
           var pkt = ra.buildReadAlongPacket({ made: made, loader: loader });
           var slug = rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'maze-passage';
           var fileName = slug + '__phrase-cued-read-along.html';
-          var blob = new Blob([pkt.html], { type: 'text/html;charset=utf-8' });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = fileName;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-          announce('Saved Phrase-Cued Read-Along file: ' + fileName);
+          downloadBlob(new Blob([pkt.html], { type: 'text/html;charset=utf-8' }), fileName);
+          setText('maze-practice-status', 'Download started for ' + fileName + '.');
         }).catch(function (err) {
-          announce('Could not build Read-Along file: ' + String((err && err.message) || err));
+          setText('maze-practice-status', 'Could not make the Read-Along file. ' + String((err && err.message) || err));
         }).finally(function () {
           btn.disabled = false;
         });
@@ -2897,9 +2908,11 @@
     }
     if ($('btn-maze-family-slip')) {
       $('btn-maze-family-slip').addEventListener('click', function () {
+        var practice = built;
+        if (!practice || practice.mode !== 'practice' || state.mode !== 'practice') return;
         var btn = $('btn-maze-family-slip');
         btn.disabled = true;
-        announce('Building Family Reading Conversation Slip...');
+        setText('maze-practice-status', 'Preparing the discussion sheet…');
         var loadFn = function () {
           if (window.AlloPacketFamilyNote && typeof window.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml === 'function') {
             return Promise.resolve(window.AlloPacketFamilyNote);
@@ -2917,6 +2930,7 @@
           });
         };
         loadFn().then(function (fnApi) {
+          if (practice !== built || state.mode !== 'practice') return;
           var rawTitle = String((state && state.title) || 'Maze Reading Passage').trim();
           var genNow = currentGenerated();
           var seen = Object.create(null);
@@ -2943,15 +2957,10 @@
           });
           var slug = rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'maze-reading';
           var fileName = slug + '__family-reading-slip.html';
-          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url; a.download = fileName;
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-          announce('Saved 2-up zero-script Family Reading Slip: ' + fileName);
+          downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fileName);
+          setText('maze-practice-status', 'Download started for ' + fileName + '.');
         }).catch(function (err) {
-          announce('Could not build Family Reading Slip: ' + String((err && err.message) || err));
+          setText('maze-practice-status', 'Could not make the discussion sheet. ' + String((err && err.message) || err));
         }).finally(function () { btn.disabled = false; });
       });
     }

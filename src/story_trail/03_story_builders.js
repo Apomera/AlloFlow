@@ -425,6 +425,9 @@
   function stopKokoroVoice(win) {
     if (!win) return;
     win.__stVoiceSeq = (win.__stVoiceSeq || 0) + 1;
+    if (win.__stChimeTones) win.__stChimeTones.splice(0).forEach(function (tone) {
+      try { tone.stop(); } catch (_) {}
+    });
     if (win.__stAbortController) {
       var ac = win.__stAbortController;
       win.__stAbortController = null;
@@ -556,12 +559,12 @@
     var finished = false;
     // An interruption can land in the gap between two clips. Clear the old
     // highlights now so its pending timer cannot erase the next selection.
-    var finishSequence = function () {
+    var finishSequence = function (completed) {
       if (finished) return;
       finished = true;
       popEndSequence(win, finishSequence);
       if (win && win.__stEndSequence === finishSequence) win.__stEndSequence = null;
-      if (typeof onAllDone === 'function') onAllDone();
+      if (typeof onAllDone === 'function') onAllDone(completed === true);
     };
     if (win) {
       if (keepSeq) pushEndSequence(win, finishSequence);
@@ -582,7 +585,8 @@
       // though the child heard it. Only a natural end starts the next word.
       var started = playRecordedAudioUri(win, cur, null, {
         keepSeq:true, rate:rate, timeline:timeline, followWords:!!timeline, onError:failed, onEnded:function () {
-          if (finished || (win && win.__stVoiceSeq !== seq) || idx >= valid.length) return finishSequence();
+          if (finished || (win && win.__stVoiceSeq !== seq)) return finishSequence();
+          if (idx >= valid.length) return finishSequence(true);
           sched(step, typeof gapMs === 'function' ? gapMs(curIdx) : gap);
         }
       });
@@ -627,6 +631,7 @@
       pos += step;
       frames += 1;
     }
+    if (!frames || pos !== bytes.length) return null;
     return { bytes: bytes, silentFrame: silentFrame, frames: frames, frameSec: frameSec, duration: frames * frameSec, sampleRate: sampleRate };
   }
 
@@ -664,20 +669,23 @@
   var MINIBOOK_REST_FRAMES = 12;
   function minibookRecording(win, bank, id) {
     var clips = bank && bank.bookReads && bank.bookReads[id], prefix = 'data:audio/mpeg;base64,';
-    if (!Array.isArray(clips) || !win || typeof win.atob !== 'function') return '';
+    if (!Array.isArray(clips) || !clips.length || !win || typeof win.atob !== 'function') return '';
     var made = win.__stBookReads || (win.__stBookReads = Object.create(null));
-    if (made[id]) return made[id];
+    if (made[id] && sameMinibookClips(made[id].clips, clips)) return made[id].src;
     try {
       var frame = '', pages = clips.map(function (uri) {
         var info = stripAndMeasureMp3(win, uri);
         if (!info) throw new Error('Unexpected recording');
         if (!frame) frame = info.silentFrame;
-        if (info.bytes.slice(0, 2) !== frame.slice(0, 2)) throw new Error('Unexpected recording');
+        if (info.silentFrame !== frame) throw new Error('Mixed recording formats');
         return info.bytes;
       });
-      made[id] = prefix + win.btoa(pages.join(new Array(MINIBOOK_REST_FRAMES + 1).join(frame)));
-      return made[id];
+      made[id] = { clips: clips.slice(), src: prefix + win.btoa(pages.join(new Array(MINIBOOK_REST_FRAMES + 1).join(frame))) };
+      return made[id].src;
     } catch (_) { return ''; }
+  }
+  function sameMinibookClips(saved, clips) {
+    return saved && saved.length === clips.length && clips.every(function (clip, i) { return clip === saved[i]; });
   }
   // Dynamically compute exact sentence marks, total duration, and loaded pack
   // word marks directly from the active MP3 pack (24 kHz or 22.05 kHz).
@@ -685,13 +693,14 @@
     var clips = bank && bank.bookReads && bank.bookReads[id];
     if (!Array.isArray(clips) || !clips.length || !win || typeof win.atob !== 'function') return null;
     var cache = win.__stBookTiming || (win.__stBookTiming = Object.create(null));
-    if (cache[id] && cache[id].clips === clips) return cache[id].value;
+    if (cache[id] && sameMinibookClips(cache[id].clips, clips)) return cache[id].value;
     try {
-      var marks = [], elapsedFrames = 0, frameSec = 0, sampleRate = 0;
+      var marks = [], elapsedFrames = 0, frameSec = 0, sampleRate = 0, frame = '';
       for (var i = 0; i < clips.length; i++) {
         var info = stripAndMeasureMp3(win, clips[i]);
         if (!info || !info.frames) return null;
-        if (!frameSec) { frameSec = info.frameSec; sampleRate = info.sampleRate; }
+        if (!frameSec) { frameSec = info.frameSec; sampleRate = info.sampleRate; frame = info.silentFrame; }
+        if (info.silentFrame !== frame) return null;
         marks.push(Number((elapsedFrames * frameSec).toFixed(3)));
         elapsedFrames += info.frames + (i < clips.length - 1 ? MINIBOOK_REST_FRAMES : 0);
       }
@@ -700,12 +709,50 @@
       var task = listeningTask(id);
       var wordMarks = (meta && Array.isArray(meta.wordMarks)) ? meta.wordMarks : (task && task.data && Array.isArray(task.data.wordMarks) ? task.data.wordMarks : null);
       var value = { marks: marks, duration: duration, wordMarks: wordMarks, sampleRate: sampleRate };
-      cache[id] = { clips: clips, value: value };
+      cache[id] = { clips: clips.slice(), value: value };
       return value;
     } catch (_) { return null; }
   }
 
-  function missingVoicePacks(bank, words, sections) {
+  // Keep optional packet recordings separate from the core story audio.
+  // A cached lesson or a temporary fetch failure can still use the word clips.
+  // Shorter text has its own recordings. Match the actual printed line
+  // before playing any clip, including when reading a comparison aloud.
+  function plainVoiceSection(id) {
+    return READ_PASSAGE_META[id] && SIMPLE_READ_SENTENCES[id] ? 'plain_' + READ_PASSAGE_META[id].band : '';
+  }
+  function plainClip(bank, id, text) {
+    var source = bank && bank[plainVoiceSection(id)];
+    return safeAudioUri(bank && bank.plainLines && bank.plainLines[text]) ||
+      safeAudioUri(source && source['line:' + text]);
+  }
+  function packetVoiceSections(key) {
+    return Array.from(new Set(readingPacketIds(key).map(function (id) {
+      return 'packet_' + READ_PASSAGE_META[id].band;
+    })));
+  }
+  function packetClip(bank, kind, text) {
+    if (!bank || !text) return '';
+    var key = kind + ':' + text;
+    // The shorter-reading books also carry packet feedback for both wordings.
+    return safeAudioUri((bank.packet_shared && bank.packet_shared[key]) || (bank.packet_early && bank.packet_early[key]) ||
+      (bank.packet_growing && bank.packet_growing[key]) || (bank.packet_fluent && bank.packet_fluent[key]) ||
+      (kind === 'line' && ((bank.plain_early && bank.plain_early[key]) || (bank.plain_growing && bank.plain_growing[key]) ||
+        (bank.plain_fluent && bank.plain_fluent[key]))));
+  }
+  function packetWordsReady(bank, key) {
+    if (!bank || !bank.packetRevision || !bank.packet_shared || !bank.words) return false;
+    var ids = readingPacketIds(key);
+    return ids.length > 0 && ids.every(function (id) {
+      if (!bank['packet_' + READ_PASSAGE_META[id].band]) return false;
+      var text = passageSentencesOf(listeningTask(id)).concat(SIMPLE_READ_SENTENCES[id] || []).join(' ');
+      return packetPrintedWords(text).every(function (word) {
+        if (word === 'a' || word === 'i') return !!safeAudioUri(bank.letters && bank.letters[word]);
+        return !!(packetClip(bank, 'word', word) || safeAudioUri(bank.words[word]));
+      });
+    });
+  }
+  function missingVoicePacks(bank, words, sections, includeOptional) {
     if (!bank || !bank.wordPacks) return [];
     var ids = [];
     if (sections && sections.indexOf('sounds') >= 0 && !bank.guides) ids.push('sounds');
@@ -716,8 +763,15 @@
     if (sections && sections.indexOf('glossary') >= 0 && !bank.glossary) ids.push('glossary');
     if (sections && sections.indexOf('listening') >= 0 && !bank.listening) ids.push('listening');
     if (sections && sections.indexOf('listening_ext') >= 0 && !bank.listeningExt) ids.push('listening_ext');
+    if (sections && sections.indexOf('passages_ext') >= 0 && !bank.passagesExt) ids.push('passages_ext');
     if (sections && sections.indexOf('books') >= 0 && !bank.books) ids.push('books');
     if (sections && sections.indexOf('harbor') >= 0 && !bank.harbor) ids.push('harbor');
+    if (sections && sections.indexOf('worlds') >= 0 && !bank.worlds) ids.push('worlds');
+    if (includeOptional && bank.packetRevision && sections) {
+      ['packet_shared', 'packet_early', 'packet_growing', 'packet_fluent', 'plain_early', 'plain_growing', 'plain_fluent'].forEach(function (id) {
+        if (sections.indexOf(id) >= 0 && !bank[id]) ids.push(id);
+      });
+    }
     (sections || []).forEach(function (id) {
       if (!isMinibookReadId(id) || (bank.bookReads && bank.bookReads[id])) return;
       if (ids.indexOf(minibookPack(id)) < 0) ids.push(minibookPack(id));
@@ -737,10 +791,29 @@
   }
 
   function lessonRecordings(config) {
+    if (config.packetOnly === true) {
+      var assigned = readingPacketIds(config.listening);
+      if (!assigned.length) return { words: [], sections: [] };
+      var packetSections = ['listening', 'listening_ext', 'glossary', 'packet_shared'].concat(packetVoiceSections(config.listening));
+      if (assigned.some(isPassagesExtReadId)) packetSections.push('passages_ext');
+      assigned.forEach(function (id) { if (isMinibookReadId(id)) packetSections.push(id); });
+      var packetWords = collectStandalonePassageTokens(assigned, null, [], true).words;
+      assigned.forEach(function (id) {
+        var section = plainVoiceSection(id);
+        if (!section) return;
+        if (packetSections.indexOf(section) < 0) packetSections.push(section);
+        packetWords = packetWords.concat(packetPrintedWords(SIMPLE_READ_SENTENCES[id].join(' ')));
+      });
+      if (config.homeLang && packetWords.some(function (word) { return !!(lookupVocabCognate(word, config.homeLang) && getCognateAudioKey(word)); })) {
+        packetSections.push('vocab_apply');
+      }
+      return { words: Array.from(new Set(packetWords.concat(packetPromptWords(config.listening)))), sections: packetSections };
+    }
     var subject = config.subject || 'phonics';
     var words = lessonItems(subject, config.words);
     var need = words.concat(soundStoryWords(config.soundBook)), sections = ['books', 'companion', 'glossary'];
     var visitor = storyChoice(config.story) || (config.seed && createStoryRun(config).visitor.id);
+    if (visitor || (config.adventure && config.adventure.world)) sections.push('worlds');
     if (visitor === 'mina') sections.push('harbor');
     else if (visitor) sections.push(visitor,visitor + '_' + subject);
     if (subject === 'math' && clockList(config.words).length && visitor !== 'bram') sections.push('bram','bram_math');
@@ -752,8 +825,18 @@
       if (listenRecIds.some(function (id) { return isExtendedReadId(id) || isExtendedMathSentId(id); })) sections.push('listening_ext');
       if (listenRecIds.some(function (id) { return isPassagesExtReadId(id); })) sections.push('passages_ext');
       listenRecIds.forEach(function (id) { if (isMinibookReadId(id)) sections.push(id); });
+      listenRecIds.forEach(function (id) {
+        var section = plainVoiceSection(id);
+        if (section && sections.indexOf(section) < 0) sections.push(section);
+      });
+      var packetBooks = packetVoiceSections(config.listening);
+      if (packetBooks.length) {
+        ['listening', 'listening_ext', 'glossary', 'packet_shared'].concat(packetBooks).forEach(function (section) {
+          if (sections.indexOf(section) < 0) sections.push(section);
+        });
+      }
       var passToks = collectStandalonePassageTokens(listenRecIds, config.customPassage, config.customPassages);
-      if (passToks.words.length) need = need.concat(passToks.words);
+      need = need.concat(passToks.words, packetPromptWords(config.listening));
     }
     var lesson = subject==='phonics' && studyId(words);
     var matching = LISTEN_MATCHES[lesson];
@@ -781,6 +864,21 @@
   function voiceClipsReady(win, words, sections) {
     var bank = getVoiceBank(win);
     return !!(bank && bank.words && !missingVoicePacks(bank, words, sections).length);
+  }
+
+  // A loaded pack can be incomplete. Check each selected story before
+  // offering a file whose read-aloud must work without a connection.
+  function packetRecordingsReady(bank, key) {
+    var ids = readingPacketIds(key);
+    return !!(bank && ids.length && ids.every(function (id) {
+      if (isRecordedReadId(id)) return !!safeAudioUri(bank.listening && bank.listening[id]);
+      var group = isPassagesExtReadId(id) ? bank.passagesExt : bank.listeningExt;
+      var clips = isMinibookReadId(id) ? bank.bookReads && bank.bookReads[id] :
+        group && group[id] && group[id].clips;
+      var lines = passageSentencesOf(listeningTask(id));
+      return Array.isArray(clips) && clips.length === lines.length && lines.length > 0 &&
+        lines.every(function (_, i) { return !!safeAudioUri(clips[i]); });
+    }));
   }
 
   function voiceScript(doc, win, src, check) {
@@ -831,7 +929,9 @@
     var existing = getVoiceBank(win);
     function loadPackScripts(bank, ids) {
       return Promise.all(ids.map(function (id) {
-        var src = KOKORO_PACK_SCRIPTS[id] + '?v=' + encodeURIComponent(bank.packRevision);
+        var revision = (id === 'worlds' && bank.worldsRevision) || (id === 'companion' && bank.companionRevision) ||
+          (/^(packet|plain)_/.test(id) && bank.packetRevision) || bank.packRevision;
+        var src = KOKORO_PACK_SCRIPTS[id] + '?v=' + encodeURIComponent(revision);
         return voiceScript(doc, win, src, function () {
           if (id === 'comp_reads' || String(id).indexOf('pathway_') === 0) adoptMinibookReads(win, bank);
           return getVoiceBank(win) === bank;
@@ -841,7 +941,7 @@
     function loadExtras(bank) {
       if (!bank) return null;
       adoptMinibookReads(win, bank);
-      var needed = missingVoicePacks(bank, words, sections);
+      var needed = missingVoicePacks(bank, words, sections, true);
       var missingShardWords = missingShardWordList(bank, words, win);
       if (!needed.length && !missingShardWords.length) return bank;
       var sectionIds = needed.filter(function (id) { return typeof id === 'string'; });
@@ -3753,7 +3853,10 @@
     if (!run || !run.visitor || !storyChoice(run.visitor.id)) return [];
     var plan = run.plan || resolveStoryPlan(run.visitor.id, run.episodeInfo && run.episodeInfo.episode, run.adventure);
     var out = [['Story decision', plan.question + ' Ask what might happen before trying the choice.']];
-    if (run.visitor.id === 'mina' && !plan.options.some(function (o) { return o.custom; })) {
+    if (plan.world && !plan.custom) {
+      var world = trailWorld(plan.world);
+      out.push(['Look for evidence', world.clue.join(' ') + ' Ask which clue matched the choice.']);
+    } else if (!plan.world && run.visitor.id === 'mina' && !plan.options.some(function (o) { return o.custom; })) {
       out.push(['Notice the reply', 'Look for the white flag after the gold pennant, or listen and look for two short replies after one long whistle. Ask the learner what the crew would have seen or heard.']);
     } else {
       out.push(['Follow the choice', plan.options.map(function (o) { return o.label + ' → ' + o.effect; }).join(' ')]);
@@ -4211,16 +4314,19 @@
     var o = opts || {};
     var parts = Array.isArray(trial && trial.parts) ? trial.parts : [];
     var tiles = Array.isArray(trial && trial.choices) ? trial.choices : parts.slice();
-    var placed = [], locked = false;
+    var placed = [], locked = false, checkSpot = -1;
     if (Array.isArray(o.initialTiles)) o.initialTiles.slice(0, Math.max(0, parts.length - 1)).forEach(function (i) {
       if (typeof i === 'number' && tiles[i] != null && !isUsedTileIdx(i)) placed.push({ tileIdx: i, text: String(tiles[i]) });
     });
     var wrap = htmlEl(doc, 'div', 'st-plank-builder');
     wrap.setAttribute('data-st-plank-builder', '1');
     wrap.setAttribute('data-st-activity', String((trial && trial.activity) || 'plank_build'));
-    wrap.appendChild(htmlEl(doc, 'p', 'st-plank-deck-label', 'Bridge planks (' + parts.length + ' in order):'));
+    var deckLabel = htmlEl(doc, 'p', 'st-plank-deck-label');
+    wrap.appendChild(deckLabel);
     var slotsRow = htmlEl(doc, 'div', 'st-plank-slots');
-    slotsRow.setAttribute('role', 'list'); slotsRow.setAttribute('aria-label', 'Placed bridge planks');
+    slotsRow.setAttribute('role', 'list'); slotsRow.setAttribute('aria-label', 'Bridge spots in order');
+    // The trail spells English words in reading order even inside an RTL page.
+    slotsRow.setAttribute('dir', 'ltr');
     wrap.appendChild(slotsRow);
     var tray = htmlEl(doc, 'div', 'st-plank-tray st-choices st-choices-bridge st-choices-' + tiles.length);
     tray.setAttribute('role', 'group'); tray.setAttribute('aria-label', 'Available planks to place');
@@ -4230,13 +4336,49 @@
     undoBtn.type = 'button'; undoBtn.setAttribute('data-st-plank-undo', '1'); undoBtn.setAttribute('aria-keyshortcuts', 'Backspace'); undoBtn.disabled = true;
     var clearBtn = htmlEl(doc, 'button', 'st-btn st-plank-clear', 'Clear planks');
     clearBtn.type = 'button'; clearBtn.setAttribute('data-st-plank-clear', '1'); clearBtn.disabled = true;
+    var replayBtn, lastTry = [];
+    if (typeof o.onReplay === 'function') {
+      replayBtn = htmlEl(doc, 'button', 'st-btn st-audio-btn st-plank-replay', 'Hear my planks');
+      replayBtn.type = 'button';
+      replayBtn.setAttribute('data-st-plank-replay', '1');
+      replayBtn.addEventListener('click', function () {
+        if (locked) return;
+        var attempt = placed.length ? placed : lastTry;
+        if (!attempt.length) return;
+        // Replay only what was chosen. The target stays hidden during a retry.
+        var markers = placed.length ? slotsRow.querySelectorAll('[data-st-plank-placed]') :
+          attempt.map(function (p) { return trayButtons[p.tileIdx]; });
+        o.onReplay(trial, attempt.map(function (p) { return p.text; }), replayBtn, markers, replayNote);
+      });
+      controls.appendChild(replayBtn);
+    }
     controls.appendChild(undoBtn); controls.appendChild(clearBtn); wrap.appendChild(controls);
+    var replayNote;
+    if (replayBtn) {
+      replayNote = htmlEl(doc, 'span', 'st-plank-note');
+      replayNote.setAttribute('role', 'status');
+      wrap.appendChild(replayNote);
+    }
     var trayButtons = [];
     function isUsedTileIdx(idx) {
       for (var i = 0; i < placed.length; i++) if (placed[i].tileIdx === idx) return true;
       return false;
     }
+    // A placed tile is disabled and the slot buttons are rebuilt. Keep keyboard
+    // focus on the board when the control that owned it disappears.
+    function focusingSlot() {
+      return doc.activeElement && slotsRow.contains && slotsRow.contains(doc.activeElement);
+    }
+    function focusAvailable(start) {
+      for (var n = 0; n < trayButtons.length; n++) {
+        var tile = trayButtons[(start + n) % trayButtons.length];
+        if (!tile.disabled && typeof tile.focus === 'function') { tile.focus(); return; }
+      }
+    }
     function syncView() {
+      // Keep the next step near the slots at high zoom. The existing live status speaks the result.
+      deckLabel.textContent = checkSpot >= placed.length ? 'Try again. Check spot ' + (checkSpot + 1) + '.' :
+        placed.length ? placed.length + ' of ' + parts.length + ' planks placed.' : 'Choose ' + parts.length + ' planks in order.';
       slotsRow.textContent = '';
       for (var s = 0; s < parts.length; s++) {
         var entry = placed[s];
@@ -4249,6 +4391,7 @@
             pBtn.setAttribute('aria-label', 'Remove plank ' + item.text + ' from spot ' + (slotIndex + 1));
             pBtn.addEventListener('click', function () {
               if (locked) return;
+              if (o.onEdit) o.onEdit();
               placed.splice(slotIndex, 1); syncView();
               if (typeof o.announce === 'function') o.announce('Removed plank ' + item.text);
               if (trayButtons[item.tileIdx] && typeof trayButtons[item.tileIdx].focus === 'function') trayButtons[item.tileIdx].focus();
@@ -4257,8 +4400,11 @@
           })(s, entry);
         } else {
           var emptySlot = htmlEl(doc, 'span', 'st-plank-slot st-plank-empty', String(s + 1));
-          emptySlot.setAttribute('data-st-plank-slot', String(s)); emptySlot.setAttribute('aria-label', 'Empty plank spot ' + (s + 1));
+          emptySlot.setAttribute('data-st-plank-slot', String(s));
+          emptySlot.setAttribute('aria-hidden', 'true');
+          if (s === checkSpot) emptySlot.setAttribute('data-st-check-spot', '1');
           itemWrap.appendChild(emptySlot);
+          itemWrap.appendChild(htmlEl(doc, 'span', 'st-sr-only', (s === checkSpot ? 'Check spot ' : 'Empty spot ') + (s + 1)));
         }
         slotsRow.appendChild(itemWrap);
       }
@@ -4268,18 +4414,25 @@
       });
       if (!locked && typeof o.onTiles === 'function') o.onTiles(placed.map(function (p) { return p.tileIdx; }));
       undoBtn.disabled = locked || placed.length === 0; clearBtn.disabled = locked || placed.length === 0;
+      if (replayBtn) {
+        replayBtn.disabled = locked || (!placed.length && !lastTry.length);
+        replayBtn.textContent = lastTry.length ? 'Hear my last try' : 'Hear my planks';
+        replayNote.textContent = '';
+      }
     }
     function checkCompletion(triggerBtn) {
       if (placed.length < parts.length) return;
-      var exactMatch = parts.every(function (p, i) { return placed[i] && placed[i].text === p; });
-      var builtRaw = placed.map(function (p) { return p.text; }).join(trial.activity === 'vocab_build' ? ' + ' : '');
-      var submittedVal = exactMatch ? String(trial.target) : builtRaw;
-      if (exactMatch) {
+      checkSpot = parts.findIndex(function (p, i) { return placed[i].text !== p; });
+      if (checkSpot < 0) {
         locked = true; syncView();
-        if (typeof o.onSubmit === 'function') o.onSubmit(submittedVal, triggerBtn);
+        if (typeof o.onSubmit === 'function') o.onSubmit(String(trial.target), triggerBtn);
         return;
       }
-      if (typeof o.onSubmit === 'function') o.onSubmit(submittedVal, triggerBtn);
+      // It is the sequence that needs another try. The last tile may be correct.
+      var attempt = placed.map(function (p) { return p.text; });
+      var builtRaw = attempt.join(trial.activity === 'vocab_build' ? ' + ' : '');
+      if (typeof o.onSubmit === 'function') o.onSubmit(builtRaw, null, { parts: attempt, at: checkSpot });
+      lastTry = placed;
       placed = []; syncView();
     }
     tiles.forEach(function (tileText, idx) {
@@ -4290,25 +4443,36 @@
       btn.appendChild(kSpan); btn.appendChild(htmlEl(doc, 'span', 'st-choice-label', String(tileText)));
       btn.addEventListener('click', function () {
         if (locked || isUsedTileIdx(idx) || placed.length >= parts.length) return;
-        if (typeof o.onPlayPartCue === 'function') o.onPlayPartCue(String(tileText), trial, btn);
+        var keepFocus = doc.activeElement === btn || focusingSlot() ||
+          (placed.length + 1 === parts.length && (doc.activeElement === undoBtn || doc.activeElement === clearBtn));
+        lastTry = [];
+        if (typeof o.onPlayPartCue === 'function') o.onPlayPartCue(String(tileText), trial, btn, placed.length);
         placed.push({ tileIdx: idx, text: String(tileText) }); syncView();
         if (placed.length < parts.length && typeof o.announce === 'function') {
           o.announce('Placed ' + tileText + '. ' + (parts.length - placed.length) + ' plank' + (parts.length - placed.length === 1 ? '' : 's') + ' left.');
         }
         checkCompletion(btn);
+        if (keepFocus && !locked) focusAvailable(placed.length ? idx + 1 : 0);
       });
       trayButtons.push(btn); tray.appendChild(btn);
     });
     function popLast() {
       if (locked || !placed.length) return false;
+      if (o.onEdit) o.onEdit();
+      var keepFocus = focusingSlot() ||
+        (placed.length === 1 && controls.contains(doc.activeElement));
       var removed = placed.pop(); syncView();
+      if (keepFocus) focusAvailable(removed.tileIdx);
       if (typeof o.announce === 'function') o.announce('Removed plank ' + removed.text);
       return true;
     }
     undoBtn.addEventListener('click', function () { popLast(); });
     clearBtn.addEventListener('click', function () {
       if (locked || !placed.length) return;
+      if (o.onEdit) o.onEdit();
+      var keepFocus = doc.activeElement === clearBtn || doc.activeElement === undoBtn || focusingSlot();
       placed = []; syncView();
+      if (keepFocus) focusAvailable(0);
       if (typeof o.announce === 'function') o.announce('Cleared all placed planks.');
     });
     wrap.addEventListener('keydown', function (ev) {
@@ -4617,9 +4781,14 @@
     };
   }
 
-  function buildBiomeRetryNote(trial, chosenStr) {
+  function buildBiomeRetryNote(trial, chosenStr, plankRetry) {
     if (!trial || !trial.activity) return '';
-    if (trial.activity === 'plank_build' || trial.activity === 'vocab_build') return 'Those planks made "' + chosenStr + '". Check the order from left to right and leave out any extra plank. ' + (trial.hint || '');
+    if (plankRetry) {
+      var recap = 'You chose ' + plankRetry.parts.join(' · ') + '. ';
+      if (!plankRetry.at) return recap + 'Check spot 1. ' + (trial.hint || '');
+      var fits = plankRetry.at === 1 ? 'Your first plank fits.' : 'Your first ' + plankRetry.at + ' planks fit.';
+      return recap + fits + ' Check spot ' + (plankRetry.at + 1) + '.';
+    }
     if (trial.activity === 'math_bridge') return 'Try hopping to the friendly ten first. ' + (trial.hint || '');
     if (trial.activity === 'pattern_match') return 'Compare "' + chosenStr + '" with "' + (trial.anchorWord || '') + '". ' + (trial.hint || '');
     if (trial.activity === 'vocab_context') return 'Read the sentence with "' + chosenStr + '" in the blank \u2014 does it match the clue? ' + (trial.hint || '');
@@ -5826,7 +5995,7 @@
     ]
   };
   function villageTask(trial, plan, selected) {
-    if (!trial || !trial.village || !trial.stop || !plan || trial.village !== plan.visitorId) return trial;
+    if (!trial || !trial.village || !trial.stop || !plan || plan.world || trial.village !== plan.visitorId) return trial;
     var index = villageSlot(plan, selected);
     if (index < 0 || trial.villageTask === selected.id) return trial;
     var work = VILLAGE_WORK[trial.village][plan.episode - 1][index];
@@ -6073,7 +6242,7 @@
     var plan = runObj && runObj.plan;
     if (!plan) return scene;
     var ep = plan.episode;
-    if (runObj.visitor.id === 'mina' && runObj.harborStudy && slot === 2 && ep > 1) {
+    if (!plan.world && runObj.visitor.id === 'mina' && runObj.harborStudy && slot === 2 && ep > 1) {
       scene.title = ep === 2 ? 'Mark the channel' : 'Light the parade';
       scene.trials[1].prompt = ep === 2 ? 'Identify the boat that saw the buoy drift. Finish its label.' :
         'The ferry leads the parade. Finish the label for this large boat.';

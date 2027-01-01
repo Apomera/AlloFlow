@@ -164,20 +164,28 @@
   {
     "id": "dgx-sort-4",
     "kind": "sort",
-    "file": "dgx-sort-4.webp",
-    "width": 320,
-    "height": 320,
-    "alt": "Five upright books with plain colored covers differ in height and thickness.",
-    "altHash": "img-3pz-a2da2418"
+    "file": "current-sort/dgx-sort-4.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A wooden bookshop shelf holds a row of colorful blank paperbacks in varying heights and thicknesses.",
+    "altHash": "img-48v-c0f22d6b",
+    "itemId": "dgs4",
+    "source": "embedded-webp",
+    "supersedes": "dgx-sort-4.webp",
+    "review": "educator review pending"
   },
   {
     "id": "dgx-sort-5",
     "kind": "sort",
-    "file": "dgx-sort-5.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "Twelve equal dots form three rows of four.",
-    "altHash": "img-c8b-d3ef0deb"
+    "file": "current-sort/dgx-sort-5.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "Four houses stand along a street. Pets are visible by the homes and on the grass.",
+    "altHash": "img-9wf-c1580c20",
+    "itemId": "dgs5",
+    "source": "embedded-webp",
+    "supersedes": "dgx-sort-5.webp",
+    "review": "educator review pending"
   },
   {
     "id": "dgx-sort-6",
@@ -191,11 +199,15 @@
   {
     "id": "dgx-sort-7",
     "kind": "sort",
-    "file": "dgx-sort-7.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "Twelve equal dots form three rows of four.",
-    "altHash": "img-c8b-d3ef0deb"
+    "file": "current-sort/dgx-sort-7.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A sunlit pastel classroom shows neat rows of empty wooden student desks facing a blank green chalkboard.",
+    "altHash": "img-9hf-921bbb19",
+    "itemId": "dgs7",
+    "source": "embedded-webp",
+    "supersedes": "dgx-sort-7.webp",
+    "review": "educator review pending"
   },
   {
     "id": "dgx-sort-8",
@@ -218,11 +230,15 @@
   {
     "id": "dgx-sort-10",
     "kind": "sort",
-    "file": "dgx-sort-10.webp",
-    "width": 320,
-    "height": 320,
-    "alt": "Five upright books with plain colored covers differ in height and thickness.",
-    "altHash": "img-3pz-a2da2418"
+    "file": "current-sort/dgx-sort-10.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A single upright blank teal book stands on a wooden table under a warm spotlight with a blank paper tag tied by twine.",
+    "altHash": "img-4af-f9a218fc",
+    "itemId": "dgs10",
+    "source": "embedded-webp",
+    "supersedes": "dgx-sort-10.webp",
+    "review": "educator review pending"
   },
   {
     "id": "dgx-lesson-1",

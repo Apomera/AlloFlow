@@ -429,6 +429,21 @@ html[data-packets-theme="dark"] .tp-standalone-stage {
   color: var(--ink, #0f172a);
 }
 
+dialog.tp-switch-dialog, dialog.tp-turnin-qr-panel {
+  margin: auto;
+  box-sizing: border-box;
+  width: min(94vw, 52rem);
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.tp-switch-dialog { width: min(94vw, 32rem); }
+dialog.tp-switch-dialog::backdrop, dialog.tp-turnin-qr-panel::backdrop {
+  background: rgb(15 23 42 / 62%);
+}
+.tp-host-controls select { min-width: 0; max-width: 100%; }
+
 .tp-switch-dialog-card {
   display: flex;
   flex-direction: column;
@@ -629,6 +644,144 @@ html[data-packets-theme="dark"] .tp-standalone-stage {
   }
 }
 
+/* Keep the student controls compact while leaving generous tap targets. */
+.tp-standalone-main [hidden] { display: none !important; }
+.tp-host-pill { max-width: 100%; overflow-wrap: anywhere; }
+.tp-host-controls, .tp-builder-field, .tp-builder-field input,
+.tp-builder-field select, .tp-builder-field textarea, .tp-builder-url {
+  min-width: 0;
+  max-width: 100%;
+}
+.tp-builder-field input, .tp-builder-field select, .tp-builder-field textarea { width: 100%; }
+.tp-builder-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 228px), 1fr)); }
+.tp-teacher-builder { padding-block: 3px; }
+.tp-teacher-builder[open] { padding-bottom: 14px; }
+.tp-teacher-builder > summary, .tp-builder-batch > summary {
+  justify-content: space-between;
+  gap: 8px;
+}
+.tp-teacher-builder > summary::after, .tp-builder-batch > summary::after {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin-right: 4px;
+}
+.tp-teacher-builder[open] > summary::after,
+.tp-builder-batch[open] > summary::after { transform: rotate(225deg); }
+.tp-builder-batch { padding: 2px 12px; border-style: solid; background: var(--card, #fff); }
+.tp-builder-batch[open] { padding-bottom: 12px; }
+.tp-builder-help, .tp-builder-intro {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted, #475569);
+}
+.tp-builder-intro { margin: 2px 0 12px; }
+#tp-b-custom-field { gap: 6px; }
+#tp-b-custom-field textarea { resize: vertical; }
+.tp-builder-preview {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #cbd5e1);
+  border-inline-start: 4px solid var(--accent, #1d4ed8);
+  background: var(--soft, #f8fafc);
+  overflow-wrap: anywhere;
+}
+.tp-builder-preview h2 {
+  color: var(--accent, #1d4ed8);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 0 0 3px;
+}
+.tp-builder-preview p { margin: 4px 0 0; line-height: 1.45; }
+#tp-b-preview-text { font-size: 1rem; }
+#tp-b-preview-warning { font-weight: 700; }
+.tp-builder-output [aria-disabled="true"] { text-decoration: none; color: var(--muted, #475569); cursor: default; }
+.tp-builder-output .tp-host-btn { text-align: center; }
+@media (max-width: 640px) {
+  .top .top-row { min-height: 52px; gap: 2px 6px; padding-block: 4px; }
+  .top .brand { font-size: 1rem; gap: 5px; }
+  .top .brand svg { width: 1.25rem; height: 1.25rem; }
+  .top .top-menu > summary { padding-inline: 9px; font-size: 0.875rem; }
+  .top .top-link { font-size: 0.875rem; }
+  .top .proof summary { font-size: 0.875rem; padding-block: 4px; gap: 2px 8px; justify-content: space-between; }
+  .tp-standalone-main { padding-top: 4px; }
+  .tp-host-bar { padding: 7px 8px; margin-bottom: 8px; gap: 6px; }
+  .tp-host-controls { gap: 6px; }
+  .tp-host-pill { padding: 2px 8px; }
+  .tp-host-controls .tp-host-btn { padding-inline: 10px; }
+  .tp-teacher-builder { padding-inline: 10px; margin-bottom: 8px; }
+  .tp-builder-preview { padding: 10px 12px; }
+  .tp-builder-url { flex-basis: 100%; }
+  .tp-builder-output .tp-host-btn { flex: 1 1 132px; }
+  .tp-builder-batch { padding-inline: 9px; }
+  .tp-host-more { margin-inline-start: auto; }
+  .tp-standalone-main .wrap { padding-inline: 0; }
+}
+@media (max-width: 360px) {
+  .top .brand svg { display: none; }
+  .top .brand { font-size: 0.9rem; }
+  .tp-host-bar { padding: 6px; }
+  .tp-host-controls { gap: 5px; }
+  .tp-host-controls .tp-host-btn { padding-inline: 7px; }
+  .tp-standalone-main .udl-comfort-bar > summary {
+    padding: 5px 8px !important;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 0.875rem !important;
+  }
+  .tp-standalone-main .udl-comfort-cue { font-size: 0.8125rem !important; }
+}
+
+.tp-practice-options .udl-comfort-bar > summary { min-height: 44px; }
+
+/* Pair the two closed menus on phones. Either panel uses the full width
+   when open. Without relational selectors the menus simply stack. */
+@media screen and (max-width: 640px) {
+  .tp-practice-options:has(> .tp-teacher-builder:not([hidden], [open])):has(.udl-comfort-bar:not([open])) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 8px;
+
+    & .tp-teacher-action, & .udl-comfort-cue { display: none; }
+    & .tp-teacher-builder { margin: 0; }
+    & .udl-comfort-bar {
+      display: block;
+      min-height: 100%;
+      margin: 0;
+      padding: 3px 8px;
+      border-color: var(--line, #cbd5e1);
+      border-radius: 12px;
+    }
+    & .udl-comfort-bar > summary {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 2px 0 !important;
+      font-size: 0.875rem;
+      overflow-wrap: anywhere;
+    }
+    & .udl-comfort-title { min-width: 0; }
+    & .udl-comfort-bar > summary::after {
+      content: "";
+      flex: none;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg);
+      margin-right: 4px;
+    }
+  }
+}
+
 /* Shell Dark & High-Contrast stage parity (prevents white stage frame under #theme=dark / #theme=contrast) */
 :root[data-theme="dark"] .tp-standalone-stage,
 html.theme-dark .tp-standalone-stage {
@@ -685,9 +838,13 @@ html.theme-contrast .tp-teacher-builder {
   .tp-standalone-stage button[aria-selected="true"],
   .tp-standalone-stage [aria-current="page"],
   .tp-standalone-stage [role="tab"][aria-selected="true"] {
-    background-color: Highlight !important;
-    color: HighlightText !important;
+    background-color: ButtonFace !important;
+    color: ButtonText !important;
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
     border-color: Highlight !important;
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
   }
   .tp-standalone-stage button:focus-visible,
   .tp-standalone-stage a:focus-visible,

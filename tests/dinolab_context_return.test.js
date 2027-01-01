@@ -10,31 +10,32 @@ function block(start,end){
   if(a<0||b<=a)throw Error('Context return capture missing: '+start);
   return source.slice(a,b);
 }
-const methods=block('            activeCameraControl.showPartContext = function () {','            activeCameraControl.captureShapeView = function () {');
+const methods=block('            livingCamControl.showPartContext = function () {','            livingCamControl.captureShapeView = function () {');
 const clearSource=block('        function clearPartContextView() {','        var partInspectionFrameRef');
 const toggleSource=block('        function togglePartContextView() {','        function focusBodyPartDirectory(');
-const vec=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 function cameraFixture(overrides={}){
-  const frame={context:'tyrannosaurus|evidence',part:'knee',study:'body',half:vec(.8,.5,.35),target:vec(.2,.6,.1)};
-  const deps={
-    activeCameraControl:function(){},props:{species:{id:'tyrannosaurus'}},
-    selectedBodyPartRef:{current:'knee'},supportingRelationRef:{current:null},shapeStudyRef:{current:null},
-    partContextFrameRef:{current:null},partInspectionFrameRef:{current:{part:'earlier locked inspection'}},
-    yawRef:{current:{study:'body',framing:'detail'}},modelCenter:vec(.1,.75,-.2),currentCameraFrame:frame,
-    start:{yaw:.731,pitch:.247,zoom:.843,study:'body',target:vec(.2,.55,.1),evidence:true},
-    setStudyView:vi.fn(),pauseAutoRotate:vi.fn(),setStatus:vi.fn(),draw:vi.fn(),...overrides
+  let cam = { yaw: .731, pitch: .247, zoom: .843, ...(overrides.start ? { yaw: overrides.start.yaw, pitch: overrides.start.pitch, zoom: overrides.start.zoom } : {}) };
+  const stage = {
+    cameraState: () => ({ ...cam }),
+    view: vi.fn((v) => { if (v === 'whole') cam = { yaw: cam.yaw, pitch: cam.pitch, zoom: 1 }; }),
+    setCamera: vi.fn((y, p, z) => { cam = { yaw: y, pitch: p, zoom: z }; })
   };
-  // The extracted methods share real mutable camera variables. The draw stub
-  // can supply a newly measured frame without reproducing camera-fit logic.
+  const deps={
+    livingCamControl:function(){},
+    livingLatestRef:{current:{species:{id:'tyrannosaurus'}}},
+    selectedBodyPartRef:{current:'knee'},supportingRelationRef:{current:null},shapeStudyRef:{current:null},
+    partContextFrameRef:{current:null},
+    yawRef:{current:{study:overrides.start?.study || 'body',framing:'detail'}},
+    statusRef:{current:{textContent:''}},
+    setStudyView:vi.fn(),livingUpdateCameraReadout:vi.fn(),stage,...overrides
+  };
   const build=new Function('deps',`
-    var {activeCameraControl,props,selectedBodyPartRef,supportingRelationRef,shapeStudyRef,partContextFrameRef,partInspectionFrameRef,yawRef,modelCenter,setStudyView,pauseAutoRotate,setStatus,currentCameraFrame}=deps;
-    var yaw=deps.start.yaw,pitch=deps.start.pitch,zoom=deps.start.zoom,cameraStudy=deps.start.study,cameraTarget=deps.start.target,cameraTargetIsEvidence=deps.start.evidence;
-    function updateCameraView(schedule){deps.draw(schedule);if(schedule===false&&deps.frameOnRefresh)currentCameraFrame=deps.frameOnRefresh;}
+    var {livingCamControl,livingLatestRef,selectedBodyPartRef,supportingRelationRef,shapeStudyRef,partContextFrameRef,yawRef,statusRef,setStudyView,livingUpdateCameraReadout,stage}=deps;
     ${methods}
-    return {control:activeCameraControl,
-      read:function(){return {yaw,pitch,zoom,study:cameraStudy,target:cameraTarget,evidence:cameraTargetIsEvidence,framing:yawRef.current.framing};},
-      orbit:function(next){yaw=next.yaw;pitch=next.pitch;zoom=next.zoom;cameraTarget=next.target;cameraTargetIsEvidence=next.evidence;yawRef.current.framing=next.framing;}
+    return {control:livingCamControl,
+      read:function(){return {...stage.cameraState(),study:yawRef.current.study};},
+      orbit:function(next){stage.setCamera(next.yaw,next.pitch,next.zoom);}
     };
   `);
   return {...build(deps),deps};
@@ -54,55 +55,43 @@ function outerFixture(control,overrides={}){
 }
 
 describe('Temporary whole-animal context and exact detail return',()=>{
-  it('captures the displayed detail frame independently and fits the whole animal without changing its viewing direction or selection',()=>{
+  it('captures the displayed detail pose and fits the whole animal without changing selection',()=>{
     for(const study of ['head','body','tail']){
-      const view=cameraFixture({start:{yaw:.731,pitch:.247,zoom:.843,study,target:vec(.2,.55,.1),evidence:true}}),d=view.deps;
-      const latest={context:'tyrannosaurus|evidence',part:'knee',study,half:vec(1.1,.9,.6),target:vec(.3,.8,-.1)};
-      d.frameOnRefresh=latest;
-      const before=JSON.stringify({start:d.start,latest,center:d.modelCenter,selection:d.selectedBodyPartRef});
-      Object.freeze(d.start.target);Object.freeze(latest.half);Object.freeze(latest.target);
+      const view=cameraFixture({start:{yaw:.731,pitch:.247,zoom:.843,study}}),d=view.deps;
       expect(view.control.showPartContext()).toBe(true);
       const saved=d.partContextFrameRef.current;
       expect(saved.owner).toBe(view.control);expect(saved.part).toBe('knee');
-      expect([saved.yaw,saved.pitch,saved.zoom,saved.study,saved.evidence,saved.framing]).toEqual([.731,.247,.843,study,true,'detail']);
-      expect(saved.target.toArray()).toEqual([.2,.55,.1]);expect(saved.target).not.toBe(d.start.target);
-      expect(saved.inspection).toEqual(latest);expect(saved.inspection).not.toBe(latest);
-      expect(saved.inspection.half).not.toBe(latest.half);expect(saved.inspection.target).not.toBe(latest.target);
-      expect(view.read()).toEqual({yaw:.731,pitch:.247,zoom:1,study:'full',target:d.modelCenter,evidence:false,framing:'full'});
-      expect(view.read().target).not.toBe(d.modelCenter);expect(d.partInspectionFrameRef.current).toBeNull();
-      expect(d.selectedBodyPartRef.current).toBe('knee');expect(d.setStudyView).toHaveBeenLastCalledWith({speciesId:'tyrannosaurus',region:'full'});
-      expect(d.draw.mock.calls).toEqual([[false],[undefined]]);expect(d.pauseAutoRotate).toHaveBeenCalledWith(30000);
-      expect(JSON.stringify({start:d.start,latest,center:d.modelCenter,selection:d.selectedBodyPartRef})).toBe(before);
+      expect([saved.yaw,saved.pitch,saved.zoom,saved.study]).toEqual([.731,.247,.843,study]);
+      expect(view.read()).toEqual({yaw:.731,pitch:.247,zoom:1,study:'full'});
+      expect(d.selectedBodyPartRef.current).toBe('knee');
+      expect(d.setStudyView).toHaveBeenLastCalledWith({speciesId:'tyrannosaurus',region:'full'});
+      expect(d.stage.view).toHaveBeenCalledWith('whole');
     }
   });
 
-  it('restores the saved private camera pose, target, evidence mode and measured inspection after orbiting context, exactly once',()=>{
+  it('restores the saved private camera pose after orbiting context, exactly once',()=>{
     const f=cameraFixture(),d=f.deps,original=f.read();
     expect(f.control.showPartContext()).toBe(true);
-    const saved=d.partContextFrameRef.current,savedJson=JSON.stringify({...saved,owner:undefined});
-    d.currentCameraFrame.half.set(9,9,9);d.currentCameraFrame.target.set(8,8,8);
-    f.orbit({yaw:-1.2,pitch:1.1,zoom:1.6,target:vec(-4,3,2),evidence:false,framing:'whole'});
-    d.draw.mockClear();
+    f.orbit({yaw:-1.2,pitch:1.1,zoom:1.6});
+    d.stage.setCamera.mockClear();
     expect(f.control.restorePartDetail()).toBe(true);
-    expect(f.read()).toEqual(original);expect(f.read().target).not.toBe(saved.target);
-    expect(d.partInspectionFrameRef.current).toBe(saved.inspection);
-    expect(d.partInspectionFrameRef.current.half.toArray()).toEqual([.8,.5,.35]);
-    expect(d.partInspectionFrameRef.current.target.toArray()).toEqual([.2,.6,.1]);
-    expect(JSON.stringify({...saved,owner:undefined})).toBe(savedJson);
+    expect(f.read()).toEqual(original);
     expect(d.partContextFrameRef.current).toBeNull();expect(d.selectedBodyPartRef.current).toBe('knee');
     expect(d.setStudyView).toHaveBeenLastCalledWith({speciesId:'tyrannosaurus',region:'body'});
-    expect(d.draw).toHaveBeenCalledOnce();expect(f.control.restorePartDetail()).toBe(false);expect(d.draw).toHaveBeenCalledOnce();
+    expect(d.stage.setCamera).toHaveBeenCalledOnce();
+    expect(f.control.restorePartDetail()).toBe(false);
+    expect(d.stage.setCamera).toHaveBeenCalledOnce();
   });
 
   it('rejects unselected, comparison and non-detail views before saving or mutating any camera state',()=>{
     for(const patch of [
       {selectedBodyPartRef:{current:''}},{supportingRelationRef:{current:{id:'knee-ankle'}}},{shapeStudyRef:{current:{key:'shape-study'}}},
-      ...['full','size','tray'].map(study=>({start:{yaw:.3,pitch:.2,zoom:1,study,target:vec(1,2,3),evidence:false}}))
+      ...['full','size','tray'].map(study=>({start:{yaw:.3,pitch:.2,zoom:1,study}}))
     ]){
-      const f=cameraFixture(patch),before=f.read(),inspection=f.deps.partInspectionFrameRef.current;
+      const f=cameraFixture(patch),before=f.read();
       expect(f.control.showPartContext()).toBe(false);expect(f.read()).toEqual(before);
-      expect(f.deps.partContextFrameRef.current).toBeNull();expect(f.deps.partInspectionFrameRef.current).toBe(inspection);
-      expect(f.deps.draw).not.toHaveBeenCalled();expect(f.deps.setStudyView).not.toHaveBeenCalled();expect(f.deps.pauseAutoRotate).not.toHaveBeenCalled();
+      expect(f.deps.partContextFrameRef.current).toBeNull();
+      expect(f.deps.stage.view).not.toHaveBeenCalled();expect(f.deps.setStudyView).not.toHaveBeenCalled();
     }
   });
 
@@ -115,10 +104,10 @@ describe('Temporary whole-animal context and exact detail return',()=>{
       if(invalidation==='shape')d.shapeStudyRef.current={key:'shape-study'};
       if(invalidation==='missing')d.partContextFrameRef.current=null;
       const before=f.read(),saved=d.partContextFrameRef.current;
-      d.draw.mockClear();d.setStudyView.mockClear();
+      d.stage.setCamera.mockClear();d.setStudyView.mockClear();
       expect(f.control.restorePartDetail(),invalidation).toBe(false);expect(f.read()).toEqual(before);
-      expect(d.partContextFrameRef.current).toBe(saved);expect(d.partInspectionFrameRef.current).toBeNull();
-      expect(d.draw).not.toHaveBeenCalled();expect(d.setStudyView).not.toHaveBeenCalled();
+      expect(d.partContextFrameRef.current).toBe(saved);
+      expect(d.stage.setCamera).not.toHaveBeenCalled();expect(d.setStudyView).not.toHaveBeenCalled();
     }
   });
 

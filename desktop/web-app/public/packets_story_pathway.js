@@ -91,13 +91,33 @@
     coord: ['packets-coord-teach.html', 'Coordinate planes and linear slope'],
     geom: ['packets-geom-teach.html', 'Geometry, angles and volume'],
     data: ['packets-data-teach.html', 'Data, statistics and probability'],
+    level1: ['packets-math-teach.html#family=add-make-10', 'Make 10'],
+    level2: ['packets-place-value-teach.html#preset=add_2d_regroup', 'Trade ones for tens'],
+    level3: ['packets-number-line-teach.html#preset=friendly_ten_g13', 'Jump to a friendly ten'],
+    level4: ['packets-place-value-teach.html#preset=three_digit_mix', 'Regroup hundreds, tens and ones'],
+    level5: ['packets-area-model-teach.html#preset=single_by_2d', 'Build a multiplication array'],
+    level6: ['packets-area-model-teach.html#preset=two_by_2d', 'Break apart two-digit factors'],
+    level7: ['packets-fraction-teach.html#preset=equiv_half_g35', 'Make equivalent fractions'],
+    level8: ['packets-fraction-teach.html#preset=unlike_den_g46', 'Compare fractions with unlike denominators'],
+    level9: ['packets-time-teach.html#preset=elapsed_diff_g35', 'Find elapsed time'],
+    level10: ['packets-balance-teach.html#preset=one_step_add_sub', 'Balance an equation'],
+    level11: ['packets-number-line-teach.html#preset=integers_zero_g67', 'Add and subtract across zero'],
+    level12: ['packets-area-model-teach.html#preset=two_by_2d', 'Model the distributive property'],
+    level13: ['packets-balance-teach.html#preset=two_step_algebra', 'Solve a two-step equation'],
+    level14: ['packets-coord-teach.html#preset=slope_two_points_g78', 'Find slope from two points'],
+    level15: ['packets-coord-teach.html#preset=linear_systems_g89', 'Graph the intersection of two lines'],
+    level16: ['packets-math-secondary.html#strand=rational&unit=ms_rat_u9&mode=practice', 'Exponents and scientific notation'],
+    level17: ['packets-math-secondary.html#strand=algebra&unit=ms_alg_u10&mode=practice', 'Quadratics and factoring'],
+    level18: ['packets-geom-teach.html#preset=geom_pythagorean_g89', 'Use the Pythagorean theorem'],
+    level19: ['packets-data-teach.html#preset=dot-center', 'Find the mean and median on a dot plot'],
+    level20: ['packets-ratio-teach.html#preset=percent_of_qty_g67', 'Find a percent of a quantity'],
     secondary: ['packets-math-secondary.html', 'Secondary math practice studio']
   };
 
   // Every Guided Math Pathway step maps to a playable Story Trail math set AND keeps
   // its companion visual Teach Studio link visible so learners are never hard-blocked.
   var math = {
-    1: ['Make-10 & Early Number Jumps', '4 + 6, 7 + 6', 'Practice the jumps to and past ten here. Use the blocks to build 16 and 24.', ['blocks']],
+    1: ['Make-10 & Early Number Jumps', '4 + 6, 7 + 6', 'Practice jumps to and past ten. For 7 + 6, use 3 to make ten, then add the other 3.', ['blocks']],
     2: ['Tens, Ones & Place-Value Trading', '20 + 14, 50 + 3, 35 - 7, 40 + 21', 'Practice composing and regrouping tens and ones here. Open the place value lesson to trade ten ones for a ten.', ['blocks']],
     3: ['Open Number-Line Addition & Subtraction', '14 + 18, 42 - 17, 23 + 25, 36 - 17', 'Practice the sums and differences here. Trace each jump on the number line.', ['jumps']],
     4: ['Three-Digit Place Value & Hundreds Trading', '200 + 40, 305 + 10, 420 - 100, 150 + 50', 'Practice hundreds and tens combinations here. Use the place value lesson to trade ten tens for a hundred.', ['blocks']],
@@ -107,6 +127,20 @@
     8: ['Comparing & Adding Fractions Visually', '1/2, 2/3, 3/4, 3/6, 2/4, 4/8, 3/8, 4/6', 'Compare and match benchmark fractions on equal-whole bars here, or open the visual strips to add unlike fractions.', ['strips', 'sums']],
     9: ['Analog Clocks, Elapsed Time & Fraction Lines', '15 + 20, 45 + 15, 30 + 15, 60 - 15, 60 - 25', 'Practice minute bridges to the next hour here. Open the clock lesson for analog hands and elapsed time.', ['clock', 'strips']],
     10: ['Balance-Scale 1- & 2-Step Equations', '9 - 4, 10 - 2, 8 ÷ 2, 12 ÷ 3, 7 + 3', 'Practice the inverse operations that isolate x here. Open the balance scale to keep both pans equal.', ['balance']],
+    11: ['HS RTI 1: Signed Integers & Rational Fractions', '3 - 8, 4 - 7, 9 - 2, 5 - 10', 'Warm up by crossing zero. Use the number line to check the direction of each jump.', ['level11']],
+    12: ['HS RTI 2: Expressions, Order of Operations & Distributive Property', '14 × 23, 25 × 16', 'Warm up with products. Split a factor into tens and ones, then use the area model to see the distributive property.', ['level12']],
+    13: ['HS RTI 3: Multi-Step Linear Equations', '15 - 3, 12 ÷ 3, 18 - 6, 12 ÷ 4, 20 - 8', 'Warm up with inverse operations. Use the balance scale to keep the equation equal at every step.', ['level13']],
+    14: ['HS RTI 4: Slope, Intercepts & Linear Graphing', '11 - 3, 5 - 1, 8 ÷ 4, 12 ÷ 3', 'Warm up with differences and division. On the graph, divide the vertical change by the horizontal change.', ['level14']],
+    15: ['HS RTI 5: Systems of Linear Equations', '2 × 3, 6 + 1, 10 - 3, 7 - 6', 'Warm up for substitution. Use the graph to check that the same point lies on both lines.', ['level15']],
+    16: ['HS RTI 6: Exponents, Radicals & Scientific Notation', '2 × 2, 4 × 2, 8 × 2, 10 × 10, 100 × 10', 'Warm up with repeated factors. Try writing each product as a power.', ['level16']],
+    17: ['HS RTI 7: Quadratics, Factoring & Vertex/Roots', '2 × 6, 3 × 4, 2 + 6, 3 + 4', 'Warm up with factor pairs. Which pair gives a product of 12 and a sum of 7? Try it with the quadratic.', ['level17']],
+    18: ['HS RTI 8: Geometry, Pythagorean Theorem & Right-Triangle Trig', '3 × 3, 4 × 4, 9 + 16, 5 × 5', 'Warm up by squaring side lengths. Compare the sum of the two smaller squares to the largest square.', ['level18']],
+    19: ['HS RTI 9: Data, Statistics & Probability', '4 + 8, 12 + 9, 21 ÷ 3, 9 - 4', 'Warm up with the values 4, 8 and 9. Compare the mean, the middle value and the range on a dot plot.', ['level19']],
+    20: ['HS RTI 10: SAT / PSAT Math Passport & Problem-Solving Readiness', '80 ÷ 10, 8 × 2, 80 - 16, 80 + 16', 'Warm up with ten percent of 80. Use it to compare a twenty percent decrease with a twenty percent increase.', ['level20']]
+  };
+
+  // Honor older lesson titles and their original facts after the sequence changed.
+  var legacyMath = {
     11: ['Bridge: Signed Integers on the Number Line', '10 - 4, 7 - 4, 12 - 5, 8 - 3, 15 - 7', 'Practice integer distance jumps here, or open the number line and choose Signed Integers Crossing 0.', ['jumps']],
     12: ['Bridge: Two-Digit Area Models & Rational Comparisons', '14 × 23, 25 × 16', 'Practice the products here. Use the area model to split each factor and the fraction bars to compare fractions.', ['area', 'strips']],
     13: ['Bridge: Multi-Step Equations & Inverse Operations', '15 - 3, 12 ÷ 3, 18 - 6, 12 ÷ 4, 20 - 8', 'Practice undoing constants and coefficients step by step here, or open the balance scale to model both sides.', ['balance']],
@@ -147,6 +181,12 @@
     var step = /^[1-9]\d?$/.test(number) ? Number(number) : 0;
     var isMath = pathway === 'math';
     var lesson = isMath ? math[step] : reading[step];
+    var previous = isMath && legacyMath[step];
+    var oldTitle = old && old[2];
+    var older = previous && (oldTitle === previous[0] || ((!title || oldTitle === 'Math Story Trail')
+      && source.words && normalizeMathFacts(source.words) === normalizeMathFacts(previous[1])
+      && normalizeMathFacts(source.words) !== normalizeMathFacts(lesson[1])));
+    if (older) lesson = previous;
     var subject = isMath ? 'math' : (step <= 10 ? 'phonics' : 'vocab');
     var skill = isMath && (step === 7 || step === 8) ? 'equivalent-fractions' : '';
     var matchesTitle = old && lesson && old[1] === number &&
@@ -182,6 +222,9 @@
       return source.pathway ? invalid(pathway) : null;
     }
 
+    var returnStep = older && step >= 14 ? ({ 15: 14, 16: 18, 17: 19 })[step] : step;
+    var mathReturn = returnStep ? ['packets-math-pathway.html#step=' + returnStep, 'Back to Guided Math Step ' + returnStep]
+      : ['packets-math-pathway.html', 'Back to Guided Math'];
     var result = {
       blocked: !words,
       title: 'Step ' + step + ': ' + lesson[0],
@@ -189,7 +232,10 @@
         ? 'Practice word meanings here. Return to Guided Reading for the full reading and grammar lesson.'
         : 'Practice words here. Return to Guided Reading to finish this step.'),
       links: isMath
-        ? lesson[3].map(function (key) { return studios[key]; }).concat([['packets-math-pathway.html#step=' + step, 'Back to Guided Math Step ' + step]])
+        ? lesson[3].map(function (key, index) {
+          if (!index && step <= 10 && (source.pathway || step === 1 || step === 7)) return studios['level' + step];
+          return studios[key];
+        }).concat([mathReturn])
         : [['packets-pathway.html#step=' + step, 'Guided Reading Step ' + step]],
       phrases: activity ? [activity[0]] : []
     };

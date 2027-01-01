@@ -664,7 +664,13 @@
             ],
             "correctAnswer": "A small set of steps you do the same way every time",
             "conceptLabel": "what a system is",
-            "studyKey": "question-1f428845f3"
+            "studyKey": "question-1f428845f3",
+            "optionFeedback": [
+              "A planner is a tool. What would you have to do with it each day for it to help?",
+              "A repeatable routine gives you a next step even on a busy day. The tools can be simple.",
+              "A promise sets an intention. What action would you repeat when the day gets busy?",
+              "An app can give a reminder. What happens each time you receive one?"
+            ]
           },
           {
             "type": "mcq",
@@ -677,7 +683,13 @@
             ],
             "correctAnswer": "Because external steps and supports cut what you must remember",
             "conceptLabel": "external supports and changing conditions",
-            "studyKey": "question-39885dcb36"
+            "studyKey": "question-39885dcb36",
+            "optionFeedback": [
+              "Effort is real. Why might a person who is trying hard still miss a step on a busy day?",
+              "Think about the moment you pack a bag. How could a checklist help even when no one is grading you?",
+              "A list, reminder or support can carry part of the memory load. You can use your effort on the task itself.",
+              "Effort and planning can work together. What could help a plan still work on a tiring day?"
+            ]
           },
           {
             "type": "mcq",
@@ -690,7 +702,13 @@
             ],
             "correctAnswer": "His routine changed, and he had his notebook each day",
             "conceptLabel": "observed routine and preparedness",
-            "studyKey": "question-9e449ba53c"
+            "studyKey": "question-9e449ba53c",
+            "optionFeedback": [
+              "Look for something Marcus does differently that another person could observe. What changed in his routine?",
+              "Check what Mr. Bell helped Marcus plan. Who carried out the steps each day?",
+              "Changing tools and changing a habit are different. Which repeated action helped with the notebook?",
+              "Marcus changed how he prepared. Having his notebook each day gave him evidence that the routine helped."
+            ]
           },
           {
             "type": "mcq",
@@ -703,7 +721,13 @@
             ],
             "correctAnswer": "The work got the kind of attention it needed",
             "conceptLabel": "thoughtful work",
-            "studyKey": "question-44dc66e9f9"
+            "studyKey": "question-44dc66e9f9",
+            "optionFeedback": [
+              "Thoughtful work means giving a task the attention it calls for. Different tasks can need different kinds of care.",
+              "A task you know well may take little time. How could you tell whether it still got enough attention?",
+              "An adult can help, but what could a learner do independently to check the quality of the work?",
+              "A date tells when the task was finished. What would tell you about the care that went into it?"
+            ]
           },
           {
             "type": "mcq",
@@ -716,7 +740,13 @@
             ],
             "correctAnswer": "Fix the system by checking which part of it failed",
             "conceptLabel": "fix the system",
-            "studyKey": "question-f64979a679"
+            "studyKey": "question-f64979a679",
+            "optionFeedback": [
+              "Forgetting the check is already the problem. What could remind you without relying on memory alone?",
+              "If the same step keeps getting missed, what information is that pattern giving you?",
+              "A missed check points to a part you can adjust. You might connect it to a routine you already remember.",
+              "Some steps may already work. Which smaller change could you test before replacing everything?"
+            ]
           },
           {
             "type": "shortAnswer",

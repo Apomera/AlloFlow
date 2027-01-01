@@ -22,6 +22,45 @@
 
 .editor-panel { margin-top: 0.75rem; }
 .editor-panel h3 { margin-top: 0; }
+.editor-panel .pipe-card-fields.fraction-fields,
+.fraction-body, .fraction-inputs, .fraction-sample {
+  display: grid;
+  gap: .65rem;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.fraction-fields .pipe-cell, .fraction-fields input, .fraction-fields select, .fraction-fields textarea {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.fraction-fields textarea { min-height: 4.75rem; resize: vertical; font: inherit; line-height: 1.45; padding: .65rem; }
+.fraction-inputs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.fraction-help summary { cursor: pointer; min-height: 44px; font-weight: 650; padding-block: .65rem; }
+.fraction-help .pipe-cell { margin-bottom: .65rem; }
+.fraction-sample {
+  padding: .75rem;
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: .6rem;
+  border: 1px solid var(--line);
+  font-size: .93rem;
+  overflow-wrap: anywhere;
+}
+.fraction-sample p { margin: 0; }
+.fraction-strip { display: grid; grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); align-items: center; gap: .4rem; }
+.fraction-cells { display: flex; border: 1px solid currentColor; height: 1.4rem; }
+.fraction-cells > span { flex: 1 0 0; }
+.fraction-cells > span + span { border-inline-start: 1px solid currentColor; }
+.fraction-cells .filled { background: var(--accent); box-shadow: inset 0 0 0 1px var(--surface); }
+.fraction-error { border-inline-start: .3rem solid var(--ink); font-weight: 650; }
+.editor-panel .pipe-bulk-fold > label { display: block; font-weight: 700; margin-top: .6rem; }
+@media (max-width: 32rem) {
+  .fraction-strip { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+}
+@media (forced-colors: active) {
+  .fraction-cells .filled { background-color: Highlight; forced-color-adjust: none; }
+}
 
 .paper-manip-fold { margin-top: 1.1rem; padding: 0.75rem 1rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
 .paper-manip-fold > summary { cursor: pointer; font-weight: 700; color: var(--ink); min-height: 2.75rem; display: flex; align-items: center; gap: 0.55rem; list-style: none; }

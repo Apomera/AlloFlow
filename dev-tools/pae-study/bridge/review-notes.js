@@ -9,7 +9,10 @@ let edits = 0;
 function knownItems(code) {
   const lang = languages.find(item => item.code === code);
   const keys = [...Object.keys(ui[code]), ...['libraryNote','voiceNote'].filter(key => lang[key])];
-  return new Set([...keys.map(id => 'text.' + id), ...words.map(([id]) => 'word.' + id), ...replies.map(([id]) => 'choice.' + id)]);
+  return new Set([
+    ...keys.map(id => 'text.' + id), ...words.map(([id]) => 'word.' + id), ...replies.map(([id]) => 'choice.' + id),
+    ...recordingSections.flatMap(group => group.items.map(item => item.id))
+  ]);
 }
 function updateReview(row) {
   const { code, id } = rowInfo.get(row);
@@ -19,7 +22,7 @@ function updateReview(row) {
   row.classList.toggle('checked', marked?.result === 'clear');
   row.querySelector('.printed-note').textContent = marked ?
     verdicts.get(marked.result) + (marked.note ? '\n' + marked.note : '') : '';
-  const note = row.querySelector('textarea');
+  const note = row.querySelector('.note-tools textarea');
   if (note) note.hidden = !needs;
 }
 function addFields(row) {
@@ -42,6 +45,7 @@ function addFields(row) {
   function remember() {
     edits++;
     el('note-notice').textContent = '';
+    el('script-notice').textContent = '';
     if (select.value) entries.set(id, { result: select.value, note: note.hidden ? '' : note.value });
     else entries.delete(id);
     updateReview(row);
@@ -68,7 +72,8 @@ function filterRows(keep) {
   const filter = el('filter').value;
   const query = el('find-item').value.trim().normalize().toLowerCase();
   const items = draft.get(el('language').value);
-  const rows = Array.from(el('rows').children);
+  const recording = selectedRecordings();
+  const rows = Array.from(el(recording ? recording.panel + '-rows' : 'rows').children);
   let clear = 0, flagged = 0, shown = 0;
   for (const row of rows) {
     const info = rowInfo.get(row);
@@ -79,7 +84,7 @@ function filterRows(keep) {
     row.hidden = row !== keep && (!info.match.includes(query) || (filter === 'pending' && !!result) || (filter === 'flagged' && !needs));
     if (!row.hidden) {
       shown++;
-      if (el('review-notes').open) addFields(row);
+      if (!recording && el('review-notes').open) addFields(row);
       if (row !== keep) updateReview(row);
     }
   }
@@ -112,6 +117,7 @@ el('save-notes').onclick = () => {
 // Build the counts and next action from the same IDs as the current edition.
 function reviewProgress(message = '') {
   stop();
+  clearFlaggedScript();
   const list = el('progress-list');
   list.replaceChildren();
   for (const lang of languages) {
@@ -152,14 +158,20 @@ function reviewProgress(message = '') {
     button.setAttribute('aria-label', button.textContent + ' · ' + englishName);
     button.onclick = () => {
       el('language').value = code;
-      el('section').value = priority.includes(id) ? 'first' :
+      const recording = recordingSections.find(group => id?.startsWith(group.key + '.'));
+      el('section').value = recording ? recording.key : priority.includes(id) ? 'first' :
         id?.startsWith('word.') ? 'words' : id?.startsWith('choice.') ? 'replies' : 'all';
       el('filter').value = !id ? 'all' : issue ? 'flagged' : 'pending';
       el('overview').hidden = true;
       el('individual').hidden = false;
       el('review-notes').open = true;
       render();
-      el('heading').focus();
+      // The notes controls can fill a phone screen. Put the selected recordings within reach.
+      if (recording) {
+        const summary = el(recording.panel + '-summary');
+        summary.focus();
+        summary.scrollIntoView?.({ block:'start' });
+      } else el('heading').focus();
     };
     action.append(button);
     row.append(label, counts('Start and safety', priority), counts('All items', all), action);
@@ -176,7 +188,176 @@ el('back-to-review').onclick = () => {
   el('individual').hidden = false;
   el('show-progress').focus();
 };
-el('print-overview').onclick = () => window.print();
+function clearFlaggedScript() {
+  document.body.classList.remove('printing-flagged-script');
+  const sheet = el('flagged-script-sheet');
+  if (sheet) {
+    sheet.hidden = true;
+    sheet.replaceChildren();
+  }
+}
+function flaggedRecordingItems(code) {
+  const entries = draft.get(code);
+  const langObj = languages.find(item => item.code === code);
+  if (!entries || !langObj) return [];
+  const usesExtraAudio = typeof langObj.extraAudio === 'boolean'
+    ? langObj.extraAudio
+    : (typeof langObj.libraryRecorded === 'boolean' ? !langObj.libraryRecorded : !langObj.recorded);
+  const localPrompts = localRecordings[code] || {};
+  const firstSet = new Set(first);
+  const items = [];
+  const pushIfFlagged = (id, section, english, local, localLang, localDir, audioFile) => {
+    const marked = entries.get(id);
+    if (!marked || (marked.result !== 'sound' && marked.result !== 'both')) return;
+    items.push({
+      id,
+      section,
+      verdict: marked.result,
+      english: english || '',
+      local: local || '',
+      localLang,
+      localDir,
+      note: (marked.note || '').trim(),
+      audioFile: audioFile || ''
+    });
+  };
+  for (const key of first) {
+    const file = code === 'en' ? (recordings[key] || '') : (localPrompts[key] || '');
+    pushIfFlagged('text.' + key, 'Start and safety', ui.en[key], ui[code]?.[key], code, langObj.dir, file);
+  }
+  if (langObj.voiceNote) {
+    pushIfFlagged('text.voiceNote', 'Start and safety',
+      'Guided phrases and core instructions include recorded English and home-language audio (draft synthetic speech awaiting fluent review). Additional prompts use voices installed on this device.',
+      langObj.voiceNote, code, langObj.dir, '');
+  }
+  if (langObj.libraryNote) {
+    pushIfFlagged('text.libraryNote', 'Start and safety', 'The full study library opens in English.', langObj.libraryNote, code, langObj.dir, '');
+  }
+  for (const key of Object.keys(ui.en)) {
+    if (firstSet.has(key)) continue;
+    const file = code === 'en' ? (recordings[key] || '') : (localPrompts[key] || '');
+    pushIfFlagged('text.' + key, 'All interface text', ui.en[key], ui[code]?.[key], code, langObj.dir, file);
+  }
+  for (const [id, word] of words) {
+    const nativePattern = usesExtraAudio ? word.extraNative : word.native;
+    const file = code === 'en'
+      ? (word.audio || '')
+      : (langObj.recorded && nativePattern ? nativePattern.replace('@', code) : '');
+    const localText = code === 'en' ? (word.example || word.en) : (word.meaning?.[code] || '');
+    pushIfFlagged('word.' + id, 'Words and phrases', word.en, localText, code, langObj.dir, file);
+  }
+  for (const [key, label, spokenText, source] of replies) {
+    pushIfFlagged('choice.' + key, 'Spoken answer choices', label, spokenText, 'en', 'ltr', source || '');
+  }
+  for (const item of recordingSections[0].items) {
+    pushIfFlagged(item.id, 'Library audio guides', item.en, item.local?.[code] || '', code, langObj.dir, item.audio?.[code] || '');
+  }
+  for (const item of recordingSections[1].items) {
+    pushIfFlagged(item.id, 'Everyday math prompts', item.en, item.local?.[code] || '', code, langObj.dir, item.audio?.[code] || '');
+  }
+  return items;
+}
+function printFlaggedScript() {
+  stop();
+  clearFlaggedScript();
+  const code = el('language').value;
+  const langObj = languages.find(item => item.code === code);
+  const items = flaggedRecordingItems(code);
+  const notice = el('script-notice');
+  if (!items.length) {
+    notice.textContent = 'No items are flagged for re-recording in ' + langObj.englishName +
+      '. Mark items as Check audio or Check wording and audio first.';
+    return;
+  }
+  notice.textContent = '';
+  const sheet = el('flagged-script-sheet');
+  sheet.replaceChildren();
+  const eyebrow = make('p', 'AlloFlow · Learning Lab · Recording Script Only');
+  eyebrow.className = 'script-eyebrow';
+  const title = make('h2', 'Recording script · ' + langObj.englishName);
+  title.id = 'flagged-script-title';
+  if (langObj.name !== langObj.englishName) {
+    const native = make('bdi', langObj.name);
+    native.lang = langObj.code;
+    native.dir = langObj.dir;
+    title.append(native);
+  }
+  title.append(document.createTextNode(' · ' + items.length + (items.length === 1 ? ' flagged item' : ' flagged items')));
+  const lead = make('p', 'Items flagged for re-recording only (Check audio / Check wording and audio). Unchecked, clear, and wording-only items are omitted. Leave out learner names.');
+  lead.className = 'script-lead';
+  const table = make('table', '');
+  table.className = 'script-table';
+  table.setAttribute('aria-label', 'Flagged items for re-recording');
+  const thead = make('thead', '');
+  const headRow = make('tr', '');
+  for (const [colIdx, colTitle] of ['Done', 'Item ID & section', 'English text', (code === 'en' ? 'English' : langObj.englishName) + ' script & note'].entries()) {
+    const th = make('th', colTitle);
+    th.scope = 'col';
+    if (colIdx === 0) th.className = 'script-check';
+    headRow.append(th);
+  }
+  thead.append(headRow);
+  const tbody = make('tbody', '');
+  tbody.id = 'flagged-script-rows';
+  for (const item of items) {
+    const tr = make('tr', '');
+    tr.dataset.scriptId = item.id;
+    tr.dataset.scriptSection = item.section;
+    const checkCell = make('td', '');
+    checkCell.className = 'script-check';
+    const box = make('span', '');
+    box.className = 'check-box';
+    box.setAttribute('aria-hidden', 'true');
+    checkCell.append(box);
+
+    const metaCell = make('td', '');
+    metaCell.className = 'script-meta';
+    const idCode = make('code', item.id);
+    idCode.className = 'script-id';
+    const secSpan = make('span', item.section);
+    secSpan.className = 'script-section';
+    const verdictSpan = make('span', verdicts.get(item.verdict));
+    verdictSpan.className = 'script-verdict';
+    metaCell.append(idCode, secSpan, verdictSpan);
+    if (item.audioFile) {
+      const audioSpan = make('span', item.audioFile);
+      audioSpan.className = 'script-audio';
+      metaCell.append(audioSpan);
+    }
+
+    const enCell = make('td', '');
+    enCell.className = 'script-en';
+    const enSpan = make('span', item.english);
+    enSpan.className = 'script-text';
+    enSpan.lang = 'en';
+    enSpan.dir = 'ltr';
+    enCell.append(enSpan);
+
+    const localCell = make('td', '');
+    localCell.className = 'script-local';
+    const localSpan = make('span', item.local);
+    localSpan.className = 'script-text';
+    localSpan.lang = item.localLang;
+    localSpan.dir = item.localDir;
+    localCell.append(localSpan);
+    if (item.note) {
+      const noteEl = make('p', (item.verdict === 'both' ? 'Suggested wording / note: ' : 'Audio note: ') + item.note);
+      noteEl.className = 'script-note';
+      noteEl.dir = 'auto';
+      localCell.append(noteEl);
+    }
+    tr.append(checkCell, metaCell, enCell, localCell);
+    tbody.append(tr);
+  }
+  table.append(thead, tbody);
+  sheet.append(eyebrow, title, lead, table);
+  sheet.hidden = false;
+  document.body.classList.add('printing-flagged-script');
+  window.print();
+}
+el('print-overview').onclick = () => { clearFlaggedScript(); window.print(); };
+el('print-flagged-script').onclick = printFlaggedScript;
+window.addEventListener('afterprint', clearFlaggedScript);
 el('load-notes').onclick = () => { stop(); el('file-notes').click(); };
 el('file-notes').onchange = async event => {
   const files = Array.from(event.target.files);

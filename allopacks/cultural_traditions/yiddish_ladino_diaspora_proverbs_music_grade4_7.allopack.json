@@ -1,0 +1,827 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Proverbs, Lullabies & Bridges — Yiddish & Ladino Diaspora Languages, Folktales & Music",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 4–7 Yiddish & Ladino/Sephardic cultural and linguistic UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "4th–7th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Religious Studies (honoring Ashkenazi Yiddish & Sephardic Ladino Jewish diaspora pluralism objectively); ACTFL World-Readiness Standards (Hebrew-script Yiddish vowels & Romance Ladino bridges); UDL Guidelines 3.0",
+    "createdAt": "2027-01-01T01:32:08.004Z",
+    "updatedAt": "2027-01-01T01:32:08.004Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Ashkenazi Yiddish and Sephardic Ladino cultural brokers or fluent Yiddish and Ladino/Spanish translators. Before classroom or community distribution, confirm YIVO Yiddish orthography, Aki Yerushalayim Ladino notes, and respectful representation of Jewish diaspora diversity.",
+      "requiredReviewers": [
+        "Yiddish Educator / Cultural Broker & Native Yiddish Translator (YIVO orthography)",
+        "Sephardic / Ladino (Judeo-Spanish) Cultural Broker & Linguist"
+      ],
+      "verificationChecklist": [
+        "Confirm YIVO-standard Yiddish Unicode spelling (including vowel letters ע, אַ, אָ, י, ו, װ) and natural Grade 4–7 Yiddish definitions.",
+        "Confirm respectful, accurate representation of Sephardic Ladino (Judeo-Spanish) vocabulary, romansas, and Aki Yerushalayim spelling notes alongside Spanish bridges.",
+        "Verify balanced Ashkenazi and Sephardic cultural pluralism without flattening Jewish heritage into a single region.",
+        "Review upcoming Klezmer Woodcut & Mediterranean Ceramic artwork brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Celebrates Jewish diaspora multilingualism across Europe and the Mediterranean — contrasting how Yiddish writes a Germanic language using Hebrew letters as a full vowel alphabet while Ladino (Judeo-Spanish) weaves 15th-century Spanish with Hebrew, Turkish, Greek, and Arabic musicality!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Ashkenazi Yiddish & Sephardic Ladino (Judeo-Spanish) Diaspora Heritage",
+    "languages": [
+      "English",
+      "Yiddish",
+      "Spanish (Latin America)"
+    ],
+    "pedagogicalFraming": "comparative-academic-and-heritage",
+    "artStylePlan": "Klezmer Woodcut Printmaking & Sephardic Mediterranean Ceramic Tile Folk-Art (warm indigo, violin mahogany, saffron gold, olive green, cream parchment, zero Yiddish/Ladino/English text)",
+    "publicSchoolGuidance": "Uses objective, descriptive third-person framing aligned with NCSS C3 World History and Linguistics — exploring how diaspora languages blend scripts, trade-route vocabulary, proverbs, and folk music across Ashkenazi and Sephardic communities."
+  },
+  "sourceTopic": "Proverbs, Lullabies & Bridges: Yiddish & Ladino Diaspora Languages, Folktales & Music",
+  "history": [
+    {
+      "id": "yl-directions",
+      "type": "directions",
+      "title": "Explore Yiddish & Ladino Diaspora Languages, Proverbs & Music",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nDid you know that the same Hebrew alphabet can write **two totally different language families** — AND that Jewish communities across Eastern Europe and the Mediterranean nurtured two beloved sister diaspora languages: **Yiddish** (`ייִדיש`) and **Ladino** (*Judeo-Spanish*)?\n\n1. Read or listen to **Two Diaspora Languages, One Alphabet Surprise & Joyful Music**.\n2. Explore **Yiddish & Ladino / Spanish Word Bank** — switch between **Yiddish (RTL Hebrew script)** and **Spanish/Ladino**, notice how Yiddish uses Hebrew letters (`ע`, `אַ`, `אָ`) as full vowels, and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword**!\n3. Keep **Yiddish vs. Ladino: Scripts, Roots & Musical Bridges** open as a visual decoder.\n4. Sort the linguistic and musical clues in **Sort Yiddish, Ladino & Diaspora Heritage** and click **Why?**.\n5. Practice **Diaspora Linguistics Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Proverb & Music Bridge Postcard**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Yiddish and Sephardic/Ladino cultural brokers and fluent translators before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "yl-goal-match",
+            "label": "Win Matching in Yiddish, Spanish (Latin America), or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "yl-glossary"
+          },
+          {
+            "id": "yl-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "yl-glossary"
+          },
+          {
+            "id": "yl-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "yl-goal-yiddish",
+            "label": "I explained how Yiddish uses Hebrew letters as full vowels and how Ladino bridges Spanish and Mediterranean cultures",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "yl-reading"
+          },
+          {
+            "resourceRef": "yl-glossary"
+          },
+          {
+            "resourceRef": "yl-anchor"
+          },
+          {
+            "resourceRef": "yl-sort"
+          },
+          {
+            "resourceRef": "yl-frames"
+          },
+          {
+            "resourceRef": "yl-memory"
+          },
+          {
+            "resourceRef": "yl-quiz"
+          },
+          {
+            "resourceRef": "yl-faq"
+          },
+          {
+            "resourceRef": "yl-challenge"
+          },
+          {
+            "resourceRef": "yl-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • Yiddish RTL alphabet, Ladino/Sephardic heritage & music"
+    },
+    {
+      "id": "yl-reading",
+      "type": "simplified",
+      "title": "Two Diaspora Languages, One Alphabet Surprise & Joyful Music",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": "## Two Diaspora Languages, One Alphabet Surprise & Joyful Music\n\nFor over a thousand years, Jewish communities living across Europe, North Africa, and the Ottoman Mediterranean created vibrant **fusion languages** that blended local speech with Hebrew vocabulary, witty proverbs, and unforgettable folk music. Exploring **Yiddish** (Ashkenazi heritage of Central and Eastern Europe) alongside **Ladino** (*Judeo-Spanish*, Sephardic heritage of Spain, Greece, Turkey, Morocco, and the Balkans) reveals how joyfully languages travel and adapt!\n\n### Yiddish: Hebrew Letters Transformed Into a Full Vowel Alphabet\nIn **Hebrew**, vowels are usually small dots (*nikud*) tucked below consonants. When **Yiddish** (`ייִדיש`) speakers wrote their Germanic-rooted language from **right to left (←)** in Hebrew letters, they ingeniously turned silent Hebrew letters into **full vowel letters**! In Yiddish, **`ע`** (*ayin*) always sounds like **E**, **`אַ`** sounds like **A**, **`אָ`** sounds like **O**, **`י`** sounds like **I**, and **`ו`** sounds like **U**! Look at **Mentsh (`מענטש`)** — even if you only know Hebrew letters, you can sound out M-E-N-T-SH (*a person of deep integrity and kindness*) straight off the page! Everyday English even borrowed Yiddish words like *bagel*, *klutz*, *kvell*, and *schmooze* (`שמועס`)!\n\n### Ladino (Judeo-Spanish): Songs Across the Mediterranean\nAfter Sephardic Jewish families carried 15th-century Castilian Spanish across the Mediterranean to Salonika, Istanbul, Sarajevo, and Jerusalem, their language — **Ladino** (or *Judezmo*) — blossomed by weaving Spanish grammar with Hebrew, Turkish, Greek, and Arabic words! Today, Ladino is widely written in phonetic Latin spelling (such as *Aki Yerushalayim*) while preserving treasured **konsejas** (humorous wisdom folktales) and lyrical **romansas** and **kantigas** sung with *oud* lute and frame drum.\n\n### Klezmer Violins & Sephardic Lutes\nWhether celebrating with exuberant **Klezmer** (`קלעזמער`) clarinet-and-violin dance tunes or singing soulful Sephardic **romansas** around a family table with **Bobe** (`באָבע`) or **Nona** (grandmother), both traditions prove that music and proverbs keep memory alive across oceans.",
+      "meta": "Grades 4–7 • Ashkenazi Yiddish & Sephardic Ladino heritage"
+    },
+    {
+      "id": "yl-glossary",
+      "type": "glossary",
+      "title": "Yiddish & Ladino / Spanish Word Bank",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": [
+        {
+          "term": "Mentsh (Person of Integrity)",
+          "def": "A truly decent, honorable, compassionate person you can count on — celebrated in Yiddish as the highest compliment you can give someone.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "mentsh",
+          "syllables": [
+            "mentsh"
+          ],
+          "stressedSyllable": 0,
+          "example": "Helping a new classmate find their room without being asked is acting like a real mentsh!",
+          "translations": {
+            "Yiddish": {
+              "term": "מענטש",
+              "definition": "אַן ערלעכער, גוטהאַרציקער און פֿאַרלעסלעכער מענטש מיט גוטע מידות.",
+              "transliteration": "mentsh"
+            },
+            "Spanish (Latin America)": {
+              "term": "Integridad",
+              "definition": "Persona honrada, bondadosa y digna de confianza (en ladino: bwen benadam).",
+              "transliteration": "een-teh-gree-DAHD"
+            }
+          },
+          "etymology": "Spot Yiddish ע functioning as a full vowel letter \"e\" right inside מ-ע-נ-ט-ש!",
+          "roots": [
+            {
+              "root": "ע = E",
+              "lang": "Yiddish",
+              "meaning": "full vowel letter in Hebrew script"
+            }
+          ]
+        },
+        {
+          "term": "Naches / Alegriya (Deep Pride & Joy)",
+          "def": "Warm, overflowing joy and heartfelt pride — especially the gladness elders feel watching young people grow kind and curious.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "NAH-khes / ah-leh-GREE-yah",
+          "syllables": [
+            "nah",
+            "khes"
+          ],
+          "stressedSyllable": 0,
+          "example": "Seeing grandchildren share music together brings grandparents deep naches and alegriya.",
+          "translations": {
+            "Yiddish": {
+              "term": "נחת",
+              "definition": "טיפֿע פֿרײד, שטאָלץ און וואַרעמע צופֿרידנקײט פֿון ליבע מענטשן.",
+              "transliteration": "NAH-khes"
+            },
+            "Spanish (Latin America)": {
+              "term": "Alegría",
+              "definition": "Gozo profundo y orgullo cariñoso compartido en familia (en ladino: alegriya).",
+              "transliteration": "ah-leh-GREE-ah"
+            }
+          },
+          "etymology": "Yiddish keeps the traditional Hebrew spelling נחת (from Hebrew root נ-ו-ח, rest/contentment)!"
+        },
+        {
+          "term": "Shmues / Konseja (Warm Talk & Tale)",
+          "def": "Friendly, unhurried conversation (Yiddish shmues — source of English \"schmooze\"!) and wise Sephardic folktales (Ladino konseja).",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "shmooz / kohn-SEH-hah",
+          "syllables": [
+            "kohn",
+            "seh",
+            "hah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Neighbors lingered on the front steps for a friendly shmues and shared a clever konseja folktale.",
+          "translations": {
+            "Yiddish": {
+              "term": "שמועס",
+              "definition": "אַ פֿרײַנדלעכער, וואַרעמער געשפּרעך צווישן חבֿרים און שכנים.",
+              "transliteration": "shmooz"
+            },
+            "Spanish (Latin America)": {
+              "term": "Conseja",
+              "definition": "Cuento popular lleno de ingenio, humor y sabiduría comunitaria (en ladino: konseja).",
+              "transliteration": "kohn-SEH-hah"
+            }
+          },
+          "etymology": "English \"schmooze\" comes directly from Yiddish שמועס (which itself traces to Hebrew shmuot, news/reports)!"
+        },
+        {
+          "term": "Klezmer & Romansa (Folk Music)",
+          "def": "Iconic diaspora musical traditions — joyous Ashkenazi Klezmer violin-and-clarinet dances and lyrical Sephardic Mediterranean romansa ballads.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "KLEZ-mer / roh-MAHN-sah",
+          "syllables": [
+            "klez",
+            "mer"
+          ],
+          "stressedSyllable": 0,
+          "example": "Klezmer musicians make clarinets laugh and sing, while Ladino romansas preserve centuries-old Mediterranean melodies.",
+          "translations": {
+            "Yiddish": {
+              "term": "קלעזמער",
+              "definition": "טראַדיציאָנעלע אַשכּנזישע פֿאָלקס־מוזיק מיט פֿידל, קלאַרנעט און פֿרײלעכע טענץ.",
+              "transliteration": "KLEZ-mer"
+            },
+            "Spanish (Latin America)": {
+              "term": "Romansa",
+              "definition": "Balada lírica tradicional sefardí cantada con laúd y pandero en ladino.",
+              "transliteration": "roh-MAHN-sah"
+            }
+          },
+          "etymology": "Klezmer combines Hebrew כלי (kli, vessel/instrument) + זמר (zemer, song) = \"vessel of song\"!",
+          "roots": [
+            {
+              "root": "כלי + זמר",
+              "lang": "Hebrew → Yiddish",
+              "meaning": "vessel + song (musician)"
+            }
+          ]
+        },
+        {
+          "term": "Sholem / Paz (Peace)",
+          "def": "Peace and warm greetings across both Ashkenazi (\"Sholem aleykhem!\") and Sephardic (\"Paz i salud!\") homes.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "SHOH-lem / pahs",
+          "syllables": [
+            "shoh",
+            "lem"
+          ],
+          "stressedSyllable": 0,
+          "example": "Classic Yiddish stories open with \"Sholem aleykhem!\" (peace upon you), answered warmly with \"Aleykhem sholem!\"",
+          "translations": {
+            "Yiddish": {
+              "term": "שלום",
+              "definition": "פֿרידן, רואיקײט און אַ וואַרעמער גרוס צווישן מענטשן.",
+              "transliteration": "SHOH-lem"
+            },
+            "Spanish (Latin America)": {
+              "term": "Paz",
+              "definition": "Armonía, tranquilidad y convivencia amistosa entre comunidades.",
+              "transliteration": "pahs"
+            }
+          },
+          "etymology": "Notice how Hebrew Shalom (שָׁלוֹם) keeps the exact same letters in Yiddish while adopting Ashkenazi melody \"Sholem\"!"
+        },
+        {
+          "term": "Bobe & Nona (Grandmother)",
+          "def": "Beloved family words for grandmother — Yiddish Bobe and Ladino Nona — keepers of recipes, proverbs, and lullabies.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "BOH-beh / NOH-nah",
+          "syllables": [
+            "boh",
+            "beh"
+          ],
+          "stressedSyllable": 0,
+          "example": "Every Friday, Bobe and Nona pass down stories and proverbs around warm kitchen tables.",
+          "translations": {
+            "Yiddish": {
+              "term": "באָבע",
+              "definition": "די מוטער פֿון טאַטן אָדער מאַמען — אָפֿט די היטערין פֿון מעשׂיות און משפּחה־טראַדיציעס.",
+              "transliteration": "BOH-beh"
+            },
+            "Spanish (Latin America)": {
+              "term": "Abuela",
+              "definition": "Madre del padre o de la madre, guardiana de historias y refranes (en ladino: nona).",
+              "transliteration": "ah-BWEH-lah"
+            }
+          },
+          "etymology": "Spot the komets-alef (אָ = \"o\") and final ayin (ע = \"e\") in Yiddish באָבע!"
+        },
+        {
+          "term": "Shprikhvort / Refrán (Proverb)",
+          "def": "A sharp, witty folk saying packed with humor and everyday ethical wisdom — central to both Yiddish and Ladino storytelling.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "SHPRIKH-vort / reh-FRAHN",
+          "syllables": [
+            "reh",
+            "frahn"
+          ],
+          "stressedSyllable": 1,
+          "example": "A famous Ladino refrán reminds us: \"De la boka sale la miel i la fiel\" (from the mouth comes honey or bitterness — choose kind words!).",
+          "translations": {
+            "Yiddish": {
+              "term": "שפּריכװאָרט",
+              "definition": "אַ קורצער, קלוגער פֿאָלקס־זאָג וואָס לערנט חכמה און הומאָר.",
+              "transliteration": "SHPRIKH-vort"
+            },
+            "Spanish (Latin America)": {
+              "term": "Refrán",
+              "definition": "Dicho popular breve lleno de sabiduría práctica y humor (refranes en ladino).",
+              "transliteration": "reh-FRAHN"
+            }
+          },
+          "etymology": "Yiddish שפּריכװאָרט literally combines \"speech\" + \"word\" (like German Sprichwort)!"
+        },
+        {
+          "term": "Khaver / Amigo (Friend)",
+          "def": "A close friend, study partner, or trusted neighbor who shares joy and helps carry challenges.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "KHAH-ver / ah-MEE-goh",
+          "syllables": [
+            "ah",
+            "mee",
+            "goh"
+          ],
+          "stressedSyllable": 1,
+          "example": "Learning alongside a good khaver or amigo turns tough puzzles into joyful teamwork.",
+          "translations": {
+            "Yiddish": {
+              "term": "חבר",
+              "definition": "אַ גוטער פֿרײַנד, שותּף צום לערנען און געטרײַער מיטגליד פֿון דער קהילה.",
+              "transliteration": "KHAH-ver"
+            },
+            "Spanish (Latin America)": {
+              "term": "Amigo",
+              "definition": "Compañero cercano que brinda apoyo, confianza y alegría compartida.",
+              "transliteration": "ah-MEE-goh"
+            }
+          },
+          "etymology": "Traces to Hebrew חָבֵר (chaver — friend/companion), linking Hebrew and Yiddish seamlessly!"
+        },
+        {
+          "term": "Savor & Grace (Kheynevdik / Savor)",
+          "def": "Warm charm, hospitality, and rich cultural flavor — felt in welcoming voices, music, and shared dishes.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "KHEY-nev-dik / sah-BOHR",
+          "syllables": [
+            "sah",
+            "bohr"
+          ],
+          "stressedSyllable": 1,
+          "example": "Ladino speakers admire a lively story or dish full of savor (\"flavor and heart\")!",
+          "translations": {
+            "Yiddish": {
+              "term": "חנעװדיק",
+              "definition": "פֿול מיט חן, וואַרעמקײט, ליבלעכקײט און גוטן טעם.",
+              "transliteration": "KHEY-nev-dik"
+            },
+            "Spanish (Latin America)": {
+              "term": "Sabor",
+              "definition": "Gusto, calidez y encanto cultural en la música, la comida y las historias (en ladino: savor).",
+              "transliteration": "sah-BOHR"
+            }
+          },
+          "etymology": "Yiddish חנעװדיק blends Hebrew חן (chen, grace) right onto a Germanic adjective ending -evdik — fusion language in action!"
+        },
+        {
+          "term": "Lider & Kantigas (Folk Songs & Lullabies)",
+          "def": "Cherished Yiddish lider and Sephardic Ladino kantigas preserving family stories, humor, and lullabies across generations.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "LEE-der / kahn-TEE-gahs",
+          "syllables": [
+            "kahn",
+            "tee",
+            "gahs"
+          ],
+          "stressedSyllable": 1,
+          "example": "Singing Yiddish lider and Ladino kantigas keeps endangered diaspora languages vibrant and alive for kids today.",
+          "translations": {
+            "Yiddish": {
+              "term": "לידער",
+              "definition": "פֿאָלקס־לידער, וויגלידער און מעלאָדיעס וואָס האַלטן די שפּראַך לעבעדיק.",
+              "transliteration": "LEE-der"
+            },
+            "Spanish (Latin America)": {
+              "term": "Cantigas",
+              "definition": "Canciones tradicionales y nanas que transmiten historia y cariño (en ladino: kantigas).",
+              "transliteration": "kahn-TEE-gahs"
+            }
+          },
+          "etymology": "Both Yiddish and Ladino are actively revitalized today by young musicians, poets, and educators worldwide!"
+        }
+      ],
+      "meta": "10 concepts • English, Yiddish (RTL Hebrew-script vowels) & Spanish/Ladino"
+    },
+    {
+      "id": "yl-anchor",
+      "type": "anchor-chart",
+      "title": "Yiddish vs. Ladino: Scripts, Roots & Musical Bridges",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "title": "Yiddish vs. Ladino: Scripts, Roots & Musical Bridges",
+        "layout": "columns",
+        "sections": [
+          {
+            "label": "1. YIDDISH (ASHKENAZI HERITAGE · ← RTL)",
+            "bullets": [
+              "Blends Germanic grammar with Hebrew & Slavic roots — written right-to-left in Hebrew script",
+              "Clever twist: Hebrew letters ע (E), אַ (A), אָ (O), י (I), ו (U) work as FULL vowel letters!"
+            ]
+          },
+          {
+            "label": "2. LADINO (SEPHARDIC HERITAGE · → LTR)",
+            "bullets": [
+              "Preserves 15th-century Judeo-Spanish enriched with Hebrew, Turkish, Greek & Arabic words",
+              "Famous for konseja folktales, witty refranes (proverbs), and Mediterranean romansa ballads"
+            ]
+          },
+          {
+            "label": "3. LIVING DIASPORA PLURALISM",
+            "bullets": [
+              "Honors Jewish heritage across Central/Eastern Europe AND Spain, Turkey, Greece & North Africa",
+              "Everyday English borrowed Yiddish words like bagel, mentsh & schmooze!"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Yiddish full vowels, Ladino Mediterranean bridge & music"
+    },
+    {
+      "id": "yl-sort",
+      "type": "concept-sort",
+      "title": "Sort Yiddish, Ladino & Diaspora Heritage",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "categories": [
+          {
+            "id": "yl-cat-yiddish",
+            "label": "Yiddish & Ashkenazi Heritage",
+            "color": "bg-indigo-500"
+          },
+          {
+            "id": "yl-cat-ladino",
+            "label": "Ladino & Sephardic Heritage",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "yl-cat-shared",
+            "label": "Shared Fusion & Community Values",
+            "color": "bg-emerald-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "yl-s1",
+            "content": "Using the Hebrew letter ע (ayin) as a full \"E\" vowel to spell Mentsh (מענטש) from right to left.",
+            "categoryId": "yl-cat-yiddish",
+            "explanation": "Yiddish transformed Hebrew letters into a full vowel alphabet!"
+          },
+          {
+            "id": "yl-s2",
+            "content": "Dancing to joyful clarinet-and-violin Klezmer (קלעזמער) melodies from Central and Eastern Europe.",
+            "categoryId": "yl-cat-yiddish",
+            "explanation": "Klezmer means \"vessel of song\" and anchors Ashkenazi celebratory music."
+          },
+          {
+            "id": "yl-s3",
+            "content": "Tracing everyday English \"schmooze\" directly back to Yiddish shmues (שמועס, friendly chat).",
+            "categoryId": "yl-cat-yiddish",
+            "explanation": "Yiddish enriched everyday American English with expressive words like schmooze and mentsh."
+          },
+          {
+            "id": "yl-s4",
+            "content": "Singing lyrical Mediterranean romansas and kantigas accompanied by oud lute and frame drum.",
+            "categoryId": "yl-cat-ladino",
+            "explanation": "Sephardic Ladino ballads preserve centuries of Spanish and Mediterranean music."
+          },
+          {
+            "id": "yl-s5",
+            "content": "Weaving 15th-century Spanish together with Hebrew, Turkish, Greek, and Arabic vocabulary (Ladino).",
+            "categoryId": "yl-cat-ladino",
+            "explanation": "Ladino flourished across Salonika, Istanbul, Sarajevo, Morocco, and Jerusalem."
+          },
+          {
+            "id": "yl-s6",
+            "content": "Listening to Nona tell a witty konseja folktale full of savor (flavor and warmth).",
+            "categoryId": "yl-cat-ladino",
+            "explanation": "Konsejas and refranes carry humor and ethical wisdom across Sephardic homes."
+          },
+          {
+            "id": "yl-s7",
+            "content": "Blending Hebrew vocabulary (like Sholem, Khaver, and Naches) naturally with local grammar.",
+            "categoryId": "yl-cat-shared",
+            "explanation": "Both Yiddish and Ladino are joyful fusion languages carrying Hebrew heritage roots."
+          },
+          {
+            "id": "yl-s8",
+            "content": "Sharing witty proverbs (Shprikhvort / Refrán) around family tables to teach kindness and humility.",
+            "categoryId": "yl-cat-shared",
+            "explanation": "Proverbs anchor intergenerational teaching in both Ashkenazi and Sephardic families."
+          },
+          {
+            "id": "yl-s9",
+            "content": "Celebrating young musicians and students revitalizing endangered diaspora songs today.",
+            "categoryId": "yl-cat-shared",
+            "explanation": "Both Yiddish and Ladino are living heritage languages celebrated worldwide today!"
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "yl-frames",
+      "type": "sentence-frames",
+      "title": "Yiddish & Ladino Diaspora Linguistics Talk Frames",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "Yiddish writes a Germanic language in Hebrew letters by turning letters like ____ into ____.",
+            "studyKey": "yiddish-vowels"
+          },
+          {
+            "text": "Ladino (Judeo-Spanish) shows the history of Mediterranean trade and migration because it blends ____ with ____.",
+            "studyKey": "ladino-fusion"
+          },
+          {
+            "text": "Comparing Ashkenazi ____ with Sephardic ____ reminds us that Jewish heritage spans ____.",
+            "studyKey": "diaspora-pluralism"
+          },
+          {
+            "text": "One Yiddish or Ladino word I loved learning — and why — is ____.",
+            "studyKey": "personal-bridge"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Global Linguist |\n|---|---|---|---|\n| Script & Fusion | Names 1 language | Explains Yiddish full vowels & Ladino Mediterranean fusion accurately | Connects script adaptation to migration and diaspora history |\n| Pluralistic Respect | Mentions 1 custom | Honors both Ashkenazi & Sephardic traditions distinctly | Integrates music, proverbs, and living revitalization accurately |"
+      },
+      "meta": "4 Grades 4–7 diaspora linguistics talk frames"
+    },
+    {
+      "id": "yl-memory",
+      "type": "memory-aid",
+      "title": "Remember Yiddish Full Vowels & Ladino Musical Bridges",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Yiddish Full Vowels & Ladino Musical Bridges",
+        "instructions": "Two memorable hooks for reading Yiddish vowels cleanly and remembering Klezmer vs. Romansa!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Yiddish turns Hebrew letters ע (E), אַ (A), אָ (O), י (I), ו (U) into full vowels. Ladino blends 15th-century Spanish with Hebrew and Mediterranean vocabulary.",
+        "lessonRef": {
+          "resourceId": "yl-reading",
+          "title": "Two Diaspora Languages, One Alphabet Surprise & Joyful Music"
+        },
+        "cards": [
+          {
+            "id": "yl-ma-vowels",
+            "target": "Decoding Yiddish full vowel letters inside Hebrew script",
+            "essentialFacts": [
+              "ע = E (like in מענטש, mentsh).",
+              "אַ = A, אָ = O (like in באָבע, bobe), י = I, ו = U."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Look for the \"E-smile\" letter ע inside מענטש (M-E-N-T-SH) and קלעזמער (K-L-E-Z-M-E-R) — once you know ע = E, Yiddish words jump right off the page!",
+            "mapping": "Knowing that Yiddish writes vowels inline removes the biggest surprise for Hebrew-school and English readers alike.",
+            "scaffoldStarter": "In Yiddish, the Hebrew letter ע acts as the vowel ____, helping me read ____ right away!",
+            "scaffoldSteps": [
+              "Spot ע twice inside קלעזמער (Klezmer).",
+              "Try Matching in Yiddish mode with Transliteration On first!"
+            ],
+            "coachPrompts": [
+              "Why did Yiddish need full inline vowels even though Hebrew often omits nikud for adults?"
+            ],
+            "studentPrompt": "Sound out מענטש (mentsh) and באָבע (bobe) letter by letter from right to left!",
+            "reasoningPrompt": "What does Yiddish teach us about how one script can adapt to fit a totally different language family?",
+            "hookFact": {
+              "text": "Yiddish turned Hebrew letters like ע (E), אַ (A), and אָ (O) into full vowel letters.",
+              "sourceTitle": "Two Diaspora Languages, One Alphabet Surprise & Joyful Music"
+            }
+          },
+          {
+            "id": "yl-ma-duo",
+            "target": "Distinguishing Ashkenazi Yiddish vs. Sephardic Ladino heritage",
+            "essentialFacts": [
+              "Yiddish: Central/Eastern Europe, Klezmer, Bobe, mentsh.",
+              "Ladino: Spain & Mediterranean, Romansa/Kantigas, Nona, konseja."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "B-K vs. N-R: Bobe + Klezmer (Yiddish, Eastern Europe) alongside Nona + Romansa (Ladino, Mediterranean)!",
+            "mapping": "Pairing parallel family and music words honors both Ashkenazi and Sephardic diversity clearly.",
+            "scaffoldStarter": "Yiddish celebrates ____ music and ____ (grandmother), while Sephardic Ladino celebrates ____ ballads and ____!",
+            "scaffoldSteps": [
+              "Compare Yiddish באָבע (Bobe) with Ladino Nona.",
+              "Explore one shared Hebrew root (like Sholem / Khaver) bridging both!"
+            ],
+            "coachPrompts": [
+              "Why is it important to remember that Jewish communities span many continents, languages, and musical traditions?"
+            ],
+            "studentPrompt": "Share a proverb from your own family or invent a humorous proverb about kindness.",
+            "reasoningPrompt": "How do songs and proverbs help diaspora communities carry home with them wherever they travel?",
+            "hookFact": {
+              "text": "Yiddish (Ashkenazi) and Ladino (Sephardic) are sister Jewish diaspora languages spanning Europe and the Mediterranean.",
+              "sourceTitle": "Two Diaspora Languages, One Alphabet Surprise & Joyful Music"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • 2 UDL Yiddish & Ladino memory cues"
+    },
+    {
+      "id": "yl-quiz",
+      "type": "quiz",
+      "title": "Yiddish & Ladino Diaspora Heritage Check-In",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "How does Yiddish spelling (such as מענטש, mentsh) adapt the Hebrew alphabet differently from everyday adult Hebrew?",
+            "options": [
+              "It reverses the reading direction so words read strictly left-to-right",
+              "It turns specific Hebrew letters like ע (E), אַ (A), and אָ (O) into full inline vowel letters",
+              "It drops all consonant sounds and writes words using musical notes only",
+              "It switches completely to Greek letters for every syllable after the first"
+            ],
+            "correctAnswer": "It turns specific Hebrew letters like ע (E), אַ (A), and אָ (O) into full inline vowel letters",
+            "conceptLabel": "Yiddish vowel orthography",
+            "studyKey": "yiddish-vowels",
+            "optionFeedback": [
+              "Yiddish reads right-to-left (←) just like Hebrew!",
+              "Yes! Using letters like ע for E and אָ for O turns Hebrew script into a full vowel alphabet for Yiddish.",
+              "Yiddish writes both consonants and full vowels cleanly in Hebrew letters.",
+              "Yiddish uses the Hebrew alphabet throughout."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which mix of regional languages shaped Sephardic Ladino (Judeo-Spanish) as families settled across Salonika, Istanbul, and the Mediterranean?",
+            "options": [
+              "Old Norse, Irish Gaelic, and Icelandic sea-lore",
+              "Mandarin Chinese, Korean Hangul, and Japanese haiku",
+              "15th-century Castilian Spanish enriched with Hebrew, Turkish, Greek, and Arabic vocabulary",
+              "Swahili Bantu prefixes blended with Polynesian star-compass terms"
+            ],
+            "correctAnswer": "15th-century Castilian Spanish enriched with Hebrew, Turkish, Greek, and Arabic vocabulary",
+            "conceptLabel": "Ladino Mediterranean fusion",
+            "studyKey": "ladino-fusion",
+            "optionFeedback": [
+              "Old Norse and Irish belong to Northern Europe.",
+              "Mandarin, Korean, and Japanese belong to East Asia.",
+              "Yes! Ladino preserves rich Spanish roots woven with Hebrew and Mediterranean neighbors!",
+              "Swahili and Polynesian come from East Africa and the Pacific."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What does the celebratory musical term Klezmer (קלעזמער) literally mean from its Hebrew roots (kli + zemer)?",
+            "options": [
+              "Winter snow mountain peak",
+              "Knotted mountain highway cord",
+              "Starlight over a desert garden",
+              "Vessel (or instrument) of song"
+            ],
+            "correctAnswer": "Vessel (or instrument) of song",
+            "conceptLabel": "Klezmer etymology",
+            "studyKey": "diaspora-pluralism",
+            "optionFeedback": [
+              "Snow mountain is Tibetan Gang Ri.",
+              "Knotted highway cord is Andean Quipu.",
+              "Klezmer comes directly from Hebrew כלי (vessel/instrument) + זמר (song)!",
+              "Yes! Klezmer literally means \"vessel of song\" — describing both the musician and the joyful dance music!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Why does pairing Yiddish and Ladino together give students a fuller picture of Jewish history and global culture?",
+            "options": [
+              "Because it honors both Ashkenazi European and Sephardic Mediterranean communities, languages, and musical traditions",
+              "Because Yiddish and Ladino are identical dialects spoken only in one small mountain town",
+              "Because neither language ever borrowed vocabulary from surrounding neighbors",
+              "Because both languages stopped being sung or taught more than five hundred years ago"
+            ],
+            "correctAnswer": "Because it honors both Ashkenazi European and Sephardic Mediterranean communities, languages, and musical traditions",
+            "conceptLabel": "Diaspora cultural pluralism",
+            "studyKey": "diaspora-pluralism",
+            "optionFeedback": [
+              "Yes! Pairing Yiddish and Ladino showcases global Jewish linguistic diversity across Europe and the Mediterranean!",
+              "Yiddish (Germanic) and Ladino (Romance) belong to two distinct European language branches!",
+              "Both languages are celebrated precisely for creatively blending Hebrew with local regional languages.",
+              "Both Yiddish and Ladino are actively sung, studied, and revitalized around the world today!"
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "English borrowed words like \"mentsh\" and \"schmooze\" from Yiddish and \"chocolate\" and \"tomato\" from Nahuatl. What borrowed words or family expressions live inside the way your own home talks?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • NCSS C3 & diaspora linguistics check"
+    },
+    {
+      "id": "yl-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Yiddish & Ladino",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": [
+        {
+          "question": "Wait — if I already know Spanish, can I understand Ladino?",
+          "answer": "Yes, you will recognize a HUGE amount of Ladino right away! Many words match Spanish closely (like paz, amigo, alegría), while others preserve poetic 15th-century sounds or delight you with Hebrew, Turkish, and Greek surprises."
+        },
+        {
+          "question": "Is Yiddish the same language as Hebrew?",
+          "answer": "No! Hebrew is a Semitic language, while Yiddish is a Germanic language that writes with Hebrew letters and weaves in rich Hebrew, Aramaic, and Slavic vocabulary — just like Persian uses Arabic script while belonging to the Indo-European family!"
+        },
+        {
+          "question": "Are Yiddish and Ladino still spoken today?",
+          "answer": "Yes! Hundreds of thousands of people speak Yiddish daily in Brooklyn, Jerusalem, Antwerp, and beyond, while artists, scholars, and families worldwide keep Ladino kantigas, poetry, and stories thriving today!"
+        }
+      ],
+      "meta": "3 Yiddish & Ladino linguistics FAQs"
+    },
+    {
+      "id": "yl-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Two Diaspora Bridges\" Proverb & Music Postcard",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Two Diaspora Bridges\" Proverb & Music Postcard",
+        "instructions": "Create an illustrated postcard pairing ONE Yiddish word (in accurate RTL Hebrew script + pronunciation) and ONE Ladino/Spanish counterpart, explaining how each diaspora language reflects its regional home and music.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Comparing Ashkenazi and Sephardic heritage side by side builds authentic pluralism and script literacy.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school or heritage program is launching a \"Living Diaspora Languages & Music\" exhibit.",
+          "role": "Diaspora Languages & Music Curator",
+          "audience": "Grades 4–7 students and families",
+          "drivingQuestion": "How do Yiddish and Ladino show how communities preserve roots while embracing new neighbors?",
+          "seedDirection": "Divide your postcard into two harmonious halves (woodcut clarinet/violin + ceramic Mediterranean lute/tile), feature one Yiddish + Ladino word pair with pronunciation, and explain one vowel or musical insight.",
+          "lockedLessonFacts": [
+            "Yiddish writes a Germanic fusion language right-to-left using Hebrew letters like ע (E) and אָ (O) as full vowels.",
+            "Ladino blends 15th-century Spanish with Hebrew, Turkish, Greek, and Arabic vocabulary and romansa ballads.",
+            "Both languages honor living Ashkenazi and Sephardic cultural pluralism today."
+          ],
+          "openQuestions": [
+            "Which Yiddish vowel letter (ע, אַ, אָ) helped you decode a word fastest?",
+            "Which proverb or musical style from the pack resonated most with you?"
+          ],
+          "stakeholders": [
+            "Students exploring world languages and migration",
+            "Ashkenazi, Sephardic, and multilingual families"
+          ],
+          "criteria": [
+            "Accurate RTL Yiddish script + Ladino/Spanish counterpart & pronunciation",
+            "Explains 1 linguistic insight (Yiddish vowels or Ladino fusion)",
+            "Honors Ashkenazi and Sephardic pluralism respectfully"
+          ],
+          "constraints": [
+            "One postcard, slide, or 60-second audio recording"
+          ],
+          "deliverable": "One \"Two Diaspora Bridges\" Proverb & Music Postcard.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 5th grader paired Klezmer (קלעזמער) with Romansa.",
+            "move": "They drew a klezmer clarinet beside a Mediterranean oud, circled both ע vowels inside קלעזמער, and noted how Jewish musicians carried melodies across Eastern Europe and the Mediterranean.",
+            "whyItHelps": "Classmates immediately connect script mechanics with living musical history."
+          },
+          "frameStarter": "Pairing Yiddish ____ (____) with Ladino/Spanish ____ shows how diaspora communities ____.",
+          "frameChoices": [
+            "מענטש / Integridad",
+            "קלעזמער / Romansa",
+            "באָבע / Nona"
+          ],
+          "coachPrompts": [
+            "Did you check RTL direction on your Yiddish word?",
+            "Did you highlight both Ashkenazi and Sephardic perspectives?"
+          ]
+        },
+        "coachHint": "1 Yiddish RTL word + 1 Ladino/Spanish counterpart + 1 vowel or music insight!",
+        "sourceExcerpt": "Yiddish and Ladino reveal how diaspora communities preserve heritage roots while creatively blending regional speech and music.",
+        "lessonRef": {
+          "resourceId": "yl-reading",
+          "title": "Two Diaspora Languages, One Alphabet Surprise & Joyful Music"
+        }
+      },
+      "meta": "Grades 4–7 • Diaspora linguistics & music challenge"
+    },
+    {
+      "id": "yl-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 & Heritage Yiddish/Ladino UDL Guide",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Yiddish Educator / Native Yiddish Translator (YIVO); Sephardic / Ladino Cultural Broker & Linguist**.\n> **Before classroom use, confirm:**\n> - Verify YIVO Yiddish orthography, natural definitions, and Ladino/Aki Yerushalayim notes.\n> - Confirm respectful Ashkenazi and Sephardic balance.\n> - Review upcoming Klezmer Woodcut & Ceramic Tile artwork brief before generating illustrations.\n\n## Educator Guide — Yiddish & Ladino Diaspora Languages (Grades 4–7)\n\n- **Inclusion bonus for Hebrew schools & public schools alike:** Spanish-speaking students immediately spot Ladino bridges while Hebrew-reading students experience the \"aha!\" moment of seeing Hebrew letters work as full vowels in Yiddish!",
+      "meta": "NCSS C3 + Yiddish/Ladino UDL teacher note"
+    }
+  ]
+}

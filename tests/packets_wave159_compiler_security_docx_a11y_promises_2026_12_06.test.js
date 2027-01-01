@@ -483,7 +483,8 @@ describe('Wave 159 — Workstream C: DOCX OOXML & Check Hygiene, Curtain, Print 
     expect(scSrc).toContain('ms: recordedAdultMs()');
     expect(read('packets-cat.js')).toContain("if ($('cat-done-said')) $('cat-done-said').textContent = '';");
 
-    expect(read('packets-voice.js')).toContain('return Promise.resolve().then(function () { return makeOne(word, stop.signal); })');
+    // The queued call must use the current word and the same cancellation signal.
+    expect(read('packets-voice.js')).toMatch(/var (\w+) = list\[idx\];[\s\S]{0,240}?return Promise\.resolve\(\)\.then\(function \(\) \{ return makeOne\(\1, stop\.signal\); \}\)/);
     expect(read('packets_voice_meanings.js')).toContain("doc.dispatchEvent(new (win.Event || Event)('alloflow-meanings-state'))");
 
     const packsSrc = read('packets-packs.js');
@@ -491,12 +492,13 @@ describe('Wave 159 — Workstream C: DOCX OOXML & Check Hygiene, Curtain, Print 
     expect(packsSrc).toContain('if (!isCheckPack && Array.isArray(item.wordBank) && item.wordBank.length)');
 
     const css = read('packets.css');
-    expect(css).toContain('.btn:not(:disabled):hover { border-color: var(--ink); color: var(--ink); }');
+    expect(css).toContain('.btn:where(:not(:disabled)):hover { border-color: var(--ink); color: var(--ink); }');
+    expect(css).not.toContain('.btn:not(:disabled):hover { border-color: var(--ink); color: var(--ink); }');
     expect(css).toContain('.btn-primary:not(:disabled):hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--on-accent); }');
     expect(css).toContain('.btn-primary:disabled:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }');
   });
 
-  it('C3: All 34 Wave 159 browser deliverables match SHA-256 across all 3 desktop roots (102/102), site plan passes, and Starter Packs stay 64/44', () => {
+  it('C3: verifies 34 Wave 159 deliverables across all desktop copies, the site plan and 67 starter packs including 45 Arabic or Persian packs', () => {
     const deliverables = [
       'packets_main_app_compiler.js', 'packets_followup.js', 'packet_check_builder.js',
       'packets-literacy-cbm.js', 'packets_handoff.js', 'packets-open.js', 'packets_reopen.js',

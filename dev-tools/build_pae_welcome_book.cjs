@@ -28,6 +28,14 @@ async function build(out = path.resolve(__dirname, '../output')) {
     await page.emulateMedia({ media:'print' });
     const pages = await page.evaluate(async () => {
       await document.fonts.ready;
+      // The PDF has working page links. The web-only language pickers
+      // should read as ordinary text here, without empty button fields.
+      for (const pick of document.querySelectorAll('#board button.pick-language')) {
+        const label = document.createElement('div');
+        label.className = pick.className;
+        label.append(...pick.childNodes);
+        pick.replaceWith(label);
+      }
       const board = document.getElementById('board');
       const links = [...board.querySelectorAll('.page-number')];
       const sheets = [...document.querySelectorAll('#set-pages article')];

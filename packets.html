@@ -10,7 +10,9 @@
 <meta name="description" content="Offline K–12 Guided Reading (Steps 1–16), Guided Math (Steps 1–20), Story Trail, 67 starter packs, 18 live teaching studios, and single-file practice &amp; checks in 22 home languages. Runs without AI. No accounts.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-guided-reader.css">
 <script src="packets-page.js" defer></script>
+<script src="packets_guided_reader.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the main part</a>
@@ -32,7 +34,7 @@
   <div class="wrap proof-body">
     <ul>
       <li>Nothing is generated when you make a file or when a student uses it. The spoken sounds were recorded ahead of time with two AI voices (Kokoro and Google Gemini).</li>
-      <li>This page loads four files, all from this site: the page itself, one stylesheet (<code>packets.css</code>), one small script (<code>packets-page.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
+      <li>This page loads six files from this site. They include this page, two stylesheets (<code>packets.css</code> and <code>packets-guided-reader.css</code>), two scripts (<code>packets-page.js</code> and <code>packets_guided_reader.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
       <li>This page sets no cookies. If you choose a home language or change Reading Comfort settings, this browser remembers those preferences.</li>
       <li>There is nothing to sign in to.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
@@ -46,7 +48,7 @@
 
 <main id="main" tabindex="-1">
   <section class="hero">
-    <div class="wrap">
+    <div class="wrap" data-udl-comfort-host>
       <h1><span>Quick Practice &amp; Checks.</span> <span class="h1-accent">Runs without AI. No accounts.</span></h1>
       <noscript><p>You can browse the full directory below. Turn on JavaScript to use the guided choices, make a packet or open a check.</p></noscript>
       <p class="lead">Run self-paced offline Guided Reading (Steps 1–16), Guided Math (Steps 1–20), and Story Trail pathways, or build single-file practice and short checks that save private spreadsheet results.</p>
@@ -146,42 +148,56 @@
       <ul class="goal-grid">
         <li class="goal-item">
           <a class="goal-btn" href="packets-make.html#help=standard"><strong>Practice letter sounds, rhyme or spelling</strong><span>Practice · ~10 min (Phonics &amp; sounds)</span></a>
-          <a class="goal-pack" href="packets-packs.html#pack=oer_phonics_cvc_k2">Or start from a ready pack</a>
-          <a class="goal-pack" href="packets-make.html#help=dynamic">Or teach on a miss: Dynamic check with a Teacher script</a>
-          <a class="goal-pack" href="packets-story-trail.html">Play Story Trail · Choose from nine settings, from the beach to dinosaur country and outer space</a>
-          <a class="goal-pack" href="packets-literacy.html">Compare all literacy tools in the Literacy Hub</a>
+          <div class="goal-links">
+            <a class="goal-pack" href="packets-packs.html#pack=oer_phonics_cvc_k2">Start with a phonics pack</a>
+            <a class="goal-pack" href="packets-make.html#help=dynamic">Dynamic check with a teacher script</a>
+            <a class="goal-pack" href="packets-story-trail.html">Play Story Trail</a>
+            <a class="goal-pack" href="packets-literacy.html">Compare tools in the Literacy Hub</a>
+          </div>
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-vocab.html#practice-mode"><strong>Learn a unit's words</strong><span>Practice or Check · ~5 min (Vocabulary)</span></a>
-          <a class="goal-pack" href="packets-vocab.html#check-mode">Open Vocabulary check</a>
-          <a class="goal-pack" href="packets-story-trail.html#subject=vocab">Practice word meanings in Story Trail</a>
+          <div class="goal-links">
+            <a class="goal-pack" href="packets-vocab.html#check-mode">Open Vocabulary check</a>
+            <a class="goal-pack" href="packets-story-trail.html#subject=vocab">Practice word meanings in Story Trail</a>
+          </div>
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-math-practice.html"><strong>Practice math facts</strong><span>Practice with feedback · 1–5 min (Math)</span></a>
-          <a class="goal-pack" href="packets-math-pathway.html">Or try the Guided Math Pathway (Steps 1–20 with visual models, spiral review and Skill Refresh spaced review)</a>
-          <a class="goal-pack" href="packets-check.html">Switch to timed Math check</a>
-          <a class="goal-pack" href="packets-story-trail.html#subject=math">Make 10 in Story Trail</a>
-          <a class="goal-pack" href="packets-math.html">Compare all math tools in the Math Hub</a>
+          <div class="goal-links">
+            <a class="goal-pack" href="packets-math-pathway.html">Guided Math Pathway · Steps 1–20</a>
+            <a class="goal-pack" href="packets-check.html">Open a timed math check</a>
+            <a class="goal-pack" href="packets-story-trail.html#subject=math">Make 10 in Story Trail</a>
+            <a class="goal-pack" href="packets-math.html">Compare tools in the Math Hub</a>
+          </div>
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-symbol-runner.html#practice-mode"><strong>Name letters, sounds or numbers quickly</strong><span>Practice or Check · 1 min (Quick naming)</span></a>
-          <a class="goal-pack" href="packets-symbol-runner.html#check-mode">Open 1-minute naming check</a>
+          <div class="goal-links">
+            <a class="goal-pack" href="packets-symbol-runner.html#check-mode">Open 1-minute naming check</a>
+          </div>
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-maze.html#check-mode"><strong>Check reading comprehension</strong><span>Practice or Check · 3 min (Maze Reading)</span></a>
-          <a class="goal-pack" href="packets-packs.html#pack=oer_maze_bench_g45_a">Or start from a ready pack</a>
+          <div class="goal-links">
+            <a class="goal-pack" href="packets-packs.html#pack=oer_maze_bench_g45_a">Start with a Maze reading pack</a>
+          </div>
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-read-along.html"><strong>Listen to a passage read aloud</strong><span>Practice · ~5 min (Read-along)</span></a>
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-sound-check.html"><strong>Find which sound skills to teach next</strong><span>Informal check · ~3 min (Sound Skills Check)</span></a>
-          <a class="goal-pack" href="packets-sound-skills-guide.html">How sound skills grow</a>
+          <div class="goal-links">
+            <a class="goal-pack" href="packets-sound-skills-guide.html">How sound skills grow</a>
+          </div>
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-cat.html"><strong>Find which word patterns to teach next</strong><span>Informal check · 3–5 min (Word Reading Check)</span></a>
-          <a class="goal-pack" href="packets-reading-plan.html">Teachers · Plan a reading group, print a lesson and review returns</a>
-          <a class="goal-pack" href="packets-pathway.html">Or try the Guided Reading Pathway (Steps 1–16 with placement, guided practice and Skill Refresh spaced review)</a>
+          <div class="goal-links">
+            <a class="goal-pack" href="packets-reading-plan.html">Plan a reading group and print a lesson</a>
+            <a class="goal-pack" href="packets-pathway.html">Guided Reading Pathway · Steps 1–16</a>
+          </div>
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-literacy-cbm.html"><strong>Run 1-minute literacy fluency checks</strong><span>Printable sheets &amp; live scorer · 1 min · oral reading fluency (ORF), nonsense word fluency (NWF), letter naming fluency (LNF), rapid automatized naming (RAN)</span></a>

@@ -12,6 +12,25 @@ const slug='place_value_grade2',folder='allopacks/media/'+slug+'/',pack=read('al
 const get=t=>pack.history.find(r=>r.type===t),refs=pack.history.filter(r=>/-visual-reference$/.test(r.id)),panels=pack.history.filter(r=>r.type==='image'&&!refs.includes(r)).flatMap(r=>r.data.visualPlan.panels);
 const slots=[...get('glossary').data.map(g=>({url:g.image,alt:g.imageAlt,hash:g.imageAltHash})),...get('anchor-chart').data.sections.map(s=>({url:s.iconUrl,alt:s.iconAlt,hash:s.iconAltHash})),...get('concept-sort').data.items.map(s=>({url:s.image,alt:s.imageAlt,hash:s.imageAltHash})),...panels.map(p=>({url:p.imageUrl,alt:p.alt,hash:p.altHash}))];
 describe('place_value_grade2 illustrated edition',()=>{
+it('shows each whole number with countable hundreds, tens and ones', () => {
+  const model = require('../dev-tools/place_value_sort_models.cjs');
+  const cards = get('concept-sort').data.items;
+  const records = read(folder + 'embedded-assets.json').filter(r => r.kind === 'sort');
+  expect(new Set(cards.map(c => c.image)).size).toBe(cards.length);
+  for (const [i, card] of cards.entries()) {
+    const [, digits] = /^the 4 in (\d+)$/.exec(card.content);
+    const { svg, alt } = model(Number(digits));
+    expect(records[i].model).toBe(Number(digits));
+    expect(card.imageAlt).toBe(alt);
+    expect(svg).not.toContain('<text');
+    expect((svg.match(/data-unit="1"/g) || []).length).toBe(Number(digits));
+    for (const value of [100, 10, 1]) {
+      const digit = Math.floor(Number(digits) / value) % 10;
+      expect(svg.split('data-block="' + value + '"').length - 1).toBe(digit);
+      if (digit === 4) expect(card.categoryId).toBe('tn-w' + 4 * value);
+    }
+  }
+});
 it('fills all 31 native slots with reviewed, portable, correctly described images',()=>{for(const g of get('glossary').data)expect(getAlt(g)).toBe(g.imageAlt);expect(slots).toHaveLength(31);expect(panels).toHaveLength(8);expect(get('anchor-chart').data.sections).toHaveLength(4);expect(get('concept-sort').data.items).toHaveLength(9);for(const s of slots){expect(s.url).toMatch(/^data:image\/webp;base64,/);expect(s.alt.length).toBeGreaterThan(20);expect(s.alt.length).toBeLessThanOrEqual(250);expect(s.hash).toBe(hash(s.url));}expect(pack.allopack.resourceIllustrations.pendingSortImages).toBe(0);expect(JSON.stringify(pack).length).toBeLessThan(2000000);});
 it('embeds the selected reviewed files and retains an auditable manifest',()=>{const records=read(folder+'embedded-assets.json');expect(records).toHaveLength(31);expect(manifest.status).toBe('complete');for(const a of manifest.assets){expect(a.status).toBe('visual-review-passed');expect(a.prompt).toBeTruthy();expect(fs.existsSync(folder+a.file)).toBe(true);}for(const r of records)expect(slots.some(s=>s.url==='data:image/webp;base64,'+fs.readFileSync(folder+r.file).toString('base64'))).toBe(true);});
 it('keeps the source learning resources with valid answer keys, categories, and references',()=>{

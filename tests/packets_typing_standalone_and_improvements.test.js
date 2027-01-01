@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -6,12 +6,48 @@ import { JSDOM } from 'jsdom';
 
 const ROOT = path.resolve(__dirname, '..');
 
-async function waitForUi(predicate, timeoutMs = 1500) {
+const openDoms = [];
+function testDom(...args) {
+  const dom = new JSDOM(args[0], { pretendToBeVisual: true, ...args[1] });
+  openDoms.push(dom);
+  return dom;
+}
+afterEach(() => {
+  for (const dom of openDoms.splice(0)) dom.window.close();
+});
+
+function loadPage(window, withQR = false) {
+  window.ResizeObserver = class { observe() {} disconnect() {} };
+  const sources = [...window.document.querySelectorAll('script[src]')].map(s => s.getAttribute('src'));
+  // QR is ordinarily loaded on demand. JSDOM has no resource loader here.
+  if (withQR) sources.splice(sources.indexOf('packets-typing.js'), 0, 'packets_qr_crypto.js');
+  for (const rel of sources) window.eval(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+}
+
+async function waitForUi(predicate, timeoutMs = 2200) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     if (predicate()) return;
     await new Promise((r) => setTimeout(r, 20));
   }
+  throw new Error('Missing typing UI for ' + predicate.toString());
+}
+
+async function openLibrary(window) {
+  const doc = window.document;
+  await waitForUi(() => doc.querySelector('[data-tp-primary], #tp-drill-library'));
+  if (!doc.getElementById('tp-drill-library')) {
+    // Wait for the first paint and the focus-mode effect before the first click.
+    await new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+    const choose = [...doc.querySelectorAll('[data-tp-home] button')].find(b => /Choose practice|Elegir pr\u00e1ctica/i.test(b.textContent));
+    expect(choose).toBeTruthy();
+    choose.click();
+  }
+  await waitForUi(() => doc.getElementById('tp-drill-library'));
+}
+
+function startDrillButton(window) {
+  return [...window.document.querySelectorAll('#typing-app-root button')].find(b => /Start drill/i.test(b.textContent));
 }
 
 function loadTypingToolInVm(extraWindow = {}) {
@@ -62,7 +98,7 @@ function loadTypingToolInVm(extraWindow = {}) {
 describe('Standalone zero-AI Typing Practice pathway and core improvements', () => {
   it('ships packets-typing.html with strict zero-AI CSP, local React UMD, and IT proof drawer', () => {
     const html = fs.readFileSync(path.join(ROOT, 'packets-typing.html'), 'utf8');
-    const dom = new JSDOM(html);
+    const dom = testDom(html);
     const doc = dom.window.document;
 
     const csp = doc.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || '';
@@ -73,9 +109,11 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     const scripts = [...doc.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
     expect(scripts).toEqual([
       'packets-page.js',
+      'packets_guided_reader.js',
       'vendor/react.production.min.js',
       'vendor/react-dom.production.min.js',
-      'stem_lab/stem_tool_typingpractice.js',
+      'packets_runtime/stem_lab/stem_tool_typingpractice.js',
+      'packets-offline-client.js',
       'packets-typing.js',
     ]);
     for (const rel of scripts) {
@@ -86,42 +124,31 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     expect(typingHostSrc).toContain('function ensureQrCrypto(');
     expect(typingHostSrc).toContain("'packets_qr_crypto.js'");
     expect(html).not.toContain('ai_backend_module.js');
-    expect(doc.querySelector('details.proof')?.textContent).toContain('runs without AI');
+    expect(doc.querySelector('details.proof')?.textContent).toContain('No AI models');
   });
 
   it('boots stem_tool_typingpractice.js end-to-end inside packets-typing.html with AI hard-disabled', async () => {
     const html = fs.readFileSync(path.join(ROOT, 'packets-typing.html'), 'utf8');
-    const dom = new JSDOM(html, {
+    const dom = testDom(html, {
       url: 'https://school.example.org/packets-typing.html#student=CedarFox&zen=1&preset=dyslexia&layout=azerty-fr&ruler=1',
       runScripts: 'outside-only',
     });
     const { window } = dom;
     window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
-    const scriptOrder = [
-      'packets-page.js',
-      'vendor/react.production.min.js',
-      'vendor/react-dom.production.min.js',
-      'stem_lab/stem_tool_typingpractice.js',
-      'packets-typing.js',
-    ];
-    for (const rel of scriptOrder) {
-      window.eval(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-    }
-    await waitForUi(() => (window.document.getElementById('typing-app-root')?.textContent || '').includes('Focus view is on'));
+    loadPage(window);
+    await waitForUi(() => window.document.querySelector('[data-tp-primary]'));
 
     expect(window.ALLOFLOW_MANAGED_AI_POLICY.aiDisabled).toBe(true);
     expect(window.document.getElementById('tp-host-learner-pill').textContent).toContain('CedarFox');
     expect(window.document.getElementById('tp-host-zen-btn').getAttribute('aria-pressed')).toBe('true');
 
     const rootText = window.document.getElementById('typing-app-root').textContent;
-    expect(rootText).toContain('Focus view is on');
-    expect(rootText).toContain('Typing Practice');
+    expect(window.document.querySelector('[data-tp-home]')).toBeTruthy();
+    expect(rootText).toContain('Choose practice');
     expect(rootText).not.toContain('AI-generated passage');
 
     // Expand from Focus view to full drill library and verify Curated Passages replaces AI card
-    const expandBtn = [...window.document.querySelectorAll('button')].find((b) => /Show all drills/i.test(b.textContent));
-    expect(expandBtn).toBeTruthy();
-    expandBtn.click();
+    await openLibrary(window);
     await waitForUi(() => (window.document.getElementById('typing-app-root')?.textContent || '').includes('Curated Passages'));
 
     const expandedText = window.document.getElementById('typing-app-root').textContent;
@@ -208,8 +235,12 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
 
   it('routes District Progress Console, Packets Front Porch, without-ai.html, and _redirects to packets-typing.html', () => {
     const consoleJs = fs.readFileSync(path.join(ROOT, 'packets-district-console.js'), 'utf8');
-    expect(consoleJs).toContain("var tRel = 'packets-typing.html#student='");
-    expect(consoleJs).not.toContain("var tRel = 'app/?tool=typingPractice#student='");
+    const source = consoleJs.slice(consoleJs.indexOf('function buildStudentLaunchUrl('), consoleJs.indexOf('async function renderCodeCards('));
+    const launch = vm.runInNewContext(source + '\nbuildStudentLaunchUrl', { URL });
+    const demo = { code: 'Demo Finch', currentStep: 4 };
+    expect(launch({ ...demo, domain: 'typing' })).toBe('packets-typing.html#student=Demo%20Finch&zen=1');
+    expect(launch({ ...demo, domain: 'math' })).toBe('packets-math-pathway.html#step=4&student=Demo%20Finch');
+    expect(launch({ ...demo, domain: 'reading' })).toBe('packets-pathway.html#step=4&student=Demo%20Finch');
 
     const packetsHtml = fs.readFileSync(path.join(ROOT, 'packets.html'), 'utf8');
     expect(packetsHtml).toContain('href="packets-typing.html#zen=1"');
@@ -280,21 +311,14 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
 
   it('generates zero-AI student links in Teacher Quick-Link Builder and supports Dictation Mode in standalone boot', async () => {
     const html = fs.readFileSync(path.join(ROOT, 'packets-typing.html'), 'utf8');
-    const dom = new JSDOM(html, {
+    const dom = testDom(html, {
       url: 'https://school.example.org/packets-typing.html#student=RiverJay&dictation=1&probeStyle=prose&font=atkinson',
       runScripts: 'outside-only',
     });
     const { window } = dom;
     window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
-    for (const rel of [
-      'packets-page.js',
-      'vendor/react.production.min.js',
-      'vendor/react-dom.production.min.js',
-      'stem_lab/stem_tool_typingpractice.js',
-      'packets-typing.js',
-    ]) {
-      window.eval(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-    }
+    loadPage(window);
+    await openLibrary(window);
     await waitForUi(() => !!window.document.querySelector('[data-tp-timed-test-bar="true"]'));
 
     // Verify Teacher Quick-Link Builder is visible when not in Zen mode and constructs expected hash
@@ -302,6 +326,7 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     expect(builder.hidden).toBe(false);
     window.document.getElementById('tp-b-student').value = 'PineWren';
     window.document.getElementById('tp-b-preset').value = 'dyslexia';
+    window.document.getElementById('tp-b-autostart').value = 'custom';
     window.document.getElementById('tp-b-custom').value = 'photosynthesis sunlight chlorophyll';
     window.document.getElementById('tp-b-dictation').checked = true;
     window.document.getElementById('tp-b-student').dispatchEvent(new window.Event('input'));
@@ -331,22 +356,14 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
 
   it('renders offline scannable QR code in Teacher Quick-Link Builder, Shortcut Practice Lab, and Vocab-to-Typing bridge', async () => {
     const html = fs.readFileSync(path.join(ROOT, 'packets-typing.html'), 'utf8');
-    const dom = new JSDOM(html, {
+    const dom = testDom(html, {
       url: 'https://school.example.org/packets-typing.html',
       runScripts: 'outside-only',
     });
     const { window } = dom;
     window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
-    for (const rel of [
-      'packets-page.js',
-      'packets_qr_crypto.js',
-      'vendor/react.production.min.js',
-      'vendor/react-dom.production.min.js',
-      'stem_lab/stem_tool_typingpractice.js',
-      'packets-typing.js',
-    ]) {
-      window.eval(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-    }
+    loadPage(window, true);
+    await openLibrary(window);
     await waitForUi(() => [...window.document.querySelectorAll('button')].some((b) => /Shortcuts/.test(b.textContent)));
 
     // Toggle scannable QR code in Teacher Quick-Link Builder (generated 100% locally via packets_qr_crypto.js)
@@ -502,7 +519,7 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
 
     // Boot standalone page with readAhead=1, drillLang=es, and a prior completed session so Turn-in button activates
     const html = fs.readFileSync(path.join(ROOT, 'packets-typing.html'), 'utf8');
-    const dom = new JSDOM(html, {
+    const dom = testDom(html, {
       url: 'https://school.example.org/packets-typing.html#student=SkyHawk&readAhead=1&drillLang=es',
       runScripts: 'outside-only',
     });
@@ -512,16 +529,8 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
       studentName: 'SkyHawk',
       sessions: [{ date: '2026-12-28T10:00:00Z', drillId: 'home-row', drillName: 'Home Row', wpm: 28, accuracy: 97, durationSec: 60, errors: 1, charCount: 140 }],
     }));
-    for (const rel of [
-      'packets-page.js',
-      'packets_qr_crypto.js',
-      'vendor/react.production.min.js',
-      'vendor/react-dom.production.min.js',
-      'stem_lab/stem_tool_typingpractice.js',
-      'packets-typing.js',
-    ]) {
-      window.eval(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-    }
+    loadPage(window, true);
+    await openLibrary(window);
     await waitForUi(() => !!window.document.querySelector('[data-tp-timed-test-bar="true"]'));
 
     const saved = JSON.parse(window.localStorage.getItem('alloflow-packets-typing-state/1::skyhawk'));
@@ -529,7 +538,8 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     expect(saved.drillLanguage).toBe('es');
     const turninBtn = window.document.getElementById('tp-host-turnin-btn');
     expect(turninBtn.hidden).toBe(false);
-    expect(turninBtn.textContent).toBe('Turn in (1)');
+    expect(turninBtn.textContent).toBe('Guardar resultados');
+    expect(window.document.getElementById('tp-return-scope').hidden).toBe(true);
 
     // Batch class QR launch sheet deduplicates numbered rosters and generates scannable PNG QR cards per student
     const roster = window.document.getElementById('tp-b-roster');
@@ -581,22 +591,14 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
 
     // 4. Live UI verification inside standalone packets-typing.html
     const html = fs.readFileSync(path.join(ROOT, 'packets-typing.html'), 'utf8');
-    const dom = new JSDOM(html, {
+    const dom = testDom(html, {
       url: 'https://school.example.org/packets-typing.html#student=PineWren',
       runScripts: 'outside-only',
     });
     const { window } = dom;
     window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
-    for (const rel of [
-      'packets-page.js',
-      'packets_qr_crypto.js',
-      'vendor/react.production.min.js',
-      'vendor/react-dom.production.min.js',
-      'stem_lab/stem_tool_typingpractice.js',
-      'packets-typing.js',
-    ]) {
-      window.eval(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-    }
+    loadPage(window, true);
+    await openLibrary(window);
     await waitForUi(() => !!window.document.querySelector('[data-tp-timed-test-bar="true"]'));
 
     const timedBar = window.document.querySelector('[data-tp-timed-test-bar="true"]');
@@ -615,12 +617,13 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     const backBtn = [...window.document.querySelectorAll('button')].find((b) => /← Menu/i.test(b.textContent) || /Back to menu/i.test(b.getAttribute('aria-label') || ''));
     expect(backBtn).toBeTruthy();
     backBtn.click();
+    await openLibrary(window);
     await waitForUi(() => !!window.document.querySelector('[data-tp-timed-test-bar="true"]'));
     const oneMinBtn = [...window.document.querySelectorAll('button')].find((b) => /1-Minute Test/.test(b.textContent));
     expect(oneMinBtn).toBeTruthy();
     oneMinBtn.click();
     await waitForUi(() => (window.document.getElementById('typing-app-root')?.textContent || '').includes('Timed Typing Test'));
-    const beginBtn = [...window.document.querySelectorAll('button')].find((b) => /Begin|Start|Ready|Type/i.test(b.textContent) && !/← Menu|Focus view|Device voice|Switch student|1-Minute|Copy|Show|Print/i.test(b.textContent));
+    const beginBtn = startDrillButton(window);
     expect(beginBtn).toBeTruthy();
     beginBtn.click();
     await waitForUi(() => !!window.document.querySelector('[data-tp-timed-countdown="true"]'));
@@ -658,7 +661,7 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
 
     // 3. Live UI verification: Turn-in QR, interactive F & J check, 10-Key Numpad visual keypad, Career & Tech filter
     const html = fs.readFileSync(path.join(ROOT, 'packets-typing.html'), 'utf8');
-    const dom = new JSDOM(html, {
+    const dom = testDom(html, {
       url: 'https://school.example.org/packets-typing.html#student=BirchOwl',
       runScripts: 'outside-only',
     });
@@ -668,16 +671,8 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
       studentName: 'BirchOwl',
       sessions: [{ date: '2026-12-28T10:00:00Z', drillId: 'home-row', drillName: 'Home Row', wpm: 30, accuracy: 97, durationSec: 60, errors: 1, charCount: 150 }],
     }));
-    for (const rel of [
-      'packets-page.js',
-      'packets_qr_crypto.js',
-      'vendor/react.production.min.js',
-      'vendor/react-dom.production.min.js',
-      'stem_lab/stem_tool_typingpractice.js',
-      'packets-typing.js',
-    ]) {
-      window.eval(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-    }
+    loadPage(window, true);
+    await openLibrary(window);
     await waitForUi(() => !!window.document.querySelector('[data-tp-timed-test-bar="true"]'));
 
     // Turn-in QR opens inline with a local PNG QR code
@@ -688,7 +683,11 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     const qrImg = window.document.querySelector('#tp-turnin-qr-host img');
     expect(qrImg).toBeTruthy();
     expect(qrImg.src).toMatch(/^data:image\/png;base64,/);
-    expect(window.document.getElementById('tp-turnin-qr-summary').textContent).toContain('BirchOwl');
+    expect(window.document.getElementById('tp-turnin-qr-student-code').textContent).toBe('BirchOwl');
+    expect(window.document.getElementById('tp-turnin-qr-summary').textContent).toContain('30 WPM');
+    expect(window.document.getElementById('tp-turnin-qr-summary').textContent).toContain('97%');
+    window.document.getElementById('tp-turnin-qr-close').click();
+    expect(window.document.getElementById('tp-turnin-qr-panel').hidden).toBe(true);
 
     // Interactive F & J check on Lesson 1 intro
     const lessonsBtn = [...window.document.querySelectorAll('button')].find((b) => /Lesson Path|Lessons/i.test(b.textContent));
@@ -698,14 +697,17 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     const firstLessonBtn = [...window.document.querySelectorAll('button')].find((b) => /Start lesson|Practice again/i.test(b.textContent));
     firstLessonBtn.click();
     await waitForUi(() => !!window.document.querySelector('[data-tp-home-check="true"]'));
-    window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'f', bubbles: true }));
-    window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'j', bubbles: true }));
+    const check = window.document.querySelector('[data-tp-home-check="true"]');
+    await new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+    check.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'f', bubbles: true }));
+    check.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'j', bubbles: true }));
     await waitForUi(() => (window.document.querySelector('[data-tp-home-check="true"]')?.textContent || '').includes('Hands on home row!'));
     expect(window.document.querySelector('[data-tp-home-check="true"]').textContent).toContain('Hands on home row!');
 
     // Return to menu, filter to Career & Tech, verify Code & Syntax Fluency and launch 10-Key Number Pad
     const backBtn = [...window.document.querySelectorAll('button')].find((b) => /← Menu/i.test(b.textContent));
     backBtn.click();
+    await openLibrary(window);
     await waitForUi(() => !!window.document.querySelector('[data-drill-filter="cte"]'));
     window.document.querySelector('[data-drill-filter="cte"]').click();
     await waitForUi(() => (window.document.getElementById('tp-drill-results')?.textContent || '').includes('Code & Syntax Fluency'));
@@ -714,7 +716,7 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     expect(numpadBtn).toBeTruthy();
     numpadBtn.click();
     await waitForUi(() => (window.document.getElementById('typing-app-root')?.textContent || '').includes('4-5-6 home row'));
-    const beginBtn = [...window.document.querySelectorAll('button')].find((b) => /Begin|Start|Ready|Type/i.test(b.textContent) && !/← Menu|Focus view|Device voice|Switch student|Turn in|Save offline|Copy|Show|Print/i.test(b.textContent));
+    const beginBtn = startDrillButton(window);
     expect(beginBtn).toBeTruthy();
     beginBtn.click();
     await waitForUi(() => !!window.document.querySelector('[data-tp-numpad-keyboard="true"]'));
@@ -748,22 +750,14 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
 
     // 3. Standalone boot with #preset=screen-reader, collapsed 3D disclosure, multi-line Enter drill, and single-file take-home HTML
     const html = fs.readFileSync(path.join(ROOT, 'packets-typing.html'), 'utf8');
-    const dom = new JSDOM(html, {
+    const dom = testDom(html, {
       url: 'https://school.example.org/packets-typing.html#student=EchoJay&preset=screen-reader',
       runScripts: 'outside-only',
     });
     const { window } = dom;
     window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
-    for (const rel of [
-      'packets-page.js',
-      'packets_qr_crypto.js',
-      'vendor/react.production.min.js',
-      'vendor/react-dom.production.min.js',
-      'stem_lab/stem_tool_typingpractice.js',
-      'packets-typing.js',
-    ]) {
-      window.eval(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-    }
+    loadPage(window, true);
+    await openLibrary(window);
     await waitForUi(() => !!window.document.querySelector('[data-tp-timed-test-bar="true"]'));
 
     const saved = JSON.parse(window.localStorage.getItem('alloflow-packets-typing-state/1::echojay'));
@@ -783,7 +777,7 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     expect(emailBtn).toBeTruthy();
     emailBtn.click();
     await waitForUi(() => (window.document.getElementById('typing-app-root')?.textContent || '').includes('Enter (↵) line breaks'));
-    const beginBtn = [...window.document.querySelectorAll('button')].find((b) => /Begin|Start|Ready|Type/i.test(b.textContent) && !/← Menu|Focus view|Device voice|Switch student|Turn in|Save offline|Copy|Show|Print|Download/i.test(b.textContent));
+    const beginBtn = startDrillButton(window);
     beginBtn.click();
     await waitForUi(() => (window.document.getElementById('typing-app-root')?.textContent || '').includes('↵'));
     expect(window.document.getElementById('typing-app-root').textContent).toContain('↵');
@@ -798,7 +792,7 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     expect(takeHomeHtml).toContain('alloflow-typing-practice-result');
     expect(takeHomeHtml).not.toMatch(/<script[^>]+src=/i);
 
-    const thDom = new JSDOM(takeHomeHtml, { runScripts: 'dangerously' });
+    const thDom = testDom(takeHomeHtml, { runScripts: 'dangerously' });
     const thPrompt = thDom.window.document.getElementById('prompt');
     for (const k of ['H', 'i', ',', 'Enter', 'O', 'k']) {
       thPrompt.dispatchEvent(new thDom.window.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
@@ -831,7 +825,7 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
 
     // Standalone boot with #weeklyMin=20&copyTyping=1
     const html = fs.readFileSync(path.join(ROOT, 'packets-typing.html'), 'utf8');
-    const dom = new JSDOM(html, {
+    const dom = testDom(html, {
       url: 'https://school.example.org/packets-typing.html#student=LarkFin&weeklyMin=20&copyTyping=1',
       runScripts: 'outside-only',
     });
@@ -841,59 +835,46 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
       studentName: 'LarkFin',
       sessions: [{ date: new Date().toISOString(), drillId: 'home-row', drillName: 'Home Row', wpm: 30, accuracy: 96, durationSec: 420, errors: 2, charCount: 200 }],
     }));
-    for (const rel of [
-      'packets-page.js',
-      'packets_qr_crypto.js',
-      'vendor/react.production.min.js',
-      'vendor/react-dom.production.min.js',
-      'stem_lab/stem_tool_typingpractice.js',
-      'packets-typing.js',
-    ]) {
-      window.eval(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-    }
+    loadPage(window, true);
+    await openLibrary(window);
     await waitForUi(() => !!window.document.querySelector('[data-tp-weekly-minutes="true"]'));
     expect(window.document.querySelector('[data-tp-weekly-minutes="true"]').textContent).toContain('7 / 20 min');
 
     // Open Progress & verify A-Z Key Mastery Board
     const progBtn = [...window.document.querySelectorAll('button')].find((b) => /Progress & IEP/i.test(b.textContent));
     progBtn.click();
+    await waitForUi(() => !!window.document.querySelector('[data-tp-progress-panel="keys"] > summary'));
+    window.document.querySelector('[data-tp-progress-panel="keys"] > summary').click();
     await waitForUi(() => !!window.document.querySelector('[data-tp-az-mastery="true"]'));
     expect(window.document.querySelector('[data-tp-az-mastery="true"]').querySelectorAll('button').length).toBe(26);
 
     // Return to Menu, verify Picture Words (K-2) drill card renders picture card
     const backBtn = [...window.document.querySelectorAll('button')].find((b) => /← Menu/i.test(b.textContent));
     backBtn.click();
+    await openLibrary(window);
     await waitForUi(() => !!window.document.querySelector('[data-drill-filter="foundations"]'));
     const pwBtn = [...window.document.querySelectorAll('#tp-drill-results button')].find((b) => /Picture Words \(K–2\)/.test(b.textContent));
     expect(pwBtn).toBeTruthy();
     pwBtn.click();
     await waitForUi(() => (window.document.getElementById('typing-app-root')?.textContent || '').includes('Early-learner picture cards'));
-    const beginBtn = [...window.document.querySelectorAll('button')].find((b) => /Begin|Start|Ready|Type/i.test(b.textContent) && !/← Menu|Focus view|Device voice|Switch student|Turn in|Save offline|Copy|Show|Print|Download/i.test(b.textContent));
+    const beginBtn = startDrillButton(window);
     beginBtn.click();
     await waitForUi(() => !!window.document.querySelector('[data-tp-picture-card="true"]'));
     expect(window.document.querySelector('[data-tp-picture-card="true"]').textContent).toContain('Hear "');
 
     // Also verify Copy-Typing split-screen mode renders reference card on a normal drill
-    const dom2 = new JSDOM(html, {
+    const dom2 = testDom(html, {
       url: 'https://school.example.org/packets-typing.html#student=WrenOak&copyTyping=1',
       runScripts: 'outside-only',
     });
     dom2.window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
-    for (const rel of [
-      'packets-page.js',
-      'packets_qr_crypto.js',
-      'vendor/react.production.min.js',
-      'vendor/react-dom.production.min.js',
-      'stem_lab/stem_tool_typingpractice.js',
-      'packets-typing.js',
-    ]) {
-      dom2.window.eval(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-    }
+    loadPage(dom2.window, true);
+    await openLibrary(dom2.window);
     await waitForUi(() => !!dom2.window.document.querySelector('[data-tp-timed-test-bar="true"]'));
     const oneMinBtn = [...dom2.window.document.querySelectorAll('button')].find((b) => /1-Minute Test/.test(b.textContent));
     oneMinBtn.click();
     await waitForUi(() => (dom2.window.document.getElementById('typing-app-root')?.textContent || '').includes('Timed Typing Test'));
-    const begin2 = [...dom2.window.document.querySelectorAll('button')].find((b) => /Begin|Start|Ready|Type/i.test(b.textContent) && !/← Menu|Focus view|Device voice|Switch student|Turn in|Save offline|Copy|Show|Print|Download|1-Minute/i.test(b.textContent));
+    const begin2 = startDrillButton(dom2.window);
     begin2.click();
     await waitForUi(() => !!dom2.window.document.querySelector('[data-tp-copy-typing="true"]'));
     expect(dom2.window.document.querySelector('[data-tp-copy-typing="true"]').textContent).toContain('Reference text');
@@ -938,28 +919,22 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     expect(atHtml).toContain('SETT Tools');
     expect(atHtml).toContain('Slow keys / motor accept-delay (60 ms)');
     expect(atHtml).toContain('CedarHawk &lt;script&gt;alert(1)&lt;/script&gt;');
-    expect(atHtml).toContain('Draft IEP / 504 Accommodation Language');
+    expect(atHtml).toContain('For team review');
+    expect(atHtml).toContain('Recorded sessions with and without each support');
+    expect(atHtml).not.toContain('benefits from keyboarding');
     expect(atHtml).toContain('Typing my essays clearly on state tests');
     expect(atHtml).toContain('Pressed T for R (2x)');
 
     // 3. State Test Writing (OSAS / SBAC) track + Zero-storage CSV/TXT roster import
     const html = fs.readFileSync(path.join(ROOT, 'packets-typing.html'), 'utf8');
-    const dom = new JSDOM(html, {
+    const dom = testDom(html, {
       url: 'https://school.example.org/packets-typing.html#student=CedarHawk',
       runScripts: 'outside-only',
     });
     const { window } = dom;
     window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
-    for (const rel of [
-      'packets-page.js',
-      'packets_qr_crypto.js',
-      'vendor/react.production.min.js',
-      'vendor/react-dom.production.min.js',
-      'stem_lab/stem_tool_typingpractice.js',
-      'packets-typing.js',
-    ]) {
-      window.eval(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-    }
+    loadPage(window, true);
+    await openLibrary(window);
     await waitForUi(() => !!window.document.querySelector('[data-drill-filter="cte"]'));
 
     // CSV/TXT roster parsing (strips BOM, skips header, deduplicates first column)
@@ -976,14 +951,14 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     const stateBtn = [...window.document.querySelectorAll('#tp-drill-results button')].find((b) => /State Test Writing/.test(b.textContent));
     expect(stateBtn).toBeTruthy();
     stateBtn.click();
-    await waitForUi(() => (window.document.getElementById('typing-app-root')?.textContent || '').includes('Claim-Evidence-Reasoning'));
-    const beginBtn = [...window.document.querySelectorAll('button')].find((b) => /Begin|Start|Ready|Type/i.test(b.textContent) && !/← Menu|Focus view|Device voice|Switch student|Turn in|Save offline|Copy|Show|Print|Download|Import/i.test(b.textContent));
+    await waitForUi(() => (window.document.getElementById('typing-app-root')?.textContent || '').includes('Claim\u2013Evidence\u2013Reasoning'));
+    const beginBtn = startDrillButton(window);
     beginBtn.click();
     await waitForUi(() => (window.document.getElementById('typing-app-root')?.textContent || '').includes('↵'));
     expect(window.document.getElementById('typing-app-root').textContent).toContain('↵');
   });
 
-  it('ships layout-aware printable Desk Mats, OT Ergonomic Rubric in AT Trial Reports, Row-Column Switch Scanning, and Offline SW v2', async () => {
+  it('ships layout-aware printable Desk Mats, OT Ergonomic Rubric in AT Trial Reports, Row-Column Switch Scanning, and Offline SW v6', async () => {
     const { sync } = loadTypingToolInVm();
 
     // 1. Printable layout-aware Desk Mat (QWERTY + Left-hand Dvorak)
@@ -1017,39 +992,27 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
 
     // 3. Offline SW caches all files and every file exists on disk
     const swSrc = fs.readFileSync(path.join(ROOT, 'packets-typing-sw.js'), 'utf8');
-    expect(swSrc).toContain('alloflow-packets-typing-shell-v4');
+    expect(swSrc).toContain('alloflow-packets-typing-shell-v9');
+    expect(swSrc).toContain('packets_runtime/stem_lab/stem_tool_typingpractice.js');
     const swPaths = [...swSrc.matchAll(/'([a-zA-Z0-9_./-]+\.(?:html|css|js|svg|woff2))'/g)].map((m) => m[1]);
     expect(swPaths.length).toBeGreaterThanOrEqual(18);
     for (const rel of swPaths) {
-      expect(fs.existsSync(path.join(ROOT, rel)), `Missing SW v2 file: ${rel}`).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, rel)), `Missing SW v8 file: ${rel}`).toBe(true);
     }
 
     // 4. Standalone boot with #switchScan=1 mounts Row-Column Switch Scanner & accepts Space selection
     const html = fs.readFileSync(path.join(ROOT, 'packets-typing.html'), 'utf8');
-    const dom = new JSDOM(html, {
+    const dom = testDom(html, {
       url: 'https://school.example.org/packets-typing.html#student=SageWren&switchScan=1',
       runScripts: 'outside-only',
     });
     const { window } = dom;
     window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
-    for (const rel of [
-      'packets-page.js',
-      'packets_qr_crypto.js',
-      'vendor/react.production.min.js',
-      'vendor/react-dom.production.min.js',
-      'stem_lab/stem_tool_typingpractice.js',
-      'packets-typing.js',
-    ]) {
-      window.eval(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-    }
-    await waitForUi(() => !!window.document.querySelector('[data-tp-timed-test-bar="true"]'));
+    loadPage(window, true);
+    await waitForUi(() => window.document.querySelector('[data-tp-primary]'));
     expect(window.document.getElementById('tp-b-print-deskmat')).toBeTruthy();
 
-    const startLessonBtn = [...window.document.querySelectorAll('button')].find((b) => /Start Next Lesson|Continue|Start Lesson|Home Row/i.test(b.textContent));
-    startLessonBtn.click();
-    await waitForUi(() => [...window.document.querySelectorAll('button')].some((b) => /Begin|Start|Ready|Type/i.test(b.textContent) && !/← Menu|Focus view|Device voice|Switch student|Turn in|Save offline|Copy|Show|Print|Download|Import/i.test(b.textContent)));
-    const beginBtn = [...window.document.querySelectorAll('button')].find((b) => /Begin|Start|Ready|Type/i.test(b.textContent) && !/← Menu|Focus view|Device voice|Switch student|Turn in|Save offline|Copy|Show|Print|Download|Import/i.test(b.textContent));
-    beginBtn.click();
+    window.document.querySelector('[data-tp-primary]').click();
     await waitForUi(() => !!window.document.querySelector('[data-tp-switch-scan="true"]'));
     expect(window.document.querySelector('[data-tp-switch-scan="true"]').textContent).toContain('Step 1: Scanning Rows');
 
@@ -1076,7 +1039,8 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     expect(fm.weakestFinger.label).toBe('Left Pinky');
     expect(fm.weakestFinger.accuracyPct).toBe(61);
     expect(fm.leftHand.accuracyPct).toBeLessThan(fm.rightHand.accuracyPct);
-    expect(fm.balanceNote).toMatch(/Left hand needs extra support/i);
+    expect(fm.balanceNote).toContain('Left-side keys ' + fm.leftHand.accuracyPct + '%');
+    expect(fm.balanceNote).toContain('Right-side keys ' + fm.rightHand.accuracyPct + '%');
 
     // 2. K-12 Grade-Band Proficiency Rubric
     expect(sync.gradeProficiency(32, 95, '4-5').tier).toBe('Exceeding');
@@ -1095,14 +1059,15 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
         j: { attempts: 20, errors: 0, ewmaMs: 170 },
       },
       sessions: [
-        { date: '2026-12-28T10:00:00Z', drillId: 'benchmark', wpm: 28, accuracy: 94, durationSec: 180, metricComparable: true },
+        { date: '2026-12-28T10:00:00Z', drillId: 'benchmark', wpm: 28, netWpm: 28, probe: { formId: 'g45-a', band: '4-5', durationSec: 180 }, accuracy: 94, durationSec: 180, metricComparable: true },
       ],
     };
     const certHtml = sync.buildCertificateHtml(sampleState);
     expect(certHtml).toContain('Grade 4-5 Benchmark');
     expect(certHtml).toContain('Proficient');
     const atHtml = sync.buildAtTrialReportHtml(sampleState);
-    expect(atHtml).toContain('Hand balance &amp; weakest finger');
+    expect(atHtml).toContain('Keys by keyboard layout');
+    expect(atHtml).toContain('does not detect which hand or finger was used');
     expect(atHtml).toContain('Left Pinky');
     expect(atHtml).toContain('Grade-band proficiency rubric');
     const payload = sync.buildPacketsResultsPayload(sampleState);
@@ -1112,7 +1077,8 @@ describe('Standalone zero-AI Typing Practice pathway and core improvements', () 
     // 4. Animated Replay Player, Calm Ghost Pacer, and Error-Handling Mode controls
     const tpSrc = fs.readFileSync(path.join(ROOT, 'stem_lab/stem_tool_typingpractice.js'), 'utf8');
     expect(tpSrc).toContain('▶ Watch replay');
-    expect(tpSrc).toContain('Calm Ghost Pacer caret');
+    expect(tpSrc).toContain("supportSwitch('ghostPacer'");
+    expect(tpSrc).toContain('A dotted marker moves at your target speed.');
     expect(tpSrc).toContain('data-tp-finger-mastery');
     expect(fs.readFileSync(path.join(ROOT, 'packets-typing.html'), 'utf8')).toContain('id="tp-b-errormode"');
     expect(fs.readFileSync(path.join(ROOT, 'packets-typing.html'), 'utf8')).toContain('id="tp-b-ghost"');

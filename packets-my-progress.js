@@ -192,25 +192,30 @@
     },
   };
 
+  // Offline copy of the Guided Math lesson labels. The pathway tests check all destinations against the bank.
   var MATH_STEP_META = {
-    1:  { title: 'Make-10 & Early Number Jumps', studioHref: 'packets-math-teach.html', studioLabel: 'Teach Math Facts Studio' },
-    2:  { title: 'Tens, Ones & Place-Value Trading', studioHref: 'packets-place-value-teach.html', studioLabel: 'Place Value & Regrouping Studio' },
-    3:  { title: 'Open Number-Line Addition & Subtraction', studioHref: 'packets-number-line-teach.html', studioLabel: 'Open Number Line Studio' },
-    4:  { title: 'Three-Digit Place Value & Hundreds Trading', studioHref: 'packets-place-value-teach.html', studioLabel: 'Place Value & Regrouping Studio' },
-    5:  { title: 'Multiplication Arrays & Equal Groups', studioHref: 'packets-area-model-teach.html', studioLabel: 'Multiplication Area Models Studio' },
-    6:  { title: 'Partial Products & Area Models', studioHref: 'packets-area-model-teach.html', studioLabel: 'Multiplication Area Models Studio' },
-    7:  { title: 'Unit Fractions & Equivalent Fraction Bars', studioHref: 'packets-fraction-teach.html', studioLabel: 'Fraction Comparison Studio' },
-    8:  { title: 'Comparing & Adding Fractions Visually', studioHref: 'packets-fraction-teach.html', studioLabel: 'Fraction Comparison Studio' },
-    9:  { title: 'Analog Clocks, Elapsed Time & Fraction Lines', studioHref: 'packets-time-teach.html', studioLabel: 'Clocks & Elapsed Time Studio' },
-    10: { title: 'Balance-Scale 1- & 2-Step Equations', studioHref: 'packets-balance-teach.html', studioLabel: 'Balance-Scale Equations Studio' },
-    11: { title: 'Bridge: Signed Integers on the Number Line', studioHref: 'packets-number-line-teach.html', studioLabel: 'Open Number Lines & Integers Studio' },
-    12: { title: 'Bridge: Two-Digit Area Models & Rational Comparisons', studioHref: 'packets-area-model-teach.html', studioLabel: 'Multiplication Area Models Studio' },
-    13: { title: 'Bridge: Multi-Step Equations & Inverse Operations', studioHref: 'packets-balance-teach.html', studioLabel: 'Balance-Scale Equations Studio' },
-    14: { title: 'Ratios, Unit Rates & Double Number Lines', studioHref: 'packets-ratio-teach.html', studioLabel: 'Ratios & Double Number Line Studio' },
-    15: { title: 'Coordinate Plane, Graphing & Slope', studioHref: 'packets-coord-teach.html', studioLabel: 'Coordinate Plane & Linear Studio' },
-    16: { title: 'Geometry — Area, Angles, Volume & Pythagorean', studioHref: 'packets-geom-teach.html', studioLabel: 'Geometry, Angles & Volume Studio' },
-    17: { title: 'Data & Statistics — Dot Plots, Mean, Median & IQR', studioHref: 'packets-data-teach.html', studioLabel: 'Data, Statistics & Probability Studio' },
+    1: { title: 'Make-10 & Early Number Jumps', studioHref: 'packets-math-teach.html#family=add-make-10', studioLabel: 'Make 10' },
+    2: { title: 'Tens, Ones & Place-Value Trading', studioHref: 'packets-place-value-teach.html#preset=add_2d_regroup', studioLabel: 'Trade ones for tens' },
+    3: { title: 'Open Number-Line Addition & Subtraction', studioHref: 'packets-number-line-teach.html#preset=friendly_ten_g13', studioLabel: 'Jump to a friendly ten' },
+    4: { title: 'Three-Digit Place Value & Hundreds Trading', studioHref: 'packets-place-value-teach.html#preset=three_digit_mix', studioLabel: 'Regroup hundreds, tens and ones' },
+    5: { title: 'Multiplication Arrays & Equal Groups', studioHref: 'packets-area-model-teach.html#preset=single_by_2d', studioLabel: 'Build a multiplication array' },
+    6: { title: 'Partial Products & Area Models', studioHref: 'packets-area-model-teach.html#preset=two_by_2d', studioLabel: 'Break apart two-digit factors' },
+    7: { title: 'Unit Fractions & Equivalent Fraction Bars', studioHref: 'packets-fraction-teach.html#preset=equiv_half_g35', studioLabel: 'Make equivalent fractions' },
+    8: { title: 'Comparing & Adding Fractions Visually', studioHref: 'packets-fraction-teach.html#preset=unlike_den_g46', studioLabel: 'Compare fractions with unlike denominators' },
+    9: { title: 'Analog Clocks, Elapsed Time & Fraction Lines', studioHref: 'packets-time-teach.html#preset=elapsed_diff_g35', studioLabel: 'Find elapsed time' },
+    10: { title: 'Balance-Scale 1- & 2-Step Equations', studioHref: 'packets-balance-teach.html#preset=one_step_add_sub', studioLabel: 'Balance an equation' },
+    11: { title: 'Signed Integers & Rational Fractions', studioHref: 'packets-number-line-teach.html#preset=integers_zero_g67', studioLabel: 'Add and subtract across zero' },
+    12: { title: 'Expressions, Order of Operations & Distributive Property', studioHref: 'packets-area-model-teach.html#preset=two_by_2d', studioLabel: 'Model the distributive property' },
+    13: { title: 'Multi-Step Linear Equations', studioHref: 'packets-balance-teach.html#preset=two_step_algebra', studioLabel: 'Solve a two-step equation' },
+    14: { title: 'Slope, Intercepts & Linear Graphing', studioHref: 'packets-coord-teach.html#preset=slope_two_points_g78', studioLabel: 'Find slope from two points' },
+    15: { title: 'Systems of Linear Equations', studioHref: 'packets-coord-teach.html#preset=linear_systems_g89', studioLabel: 'Graph the intersection of two lines' },
+    16: { title: 'Exponents, Radicals & Scientific Notation', studioHref: 'packets-math-secondary.html#strand=rational&unit=ms_rat_u9&mode=practice', studioLabel: 'Exponents and scientific notation' },
+    17: { title: 'Quadratics, Factoring & Vertex/Roots', studioHref: 'packets-math-secondary.html#strand=algebra&unit=ms_alg_u10&mode=practice', studioLabel: 'Quadratics and factoring' },
+    18: { title: 'Geometry, Pythagorean Theorem & Right-Triangle Trig', studioHref: 'packets-geom-teach.html#preset=geom_pythagorean_g89', studioLabel: 'Use the Pythagorean theorem' },
+    19: { title: 'Data, Statistics & Probability', studioHref: 'packets-data-teach.html#preset=dot-center', studioLabel: 'Find the mean and median on a dot plot' },
+    20: { title: 'SAT / PSAT Math Passport & Problem-Solving Readiness', studioHref: 'packets-ratio-teach.html#preset=percent_of_qty_g67', studioLabel: 'Find a percent of a quantity' },
   };
+  var MATH_STEP_COUNT = Object.keys(MATH_STEP_META).length;
 
   var MATH_DIAG_FRIENDLY = {
     diag_order_ops_ltr: {
@@ -607,6 +612,13 @@
   function parseSupportsMap(raw) {
     var map = Object.create(null);
     if (!raw) return map;
+    if (Array.isArray(raw)) {
+      raw.forEach(function (name) {
+        var key = cleanText(name, 40).toLowerCase();
+        if (key && !(key in {})) map[key] = (map[key] || 0) + 1;
+      });
+      return map;
+    }
     if (typeof raw === 'object' && !Array.isArray(raw)) {
       Object.keys(raw).forEach(function (k) {
         var key = cleanText(k, 40).toLowerCase();
@@ -652,7 +664,14 @@
 
     if (act === 'math_sec_rational') return 'math_rational_ops';
     if (act === 'math_sec_algebra') return 'math_proportions_algebra';
-    if (act === 'math_sec_geometry') return 'math_geometry_data';
+    if (act === 'math_sec_geometry' || act === 'math_sec_data') return 'math_geometry_data';
+    if (act === 'hs_rti_problem') {
+      var hsStep = extractMathStepFromSession({ items: [item] }) || extractMathStepFromSession(session);
+      if (hsStep === 18 || hsStep === 19) return 'math_geometry_data';
+      if (hsStep === 11 || hsStep === 16) return 'math_rational_ops';
+      if (hsStep >= 12 && hsStep < 18) return 'math_proportions_algebra';
+      return 'math_visual_intervention';
+    }
     if (act === 'math_placement_summary') return 'hs_math_placement';
     if (act === 'math_placement_item' || measure === 'hs_math_placement' || measure === 'math_secondary_items') {
       if (/(?:^|[-_ ])ms_rat_|(?:^|[-_ ])rat_|rational/.test(combo)) return 'math_rational_ops';
@@ -1133,6 +1152,12 @@
     return highest;
   }
 
+  function storyCompletionText(story) {
+    if (typeof story.completedStories !== 'number') return 'Extra practice only.';
+    return (story.completedStories ? story.completedStories + (story.completedStories === 1 ? ' story' : ' stories') + ' completed.' : 'Cottage progress saved.')
+      + ' This save has no question scores.';
+  }
+
   function summarizeMathBackpack(pm, sourceName) {
     if (!pm || typeof pm !== 'object' || pm.kind !== 'alloflow-math-pathway-backpack') return null;
     var mastered = 0;
@@ -1142,15 +1167,10 @@
       });
     }
     var step = Math.max(1, Math.min(20, Math.round(Number(pm.currentStep) || 1)));
-    var history = Array.isArray(pm.attemptHistory) ? pm.attemptHistory : [];
+    var history = mathPathwayItems(pm, true).filter(function (it) { return it.attempted && !it.practice; });
     var attempted = history.length;
-    var correct = 0;
-    var firstTry = 0;
-    history.forEach(function (h) {
-      if (!h || typeof h !== 'object') return;
-      if (h.correct === true) correct += 1;
-      if (h.correct === true && (h.independent === true || (!h.helpLevel && (Number(h.attempts) || 1) <= 1))) firstTry += 1;
-    });
+    var correct = history.filter(function (it) { return it.correct; }).length;
+    var firstTry = history.filter(function (it) { return it.firstTry; }).length;
     var weeklyMinutes = sumWeeklyLogMinutes(pm.weeklyLog);
     var activeMinutes = Math.max(0, Math.round((Number(pm.activeSeconds) || 0) / 60));
     var dueReviewCount = countDueRetention(pm.skillRetention);
@@ -1188,64 +1208,8 @@
       return mSnap ? { domain: 'math', kind: parsed.kind, snapshot: mSnap, normalized: extNorm } : null;
     }
 
-    if (parsed.kind === 'alloflow-reading-pathway-backpack') {
-      var step = Math.max(1, Math.min(16, Math.round(Number((extNorm && extNorm.currentStep) || parsed.currentStep) || 1)));
-      var learner = cleanText((extNorm && extNorm.learnerCode) || parsed.learnerCode, 60);
-      var rawHist = Array.isArray(parsed.attemptHistory) ? parsed.attemptHistory : [];
-      var items = rawHist.slice(-MAX_COMPACT_ITEMS).map(function (h, idx) {
-        if (!h || typeof h !== 'object') return null;
-        var hStep = Math.max(1, Math.min(16, Math.round(Number(h.step) || step)));
-        var help = Math.min(2, Math.max(0, Math.round(Number(h.helpLevel || h.help_level) || 0)));
-        return {
-          itemId: cleanText(h.itemId || ('bp-' + hStep + '-' + (idx + 1)), 64),
-          activity: 'pathway_step',
-          word: cleanText(h.word || h.prompt || ('Step ' + hStep), 48),
-          target: 'step_' + hStep + (h.skill ? '_' + cleanText(h.skill, 40) : ''),
-          correct: h.correct === true,
-          firstTry: h.correct === true && (h.independent === true || (help === 0 && (Number(h.attempts) || 1) <= 1)),
-          practice: false,
-          attempted: true,
-          tries: Math.max(1, Math.round(Number(h.attempts) || 1)),
-          timeMs: Math.max(0, Math.round(Number(h.ms) || 0)),
-          helpLevel: help,
-          supports: '',
-        };
-      }).filter(Boolean);
-      if (!items.length) {
-        items.push({
-          itemId: 'bp-step-' + step,
-          activity: 'pathway_step',
-          word: 'Step ' + step,
-          target: 'step_' + step,
-          correct: true,
-          firstTry: true,
-          practice: false,
-          attempted: true,
-          tries: 1,
-          timeMs: 0,
-          helpLevel: 0,
-          supports: '',
-        });
-      }
-      var dateStr = '';
-      if (parsed.weeklyLog && typeof parsed.weeklyLog === 'object') {
-        var logDates = Object.keys(parsed.weeklyLog).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).sort();
-        if (logDates.length) dateStr = logDates[logDates.length - 1];
-      }
-      var activeSec = Math.max(0, Math.round(Number((extNorm && extNorm.activeSeconds) || parsed.activeSeconds) || 0));
-      var rSession = {
-        sessionId: 'reading-backpack-' + (learner ? learner.replace(/[^a-z0-9_-]/gi, '').slice(0, 24) : 'reader') + '-s' + step + '-' + rawHist.length,
-        learner: learner,
-        title: 'Guided Reading Pathway Backpack (Step ' + step + ')',
-        packetId: 'pathway-step-' + step,
-        pathwayStep: step,
-        mode: 'practice',
-        date: dateStr,
-        activeS: activeSec,
-        sourceFile: cleanText(sourceName, 120),
-        items: items,
-      };
-      return { domain: 'reading', kind: parsed.kind, session: rSession, normalized: extNorm };
+    if (parsed.kind === 'alloflow-reading-pathway-backpack' || parsed.kind === 'alloflow-pathway-backpack') {
+      return { domain: 'reading', kind: parsed.kind, session: readingPathwaySession(parsed, sourceName), normalized: extNorm };
     }
 
     if (parsed.kind === 'alloflow-story-trail-cottage-save') {
@@ -1259,41 +1223,22 @@
       }
       var stories = Array.isArray(cot.completedStories) ? cot.completedStories : [];
       var unlocked = Array.isArray(cot.unlockedIds) ? cot.unlockedIds : [];
-      var sItems = stories.slice(-MAX_COMPACT_ITEMS).map(function (stId, idx) {
-        return {
-          itemId: 'cottage-story-' + (idx + 1),
-          activity: 'plank_build',
-          word: cleanText(typeof stId === 'string' ? stId : ('story_' + (idx + 1)), 48),
-          target: cleanText(typeof stId === 'string' ? stId : ('story_' + (idx + 1)), 48),
-          correct: true,
-          firstTry: true,
-          practice: false,
-          attempted: true,
-          tries: 1,
-          timeMs: 0,
-          supports: '',
-        };
-      });
+      // A cottage save records completed stories, but has no question attempts.
       var stSession = {
         sessionId: 'story-trail-cottage-' + (sLearner ? sLearner.replace(/[^a-z0-9_-]/gi, '').slice(0, 24) : 'reader') + '-d' + day + '-' + stories.length + '-' + unlocked.length,
         learner: sLearner,
         title: 'Wordwright\u2019s Cottage Save (Day ' + day + ')',
         packetId: 'story-trail-phonics-day-' + day,
         trailSubject: 'phonics',
-        trailStep: Math.min(16, day),
+        trailStep: 0,
         mode: 'practice',
         date: sDate,
         activeS: Math.max(0, Math.round(Number((extNorm && extNorm.activeSeconds) || cot.activeSeconds) || 0)),
         sourceFile: cleanText(sourceName, 120),
-        items: sItems,
+        items: [],
         summary: {
-          done: stories.length || unlocked.length,
-          given: stories.length || unlocked.length,
-          attempted: sItems.length,
-          correct: sItems.length,
-          firstTry: sItems.length,
-          accuracyPct: sItems.length ? 100 : null,
-          firstTryPct: sItems.length ? 100 : null,
+          done: stories.length, given: stories.length, attempted: 0, correct: 0, firstTry: 0,
+          accuracyPct: null, firstTryPct: null,
         },
       };
       return { domain: 'reading', kind: parsed.kind, session: stSession, normalized: extNorm };
@@ -1378,7 +1323,7 @@
       var act = cleanText(it.activity, 48);
       var supMap = parseSupportsMap(it.supports);
       var supParts = [];
-      ['rule_card_used', 'rulecard', 'lookback_used', 'lookback', 'hint', 'math_hint', 'worked_example', 'step_hint', 'step_down_rescue', 'guided_rescue_pass', 'rescue_transfer_pass', 'active_highlight', 'vocab_glossary', 'vocab_preview', 'signal_words', 'comp_strategy', 'evidence_filter', 'organizer_tip', 'syllable_strategy', 'affix_key', 'punct_test', 'connector_guide', 'revision_check', 'click_to_cite', 'mentor_example', 'cognate_bridge', 'grammar_ref', 'clause_helper', 'readaloud', 'focus_paragraph', 'model_viewed'].forEach(function (k) {
+      ['rule_card_used', 'rulecard', 'lookback_used', 'lookback', 'hint', 'math_hint', 'strategy_hint', 'worked_example', 'step_hint', 'step_down_rescue', 'guided_rescue_pass', 'rescue_transfer_pass', 'active_highlight', 'vocab_glossary', 'vocab_preview', 'signal_words', 'comp_strategy', 'evidence_filter', 'organizer_tip', 'syllable_strategy', 'affix_key', 'punct_test', 'connector_guide', 'revision_check', 'click_to_cite', 'mentor_example', 'cognate_bridge', 'grammar_ref', 'clause_helper', 'readaloud', 'focus_paragraph', 'model_viewed'].forEach(function (k) {
         if (supMap[k] > 0) supParts.push(k + ':' + supMap[k]);
       });
       ['firmup', 'model', 'buildsupport', 'audio', 'clue_requested', 'listen_requested'].forEach(function (key) {
@@ -1420,9 +1365,9 @@
       title: cleanText(s.title, 80) || cleanText(s.packetId, 80) || 'Reading session',
       packetId: cleanText(s.packetId, 80),
       packetVersion: cleanText(s.packetVersion, 40),
-      trailStep: Number.isInteger(s.trailStep) && s.trailStep >= 1 && s.trailStep <= 16 ? s.trailStep : 0,
+      trailStep: Number.isInteger(s.trailStep) && s.trailStep >= 1 && s.trailStep <= maxStepCap ? s.trailStep : 0,
       pathwayStep: Number.isInteger(s.pathwayStep) && s.pathwayStep >= 1 && s.pathwayStep <= maxStepCap ? s.pathwayStep : 0,
-      trailSubject: s.trailSubject === 'phonics' || s.trailSubject === 'vocab' ? s.trailSubject : '',
+      trailSubject: s.trailSubject === 'phonics' || s.trailSubject === 'vocab' || s.trailSubject === 'math' ? s.trailSubject : '',
       mode: s.mode === 'probe' ? 'probe' : 'practice',
       measure: cleanText(s.measure, 48),
       date: cleanText(s.date, 20),
@@ -1514,6 +1459,7 @@
   function isMathTrackableSession(s) {
     if (!s || typeof s !== 'object') return false;
     var m = cleanText(s.measure, 48).toLowerCase();
+    if (s.trailSubject === 'math' || /^story-trail-math(?:-|$)/i.test(String(s.packetId || ''))) return true;
     if (m === 'guided_math_pathway' || m === 'hs_math_placement' || m === 'math_secondary_items'
       || m === 'math_dcpm' || m === 'math_items' || m === 'missing_number' || m === 'quantity_discrimination') {
       return true;
@@ -1732,7 +1678,7 @@
           id: 'math_cra_milestone',
           label: 'Math CRA Milestone',
           strand: 'guided_math_pathway',
-          detail: 'Guided Math Pathway reached Step ' + Math.max(1, mStep) + ' of 17',
+          detail: 'Guided Math Pathway reached Step ' + Math.max(1, mStep) + ' of ' + MATH_STEP_COUNT,
         });
       }
       if (mStep >= 11) {
@@ -1740,7 +1686,7 @@
           id: 'math_bridge_milestone',
           label: 'Math Bridge Step 11+',
           strand: 'guided_math_pathway',
-          detail: 'Math Bridge reached Step ' + mStep + ' of 17',
+          detail: 'Math Bridge reached Step ' + mStep + ' of ' + MATH_STEP_COUNT,
         });
       }
       if (mStep >= 14) {
@@ -1749,7 +1695,7 @@
           id: 'math_secondary_milestone',
           label: 'Secondary Math Milestone',
           strand: 'guided_math_pathway',
-          detail: 'Guided Math Pathway reached Step ' + mStep + ' of 17' + (secMeta ? (' (' + secMeta.title + ')') : ''),
+          detail: 'Guided Math Pathway reached Step ' + mStep + ' of ' + MATH_STEP_COUNT + (secMeta ? (' (' + secMeta.title + ')') : ''),
         });
       }
       if (mathCapCnt >= 1) {
@@ -2421,6 +2367,12 @@
       var story = resultsReader && resultsReader.storyTrailReport && resultsReader.storyTrailReport(s);
       var week = story ? null : weeklyPlaylist(s);
       if (story) {
+        if (/^story-trail-cottage-/.test(s.sessionId || '')) {
+          // Previously stored saves used a synthetic correct answer per story.
+          story = resultsReader.storyTrailReport(Object.assign({}, s, { items: [] }));
+          story.step = 0;
+          story.completedStories = Math.max(0, Math.round(Number(s.items && s.items.length || (s.summary && s.summary.done)) || 0));
+        }
         story.dateLabel = formatDate(s.date);
         story.sortKey = sTime;
         trails.push(story);
@@ -2440,14 +2392,16 @@
         || (Array.isArray(s.needsTeacherAlerts) && s.needsTeacherAlerts.length > 0)
       );
       var lastItemStep = 0;
-      var hasMathPathway = /^guided-math-pathway(?:-|$)/i.test(cleanText(s.packetId, 80))
+      var hasMathPathway = isGuidedMathPathwaySession(s)
         || cleanText(s.measure, 40).toLowerCase() === 'guided_math_pathway'
         || (isMathSess && Number.isInteger(s.pathwayStep) && s.pathwayStep >= 1);
+      var typing = s.domain === 'typing' || s.activity === 'typing_practice' || !!s.typingMetrics;
       var sAttempted = 0;
       var sFirstTry = 0;
       var sCorrect = 0;
 
-      var items = Array.isArray(s.items) ? s.items : [];
+      // A typing attempt reports character accuracy, never a single first-try item.
+      var items = !typing && Array.isArray(s.items) ? s.items : [];
       items.forEach(function (it) {
         if (!it || typeof it !== 'object') return;
         var actLow = cleanText(it.activity, 40).toLowerCase();
@@ -2613,7 +2567,7 @@
             }
           }
           var mSup = parseSupportsMap(it.supports);
-          var hasMathHint = (mSup.hint || 0) > 0 || (mSup.math_hint || 0) > 0 || (mSup.worked_example || 0) > 0 || (mSup.step_hint || 0) > 0 || (mSup.step_down_rescue || 0) > 0;
+          var hasMathHint = (mSup.hint || 0) > 0 || (mSup.math_hint || 0) > 0 || (mSup.strategy_hint || 0) > 0 || (mSup.worked_example || 0) > 0 || (mSup.step_hint || 0) > 0 || (mSup.step_down_rescue || 0) > 0;
           if (hasMathHint) {
             mBucket.hintCount += 1;
             mBucket.scaffoldItems += 1;
@@ -2841,21 +2795,21 @@
       if (hasMathPathway) {
         mathPathwayStats.sessions += 1;
         var mathStepM = /step[-_\s]+(\d+)\b/i.exec(cleanText(s.packetId, 100) + ' ' + cleanText(s.title, 100));
-        var mStep = Number(s.pathwayStep || (mathStepM && mathStepM[1]) || 1);
-        mStep = Math.max(1, Math.min(17, Math.round(isFinite(mStep) ? mStep : 1)));
+        var mStep = extractMathStepFromSession(s) || Number((mathStepM && mathStepM[1]) || 1);
+        mStep = Math.max(1, Math.min(MATH_STEP_COUNT, Math.round(isFinite(mStep) ? mStep : 1)));
         if (mStep > mathPathwayStats.highestStep) mathPathwayStats.highestStep = mStep;
         if (sTime >= mathPathwayStats.latestTime) {
           mathPathwayStats.latestTime = sTime;
           mathPathwayStats.latestDate = dStr;
           mathPathwayStats.latestStep = mStep;
         }
-        cleanPathwayStepList(s.capstoneCompletedSteps, 17).forEach(function (cs) {
+        cleanPathwayStepList(s.capstoneCompletedSteps, MATH_STEP_COUNT).forEach(function (cs) {
           if (!own(mathPathwayStats._capstoneMap, cs)) {
             mathPathwayStats._capstoneMap[cs] = true;
             mathPathwayStats.capstoneCompletedSteps.push(cs);
           }
         });
-        cleanPathwayAlerts(s.needsTeacherAlerts, mStep, 17).forEach(function (al) {
+        cleanPathwayAlerts(s.needsTeacherAlerts, mStep, MATH_STEP_COUNT).forEach(function (al) {
           var normCode = String(al.skillCode || al.skill || 'pattern').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'pattern';
           var aKey = 'step' + al.step + ':' + normCode;
           if (!own(mathPathwayStats._alertKeys, aKey)) {
@@ -2872,12 +2826,12 @@
       var matchedKeys = STRAND_ORDER.filter(function (k) { return !!sessionStrands[k]; });
       var strandKey = '';
       var strandLabel = 'Reading practice';
-      if (s.domain === 'typing' || s.domain === 'stem') {
-        strandKey = s.domain;
-        strandLabel = s.domain === 'typing' ? 'Typing practice' : 'STEM lab';
+      if (typing || s.domain === 'stem') {
+        strandKey = typing ? 'typing' : 'stem';
+        strandLabel = typing ? 'Typing practice' : 'STEM lab';
       } else if (story) {
         strandKey = 'story_trail';
-        strandLabel = story.subject === 'vocab' ? 'Story Trail · Vocabulary' : 'Story Trail · Phonics';
+        strandLabel = story.subject === 'math' ? 'Story Trail · Math' : (story.subject === 'vocab' ? 'Story Trail · Vocabulary' : 'Story Trail · Phonics');
         sAttempted = story.attempted;
         sFirstTry = story.firstTry;
         sCorrect = story.correct;
@@ -2912,6 +2866,15 @@
       var rowAccPct = sAttempted > 0
         ? Math.round((sCorrect / sAttempted) * 100)
         : (sumObj && finiteNum(sumObj.accuracyPct) !== null ? clampPct(sumObj.accuracyPct) : null);
+
+      if (typing) {
+        sumObj = null;
+        rowFirstTryPct = null;
+        var typingMetrics = s.typingMetrics || {};
+        rowAccPct = typingMetrics.accuracyPct == null ? null : clampPct(typingMetrics.accuracyPct);
+        if (rowAccPct != null) strandLabel += ' \u00b7 ' + rowAccPct + '% accuracy';
+        if (!canCompareSpeed(typingMetrics)) strandLabel += ' \u00b7 Practice only';
+      }
 
       history.push({
         sessionId: cleanText(s.sessionId, 64),
@@ -3121,9 +3084,9 @@
       firstTry: mathPathwayStats.firstTry,
       correct: mathPathwayStats.correct,
       firstTryPct: mathPathwayStats.items ? Math.round((mathPathwayStats.firstTry / mathPathwayStats.items) * 100) : null,
-      highestStep: Math.max(1, Math.min(17, mathPathwayStats.highestStep || 1)),
-      latestStep: Math.max(1, Math.min(17, mathPathwayStats.latestStep || mathPathwayStats.highestStep || 1)),
-      totalSteps: 17,
+      highestStep: Math.max(1, Math.min(MATH_STEP_COUNT, mathPathwayStats.highestStep || 1)),
+      latestStep: Math.max(1, Math.min(MATH_STEP_COUNT, mathPathwayStats.latestStep || mathPathwayStats.highestStep || 1)),
+      totalSteps: MATH_STEP_COUNT,
       dateLabel: formatDate(mathPathwayStats.latestDate),
       capstoneCompletedSteps: mathPathwayStats.capstoneCompletedSteps.slice().sort(function (a, b) { return a - b; }),
       needsTeacherAlerts: mathPathwayStats.needsTeacherAlerts.slice(0, 8),
@@ -3195,13 +3158,15 @@
     var pathway = sum.guidedPathway;
     if (pathway) {
       lines.push('- Guided Reading' + (pathway.latestStep ? ' · resume Step ' + pathway.latestStep : '') +
-        ' · ' + pathway.firstTry + ' of ' + pathway.items + ' right on the first try' +
-        ' · ' + pathway.guidedCorrect + ' right with a clue · ' + pathway.lessonCorrect + ' right after a mini-lesson.');
+        (pathway.items ? ' · ' + pathway.firstTry + ' of ' + pathway.items + ' right on the first try' +
+          ' · ' + pathway.guidedCorrect + ' right with a clue · ' + pathway.lessonCorrect + ' right after a mini-lesson.'
+          : ' · Ready to continue. No scored answers yet.'));
     }
     if (sum.storyTrails && sum.storyTrails.length) {
       var story = sum.storyTrails[0];
-      lines.push('- Latest Story Trail · ' + story.dateLabel + ' · ' + story.firstTry + ' of ' + story.attempted
-        + ' right on the first try · ' + story.independent + ' without a clue or model · ' + story.reviewed + ' extra practice.');
+      lines.push('- Latest Story Trail · ' + story.dateLabel + ' · ' + (story.attempted
+        ? story.firstTry + ' of ' + story.attempted + ' right on the first try · ' + story.independent + ' without a clue or model · ' + story.reviewed + ' extra practice.'
+        : storyCompletionText(story)));
       if (story.next) lines.push('- ' + (story.target ? 'Try “' + story.target + '”. ' : '') + story.next);
     }
     if (snap.placement) {
@@ -3232,8 +3197,8 @@
         var gmp = sum.guidedMathPathway;
         lines.push(
           '',
-          'Guided Math Pathway (' + gmp.dateLabel + '): Step ' + (gmp.latestStep || gmp.highestStep) + ' of 17'
-            + (gmp.items > 0 ? (' — ' + gmp.items + ' practice items (' + gmp.firstTryPct + '% first-try CRA)') : '')
+          'Guided Math Pathway (' + gmp.dateLabel + '): Step ' + (gmp.latestStep || gmp.highestStep) + ' of ' + MATH_STEP_COUNT
+            + (gmp.items > 0 ? (' — ' + countWord(gmp.items, 'problem') + ' (' + gmp.firstTryPct + '% correct on the first try without help)') : '')
         );
       }
       if (snap.mathPlacement) {
@@ -3315,7 +3280,7 @@
       readMathItems.push('Guided Reading Pathway: Step ' + Math.max(1, Math.min(16, Number(gp.latestStep || gp.highestStep) || 1)) + ' of 16');
     }
     if (gmp && (gmp.latestStep || gmp.highestStep)) {
-      readMathItems.push('Guided Math Pathway: Step ' + Math.max(1, Math.min(17, Number(gmp.latestStep || gmp.highestStep) || 1)) + ' of 17');
+      readMathItems.push('Guided Math Pathway: Step ' + Math.max(1, Math.min(MATH_STEP_COUNT, Number(gmp.latestStep || gmp.highestStep) || 1)) + ' of ' + MATH_STEP_COUNT);
     }
     if (sum && Array.isArray(sum.strandList)) {
       sum.strandList.forEach(function (st) {
@@ -3361,7 +3326,7 @@
         (levelBadge ? (' <span class="pill pill-good">' + escHtml(levelBadge) + '</span>') : '') + '</p>' +
         '<div class="stats">' +
         (tp.bestWpm == null ? '' : '<div class="stat"><span class="stat-val">' + bestW + ' WPM</span><span class="stat-lbl">Best Speed</span></div>') +
-        '<div class="stat"><span class="stat-val">' + avgA + '%</span><span class="stat-lbl">Accuracy</span></div>' +
+        (tp.avgAccuracy == null ? '' : '<div class="stat"><span class="stat-val">' + avgA + '%</span><span class="stat-lbl">Average accuracy</span></div>') +
         '<div class="stat"><span class="stat-val">' + (wkMin > 0 ? (wkMin + ' min') : tp.latestWpm == null ? 'Practice only' : (latestW + ' WPM')) + '</span><span class="stat-lbl">' + (wkMin > 0 ? 'Last 7 days' : 'Latest session') + '</span></div>' +
         (tpSess > 0 ? ('<div class="stat"><span class="stat-val">' + tpSess + '</span><span class="stat-lbl">Sessions</span></div>') : '') +
         '</div>' +
@@ -3499,7 +3464,7 @@
         sessionsCount: Number(o.typingSummary.sessionsCount) || tpSessions.length,
         latestWpm: o.typingSummary.latestWpm == null ? null : Number(o.typingSummary.latestWpm) || 0,
         bestWpm: o.typingSummary.bestWpm == null ? null : Number(o.typingSummary.bestWpm) || 0,
-        avgAccuracy: Number(o.typingSummary.avgAccuracy) || 0,
+        avgAccuracy: o.typingSummary.avgAccuracy == null ? null : Number(o.typingSummary.avgAccuracy) || 0,
         masteryTier: Number(o.typingSummary.masteryTier) || 1,
       } : null,
       typingSessions: tpSessions,
@@ -3507,14 +3472,8 @@
     };
   }
 
-  function parseMathPathwayFile(rawText, fileName) {
-    if (!rawText || typeof rawText !== 'string') return null;
-    var parsed = null;
-    try { parsed = safeJsonParse(rawText); } catch (_) { return null; }
-    if (!parsed || typeof parsed !== 'object') return null;
-    var isBp = parsed.kind === 'alloflow-math-pathway-backpack';
-    var isRes = parsed.kind === 'alloflow-take-home-result' && (parsed.activity === 'guided_math_pathway' || parsed.domain === 'math');
-    if (!isBp && !isRes) return null;
+  // The compact dashboard and the file snapshot use the same attempt history.
+  function mathPathwayItems(parsed, isBp) {
     var rawItems = isBp
       ? (Array.isArray(parsed.attemptHistory) ? parsed.attemptHistory : [])
       : (Array.isArray(parsed.items) ? parsed.items : []);
@@ -3530,7 +3489,7 @@
           ? row.supports
           : (row.supports && typeof row.supports === 'object'
             ? Object.keys(row.supports).filter(function (k) { return Number(row.supports[k]) > 0; })
-            : String(row.supports || '').split(';').map(function (p) { return p.split(':')[0].trim(); }).filter(Boolean));
+            : String(row.supports || '').split(';').filter(function (p) { return p.indexOf(':') < 0 || Number(p.split(':')[1]) > 0; }).map(function (p) { return p.split(':')[0].trim(); }).filter(Boolean));
         rowSupList.forEach(function (tag) {
           var cleanTag = cleanText(tag, 40);
           if (cleanTag && supArr.indexOf(cleanTag) < 0) supArr.push(cleanTag);
@@ -3538,7 +3497,7 @@
         var merged = Object.assign({}, row, {
           _supArr: supArr,
           practice: Boolean(row.practice === true || row.scored === false || (prev && prev.practice)),
-          attempts: Math.max(Number(row.attemptNo) || 0, Number(row.attempts) || 0, prev ? (prev.attempts + 1) : 1),
+          attempts: Math.max(Number(row.attemptNo) || 0, Number(row.attempts || row.tries) || 0, prev ? (prev.attempts + 1) : 1),
         });
         if (prev) {
           if (prev.phase === 'micro_lesson') merged.phase = 'micro_lesson';
@@ -3552,9 +3511,10 @@
     } else {
       normalizedRows = rawItems.filter(function (it) { return it && typeof it === 'object'; });
     }
-    var items = normalizedRows.slice(-MAX_COMPACT_ITEMS).map(function (it, idx) {
+    return normalizedRows.slice(-MAX_COMPACT_ITEMS).map(function (it, idx) {
       var act = cleanText(it && it.activity, 48) || 'guided_math_pathway';
-      var isPractice = Boolean(it.practice === true || it.scored === false);
+      var attempted = it.attempted !== false && it.done !== false && typeof it.correct === 'boolean';
+      var isPractice = !attempted || it.practice === true || it.scored === false;
       var supStr = '';
       if (isBp && Array.isArray(it._supArr)) {
         supStr = it._supArr.map(function (t) { return cleanText(t, 40) + ':1'; }).join(';');
@@ -3567,14 +3527,15 @@
         supStr = cleanText(it.supports, 120);
       }
       var isFirstTry = false;
+      var usedScaffold = Object.keys(parseSupportsMap(supStr)).some(function (tag) {
+        return /^(?:hint(?:_[123])?|worked_?example|plot_target|math_hint|strategy_hint|math_prompted)$/.test(tag);
+      });
       if (isBp) {
-        var usedScaffold = (it._supArr || []).some(function (t) {
-          var tl = String(t || '').toLowerCase();
-          return tl === 'hint' || tl === 'workedexample' || tl === 'worked_example';
-        });
-        isFirstTry = Boolean(!isPractice && it.correct === true && (it.phase === 'standard' || !it.phase) && !(it.attempts > 1) && !usedScaffold);
+        isFirstTry = Boolean(!isPractice && it.firstTry !== false && it.independent !== false && !(Number(it.helpLevel || it.help_level) > 0)
+          && it.correct === true && (it.phase === 'standard' || !it.phase) && !(it.attempts > 1) && !usedScaffold);
       } else {
-        isFirstTry = Boolean(!isPractice && it.correct === true && it.firstTry === true);
+        isFirstTry = Boolean(!isPractice && it.correct === true && it.firstTry === true && !usedScaffold
+          && !(Number(it.helpLevel || it.help_level) > 0) && !(Number(it.attempts || it.tries) > 1));
       }
       return {
         itemId: cleanText((it && (it.itemId || it.id)) || ('mpw-' + (idx + 1)), 64),
@@ -3583,18 +3544,29 @@
         correct: !!(it && it.correct),
         firstTry: isFirstTry,
         practice: isPractice,
-        attempted: true,
-        tries: Math.max(1, Math.min(99, Math.round(Number(it.attempts || it.attemptNo || 1)))),
+        attempted: attempted,
+        tries: attempted ? Math.max(1, Math.min(99, Math.round(Number(it.attempts || it.attemptNo || it.tries || 1)))) : 0,
         timeMs: 0,
         supports: supStr,
       };
     });
+  }
+
+  function parseMathPathwayFile(rawText, fileName) {
+    if (!rawText || typeof rawText !== 'string') return null;
+    var parsed = null;
+    try { parsed = safeJsonParse(rawText); } catch (_) { return null; }
+    if (!parsed || typeof parsed !== 'object') return null;
+    var isBp = parsed.kind === 'alloflow-math-pathway-backpack';
+    var isRes = parsed.kind === 'alloflow-take-home-result' && (parsed.activity === 'guided_math_pathway' || parsed.domain === 'math');
+    if (!isBp && !isRes) return null;
+    var items = mathPathwayItems(parsed, isBp);
     var learner = cleanText(parsed.learner || parsed.learnerCode || 'MathExplorer', 60);
     var finishedAt = cleanText(parsed.finishedAt || parsed.finishedLocal || parsed.updatedAt || new Date().toISOString(), 40);
     var dateIso = /^\d{4}-\d{2}-\d{2}/.test(finishedAt) ? finishedAt.slice(0, 10) : '';
     var startMs = Date.parse(finishedAt);
     if (!isFinite(startMs) || startMs < 0) startMs = 0;
-    var stepNum = Math.max(1, Math.min(17, Math.round(Number(parsed.currentStep) || (parsed.packet && Number(parsed.packet.pathwayStep)) || 1)));
+    var stepNum = Math.max(1, Math.min(MATH_STEP_COUNT, Math.round(Number(parsed.currentStep) || (parsed.packet && Number(parsed.packet.pathwayStep)) || 1)));
     var activeSec = 0;
     if (isBp) {
       activeSec = Math.max(0, Math.round(Number(parsed.activeSeconds) || (Number(parsed.weeklyMinutes) ? Number(parsed.weeklyMinutes) * 60 : 0)));
@@ -3608,7 +3580,7 @@
     var rawQueue = Array.isArray(parsed.needsTeacherQueue)
       ? parsed.needsTeacherQueue
       : (Array.isArray(parsed.needsTeacherAlerts) ? parsed.needsTeacherAlerts : []);
-    var alerts = cleanPathwayAlerts(rawQueue, stepNum, 17);
+    var alerts = cleanPathwayAlerts(rawQueue, stepNum, MATH_STEP_COUNT);
     var capFromMap = (parsed.capstones && typeof parsed.capstones === 'object' && !Array.isArray(parsed.capstones))
       ? Object.keys(parsed.capstones)
         .filter(function (k) { return parsed.capstones[k] && parsed.capstones[k].passed === true; })
@@ -3616,7 +3588,7 @@
       : [];
     var capSteps = cleanPathwayStepList(
       (Array.isArray(parsed.capstoneCompletedSteps) ? parsed.capstoneCompletedSteps : []).concat(capFromMap),
-      17
+      MATH_STEP_COUNT
     );
     var sid = (isRes && cleanText(parsed.sessionId, 64))
       || ('mpw-' + learner.toLowerCase().replace(/[^a-z0-9]+/g, '') + '-s' + stepNum + '-' + finishedAt.slice(0, 16).replace(/[^0-9]/g, '') + '-' + items.length + '-' + alerts.length);
@@ -3643,6 +3615,10 @@
     var parsed = null;
     try { parsed = safeJsonParse(rawText); } catch (_) { return null; }
     if (!parsed || typeof parsed !== 'object') return null;
+    return readingPathwaySession(parsed, fileName);
+  }
+
+  function readingPathwaySession(parsed, fileName) {
     var isBp = parsed.kind === 'alloflow-reading-pathway-backpack' || parsed.kind === 'alloflow-pathway-backpack';
     var isTakeHome = parsed.kind === 'alloflow-take-home-result' && parsed.player === 'alloflow-reading-pathway/1';
     if (!isBp && !isTakeHome) return null;
@@ -3703,8 +3679,8 @@
       var hLevel = rawLevel != null
         ? Math.min(2, Math.max(0, Number(rawLevel) || 0))
         : (hMode === 'micro_lesson' ? 2 : (hMode === 'guided' ? 1 : 0));
-      var rawTries = row.attempts != null
-        ? Number(row.attempts)
+      var rawTries = row.attempts != null || row.tries != null
+        ? Number(row.attempts != null ? row.attempts : row.tries)
         : (Array.isArray(row.stepsSeen) ? row.stepsSeen.length : Number(row.stepsSeen || row.steps_seen || 1));
       var hTries = Math.max(1, Math.min(99, Math.round(rawTries || 1)));
       var supMap = parseSupportsMap(row.supports);
@@ -3735,12 +3711,12 @@
           });
         }
       }
-      var isPractice = row.practice === true || row.scored === false || row.outcome === 'minibook_complete'
+      var attempted = row.attempted !== false && row.done !== false && typeof row.correct === 'boolean';
+      var isPractice = !attempted || row.practice === true || row.scored === false || row.outcome === 'minibook_complete'
         || rowActLow === 'pathway_oral_wcpm' || rowActLow === 'pathway_warmup' || rowActLow === 'pathway_placement';
       var isCorrect = row.correct === true;
-      var isFirst = row.firstTry != null
-        ? Boolean(isCorrect && !isPractice && row.firstTry === true && hLevel === 0 && hTries <= 1)
-        : Boolean(isCorrect && !isPractice && (hMode === 'standard' || !hMode) && hLevel === 0 && hTries <= 1);
+      var isFirst = Boolean(isCorrect && !isPractice && row.firstTry !== false && row.independent !== false
+        && hMode === 'standard' && hLevel === 0 && hTries <= 1 && !supMap.clue_requested && !supMap.hint && !supMap.model);
       var supStr = Object.keys(supMap).map(function (k) { return k + ':' + supMap[k]; }).join(';');
       var outAct = isAlert ? 'pathway_needs_teacher'
         : (rowActLow === 'pathway_oral_wcpm' || rowActLow === 'pathway_warmup' || rowActLow === 'pathway_placement'
@@ -3754,8 +3730,8 @@
         correct: isCorrect,
         firstTry: isFirst,
         practice: isPractice,
-        attempted: true,
-        tries: hTries,
+        attempted: attempted,
+        tries: attempted ? hTries : 0,
         timeMs: Math.max(0, Math.round(finiteNum(row.ms) || 0)),
         helpLevel: hLevel,
         teachKind: isAlert ? 'needs_teacher' : '',
@@ -4452,12 +4428,13 @@
       host.hidden = !trails.length;
       if (!trails.length) return;
       var latest = trails[0];
-      var heading = el('h3', 'placement-title', 'Latest Story Trail · ' + (latest.subject === 'vocab' ? 'Vocabulary' : 'Phonics'));
+      var mathTrail = latest.subject === 'math';
+      var heading = el('h3', 'placement-title', 'Latest Story Trail · ' + (mathTrail ? 'Math' : (latest.subject === 'vocab' ? 'Vocabulary' : 'Phonics')));
       heading.id = 'story-progress-title';
       host.appendChild(heading);
       host.appendChild(el('p', '', latest.dateLabel + ' · ' + (latest.attempted
         ? latest.firstTry + ' of ' + latest.attempted + ' right on the first try. ' + latest.independent + ' of those without a clue or model.'
-        : 'Extra practice only.')));
+        : storyCompletionText(latest))));
       var facts = [];
       if (latest.withHelp) facts.push('Clue or model used on ' + latest.withHelp);
       if (latest.audio) facts.push('Listened on ' + latest.audio);
@@ -4469,8 +4446,8 @@
         prompt.appendChild(doc.createTextNode(latest.next));
         host.appendChild(prompt);
       }
-      var link = el('a', 'btn btn-small no-print', latest.step ? 'Practice Step ' + latest.step + ' in Guided Reading' : 'Open Story Trail');
-      link.href = latest.step ? 'packets-pathway.html#step=' + latest.step + '&zen=1' + (learner ? '&student=' + encodeURIComponent(learner) : '')
+      var link = el('a', 'btn btn-small no-print', latest.step ? 'Practice Step ' + latest.step + (mathTrail ? ' in Guided Math' : ' in Guided Reading') : 'Open Story Trail');
+      link.href = latest.step ? (mathTrail ? 'packets-math-pathway.html' : 'packets-pathway.html') + '#step=' + latest.step + '&zen=1' + (learner ? '&student=' + encodeURIComponent(learner) : '')
         : 'packets-story-trail.html#subject=' + latest.subject + (learner ? '&learner=' + encodeURIComponent(learner) : '');
       host.appendChild(link);
     }
@@ -4875,13 +4852,13 @@
         host.hidden = true;
         return;
       }
-      var curStep = Math.max(1, Math.min(17, gmp.latestStep || gmp.highestStep || 1));
+      var curStep = Math.max(1, Math.min(MATH_STEP_COUNT, gmp.latestStep || gmp.highestStep || 1));
       var stepMeta = own(MATH_STEP_META, curStep)
         ? MATH_STEP_META[curStep]
         : { title: 'Visual Math', studioHref: 'packets-manipulatives.html', studioLabel: 'Visual Math Manipulatives' };
       var capCount = Array.isArray(gmp.capstoneCompletedSteps) ? gmp.capstoneCompletedSteps.length : 0;
       var head = el('div', 'placement-head');
-      head.appendChild(el('strong', 'placement-title', 'Guided Math Pathway: Step ' + curStep + ' of 17 \u2014 ' + stepMeta.title));
+      head.appendChild(el('strong', 'placement-title', 'Guided Math Pathway: Step ' + curStep + ' of ' + MATH_STEP_COUNT + ' · ' + stepMeta.title));
       if (gmp.dateLabel) head.appendChild(el('span', 'placement-date', gmp.dateLabel));
       host.appendChild(head);
 
@@ -4889,18 +4866,18 @@
         'p',
         'hint',
         countWord(gmp.sessions, 'session')
-          + (gmp.items > 0 ? (' · ' + gmp.items + ' visual math items (' + gmp.firstTryPct + '% first-try CRA).') : ' · Ready to continue visual CRA practice.')
+          + (gmp.items > 0 ? (' · ' + countWord(gmp.items, 'problem') + ' (' + gmp.firstTryPct + '% correct on the first try without help).') : ' · Ready for practice.')
           + (capCount ? (' ' + countWord(capCount, 'word-problem check') + ' completed.') : '')
           + (Array.isArray(gmp.needsTeacherAlerts) && gmp.needsTeacherAlerts.length ? (' ' + countWord(gmp.needsTeacherAlerts.length, 'skill') + ' flagged for a quick 5-minute teacher check-in.') : '')
       ));
 
       var row = el('div', 'cat-nudge');
       var copy = el('div', 'cat-nudge-copy');
-      copy.appendChild(el('strong', '', 'Continue your visual math trail'));
-      copy.appendChild(el('span', '', 'Resume calm CRA manipulatives at Step ' + curStep + ' (' + stepMeta.title + ') or open the matched interactive studio.'));
+      copy.appendChild(el('strong', '', 'Ready to keep going?'));
+      copy.appendChild(el('span', '', 'Continue your step or open an example with your teacher.'));
       row.appendChild(copy);
 
-      var contLink = el('a', 'btn btn-primary btn-small', 'Continue Guided Math Pathway at Step ' + curStep);
+      var contLink = el('a', 'btn btn-primary btn-small', 'Continue Step ' + curStep);
       contLink.setAttribute('data-math-pathway-continue', '1');
       contLink.setAttribute('href', 'packets-math-pathway.html#step=' + curStep + '&zen=1' + (learnerName ? ('&student=' + encodeURIComponent(learnerName)) : ''));
       row.appendChild(contLink);
@@ -4910,7 +4887,7 @@
       studioLink.setAttribute('href', stepMeta.studioHref);
       row.appendChild(studioLink);
 
-      if (stepMeta.studioHref !== 'packets-manipulatives.html') {
+      if (curStep <= 13 && stepMeta.studioHref !== 'packets-manipulatives.html') {
         var manipLink = el('a', 'btn btn-small', 'Visual Math Manipulatives');
         manipLink.setAttribute('href', 'packets-manipulatives.html');
         row.appendChild(manipLink);
@@ -4953,6 +4930,7 @@
         var accNum = tm.accuracyPct != null ? Number(tm.accuracyPct) : (tm.accuracy != null ? Number(tm.accuracy) : 0);
         return {
           wpm: Number(tm.wpm) || 0,
+          bestWpm: Number(tm.bestWpm) || 0,
           metricComparable: canCompareSpeed(tm),
           accuracy: isFinite(accNum) ? accNum : 0,
           date: s.finishedLocal || s.at || s.date || '',
@@ -4975,6 +4953,7 @@
         seenTp[fp] = true;
         sessions.push({
           wpm: w,
+          bestWpm: Math.max(w, Math.round(Number(s.bestWpm) || 0)),
           metricComparable: canCompareSpeed(s),
           accuracy: a,
           date: dt,
@@ -4996,19 +4975,20 @@
       sessions.forEach(function (s) {
         var w = Number(s.wpm) || 0;
         var a = Number(s.accuracy);
-        if (s.metricComparable && (bestWpm == null || w > bestWpm)) bestWpm = w;
+        if (s.metricComparable && (bestWpm == null || s.bestWpm > bestWpm)) bestWpm = s.bestWpm;
         latestWpm = s.metricComparable ? w : null;
-        if (isFinite(a) && a >= 0) { accSum += a; accCount += 1; }
+        if (s.metricComparable && isFinite(a) && a >= 0) { accSum += a; accCount += 1; }
         if (Number(s.masteryLevel) > masteryLevel) masteryLevel = Number(s.masteryLevel);
         var ts = s.date ? new Date(s.date).getTime() : 0;
         if (ts >= weekCutoff && ts <= Date.now()) weekSec += Math.max(0, Number(s.durationSec) || 0);
       });
-      var avgAcc = accCount ? Math.round(accSum / accCount) : 0;
+      var avgAcc = accCount ? Math.round(accSum / accCount) : null;
       var tierLabel = cleanText(sessions[sessions.length - 1].tierLabel, 48);
       return {
         learner: code,
         sessionsCount: sessions.length,
         latestWpm: latestWpm,
+        latestAccuracy: sessions[sessions.length - 1].accuracy,
         bestWpm: bestWpm,
         avgAccuracy: avgAcc,
         tierLabel: tierLabel,
@@ -5036,7 +5016,9 @@
         'hint',
         countWord(tp.sessionsCount, 'session')
           + (tp.latestWpm == null ? ' · Latest session was practice only' : ' · Latest ' + tp.latestWpm + ' WPM')
-          + (tp.bestWpm == null ? '' : ' · Best ' + tp.bestWpm + ' WPM') + ' · Average ' + tp.avgAccuracy + '% accuracy'
+          + (tp.bestWpm == null ? '' : ' · Best ' + tp.bestWpm + ' WPM')
+          + (tp.latestWpm == null && tp.latestAccuracy != null ? ' \u00b7 ' + tp.latestAccuracy + '% accuracy' : '')
+          + (tp.avgAccuracy == null ? '' : ' \u00b7 Average ' + tp.avgAccuracy + '% accuracy')
           + (tp.weekMinutes > 0 ? (' · ' + tp.weekMinutes + ' min in the last 7 days') : '')
           + '.'
       ));
@@ -5174,23 +5156,23 @@
         grid.appendChild(rCard);
       }
       if (gmp) {
-        var mStep = Math.max(1, Math.min(17, gmp.latestStep || gmp.highestStep || 1));
-        var mPct = Math.round((mStep / 17) * 100);
+        var mStep = Math.max(1, Math.min(MATH_STEP_COUNT, gmp.latestStep || gmp.highestStep || 1));
+        var mPct = Math.round((mStep / MATH_STEP_COUNT) * 100);
         var mMeta = own(MATH_STEP_META, mStep) ? MATH_STEP_META[mStep] : null;
         var mCapCnt = Array.isArray(gmp.capstoneCompletedSteps) ? gmp.capstoneCompletedSteps.length : 0;
         var mCard = el('div', 'placement-strand');
         mCard.setAttribute('data-pathway-ladder', 'math');
-        mCard.appendChild(el('span', 'placement-strand-name', mStep >= 14 ? 'Math Secondary (Steps 14\u201317)' : (mStep >= 11 ? 'Math Bridge (Steps 11\u201313)' : 'Math CRA (Steps 1\u201310)')));
-        mCard.appendChild(el('strong', 'placement-strand-track', 'Step ' + mStep + ' of 17' + (mMeta ? (' \u2014 ' + mMeta.title) : '')));
+        mCard.appendChild(el('span', 'placement-strand-name', mStep >= 14 ? 'Secondary Math (Steps 14–20)' : (mStep >= 11 ? 'Math Bridge (Steps 11\u201313)' : 'Math CRA (Steps 1\u201310)')));
+        mCard.appendChild(el('strong', 'placement-strand-track', 'Step ' + mStep + ' of ' + MATH_STEP_COUNT + (mMeta ? (' \u2014 ' + mMeta.title) : '')));
         if (mCapCnt > 0) {
           mCard.appendChild(el('span', 'hint', countWord(mCapCnt, 'word-problem check') + ' completed'));
         }
         var mTrack = el('div', 'meter-track');
         mTrack.setAttribute('role', 'progressbar');
         mTrack.setAttribute('aria-valuemin', '1');
-        mTrack.setAttribute('aria-valuemax', '17');
+        mTrack.setAttribute('aria-valuemax', String(MATH_STEP_COUNT));
         mTrack.setAttribute('aria-valuenow', String(mStep));
-        mTrack.setAttribute('aria-label', 'Guided Math Pathway: Step ' + mStep + ' of 17' + (mMeta ? (' (' + mMeta.title + ')') : ''));
+        mTrack.setAttribute('aria-label', 'Guided Math Pathway: Step ' + mStep + ' of ' + MATH_STEP_COUNT + (mMeta ? (' (' + mMeta.title + ')') : ''));
         var mFill = el('div', 'meter-fill');
         mFill.style.width = mPct + '%';
         mTrack.appendChild(mFill);
@@ -5944,7 +5926,7 @@
         var tdStrand = el('td', '', row.strandLabel);
         tdStrand.setAttribute('data-label', 'Strand');
 
-        var tdPct = el('td', 'num', row.firstTryPct !== null ? (row.firstTryPct + '%') : row.reviewNote ? 'Review' : 'Completed');
+        var tdPct = el('td', 'num', row.strandKey === 'typing' ? '\u2014' : row.firstTryPct !== null ? (row.firstTryPct + '%') : row.reviewNote ? 'Review' : 'Completed');
         tdPct.setAttribute('data-label', 'First-try %');
 
         var tdMin = el('td', 'num', row.minutesLabel);
@@ -6137,12 +6119,11 @@
       host.appendChild(el('p', 'hint', 'Math practice stays separate from reading time and reading strand scores.'));
 
       var stats = el('div', 'math-pathway-snapshot-stats');
-      stats.appendChild(el('span', 'math-pathway-snapshot-chip', 'Current step: Step ' + snap.currentStep + ' of 20'));
       if (snap.masteredCount > 0) {
         stats.appendChild(el('span', 'math-pathway-snapshot-chip', countWord(snap.masteredCount, 'mastered badge')));
       }
       if (snap.firstTryPct !== null && snap.attempted > 0) {
-        stats.appendChild(el('span', 'math-pathway-snapshot-chip', snap.firstTry + ' of ' + snap.attempted + ' first-try (' + snap.firstTryPct + '%)'));
+        stats.appendChild(el('span', 'math-pathway-snapshot-chip', snap.firstTry + ' of ' + snap.attempted + ' correct without help on the first try (' + snap.firstTryPct + '%)'));
       }
       if (snap.weeklyMinutes > 0) {
         stats.appendChild(el('span', 'math-pathway-snapshot-chip', snap.weeklyMinutes + ' min this week'));

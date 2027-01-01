@@ -196,8 +196,11 @@ describe('the pages as files', () => {
     expect(parse('packets.html').querySelector('h1').textContent).toBe('Quick Practice & Checks. Runs without AI. No accounts.');
     for (const file of ['packets.html', 'packets-make.html']) expect(parse(file).querySelector('details.proof .proof-body li').textContent, file).toBe(VOICES);
     expect(parse('packets-make.html').getElementById('sources').textContent).toContain(VOICES_SAID);
-    // In the scripts the word appears in comments only: no line a visitor reads.
-    for (const file of SCRIPTS) for (const line of read(file).split('\n')) if (/\bAI\b/.test(line)) expect(line.trim().startsWith('//'), file + ': ' + line).toBe(true);
+    // The district navigation label makes the same promise as the headline.
+    for (const file of SCRIPTS) for (const line of read(file).split('\n')) {
+      if (!/\bAI\b/.test(line) || line.trim().startsWith('//')) continue;
+      expect([file, line.trim()]).toEqual(['packets-page.js', "label: 'Zero-AI District & Pilot Suite',"]);
+    }
     // An AI product is named only where the voices are said; no other sentence names one.
     expect((read('packets.html') + read('packets-make.html')).split(VOICES_SAID).join('')).not.toMatch(/Gemini|Kokoro|ChatGPT|chatbot|generat(?:es|ive)|\bLLM\b/i);
     expect(read('word_sounds_packet_builder.js')).toContain("'Machine-made recordings: Kokoro-82M text-to-speech (voice af_heart)'");
@@ -314,7 +317,7 @@ describe('the pages as files', () => {
     // Keep both entry points distinct from the role-specific links to individual makers.
     const homeLinks = [...home.querySelectorAll('main header a[href^="packets"], #homePackets a[href^="packets"]')];
     expect(homeLinks.map((a) => [a.getAttribute('href'), a.textContent])).toEqual([['packets.html', 'Quick Practice & Checks →'], ['packets.html', 'Open ' + NAME]]);
-    expect(squash(homeLinks[0].closest('p').textContent)).toBe('Quick Practice & Checks → Offline K–12 Guided Reading (Steps 1–16), Guided Math (Steps 1–20), Story Trail, 67 starter packs, and single-file checks in 22 home languages (+ 4 RTL) with 4-theme Reading Comfort and Slower Voice (0.85x). Zero student AI, no accounts.');
+    expect(squash(homeLinks[0].closest('p').textContent)).toBe('Quick Practice & Checks → Offline K–12 Guided Reading (Steps 1–16), Guided Math (Steps 1–20), Visual Math Manipulatives, Story Trail, Word Sounds, 67 starter packs, and single-file checks in 22 home languages (+ 4 RTL) with 4-theme Reading Comfort, Slower Voice (0.85x), and optional zero-Drive Mailbox Lite. Zero student AI, no accounts.');
     expect(home.querySelector('#homeEntryPaths a[href="packets.html"]')).toBeTruthy();
     expect(home.querySelector('#starting-point a[href="packets-vocab.html"]')).toBeTruthy();
     expect(homeLinks[0].closest('header')).toBeTruthy();
@@ -377,7 +380,7 @@ describe('the pages as files', () => {
       'packets-math-routines.html', 'packets-math-studio.html', 'packets-literacy.html', 'packets-math.html', 'packets-research.html', 'packets-story-trail.html',
       'packets-story-trail.html#subject=math', 'packets-story-trail.html#subject=vocab',
       // 2026-12-13 (Wave 56): Live Direct Instruction studios & lesson planners indexed in #more-words, #more-math, #more-packs.
-      'packets-pathway.html', 'packets-area-model-teach.html', 'packets-balance-teach.html', 'packets-chain-teach.html',
+      'packets-area-model-teach.html', 'packets-balance-teach.html', 'packets-chain-teach.html',
       'packets-fluency-teach.html', 'packets-fraction-teach.html', 'packets-lesson-block.html', 'packets-lesson-block.html#triage',
       'packets-math-teach.html', 'packets-morphology-teach.html', 'packets-number-line-teach.html',
       'packets-place-value-teach.html', 'packets-sentence-teach.html', 'packets-spelling-teach.html',
@@ -597,7 +600,7 @@ describe('the pages as files', () => {
     // 2026-11-27 (Help Ladder Section 1.1): added shared phoneme_bank_data.js before packets-words.js.
     // 2026-12-01: packets_l1_phonology.js powers the Home language sound focus helper in Step 2.
     // 2026-12-12: packets_sound_teach_studio.js powers direct 3-beat Sound Teaching Sequences outside Dynamic check.
-    expect(scripts).toEqual(['packets-page.js', 'packets_studio_helpers.js', 'packets_teacher_drafts.js', 'word_sounds_phonemes_en.js', 'word_sounds_core.js', 'word_sounds_wordlist_en.js', 'word_sounds_take_home_loader.js', 'word_sounds_packet_builder.js',
+    expect(scripts).toEqual(['packets-page.js', 'packets_guided_reader.js', 'packets_studio_helpers.js', 'packets_teacher_drafts.js', 'word_sounds_phonemes_en.js', 'word_sounds_core.js', 'word_sounds_wordlist_en.js', 'word_sounds_take_home_loader.js', 'word_sounds_packet_builder.js',
       'word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js',
       'packets_my_words.js', 'phoneme_bank_data.js', 'packets-words.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets-print-cards.js', 'packets_station_bilingual.js', 'packets_l1_phonology.js', 'packets_sound_teach_studio.js', 'packets-make.js']);
     // The picture index is small (it says which words have a picture); the drawings load only when a file is made with them.
@@ -614,7 +617,8 @@ describe('the pages as files', () => {
     // Includes the shared home-language math resources and the full tool directory.
     expect(read('packets-make.html')).toContain('Getting the word lists, about ' + megabytes.toFixed(1) + ' MB.');
     expect(megabytes).toBeGreaterThan(4.0);
-    expect(megabytes).toBeLessThan(7.2);
+    // The current Word Sounds loader and maker scripts total 7.35 MB uncompressed.
+    expect(megabytes).toBeLessThan(7.4);
   });
 
   it('the maker says exactly what the server can see, now that some sound files depend on the words', () => {
@@ -645,7 +649,7 @@ describe('the pages as files', () => {
     expect(source.match(/window\.fetch\([^;\n]*/g)).toEqual(['window.fetch(file.url)', "window.fetch(file.url, { headers: tag ? { 'If-None-Match': tag } : { 'If-Modified-Since': dated } }).then(function (reply) {", 'window.fetch(shard.url).then(function (reply) {']);
     // Local #fragment handoffs never leave the browser (RFC 3986 §3.5), so exclude those two link lines while still blocking POST/query strings everywhere.
     const sourceWithoutStoryTrail = source.replace(
-      /link\.href = 'packets-story-trail\.html#subject=phonics&title=' \+ encodeURIComponent\(String\(titleStr\)\.slice\(0, 64\)\) \+ '&words=' \+ encodeURIComponent\(words\.join\(','\)\);/,
+      /link\.href = 'packets-story-trail\.html#subject=phonics&title=' \+ encodeURIComponent\(titleStr\) \+ '&words=' \+ encodeURIComponent\(words\.join\(','\)\);/,
       ''
     );
     expect(sourceWithoutStoryTrail).not.toBe(source);
@@ -798,6 +802,26 @@ const ready = (page) => page.until(() => page.seen('summary') || page.seen('buil
 
 // 2026-11-26 (Wave K): booting packets-make.html (19 deferred scripts) in JSDOM per test needs 25s timeout margin under parallel load.
 describe('the maker, run with the real builder', { timeout: 25000 }, () => {
+  it('keeps both practice links usable when an emoji crosses either title limit', async () => {
+    const page = await openMaker();
+    page.$('quick-make').click();
+    await ready(page);
+    const first = 'a'.repeat(59);
+    const storyTitle = first + '🐝ab';
+    const previousBuilds = page.files.length;
+    page.set('f-title', storyTitle + '🚀');
+    await page.until(() => page.files.length > previousBuilds && page.seen('summary'), 'the retitled file');
+    for (const [id, field, expected] of [['open-typing-practice', 'customLabel', first],
+      ['make-story-trail-link', 'title', storyTitle]]) {
+      const link = page.$(id);
+      expect(link.hidden).toBe(false);
+      const url = new URL(link.href);
+      expect(url.search).toBe('');
+      expect(new URLSearchParams(url.hash.slice(1)).get(field)).toBe(expected);
+    }
+    expect(page.$('make-story-trail-link')._storyTrailDraft.title).toBe(storyTitle);
+  });
+
   it('step 1 shows the app\'s strands and activity names, and only what the builder can make', async () => {
     let early = null;
     const page = await openMaker({ early: (opening) => { early = { loading: opening.seen('loading'), step1: opening.seen('step-1') }; } });

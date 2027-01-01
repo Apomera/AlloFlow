@@ -348,11 +348,11 @@
     var o = opts || {};
     var title = cleanStr(o.title || 'Academic Vocabulary Frayer Study Cards', 95);
     var rawRows = Array.isArray(o.rows) && o.rows.length ? o.rows : DEFAULT_FRAYER_WORDS;
-    var rows = rawRows.slice(0, 12).map(function (r) {
+    var rows = (o.allRows === true ? rawRows : rawRows.slice(0, 12)).map(function (r) {
       if (typeof r === 'string') return { word: cleanStr(r, 48), def: '', parts: '', example: '' };
       return {
         word: cleanStr(r && (r.word || r.w), 48),
-        def: cleanStr(r && (r.def || r.meaning || r.d), 160),
+        def: cleanStr(r && (r.def || r.definition || r.meaning || r.d), 160),
         parts: cleanStr(r && (r.parts || r.wordParts || r.cognate), 90),
         example: cleanStr(r && (r.example || r.sentence || r.ex), 160)
       };
@@ -392,9 +392,10 @@
       '.fr-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;border-bottom:2px solid #124e45;padding-bottom:6px;margin-bottom:10px}' +
       'h1{margin:0;font-size:1.05rem;color:#124e45}.fr-sub{margin:2px 0 0;font-size:.78rem;color:#333}' +
       '.fr-who{font-size:.82rem;font-weight:700}' +
-      '.fr-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px}' +
+      '.fr-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:10px}' +
+      '.fr-top,.fr-card,.fr-foot{overflow-wrap:anywhere}.fr-top>div,.fr-card,.fr-quad,.fr-head h2{min-width:0}.fr-num{flex-shrink:0}' +
       '.fr-card{border:2px dashed #124e45;border-radius:10px;padding:8px 10px;break-inside:avoid;page-break-inside:avoid}' +
-      '.fr-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #124e45;padding-bottom:3px;margin-bottom:6px}' +
+      '.fr-head{display:flex;gap:8px;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #124e45;padding-bottom:3px;margin-bottom:6px}' +
       '.fr-head h2{margin:0;font-size:1.02rem;color:#124e45}.fr-num{font-size:.74rem;color:#444;font-weight:700}' +
       '.fr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}' +
       '.fr-quad{border:1px solid #b8cbc6;border-radius:6px;padding:5px 7px;background:#fafcfb;min-height:76px}' +
@@ -402,6 +403,7 @@
       '.fr-quad p{margin:0;font-size:.77rem}.fr-prompt{color:#444;font-size:.72rem;margin:0 0 2px}' +
       '.fr-line{height:18px;border-bottom:1px solid #8ea8a1;margin-bottom:4px}' +
       '.fr-foot{margin-top:10px;font-size:.72rem;color:#444}' +
+      '@media screen and (max-width:25rem){.fr-grid{grid-template-columns:minmax(0,1fr)}.fr-quad h3{font-size:.84rem}.fr-quad p{font-size:1rem}}' +
       '@media print{@page{margin:8mm}body{margin:0;padding:0;max-width:none}.fr-list{grid-template-columns:1fr 1fr}.fr-card{border-color:#000}h1,.fr-head h2,.fr-quad h3{color:#000}}' +
       '</style>\n</head>\n<body>\n' +
       '<header class="fr-top"><div><h1>' + escHtml(title) + '</h1><p class="fr-sub">&#9986; Cut along dashed lines for interactive notebooks, partner quizzing, or word walls.</p></div><div class="fr-who">Name / Code: _______________</div></header>\n' +

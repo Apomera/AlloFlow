@@ -1093,7 +1093,13 @@
             ],
             "correctAnswer": "The local level, since it handles streets and crossings",
             "conceptLabel": "local handles what you touch",
-            "studyKey": "question-6f0c2865aa"
+            "studyKey": "question-6f0c2865aa",
+            "optionFeedback": [
+              "A road can cross many states. Think about who knows where people need to cross a neighborhood street.",
+              "Towns and cities usually plan crossings on their own streets. A local office can look at the needs of that block.",
+              "A speed rule and the location of one crossing are different decisions. Which office looks after a town street?",
+              "A company may paint the lines. Who decides where that company should do the work?"
+            ]
           },
           {
             "type": "mcq",
@@ -1106,7 +1112,13 @@
             ],
             "correctAnswer": "A rule made by a town rather than a state",
             "conceptLabel": "the words for local rules",
-            "studyKey": "question-edaff2169a"
+            "studyKey": "question-edaff2169a",
+            "optionFeedback": [
+              "An ordinance is a local law. A town might make one about where cars may park.",
+              "A spending plan is a budget. Which choice describes a law that people in town must follow?",
+              "People can sign a petition to ask for a change. What could the town pass to make that change a rule?",
+              "A meeting is a place to discuss a rule. What is the rule itself called?"
+            ]
           },
           {
             "type": "mcq",
@@ -1119,7 +1131,13 @@
             ],
             "correctAnswer": "Because money is limited, so funding one thing means not another",
             "conceptLabel": "a budget is a set of choices",
-            "studyKey": "question-7a6c8ea417"
+            "studyKey": "question-7a6c8ea417",
+            "optionFeedback": [
+              "Imagine the spending plan is easy to read. Why would choosing how to spend the money still matter?",
+              "Look at what a town can pay for. Would the town have unlimited money if many people helped make the plan?",
+              "A town has only so much money. Spending some on a playground may leave less for another project.",
+              "The question is about making choices. What does the plan tell you about which projects can go ahead?"
+            ]
           },
           {
             "type": "mcq",
@@ -1132,7 +1150,13 @@
             ],
             "correctAnswer": "Voting in an election when one comes around",
             "conceptLabel": "how people change things",
-            "studyKey": "question-6c4e1ce7d0"
+            "studyKey": "question-6c4e1ce7d0",
+            "optionFeedback": [
+              "A petition asks for action. Does signing one count as choosing a person for office on election day?",
+              "Speaking can help officials hear an idea. What action counts toward picking who holds office?",
+              "A letter can persuade readers. Which action is counted to decide the winner?",
+              "A ballot lets an eligible voter choose among candidates. These choices help decide who holds office."
+            ]
           },
           {
             "type": "mcq",
@@ -1145,7 +1169,13 @@
             ],
             "correctAnswer": "It means a small number of people decide nearby things",
             "conceptLabel": "the people who show up decide",
-            "studyKey": "question-389af0e921"
+            "studyKey": "question-389af0e921",
+            "optionFeedback": [
+              "Think about a town decision on streets or parks. Does that decision stop affecting people if few people vote?",
+              "When fewer people vote, fewer voices help choose the officials whose decisions affect the whole community.",
+              "Look at the votes that were cast. Does the passage describe a change in who runs the election?",
+              "How many people vote and how often elections happen are two different things. Which one changed here?"
+            ]
           },
           {
             "type": "shortAnswer",

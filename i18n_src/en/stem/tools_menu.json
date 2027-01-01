@@ -295,6 +295,9 @@
     "art_design_studio": "Art & Design Studio",
     "plugin_load_error_suffix": " load error",
     "plugin_retry_loading_prefix": "Retry loading ",
-    "plugin_back_to_all_tools": "Back to all STEAM Lab tools"
+    "plugin_back_to_all_tools": "Back to all STEAM Lab tools",
+    "shareable_cloudflare_links_aria": "Shareable Cloudflare links for matching STEAM Lab tools",
+    "close_cloudflare_links_aria": "Close Cloudflare links list",
+    "matching_cloudflare_urls_aria": "Matching STEAM tool Cloudflare URLs"
   }
 }

@@ -81,15 +81,20 @@ button:disabled{background:#d9e2e0;color:#3b525a;cursor:default}
  .poster-banner{padding:11px 15px}
  .poster-title{font-size:21pt}
  .pill{font-size:9.8pt;padding:3px 10px}
- .hero-grid{grid-template-columns:2.35in minmax(0,1fr);gap:13px}
- .qr-card{padding:8px}
- .poster-qr{max-width:2.05in}
- .step-list li{padding:7px 9px}
- .lang-box{padding:8px 10px}
- .lang-grid{gap:5px}
- .lang-chip{padding:4px 6px}
- .lang-chip .native{font-size:10pt}
- .poster-foot{padding-top:6px;font-size:8.4pt}
+ .hero-grid{grid-template-columns:2.6in minmax(0,1fr);gap:14px}
+ .qr-card{padding:9px}
+ .poster-qr{max-width:2.35in}
+ .qr-caption,.poster-qr.empty{font-size:10.5pt}
+ .step-list li{padding:9px 10px}
+ .step-copy strong{font-size:12pt}
+ .step-copy span,.tracks-line{font-size:10.5pt}
+ .lang-box{padding:10px 12px}
+ .lang-box h2{font-size:13pt}
+ .lang-grid{gap:7px}
+ .lang-chip{padding:7px}
+ .lang-chip .native{font-size:12pt}
+ .lang-chip .eng{font-size:9.5pt}
+ .poster-foot{padding-top:7px;font-size:10pt}
 }
 </style>
 </head>
@@ -117,14 +122,14 @@ button:disabled{background:#d9e2e0;color:#3b525a;cursor:default}
 <p class="poster-kicker">AlloFlow · Portland Adult Education · Learning Lab</p>
 <h1 class="poster-title" id="poster-title">Start Learning While You Wait</h1>
 </div>
-<div class="poster-loc">14 Locust Street<br>Portland, Maine<br>Free · Walk-In</div>
+<div class="poster-loc">14 Locust Street<br>Portland, Maine<br>Learning Lab · Room 2</div>
 </header>
 <div class="pill-row" aria-label="Key benefits">
-<span class="pill">Free</span>
+<span class="pill">Self-paced</span>
 <span class="pill">16 Languages</span>
 <span class="pill">No Login</span>
-<span class="pill">Works Offline</span>
-<span class="pill">Private &amp; Voluntary</span>
+<span class="pill">Works Offline After Saving</span>
+<span class="pill">Voluntary</span>
 </div>
 <div class="hero-grid">
 <div class="qr-card">
@@ -133,13 +138,13 @@ button:disabled{background:#d9e2e0;color:#3b525a;cursor:default}
 <p class="qr-url" id="qr-url" dir="ltr" hidden></p>
 </div>
 <div class="steps-panel">
-<h2>Start in 30 Seconds on Your Phone</h2>
+<h2>Start on Your Phone</h2>
 <ol class="step-list">
 <li><span class="step-num" aria-hidden="true">1</span><div class="step-copy"><strong>Scan the QR code with your phone camera</strong><span>No app download, no email, and no account needed.</span></div></li>
 <li><span class="step-num" aria-hidden="true">2</span><div class="step-copy"><strong>Choose your language &amp; listen or read</strong><span>Tap any of 16 languages with slow 0.75× studio audio or Quiet Mode.</span></div></li>
-<li><span class="step-num" aria-hidden="true">3</span><div class="step-copy"><strong>Save on Wi-Fi to practice at home</strong><span>Download a small offline pack (~8–9 MB) before leaving the Learning Lab.</span></div></li>
+<li><span class="step-num" aria-hidden="true">3</span><div class="step-copy"><strong>On your own phone, save on Wi-Fi</strong><span>Download a small offline pack (about 5–7 MB) before leaving the Learning Lab.</span></div></li>
 </ol>
-<p class="tracks-line"><strong>Practice at your own pace:</strong> Everyday English &amp; Read-Along Stories · Survival Math · CASAS &amp; HiSET · U.S. Citizenship (Civics 100 &amp; N-400) · Maine CNA, Driving/CDL &amp; Resume Prep · Computer Skills.</p>
+<p class="tracks-line"><strong>Choose a topic ·</strong> Everyday English &amp; Read-Along Stories · Survival Math · CASAS &amp; HiSET · U.S. Citizenship (Civics &amp; N-400) · Maine CNA, Driving/CDL &amp; Resume Prep · Computer Skills.</p>
 </div>
 </div>
 <section class="lang-box" aria-labelledby="lang-heading">
@@ -149,8 +154,8 @@ __LANG_CHIPS__
 </ul>
 </section>
 <footer class="poster-foot">
-<span><strong>Voluntary independent practice:</strong> Using AlloFlow has zero effect on your PAE waitlist order, placement, or enrollment.</span>
-<span>Zero tracking · Ask Learning Lab staff for headphones, paper phrase cards, or an interpreter.</span>
+<span><strong>Practice is optional.</strong> On a shared phone, choose Shared device and practice without saving.</span>
+<span>Ask Learning Lab staff for headphones, paper cards or an interpreter.</span>
 </footer>
 </section>
 </main>

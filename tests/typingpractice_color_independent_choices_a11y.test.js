@@ -21,9 +21,10 @@ describe('Typing Practice color-independent appearance choices', () => {
   });
 
   it('retains programmatic selected states and descriptive accessible names', () => {
-    expect(source).toContain("'aria-label': 'Switch to ' + opt.label.replace");
-    expect(source).toContain("'aria-label': opt.label + ' theme — ' + opt.sub");
-    expect(source).toContain("'aria-label': opt.label + ' accent'");
+    expect(source).toContain("'aria-label': (isActive ? __alloT('stem.typingpractice.a11y_switch_theme_active', 'Switch to {label} theme ({sub}), currently active')");
+    expect(source).toContain("'Switch to {label} theme ({sub})')).replace('{label}', opt.label.replace");
+    expect(source).toContain("'{label} theme \u2014 {sub}').replace('{label}', opt.label).replace('{sub}', opt.sub)");
+    expect(source).toContain("'{label} accent').replace('{label}', opt.label)");
     expect(source.match(/'aria-pressed': isActive \? 'true' : 'false'/g).length).toBeGreaterThanOrEqual(15);
   });
 
@@ -35,7 +36,7 @@ describe('Typing Practice color-independent appearance choices', () => {
   });
 
   it('preserves check and boundary cues in Windows forced-colors mode', () => {
-    expect(source).toContain("'  .tp-root [aria-pressed=\"true\"] .tp-choice-check { color: Highlight !important; }'");
+    expect(source).toContain("'  .tp-root [aria-pressed=\"true\"] .tp-choice-check { color: ButtonText !important; }'");
     expect(source).toContain("'  .tp-root .tp-theme-quick-swatch { border-color: CanvasText !important; }'");
     expect(source).toContain("'  .tp-root [aria-pressed=\"true\"],");
   });

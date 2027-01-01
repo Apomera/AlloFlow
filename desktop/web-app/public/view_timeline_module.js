@@ -1674,7 +1674,7 @@ function TimelineView(props) {
     type: "button",
     "data-timeline-open-offline": "true",
     onClick: handleOpenOfflineSequencePacket,
-    title: "Open in AlloFlow Packets to build a zero-AI offline student Sequence Order (.html) file",
+    title: _timelineReviewLabel(t, 'timeline.open_offline_sequence_title', 'Open in AlloFlow Packets to build a zero-AI offline student Sequence Order (.html) file'),
     className: "no-print min-h-11 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
   }, /*#__PURE__*/React.createElement("span", null, "Offline Sequence Packet"), /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"

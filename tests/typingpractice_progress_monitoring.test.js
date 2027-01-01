@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
@@ -44,6 +45,9 @@ const exportNames = [
 ];
 const lib = Function(
   '__alloTPT', 'applySessionFilters', 'typingPracticeTierText', 'TIER_ORDER', 'typingPracticeLessonById', 'typingPracticeNum',
+  extractFunction('typingPracticeLocalDateInputValue') + '\n' +
+  extractFunction('typingPracticeSessionStamp') + '\n' +
+  sliceBetween(source, '  function typingPracticeSelectedReport(', '  function copyTextToClipboard(', { file: FILE, label: 'report scope' }) + '\n' +
   sectionSrc + '\nreturn {' + exportNames.map((n) => n + ': ' + n).join(', ') + '};'
 )(
   (k, fb) => fb,
@@ -362,7 +366,11 @@ describe('Benchmark check mode', () => {
     expect(source).not.toMatch(/if \(state\.accommodations\.assessmentMode\) return null;/);
     expect(source).toContain("isCheckIn ? null : h('label', {");
     expect(source).toContain("s.probe ? h('button', {");
-    expect(source).toContain("(s.drillId !== 'passage' && !s.probe) ? h('button', {");
+    // The main retry and the extra practice option both exclude benchmark forms.
+    const actions = source.slice(source.indexOf("'data-tp-summary-primary-actions':"), source.indexOf("}, __alloT('stem.typingpractice.drill_again'"));
+    expect(actions).toContain("!s.probe ? h('button', {");
+    expect(actions).toContain("beginPreparedDrill({ view: 'drill', currentDrill: s.drillId });");
+    expect(source).toContain("(!s.probe && !(primaryNext && primaryNext.sample) && ['passage', 'custom', 'timed-test'].indexOf(s.drillId) < 0)");
     expect(source).toContain('var form = typingPracticeNextProbeForm(typingPracticeProbeBand(state, hostGradeBand), state.probeLastFormId);');
     expect(source).toContain("'Type the whole passage once. There is no time limit, so go at a steady pace that feels comfortable.'");
   });
@@ -400,7 +408,8 @@ describe('Progress chart and printed report', () => {
     expect(html).toContain('aria-labelledby="tp-r-chart-title tp-r-chart-desc"');
     expect(html).toContain('Trend: +2.5 net WPM per week.');
     expect(html).toContain('<th scope="row">');
-    expect(html).toContain('dyslexia font');
+    expect(html).toContain('readable font');
+    expect(html).toContain('on-screen keyboard');
     expect(html).not.toContain('assessment mode');
     expect(html).toContain('<h3>PRACTICE SESSIONS</h3>');
     expect(html).not.toContain('<pre>');
@@ -421,6 +430,128 @@ describe('Progress chart and printed report', () => {
     expect(source).toContain("'aria-labelledby': 'tp-probe-table-caption'");
     expect(source).toContain('renderProbeProgress(),');
   });
+});
+
+describe.each([FILE, 'packets_runtime/' + FILE])('Report scope and exported measures in %s', engine => {
+  function loadReports() {
+    const { window: w } = new JSDOM('', { url: 'https://local.example/', runScripts: 'outside-only' });
+    const anchor = 'window.AlloTypingPracticeHubSync = typingPracticeHubSync;';
+    const code = fs.readFileSync(path.join(root, engine), 'utf8');
+    w.eval(code.replace(anchor, anchor + `
+      window.testReports = {
+        scope: typingPracticeSelectedReport, select: applySessionFilters, parent: buildParentSummary,
+        text: buildIEPReport, html: typingPracticeBuildReportHtml, raw: DEFAULT_STATE, csv: downloadSessionsCSV
+      };`));
+    return w;
+  }
+
+  it('uses the local calendar day including the whole last day and rejects invalid dates', () => {
+    const w = loadReports();
+    try {
+      const select = w.testReports.select;
+      for (const day of ['2026-03-08', '2026-11-01']) {
+        const [year, month, date] = day.split('-').map(Number);
+        const localEnd = new w.Date(year, month - 1, date, 23, 59, 59, 999);
+        const nextDay = new w.Date(localEnd.getTime() + 1);
+        const valid = [day, day + 'T00:00:00', localEnd.toISOString()];
+        const dates = [...valid, nextDay.toISOString(), '', 'unknown', null, '2026-02-30'];
+        const rows = select(dates.map(date => ({ date })), { startDate: day, endDate: day });
+        expect(rows.map(x => x.date)).toEqual(valid);
+      }
+    } finally { w.close(); }
+  });
+
+  it('uses the same sessions for family, classroom and assistive technology reports', () => {
+    const w = loadReports();
+    try {
+      const { scope, text, html, parent, raw } = w.testReports;
+      const sync = w.AlloTypingPracticeHubSync;
+      const check = (day, speed, accuracy) => ({
+        date: '2026-11-' + day + 'T13:00:00', drillId: 'benchmark', wpm: speed + 2, netWpm: speed,
+        accuracy, durationSec: 62, probe: { band: '4-5', formId: '4-5-A', counted: true, netWpm: speed }
+      });
+      const privateNote = 'Other private information';
+      const data = {
+        ...raw, studentName: 'Finch', probeBand: '4-5',
+        iepGoal: { targetWpm: 40, targetAccuracy: 94, notes: privateNote },
+        personalBest: { lesson: { wpm: 177, accuracy: 99 } }, lifetime: { totalSessions: 4000 },
+        motivationStatement: privateNote, clinicianObservations: { posture: privateNote },
+        sessions: [
+          check(10, 21, 97), check(11, 26, 92), check(12, 80, 94),
+          { date: '2026-11-11T14:30:00', drillId: 'lesson', measurementComparable: false, wpm: 150, accuracy: 99, note: 'Selected note', durationSec: 50 },
+          { date: '2026-11-17T14:30:00', drillId: 'custom', wpm: 100, accuracy: 99, note: privateNote, durationSec: 50 },
+        ],
+      };
+      const initial = JSON.stringify(data);
+      const day = { startDate: '2026-11-11', endDate: '2026-11-11' };
+      for (const [options, count] of [
+        [{ startDate: '2026-11-10', endDate: '2026-11-12' }, 4],
+        [{ drillId: 'lesson' }, 1], [{ drillId: 'lesson', ...day }, 1], [day, 2],
+      ]) {
+        const selection = scope(data, options);
+        const iep = text(data, options);
+        const summary = parent(selection);
+        expect(selection.sessions).toHaveLength(count);
+        for (const report of [iep, html(data, options, iep), summary, sync.buildFamilyProgressNoteHtml(selection), sync.buildAtTrialReportHtml(selection)]) {
+          expect(report).toContain(selection.reportScope);
+          expect(report).not.toContain(privateNote);
+          expect(report).not.toMatch(/177 WPM|4000 completed|all-time|last 7 days|undefined%|NaN |150 WPM|pasted practice session/i);
+        }
+        if (options.drillId) {
+          expect(iep).not.toMatch(/80 net WPM|21 net WPM|26 net WPM|FIRST BENCHMARK/);
+          expect(iep).toContain('Selected note');
+        } else if (count === 4) {
+          expect(summary).toMatch(/median of the last 3 checks was 26 net/);
+          expect(iep).toContain('26 net WPM, 94%');
+        }
+      }
+      expect(JSON.stringify(data)).toBe(initial);
+    } finally { w.close(); }
+  });
+
+  it('keeps CSV, JSON and the live hub in agreement and omits all-time key data from a filtered download', async () => {
+    const w = loadReports();
+    try {
+      const base = { drillId: 'lesson', drillName: 'Lesson', wpm: 17, accuracy: 94, errors: 1, charCount: 104, durationSec: 65 };
+      const cases = [
+        {}, { isWarmup: true }, { probe: { band: '4-5', counted: false } }, { metricUnit: 'CPM', metricValue: 85 },
+        { measurementComparable: false, measurementExclusionReasons: ['batch'] }, { metricComparable: false },
+        { wpm: 0, accuracy: 0 }, { wpm: null },
+      ];
+      const sessions = cases.map((item, i) => ({ ...base, ...item, date: '2026-11-0' + (i + 1) + 'T14:00:00' }));
+      const keys = {};
+      for (const k of 'abcdefghi') keys[k] = { ewmaMs: k === 'b' ? 1220 : 226, attempts: 32, latencySamples: 32, errors: 2, lastSeen: Date.now() };
+      const data = { sessions, studentName: 'Ibis', keyStats: { keys } };
+      const sync = w.AlloTypingPracticeHubSync;
+      let payload;
+      w.URL.createObjectURL = blob => { payload = blob; return 'blob:csv'; };
+      w.URL.revokeObjectURL = () => {};
+      w.HTMLAnchorElement.prototype.click = () => {};
+      for (const options of [null, { drillId: 'lesson' }]) {
+        expect(w.testReports.csv(data, options, () => {})).toBe(true);
+        const csv = await new Promise((resolve, reject) => {
+          const reader = new w.FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsText(payload);
+        });
+        // This fixture contains no commas in field values.
+        const [head, ...rows] = csv.trim().split(/\r?\n/).map(line => line.split(','));
+        expect(rows).toHaveLength(sessions.length);
+        const packet = sync.buildPacketsResultsPayload(data, options);
+        expect(rows[0][head.indexOf('slowest_keys')]).toBe(options ? '' : 'b:1220ms');
+        if (options) expect(packet.slowestKeys).toEqual([]);
+        else expect(packet.slowestKeys[0].key).toBe('b');
+        rows.forEach((row, i) => {
+          const comparable = i === 0 || i === 6;
+          expect(sync.buildHubSession(sessions[i], data, {}).typingMetrics.metricComparable).toBe(comparable);
+          expect(packet.sessions[i].metricComparable).toBe(comparable);
+          expect(row[head.indexOf('metric_comparable')]).toBe(comparable ? 'yes' : 'no');
+          expect(row[head.indexOf('measurement_comparable')]).toBe([1, 2, 4].includes(i) ? 'no' : 'yes');
+        });
+      }
+    } finally { w.close(); }
+  }, 30000);
 });
 
 describe('Saves and backups', () => {

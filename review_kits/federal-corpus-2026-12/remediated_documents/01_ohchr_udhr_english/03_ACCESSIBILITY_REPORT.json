@@ -138,8 +138,8 @@
     },
     "beforeAfter": {
       "file": "04_BEFORE_AFTER_TRANSCRIPT.html",
-      "bytes": 22520,
-      "sha256": "a3b17a79fde002a353da4a15d35bbaaeed25a5c9e1f8dc0094e6095dbf71868c"
+      "bytes": 18503,
+      "sha256": "b88872fcd4a024d9573997c13a6ca3bcd15bd1f33d0b112c0fbf7393a92267a6"
     },
     "epub": {
       "file": "08_EBOOK_EPUB3.epub",

@@ -65,7 +65,19 @@ test('injection playback freezes while hidden and resumes without catch-up', asy
   await mount(page); await page.locator('[data-tli-rate]').selectOption('10'); await page.locator('[data-tli-pause]').click(); await expect.poll(async () => (await live(page)).time).toBeGreaterThan(1);
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: true }); document.dispatchEvent(new Event('visibilitychange')); }); const held = await live(page);
   await page.waitForTimeout(500); expect(await live(page)).toEqual(held);
-  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: false }); document.dispatchEvent(new Event('visibilitychange')); }); await page.waitForTimeout(150); expect((await live(page)).time - held.time).toBeLessThan(4);
+  // Sample in the animation frames themselves. A separate traced Playwright
+  // round trip can take longer than the entire 150 ms observation window.
+  const resume = await page.evaluate(async () => {
+    const cv = document.querySelector<HTMLCanvasElement>('[data-tli-canvas]')!;
+    const frame = () => new Promise<{ stamp: number; time: number }>(resolve =>
+      requestAnimationFrame(stamp => resolve({ stamp, time: Number(cv.dataset.tliTime) })));
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+    document.dispatchEvent(new Event('visibilitychange'));
+    return [await frame(), await frame()];
+  });
+  expect(resume[0].time).toBe(held.time);
+  expect(resume[1].time).toBeGreaterThan(held.time);
+  expect(resume[1].time - held.time).toBeCloseTo(10 * Math.min(0.25, (resume[1].stamp - resume[0].stamp) / 1000), 4);
   await page.locator('[data-tli-pause]').click(); const paused = await live(page); await page.waitForTimeout(150); expect(await live(page)).toEqual(paused);
 });
 test('320px keyboard, resize, reload and accessibility preserve the measured burn', async ({ page }, info) => {

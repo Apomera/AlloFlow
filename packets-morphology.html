@@ -277,13 +277,13 @@
         <div class="choices" id="mode-radios">
           <label class="choice">
             <input type="radio" name="mode" value="practice" checked>
-            <span class="choice-name">Practice mode (2-step rule hints &amp; delayed transfer check)</span>
-            <span class="choice-line">Miss 1 reveals word-part meanings or a syllable boundary clue. Miss 2 shows the full rule card and queues a sibling transfer word.</span>
+            <span class="choice-name">Practice</span>
+            <span class="choice-line">Use a word-part clue, retry and apply the rule to a new word.</span>
           </label>
           <label class="choice">
             <input type="radio" name="mode" value="probe">
-            <span class="choice-name">Check mode (one try, no hints, sealed answer key)</span>
-            <span class="choice-line">Records first-try mastery for Add up results without showing hints or answers during the check.</span>
+            <span class="choice-name">Check</span>
+            <span class="choice-line">One try per question. No hints or answers during the check.</span>
           </label>
         </div>
         <div id="check-extra" class="check-extra" hidden>
@@ -418,6 +418,7 @@
 
       <div class="actions" id="extra-exports">
         <button type="button" class="btn btn-small" id="download-docx">Teacher worksheet with answers (.docx)</button>
+        <a class="btn btn-small" id="open-typing-practice" href="packets-typing.html" target="_blank" rel="noopener" hidden><span id="typing-practice-label">Practice typing</span> <span class="sr-only">(opens in a new tab)</span></a>
         <button type="button" class="btn btn-small" id="print-di-script">Print teacher DI script</button>
         <button type="button" class="btn btn-small" id="add-playlist">Add to Unit Playlist</button>
         <a class="btn btn-text btn-small" href="packets-morphology-teach.html">Open live teacher Morphology Studio</a>

@@ -9,63 +9,63 @@ const { createHash } = require('node:crypto');
 const escape = value => String(value ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
 const DIRECTOR_BRIEF = Object.freeze({
-  kicker: 'AlloFlow · Portland Adult Education · Leadership & Maine Adult Ed Director Brief',
+  kicker: 'AlloFlow · Portland Adult Education · Learning Lab',
   title: 'PAE Director Executive Brief & 3-Minute Demo Script',
-  subtitle: 'Waitlist Bridge & Full Study Library — day-one adult learning with zero cost, zero login, zero PII, and full offline audio',
-  badgeLines: ['1-Page Leadership Brief', 'Zero Cost · Zero IT Delay'],
+  subtitle: 'A proposed six-week trial for adults who want to practice while waiting for a class',
+  badgeLines: ['Pilot decision', 'Voluntary practice'],
   kpis: [
-    { strong: '16 Languages · 3 RTL', detail: '4,719 clips incl. 128 tab guides, 375 bilingual LESLLA & 292 UI keys' },
-    { strong: '984 Audited MCQs · 20 Banks', detail: '30 Quick Lessons, 12 EFL 1–4 Stories, 24 CASAS Listening, 12 HiSET Labs' },
-    { strong: 'Vocab, Math & Family', detail: '60 Vocab, 4 SVG Math, Resume/Budget, PPS Parent Bridge & Point-Speak' },
-    { strong: 'Zero PII · 7 Staff PDFs', detail: 'Zero login/localStorage, 1-Scan QR Slips, Tutor Guides, Lobby QR Poster' },
+    { strong: '16 Languages', detail: 'Guided start, spoken hints and a quiet option' },
+    { strong: '6 Goals', detail: 'English, school, citizenship, driving, health and work' },
+    { strong: 'About 5–7 MB', detail: 'Guided download for one language on a personal phone' },
+    { strong: '7 Staff PDFs', detail: 'Paper alternatives and six tutor session guides' },
   ],
   cards: [
     {
-      title: '1. The Waitlist Bridge Problem & Solution',
+      title: '1. What a learner can do today',
       accent: false,
       bullets: [
-        'Day-one momentum: waitlisted adults at 14 Locust St scan a welcome card or lobby poster and start a useful English, math, citizenship, or job lesson in under 60 seconds—no account, email, or placement test required.',
-        'Zero privacy or ClassLink/AppTrack delay: Full Study Library uses 0 accounts, 0 localStorage, 0 third-party calls, and 0 server DB (NDPA/FERPA ready); Study Summary Slips show Pre→Post Growth with paper-only name lines.',
-        'Works away from Wi-Fi & on shared Lab Chromebooks: saves small phone packs (~8–9 MB Guided per language, ~9–39 MB selective track, ~87 MB Full Library), with loaner guest mode (?shared=1) and 1-click Clear all.',
-        'Built-in UDL accessibility: WCAG 2.1 AA (0 axe violations), Instant Quick-Find search, 4-Card Goal Launcher + Focus Mode, Reading Ruler, Soft Night / Warm Paper / AAA High-Contrast themes, and Dyslexia Spacing.',
+        'Offer a welcoming first task at the Learning Lab in Room 2, 14 Locust St. A learner can listen to a bus conversation, use a hint and try a different example.',
+        'A shared device can open a temporary guest visit. On a personal phone the guide can remember progress in the browser. Explain that choice before the learner begins.',
+        'If the learner wants to continue at home, save one language on Wi-Fi and check a lesson offline. Offer a printed practice sheet and a tutor if downloading is difficult.',
+        'For a longer visit, follow the lesson link to a related library activity. A printed take-home sheet has a separate answer key.',
       ],
     },
     {
-      title: '2. Complementing Essential Education & BurlingtonEnglish',
+      title: '2. What the pilot can tell us',
       accent: true,
       bullets: [
-        'No paid seat lockouts during waitlists: AlloFlow fills the intake-to-enrollment gap and supports drop-in Lab review so paid Essential Education and BurlingtonEnglish seats stay focused on enrolled classes.',
-        'Honest non-official boundary: voluntary independent practice only—produces zero official attendance, placement, credit, or MaineSTARS / NRS proxy hours unless PAE later requests separate Maine DOE guidance.',
-        'Ready for volunteer tutors & intake staff: ships with 7 print-ready US Letter PDFs (Language Guide, 16-Language Phrase Cards, 6-Track Tutor Companion, IT Privacy Brief, Lobby Poster, Pilot Kit, Executive Brief).',
-        'Zero-cost static hosting: serve only the static site/ folder on any approved HTTPS host (zero backend servers, zero subscriptions, zero student databases to secure or maintain).',
+        'Observe whether people can start a task, explain what they learned, open it again offline and choose what to try next. Record where a tutor needed to help.',
+        'Invite people to share a final practice slip if they wish. Counts describe slips. They cannot establish who attended, how many people learned or who qualifies for a class.',
+        'Review timer minutes and self-reported practice separately. Use only checks on the same slip for comparisons. Keep attendance, placement and reporting in approved systems.',
+        'Budget for hosting, staff support, translation review and device access. Decide whether the experience complements existing classes and materials before expanding.',
       ],
     },
   ],
   demoSteps: [
     {
-      heading: 'Step 1 (0:00–0:45) · Open Start here.html → 2-Min Director Tour',
-      body: 'Click “2-Minute Director & Staff Tour” (site/pae-library.html#tour=1) to step through Read-Along Stories, Voice Lab, SVG Balance Scale, Exam Toolkit, Offline Packs, and Slip QR—or type “resume” / “balance scale” in Quick-Find.',
+      heading: 'Step 1 (0:00–0:45) · Offer a choice',
+      body: 'Open Start here.html. Show the shared-device option first. Start a guest visit, choose a language and select School. Point out quiet mode and the paper option.',
     },
     {
-      heading: 'Step 2 (0:45–1:30) · Switch to Arabic / Somali / Persian + 0.75× Audio',
-      body: 'Switch language in the header to verify instant RTL layout, 100% localized studio controls, and L1 Phonology tips, then tap the spoken home-language tab guide or Play Slowly (0.75×) on any clip.',
+      heading: 'Step 2 (0:45–1:30) · Try one change',
+      body: 'Play the example or read it together. Invite a first answer, use a hint, then change the situation. Ask the learner to show what is different. Open the related library exercise and return.',
     },
     {
-      heading: 'Step 3 (1:30–2:15) · Live Airplane Mode Offline Test on a Phone',
-      body: 'On Wi-Fi, save Guided (~8–9 MB) or a selective track (~9–39 MB, such as diglit or uscis), turn on Airplane Mode, reload the same link, and play a studio clip + complete a drill completely offline.',
+      heading: 'Step 3 (1:30–2:15) · Test saved practice',
+      body: 'Use a separate demonstration phone with Guided already saved from an approved HTTPS site. Turn on Airplane Mode, reload the same address and play a saved prompt. Restore the connection.',
     },
     {
-      heading: 'Step 4 (2:15–3:00) · 1-Scan QR Slip Rollup & Clear all Wipe',
-      body: 'Show the learner-carried Waitlist Study Summary Slip (PAE1| QR + PAE-XXXX-XXXX), decode it in staff/pae-waitlist-bridge-totals.html (blocking PII automatically), then tap Clear all to verify zero storage.',
+      heading: 'Step 4 (2:15–3:00) · End the visit',
+      body: 'Show a sample library slip with invented scores. Explain the optional QR and how to decline. Use End visit or Next student, then Switch learner in the guide. Confirm the next guest sees a blank start.',
     },
   ],
   pilotChecklist: [
-    'Pre-Launch Native-Speaker & Device Review (0 IT integration needed): Check wording and draft studio recordings with fluent speakers in staff/pae-language-review.html, and log 2–3 phone/Chromebook tests in staff/pae-device-check.html.',
-    'Static HTTPS Host & 14 Locust St Lobby Setup: Upload only site/ to an approved HTTPS static host, verify with node dev-tools/verify_pae_host_bundle.cjs, post PAE-Lobby-Poster.pdf in the waiting room, and place 6-station Lab QR Table Tents.',
-    '6-Week Voluntary Pilot (30–50 Volunteers): Hand out 2-up QR Starter Packs, pair Learning Lab volunteers with PAE-Tutor-Companion.pdf, and evaluate aggregate outcomes & QR slip rollups locally in staff/pae-waitlist-bridge-totals.html.',
+    'Before inviting anyone, ask staff and fluent speakers to test consent, one full lesson and a return visit. Check phone audio, keyboard, shared Chromebook, print and screen-reader access.',
+    'Approve the host and retention plan. Publish only site/ after approval. Keep staff/ private. Scan the printed welcome QR from a second device and check the destination before hanging a poster.',
+    'Agree on the six-week review date. Compare first-task completion, requests for help, later use and barriers. Stop for privacy problems, wrong directions or key content errors. Share only group findings.',
   ],
   footerLeft: 'Portland Adult Education · 14 Locust St · AlloFlow Leadership Copy · Keep staff/ off public site/',
-  footerRight: 'Zero Cost · Zero Login · Voluntary Practice Only · Page 1 of 1',
+  footerRight: 'Voluntary practice only · Page 1 of 1',
 });
 
 function renderSheet() {
@@ -107,7 +107,7 @@ function renderSheet() {
     `<ol class="demo-steps">\n${demoHtml}\n</ol>`,
     '</section>',
     '<section class="pilot-box" aria-labelledby="pilot-heading">',
-    '<h3 id="pilot-heading">4. Zero-Risk 6-Week Pilot Launch Checklist (Zero IT Integration Required)</h3>',
+    '<h3 id="pilot-heading">4. Proposed 6-Week Pilot Launch Checklist</h3>',
     `<ul>${checklistHtml}</ul>`,
     '</section>',
     '<footer class="sheet-foot">',

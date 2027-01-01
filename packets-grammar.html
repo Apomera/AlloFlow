@@ -286,13 +286,13 @@
         <div class="choices" id="mode-radios">
           <label class="choice">
             <input type="radio" name="mode" value="practice" checked>
-            <span class="choice-name">Practice mode (2-step Grammar Rule Card branching)</span>
-            <span class="choice-line">Miss 1 highlights the structural spot and gives a targeted cue. Miss 2 opens a Grammar Rule Card with a Before &rarr; After example.</span>
+            <span class="choice-name">Practice</span>
+            <span class="choice-line">Try again with hints. Built-in units start with a separate, unscored example.</span>
           </label>
           <label class="choice">
             <input type="radio" name="mode" value="probe">
-            <span class="choice-name">Check mode (one try, no rule hints, sealed key)</span>
-            <span class="choice-line">Records first-try syntax mastery for Add up results.</span>
+            <span class="choice-name">Check</span>
+            <span class="choice-line">One try per question. No hints or answers during the check.</span>
           </label>
         </div>
         <div id="check-extra" class="check-extra" hidden>
@@ -318,8 +318,9 @@
       <p class="kicker">Step 2 of 3</p>
       <h2 id="step-2-title" tabindex="-1">Choose formats and supports</h2>
 
-      <fieldset class="block">
-        <legend>Interactive formats to include</legend>
+      <p class="hint" id="gram-custom-format" hidden>Custom questions use Revision Choice. Each draft appears once.</p>
+      <fieldset class="block" id="gram-format-list">
+        <legend>Choose question formats</legend>
         <div class="activity-checks">
           <label class="activity-check"><input type="checkbox" id="fmt-spot" value="gram_spot" checked><span class="activity-check-body"><span class="activity-check-title">Spot &amp; Fix</span><span class="activity-check-desc">Tap the word or clause boundary with the error, then pick the clean fix.</span></span></label>
           <label class="activity-check"><input type="checkbox" id="fmt-clause" value="gram_clause_build" checked><span class="activity-check-body"><span class="activity-check-title">Clause &amp; Connector Builder</span><span class="activity-check-desc">Slot the exact conjunction, punctuation, or parallel phrase into an academic sentence.</span></span></label>
@@ -331,12 +332,13 @@
       </fieldset>
 
       <div class="field block">
-        <label for="f-item-count">Number of items in this packet</label>
-        <select id="f-item-count">
-          <option value="8">8 items (quick 6–8 min warm-up)</option>
-          <option value="12" selected>12 items (standard 10–12 min session)</option>
-          <option value="15">All 15 items (complete unit)</option>
+        <label for="f-item-count">Maximum number of questions</label>
+        <select id="f-item-count" aria-describedby="gram-question-count">
+          <option value="8">Up to 8 questions</option>
+          <option value="12" selected>Up to 12 questions</option>
+          <option value="15">Up to 15 questions</option>
         </select>
+        <p id="gram-question-count" class="result-sub" role="status"></p>
       </div>
 
       <div class="block">
@@ -366,7 +368,7 @@
       </details>
 
       <div class="block">
-        <h3>Preview items</h3>
+        <h3>Questions in this packet</h3>
         <ul id="item-preview" class="item-preview-list" aria-label="Grammar items preview"></ul>
       </div>
 

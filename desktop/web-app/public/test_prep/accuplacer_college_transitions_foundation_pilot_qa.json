@@ -30,6 +30,7 @@
     "nearDuplicatePromptPairs": 0,
     "crossPackOverlaps": 0,
     "scannedPeerPacks": [
+      "ged_complete_foundation_pilot.json",
       "hiset_complete_foundation_pilot.json",
       "casas_nrs_efl_foundation_pilot.json",
       "uscis_citizenship_foundation_pilot.json",
@@ -102,7 +103,7 @@
     "testWiseness": {
       "keyedItemCount": 100,
       "keyCycleSharePercent": 19.2,
-      "keyLongestSharePercent": 31,
+      "keyLongestSharePercent": 30,
       "keyLongerByQuarterSharePercent": 11,
       "distractorRationaleCount": 300,
       "distinctDistractorRationaleCount": 300,

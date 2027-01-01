@@ -213,8 +213,15 @@
 .awp-player>.awp-stage[data-awp-card-theme=midnight] .awp-morph-chip,.awp-player>.awp-stage[data-awp-reading-theme=dark] .awp-morph-chip{background:#1e293b;border-color:#475569;color:#f1f5f9}
 .awp-player>.awp-stage[data-awp-reading-theme=highContrast] .awp-morph-part{background:transparent;border-bottom-color:#ff0}
 .awp-player>.awp-stage[data-awp-reading-theme=highContrast] .awp-morph-chip,.awp-player>.awp-stage[data-awp-reading-theme=highContrast] .awp-morph-chip b{background:#000;border-color:#ff0;color:#ff0}
-.awp-stage .awp-heart-ch{position:relative;display:inline-block;cursor:pointer;border-radius:.12em;transition:background-color .12s ease}
+.awp-stage .awp-heart-ch{position:relative;display:inline-block;cursor:pointer;border-radius:.12em;border-bottom:2px dashed color-mix(in srgb,#dc2626 42%,transparent);transition:background-color .12s ease,border-color .12s ease}
+.awp-stage .awp-heart-ch[data-awp-hearted=true]{border-bottom:2px solid #dc2626}
 .awp-stage .awp-heart-ch:hover,.awp-stage .awp-heart-ch:focus-visible{background:rgb(220 38 38 / 12%);outline:2px solid #dc2626;outline-offset:1px}
+.awp-heart-hint{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;margin:.45rem auto 0;padding:.2rem .72rem;border-radius:999px;border:1.5px solid #fecaca;background:#fef2f2;color:#991b1b;font-size:.8rem;font-weight:700;line-height:1.3}
+.awp-player>.awp-stage[data-awp-card-theme=midnight] .awp-heart-hint,.awp-player>.awp-stage[data-awp-reading-theme=dark] .awp-heart-hint{background:#3b1118;border-color:#fb7185;color:#fecdd3}
+.awp-player>.awp-stage[data-awp-reading-theme=highContrast] .awp-heart-hint{background:#000;border:2px solid #ff0;color:#ff0}
+.awp-syl-count{display:inline-flex;align-items:center;padding:.14rem .52rem;border-radius:999px;border:1px solid #cbd5e1;background:#f1f5f9;color:#475569;font-size:.74rem;font-weight:700}
+.awp-player>.awp-stage[data-awp-card-theme=midnight] .awp-syl-count,.awp-player>.awp-stage[data-awp-reading-theme=dark] .awp-syl-count{background:#1e293b;border-color:#475569;color:#cbd5e1}
+.awp-player>.awp-stage[data-awp-reading-theme=highContrast] .awp-syl-count{background:#000;border-color:#ff0;color:#ff0}
 .awp-stage .awp-heart-ch[data-awp-hearted=true]::before{content:"\\2665";position:absolute;left:50%;top:-.72em;transform:translateX(-50%);font-size:.42em;line-height:1;color:#dc2626;pointer-events:none;user-select:none}
 .awp-player>.awp-stage[data-awp-card-theme=midnight] .awp-heart-ch[data-awp-hearted=true]::before,.awp-player>.awp-stage[data-awp-reading-theme=dark] .awp-heart-ch[data-awp-hearted=true]::before{color:#fb7185}
 .awp-player>.awp-stage[data-awp-reading-theme=highContrast] .awp-heart-ch[data-awp-hearted=true]::before{color:#ff0}
@@ -311,7 +318,7 @@
 .awp-player>.awp-stage[data-awp-card-theme=midnight] .awp-reading-guide{background:rgb(96 165 250 / 18%);border-block-color:#60a5fa}
 .awp-player>.awp-stage[data-awp-card-theme=midnight] .awp-overview-tile-mark{color:#fbbf24}
 .awp-player>.awp-stage[data-awp-card-theme=midnight] .awp-overview-actions button[aria-pressed=true]:not(.allo-anno-scope *){color:#0f172a}
-@media(min-width:780px){.awp-player>.awp-stage[data-position=center] .awp-card:has(.awp-picture):has(.awp-definition,.awp-example,.awp-translation){display:grid;grid-template-columns:minmax(13rem,.9fr) minmax(17rem,1.35fr);column-gap:clamp(1.25rem,3vw,2.5rem);row-gap:.4rem;align-items:start;text-align:start;max-width:68rem;margin-inline:auto}.awp-player>.awp-stage[data-position=center] .awp-card:has(.awp-picture):has(.awp-definition,.awp-example,.awp-translation) :is(.awp-word,.awp-meaning-prompt,.awp-phonemes){grid-column:1/-1;text-align:center}.awp-player>.awp-stage[data-position=center] .awp-card:has(.awp-picture):has(.awp-definition,.awp-example,.awp-translation) .awp-picture{grid-column:1;grid-row:2/span 6;align-self:center;justify-self:center;margin:0}.awp-player>.awp-stage[data-position=center] .awp-card:has(.awp-picture):has(.awp-definition,.awp-example,.awp-translation) .awp-picture img{max-height:36vh}.awp-player>.awp-stage[data-position=center] .awp-card:has(.awp-picture):has(.awp-definition,.awp-example,.awp-translation) :is(.awp-definition,.awp-example,.awp-origin,.awp-detail){grid-column:2;margin-inline:0;max-inline-size:none}.awp-player>.awp-stage[data-position=center] .awp-card:has(.awp-picture):has(.awp-definition,.awp-example,.awp-translation) .awp-definition{margin-top:0;padding-top:0;border-top:0}}
+@media(min-width:780px){.awp-player>.awp-stage[data-position=center] .awp-card:has(.awp-picture:not([hidden])):has(.awp-definition:not([hidden]):not(.pe-curtain-masked),.awp-example:not([hidden]):not(.pe-curtain-masked),.awp-translation:not([hidden]):not(.pe-curtain-masked)){display:grid;grid-template-columns:minmax(13rem,.9fr) minmax(17rem,1.35fr);column-gap:clamp(1.25rem,3vw,2.5rem);row-gap:.4rem;align-items:start;text-align:start;max-width:68rem;margin-inline:auto}.awp-player>.awp-stage[data-position=center] .awp-card:has(.awp-picture:not([hidden])):has(.awp-definition:not([hidden]):not(.pe-curtain-masked),.awp-example:not([hidden]):not(.pe-curtain-masked),.awp-translation:not([hidden]):not(.pe-curtain-masked)) :is(.awp-word,.awp-meaning-prompt,.awp-phonemes,.awp-syllable-types,.awp-morpheme-chips,.awp-heart-hint){grid-column:1/-1;text-align:center;justify-self:center}.awp-player>.awp-stage[data-position=center] .awp-card:has(.awp-picture:not([hidden])):has(.awp-definition:not([hidden]):not(.pe-curtain-masked),.awp-example:not([hidden]):not(.pe-curtain-masked),.awp-translation:not([hidden]):not(.pe-curtain-masked)) .awp-picture{grid-column:1;grid-row:2/span 6;align-self:center;justify-self:center;margin:0}.awp-player>.awp-stage[data-position=center] .awp-card:has(.awp-picture:not([hidden])):has(.awp-definition:not([hidden]):not(.pe-curtain-masked),.awp-example:not([hidden]):not(.pe-curtain-masked),.awp-translation:not([hidden]):not(.pe-curtain-masked)) .awp-picture img{max-height:36vh}.awp-player>.awp-stage[data-position=center] .awp-card:has(.awp-picture:not([hidden])):has(.awp-definition:not([hidden]):not(.pe-curtain-masked),.awp-example:not([hidden]):not(.pe-curtain-masked),.awp-translation:not([hidden]):not(.pe-curtain-masked)) :is(.awp-definition,.awp-example,.awp-origin,.awp-detail){grid-column:2;margin-inline:0;max-inline-size:none}.awp-player>.awp-stage[data-position=center] .awp-card:has(.awp-picture:not([hidden])):has(.awp-definition:not([hidden]):not(.pe-curtain-masked),.awp-example:not([hidden]):not(.pe-curtain-masked),.awp-translation:not([hidden]):not(.pe-curtain-masked)) .awp-definition{margin-top:0;padding-top:0;border-top:0}}
 @keyframes awpTransGentle{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes awpTransSlideNext{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}
 @keyframes awpTransSlidePrev{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
@@ -343,7 +350,15 @@
 .awp .awp-meta p.awp-progress:not(.allo-anno-scope *){display:flex;align-items:center;flex:1 1 12rem;gap:.85rem;margin:0;font-weight:700;font-size:.93rem;color:#334155}
 .awp-progress::after{content:"";flex:1;min-width:2.5rem;height:.55rem;border-radius:999px;background:linear-gradient(90deg,#3b5bdb 0%,#0ca678 100%) left center/var(--awp-progress,0%) 100% no-repeat,rgba(148,163,184,.26);box-shadow:inset 0 1px 2px rgb(15 23 42 / 14%);transition:background-size .28s cubic-bezier(.22,1,.36,1)}
 .awp-progress:dir(rtl)::after{background-position:right center}
-.awp-player>.awp-stage{margin:.75rem 0 1.45rem;max-height:64dvh;padding:clamp(2.5rem,5vw,3.6rem) clamp(1.35rem,4.5vw,3rem) clamp(2rem,4.5vw,3.15rem);border:1.5px solid var(--awp-card-border,#c7d2e4);border-radius:1.65rem;background-color:var(--awp-card-background,#fff);background-image:linear-gradient(165deg,color-mix(in srgb,#fff 52%,var(--awp-card-background,#fff)) 0%,var(--awp-card-background,#fff) 58%,color-mix(in srgb,var(--awp-card-accent,#1e3a8a) 5%,var(--awp-card-background,#fff)) 100%);box-shadow:inset 0 6px 0 0 var(--awp-card-accent,#294fc3),inset 0 1px 0 0 rgb(255 255 255 / 60%),0 2px 0 var(--awp-card-border,#cfd9ea),0 10px 0 -4px var(--awp-card-background,#fff),0 10px 0 -2.5px var(--awp-card-border,#cfd9ea),0 19px 0 -8px color-mix(in srgb,var(--awp-card-background,#fff) 92%,var(--awp-card-border,#cfd9ea)),0 19px 0 -6.5px color-mix(in srgb,var(--awp-card-border,#cfd9ea) 75%,transparent),0 26px 48px -20px rgb(15 23 42 / 26%);scrollbar-gutter:stable both-edges}
+.awp-player>.awp-stage{margin:.55rem 0 1.05rem;max-height:64dvh;padding:clamp(1.75rem,3.4vw,2.6rem) clamp(1.35rem,4.5vw,3rem) clamp(1.45rem,3vw,2.2rem);border:1.5px solid var(--awp-card-border,#c7d2e4);border-radius:1.65rem;background-color:var(--awp-card-background,#fff);background-image:linear-gradient(165deg,color-mix(in srgb,#fff 52%,var(--awp-card-background,#fff)) 0%,var(--awp-card-background,#fff) 58%,color-mix(in srgb,var(--awp-card-accent,#1e3a8a) 5%,var(--awp-card-background,#fff)) 100%);box-shadow:inset 0 6px 0 0 var(--awp-card-accent,#294fc3),inset 0 1px 0 0 rgb(255 255 255 / 60%),0 2px 0 var(--awp-card-border,#cfd9ea),0 10px 0 -4px var(--awp-card-background,#fff),0 10px 0 -2.5px var(--awp-card-border,#cfd9ea),0 19px 0 -8px color-mix(in srgb,var(--awp-card-background,#fff) 92%,var(--awp-card-border,#cfd9ea)),0 19px 0 -6.5px color-mix(in srgb,var(--awp-card-border,#cfd9ea) 75%,transparent),0 26px 48px -20px rgb(15 23 42 / 26%)}
+.awp-player>.awp-stage[data-awp-scrollable=true]{scrollbar-gutter:stable both-edges}
+.awp-stage-cue-pill{position:absolute;top:.95rem;inset-inline-end:1.25rem;z-index:8;display:inline-flex;align-items:center;gap:.4rem;padding:.24rem .78rem;border-radius:999px;border:1px solid #c7d2fe;background:#eef2ff;color:#312e81;font-size:.78rem;font-weight:750;letter-spacing:.01em;line-height:1.3;pointer-events:none;box-shadow:0 4px 12px -6px rgb(30 41 59 / 24%);animation:awpFadeIn .18s ease-out}
+.awp-stage-cue-pill[hidden]{display:none!important}
+.awp-stage-cue-pill[data-awp-cue-kind=partner]{background:#f0fdfa;border-color:#99f6e4;color:#115e59}
+.awp-stage-cue-pill[data-awp-cue-kind=silent]{background:#fffbeb;border-color:#fde68a;color:#78350f}
+.awp-stage-cue-pill[data-awp-cue-kind=coldcall]{background:#f5f3ff;border-color:#ddd6fe;color:#4c1d95}
+.awp-player>.awp-stage[data-awp-card-theme=midnight] .awp-stage-cue-pill,.awp-player>.awp-stage[data-awp-reading-theme=dark] .awp-stage-cue-pill{background:#1e293b;border-color:#60a5fa;color:#e0f2fe}
+.awp-player>.awp-stage[data-awp-reading-theme=highContrast] .awp-stage-cue-pill{background:#000;border:2px solid #ff0;color:#ff0;box-shadow:none}
 .awp-player>.awp-stage[data-awp-card-theme=midnight]{background-color:var(--awp-card-background,#0f172a);background-image:radial-gradient(circle at 50% 0%,#1e293b 0%,#0f172a 72%);box-shadow:inset 0 6px 0 0 var(--awp-card-accent,#60a5fa),inset 0 1px 0 0 rgb(255 255 255 / 12%),0 2px 0 #334155,0 10px 0 -4px #162033,0 10px 0 -2.5px #334155,0 26px 52px -18px rgb(2 6 23 / 62%)}
 .awp-player>.awp-stage[data-awp-reading-theme=dark],.awp-player>.awp-stage[data-awp-reading-theme=highContrast]{background-color:var(--awp-card-background,#000);background-image:none}
 .awp-player>.awp-stage[data-awp-card-badge]:not([data-position^="top"])::before{content:attr(data-awp-card-badge);position:absolute;top:.95rem;inset-inline-start:1.25rem;padding:.2rem .72rem;border-radius:999px;border:1px solid color-mix(in srgb,var(--awp-card-accent,#294fc3) 22%,var(--awp-card-border,#cbd5e1));background:color-mix(in srgb,var(--awp-card-accent,#294fc3) 8%,var(--awp-card-background,#fff));color:var(--awp-card-muted,#475569);font-size:.76rem;font-weight:700;letter-spacing:.03em;line-height:1.3;pointer-events:none}
@@ -367,7 +382,7 @@
 .awp-player .awp-stage .awp-card>.awp-origin{margin-top:.65rem;padding:.45em .82em;border-radius:.75rem;border:1px dashed color-mix(in srgb,var(--awp-card-border,#cbd5e1) 88%,transparent);background:color-mix(in srgb,var(--awp-card-muted,#64748b) 7%,transparent);animation:awpFadeIn .26s ease-out .085s both}
 .awp-player .awp-stage .awp-card>.awp-detail:has(>.awp-translation){margin-top:.7rem;padding:.55em .88em;border:1px solid color-mix(in srgb,var(--awp-card-border,#bac6d9) 82%,transparent);border-radius:.85rem;background:color-mix(in srgb,var(--awp-card-accent,#294fc3) 4%,var(--awp-card-background,#fff));animation:awpFadeIn .26s ease-out .11s both}
 .awp-player .awp-stage .awp-language-name{letter-spacing:.035em;text-transform:uppercase;opacity:.92}
-.awp-player .awp-picture{padding:.45rem;border-radius:1.05rem;background:#fff;border:1px solid color-mix(in srgb,var(--awp-card-border,#bac6d9) 75%,transparent);box-shadow:0 12px 28px -14px rgb(15 23 42 / 26%);width:fit-content;animation:awpFadeIn .2s ease-out}
+.awp-player .awp-picture{margin:.65rem auto 0;padding:.45rem;border-radius:1.05rem;background:#fff;border:1px solid color-mix(in srgb,var(--awp-card-border,#bac6d9) 75%,transparent);box-shadow:0 12px 28px -14px rgb(15 23 42 / 26%);width:fit-content;animation:awpFadeIn .2s ease-out}
 .awp-player .awp-picture img{border-radius:.7rem;border:none;box-shadow:none}
 .awp-player .awp-picture figcaption{padding:.25rem .35rem .05rem;font-style:italic;color:#475569}
 .awp-player .awp-phonemes{gap:clamp(.65rem,1.8vw,1.15rem);margin-top:.75rem;animation:awpCardEnter .2s cubic-bezier(.22,1,.36,1)}
@@ -1398,6 +1413,10 @@
     const stage = make('div', null, 'awp-stage');
     stage.tabIndex = 0; stage.setAttribute('role', 'region');
     stage.setAttribute('aria-label', L('practice_card', 'Practice card'));
+    const stageCuePill = make('div', '', 'awp-stage-cue-pill', stage);
+    stageCuePill.setAttribute('data-awp-cue-pill', '1');
+    stageCuePill.setAttribute('aria-hidden', 'true');
+    stageCuePill.hidden = true;
     const card = make('div', null, 'awp-card', stage);
     const stageEdgePrev = doc.createElement('button');
     stageEdgePrev.type = 'button';
@@ -3010,7 +3029,7 @@
       return null;
     }
     function applyVowelHighlight() {
-      card.querySelectorAll('.awp-syllable-types,.awp-morpheme-chips').forEach(el => el.remove());
+      card.querySelectorAll('.awp-syllable-types,.awp-morpheme-chips,.awp-heart-hint').forEach(el => el.remove());
       card.querySelectorAll('span.awp-heart-ch').forEach(hc => {
         const parent = hc.parentNode;
         if (!parent) return;
@@ -3075,13 +3094,13 @@
           });
           if (changed) node.replaceWith(frag);
         });
-        if (/^[A-Za-z]{4,28}$/.test(rawMorphWord)) {
-          const mp = splitMorphemes(rawMorphWord);
+        if (/^[A-Za-z]{2,28}$/.test(rawMorphWord)) {
+          const mp = rawMorphWord.length >= 4 ? splitMorphemes(rawMorphWord) : { prefix: '', base: rawMorphWord, suffix: '' };
+          const chipRow = doc.createElement('div');
+          chipRow.className = 'awp-morpheme-chips';
+          chipRow.setAttribute('data-awp-morpheme-chips', '1');
+          chipRow.setAttribute('aria-hidden', 'true');
           if (mp.prefix || mp.suffix) {
-            const chipRow = doc.createElement('div');
-            chipRow.className = 'awp-morpheme-chips';
-            chipRow.setAttribute('data-awp-morpheme-chips', '1');
-            chipRow.setAttribute('aria-hidden', 'true');
             [['prefix', 'PRE', mp.prefix ? mp.prefix + '-' : ''], ['base', 'BASE', mp.base], ['suffix', 'SUF', mp.suffix ? '-' + mp.suffix : '']].forEach(([kind, code, text]) => {
               if (!text) return;
               const chip = doc.createElement('span');
@@ -3092,8 +3111,16 @@
               chip.append(b, doc.createTextNode(' ' + text));
               chipRow.appendChild(chip);
             });
-            wordEl.insertAdjacentElement('afterend', chipRow);
+          } else {
+            const chip = doc.createElement('span');
+            chip.className = 'awp-morph-chip';
+            chip.setAttribute('data-awp-morph', 'base');
+            const b = doc.createElement('b');
+            b.textContent = 'BASE';
+            chip.append(b, doc.createTextNode(' ' + rawMorphWord + ' (single base word — no prefix or suffix)'));
+            chipRow.appendChild(chip);
           }
+          wordEl.insertAdjacentElement('afterend', chipRow);
         }
       }
       if (syllableOn && wordEl) {
@@ -3132,18 +3159,30 @@
           const tagParts = syllabifyWord(rawSingleWord);
           const tags = tagParts.map(p => [p, classifySyllableType(p)]).filter(([, t]) => !!t);
           if (tags.length) {
+            const SYL_EXPLAIN = {
+              CL: 'Closed — vowel closed in by a consonant (short vowel)',
+              OP: 'Open — ends in a vowel (long vowel)',
+              'V-e': 'Silent-e — final e makes the vowel long',
+              VR: 'R-controlled — vowel sound shaped by r',
+              VT: 'Vowel team — two vowels work together',
+              'C-le': 'Consonant+le — final stable syllable'
+            };
             const tagRow = doc.createElement('div');
             tagRow.className = 'awp-syllable-types';
             tagRow.setAttribute('data-awp-syllable-types', '1');
             tagRow.setAttribute('aria-hidden', 'true');
+            const countChip = doc.createElement('span');
+            countChip.className = 'awp-syl-count';
+            countChip.textContent = tags.length === 1 ? '1 syllable' : tags.length + ' syllables';
+            tagRow.appendChild(countChip);
             tags.forEach(([part, [code, fullLabel]]) => {
               const chip = doc.createElement('span');
               chip.className = 'awp-syl-tag';
               chip.setAttribute('data-awp-syl-type', code);
-              chip.title = part + ': ' + fullLabel;
+              chip.title = part + ': ' + (SYL_EXPLAIN[code] || fullLabel);
               chip.appendChild(doc.createTextNode(part + ' '));
               const b = doc.createElement('b');
-              b.textContent = code;
+              b.textContent = fullLabel;
               chip.appendChild(b);
               tagRow.appendChild(chip);
             });
@@ -3204,6 +3243,16 @@
         }
         let chIdx = 0;
         const hSet = heartedCharsByItem.get(item.id) || new Set();
+        const heartHint = doc.createElement('div');
+        heartHint.className = 'awp-heart-hint';
+        heartHint.setAttribute('data-awp-heart-hint', '1');
+        heartHint.setAttribute('aria-hidden', 'true');
+        const updateHeartHint = () => {
+          const n = (heartedCharsByItem.get(item.id) || hSet).size;
+          heartHint.textContent = n
+            ? '\u2665 ' + n + (n === 1 ? ' tricky letter marked — click a letter to toggle' : ' tricky letters marked — click a letter to toggle')
+            : '\u2665 Heart Words — click any tricky letter above to mark it';
+        };
         hNodes.forEach(node => {
           const val = node.nodeValue || '';
           if (!val) return;
@@ -3231,6 +3280,7 @@
               if (nextOn) set.add(idxHere); else set.delete(idxHere);
               sp.setAttribute('aria-pressed', String(nextOn));
               if (nextOn) sp.dataset.awpHearted = 'true'; else sp.removeAttribute('data-awp-hearted');
+              updateHeartHint();
               status.textContent = nextOn
                 ? L('heart_letter_on', 'Heart added above letter {ch}.', { ch })
                 : L('heart_letter_off', 'Heart removed from letter {ch}.', { ch });
@@ -3241,6 +3291,8 @@
           }
           node.replaceWith(frag);
         });
+        updateHeartHint();
+        wordEl.insertAdjacentElement('afterend', heartHint);
       }
     }
     function toggleHeartMode(force) {
@@ -3321,6 +3373,19 @@
       render();
       status.textContent = L('random_card_jumped', 'Jumped to card {n} of {total}.', { n: index + 1, total: sequence.length });
     }
+    function syncDiCueDisplay() {
+      const phaseEntry = DI_PHASES.find(([id]) => id === diPhase) || DI_PHASES[0];
+      const cueEntry = RESPONSE_CUES.find(([cid]) => cid === responseCue) || RESPONSE_CUES[0];
+      const phaseCopy = L(phaseEntry[3], phaseEntry[4]);
+      diCueText.textContent = phaseCopy + ' · ' + cueEntry[1] + ': ' + cueEntry[2];
+      if (diRibbonOn) {
+        stageCuePill.hidden = false;
+        stageCuePill.setAttribute('data-awp-cue-kind', cueEntry[0]);
+        stageCuePill.textContent = cueEntry[1] + ' · ' + cueEntry[2];
+      } else {
+        stageCuePill.hidden = true;
+      }
+    }
     function setResponseCue(id) {
       const entry = RESPONSE_CUES.find(([cid]) => cid === id) || RESPONSE_CUES[0];
       responseCue = entry[0];
@@ -3329,6 +3394,7 @@
         stage.dataset.awpResponseCue = responseCue;
         status.textContent = L('response_routine_label', 'Response routine') + ': ' + entry[1] + ' — ' + entry[2];
       }
+      syncDiCueDisplay();
     }
     function toggleVowelHighlight(force) {
       vowelHighlightOn = typeof force === 'boolean' ? force : !vowelHighlightOn;
@@ -3512,7 +3578,7 @@
       const entry = DI_PHASES.find(([id]) => id === phase) || DI_PHASES[0];
       diPhase = entry[0];
       diPhaseButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.getAttribute('data-awp-di-phase') === diPhase)));
-      setLabel(diCueText, entry[3], entry[4]);
+      syncDiCueDisplay();
       if (diRibbonOn) stage.dataset.awpDiPhase = diPhase;
       else stage.removeAttribute('data-awp-di-phase');
     }
@@ -3532,6 +3598,7 @@
         stage.removeAttribute('data-awp-response-cue');
         status.textContent = '';
       }
+      syncDiCueDisplay();
     }
     function stepDiPhase() {
       if (!diRibbonOn) { setDiPhase('ido'); toggleDiRibbon(true); return; }

@@ -9,6 +9,13 @@
   var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
   var MAX_GROUPS = 6;
 
+  var pathwayTools = (root && root.AlloPacketDiTriage)
+    || (typeof module === 'object' && module.exports && typeof require === 'function' ? require('./packets_di_triage.js') : null);
+  function plannedLesson(token, learners) {
+    return pathwayTools && typeof pathwayTools.resolvePathwaySlot === 'function'
+      ? pathwayTools.resolvePathwaySlot(token, learners) : null;
+  }
+
   var STUDIO_MAP = {
     chain: { label: 'Word Chaining', href: 'packets-chain-teach.html', learners: true, words: true, firmKey: 'alloflow-chain-teach-firmup/1' },
     spelling: { label: 'Spelling & Dictation', href: 'packets-spelling-teach.html', learners: true, words: true, firmKey: 'alloflow-spelling-teach-firmup/1' },
@@ -16,6 +23,12 @@
     vocab: { label: 'Vocabulary', href: 'packets-vocab-teach.html', learners: true, words: true, firmKey: 'alloflow-vocab-teach-firmup/1' },
     fluency: { label: 'Fluency & Echo', href: 'packets-fluency-teach.html', learners: true, words: false, firmKey: 'alloflow-fluency-teach-firmup/1' },
     sentence: { label: 'Sentence Building', href: 'packets-sentence-teach.html', learners: true, words: false, firmKey: 'alloflow-sentence-teach-firmup/1' },
+    comprehension: { label: 'Guided Reading Comprehension', href: 'packets-comprehension.html', learners: false, words: false, firmKey: '' },
+    grammar: { label: 'Grammar & Academic Syntax', href: 'packets-grammar.html', learners: false, words: false, firmKey: '' },
+    math_studio: { label: 'Math Intervention Studio', href: 'packets-math-studio.html', learners: true, words: false, firmKey: '' },
+    math_secondary: { label: 'Grades 6–12 Interactive Math Studio', href: 'packets-math-secondary.html', learners: true, words: false, firmKey: '' },
+    reading_pathway: { label: 'Guided Reading Pathway', href: 'packets-pathway.html', learners: false, words: false, firmKey: '' },
+    math_pathway: { label: 'Guided Math Pathway', href: 'packets-math-pathway.html', learners: false, words: false, firmKey: '' },
     math: { label: 'Math Facts', href: 'packets-math-teach.html', learners: true, words: false, firmKey: 'alloflow-math-teach-firmup/1' },
     place_value: { label: 'Place Value & Regroup', href: 'packets-place-value-teach.html', learners: true, words: false, firmKey: 'alloflow-placeval-teach-firmup/1' },
     number_line: { label: 'Open Number Lines', href: 'packets-number-line-teach.html', learners: true, words: false, firmKey: 'alloflow-numline-teach-firmup/1' },
@@ -326,6 +339,8 @@
     var key = cleanStr(token, 64).toLowerCase();
     if (!key || key === '-' || key === 'none' || key === 'off') return null;
 
+    var lesson = plannedLesson(key, learners);
+    if (lesson) return lesson;
     var hashParts = [];
     var hasCustomLearners = Array.isArray(learners) && learners.length && !(learners.length === 1 && learners[0] === 'SmallGroup');
 
@@ -400,9 +415,8 @@
       if (s === 5 || s === 6 || s === 12) return ['area_model', 'word_problem', 'area_model', 'math', 'math_check'];
       if (s === 7 || s === 8) return ['fractions', 'number_line', 'fractions', 'word_problem', 'math_check'];
       if (s === 9) return ['time', 'number_line', 'time', 'word_problem', 'math_check'];
-      if (s === 10 || s === 13 || s === 14 || s === 15 || s === 17) return ['balance', 'number_line', 'balance', 'word_problem', 'math_check'];
-      if (s === 16) return ['math', 'area_model', 'math', 'word_problem', 'math_check'];
-      if (s >= 18) return ['word_problem', 'balance', 'word_problem', 'number_line', 'math_check'];
+      if (s === 10 || s === 13) return ['balance', 'number_line', 'balance', 'word_problem', 'math_check'];
+      if (s >= 14 && s <= 20) return ['math_model:' + s, 'math_pathway:' + s, 'math_practice:' + s, 'math_pathway:' + s, 'math_check:' + s];
       return ['place_value', 'number_line', 'area_model', 'word_problem', 'math_check'];
     }
     if (s >= 9) return ['morphology', 'vocab', 'morphology', 'fluency', 'block:morphology_upper_20'];
@@ -420,6 +434,8 @@
     var wordsRaw = '';
     var domain = '';
     var stepRaw = '';
+    var groupName = '';
+    var studio = '';
     var hasTriage = false;
     h.split('&').forEach(function (part) {
       var trimmed = String(part || '').trim();
@@ -440,6 +456,8 @@
       else if (k === 'words') wordsRaw = String(val || '').slice(0, 600);
       else if (k === 'domain') domain = cleanStr(val, 24).toLowerCase();
       else if (k === 'step') stepRaw = cleanStr(val, 12);
+      else if (k === 'group') groupName = cleanStr(val, 80);
+      else if (k === 'studio') studio = cleanStr(val, 40).toLowerCase();
       else if (k === 'triage' && val && val !== '0' && val.toLowerCase() !== 'false') hasTriage = true;
     });
     var parsedLearners = learnersRaw
@@ -449,14 +467,21 @@
     var groups = rowsRaw ? parseWeekRows(rowsRaw) : [];
     if (!groups.length && parsedLearners.length && !hasTriage) {
       var domNorm = domain === 'math' ? 'math' : 'reading';
+      var namedStep = /^Step\s+([1-9]\d?)\b/i.exec(groupName);
+      if (!stepRaw && namedStep) stepRaw = namedStep[1];
       var stepNum = Math.max(0, Math.min(domNorm === 'math' ? 20 : 16, Math.round(Number(stepRaw) || 0)));
-      var groupLabel = title || ((domNorm === 'math' ? 'Math' : 'Small Group') + (stepNum ? (' · Step ' + stepNum) : ' · Targeted Rotation'));
+      var groupLabel = groupName || title || ((domNorm === 'math' ? 'Math' : 'Small Group') + (stepNum ? (' · Step ' + stepNum) : ' · Targeted Rotation'));
+      var days = defaultDaysForIncoming(domNorm, stepNum);
+      if (domNorm === 'math' && stepNum < 14 && Object.prototype.hasOwnProperty.call(STUDIO_MAP, studio)
+          && slotCueForToken(studio).cue === 'math') {
+        days = [studio, 'math_pathway', studio, 'math_pathway', 'math_check'];
+      }
       groups = [{
         label: cleanStr(groupLabel, 80),
         time: '9:00–9:15',
         learners: parsedLearners,
         words: parsedWords,
-        days: defaultDaysForIncoming(domNorm, stepNum)
+        days: days
       }];
     }
     if (!groups.length) return null;
@@ -574,7 +599,7 @@
     var key = cleanStr(token, 64).toLowerCase();
     if (!key || key === '-' || key === 'none' || key === 'off') return { cue: 'rest', badge: 'OFF' };
     if (key.indexOf('block:') === 0) return { cue: 'block', badge: 'BLK' };
-    if (/^(?:math|place_value|number_line|area_model|time|word_problem|fractions|balance|ratio|coord|geom|data|math_check|manipulatives|visual_math)$/.test(key)) {
+    if (/^(?:math|math_(?:pathway|model|practice|check|secondary|studio)(?::\d+)?|place_value|number_line|area_model|time|word_problem|fractions|balance|ratio|coord|geom|data|math_check|manipulatives|visual_math)$/.test(key)) {
       return { cue: 'math', badge: 'MATH' };
     }
     return { cue: 'literacy', badge: 'LIT' };
@@ -633,6 +658,97 @@
       bodyRows + '\n</tbody></table>\n' +
       '<p class="meta">AlloFlow Packets · Open <code>packets-week-planner.html</code> or <code>packets-lesson-block.html</code> to launch any day’s studio live.</p>\n' +
       '</main>\n</body>\n</html>\n';
+  }
+
+  // Use the teacher's chosen days as-is. A group with a diagnostic and no
+  // schedule gets a five-day sequence in the matching teaching studio.
+  function mathDayCue(token, i) {
+    var match = /^math_(?:model|practice|check|pathway):(\d+)$/.exec(token);
+    var topics = {
+      14: 'Mark the vertical change and the horizontal change in the same direction.',
+      15: 'Substitute the intersection point into both equations.',
+      16: 'Expand each power as factors before combining exponents.',
+      17: 'Multiply the factors to recover the original expression.',
+      18: 'Find the side opposite the right angle before squaring the lengths.',
+      19: 'Order the values to locate the median. Find the mean by sharing the total equally.',
+      20: 'Name the original amount before finding the percent change.'
+    };
+    var focus = match && topics[match[1]];
+    if (!focus) {
+      var prompts = {
+        data: 'Put the values in order. Compare the middle with the mean.',
+        ratio: 'Scale both quantities by the same factor and label their units.',
+        coord: 'Trace the rise and the run between the same two points.',
+        geom: 'Label known measurements and the quantity you need to find.',
+        fractions: 'Use equal-sized wholes and compare both fractions to one half.',
+        place_value: 'Trade ten smaller units for one larger unit and compare the totals.',
+        number_line: 'Mark zero and check the size and direction of each jump.',
+        area_model: 'Label the side lengths and connect each section to a partial product.',
+        time: 'Mark the start and end. Count on to the next hour first.',
+        balance: 'Show how the same change on both sides keeps the equation true.',
+        word_problem: 'Name the unknown and draw how the quantities are related.',
+        math: 'Show the fact with a familiar combination and explain what changes.'
+      };
+      focus = Object.prototype.hasOwnProperty.call(prompts, token) ? prompts[token] : '';
+    }
+    if (/^math_check(?::|$)/.test(token)) return 'Give the check without coaching. Afterward, ask the learner to explain one choice.';
+    if (i === 0 && focus) return 'Model one example. ' + focus;
+    return [
+      'Model one example aloud.',
+      'Ask the learner to draw or label an example and explain what the labels mean.',
+      'Ask the learner to write the math and explain each part.',
+      'Change one value. Ask which parts of the strategy stay the same.',
+      'Try a fresh example independently. Record any help given and choose the next step.'
+    ][i];
+  }
+
+  function buildFiveDayMathRotation(input, opts) {
+    var o = opts || {};
+    var groups = [];
+    (Array.isArray(input) ? input : []).slice(0, MAX_GROUPS).forEach(function (g) {
+      if (!g) return;
+      var learners = parseLearners(g.learners || g.students);
+      var slots = g.days;
+      if (!Array.isArray(slots)) {
+        if (!g.topDiag || !pathwayTools || typeof pathwayTools.studioForMathDiag !== 'function') return;
+        var entry = pathwayTools.studioForMathDiag(g.topDiag);
+        if (!entry || entry.key === 'math_secondary') return;
+        slots = DAYS.map(function () { return entry.key; });
+      }
+      var count = 0;
+      var days = DAYS.map(function (day, i) {
+        var token = cleanStr(slots[i], 64).toLowerCase();
+        var act = slotCueForToken(token).cue === 'math' && resolveCellAction(token, learners, []);
+        if (!act) return { day: day, label: '—', cue: '', href: '' };
+        count += 1;
+        return { day: day, label: act.label, href: act.href, cue: mathDayCue(token, i) };
+      });
+      if (count) groups.push({ label: cleanStr(g.label, 80) || 'Math group', learners: learners, days: days });
+    });
+    var sections = groups.map(function (group) {
+      return {
+        type: 'table', heading: group.label,
+        columns: ['Day', 'Activity', 'Teaching idea'],
+        rows: group.days.filter(function (day) { return day.href; }).map(function (day) {
+          return [day.day, day.label, day.cue];
+        })
+      };
+    });
+    var html = groups.map(function (group) {
+      return '<h3>' + escHtml(group.label) + '</h3><ul>' + group.days.map(function (day) {
+        if (!day.href) return '';
+        return '<li>' + day.day + ' · <a href="' + escHtml(day.href) + '">' + escHtml(day.label) + '</a> ' + escHtml(day.cue) + '</li>';
+      }).join('') + '</ul>';
+    }).join('');
+    var docx = null;
+    if (sections.length && o.docx && typeof o.docx.buildGeneralHandoutDocx === 'function') {
+      docx = o.docx.buildGeneralHandoutDocx({
+        title: 'Math teaching ideas for the week',
+        directions: 'Use only the prompts that match the learner’s work. Keep checks independent.',
+        sections: sections, hideHeaderFields: true, answerKeyOn: false
+      }, { zip: o.zip, filename: 'Packets-math-teaching-ideas.docx', hideHeaderFields: true, answerKeyOn: false });
+    }
+    return { groups: groups, html: html, docx: docx };
   }
 
   function buildWeeklyScheduleDocx(plan, opts) {
@@ -965,6 +1081,35 @@
       return buildWeekPlanObject($('wk-title').value, parseWeekRows($('wk-rows').value));
     }
 
+    function renderMathIdeas(groups) {
+      var panel = $('wk-math-plan');
+      var box = $('wk-math-days');
+      if (!panel || !box) return;
+      var rotation = buildFiveDayMathRotation(groups);
+      panel.hidden = !rotation.groups.length;
+      box.replaceChildren();
+      rotation.groups.forEach(function (g) {
+        var heading = doc.createElement('h3');
+        heading.textContent = g.label;
+        box.appendChild(heading);
+        var list = doc.createElement('ul');
+        g.days.forEach(function (day) {
+          if (!day.href) return;
+          var row = doc.createElement('li');
+          var a = doc.createElement('a');
+          a.className = 'wk-cell-link';
+          a.href = day.href;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = day.day + ' · ' + day.label;
+          row.appendChild(a);
+          row.appendChild(doc.createTextNode(' ' + day.cue));
+          list.appendChild(row);
+        });
+        box.appendChild(list);
+      });
+    }
+
     function renderGrid(opts) {
       var plan = currentPlan();
       var groups = plan.groups;
@@ -979,6 +1124,7 @@
       var todayCol = (jsDay >= 1 && jsDay <= 5) ? (jsDay - 1) : -1;
       var firmCounts = countWaitingFirmUps(safeLocalStorage(win));
 
+      renderMathIdeas(groups);
       var wrap = $('wk-grid-wrap');
       wrap.replaceChildren();
       if (!groups.length) return;
@@ -1238,7 +1384,8 @@
           if (val && choiceKeys.indexOf(val) < 0) {
             var custom = doc.createElement('option');
             custom.value = val;
-            custom.textContent = 'Custom: ' + val;
+            var linked = plannedLesson(val);
+          custom.textContent = linked ? linked.label : 'Custom: ' + val;
             sel.appendChild(custom);
           }
           sel.value = val;
@@ -1443,6 +1590,16 @@
         copyTextOffline(doc, win, txt, function () {
           setStatus('Copied weekly rotation summary (code names only).');
         }, fallback);
+      });
+    }
+    if ($('wk-math-word')) {
+      $('wk-math-word').addEventListener('click', function () {
+        var plan = buildFiveDayMathRotation(currentPlan().groups, { docx: win.AlloPacketDocx, zip: win.AlloPacketZip });
+        if (!plan.docx || !win.AlloPacketDocx || !win.AlloPacketDocx.downloadDocx(plan.docx, win, doc)) {
+          setStatus('The math teaching ideas are available on screen. Word download is unavailable here.');
+          return;
+        }
+        setStatus('Downloaded math teaching ideas for this week.');
       });
     }
     if ($('wk-export-docx')) {
@@ -1662,6 +1819,7 @@
     countWaitingFirmUps: countWaitingFirmUps,
     buildWeeklyScheduleCsv: buildWeeklyScheduleCsv,
     buildWeeklyScheduleHtml: buildWeeklyScheduleHtml,
+    buildFiveDayMathRotation: buildFiveDayMathRotation,
     buildWeeklyScheduleDocx: buildWeeklyScheduleDocx,
     buildWeeklySubBinderZip: buildWeeklySubBinderZip,
     buildWeeklyExitTicketHref: buildWeeklyExitTicketHref,

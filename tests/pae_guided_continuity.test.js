@@ -73,7 +73,9 @@ function browser(p, url = '') {
 describe('Guided learning continuity', () => {
   it('lets a learner repeat just one spoken goal without making a choice or starting a profile', async () => {
     const { w, click, audio, find } = browser(null, '?lang=ar');
-    expect(find('.goal-grid.with-audio')).toBeNull();
+    expect(find('.goal-grid.with-audio')).toBeTruthy();
+    expect(w.document.querySelectorAll('.goal-preview')).toHaveLength(6);
+    expect(audio).toHaveLength(0);
     await click('listen');
     expect(find('.goal-grid.with-audio')).toBeTruthy();
     for (const key of model.goals) {
@@ -473,6 +475,7 @@ describe('Everyday phrase cards', () => {
     await click('keep:pol-09');
     await click('menu');
     await click('phrases');
+    expect(find('#more-phrases').open).toBe(false);
     find('#more-phrases').open = true;
     const group = find('#more-phrases .phrase-filters[role="group"]');
     expect(group).toBeTruthy();
@@ -502,6 +505,7 @@ describe('Everyday phrase cards', () => {
     await click('goal:english');
     await click('menu');
     await click('phrases');
+    expect(find('#more-phrases').open).toBe(true);
     expect(find('[data-do="phrase-filter:"]').getAttribute('aria-pressed')).toBe('true');
     expect(moreShows()).toHaveLength(36);
   });
@@ -821,10 +825,10 @@ describe('Bridge <-> Library continuity handoff (Phase 20)', () => {
     expect(w.sessionStorage.length).toBe(0);
   });
 
-  it('includes all 45 Phase 20 static study.html UI keys across all 16 locales in ui_i18n.json with libGuide* intact', () => {
+  it('includes all Phase 20, Phase 21, and Phase 22 static UI keys across all 16 locales in ui_i18n.json with libGuide* intact', () => {
     const uiI18n = require('../dev-tools/pae-study/ui_i18n.json');
     expect(uiI18n.order).toHaveLength(16);
-    const phase20Keys = [
+    const requiredKeys = [
       'comfortBarLabel', 'comfortScreenReader', 'comfortGuidedReader', 'comfortHighContrast', 'comfortThemeLight',
       'comfortThemeWarm', 'comfortThemeNight', 'comfortThemeAaa', 'comfortReadingRuler',
       'comfortDyslexiaSpacing', 'comfortLargeText', 'comfortFocusMode', 'comfortProjectorMode',
@@ -837,14 +841,37 @@ describe('Bridge <-> Library continuity handoff (Phase 20)', () => {
       'secEsolHeading', 'secReadAlongHeading', 'secPronunciationHeading', 'secHisetHeading',
       'secHisetEssayHeading', 'secHisetChartsHeading', 'secCasasHeading', 'secUscisHeading',
       'secDiglitHeading', 'secPpsParentHeading', 'secCareerHeading', 'secPaycheckHeading',
-      'secHoursHeading'
+      'secHoursHeading',
+      'storyPlaySynced', 'storyTapSentence', 'storySlowSpeed', 'storyNormalSpeed',
+      'ppsListenNotice', 'ppsListenReply',
+      'packetTitle', 'packetSubtitle', 'packetTrackLabel', 'packetTrackMissed',
+      'packetCountLabel', 'packetLargePrint', 'packetIncludeKey', 'packetPreviewBtn',
+      'packetPrintBtn', 'packetTvmLogLabel',
+      'pronHearA', 'pronHearB', 'pronBlindPlay', 'pronBlindPrompt', 'pronBlindNext',
+      'nmrcHearQuestion', 'nmrcMockTimer', 'nmrcStartMock', 'nmrcHearModel',
+      'formsTitle', 'formsSubtitle', 'formsClinicTab', 'formsJobTab',
+      'formsRentalTab', 'formsCommunityTab', 'formsCheckBtn',
+      'endVisit', 'includePrivateText', 'savePrivate', 'privateFile', 'outsideMinutes',
+      'studyAreas', 'areaActivities', 'dailyPractice', 'dailyDone', 'checkPauseHelp', 'scorePractice',
+      'clearVisitNote', 'leavePractice', 'resumeCheck',
+      'checkOrder', 'checkPosition', 'checkProgress', 'checkPick', 'checkAnswered', 'checkOpen',
+      'pauseCheck', 'checkMissing', 'replaceCheckNote', 'newCheckPair', 'replaceCheck',
+      'findCount', 'findTyping', 'civics2008', 'civics2025', 'civicsChoiceNote'
     ];
     const enCount = Object.keys(uiI18n.languages.en.strings).length;
-    expect(enCount).toBe(338);
+    expect(enCount).toBe(411);
     for (const code of uiI18n.order) {
       const strings = uiI18n.languages[code].strings;
       expect(Object.keys(strings)).toHaveLength(enCount);
-      for (const k of phase20Keys) {
+      expect(strings.dashDiagnosticHeading).toMatch(/15|۱۵/);
+      expect(strings.dailyPractice).toContain('{q}');
+      expect(strings.dailyPractice).toContain('{m}');
+      expect(strings.checkMissing).toContain('{n}');
+      for (const key of ['checkPosition', 'checkProgress']) {
+        expect(strings[key]).toContain('{n}');
+        expect(strings[key]).toContain('{total}');
+      }
+      for (const k of requiredKeys) {
         expect(typeof strings[k], `${code}.${k}`).toBe('string');
         expect(strings[k].trim().length, `${code}.${k}`).toBeGreaterThan(0);
         expect(strings[k]).not.toMatch(/https?:\/\/|www\.|<|>/i);

@@ -8,6 +8,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { buildPaeStudy } = require('./build_pae_study.cjs');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
+const printSheets = require('./pae-study/print_sheets.cjs');
 const phraseSheets = require('./pae-study/bridge/phrase-sheets.cjs');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const name = 'PAE-Everyday-Phrases';
@@ -37,7 +38,7 @@ async function build(out = path.resolve(__dirname, '../output')) {
       return { pages:sheets.length, errors };
     });
     if (pages !== 16 || errors.length) throw Error('Check phrase sheet layout (' + pages + ' pages) ' + errors.join(', '));
-    const pdf = await page.pdf({ preferCSSPageSize:true, printBackground:true, tagged:true, outline:true });
+    const pdf = await printSheets(page);
     const topicErrors = await page.evaluate(async () => {
       const problems = [];
       for (const radio of document.querySelectorAll('input[name="pack"]:not([value="starter"])')) {

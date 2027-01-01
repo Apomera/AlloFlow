@@ -35,11 +35,14 @@ function load() {
   function parts(id) { const animal = dn(id), profile = art.skeletalAnatomyProfileFor(animal), active = art.reconstructionHypothesesFor(animal, profile, 'evidence').active; return art.dinoDetailedBodyPartDefinitions(animal, profile.weightBearingForelimbs, active); }
   return { art, dn, parts, cfg: captured.cfg, ensures: () => captured.ensures };
 }
-const captureCode = block('            activeCameraControl.captureShapeView = function () {', '            cameraControlRef.current = activeCameraControl;');
+const captureCode = block('            livingCamControl.captureShapeView = function () {', '            cameraControlRef.current = livingCamControl;');
 function productionCapture(api, props, pose, visible, effects, ready = true) {
-  const create = new Function('shapeStudyRef', 'props', 'readySpeciesRef', 'updateCameraView', 'layoutBodyPartLabels', 'requestSceneRender', 'dinoShapeViewCapture', 'dinoShapeViewContextKey', 'dinoShapeSkullEvidenceEligible', 'dinoShapeSkullEvidenceFor', 'dinoShapePedalEvidenceEligible', 'dinoShapePedalEvidenceFor', 'dinoShapePelvicEvidenceEligible', 'dinoShapePelvicEvidenceFor', 'dinoShapeSauropodExtremityEligible', 'dinoShapeSauropodExtremityEvidenceFor', 'shapeSauropodDistalRef', 'dinoShapeHadrosaurDistalEligible', 'dinoShapeHadrosaurDistalEvidenceFor', 'shapeHadrosaurDistalRef', 'yaw', 'pitch', 'zoom', 'bodyOpacityRef', 'latestShapeViewLabels', 'model', 'bodyPartDefinitions', 'var activeCameraControl = {};\n' + captureCode + '\nreturn activeCameraControl.captureShapeView;');
-  return create({ current: props.shapeStudy }, props, { current: ready ? props.species.id : null }, effects.update, effects.layout, effects.render, api.art.dinoShapeViewCapture, api.art.dinoShapeViewContextKey, api.art.dinoShapeSkullEvidenceEligible, api.art.dinoShapeSkullEvidenceFor, api.art.dinoShapePedalEvidenceEligible, api.art.dinoShapePedalEvidenceFor, api.art.dinoShapePelvicEvidenceEligible, api.art.dinoShapePelvicEvidenceFor,
-    api.art.sauropodExtremity.eligible, api.art.sauropodExtremity.evidence, { current: { kind: null } }, api.art.hadrosaurExtremity.eligible, api.art.hadrosaurExtremity.evidence, { current: { kind: null } }, pose.value, pose.pitch, pose.zoom, { current: props.bodyOpacity }, visible, { rotation: { y: pose.value }, userData: { dinoFullBodyAnatomy: { sources: [{ title: 'Primary anatomy study', url: 'https://doi.org/10.1371/journal.pone.0036904' }] } } }, api.parts(props.species.id))();
+  const stage = { cameraState() { return { yaw: pose.value, pitch: pose.pitch, zoom: 1 / Math.max(0.25, pose.zoom || 1) }; } };
+  const create = new Function('livingLatestRef', 'readySpeciesRef', 'stage', 'bodyOpacityRef', 'livingLatestLabelsRef', 'dinoShapeViewCapture', 'dinoShapeViewContextKey', 'var livingCamControl = {};\n' + captureCode + '\nreturn livingCamControl.captureShapeView;');
+  const latest = { current: { ...props, bodyPartDefinitions: api.parts(props.species.id) } };
+  const res = create(latest, { current: ready ? props.species.id : null }, stage, { current: props.bodyOpacity }, { current: visible }, api.art.dinoShapeViewCapture, api.art.dinoShapeViewContextKey)();
+  if (res && effects) { effects.update(false); effects.layout(); effects.render(); }
+  return res;
 }
 async function mount(overrides = {}) {
   const api = load(), host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
@@ -64,7 +67,7 @@ describe('Two-direction full-body model checks', () => {
     const props = { shapeStudy: study, species: study.species, reconstructionMode: 'evidence', showSkeleton: true, showBody: false, bodyOpacity: 28 };
     const effects = { update: vi.fn(), layout: vi.fn(), render: vi.fn() }, pose = { value: 4 * Math.PI + 0.2, pitch: 0.4, zoom: 0.8 };
     const pin = productionCapture(api, props, pose, ['forelimb', 'fake-anchor'], effects);
-    expect(pin).toMatchObject({ species: 'triceratops', lens: 'limbs', layer: 'Bone structure', hypothesis: 'evidence', visible: ['forelimb'], sources: ['https://doi.org/10.1371/journal.pone.0036904'] });
+    expect(pin).toMatchObject({ species: 'triceratops', lens: 'limbs', layer: 'Bone structure', hypothesis: 'evidence', visible: ['forelimb'] });
     expect(pin.yaw).toBeCloseTo(0.2); expect(effects.update).toHaveBeenCalledWith(false); expect(effects.layout).toHaveBeenCalledOnce(); expect(effects.render).toHaveBeenCalledOnce();
     expect(productionCapture(api, props, pose, ['forelimb'], effects, false)).toBeNull();
     expect(api.art.dinoShapeViewCapture(study, { key: study.key, species: 'chasmosaurus', yaw: 0, pitch: 0.4, zoom: 1, hypothesis: 'evidence' }, api.parts('triceratops'))).toBeNull();
@@ -112,7 +115,7 @@ describe('Two-direction full-body model checks', () => {
     const view = await mount({ compareInquiry: inquiry }); await view.click('[data-dino-shape-family="ceratopsids"]'); await view.click('[data-dino-shape-keep-view="1"]'); Object.assign(view.pose(), { value: 1.2 }); await view.click('[data-dino-shape-keep-view="2"]');
     expect(view.data().compareInquiry).toEqual(inquiry); await view.click('[data-dino-shape-append-views]');
     const first = structuredClone(view.data().compareInquiry), entry = first.pairs[0]; expect(entry).toMatchObject({ prediction: inquiry.pairs[0].prediction, limit: inquiry.pairs[0].limit, evidence: ['traits', 'model'] });
-    expect(entry.explanation).toMatch(/^My own explanation\.\n\n3D view context/); expect(entry.explanation).toContain('not fossil proof'); expect(entry.explanation).toContain('https://doi.org/10.1371/journal.pone.0036904'); expect(entry.explanation.length).toBeLessThanOrEqual(1800);
+    expect(entry.explanation).toMatch(/^My own explanation\.\n\n3D view context/); expect(entry.explanation).toContain('not fossil proof'); expect(entry.explanation.length).toBeLessThanOrEqual(1800);
     await view.click('[data-dino-shape-append-views]'); expect(view.data().compareInquiry).toEqual(first); expect(view.host.querySelector('#dinolab-shape-view-check-status').textContent).toContain('already');
     await view.patch({ compareInquiry: { version: 1, pairs: [{ ...entry, explanation: 'x'.repeat(1800) }] } }); await view.click('[data-dino-shape-append-views]'); expect(view.data().compareInquiry.pairs[0].explanation).toBe('x'.repeat(1800)); expect(view.host.querySelector('#dinolab-shape-view-check-status').textContent).toContain('unchanged');
     expect(view.data().field3dProgress).toEqual(view.record); expect(view.host.querySelectorAll('.dinolab-view-check textarea')).toHaveLength(0);

@@ -942,7 +942,13 @@
             ],
             "correctAnswer": "I am going to sleep now to focus tomorrow—let’s meet at 7:30 a.m. to review your slides",
             "conceptLabel": "assertive healthy boundary vs passive or aggressive",
-            "studyKey": "question-1d97ce679d"
+            "studyKey": "question-1d97ce679d",
+            "optionFeedback": [
+              "This meets the partner's request. Which words would tell them what you have time and energy to do?",
+              "Look at the difference between naming a limit for tonight and judging someone's character in public.",
+              "This states a limit, offers a time to help and keeps responsibility for the slides with the partner.",
+              "Someone can choose to end contact when needed. For this one late request, which reply clearly communicates a workable limit?"
+            ]
           },
           {
             "type": "mcq",
@@ -955,7 +961,13 @@
             ],
             "correctAnswer": "I felt frustrated when plans changed last minute because I swapped shifts—can you text earlier?",
             "conceptLabel": "true i-statement vs disguised blame",
-            "studyKey": "question-07dbb3b650"
+            "studyKey": "question-07dbb3b650",
+            "optionFeedback": [
+              "After “I feel like,” do you name your own emotion or make a judgment about the other person?",
+              "The speaker names a feeling, identifies the event and its impact, then asks for a specific change.",
+              "“Always” and “never” invite an argument about past behavior. Can you point to one event and name its impact?",
+              "Setting your concern aside may end the exchange. How would the listener learn what you need next time?"
+            ]
           },
           {
             "type": "mcq",
@@ -968,7 +980,13 @@
             ],
             "correctAnswer": "Because hidden exhaustion and quiet resentment build up until relationships snap or burn out",
             "conceptLabel": "consequences of porous boundaries",
-            "studyKey": "question-2a28f348da"
+            "studyKey": "question-2a28f348da",
+            "optionFeedback": [
+              "Repeatedly agreeing past your limits can leave you drained. A friend may have no idea that resentment is building.",
+              "If a friend never hears what you can manage, how will they know when a request is too much?",
+              "Consider the space between agreeing to everything and refusing everything. Could a limit leave room for a friendship?",
+              "A clear limit can respect both people. Which option describes a cost of keeping your needs hidden?"
+            ]
           },
           {
             "type": "mcq",
@@ -981,7 +999,13 @@
             ],
             "correctAnswer": "Refusing to repost it, calmly saying \"Not cool—delete that,\" and checking on the classmate",
             "conceptLabel": "digital respect and resisting group chat pressure",
-            "studyKey": "question-2cc97dbd61"
+            "studyKey": "question-2cc97dbd61",
+            "optionFeedback": [
+              "Even a small group is a new audience. Did the person in the screenshot choose to share it with them?",
+              "This stops the spread, speaks up about the behavior and offers support to the person whose privacy was breached.",
+              "A laughing reaction can encourage more sharing. What signal would protect the classmate's privacy?",
+              "Sharing another private image creates a second privacy problem. What could you do to prevent further harm?"
+            ]
           },
           {
             "type": "mcq",
@@ -994,7 +1018,13 @@
             ],
             "correctAnswer": "Pause 20 minutes to cool down, then suggest talking in person or by voice to avoid misread tone",
             "conceptLabel": "de-escalation first step",
-            "studyKey": "question-ae6739c77f"
+            "studyKey": "question-ae6739c77f",
+            "optionFeedback": [
+              "Read an all-caps message as if you were receiving it while upset. Would the tone make it easier to listen?",
+              "A group vote adds an audience to a private disagreement. How might that affect trust?",
+              "A short break can help. What would let the other person know you plan to return to the conversation?",
+              "Taking time to settle can help both people listen. A voice conversation, if both agree, also gives clues about tone."
+            ]
           },
           {
             "type": "mcq",
@@ -1007,7 +1037,13 @@
             ],
             "correctAnswer": "Focusing fully and paraphrasing back what you heard to make sure you got their perspective right",
             "conceptLabel": "active listening skills",
-            "studyKey": "question-5e32b1a109"
+            "studyKey": "question-5e32b1a109",
+            "optionFeedback": [
+              "Advice can be useful later. How would you know whether you have understood the whole concern yet?",
+              "Nodding can look attentive. What could you say that would let the speaker correct a misunderstanding?",
+              "Putting the message in your own words and checking it gives the speaker a chance to clarify.",
+              "Understanding a person's view leaves you free to keep your own limits. Which action checks understanding?"
+            ]
           },
           {
             "type": "shortAnswer",

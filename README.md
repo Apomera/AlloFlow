@@ -392,6 +392,14 @@ node tests/clinical_tests.js
 
 For a full development setup, follow [the contribution guide](./CONTRIBUTING.md#make-and-test-a-change) or [Desktop setup](./desktop/README.md). Deployment is a separate maintainer task.
 
+### Preparing a Gemini Canvas paste
+
+Run `node dev-tools/make_verified_canvas.cjs` from the repository root with internet access. After it reports a successful check, paste the contents of `dev-tools/canvas_text_out/AlloFlow-Canvas.txt` into the code editor of a new Canvas. The exporter checks the public release against your local `origin/main` reference, verifies the startup scripts and checks the JSX for compile warnings. It leaves your working files and the live app alone.
+
+An edited `AlloFlowANTI.txt` can expect scripts that only exist on your computer. When the public files differ, the browser rejects them even if the requests returned HTTP 200. Repeated `[CDN-FAIL]` messages with `[CDN-FALLBACK] URL: null` can indicate this mismatch. Keep integrity checks enabled. Use the verified export for the published version and the local app for unpublished changes. If verification fails, an older export may still be on disk.
+
+For a private branch preview, run `node dev-tools/make_staging_canvas.cjs --verify`. This checks the preview’s startup scripts against the local host before writing `staging_AlloFlowANTI.txt`. If the preview is out of date, test your changes locally. Running without `--verify` only rewrites addresses and leaves the preview unverified.
+
 ### 🧪 Test Suite
 
 The **standalone clinical logic suite** exercises scoring, classification and data transformations with synthetic inputs. It prints the current test count on each run. The checks cover three tiers.

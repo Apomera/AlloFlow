@@ -572,6 +572,21 @@ describe('2. 1-9 Shortcuts across all 7 remaining adapters, H global shortcut & 
 });
 
 describe('3. Vocabulary Progressive Hints (Practice only, never Check) & Uniform Practice Missed-Item Bonus Review', () => {
+  it('uses a real example for meaning practice without revealing the definition, and keeps checks independent', () => {
+    const rows = makeVocabRows();
+    for (const mode of ['practice', 'check']) {
+      const lesson = PV.lessonFromVocab({ loader, rows, types: ['meaning'], mode, readAloud: false });
+      const q = lesson.blocks[0].items.find((it) => it.word === 'glacier');
+      expect(q).toBeTruthy();
+      if (mode === 'check') expect(q.hints).toBeUndefined();
+      else {
+        expect(q.hints[0]).toContain('Which meaning fits this sentence?');
+        expect(q.hints[0]).toContain('The massive glacier carved a deep valley.');
+        expect(q.hints.join(' ')).not.toContain('A slow-moving river of ice.');
+      }
+    }
+  });
+
   it('shows progressive structural & context hints in Vocab Practice without leaking the answer, supports 1-9 quick-pick, and is strictly absent in Check mode', () => {
     const rows = makeVocabRows();
     const sylLookup = (w) => (w === 'ecosystem' ? ['e', 'co', 'sys', 'tem'] : w === 'glacier' ? ['gla', 'cier'] : null);

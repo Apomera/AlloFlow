@@ -427,6 +427,78 @@ describe('Anti-spoiler Area Model & Arrays (manip_area_model) — array, partial
 // 3. Interactive Number Line (manip_number_line)
 // =============================================================================
 describe('Anti-spoiler Number Line (manip_number_line) — benchmark-only marks & reveal', () => {
+  it('round-trips fractional marks and keeps a missing response distinct from zero', () => {
+    const activity = 'manip_number_line';
+    const original = '−1/3 | 2/3 | -1..1/3 | Hop one whole.';
+    const items = M.parseItemsText(activity, original);
+    expect(items).toHaveLength(1);
+    expect(items[0].hops).toEqual([-1 / 3, 1 / 3]);
+    const text = M.formatItemsText(activity, items);
+    expect(text).toBe('-1/3 | 2/3 | -1..1/3 | Hop one whole.');
+    const reopened = M.parseItemsText(activity, text)[0];
+    expect(reopened.start).toBeCloseTo(-1 / 3);
+    expect(reopened.targetValue).toBeCloseTo(2 / 3);
+    for (const invalid of [' | 1 | 0..3', '2 | | 0..4', '-1 | 0 | 0..2',
+      '2 | 5 | 0..4', '0 | 1/3 | 0..1/4', '0 | 1 | 0..2/0', '0 | 1 | 2..1']) {
+      expect(M.parseItemsText(activity, invalid), invalid).toEqual([]);
+    }
+    expect(M.numberLineSpec(['1/2', '1/3', '0..2/4']).error).toContain('0..2/6');
+    expect(M.ADAPTERS[activity].score({}, '0', '').correct).toBe(false);
+    expect(M.ADAPTERS[activity].score({}, 0, 0).correct).toBe(true);
+    expect(M.ADAPTERS[activity].prepare({ targetValue: '' }).missing).toContain('targetValue');
+  });
+
+  it('lets learners look across a long line without moving the point or changing their hop history', () => {
+    const activity = 'manip_number_line';
+    const items = M.parseItemsText(activity, '14 | 32 | 0..50 | Start at 14 and add 18.');
+    const t = openPacket(M.buildManipulativePacket({ loader: TH, activity, items }).html);
+    t.d.getElementById('learner-name').value = 'Zoe';
+    t.button('Start').click();
+    expect(t.qa('[data-nl-stop]')).toHaveLength(51);
+    const selected = () => t.q('[data-nl-stop][aria-pressed="true"]');
+    expect(selected().getAttribute('data-nl-stop')).toBe('14');
+    expect(selected().tabIndex).toBe(0);
+    const scroller = t.q('.nl-scroll');
+    Object.defineProperties(scroller, { clientWidth: { value: 280 }, scrollWidth: { value: 2550 } });
+    scroller.dispatchEvent(new t.w.Event('scroll'));
+    expect(t.q('.nl-window').hidden).toBe(false);
+    const previous = t.q('[data-nl-readout]').textContent;
+    t.q('[data-nl-pan="right"]').click();
+    expect(scroller.scrollLeft).toBeGreaterThan(0);
+    t.q('[data-nl-pan="left"]').click();
+    expect(scroller.scrollLeft).toBe(0);
+    expect(t.q('[data-nl-readout]').textContent).toBe(previous);
+    expect(t.qa('[data-nl-arc]')).toHaveLength(0);
+    expect(t.q('[data-nl-stop="32"]').textContent).toBe('');
+    selected().dispatchEvent(new t.w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(selected().getAttribute('data-nl-stop')).toBe('15');
+    expect(t.d.activeElement).toBe(selected());
+    t.q('[data-nl-stop="48"]').click();
+    expect(t.q('[data-nl-hop="+5"]').disabled).toBe(true);
+    expect(t.q('[data-nl-hop="+1"]').disabled).toBe(false);
+    t.q('[data-nl-hop="+1"]').click();
+    expect(selected().getAttribute('data-nl-stop')).toBe('49');
+  });
+
+  it('identifies the exact bad line in the maker and blocks export until corrected', () => {
+    const { w, d, $ } = mountMaker();
+    const radio = d.querySelector('input[name="activity"][value="manip_number_line"]');
+    radio.checked = true;
+    radio.dispatchEvent(new w.Event('change'));
+    $('next-1').click();
+    function tryLine(row) {
+      $('f-items').value = '1 | 3 | 0..4 | Add 2.\n' + row;
+      $('f-items').dispatchEvent(new w.Event('input'));
+      $('next-2').click();
+    }
+    tryLine('0 | 1/3 | 0..1/4 | Hop.');
+    expect($('step-2-problem').textContent).toMatch(/Line 2.*target falls between marks/i);
+    expect(d.activeElement).toBe($('step-2-problem'));
+    expect($('step-3').hidden).toBe(true);
+    tryLine('0 | 1/3 | 0..1/3 | Hop.');
+    expect($('step-3').hidden).toBe(false);
+  });
+
   it('labels only landmarks on >=6-stop lines in "after" mode (whole, integer, fourths), preserves data-nl-stop & neutral aria-label, and reveals all on Check/Retry/Reveal', async () => {
     const made = M.buildManipulativePacket({
       loader: TH,
@@ -784,11 +856,11 @@ describe('Maker UI (#f-manip-labels) — all 5 activities, dynamic helper text, 
     expect(sel.disabled).toBe(false);
     expect(sel.value).toBe('after');
     expect([...sel.options].map((o) => [o.value, o.textContent.trim()])).toEqual([
-      ['after', 'Reveal after solving (Default)'],
-      ['always', 'Show while solving (Scaffolded)'],
-      ['never', 'Keep hidden (Assessment)'],
+      ['after', 'Let students try first (default)'],
+      ['always', 'Show while solving'],
+      ['never', 'Keep hidden'],
     ]);
-    expect($('supports-now').textContent).toContain('Visual scaffolds: Reveal after solving');
+    expect($('supports-now').textContent).toContain('Extra labels · Let students try first');
 
     // Verify dynamic activity-specific helper text differs cleanly across all 5 activities
     const seenHints = new Map();
@@ -820,13 +892,14 @@ describe('Maker UI (#f-manip-labels) — all 5 activities, dynamic helper text, 
     $('next-1').click();
     sel.value = 'always';
     sel.dispatchEvent(new w.Event('change'));
-    expect($('supports-now').textContent).toContain('Visual scaffolds: Show while solving');
-    const stored = JSON.parse(w.localStorage.getItem('alloflow-packets-manipulatives/1'));
+    expect($('supports-now').textContent).toContain('Extra labels · Show while solving');
+    const key = 'alloflow-packets-teacher-draft/1/manipulatives';
+    const stored = JSON.parse(w.localStorage.getItem(key)).lesson;
     expect(stored.manipLabelMode).toBe('always');
 
     $('next-2').click();
-    expect($('summary-rows').textContent).toContain('Visual scaffolds & labels');
-    expect($('summary-rows').textContent).toContain('Show while solving (Scaffolded)');
+    expect($('summary-rows').textContent).toContain('Extra labels');
+    expect($('summary-rows').textContent).toContain('Show while solving');
 
     const beforeSave = blobs.length;
     $('save').click();
@@ -839,7 +912,7 @@ describe('Maker UI (#f-manip-labels) — all 5 activities, dynamic helper text, 
     expect(reopenedAlways.manipLabelMode).toBe('always');
 
     // Fresh reload restores saved 'always' mode
-    const seed = { 'alloflow-packets-manipulatives/1': w.localStorage.getItem('alloflow-packets-manipulatives/1') };
+    const seed = { [key]: w.localStorage.getItem(key) };
     const m2 = mountMaker(seed);
     m2.$('next-1').click();
     expect(m2.$('manip-labels-field').hidden).toBe(false);
@@ -854,7 +927,7 @@ describe('Maker UI (#f-manip-labels) — all 5 activities, dynamic helper text, 
     expect(m2.$('f-manip-labels').value).toBe('never');
     expect(m2.$('f-manip-labels').disabled).toBe(true);
     expect(m2.$('manip-labels-hint').textContent).toContain('Check mode');
-    expect(m2.$('supports-now').textContent).toContain('Visual scaffolds: Hidden in Check');
+    expect(m2.$('supports-now').textContent).toContain('Extra labels · Hidden in Check');
 
     m2.$('next-2').click();
     const beforeCheckSave = m2.blobs.length;
@@ -890,14 +963,15 @@ describe('Maker UI (#f-manip-labels) — all 5 activities, dynamic helper text, 
 
   it('keeps packets-manipulatives.html CSP, noscript, proof fold, script/file count, and zero-inline-style invariants intact', () => {
     const html = read('packets-manipulatives.html');
-    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'");
+    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'");
     expect(html).toContain('<noscript>');
     expect(html).toContain('<details class="proof">');
-    expect(html).toContain('<span id="file-count">fifteen</span>');
+    expect(html).toContain('<span id="file-count">sixteen</span>');
     expect(html).not.toMatch(/\sstyle\s*=/i);
     expect(html).not.toMatch(/\son[a-z]+\s*=/i);
     const doc = new JSDOM(html).window.document;
-    expect(doc.querySelectorAll('script[src]')).toHaveLength(10);
+    expect(doc.querySelectorAll('script[src]')).toHaveLength(11);
+    expect(doc.querySelector('script[src="packets_teacher_drafts.js"]')).toBeTruthy();
     expect(doc.getElementById('f-manip-labels')).toBeTruthy();
     expect(doc.getElementById('f-frac-labels')).toBeTruthy();
   });

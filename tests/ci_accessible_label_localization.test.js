@@ -79,28 +79,34 @@ describe('CI accessible label localization', () => {
   });
 
   it('threads the host translator into every localized Moon Mission module helper call', () => {
-    const names = new Set(['mmDescentEnergyView', 'mmRenderLunarEnvironmentCard', 'mmRenderDepartureCard',
+    const names = new Set(['mmDescentEnergyView', 'mmDescentVectorsView', 'mmAscentAccelerationView', 'mmRenderLunarEnvironmentCard', 'mmRenderDepartureCard',
       'mmRenderApproachCard', 'mmRenderTliCard', 'mmDockingInstrumentsView', 'mmEntryTrajectoryView', 'mmEntryDynamicsView', 'mmEntryThermalView']);
-    const calls = new Set(), declarations = new Set();
+    // Approach and injection accept controls after the translator. Check every
+    // call against the declared translator slot, including calls before a declaration.
+    const calls = [], translatorIndex = new Map();
     const stack = [parse(read('stem_lab/stem_tool_moonmission.js'), { ecmaVersion: 'latest' })];
     while (stack.length) {
       const node = stack.pop();
       if (!node || typeof node.type !== 'string') continue;
       if (node.type === 'FunctionDeclaration' && names.has(node.id.name)) {
-        declarations.add(node.id.name);
-        expect(node.params.at(-1).name).toBe('translate');
+        const index = node.params.findIndex(p => p.type === 'Identifier' && p.name === 'translate');
+        expect(index, node.id.name).toBeGreaterThanOrEqual(0);
+        translatorIndex.set(node.id.name, index);
       }
       if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && names.has(node.callee.name)) {
-        calls.add(node.callee.name);
-        expect(node.arguments.at(-1)).toMatchObject({ type: 'Identifier', name: 't' });
+        calls.push(node);
       }
       for (const value of Object.values(node)) {
         if (Array.isArray(value)) stack.push(...value);
         else if (value && typeof value.type === 'string') stack.push(value);
       }
     }
-    expect(declarations).toEqual(names);
-    expect(calls).toEqual(names);
+    expect(new Set(translatorIndex.keys())).toEqual(names);
+    expect(new Set(calls.map(call => call.callee.name))).toEqual(names);
+    for (const call of calls) {
+      const name = call.callee.name;
+      expect(call.arguments[translatorIndex.get(name)], name).toMatchObject({ type: 'Identifier', name: 't' });
+    }
   });
 
   it.each(['stem_lab/stem_tool_moonmission.js', 'desktop/web-app/public/stem_lab/stem_tool_moonmission.js'])('declares exactly one Moon Mission accessible translator in %s', (file) => {

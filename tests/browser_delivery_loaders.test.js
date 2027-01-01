@@ -90,10 +90,13 @@ for (const file of hosts) describe(`trusted delivery in ${file}`, () => {
 
   it('uses the same approved hash for an immutable fallback', () => {
     const h = harness(file);
+    const attempted = [];
+    h.context.console.log = (message, url) => { if (message === '[CDN-FALLBACK] URL:') attempted.push(url); };
     h.context.load('Test', 'https://alloflow-cdn.pages.dev/test_module.js');
     h.appended[0].onerror({});
     expect(h.appended).toHaveLength(2);
     expect(h.appended[1].src).toBe(`https://cdn.jsdelivr.net/gh/Apomera/AlloFlow@${commit}/test_module.js`);
+    expect(attempted).toEqual([h.appended[1].src]);
     expect(h.appended[1].integrity).toBe(integrity);
     h.appended[1].onerror();
     expect(h.registry.Test.status).toBe('failed');
@@ -103,8 +106,12 @@ for (const file of hosts) describe(`trusted delivery in ${file}`, () => {
 
   it('settles a failed request without an unapproved fallback', () => {
     const h = harness(file, { fallback: false });
+    const notices = [];
+    h.context.console.log = h.context.console.error = message => notices.push(message);
     h.context.load('Test', 'https://alloflow-cdn.pages.dev/test_module.js');
     h.appended[0].onerror({});
+    expect(notices.some(message => message.includes('[CDN-FALLBACK] URL:'))).toBe(false);
+    expect(notices.some(message => message.includes('[CDN-FAIL] Test') && message.includes('integrity'))).toBe(true);
     expect(h.appended).toHaveLength(1);
     expect(h.registry.Test.status).toBe('failed');
     expect(h.timers.size).toBe(0);

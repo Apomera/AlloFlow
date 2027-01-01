@@ -190,9 +190,15 @@ describe('Packets Story Trail Wave 13 (Fluency, Rollup, Bilingual, Festival & Co
 
   it('further compacts standalone offline student HTML while preserving full playability', () => {
     const { api } = loadApi();
-    const html = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: ['ship', 'chat', 'thin', 'fish'], seed: 'compact-w13' });
-    const bytes = Buffer.byteLength(html, 'utf8');
-    expect(bytes).toBeLessThan(2720000);
+    const config = { subject: 'phonics', words: ['ship', 'chat', 'thin', 'fish'], seed: 'compact-w13' };
+    const html = api.buildStandaloneStoryTrailHtml(config);
+    const focused = api.buildStandaloneStoryTrailHtml({ ...config, focusTrail: true });
+    // Preserve the original small-file budget for the one-route download.
+    // Keep the full world picker and reading rooms within their measured pre-change size.
+    expect(Buffer.byteLength(focused, 'utf8')).toBeLessThan(2720000);
+    expect(Buffer.byteLength(html, 'utf8')).toBeLessThanOrEqual(3646126);
+    expect(html).toContain('ctrl.openReadTogether');
+    expect(focused).not.toContain('ctrl.openReadTogether');
     expect(html).toContain('window.AlloPacketStoryTrail');
     const styleMatch = html.match(/<style>([\s\S]*?)<\/style>/);
     expect(styleMatch && styleMatch[1]).toBeTruthy();

@@ -169,7 +169,7 @@ describe('Sprint 50: Sealed QR Offline Quiz, In-Tab ZIP Picker on Open, Drive Hu
     expect(correctRadio).toBeTruthy();
     correctRadio.checked = true;
     correctRadio.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-    const shortInp = doc.querySelector('input.q-text');
+    const shortInp = doc.querySelector('textarea.q-text');
     shortInp.value = 'Multiply top and bottom by 2';
     shortInp.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
 

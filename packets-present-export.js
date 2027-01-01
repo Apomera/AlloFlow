@@ -134,8 +134,28 @@
       'academic-cognates': ['Academic Cognates (multilingual bridges)', 'analyze observe energy evidence habitat organize predict compare structure economy history biology'],
       'multisyllabic-roots': ['Greek & Latin Roots & Affixes', 'aquatic biography chronology predict geography autograph symphony transport interrupt inspect construct telescope'],
     };
+    // Use related words to help a student notice a shared part in context.
+    var rootExamples = {
+      aquatic: ['Living or growing in water.', 'aqua · aquarium', 'A pond is home to aquatic plants.'],
+      biography: ['A true account of someone’s life.', 'bio · biology', 'Our class read a biography of a scientist.'],
+      chronology: ['The order in which events happened.', 'chron · chronological', 'The timeline shows the chronology of the trip.'],
+      predict: ['To say what you think will happen.', 'pre · preview', 'Use the graph to predict next week’s total.'],
+      geography: ['The study of places and how people and the land shape each other.', 'geo · geology', 'In geography we mapped rivers and nearby towns.'],
+      autograph: ['A signature someone writes by hand.', 'graph · graphic', 'The author wrote an autograph in my book.'],
+      symphony: ['A long piece of music written for an orchestra.', 'phon · microphone', 'The orchestra played a symphony.'],
+      transport: ['To move people or things from one place to another.', 'port · portable', 'Trucks transport food to the market.'],
+      interrupt: ['To stop someone or something briefly.', 'rupt · rupture', 'I wrote down my question so I would not interrupt the speaker.'],
+      inspect: ['To look at something closely.', 'spect · spectator', 'Inspect both shapes and count their sides.'],
+      construct: ['To build or make something.', 'struct · structure', 'Use a ruler to construct a square.'],
+      telescope: ['A tool that makes distant objects appear closer.', 'tele · telephone', 'I saw the Moon’s craters through a telescope.'],
+    };
     Object.keys(extraLiteracy).forEach(function (k) {
-      if (!map[k]) map[k] = { id: k, title: extraLiteracy[k][0], words: extraLiteracy[k][1].split(' ').map(function (w) { return { word: w }; }) };
+      if (map[k]) return;
+      var entries = extraLiteracy[k][1].split(' ').map(function (w) {
+        var info = k === 'multisyllabic-roots' && hasOwn(rootExamples, w) ? rootExamples[w] : null;
+        return info ? { word: w, definition: info[0], parts: info[1], example: info[2] } : { word: w };
+      });
+      map[k] = { id: k, title: extraLiteracy[k][0], words: entries };
     });
     return map;
   })();
@@ -409,6 +429,9 @@
         var words = list.map(function (word) {
           var k = word.toLowerCase(), prev = byWord[k] || lastPackItemsByWord[k], saved = savedByWord[word] || savedByWord[k];
           var rec = prev ? Object.assign({}, prev, { word: word }) : { word: word };
+          // Picture matching returns fresh editor rows without the word-part cue.
+          var source = lastPackItemsByWord[k];
+          if (source && !rec.parts) rec.parts = source.parts || source.wordParts || source.cognate || '';
           if (saved && saved.clip && isAudioUri(saved.clip.dataUri) && !rec.wordAudio) rec.wordAudio = saved.clip.dataUri;
           if (saved && saved.sounds && Array.isArray(saved.sounds.sounds) && (!rec.phonemes || !rec.phonemes.length)) rec.phonemes = saved.sounds.sounds;
           if (saved && saved.picture && saved.picture.none === true) { clearPictureRecord(rec); rec.pictureNone = true; }
@@ -718,6 +741,23 @@
     return live || lastPack || { title: 'Word Cards', words: [] };
   }
   function packItemsOf(pack) { return enrichItems((pack && pack.title) || 'Word Cards', (pack && (Array.isArray(pack.items) ? pack.items : pack.words)) || []); }
+  // Print and Word use the same rows. Check files keep only the prompt word.
+  function studyCardRows(items, blank, pack) {
+    return items.filter(function (item) {
+      return item && String(item.word || '').trim();
+    }).map(function (item) {
+      var word = String(item.word).trim();
+      if (blank) return { word: word };
+      // The word editor retains definitions and examples but omits the source word parts.
+      var source = lastPack && pack.title === lastPack.title && lastPackItemsByWord[word.toLowerCase()];
+      return {
+        word: word,
+        def: item.definition || item.meaning || item.def || '',
+        parts: item.parts || item.wordParts || item.cognate || (source && (source.parts || source.wordParts || source.cognate)) || '',
+        example: item.example || item.sentence || '',
+      };
+    });
+  }
   function sheetReadingOpts() { return { syllables: !!($('pe-opt-syllables') && $('pe-opt-syllables').checked), bold: !!($('pe-opt-bold') && $('pe-opt-bold').checked) }; }
   function sheetInput(packArg, fallbackTitle) { var p = activePack(packArg), items = packItemsOf(p), o = p.options || {}; return [{ title: String(p.title || fallbackTitle), language: p.language || 'en', items: items, words: items, options: o }, o]; }
   function bSheet(p, t, m) { var a = sheetInput(p, t); return root.AlloWordPracticeMedia[m](a[0], a[1]); }
@@ -967,10 +1007,10 @@
       + (useCvd ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-amber:#E69F00;--cvd-purple:#CC79A7}.pe-proj-bar button[aria-pressed=true]{background:var(--cvd-blue);border-color:var(--cvd-blue)}.pe-curtain-mask{border-color:var(--cvd-blue);color:var(--cvd-blue)}.pe-missed-pill{border-color:var(--cvd-vermillion);color:var(--cvd-vermillion)}' : '')
       + 'body,.awp,.awp-stage,.awp-card,.awp-word,.awp-detail,.awp-phonemes,.awp-choices button,.awp-feedback,.awp-note{font-family:var(--pe-font)!important}'
       + ':focus-visible{outline:3px solid #0072B2;outline-offset:2px}'
-      + '.pe-proj-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:.6rem 0}.pe-proj-bar button{display:inline-flex;align-items:center;justify-content:center;font-weight:600;min-height:2.75rem;border-radius:.85rem;box-shadow:0 1px 2px rgb(20 33 61 / 8%)}.pe-proj-bar button[aria-pressed=true]{background:#1e3a8a;color:#ffffff;border-color:#1e3a8a}'
+      + '.pe-proj-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:.4rem 0}.pe-proj-bar button{display:inline-flex;align-items:center;justify-content:center;font-weight:600;min-height:2.45rem;padding:.32rem .72rem;font-size:.9rem;border-radius:.8rem;box-shadow:0 1px 2px rgb(20 33 61 / 8%)}.pe-proj-bar button[aria-pressed=true]{background:#1e3a8a;color:#ffffff;border-color:#1e3a8a}'
       + '.pe-di-cue-box{margin:.35rem 0 .65rem;padding:.55rem .85rem;border:1px solid #c7d5f5;border-radius:.85rem;background:#f4f7ff;color:#1b3680;font-size:.92rem;line-height:1.45;box-shadow:0 4px 12px -8px rgb(20 33 61 / 18%)}'
       + '.pe-missed-pill{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-size:.9rem;font-weight:600;padding:.25rem .65rem;border-radius:999px;background:#fff4e5;color:#7a3e00;border:1px solid #f0c38e}.pe-missed-pill button{min-height:2rem;padding:.2rem .55rem;font-size:.85rem}'
-      + '.pe-curtain-masked{visibility:hidden!important}.pe-curtain-mask{font-size:.94rem;font-weight:600;margin-inline-end:auto;padding:.35rem .75rem;border-radius:999px;background:#e8eefc;color:#1b3680;border:1px solid #c7d5f5}'
+      + '.pe-curtain-masked{display:none!important}.pe-curtain-mask{font-size:.88rem;font-weight:600;margin-inline-end:auto;padding:.28rem .72rem;border-radius:999px;background:#e8eefc;color:#1b3680;border:1px solid #c7d5f5}'
       + '.pe-curtain-revealed{animation:peCurtainFade .22s cubic-bezier(.22,1,.36,1) both}@keyframes peCurtainFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}'
       + '.awp-stage[data-awp-transition=none] .pe-curtain-revealed{animation:none!important}'
       + ':is(.awp-player:has(.awp-stage[data-awp-card-theme=midnight]),.awp-player[data-reading-theme=dark],.theme-dark .awp-player) .pe-curtain-mask{background:#172554;color:#dbeafe;border-color:#3b82f6}'
@@ -1341,9 +1381,17 @@
           ensureDesk().then(function (dcApi) {
             var fontVal = presentFontSelect ? presentFontSelect.value : 'arial';
             if (key === 'frayer-cards') {
-              var fRes = dcApi.buildFrayerVocabCardsHtml({ title: pack.title || 'Frayer Vocabulary Study Cards', rows: items, font: fontVal });
+              var rows = studyCardRows(items, isPresentCheckMode(pack), pack);
+              if (!rows.length) { say('Add a word to make a Frayer card.'); return; }
+              var fRes = dcApi.buildFrayerVocabCardsHtml({
+                title: pack.title || 'Frayer Vocabulary Study Cards', rows: rows, font: fontVal, allRows: true,
+              });
+              if (fRes.cardCount !== rows.length) {
+                say('The card set is incomplete. Reload the page and try again. Your words are still here.');
+                return;
+              }
               downloadHtmlFile(fRes.html, fRes.fileName);
-              say('Saved Frayer vocabulary study cards (' + fRes.fileName + ', ' + fRes.cardCount + ' cards, zero scripts).');
+              say('Download started for ' + fRes.cardCount + (fRes.cardCount === 1 ? ' Frayer card.' : ' Frayer cards.'));
             } else {
               var res = dcApi.buildElkoninCardsHtml({ title: pack.title || 'Elkonin Sound-Box Cards', words: items, font: fontVal });
               downloadHtmlFile(res.html, res.fileName);
@@ -1611,6 +1659,32 @@
           }),
         }),
         opts: Object.assign({}, commonOpts, { size: perPage, pages: pagesMode, lines: true, duplex: isDuplexCards, filename: baseSlug + suffix }),
+      };
+    }
+
+    if (key === 'frayer-cards') {
+      var studyRows = studyCardRows(items, isCheck, pack);
+      if (!studyRows.length) return null;
+      var cardFile = baseSlug + '-frayer-cards.docx';
+      return {
+        method: 'buildGeneralHandoutDocx',
+        label: 'Frayer vocabulary cards (.docx)',
+        filename: cardFile,
+        model: Object.assign({}, baseModel, {
+          title: titleBase + ' · Frayer vocabulary cards',
+          sections: studyRows.map(function (row, index) {
+            return {
+              type: 'boxes', columns: 2, heading: (index + 1) + '. ' + row.word,
+              items: [
+                { title: 'Meaning', detail: row.def || '', writeLines: row.def ? 0 : 2 },
+                { title: 'Word part or related word', detail: row.parts || '', writeLines: row.parts ? 0 : 2 },
+                { title: 'Real-life example', detail: row.example || '', writeLines: row.example ? 0 : 2 },
+                { title: 'What does not fit?', detail: 'Give a non-example and write your own sentence.', writeLines: 2 },
+              ],
+            };
+          }),
+        }),
+        opts: Object.assign({}, commonOpts, { answerKeyOn: false, filename: cardFile }),
       };
     }
 

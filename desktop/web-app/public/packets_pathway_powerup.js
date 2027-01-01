@@ -574,24 +574,25 @@
     if (!deep && typeof require === 'function') { try { deep = require('./packets_pathway_deep_banks.js'); } catch (_) {} }
     if (!gen && typeof require === 'function') { try { gen = require('./packets_pathway_generators.js'); } catch (_) {} }
     if (deep && deep.getReadingPairs) out = out.concat(deep.getReadingPairs(s));
+    if (deep && deep.getInteractiveNonMcForStep) out = out.concat(deep.getInteractiveNonMcForStep(s));
 
-    // Map Steps 11-12 -> bridge, 13-14 -> builder, 15-16 -> stretch across existing Grammar, Morphology & Comp banks
-    var mappedGramStep = s <= 12 ? 8 : (s <= 14 ? 9 : 10);
-    var mappedCompStep = s <= 12 ? 8 : (s <= 14 ? 9 : 10);
-    var morphZone = s <= 12 ? 'bridge' : (s <= 14 ? 'builder' : 'advanced');
+    // The elementary sequence now uses Steps 6–8. Ask explicitly for the
+    // upper-level material instead of borrowing a lower step's default pool.
+    var wordZone = s <= 12 ? 'bridge' : (s <= 14 ? 'builder' : 'advanced');
+    var passageZone = s <= 12 ? 'hilo' : (s <= 14 ? 'ms' : 'hs');
 
     if (gen && opts.morphBank) {
-      gen.generateFromMorphologyBank(opts.morphBank, 10, { seed: String(opts.seed || 'pu') + ':s' + s, limit: 12, zone: morphZone }).forEach(function (it) {
+      gen.generateFromMorphologyBank(opts.morphBank, 10, { seed: String(opts.seed || 'pu') + ':s' + s, limit: 12, zone: wordZone }).forEach(function (it) {
         out.push(Object.assign({}, it, { id: 'pu_s' + s + '_' + it.id, step: s }));
       });
     }
     if (deep && opts.grammarBank) {
-      deep.generateFromGrammarBank(opts.grammarBank, mappedGramStep, { seed: String(opts.seed || 'pu') + ':g' + s, limit: 12 }).forEach(function (it) {
+      deep.generateFromGrammarBank(opts.grammarBank, s, { seed: String(opts.seed || 'pu') + ':g' + s, limit: opts.grammarLimit || 12, zone: wordZone }).forEach(function (it) {
         out.push(Object.assign({}, it, { id: 'pu_s' + s + '_' + it.id, step: s }));
       });
     }
     if (deep && opts.compBank) {
-      deep.generateFromCompBank(opts.compBank, mappedCompStep, { seed: String(opts.seed || 'pu') + ':c' + s, limit: 10 }).forEach(function (it) {
+      deep.generateFromCompBank(opts.compBank, s, { seed: String(opts.seed || 'pu') + ':c' + s, limit: opts.compLimit || 10, zone: passageZone }).forEach(function (it) {
         out.push(Object.assign({}, it, { id: 'pu_s' + s + '_' + it.id, step: s }));
       });
     }

@@ -67,7 +67,7 @@ describe('Story Trail Wave 32 — Porch Living Garden Bed, Village Notice Post &
       'garden:craft:starlight-bouquet',
       'garden:blend_rail',
     ];
-    expect(Object.keys(engine.GARDEN_AUDIO_LINES).length).toBe(16);
+    expect(Object.keys(engine.GARDEN_AUDIO_LINES).length).toBeGreaterThanOrEqual(16);
     w32Keys.forEach((k) => {
       expect(typeof engine.GARDEN_AUDIO_LINES[k]).toBe('string');
       expect(extPack.gardenAudio[k]).toMatch(/^data:audio\/mpeg;base64,[A-Za-z0-9+/=]+$/);

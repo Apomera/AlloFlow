@@ -266,7 +266,12 @@ describe('Drift reconciliation: quizItemAnalysisReport & infiniteCampusGradebook
       expect(dl.body).toContain('"STD CCSS.MATH.6.EE.B.7 (%)"');
 
       // Exact script count and zero network invariant preserved
-      expect(page.d.querySelectorAll('script')).toHaveLength(12);
+    expect(Array.from(page.d.scripts, s => s.getAttribute('src'))).toEqual([
+      'packets-page.js', 'packets_guided_reader.js', 'packets_handoff.js', 'packets_station_bilingual.js',
+      'packets_runtime/packets_results_reader.js', 'packets_math_instruction.js', 'packets_results_math_ui.js',
+      'packets_followup.js', 'packets_studio_helpers.js', 'packets_at_report.js', 'packets_iep_family.js',
+      'packets_plaafp.js', 'packets-results.js'
+    ]);
       expect(page.reached).toEqual([]);
     } finally {
       page.dom.window.close();

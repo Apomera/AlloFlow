@@ -25,7 +25,8 @@ function readerFiles(root = ROOT) {
   const files = [];
   for (const name of fs.readdirSync(root)) {
     // Root stem_tool_*.js and explain_integrity_source_preview.js are stale copies the app never loads.
-    if (!name.endsWith('.js') || /^ui_strings/.test(name) || /^stem_tool_/.test(name) || name === 'explain_integrity_source_preview.js') continue;
+    // packets-typing.js is a standalone zero-AI Packets page with local dictionaries and never loads ui_strings_core/boot.
+    if (!name.endsWith('.js') || /^ui_strings/.test(name) || /^stem_tool_/.test(name) || name === 'explain_integrity_source_preview.js' || name === 'packets-typing.js') continue;
     const full = path.join(root, name);
     if (fs.statSync(full).isFile()) files.push(full);
   }

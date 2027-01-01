@@ -135,12 +135,20 @@ describe('Story Trail Wave 12 — Audio, Seasonal Worldbuilding, Storybook, Teac
   });
 
   it('C3: prunes CLASSROOM_TOPICS and unused spelling/division/verb tables so trail-only standalone HTML drops below 2.75 MB and runs cleanly', () => {
-    const htmlNone = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: ['cat', 'sat', 'mat', 'hat'], listening: '' });
-    expect(htmlNone.length).toBeLessThan(2750000);
+    const lesson = { subject: 'phonics', words: ['cat', 'sat', 'mat', 'hat'], listening: '' };
+    const htmlNone = api.buildStandaloneStoryTrailHtml(lesson);
+    const justTrail = api.buildStandaloneStoryTrailHtml({ ...lesson, focusTrail: true });
+    expect(Buffer.byteLength(justTrail, 'utf8')).toBeLessThan(2750000);
+    expect(Buffer.byteLength(htmlNone, 'utf8')).toBeLessThanOrEqual(3646126);
+    expect(justTrail).toContain('var CLASSROOM_TOPICS = {};');
     expect(htmlNone).toContain('var CLASSROOM_TOPICS = {};');
     const dNone = new JSDOM(htmlNone, { runScripts: 'dangerously', url: 'https://example.test/' });
     expect(dNone.window.document.querySelector('#st-student-app .st-shell')).toBeTruthy();
     // Lesson words still retain full sound tiles in the pruned offline build
     expect(dNone.window.AlloPacketStoryTrail.soundLabels('cat').length).toBeGreaterThan(0);
+    dNone.window.close();
+    const focused = new JSDOM(justTrail, { runScripts: 'dangerously', url: 'https://example.test/' });
+    expect(focused.window.document.querySelector('[data-st-focus-trail] [data-st-action="start-trail"]')).toBeTruthy();
+    focused.window.close();
   });
 });

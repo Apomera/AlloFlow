@@ -573,7 +573,28 @@
       return Number(submission) === item.microLesson.checkAnswer;
     }
     var iType = item && item.itemType ? item.itemType : 'mc';
-    if (iType === 'sound_box_map' && submission && typeof submission === 'object' && Array.isArray(submission.tileValues)) {
+    if (iType === 'text_evidence_click') {
+      return !!submission && Number.isInteger(submission.sentenceIndex) && submission.sentenceIndex >= 0 &&
+        Array.isArray(item.sentences) && submission.sentenceIndex < item.sentences.length && submission.sentenceIndex === item.evidenceIndex;
+    }
+    if (iType === 'morpheme_tile_build') {
+      var parts = submission && submission.morphemes;
+      return Array.isArray(parts) && parts.length > 0 && Array.isArray(item.expectedMorphemes) &&
+        parts.length === item.expectedMorphemes.length && item.expectedMorphemes.every(function (part, i) {
+          var expected = typeof part === 'string' ? part : part.text;
+          return typeof parts[i] === 'string' && parts[i].trim().toLowerCase() === expected.toLowerCase();
+        });
+    }
+    if (iType === 'organizer_slot_match') {
+      var filled = submission && submission.slotAssignments;
+      return !!filled && typeof filled === 'object' && !Array.isArray(filled) && Array.isArray(item.slots) &&
+        item.slots.length > 0 && Object.keys(filled).length === item.slots.length && item.slots.every(function (slot) {
+          return Object.prototype.hasOwnProperty.call(filled, slot.id) && filled[slot.id] === slot.expectedCardId;
+        });
+    }
+    if (iType === 'elkonin_sound_tap' && (!submission || !Array.isArray(submission.tileValues) ||
+        !Array.isArray(item.boxes) || !item.boxes.length || submission.tappedCount !== item.boxes.length)) return false;
+    if ((iType === 'sound_box_map' || iType === 'elkonin_sound_tap') && submission && typeof submission === 'object' && Array.isArray(submission.tileValues)) {
       var expectedBoxes = Array.isArray(item.boxes) ? item.boxes : [];
       if (submission.tileValues.length !== expectedBoxes.length) return false;
       for (var b = 0; b < expectedBoxes.length; b += 1) {
@@ -706,6 +727,19 @@
 
   function describeResponse(item, phase, picked) {
     if (picked && typeof picked === 'object') {
+      if (Number.isInteger(picked.sentenceIndex) && item.sentences && item.sentences[picked.sentenceIndex]) {
+        return responseText('Sentence ' + (picked.sentenceIndex + 1) + ' · ' + item.sentences[picked.sentenceIndex]);
+      }
+      if (Array.isArray(picked.morphemes)) return responseText(picked.morphemes.join(' + '));
+      if (picked.slotAssignments && Array.isArray(item.slots)) {
+        return responseText(item.slots.map(function (slot) {
+          var card = item.cards.find(function (c) { return c.id === picked.slotAssignments[slot.id]; });
+          return slot.label + ' → ' + (card ? card.text : '?');
+        }).join(' / '));
+      }
+      if (item.itemType === 'elkonin_sound_tap' && Array.isArray(picked.tileValues)) {
+        return responseText(picked.tappedCount + ' taps · ' + picked.tileValues.join(' · '));
+      }
       if (Array.isArray(picked.tileValues)) return responseText(picked.tileValues.join(' · '));
       if (Array.isArray(picked.chunks)) return responseText(picked.chunks.join(' '));
       if (Array.isArray(picked.splitIndices)) {
@@ -737,6 +771,18 @@
 
   function expectedResponse(item, phase, answer) {
     if (answer && typeof answer === 'object') {
+      if (item.itemType === 'text_evidence_click') return describeResponse(item, phase, { sentenceIndex: item.evidenceIndex });
+      if (item.itemType === 'morpheme_tile_build') return describeResponse(item, phase, {
+        morphemes: item.expectedMorphemes.map(function (m) { return typeof m === 'string' ? m : m.text; }),
+      });
+      if (item.itemType === 'organizer_slot_match') {
+        var expected = Object.create(null);
+        item.slots.forEach(function (slot) { expected[slot.id] = slot.expectedCardId; });
+        return describeResponse(item, phase, { slotAssignments: expected });
+      }
+      if (item.itemType === 'elkonin_sound_tap') return describeResponse(item, phase, {
+        tappedCount: item.boxes.length, tileValues: item.boxes,
+      });
       if (Array.isArray(answer.tileValues)) return describeResponse(item, phase, { tileValues: item.boxes || item.graphemes });
       if (Array.isArray(answer.chunks)) return describeResponse(item, phase, { chunks: item.expectedChunks });
       if (Array.isArray(answer.splitIndices)) return describeResponse(item, phase, { splitIndices: item.splitIndices });
@@ -1164,8 +1210,36 @@
     return profile;
   }
 
+  var FALLBACK_STEP_STRANDS = {
+    1: ['phonological', 'phonics', 'fluency', 'vocabulary'],
+    2: ['phonological', 'phonics', 'fluency', 'vocabulary'],
+    3: ['phonics', 'fluency', 'vocabulary', 'comprehension'],
+    4: ['phonics', 'fluency', 'vocabulary', 'comprehension'],
+    5: ['phonics', 'fluency', 'vocabulary', 'comprehension'],
+    6: ['phonics', 'fluency', 'vocabulary', 'comprehension'],
+    7: ['phonics', 'fluency', 'vocabulary', 'comprehension'],
+    8: ['phonics', 'fluency', 'vocabulary', 'comprehension'],
+    9: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    10: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    11: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    12: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    13: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    14: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    15: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    16: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+  };
+
+  function stepRuleOf(bank, step) {
+    if (bank && typeof bank.stepRule === 'function') return bank.stepRule(step);
+    var s = clampStep(step || 1, bank);
+    var strands = FALLBACK_STEP_STRANDS[s] || FALLBACK_STEP_STRANDS[3];
+    var ms = bank && typeof bank.getMilestone === 'function' ? bank.getMilestone(s) : null;
+    var target = (ms && Number(ms.independentTarget)) || 8;
+    return { strands: strands, perStrand: STRAND_UNIT_TARGET, target: target, version: 'school-2' };
+  }
+
   function coverageFor(profile, step) {
-    var rule = getBank().stepRule(step);
+    var rule = stepRuleOf(getBank(), step);
     var counts = {}, ids = Object.create(null), story = false, listened = false;
     var forms = Object.create(null), seen = Object.create(null);
     rule.strands.forEach(function (st) { counts[st] = 0; });
@@ -1219,7 +1293,7 @@
   function getStepStrandChecklist(profile, step) {
     var bank = getBank();
     var s = clampStep(step || (profile && profile.currentStep) || 1, bank);
-    var req = bank.stepRule(s).strands;
+    var req = stepRuleOf(bank, s).strands;
     var map = profile && profile.schoolMode ? coverageFor(profile, s).counts :
       (profile && profile.strandStepMastery && profile.strandStepMastery[s]) || {};
     var labelMap = {};
@@ -1539,7 +1613,7 @@
       seq: ++profile.returnSequence,
       activeSecondsAt: profile.activeSeconds,
       itemId: item.id,
-      rule: profile.schoolMode ? getBank().stepRule(step).version : 'practice-2',
+      rule: profile.schoolMode ? stepRuleOf(getBank(), step).version : 'practice-2',
       newItem: newItem, signature: exampleSignature(item), reviewKey: item._reviewKey || '', prompt: responseText(item.prompt), stimulus: responseText(item.stimulus),
       lessonId: lessonForTask(item, item.step),
       withinFluencyTarget: withinFluencyTarget,
@@ -1583,7 +1657,7 @@
     var units = getStepUnits(profile, step);
     if (profile.schoolMode || profile.strictUnitGates) return { count: units.unitsDone, target: units.totalUnits, label: 'units' };
     var m = profile.milestones[step];
-    var target = getBank().stepRule(step).target;
+    var target = stepRuleOf(getBank(), step).target;
     return { count: m ? m.independentIds.length : 0, target: target, label: 'independent answers' };
   }
 
@@ -1805,7 +1879,7 @@
     profile.attemptHistory.push({
       seq: ++profile.returnSequence, step: cap.step, itemId: 'story_' + cap.step + '_' + cap.form + '_' + session.index,
       activeSecondsAt: profile.activeSeconds,
-      rule: profile.schoolMode ? getBank().stepRule(cap.step).version : 'practice-2',
+      rule: profile.schoolMode ? stepRuleOf(getBank(), cap.step).version : 'practice-2',
       newItem: !practice, storyForm: cap.form, storyTitle: cap.title, storyIndex: session.index,
       strand: 'comprehension', skillCode: evidence ? 'text_evidence' : 'story_check',
       targetWord: responseText(question.prompt), responses: [responseText(selected)], responsePhases: ['standard'],
@@ -1952,6 +2026,12 @@
       return it.id !== excludeId && !seen[it.id] && !doneSet[it.id] && !flaggedMap['step' + it.step + ':' + it.skillCode] &&
         (!profile.schoolMode || !previousExample(profile, it));
     });
+    // Honor a requested first task only within the normal pool of fresh
+    // questions. The next turn returns to the usual review schedule.
+    if (opts.firstTask) {
+      var requested = eligible.find(function (it) { return it.itemType === opts.firstTask; });
+      if (requested) return requested;
+    }
 
     // Spaced retention check: if a previously mastered skill is due for its 7/14/30-day review,
     // mix it cleanly without demoting the learner's step.
@@ -2382,7 +2462,7 @@
       sessionId: opts.sessionId || win.id,
       returnSequence: batch.through,
       pathwayEvidence: { route: 'full', contentVersion: bank.VERSION,
-        rule: profile.schoolMode ? bank.stepRule(1).version : 'practice-2',
+        rule: profile.schoolMode ? stepRuleOf(bank, 1).version : 'practice-2',
         coverage: schoolSummary(profile) },
       packet: {
         id: 'guided-reading-pathway-step-' + (profile ? profile.currentStep : 1),

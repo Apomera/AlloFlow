@@ -119,24 +119,33 @@ describe('pathway-math — Starter Packs, Data Teach Studio, Step 17, elementary
     } finally { group.w.close(); }
   });
 
-  it('wires Math Step 17 (Data & Statistics) across bank, engine import, Lesson Block, Story Trail and teach-studio core', () => {
+  it('wires Math Step 19 (Data & Statistics) across bank, engine import, Lesson Block, Story Trail and teach-studio core', () => {
     const mBank = require('../packets_math_pathway_bank.js');
     const mEngine = require('../packets_math_pathway_engine.js');
     const lb = require('../packets_lesson_block.js');
     const story = require('../packets_story_pathway.js');
     const core = require('../packets_teach_studio_core.js');
     const dt = require('../packets_data_teach_studio.js');
-    expect(mBank.MILESTONES).toHaveLength(17);
-    expect(mBank.getMilestone(17).studioHref).toBe('packets-data-teach.html');
+    expect(mBank.MILESTONES).toHaveLength(20);
+    expect(mBank.getMilestone(19).studioHref).toBe('packets-data-teach.html#preset=dot-center');
     const probs = dt.parseDataLines('data: 9, 4, 14, 6, 7');
     const csv = dt.buildDataResultCsv({ learners: ['BlueFox'], durationSec: 60, outcomes: [{ entry: probs[0],
       byLearner: { BlueFox: { firstTryGotIt: false, finalGotIt: true, tries: 2, diagnostics: ['diag_median_unsorted'] } } }] });
     expect(csv).toContain('diag_median_unsorted');
-    expect(mEngine.importExternalMathResults(csv).profile.currentStep).toBe(17);
-    expect(lb.STUDIO_CATALOG.data).toMatchObject({ href: 'packets-data-teach.html', firmKey: 'alloflow-data-teach-firmup/1' });
+    const imported = mEngine.importExternalMathResults(csv);
+    expect(imported.profile).toMatchObject({ currentStep: 19, learnerCode: 'BlueFox', attemptHistory: [], placement: null });
+    const multiple = dt.buildDataResultCsv({ learners: ['BlueFox', 'Pine'], durationSec: 60, outcomes: [{ entry: probs[0],
+      byLearner: { BlueFox: { firstTryGotIt: true, finalGotIt: true, tries: 1 }, Pine: { firstTryGotIt: false, finalGotIt: false, tries: 2 } } }] });
+    expect(mEngine.importExternalMathResults(multiple)).toBeNull();
+    expect(mEngine.importExternalMathResults(csv.replaceAll('math_sec_data', 'pathway_step'))).toBeNull();
+    expect(lb.STUDIO_CATALOG.data.href).toBe('packets-data-teach.html');
+    const queue = lb.scanLocalFirmUpQueues({
+      getItem: key => key === 'alloflow-data-teach-firmup/1' ? JSON.stringify({ items: { a: { active: true, word: 'Median' } } }) : null
+    });
+    expect(queue).toEqual([expect.objectContaining({ studio: 'data', count: 1, preview: ['Median'] })]);
     expect(lb.resolveStudioHref('data').href).toBe('packets-data-teach.html');
-    const trail = story.resolve({ pathway: 'math', step: 17 });
-    expect(trail.links.map((l) => l[0])).toContain('packets-data-teach.html');
+    const trail = story.resolve({ pathway: 'math', step: 19 });
+    expect(trail.links.map((l) => l[0])).toContain(mBank.getMilestone(19).studioHref);
     expect(core.inferStoryTrailSubject({ location: { pathname: '/packets-data-teach.html' } }, '')).toBe('math');
   });
 

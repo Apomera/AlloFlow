@@ -134,13 +134,13 @@ describe('Story Trail Wave 10 — Leg 1 (Interactive Ten-Frame, Analog Clock Ski
     expect(counter.textContent).toBe("12 means o'clock (00 minutes)");
   });
 
-  it('exports deterministic STORY_GLOSSARY_AUDIO_LINES (195 gl:<word> clips) and getStoryGlossaryAudioKey with zero speechSynthesis tokens', () => {
+  it('exports deterministic glossary lines for all 45 readings and stable audio keys with zero speechSynthesis tokens', () => {
     const map = trailEngine.STORY_GLOSSARY_AUDIO_LINES;
     const glossary = trailEngine.STORY_GLOSSARY;
     expect(map && typeof map === 'object').toBe(true);
     const keys = Object.keys(map);
     expect(keys.length).toBe(Object.keys(glossary).length);
-    expect(keys.length).toBe(195);
+    expect(keys.length).toBe(234);
 
     keys.forEach((k) => {
       expect(k.startsWith('gl:')).toBe(true);
@@ -366,7 +366,7 @@ describe('Story Trail Wave 10 — Leg 2 (Page Bookmarks, Direct Resume & Read-Al
 });
 
 describe('Story Trail Wave 10 — Phase 2 (195 Gemini Aoede Story Glossary Pack, Hear meaning Button & Standalone Subsetting)', () => {
-  it('emits packets_story_trail_glossary.js (< 8 MiB) with all 195 STORY_GLOSSARY Aoede clips and registers glossary in lessonRecordings', () => {
+  it('keeps the 195 base glossary clips below 8 MiB and loads the 39 additions with the new readings', () => {
     const audioRe = /^data:audio\/(?:mpeg|mp3);base64,[A-Za-z0-9+/=]+$/i;
     const packPath = path.join(ROOT, 'packets_story_trail_glossary.js');
     expect(fs.existsSync(packPath)).toBe(true);
@@ -375,12 +375,17 @@ describe('Story Trail Wave 10 — Phase 2 (195 Gemini Aoede Story Glossary Pack,
     const glossaryPack = require(packPath);
     const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
     const expectedKeys = Object.keys(trailEngine.STORY_GLOSSARY_AUDIO_LINES || {});
-    expect(expectedKeys).toHaveLength(195);
+    const extended = require(path.join(ROOT, 'packets_story_trail_passages_ext.js')).glossaryExt;
+    expect(expectedKeys).toHaveLength(234);
+    expect(Object.keys(glossaryPack.glossary).filter(k => k.startsWith('gl:'))).toHaveLength(195);
+    expect(Object.keys(extended)).toHaveLength(39);
     expect(Object.keys(glossaryPack.glossary || {})).toHaveLength(299);
     expect(Object.keys(kokoroBank.glossary || {})).toHaveLength(299);
 
     expectedKeys.forEach((k) => {
-      expect(kokoroBank.glossary[k], 'missing glossary clip ' + k).toMatch(audioRe);
+      const clip = glossaryPack.glossary[k] || extended[k];
+      expect(clip, 'missing glossary clip ' + k).toMatch(audioRe);
+      expect(kokoroBank.glossary[k] || kokoroBank.glossaryExt[k], k).toBe(clip);
     });
 
     const recs = trailEngine.lessonRecordings({ subject: 'phonics', words: 'ship, chip', seed: 'w10-rec-gl' });

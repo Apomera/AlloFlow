@@ -39,8 +39,8 @@ describe('Typing Practice Progress accessibility and UX', () => {
     expect(format(new Date(2026, 0, 2, 23, 55))).toBe('2026-01-02');
     expect(format(new Date(2026, 10, 9, 0, 5))).toBe('2026-11-09');
     expect(format('not-a-date')).toBe('');
-    expect(source).toContain('new Date(t.getTime() - 29*24*60*60*1000)');
-    expect(source).toContain('new Date(t.getTime() - 89*24*60*60*1000)');
+    expect(source).toContain('start.setDate(start.getDate() - 29)');
+    expect(source).toContain('start.setDate(start.getDate() - 89)');
   });
 
   it('names filter groups and exposes selected quick ranges', () => {
@@ -116,7 +116,7 @@ describe('Typing Practice Progress accessibility and UX', () => {
   it('gives both empty states a named recovery path', () => {
     expect(source).toContain("'aria-labelledby': 'tp-progress-empty-title'");
     expect(source).toContain("'aria-labelledby': 'tp-filter-empty-title'");
-    expect(source).toContain("}, 'Choose a drill')");
+    expect(source).toContain("renderPracticeButton(next, 'progress')");
     expect(source).toContain('(sessions.length === 0 && allSessions.length > 0 && !filterRangeInvalid)');
   });
 });

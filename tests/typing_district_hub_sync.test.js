@@ -198,7 +198,7 @@ describe('Component 1: Typing Practice Zero-Touch District Progress Hub Sync', (
     });
   });
 
-  it('maintains typing domain isolation, rollups, and 45-day hard delete in both SQLite store.cjs and Apps Script Code.gs', () => {
+  it('separates typing from pathway goals in SQLite and Apps Script and clears SQLite backups on deletion', () => {
     const { DistrictHubStore } = require(path.join(ROOT, 'district-hub', 'store.cjs'));
     const store = new DistrictHubStore(':memory:', { districtName: 'PPS', pseudonymousOnly: true });
     store.importRoster({
@@ -241,6 +241,19 @@ describe('Component 1: Typing Practice Zero-Touch District Progress Hub Sync', (
       masteryLevel: 3,
       accommodationsUsed: ['Right Hand Only'],
     });
+    expect(st).toMatchObject({ currentStep: 5, weeklyMinutes: 0, totalMinutes: 0, sessionCount: 0, itemsTotal: 0 });
+    const next = {
+      ...tpSess, sessionId: 'typing-assisted-2', finishedLocal: new Date(Date.now() + 30000).toISOString(),
+      typingMetrics: { ...tpSess.typingMetrics, metricComparable: false, wpm: 99, accuracyPct: 78 },
+    };
+    store.upsertSession(next, { schoolId: 'pps_hs', classId: 'cls_9a' });
+    const mixed = store.getStudentDetail('BlueFox');
+    expect(mixed.student.typingSummary).toMatchObject({
+      latestWpm: null, latestComparable: false, latestAccuracyPct: 78, bestWpm: 31,
+      avgAccuracyPct: 95, sessionsCount: 2, comparableCount: 1,
+    });
+    expect(mixed.student.weeklyMinutes).toBe(0);
+    expect(mixed.recentSessions).toEqual([]);
     // Hard delete purges typing backpack too
     store.deleteStudent('BlueFox');
     expect(store.getBackpack('BlueFox', 'typing')).toMatchObject({ domain: 'typing', backpack: null });
@@ -248,9 +261,10 @@ describe('Component 1: Typing Practice Zero-Touch District Progress Hub Sync', (
 
     // Parity check in Apps Script Code.gs
     const { gs } = loadCodeGs();
-    expect(gs.detectSessionDomain_(tpSess)).toBe('typing');
+    expect(gs.normalizeHubDomain_('', tpSess)).toBe('typing');
     expect(gs.parseStepFromSession_(tpSess)).toBe(0);
-    expect(gs.cleanBackpackKey_('BlueFox', 'typing')).toBe('BlueFox::typing');
+    expect(gs.backpackRowKey_('BlueFox', 'typing')).toBe('BlueFox:typing');
+    expect(gs.backpackRowKey_('BlueFox', 'typing')).not.toBe(gs.backpackRowKey_('BlueFox', 'reading'));
     const postRes = JSON.parse(gs.doPost({
       postData: { contents: JSON.stringify({ route: 'sessions', token: 'tok_teach_1', classId: 'cls_9a', schoolId: 'pps_hs', session: tpSess }) },
       parameter: {},
@@ -267,12 +281,31 @@ describe('Component 1: Typing Practice Zero-Touch District Progress Hub Sync', (
       avgAccuracyPct: 95,
       masteryLevel: 3,
     });
+    expect(clsRes.dashboard.students[0]).toMatchObject({ weeklyMinutes: 0, itemsTotal: 0, sessionCount: 0 });
+    const extra = JSON.parse(gs.doPost({
+      postData: { contents: JSON.stringify({ route: 'sessions', token: 'tok_teach_1', classId: 'cls_9a', schoolId: 'pps_hs', session: next }) },
+      parameter: {},
+    }).getContent());
+    expect(extra.ok).toBe(true);
+    const details = gs.buildStudentDetail_('BlueFox');
+    expect(details.student.typingSummary).toMatchObject({
+      latestWpm: null, latestComparable: false, latestAccuracyPct: 78, bestWpm: 31,
+      avgAccuracyPct: 95, sessionsCount: 2, comparableCount: 1,
+    });
+    expect(details.recentSessions).toEqual([]);
+    expect(details.sixWeekMinutes).toEqual([0, 0, 0, 0, 0, 0]);
     const delRes = JSON.parse(gs.doPost({
       postData: { contents: JSON.stringify({ route: 'delete_student', token: 'adm_test_secret_123', studentCode: 'BlueFox' }) },
       parameter: {},
     }).getContent());
-    expect(delRes.ok).toBe(true);
-    expect(delRes.sessionsRemoved).toBe(1);
+    // The Sheet Hub has no remote deletion route. It must not claim the
+    // records were deleted. SQLite deletion is exercised above.
+    expect(delRes).toMatchObject({ ok: false, error: 'Unsupported POST route.' });
+    expect(gs.buildStudentDetail_('BlueFox').student.typingSummary.sessionsCount).toBe(2);
+    gs.saveSheetBackpack_('BlueFox', { domain: 'reading', currentStep: 5 }, 'reading');
+    gs.saveSheetBackpack_('BlueFox', { domain: 'typing', masteryLevel: 3 }, 'typing');
+    expect(gs.readBackpackRecord_('BlueFox', 'reading').backpack).toEqual({ domain: 'reading', currentStep: 5 });
+    expect(gs.readBackpackRecord_('BlueFox', 'typing').backpack).toEqual({ domain: 'typing', masteryLevel: 3 });
   });
 
   it('parses offline Typing Practice CSV exports inside packets_results_reader.js', async () => {

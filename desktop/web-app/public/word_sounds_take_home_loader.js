@@ -1911,6 +1911,8 @@
         blending_play_all: 'Hear all',
         blending_option_n: 'Option {n}',
         blending_listen: 'Listen',
+        blending_guide: 'Listen plays a word. Choose an option to answer.',
+        blending_guide_short: 'Speaker to listen \u00b7 Number to choose',
         blending_listen_option: 'Listen to option {n}',
         blending_listen_word: 'Listen to {word}',
         blending_choose_option: 'Choose option {n}',
@@ -2106,6 +2108,15 @@
           hear ? hear.button : ctx.el('button', { type: 'button', on: { click: function () { ctx.support('optionReplays'); run(optionSteps(600)); } }, text: ctx.L.blending_play_all }),
           hear ? hear.note : null,
         ]));
+        // A replay never submits an answer. Show the two actions together
+        // once, using the same options when the compact display is on.
+        if (!ctx.showLetters && ctx.sessionCache && !ctx.sessionCache.blendGuideShown) {
+          ctx.sessionCache.blendGuideShown = true;
+          ctx.root.appendChild(ctx.el('p', { 'data-blend-guide': '', style: 'margin:6px 0;font-size:.9rem;text-align:center' }, [
+            ctx.el('span', { class: 'fw-tx', text: ctx.L.blending_guide }),
+            ctx.el('span', { class: 'fw-ic', text: ctx.L.blending_guide_short }),
+          ]));
+        }
         ctx.root.appendChild(list);
         if (typeof ctx.keys === 'function') {
           ctx.keys(function (key) {
@@ -10027,7 +10038,12 @@
         var sentCounter = showMultiSent ? ctx.el('p', { class: 'muted', style: 'margin:0 0 4px', 'data-read-along-sentence': '', text: ctx.fmt(L.read_along_sentence || 'Sentence {n} of {total}', { n: 1, total: item.lines.length }) }) : null;
         var initPct = Math.round(100 / Math.max(1, item.lines.length));
         var progFill = showMultiSent ? ctx.el('span', { class: 'ra-progress-fill', style: 'width:' + initPct + '%' }) : null;
-        var progBar = progFill ? ctx.el('div', { class: 'ra-progress', role: 'progressbar', tabindex: '0', 'aria-label': 'Reading progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(initPct), 'aria-valuetext': ctx.fmt(L.read_along_sentence || 'Sentence {n} of {total}', { n: 1, total: item.lines.length }) + ' (' + initPct + '%)', title: 'Click or use arrow keys to jump to any sentence', 'data-read-along-progress': '' }, [progFill]) : null;
+        // This control seeks to a sentence. Its position is not a completion score.
+        var canSeek = item.lines.length > 1;
+        var progBar = progFill && canSeek ? ctx.el('div', { class: 'ra-progress', role: 'slider', tabindex: '0', 'aria-label': 'Go to sentence', 'aria-valuemin': '1', 'aria-valuemax': String(item.lines.length), 'aria-valuenow': '1', 'aria-valuetext': sentCounter.textContent, title: 'Click or use arrow keys to jump to any sentence', 'data-read-along-progress': '' }, [progFill]) : null;
+        var pointToSentence = function () {
+          if (!chunkMode && ctx.root.isConnected && typeof mark === 'function') mark(from);
+        };
         if (progBar) {
           progBar.addEventListener('click', function (ev) {
             if (guardMic() || !item.lines.length || !progBar.getBoundingClientRect) return;
@@ -10039,6 +10055,7 @@
             var targetIdx = Math.min(item.lines.length - 1, Math.floor(ratio * item.lines.length));
             halt(false);
             setActiveSentence(targetIdx, true);
+            pointToSentence();
           });
           progBar.addEventListener('keydown', function (ev) {
             if (ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -10058,10 +10075,12 @@
             ev.stopPropagation();
             halt(false);
             setActiveSentence(next, true);
+            pointToSentence();
           });
         }
         var dock = ctx.el('div', { class: 'ra-dock' + (item.lines.length > 6 ? ' is-sticky' : ''), 'data-read-along-dock': '' });
-        if (sentCounter) dock.appendChild(sentCounter);
+        var sentenceRow = sentCounter ? ctx.el('div', { style: 'display:flex;align-items:center;gap:8px;justify-content:space-between', 'data-read-along-position': '' }) : null;
+        if (sentenceRow) dock.appendChild(sentenceRow);
         if (progBar) dock.appendChild(progBar);
         ctx.root.appendChild(dock);
         var overlayJumpBar = null, overlayJumpText = null, overlayJumpGo = null, overlayJumpTarget = -1;
@@ -10423,8 +10442,8 @@
             var sentPct = Math.round(((from + 1) / Math.max(1, item.lines.length)) * 100);
             progFill.style.width = sentPct + '%';
             if (progBar) {
-              progBar.setAttribute('aria-valuenow', String(sentPct));
-              progBar.setAttribute('aria-valuetext', ctx.fmt(L.read_along_sentence || 'Sentence {n} of {total}', { n: from + 1, total: item.lines.length }) + ' (' + sentPct + '%)');
+              progBar.setAttribute('aria-valuenow', String(from + 1));
+              progBar.setAttribute('aria-valuetext', sentCounter.textContent);
             }
           }
           if (savePlace !== false && typeof ctx.place === 'function') ctx.place(from);
@@ -11092,8 +11111,15 @@
           ctx.root.appendChild(defBox);
         }
         if (showMultiSent) {
-          sentPrevBtn = B({ 'data-read-along-sent-prev': '', text: L.read_along_sent_prev || 'Previous sentence' });
-          sentNextBtn = B({ 'data-read-along-sent-next': '', text: L.read_along_sent_next || 'Next sentence' });
+          var prevLabel = L.read_along_sent_prev || 'Previous sentence';
+          var nextLabel = L.read_along_sent_next || 'Next sentence';
+          var moveStyle = 'min-width:44px;min-height:44px;padding:4px 9px;line-height:1;font-size:1.3rem';
+          var rtlSent = win.getComputedStyle && win.getComputedStyle(dock).direction === 'rtl';
+          sentPrevBtn = B({ 'data-read-along-sent-prev': '', 'aria-label': prevLabel, title: prevLabel, style: moveStyle, text: rtlSent ? '\u2192' : '\u2190' });
+          sentNextBtn = B({ 'data-read-along-sent-next': '', 'aria-label': nextLabel, title: nextLabel, style: moveStyle, text: rtlSent ? '\u2190' : '\u2192' });
+          sentenceRow.appendChild(sentPrevBtn);
+          sentenceRow.appendChild(sentCounter);
+          sentenceRow.appendChild(sentNextBtn);
           chunkAutoBtn = B({ 'data-chunk-auto-timer': '', text: 'Auto pace' });
           press(chunkAutoBtn, false);
           var chunkPaceOut = ctx.el('span', { class: 'muted', 'data-chunk-pace-out': '', text: (chunkPaceMs / 1000).toFixed(1) + 's' });
@@ -11105,8 +11131,16 @@
             ctx.el('option', { value: 'pulse', text: 'Pulse' }),
           ]);
           chunkMoodSel.value = chunkMood;
-          sentPrevBtn.addEventListener('click', function () { if (guardMic()) return; own(); halt(false); stepChunk(-1, false); });
-          sentNextBtn.addEventListener('click', function () { if (guardMic()) return; own(); halt(false); stepChunk(1, false); });
+          var moveSentence = function (dir) {
+            if (guardMic()) return;
+            own();
+            halt(false);
+            if (!stepChunk(dir, false) || !ctx.root.isConnected) return;
+            pointToSentence();
+            if (typeof ctx.announce === 'function') ctx.announce(sentCounter.textContent);
+          };
+          sentPrevBtn.addEventListener('click', function () { moveSentence(-1); });
+          sentNextBtn.addEventListener('click', function () { moveSentence(1); });
           chunkAutoBtn.addEventListener('click', function () {
             if (guardMic()) return;
             chunkAutoOn = !chunkAutoOn;
@@ -11126,7 +11160,7 @@
             applyChunkView();
           });
           chunkNav = ctx.el('div', { class: 'ra-ov-controls', style: 'margin:8px 0', 'data-read-along-chunk-nav': '', hidden: !chunkMode }, [
-            sentPrevBtn, sentNextBtn, chunkAutoBtn,
+            chunkAutoBtn,
             ctx.el('label', { class: 'ra-ov-range' }, ['Pace ', chunkPaceIn, chunkPaceOut]),
             ctx.el('label', { class: 'ra-ov-range' }, ['Style ', chunkMoodSel]),
           ]);
@@ -18005,6 +18039,41 @@
     }
     // The missed questions once more (lesson.repeatMissed, practice files only): appended after the others, by their places.
     var baseItems = items.slice(), repeatMissed = lesson.repeatMissed === true && lesson.mode !== 'probe' && !(lesson.helpPlan && lesson.helpPlan.mode === 'check');
+    // The adapters in a saved file only have access to their context. Use the
+    // same fact renderer and example exclusions for the lesson and the retry.
+    var packetFacts = null;
+    function attachMathPractice(ctx, activity) {
+      if (activity !== 'math_ccc' && activity !== 'math_rehearsal') return;
+      if (kit.mathSpeak) ctx.mathSpeak = function (expr, verbal) { return kit.mathSpeak(expr, L, verbal); };
+      if (!kit.mathFact) return;
+      if (!packetFacts) {
+        packetFacts = Object.create(null);
+        baseItems.forEach(function (entry) {
+          var w = String(entry.item.word || '').replace(/\s+/g, ' ').trim();
+          if (!w) return;
+          packetFacts[w] = true;
+          var m = /^(\d+)\s*([+\u2212\-\u00D7xX*\u00F7/])\s*(\d+)$/.exec(w);
+          if (!m) return;
+          var a = Number(m[1]), b = Number(m[3]);
+          var op = m[2] === '+' ? '+' : /[-\u2212]/.test(m[2]) ? '-' : /[\u00F7/]/.test(m[2]) ? '/' : '*';
+          packetFacts[op + ':' + a + ':' + b] = true;
+          if (op === '+' || op === '*') packetFacts[op + ':' + b + ':' + a] = true;
+        });
+      }
+      ctx.mathFact = function (it, cfg) { return kit.mathFact(it, ctx, cfg, packetFacts); };
+      if (!ctx.deviceVoice || !ctx.readAloud) return;
+      var voice, speaking = false;
+      ctx.speakText = function (text, button) {
+        if (!voice) voice = ctx.deviceVoice(L.lang || 'en');
+        function ended() { speaking = false; button.setAttribute('aria-pressed', 'false'); }
+        if (speaking) { voice.stop(); ended(); return; }
+        if (!voice || !voice.available()) { ctx.noVoice(true); announce(L.tools_no_voice || 'No offline device voice is available.'); return; }
+        speaking = true;
+        button.setAttribute('aria-pressed', 'true');
+        ctx.support('readAloud');
+        if (voice.speak(String(text), ended) === false) ended();
+      };
+    }
     var bonusRetry = null;
     var halfwayShown = false;
     var addAgain = function (list) {
@@ -19035,7 +19104,9 @@
       // the packet's own questions.
       var isFollowUp = function (e) { return !!(e && (e.transfer || e.posttest)); };
       var ownAt = 0, ownTotal = 0;
-      for (var oi = 0; oi < items.length; oi++) { if (!isFollowUp(items[oi]) && items[oi].activity !== 'hs_placement_summary' && !(rr && rr.isSummary(items[oi]))) { ownTotal++; if (oi <= state.index) ownAt++; } }
+      var isReadingModel = function (e) { return /^(gram|morph|comp)_model$/.test(e.activity); };
+      var readingModel = isReadingModel(entry);
+      for (var oi = 0; oi < items.length; oi++) { if (!isReadingModel(items[oi]) && !isFollowUp(items[oi]) && items[oi].activity !== 'hs_placement_summary' && !(rr && rr.isSummary(items[oi]))) { ownTotal++; if (oi <= state.index) ownAt++; } }
       var render = renders[entry.activity];
       var feedback = statusLine('', '');
       feedback.setAttribute('data-feedback', '');
@@ -19061,11 +19132,11 @@
       var finishItem = function (correct, reopen, quietCheck) {
         clockStop();
         rec.done = true; rec.correct = correct; rec.firstTry = correct && rec.attempts === 1;
-        // Keep a correct response with an optional worked example, but reserve
+        // Keep a correct response after a hint or worked example, but reserve
         // independent credit for recall without that support. The regular study
         // step in Cover, Copy, Compare is part of instruction for every learner.
         if (!check && (entry.activity === 'math_ccc' || entry.activity === 'math_rehearsal') &&
-            rec.supports && rec.supports.workedExample) rec.firstTry = false;
+            rec.supports && (rec.supports.workedExample || rec.supports.math_hint || rec.supports.strategy_hint)) rec.firstTry = false;
         if (!reopen && ad) ad.onDone(state, items, entry, rec, area, nextButton, save, renderItem);
         if (!reopen && !check && !quietCheck && lesson.mode !== 'probe' && !bonusRetry && !halfwayShown && !(entry && (entry.again || entry.ad))) {
           var scoredTotal = 0, scoredDone = 0;
@@ -19112,22 +19183,6 @@
           : !!hl.plan.before));
       var shellTouch = false;
       try { shellTouch = !!(win.matchMedia && win.matchMedia('(hover: none) and (pointer: coarse)').matches); } catch (_) {}
-      var packetFacts = null;
-      if (kit.mathFact) {
-        packetFacts = Object.create(null);
-        items.forEach(function (e) {
-          var w = e && e.item && e.item.word ? String(e.item.word).replace(/\s+/g, ' ').trim() : '';
-          if (!w) return;
-          packetFacts[w] = true;
-          var fm = /^(\d+)\s*([+\u2212\-\u00D7xX*\u00F7/])\s*(\d+)$/.exec(w);
-          if (fm) {
-            var fa = Number(fm[1]), fop = fm[2], fb = Number(fm[3]);
-            var fk = fop === '+' ? '+' : (fop === '-' || fop === '\u2212') ? '-' : (fop === '\u00F7' || fop === '/') ? '/' : '*';
-            packetFacts[fk + ':' + fa + ':' + fb] = true;
-            if (fk === '+' || fk === '*') packetFacts[fk + ':' + fb + ':' + fa] = true;
-          }
-        });
-      }
       var ctx = {
         root: area, el: el, fmt: fmt, L: L, item: item, matches: matches, showLetters: !!lesson.showLetters, skipDirections: skipDirections, noFocus: silentFocus, willModelFirst: willModelFirst, touch: shellTouch,
         // Never folded in a check: nothing a check needs is put away.
@@ -19539,6 +19594,9 @@
       var progressHost = el('div', { 'data-progress-host': '' });
       var paintProgress = function () {
         progressHost.textContent = '';
+        // The reader has its own page navigator and sentence control. A one-page
+        // story would otherwise show a full meter before the first sentence.
+        if (raEntries || readingModel) return;
         // 2026-12-07: progress counts the packet's own questions. Follow-up questions added after a teaching
         // moment no longer move the finish line.
         var pct = Math.round(100 * ownAt / Math.max(1, ownTotal));
@@ -19600,12 +19658,16 @@
       preparePracticeBoard(area, entry.activity);
       var cardEl = el('div', { class: 'card', 'data-question-card': '1' }, [bi && bi.v('item', item, entry.activity), ad && ad.banner(entry), halfwayBanner, hlSlot, area, wsExWrap, feedback, nextButton]);
       // Where the student is in the whole file, when it has more than one activity.
+      var mixedVocab = /^vocab_/.test(entry.activity) && entry.total < ownTotal && !isFollowUp(entry) && !entry.again;
+      var shortTitle = mixedVocab || readingModel || (raEntries && raEntries.length === 1);
       screen(entry.again ? fmt(L.again_of, { n: entry.n, total: entry.total })
         : isFollowUp(entry) ? fmt(L.quick_check_of || 'Quick check: {n} of {total}', { n: entry.n, total: entry.total })
+        : shortTitle ? activityTitle(entry.activity)
         : fmt(L.item_of, { activity: activityTitle(entry.activity), n: entry.n, total: entry.total }), [
-        !isFollowUp(entry) && !(rr && rr.isSummary(entry)) && entry.total < ownTotal ? el('p', { class: ownOrder ? 'fw-sr' : 'muted fw-sr', 'data-progress': '', style: ownOrder ? 'margin:0;font-weight:700' : 'margin:0',
+        mixedVocab ? el('p', { 'data-progress': '', style: 'margin:0;font-weight:700', text: fmt(L.check_item_of || 'Question {n} of {total}', { n: ownAt, total: ownTotal }) })
+        : !raEntries && !readingModel && !isFollowUp(entry) && !(rr && rr.isSummary(entry)) && entry.total < ownTotal ? el('p', { class: ownOrder ? 'fw-sr' : 'muted fw-sr', 'data-progress': '', style: ownOrder ? 'margin:0;font-weight:700' : 'margin:0',
           text: ownOrder ? fmt(L.progress_own, { n: ownAt, total: ownTotal, activity: activityTitle(entry.activity) }) : fmt(L.progress_all, { n: ownAt, total: ownTotal }) }) : null,
-        progressHost,
+        raEntries || readingModel ? null : progressHost,
         shownExample ? rr.exampleNote() : null,
         teachSlot,
         cardEl,
@@ -19613,6 +19675,7 @@
       if (readingFile) main.appendChild(workPlace.controls(state, sessionCache, function () { clockLap(); save(); }, clearReading));
       keyItem = { area: area, item: item, activity: entry.activity, shownAt: shownAt, replay: function () { ctx.support('questionReplays'); } };
       renderingAuto = true;
+      attachMathPractice(ctx, entry.activity);
       try { handle = render(item, ctx) || null; } catch (err) { area.appendChild(statusLine(L.audio_missing, 'warn')); } finally { renderingAuto = false; }
       activeHandle = handle;
       keyItem.handle = handle;
@@ -19979,6 +20042,7 @@
       ], false, true);
       keyItem = { area: area, item: item, activity: entry.activity, shownAt: shownAt, replay: function () {} };
       renderingAuto = true;
+      attachMathPractice(ctx, entry.activity);
       try { handle = render(item, ctx) || null; } catch (err) { area.appendChild(statusLine(L.audio_missing, 'warn')); } finally { renderingAuto = false; }
       activeHandle = handle;
       keyItem.handle = handle;
@@ -20284,7 +20348,7 @@
       var retryMissedButton = (!hlCheckMode && !hideScore && missedIndices.length) ? el('button', { type: 'button', 'data-retry-missed': '', on: { click: function () { startBonusRetry(missedIndices); } },
         text: missedIndices.length === 1 ? (L.retry_missed_one || 'Practice the 1 you missed') : fmt(L.retry_missed_many || 'Practice the {n} you missed', { n: missedIndices.length }) }) : null;
       var showCount = L.done_count && s.items > 0;
-      var wordList = wordReview && wordReview.render();
+      var wordList = wordReview && wordReview.render(s);
       var breakdown = !hlCheckMode && !hideScore && tally.length > 1 ? el('ul', { class: 'tally' }, tally) : null;
       var doneCount = function () {
         var right = s.firstTry + s.afterRetry, stars = [];
@@ -20300,7 +20364,7 @@
       // In a personal lesson, show the one remaining action (or its receipt)
       // before a potentially long review. Keep the ordinary and station order.
       var lastStep = !(state.sent || state.savedFile || (autoReturn && sendButton))
-        ? classNote(el('p', { class: assignedPractice ? '' : 'letters', 'data-last-step': '', text: L.done_last_step }), 'file') : null;
+        ? classNote(el('p', { class: assignedPractice ? '' : 'letters', 'data-last-step': '', text: (csvIsPrimary && !sendButton && !hasQrTurnIn && !su && L.done_save_csv) || L.done_last_step }), 'file') : null;
       var handInRow = el('div', { class: 'row big-row' }, [sendButton, csvButton]);
       var handIn = assignedPractice ? el('div', { 'data-assigned-return': '' }, [
         autoReturn ? fileStatus : null, lastStep, handInRow, autoReturn ? null : fileStatus,
@@ -20521,11 +20585,21 @@
         row.clip ? el('span', { class: 'fw-spk', 'aria-hidden': 'true' }) : null,
       ]);
     };
-    var render = function () {
+    var render = function (progress) {
       var wins = words.filter(function (row) { return row.right; });
       if (!wins.length) return null;
+      // One word can have several questions. Celebrate successes without
+      // presenting the list of words as an accuracy score.
+      var questionSummary = progress && progress.items > words.length && L.done_vocab_questions;
+      var right = questionSummary && progress.firstTry + progress.afterRetry;
       return el('div', { 'data-done-words': '' }, [
-        el('p', { class: 'letters done-big', text: L.done_words }),
+        el('p', { class: 'letters done-big', text: questionSummary
+          ? fmt(right === 1 ? L.done_vocab_question : L.done_vocab_questions, { right: right }) : L.done_words }),
+        questionSummary ? el('p', { 'data-word-progress': '', text: [
+          words.length === 1 ? L.done_vocab_word : fmt(L.done_vocab_words, { n: words.length }),
+          progress.firstTry ? fmt(L.done_first_count, { first: progress.firstTry }) : '',
+          progress.afterRetry ? fmt(L.done_vocab_retry, { n: progress.afterRetry }) : '',
+        ].filter(Boolean).join(' ') }) : null,
         wins.some(function (row) { return row.missed; }) ? el('p', { text: L.done_words_mixed }) : null,
         el('div', { class: 'done-words' }, wins.slice(0, 6).map(chip)),
         wins.length > 6 ? el('details', { class: 'done-more' }, [
@@ -22329,7 +22403,17 @@
         if (said !== 'ignored' && said !== 'time_up') { boxes[i].classList.add('picked'); lock(); }
         return;
       }
-      var out = ctx.answer(response, response === item.answer, { correctText: L[P + 'correct'], retryText: L[P + 'retry'], missedText: L[P + 'missed'] });
+      var retry = L[P + 'retry'];
+      if (!ctx.assignedPractice && (!retry || retry === 'Not quite. Try once more.')) {
+        if (P === 'vocab_meaning_') {
+          retry = hintList && hintList[0] && !hintStep ? hintList[0] : 'Compare the remaining meanings. Which one fits the word here?';
+        } else if (P === 'vocab_blank_') {
+          retry = 'Read the whole sentence with each word in the blank. Which one makes sense?';
+        } else if (P === 'vocab_word_') {
+          retry = 'Look for a clue in the meaning. Which word matches that clue?';
+        }
+      }
+      var out = ctx.answer(response, response === item.answer, { correctText: L[P + 'correct'], retryText: retry, missedText: L[P + 'missed'] });
       if (ctx.sessionCache) {
         if (out === 'correct') ctx.sessionCache.vocabMissStreak = 0;
         else if (out === 'retry' || out === 'missed') ctx.sessionCache.vocabMissStreak = (ctx.sessionCache.vocabMissStreak || 0) + 1;
@@ -22407,7 +22491,11 @@
       var hintList = Array.isArray(item.hints) ? item.hints.filter(function (h) { return typeof h === 'string' && h.trim(); }).slice(0, 2) : [];
       // Previously created links can still contain the original spelling clue
       // followed by a context sentence. The question shows the spelling already.
-      if (compact && hintList.length > 1 && /^Starts with /.test(hintList[0])) hintList.shift();
+      if (P === 'vocab_meaning_' && hintList.length > 1 && /^Starts with /.test(hintList[0])) hintList.shift();
+      if (P === 'vocab_meaning_' && !hintList.length) {
+        hintList.push('Think of a sentence that uses this word.');
+        hintList.push('Try each meaning in your sentence. Which one makes sense?');
+      }
       if (!hintList.length) {
         var hw = String(item.word || item.answer || '').trim();
         var hClean = hw.replace(/[^A-Za-z\u00C0-\u024F]/g, '');
@@ -22470,7 +22558,7 @@
           exOpen = !exOpen;
           exBox.hidden = !exOpen;
           exBtn.setAttribute('aria-expanded', exOpen ? 'true' : 'false');
-          if (!compact) exBtn.textContent = exOpen ? 'Hide worked example' : 'See worked example';
+          if (!compact) exBtn.textContent = exOpen ? 'Hide example' : 'Example';
           if (oneHint && exOpen) { hintBox.hidden = true; hintBtn.setAttribute('aria-expanded', 'false'); }
           if (exOpen) {
             if (!exLogged) {
@@ -22480,7 +22568,7 @@
             if (typeof ctx.announce === 'function') ctx.announce('Worked example: ' + exText);
           }
         } }
-      }, [compact ? 'Example' : 'See worked example']);
+      }, ['Example']);
       readRow.appendChild(exBtn);
     }
     if (hintBox) ctx.root.appendChild(hintBox);
@@ -24358,6 +24446,19 @@
       labels.done_count && (!given.done_summary || given.done_words) && used.every(function (id) {
         return Object.prototype.hasOwnProperty.call(ADAPTERS, id) || /^vocab_/.test(id);
       });
+    if (wordWins && hasVocab && labels.done_words === DEFAULT_LABELS.done_words && labels.done_summary === DEFAULT_LABELS.done_summary) {
+      labels.done_vocab_question = 'You got 1 question right!';
+      labels.done_vocab_questions = 'You got {right} questions right!';
+      labels.done_vocab_word = 'You practiced 1 word.';
+      labels.done_vocab_words = 'You practiced {n} words.';
+      labels.done_vocab_retry = '{n} right after trying again.';
+      if (labels.done_words_mixed === DEFAULT_LABELS.done_words_mixed) labels.done_words_mixed = 'You got at least one question right for each word shown below.';
+      if (labels.retry_missed_many === DEFAULT_LABELS.retry_missed_many) labels.retry_missed_many = 'Practice {n} questions again';
+    }
+    if (!probe && !stationOn && (hasVocab || used.indexOf('math_ccc') >= 0 || used.indexOf('math_rehearsal') >= 0) &&
+        labels.done_last_step === DEFAULT_LABELS.done_last_step && labels.save_work === DEFAULT_LABELS.save_work) {
+      labels.done_save_csv = 'Choose Save my work. Give your teacher the CSV file it downloads.';
+    }
     var hasVocabSpeech = hasVocab && lesson.blocks.some(function (b) { return /^vocab_/.test(b.activity) && b.items.some(function (it) { return it.read === true; }); });
     var vocabChoiceSrc = !hasVocab ? '' : (hasVocabSpeech ? stripSrc(takeHomeVocab) : stripSrc(takeHomeVocab)
       .replace(/var synth = item\.read && view && view\.speechSynthesis && typeof view\.SpeechSynthesisUtterance === 'function' \? view\.speechSynthesis : null;/, 'var synth = null;')

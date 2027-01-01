@@ -1124,7 +1124,13 @@
             ],
             "correctAnswer": "The proportion carrying a heritable trait changes across generations",
             "conceptLabel": "populations, not individuals",
-            "studyKey": "question-b74412f227"
+            "studyKey": "question-b74412f227",
+            "optionFeedback": [
+              "The share of the population with an inherited trait has changed. That is evolution. We would need more evidence to identify its cause.",
+              "One body can change with age. What would you need to compare across several generations?",
+              "Could a trait become more common while some members still lack it? Look for a change you could count.",
+              "That describes a change in the surroundings. What could you measure in the population itself?"
+            ]
           },
           {
             "type": "mcq",
@@ -1137,7 +1143,13 @@
             ],
             "correctAnswer": "Variants can exist already or arise later, without direction by need",
             "conceptLabel": "variation comes first",
-            "studyKey": "question-a1d42b190d"
+            "studyKey": "question-a1d42b190d",
+            "optionFeedback": [
+              "Think of two animals born with different coats before a cold winter. Did the cold have to come first?",
+              "A trait can be present before conditions change. New variations can also arise without a need for them.",
+              "Look at the different traits found among individuals alive at the same time. Must one disappear before another appears?",
+              "Conditions can affect which individuals leave offspring. Does that mean the environment can specify a DNA change?"
+            ]
           },
           {
             "type": "mcq",
@@ -1150,7 +1162,13 @@
             ],
             "correctAnswer": "Not an automatic DNA copy of the muscle gained by training",
             "conceptLabel": "heritable versus acquired",
-            "studyKey": "question-7cd1db9b45"
+            "studyKey": "question-7cd1db9b45",
+            "optionFeedback": [
+              "A training record tells you what muscles did during exercise. What information passes from a parent to a child?",
+              "What evidence says a fraction of a workout result can be passed down, then disappear after one generation?",
+              "Training changes the parent's muscles. A child can inherit traits that affect muscle growth without inheriting the results of a workout.",
+              "Imagine a child who has never trained. Which part of a parent's workout could the child receive through DNA?"
+            ]
           },
           {
             "type": "mcq",
@@ -1162,7 +1180,18 @@
               "Survival alone does not establish inherited resistance or when it arose"
             ],
             "correctAnswer": "Survival alone does not establish inherited resistance or when it arose",
-            "conceptLabel": "limits of resistance evidence"
+            "conceptLabel": "limits of resistance evidence",
+            "optionFeedback": [
+              "We know what happened at the end. Do we know how those individuals differed at the start?",
+              "Survival is an observation. Which part of the story shows learning?",
+              "Does the observation tell you when any change first appeared?",
+              "Seeing survivors tells us the outcome. It leaves open both the cause and whether their offspring share the trait."
+            ],
+            "transferPrompt": "After a snowy week, a ranger sees more white rabbits than brown ones in a field. What can the ranger report, and what would they still need to know before claiming the population evolved?",
+            "transferCriteria": [
+              "I separated what the ranger saw from a possible explanation.",
+              "I named evidence about an inherited trait across generations."
+            ]
           },
           {
             "type": "mcq",
@@ -1175,7 +1204,13 @@
             ],
             "correctAnswer": "Leaving more surviving offspring in this environment",
             "conceptLabel": "what fitness means",
-            "studyKey": "question-5f678d1999"
+            "studyKey": "question-5f678d1999",
+            "optionFeedback": [
+              "Biologists compare contributions to the next generation under the conditions a population faces.",
+              "Picture a strong animal with no young. How much does its strength contribute to the next generation?",
+              "Health can help an animal live longer. What would you count to see how its traits continue?",
+              "A specialist might do very well in one habitat. What matters for its success there?"
+            ]
           },
           {
             "type": "mcq",
@@ -1187,7 +1222,18 @@
               "Because every trait is equally useful in every environment"
             ],
             "correctAnswer": "Because what counts as helpful depends on current conditions",
-            "conceptLabel": "no foresight"
+            "conceptLabel": "no foresight",
+            "optionFeedback": [
+              "A change can happen quickly and still have no goal. Think about what favors a trait right now.",
+              "A coat color that helps an animal hide on one surface may stand out on another. The advantage can change.",
+              "The rate of new variation concerns timing. Does timing tell us which traits will matter in the future?",
+              "Try comparing a thick coat in winter and summer. Is it equally useful in both?"
+            ],
+            "transferPrompt": "A moth blends in on pale bark. A storm uncovers a patch of dark bark on many trees. How might the same wing color matter differently on the two surfaces?",
+            "transferCriteria": [
+              "I compared how easily a predator might spot the moth on each surface.",
+              "I explained why the value of a trait can change when conditions change."
+            ]
           },
           {
             "type": "mcq",
@@ -1200,7 +1246,13 @@
             ],
             "correctAnswer": "It can help, harm or have little effect, depending on the setting",
             "conceptLabel": "mutations are not requested",
-            "studyKey": "question-9cf8bde34f"
+            "studyKey": "question-9cf8bde34f",
+            "optionFeedback": [
+              "Would a color change that makes prey easier to spot always be an improvement?",
+              "Some changes have no noticeable effect. Check the word “always.”",
+              "The effect depends on what changes and where the organism lives. Some changes make little difference.",
+              "A variation may already be present before the surroundings change. What does that tell you about timing?"
+            ]
           },
           {
             "type": "shortAnswer",

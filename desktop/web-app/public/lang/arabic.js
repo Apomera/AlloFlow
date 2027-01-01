@@ -20893,7 +20893,8 @@
     "language_instructions": "اختر كلمة ثم طابقها مع ترجمتها.",
     "mode_smart": "ذكي (صور وتعريفات)",
     "mode_mixed": "تحدٍّ مختلط",
-    "mixed_instructions": "طابق كل كلمة مع تعريفها أو صورتها أو ترجمتها."
+    "mixed_instructions": "طابق كل كلمة مع تعريفها أو صورتها أو ترجمتها.",
+    "language_print_instructions": "اكتب حرف الترجمة المطابقة بجانب كل كلمة."
   },
   "review_game": {
     "title": "تحدي المراجعة",

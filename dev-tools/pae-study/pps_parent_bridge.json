@@ -143,6 +143,42 @@
           "Three thirty in the afternoon is when school office hours end for the day, which is thirty-five minutes after bus drop-off.",
           "School Info states clearly that Bus #14 serves East End and Bayside with morning pickup at 7:35 a.m. and afternoon drop-off at 2:55 p.m."
         ]
+      },
+      {
+        "id": "portal-snow-day",
+        "prompt": "A winter storm alert announces a 2-hour delay on a regular weekday. Based on Bus #14's 7:35 a.m. pickup, when should your child be at the bus stop, and what happens to dismissal?",
+        "choices": [
+          "Be at the bus stop at 9:35 a.m., and expect regular 2:55 p.m. afternoon drop-off unless an early release is announced",
+          "Be at the bus stop at 5:35 a.m., and expect school to end two hours earlier than normal at 12:55 p.m.",
+          "Keep your child home all day because a two-hour delay cancels morning and afternoon buses across Portland",
+          "Be at the bus stop at 7:35 a.m. as usual, and wait for a later drop-off at 4:55 p.m. in the evening"
+        ],
+        "answerIndex": 0,
+        "rationale": "A 2-hour delay shifts morning bus pickup two hours later (7:35 a.m. to 9:35 a.m.), while afternoon dismissal stays on the normal schedule unless the district sends a separate early-release alert.",
+        "choiceRationales": [
+          "Adding two hours to the 7:35 a.m. pickup puts the bus at 9:35 a.m., and standard 2-hour delays keep normal afternoon dismissal unless an early release is announced.",
+          "A two-hour delay moves the morning start later, not earlier, and it does not shorten the afternoon by two hours.",
+          "A two-hour delay means schools open late rather than closing; buses still run two hours behind their usual morning pickup time.",
+          "Standing outside at 7:35 a.m. is two hours too early during a snow delay, and dismissal does not extend two hours into the evening."
+        ]
+      },
+      {
+        "id": "portal-bus-pass",
+        "prompt": "Your middle schooler needs to check their Bus #14 stop or ask about a free Portland METRO youth bus pass for high school. Where should you look first?",
+        "choices": [
+          "Check the Life Science grade row because science teachers distribute city bus passes",
+          "Check the School Info transportation details and call the school office during weekday hours for bus or METRO youth pass help",
+          "Wait at any downtown METRO bus stop without checking the assigned school route or pass rules",
+          "Use the school nurse phone line at (555) 010-2400 [Sample] to change afternoon bus routes"
+        ],
+        "answerIndex": 1,
+        "rationale": "The School Info section lists the student's assigned bus route and main office weekday hours, where staff can confirm stops or share free METRO youth pass details.",
+        "choiceRationales": [
+          "Classroom grade entries track coursework and assignments rather than bus routes or public transit passes.",
+          "School Info holds your assigned bus details and weekday office hours so staff can verify stops or explain how Portland students receive free METRO passes.",
+          "Boarding an unchecked route risks missing the right school stop; confirming the assigned route or pass rules with the office first keeps travel safe.",
+          "The school nurse line handles medical forms and health care rather than school bus assignments or METRO transit passes."
+        ]
       }
     ]
   },
@@ -206,6 +242,46 @@
           "Leaving out the student name, medical reason, and estimated arrival time forces the office to call home to verify safety.",
           "Schools must record accurate arrival times for student safety and cannot mark a student physically present before checking in.",
           "Waiting until the following week triggers an unexcused absence alert on the morning of the appointment."
+        ]
+      },
+      {
+        "id": "msg-lunch-nurse",
+        "context": "Free/Reduced Lunch Form & School Nurse Allergy Note",
+        "teacherNote": "Hello family, Maine provides free school breakfast and lunch for all students, and returning the yearly Meal Benefit Form helps fund school programs. Please also message the school nurse if your child has a food allergy or needs an inhaler or epinephrine plan on file. — School Office (Sample)",
+        "prompt": "Your child has a peanut allergy and needs an updated allergy action plan with the school nurse, plus you want to submit the Meal Benefit Form. Which reply handles both safely?",
+        "choices": [
+          "We will skip the Meal Benefit Form since lunch is free and tell the cafeteria helper about peanuts next month.",
+          "Please take our child off school lunch altogether without letting the school nurse know about the allergy.",
+          "We are returning the Meal Benefit Form this week, and I will call the school nurse at (555) 010-2400 [Sample] today to share the peanut allergy plan.",
+          "We will ask another seventh-grade classmate to remind the teacher if peanuts are served at lunch."
+        ],
+        "answerIndex": 2,
+        "rationale": "Returning the Meal Benefit Form supports school resources, and contacting the school nurse directly ensures a written peanut allergy safety plan is on file right away.",
+        "choiceRationales": [
+          "Waiting a month to mention a peanut allergy leaves your child without an emergency plan, and skipping the Meal Benefit Form reduces school funding.",
+          "Removing lunch does not protect a child from classroom snacks or emergencies if the school nurse does not have the allergy plan on file.",
+          "Confirming the Meal Benefit Form and calling the school nurse directly puts an official allergy care plan in place immediately.",
+          "Classmates are never responsible for managing medical allergies; trained school nurses and staff must keep official health plans on file."
+        ]
+      },
+      {
+        "id": "msg-conference-interpreter",
+        "context": "Spring Conference & Free Home-Language Interpreter Request",
+        "teacherNote": "Hello family, I would like to share Sample Student's science progress and upcoming lab project at a brief conference next Wednesday. Would you prefer an in-person visit at 3:15 p.m. or a phone call at 5:00 p.m.? Please let me know which language interpreter to schedule at no cost. — Ms. Osei (Sample)",
+        "prompt": "You prefer a 5:00 p.m. phone call with a free interpreter in your home language so you can ask about the science lab project. Which reply is clearest?",
+        "choices": [
+          "A 5:00 p.m. phone call works best next Wednesday, and I will bring a neighbor to listen in for free.",
+          "Please cancel the meeting because phone calls are only for students who are failing science.",
+          "Wednesday at 3:15 p.m. is impossible, so please do not contact our family about the lab project.",
+          "A phone call next Wednesday at 5:00 p.m. works well for me. Please schedule a free interpreter in my home language so we can discuss the science project."
+        ],
+        "answerIndex": 3,
+        "rationale": "Confirming the 5:00 p.m. Wednesday phone call and requesting a free trained school interpreter ensures clear, private communication about your child's progress.",
+        "choiceRationales": [
+          "Public schools provide trained, confidential interpreters at no cost so families do not need to rely on neighbors for school meetings.",
+          "Conferences celebrate strengths and preview upcoming projects for all students, not only students who are struggling.",
+          "Declining communication misses the offered 5:00 p.m. phone option designed specifically for working families.",
+          "This clear reply confirms the 5:00 p.m. Wednesday phone option, requests a free trained interpreter, and keeps the focus on the science lab project."
         ]
       }
     ]

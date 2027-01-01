@@ -704,7 +704,7 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
       expect(caps.length, 'capstone step ' + s).toBe(3);
       totalCapstones += caps.length;
     }
-    expect(totalTactile).toBe(132);
+    expect(totalTactile).toBe(148);
     expect(totalCapstones).toBe(30);
 
     // 3. Real Grammar Bank & Comprehension Passage adapters
@@ -1028,8 +1028,11 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
       const bk = miniBooks.getMiniBook(s);
       expect(bk.pages).toHaveLength(4);
     }
-    expect(miniBooks.DICTATION_ITEMS).toHaveLength(30);
-    expect(miniBooks.CLAUSE_ASSEMBLY_ITEMS).toHaveLength(18);
+    expect(miniBooks.DICTATION_ITEMS).toHaveLength(68);
+    expect(miniBooks.CLAUSE_ASSEMBLY_ITEMS).toHaveLength(42);
+    for (const bank of [miniBooks.DICTATION_ITEMS, miniBooks.CLAUSE_ASSEMBLY_ITEMS]) {
+      expect(new Set(bank.map(item => item.id)).size).toBe(bank.length);
+    }
     expect(soundWall.SOUND_CARDS).toHaveLength(34);
     expect(soundWall.getCardsForL1('es').length).toBeGreaterThanOrEqual(8);
 

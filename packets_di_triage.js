@@ -650,8 +650,8 @@
     'clocks-elapsed-time': { studio: 'math_pathway', step: 9 },
     'word-problems-schemas': { studio: 'math_pathway', step: 6 },
     'equations-balance': { studio: 'math_pathway', step: 10 },
-    'ratios-proportions': { studio: 'math_pathway', step: 14 },
-    'secondary-geometry-data': { studio: 'math_pathway', step: 15 }
+    'ratios-proportions': { studio: 'math_pathway', step: 20 },
+    'secondary-geometry-data': { studio: 'math_pathway', step: 18 }
   };
 
   function resolveReadingSignalFromContext(opts) {
@@ -738,7 +738,7 @@
       return 'math-facts-slow';
     }
     var step = Number(o.step);
-    if (Number.isInteger(step) && step >= 1 && step <= 17) {
+    if (Number.isInteger(step) && step >= 1 && step <= 20) {
       if (step === 1) return 'math-facts-slow';
       if (step === 2 || step === 4) return 'regrouping-place-value';
       if (step === 3 || step === 11) return 'number-line-integers';
@@ -746,7 +746,8 @@
       if (step === 7 || step === 8) return 'fractions-compare';
       if (step === 9) return 'clocks-elapsed-time';
       if (step === 10 || step === 13) return 'equations-balance';
-      if (step === 14) return 'ratios-proportions';
+      if (step === 20) return 'ratios-proportions';
+      if (step >= 15 && step <= 17) return 'equations-balance';
       return 'secondary-geometry-data';
     }
     return '';
@@ -759,6 +760,7 @@
     var isTriage = false;
     var areaRaw = '';
     var signalRaw = '';
+    var guidedStep = 0;
     var intensityRaw = '';
     var learnersRaw = '';
     var wordsRaw = '';
@@ -779,6 +781,7 @@
       if (key === 'triage') isTriage = true;
       else if (key === 'area') areaRaw = val.toLowerCase();
       else if (key === 'signal') signalRaw = val.toLowerCase();
+      else if (key === 'guidedstep' && /^(?:1[4-9]|20)$/.test(val)) guidedStep = Number(val);
       else if (key === 'intensity') intensityRaw = val.toLowerCase();
       else if (key === 'learners') learnersRaw = val;
       else if (key === 'words') wordsRaw = val;
@@ -789,6 +792,7 @@
     if (!area && signal) area = getArea(signal.areaId);
     var intensity = getIntensity(intensityRaw);
     return {
+      guidedStep: area && area.id === 'math' ? guidedStep : 0,
       isTriage: true,
       areaId: area ? area.id : '',
       signalId: signal ? signal.id : '',
@@ -801,6 +805,7 @@
   function recommendFromActivity(activityId, opts) {
     var key = String(activityId || '').trim().toLowerCase();
     if (!key) return null;
+    if (key === 'hs_rti_problem' || key === 'math_pathway') key = 'guided_math_pathway';
     var entry = Object.prototype.hasOwnProperty.call(ACTIVITY_TO_TRIAGE, key) ? ACTIVITY_TO_TRIAGE[key] : null;
     if (!entry) {
       if (key.indexOf('comp_') === 0) entry = { areaId: 'fluency-comp', signalId: 'comprehension-drift', intensityId: 'block-20' };
@@ -826,6 +831,10 @@
     var learners = parseLearners(o.learners);
     var words = parseWords(o.words);
     var parts = ['triage', 'area=' + encodeURIComponent(areaId), 'signal=' + encodeURIComponent(signalId)];
+    var level = Number(o.step);
+    if (key === 'guided_math_pathway' && Number.isInteger(level) && level >= 14 && level <= 20) {
+      parts.push('guidedStep=' + level);
+    }
     if (inten && inten !== 'block-20') parts.push('intensity=' + encodeURIComponent(inten));
     if (learners.length) parts.push('learners=' + encodeURIComponent(learners.join(',')));
     if (words.length) parts.push('words=' + encodeURIComponent(words.slice(0, 12).join(',')));
@@ -981,12 +990,48 @@
     };
   }
 
+  function guidedMathPlan(level, area, signal, intensity, learners) {
+    var lesson = MATH_FOLLOW_UP[level];
+    var short = intensity.id === 'quick-10';
+    var cue = [
+      'Compare rise divided by run with run divided by rise. Count both changes in the same direction.',
+      'Check the intersection in both equations. A point on just one line is not a solution.',
+      'Expand a power into repeated factors. Compare multiplying powers with adding their values.',
+      'Multiply the factors again. Check both the middle term and the constant.',
+      'Locate the side opposite the right angle. Compare finding a leg with finding the hypotenuse.',
+      'Find the middle of the ordered list. Move one extreme value and compare the mean and median.',
+      'Identify the original amount. Compare the amount of the change with the new total.'
+    ][level - 14];
+    var model = resolvePathwaySlot('math_model:' + level, learners);
+    var practice = resolvePathwaySlot('math_practice:' + level, learners);
+    var guided = resolvePathwaySlot('math_pathway:' + level, learners);
+    var title = lesson.skill + ' · Step ' + level;
+    return {
+      areaId: area.id, areaLabel: area.label, signalId: signal.id, signalLabel: lesson.skill,
+      intensityId: intensity.id, intensityLabel: intensity.label, title: title, groupLabel: title,
+      totalMinutes: short ? 10 : 20, why: 'Model one example, solve another together, then ask for an independent explanation.',
+      scopeNote: SCOPE_NOTE, contrastTip: cue, suggestedWords: [],
+      steps: [
+        { minutes: short ? 3 : 5, title: lesson.topic, studio: 'math_model:' + level, note: cue },
+        { minutes: short ? 4 : 8, title: 'Solve together', studio: 'math_pathway:' + level, note: 'Ask the learner to explain the next move before calculating.' },
+        { minutes: short ? 3 : 7, title: 'Try a new example', studio: 'math_practice:' + level, note: 'Listen for the strategy. Record whether the learner needed help.' }
+      ],
+      weekDays: ['math_model:' + level, 'math_pathway:' + level, 'math_practice:' + level, 'math_pathway:' + level, 'math_check:' + level],
+      firstStudio: model, liveStudioLinks: [], guidedPathwayLink: { studio: 'math_pathway', step: level, href: guided.href, label: guided.label },
+      studentPacketLink: practice, pathwayLink: null
+    };
+  }
+
   function recommendPathway(areaId, signalId, intensityId, opts) {
     var o = opts || {};
     var area = getArea(areaId) || AREAS[0];
     var signal = getSignal(signalId, area.id) || getSignalsForArea(area.id)[0] || SIGNALS[0];
     var intensity = getIntensity(intensityId) || INTENSITIES[1];
 
+    var level = Number(o.guidedStep);
+    if (area.id === 'math' && Number.isInteger(level) && level >= 14 && level <= 20) {
+      return guidedMathPlan(level, area, signal, intensity, parseLearners(o.learners));
+    }
     var rawSteps = intensity.id === 'quick-10' ? signal.quick10 : signal.block20;
     var steps = rawSteps.map(function (st) {
       return {
@@ -1034,8 +1079,49 @@
     };
   }
 
+  // Weekly plans and timed blocks share these small, validated destinations.
+  // No arbitrary URL from a saved schedule is used as a teaching link.
+  var MATH_FOLLOW_UP = {
+    14: { topic: 'Find slope from two points', model: 'packets-coord-teach.html#preset=slope_two_points_g78', unit: 'ms_geo_u2', skill: 'Slope' },
+    15: { topic: 'Graph the intersection of two lines', model: 'packets-coord-teach.html#preset=linear_systems_g89', unit: 'ms_alg_u9', skill: 'Linear systems' },
+    16: { topic: 'Exponents and scientific notation', model: 'packets-math-secondary.html#strand=rational&unit=ms_rat_u9&mode=practice', unit: 'ms_rat_u9', skill: 'Exponents' },
+    17: { topic: 'Quadratics and factoring', model: 'packets-math-secondary.html#strand=algebra&unit=ms_alg_u10&mode=practice', unit: 'ms_alg_u10', skill: 'Quadratics' },
+    18: { topic: 'Use the Pythagorean theorem', model: 'packets-geom-teach.html#preset=geom_pythagorean_g89', unit: 'ms_geo_u7', skill: 'Right triangles' },
+    19: { topic: 'Find the mean and median on a dot plot', model: 'packets-data-teach.html#preset=dot-center', unit: 'ms_geo_u8', skill: 'Mean and median' },
+    20: { topic: 'Find a percent of a quantity', model: 'packets-ratio-teach.html#preset=percent_of_qty_g67', unit: 'ms_rat_u8', skill: 'Percent change' },
+  };
+
+  function resolvePathwaySlot(token, learners) {
+    var match = /^(reading_pathway|math_pathway|math_model|math_practice|math_check):([1-9]\d?)$/.exec(String(token || ''));
+    if (!match) return null;
+    var key = match[1];
+    var step = Number(match[2]);
+    var isMath = key !== 'reading_pathway';
+    if (step > (isMath ? 20 : 16)) return null;
+    var codes = (Array.isArray(learners) ? learners : []).map(function (code) {
+      return String(code || '').replace(/[,|:;#&=]/g, '').trim().slice(0, 40);
+    }).filter(function (code) { return code && code !== 'SmallGroup'; }).slice(0, 6);
+    if (key === 'math_pathway' || key === 'reading_pathway') {
+      var info = STUDIO_INFO[key];
+      var roster = codes.length > 1 ? '&' + (isMath ? 'kiosk' : 'roster') + '=' + codes.map(function (code) {
+        return encodeURIComponent(code) + ':' + step;
+      }).join(',') : (codes.length === 1 ? '&student=' + encodeURIComponent(codes[0]) : '');
+      return { key: key, label: (isMath ? 'Guided Math' : 'Guided Reading') + ' · Step ' + step,
+        href: info.href + '#step=' + step + '&zen=1' + roster };
+    }
+    var lesson = MATH_FOLLOW_UP[step];
+    if (!lesson) return null;
+    var group = codes.length ? '&learners=' + encodeURIComponent(codes.join(',')) : '';
+    if (key === 'math_model') return { key: key, label: lesson.topic, href: lesson.model + group };
+    var check = key === 'math_check';
+    return { key: key, label: lesson.skill + (check ? ' · Check B' : ' · Practice A'),
+      href: 'packets-math-secondary.html#unit=' + lesson.unit + (check ? '&mode=check&form=B' : '&mode=practice&form=A') + group };
+  }
+
   function resolveWeekTokenLabel(token) {
     var tok = String(token || '').trim().toLowerCase();
+    var scheduled = resolvePathwaySlot(tok);
+    if (scheduled) return scheduled.label;
     if (tok.indexOf('block:') === 0) {
       return 'Block: ' + tok.slice(6).replace(/_/g, ' ');
     }
@@ -1068,6 +1154,12 @@
       }
     }
 
+    function selectedPlan() {
+      return recommendPathway(state.areaId, state.signalId, state.intensityId, {
+        learners: liveLearners(), words: liveWords(),
+        guidedStep: initSel && state.signalId === initSel.signalId ? initSel.guidedStep : 0
+      });
+    }
     function liveLearners() {
       return typeof o.getLearners === 'function' ? o.getLearners() : '';
     }
@@ -1275,10 +1367,7 @@
         bodyEl.appendChild(makeNavBar(true));
         liveStatus.textContent = 'Step 3: Choose a time or schedule format.';
       } else {
-        var rec = recommendPathway(state.areaId, state.signalId, state.intensityId, {
-          learners: liveLearners(),
-          words: liveWords()
-        });
+        var rec = selectedPlan();
         progressEl.textContent = 'Recommended Pathway · ' + rec.areaLabel + ' · ' + rec.intensityLabel;
         var card = doc.createElement('div');
         card.className = 'tr-result-card';
@@ -1318,7 +1407,7 @@
             var li = doc.createElement('li');
             li.className = 'tr-pill';
             var stInfo = Object.prototype.hasOwnProperty.call(STUDIO_INFO, st.studio) ? STUDIO_INFO[st.studio] : null;
-            li.textContent = (idx + 1) + '. ' + st.minutes + 'm · ' + (stInfo ? stInfo.label : st.studio);
+            li.textContent = (idx + 1) + '. ' + st.minutes + 'm · ' + (stInfo ? stInfo.label : resolveWeekTokenLabel(st.studio));
             pillWrap.appendChild(li);
           });
         }
@@ -1342,10 +1431,7 @@
           applyBlockBtn.setAttribute('data-tr-action', 'apply-block');
           applyBlockBtn.textContent = 'Load into my Lesson Block';
           applyBlockBtn.addEventListener('click', function () {
-            var fresh = recommendPathway(state.areaId, state.signalId, state.intensityId, {
-              learners: liveLearners(),
-              words: liveWords()
-            });
+            var fresh = selectedPlan();
             o.onApplyBlock(fresh);
             liveStatus.textContent = 'Loaded "' + fresh.title + '" into your Lesson Block.';
           });
@@ -1359,10 +1445,7 @@
           applyWeekBtn.setAttribute('data-tr-action', 'apply-week');
           applyWeekBtn.textContent = 'Add Mon–Fri group';
           applyWeekBtn.addEventListener('click', function () {
-            var fresh = recommendPathway(state.areaId, state.signalId, state.intensityId, {
-              learners: liveLearners(),
-              words: liveWords()
-            });
+            var fresh = selectedPlan();
             var ok = o.onApplyWeek(fresh);
             liveStatus.textContent = ok === false
               ? 'Could not add group — schedule is at the maximum limit.'
@@ -1379,10 +1462,7 @@
         openStep1.href = rec.firstStudio.href;
         openStep1.textContent = 'Open Step 1 Studio now (' + rec.firstStudio.label + ')';
         function refreshStep1Href() {
-          var fresh = recommendPathway(state.areaId, state.signalId, state.intensityId, {
-            learners: liveLearners(),
-            words: liveWords()
-          });
+          var fresh = selectedPlan();
           openStep1.href = fresh.firstStudio.href;
         }
         openStep1.addEventListener('click', refreshStep1Href);
@@ -1398,10 +1478,7 @@
           gpLink.href = rec.guidedPathwayLink.href;
           gpLink.textContent = rec.guidedPathwayLink.label;
           function refreshGuidedHref() {
-            var fresh = recommendPathway(state.areaId, state.signalId, state.intensityId, {
-              learners: liveLearners(),
-              words: liveWords()
-            });
+            var fresh = selectedPlan();
             if (fresh.guidedPathwayLink && fresh.guidedPathwayLink.href) {
               gpLink.href = fresh.guidedPathwayLink.href;
             }
@@ -1493,6 +1570,7 @@
     AREAS: AREAS,
     SIGNALS: SIGNALS,
     INTENSITIES: INTENSITIES,
+    resolvePathwaySlot: resolvePathwaySlot,
     STUDIO_INFO: STUDIO_INFO,
     ACTIVITY_TO_TRIAGE: ACTIVITY_TO_TRIAGE,
     getSignalsForArea: getSignalsForArea,

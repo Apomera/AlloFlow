@@ -16143,7 +16143,8 @@
     "language_instructions": "단어를 선택한 다음 해당하는 번역과 연결하세요.",
     "mode_smart": "스마트 (그림과 뜻)",
     "mode_mixed": "혼합 챌린지",
-    "mixed_instructions": "각 단어를 뜻, 그림 또는 번역과 연결하세요."
+    "mixed_instructions": "각 단어를 뜻, 그림 또는 번역과 연결하세요.",
+    "language_print_instructions": "각 단어 옆에 알맞은 번역의 기호를 적으세요."
   },
   "baking": {
     "title": "Baking 실험실",

@@ -56,14 +56,14 @@ const LAB_STATIONS = Object.freeze([
     id: 'uscis',
     num: 4,
     trackTag: 'USCIS Citizenship',
-    badge: 'Civics 100 + N-400',
+    badge: 'Civics & N-400',
     title: 'Citizenship, Civics & Interview',
-    subtitle: 'All 100 Civics Q&As, 65/20 filter, N-400 simulator & writing check',
+    subtitle: 'General practice, 2008 and 2025 civics, speaking and writing',
     hash: '#tab=uscis',
     steps: [
-      '1. Search any Civics topic or toggle the 20 starred 65/20 questions filter.',
-      '2. Rehearse oral N-400 officer questions with studio audio and safe sample replies.',
-      '3. Practice USCIS reading and writing sentences with instant word-diff help.',
+      '1. Choose general practice if unsure. Choose a version for its 65/20 list.',
+      '2. Try one civics card. Listen or read. Check your own answer.',
+      '3. Use made-up details for N-400 speaking practice. Never enter a case number.',
     ],
   },
   {
@@ -77,7 +77,7 @@ const LAB_STATIONS = Object.freeze([
     steps: [
       '1. Practice Clinical Math conversions (mL/oz, lb/kg, military time) or Road Signs.',
       '2. Drill Maine CNA or CDL-B practice items and review Domain mastery bars.',
-      '3. On shared Lab computers, tap Clear all before leaving so zero marks remain.',
+      '3. On a shared computer use Next Student and check that the next visit starts blank.',
     ],
   },
   {
@@ -91,7 +91,7 @@ const LAB_STATIONS = Object.freeze([
     steps: [
       '1. Pick a Northstar module and listen to each real-world computer task.',
       '2. Practice practical job-form typing and accuracy in the 6-drill offline sandbox.',
-      '3. Print a Zero-PII Study Summary Slip or download a private backup file if desired.',
+      '3. On a shared device choose Next Student. Keep private files on your own device.',
     ],
   },
 ]);

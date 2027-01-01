@@ -10,9 +10,9 @@
     "sampleRateHz": 24000,
     "normalization": "loudnorm=I=-16:TP=-1.5:LRA=11"
   },
-  "generatedAt": "2026-12-28T18:49:03.728Z",
+  "generatedAt": "2027-01-01T04:06:20.424Z",
   "clipCount": 237,
-  "totalBytes": 9186024,
+  "totalBytes": 9185877,
   "voicesUsed": [
     "Aoede",
     "Charon",
@@ -21,7 +21,8 @@
     "Leda",
     "Orus",
     "Puck",
-    "Zephyr"
+    "Zephyr",
+    "bridge-en"
   ],
   "clips": {
     "esol-esol-l1-01": {
@@ -38,11 +39,20 @@
       "file": "esol-esol-l1-02.mp3",
       "category": "esol_workforce",
       "itemId": "esol-l1-02",
-      "voice": "Puck",
-      "textSha256": "af33745b31e62feac021ca0116416f35bb517ead953719de153da08cec9bced1",
-      "sourceHash": "79f5013e0de4228cdba5f12cb6db065c2e54aad343fa0dc88f1905b2ab47fecc",
-      "bytes": 71112,
-      "sha256": "69685e0bc1219e3ed6f1873d4e82c9d9b491d4537a895992f9fa2075e57274df"
+      "voice": "bridge-en",
+      "recording": "pae_bridge_audio/trip.mp3",
+      "provider": "local",
+      "model": null,
+      "audioFormat": {
+        "codec": "mp3",
+        "bitrate": "56k",
+        "channels": 1,
+        "sampleRateHz": 24000
+      },
+      "textSha256": "d2cb93acf5a1a4c3121de749bb0d093869afc832b5b41adc5d4a83325eb80f5a",
+      "sourceHash": "31f0971aae64c898229ca88834998d809c64c793f670712769d4761c22732be3",
+      "bytes": 70965,
+      "sha256": "fd7a9246757394dbf34e3dfc60bd8befe888247572bdbbfc87210f8c1784a85d"
     },
     "esol-esol-l1-03": {
       "file": "esol-esol-l1-03.mp3",

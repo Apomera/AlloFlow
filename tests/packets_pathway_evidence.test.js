@@ -359,7 +359,13 @@ describe('Guided reading evidence', () => {
         if (q.source === 'grammar_bank') {
           const unit = q.skillCode.replace(/^syntax_(?:edit_)?/, '');
           units.add(unit);
-          expect(unit).toContain('_z' + grade + '_');
+          const zone = opts.grammarBank.UNITS.find(u => u.id === unit)?.zone;
+          if (step <= 8) expect(zone, unit).toBe('elem');
+          else if (step === 9) expect(['bridge', 'builder']).toContain(zone);
+          else {
+            expect(zone, unit).toBe(['bridge', 'builder', 'advanced'][grade - 1]);
+            expect(unit).toContain('_z' + grade + '_');
+          }
           if (grade === 3) expect(engine.buildSkillBuilderSheet(q).lessonId).not.toBe('clause');
         }
         if (q.source === 'morphology_bank') {
@@ -369,6 +375,11 @@ describe('Guided reading evidence', () => {
         }
         if (q.source === 'comp_passages') {
           const p = q.passage;
+          const zone = opts.compBank.getPassage(p.id).zone;
+          if (step <= 8) expect(zone).toMatch(/^elem_/);
+          if (step === 9) expect(['hilo', 'ms']).toContain(zone);
+          if (step === 10) expect(zone).toBe('hs');
+          if (step > 10) expect(zone, q.id).toBe(['hilo', 'ms', 'hs'][grade - 1]);
           expect(p.paragraphs[p.evidenceParagraph][p.evidenceSentence]).toBeTruthy();
         }
         if (!fresh.has(q.source)) continue;
@@ -388,10 +399,8 @@ describe('Guided reading evidence', () => {
         }
       }
     }
-    // Guided Reading draws on the three upper tracks. The elementary units
-    // are a separate starting option in the grammar maker.
-    const pathwayUnits = opts.grammarBank.UNITS.filter(u => u.zone !== 'elem');
-    expect(units).toEqual(new Set(pathwayUnits.map(u => u.id)));
+    // Every unit is reachable, including the elementary sequence in Steps 6–8.
+    expect(units).toEqual(new Set(opts.grammarBank.UNITS.map(u => u.id)));
     expect(seen).toEqual(fresh);
     expect(positions.size).toBe(2);
   });

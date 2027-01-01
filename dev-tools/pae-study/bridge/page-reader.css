@@ -1,0 +1,25 @@
+/* The one-screen reader stays out of the learner's way until requested. */
+#gr-launch-btn { margin: .85rem auto 0; }
+#gr-reader-dock {
+  color: var(--ink);
+  background: var(--paper);
+  max-width: min(32rem, calc(100% - 1.25rem));
+  width: 100%;
+  max-height: 90vh;
+  max-height: 90dvh;
+  margin: auto;
+  padding: clamp(.75rem, 3vw, 1.25rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  border: 2px solid var(--teal);
+  border-radius: 1.25rem;
+}
+#gr-reader-dock::backdrop { background: rgb(5 24 36 / .55); }
+#gr-reader-dock .between { flex-wrap: wrap; }
+#step-title { font-size: 1.05rem; margin: 0; }
+#step-position { display: block; text-align: center; font-weight: 700; margin-block-start: .65rem; }
+#step-line { margin: .45rem 0 1rem; text-align: center; font-weight: 700; font-size: 1.35rem; line-height: 1.5; }
+.step-controls { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+#gr-reader-dock button { min-height: 48px; max-width: 100%; white-space: normal; text-wrap: balance; }
+#step-find { width: 100%; margin-block-start: .6rem; }
+@media print { #gr-launch-btn, #gr-reader-dock { display: none !important; } }

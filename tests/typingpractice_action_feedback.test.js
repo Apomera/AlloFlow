@@ -11,26 +11,11 @@ const source = fs.readFileSync(
 function extractFunction(name) {
   const start = source.indexOf('function ' + name + '(');
   if (start < 0) throw new Error('Function not found: ' + name);
-  const brace = source.indexOf('{', start);
-  let depth = 0;
-  let quote = null;
-  let escaped = false;
-  for (let i = brace; i < source.length; i += 1) {
-    const char = source[i];
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (char === '\\') escaped = true;
-      else if (char === quote) quote = null;
-      continue;
-    }
-    if (char === '"' || char === "'") {
-      quote = char;
-      continue;
-    }
-    if (char === '{') depth += 1;
-    if (char === '}' && --depth === 0) return source.slice(start, i + 1);
-  }
-  throw new Error('Unterminated function: ' + name);
+  // These module-level helpers end at a two-space closing brace. Counting
+  // quotes by hand also counts the double quote in the CSV escape regexp.
+  const end = source.indexOf('\n  }', start);
+  if (end < 0) throw new Error('Unterminated function: ' + name);
+  return source.slice(start, end + 4);
 }
 
 function makeCopy(navigatorValue, legacyCopy) {
@@ -49,10 +34,7 @@ function makeLegacyCopy(documentValue) {
 }
 
 function makeCsv(environment) {
-  const start = source.indexOf('function downloadSessionsCSV(');
-  const end = source.indexOf('\n\n  // Estimate a drill', start);
-  if (start < 0 || end < 0) throw new Error('CSV function boundaries not found');
-  const csvFunctionSource = source.slice(start, end).trim();
+  const csvFunctionSource = extractFunction('downloadSessionsCSV');
   return Function(
     'Blob',
     'URL',
@@ -61,7 +43,8 @@ function makeCsv(environment) {
     'console',
     'applySessionFilters',
     'reportTypingPracticeIssue',
-    'return (' + csvFunctionSource + ')'
+    'typingPracticeSlowKeys',
+    extractFunction('typingPracticeExportFlags') + '\nreturn (' + csvFunctionSource + ')'
   )(
     environment.Blob,
     environment.URL,
@@ -69,7 +52,8 @@ function makeCsv(environment) {
     environment.setTimeout,
     environment.console,
     environment.applySessionFilters,
-    environment.reportIssue
+    environment.reportIssue,
+    environment.slowKeys || (() => [])
   );
 }
 
@@ -164,8 +148,9 @@ describe('Typing Practice action outcome feedback', () => {
       removeChild: vi.fn((node) => { node.parentNode = null; })
     };
     const revokeObjectURL = vi.fn();
+    const BlobStub = vi.fn(function BlobStub() {});
     const csv = makeCsv({
-      Blob: vi.fn(),
+      Blob: BlobStub,
       URL: {
         createObjectURL: vi.fn(() => 'blob:typing'),
         revokeObjectURL
@@ -180,7 +165,12 @@ describe('Typing Practice action outcome feedback', () => {
       reportIssue: vi.fn()
     });
 
-    expect(csv({ sessions: [csvSession()], studentName: 'Student' }, null, vi.fn())).toBe(true);
+    const drill = { ...csvSession(), drillName: 'Words, "warm up"', isProbe: true };
+    expect(csv({ sessions: [drill], studentName: 'Student' }, null, vi.fn())).toBe(true);
+    const [header, row] = BlobStub.mock.calls[0][0][0].trim().split('\n');
+    expect(header).toMatch(/,is_probe$/);
+    expect(row).toContain('"Words, ""warm up"""');
+    expect(row).toMatch(/,yes$/);
     expect(anchor.click).toHaveBeenCalledTimes(1);
     expect(body.removeChild).toHaveBeenCalledWith(anchor);
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:typing');
@@ -222,9 +212,12 @@ describe('Typing Practice action outcome feedback', () => {
   it('waits for real outcomes at every user-facing action site', () => {
     expect(source).toContain('copyTextToClipboard(report, addToast).then(function(copied)');
     expect(source).toContain('copyTextToClipboard(summary, addToast).then(function(copied)');
-    expect(source).toContain('copyTextToClipboard(json, addToast).then(function(copied)');
+    expect(source).not.toContain('copyTextToClipboard(json, addToast)');
+    expect(source).toContain("fileNotice('settings', error)");
+    expect(source).toContain('stem.typingpractice.profile_save_failed');
     expect(source).toContain('var started = downloadSessionsCSV(state, filterOpts, addToast)');
-    expect(source).toContain('ttsRequest.catch(reportTtsFailure)');
+    expect(source).toContain('Promise.resolve(ttsRequest).then(function(value)');
+    expect(source).toContain('if (wordVoiceRef.current.id === previewRequest) reportTtsFailure();');
     expect(source).toContain('Read aloud failed. The passage remains available on screen.');
   });
 });

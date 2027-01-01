@@ -90,17 +90,17 @@
     {
       id: 'digraph_chain',
       title: 'Digraph & Blend Swaps (Grades 1–2)',
-      words: ['cat', 'chat', 'chap', 'chip', 'ship', 'shop', 'chop', 'chin', 'thin', 'shin']
+      words: ['cat', 'chat', 'chap', 'chop', 'shop', 'ship', 'chip', 'chin', 'thin', 'shin']
     },
     {
       id: 'vce_magic_e_chain',
-      title: 'Short-to-Long Magic-E Swaps (Grades 1–3)',
-      words: ['cap', 'cape', 'tape', 'tap', 'mad', 'made', 'mate', 'mat', 'fin', 'fine']
+      title: 'Short-to-Long Magic E (add or remove a tile, Grades 1–3)',
+      words: ['cap', 'cape', 'tape', 'tap', 'map', 'mad', 'made', 'mate', 'mat', 'hat', 'hit', 'fit', 'fin', 'fine']
     },
     {
       id: 'vowel_team_chain',
       title: 'Vowel Teams & R-Controlled Swaps (Grades 2–4)',
-      words: ['rain', 'train', 'trail', 'tail', 'sail', 'mail', 'main', 'pain', 'paid', 'maid']
+      words: ['rain', 'main', 'mail', 'maid', 'paid', 'pain', 'pan', 'pat', 'part', 'port', 'sort']
     }
   ];
 
@@ -156,10 +156,34 @@
   }
 
   function parseChainWords(raw) {
-    var parts = String(raw || '').split(/[\r\n,;->]+/).map(function (s) {
+    var parts = String(raw || '').split(/[\s,;>\u2192-]+/).map(function (s) {
       return cleanStr(s, 36).replace(/[^A-Za-z]/g, '').toLowerCase();
     }).filter(Boolean);
     return parts.slice(0, MAX_CHAIN);
+  }
+
+  // The live routine also teaches adding and removing sounds. The student
+  // tile activity requires a single substitution at every step.
+  function studentChainPlan(raw) {
+    var tokens = String(raw || '').split(/[\s,;>\u2192-]+/).filter(Boolean);
+    if (tokens.length < 2 || tokens.length > MAX_CHAIN) return { problem: 'Choose 2 to ' + MAX_CHAIN + ' words for tile practice.' };
+    var steps = [];
+    for (var i = 0; i < tokens.length; i++) {
+      var word = tokens[i].toLowerCase();
+      var tiles = splitGraphemes(word);
+      if (!tiles.length || tiles.join('') !== word) {
+        return { problem: 'Check word ' + (i + 1) + '. Use letters only and up to 12 tiles.' };
+      }
+      if (i > 0) {
+        var prev = steps[i - 1].word;
+        var diff = computeChainDiff(prev, word);
+        if (diff.kind !== 'swap' || diff.removed.length !== 1 || diff.added.length !== 1) {
+          return { problem: 'Check “' + prev + '” → “' + word + '”. Tile practice needs one tile replaced at a time. Keep this sequence for the refresher or live lesson.' };
+        }
+      }
+      steps.push({ word: word, graphemes: tiles });
+    }
+    return { steps: steps };
   }
 
   function computeChainDiff(prevWord, nextWord) {
@@ -455,6 +479,9 @@
       $('wc-words-hint').textContent = list.length >= 2
         ? (list.length + ' words in chain: ' + list.join(' → '))
         : 'Enter at least 2 words in sequence.';
+      var plan = studentChainPlan($('wc-words').value);
+      if ($('wc-swap-note')) $('wc-swap-note').textContent = plan.problem || ((plan.steps.length - 1) + (plan.steps.length === 2 ? ' tile swap' : ' tile swaps') + ' from your chain.');
+      if ($('wc-save-student-chain')) $('wc-save-student-chain').disabled = !!plan.problem;
     }
 
     presetSel.addEventListener('change', function () {
@@ -1157,11 +1184,10 @@
       $('wc-save-student-chain').addEventListener('click', function () {
         var statusEl = $('wc-setup-status');
         var btn = $('wc-save-student-chain');
-        var words = parseChainWords($('wc-words') ? $('wc-words').value : '');
-        if (words.length < 3) {
-          if (statusEl) statusEl.textContent = 'Enter at least 3 words in your chain first.';
-          return;
-        }
+        var raw = $('wc-words').value;
+        var plan = studentChainPlan(raw);
+        if (plan.problem) { updateHint(); return; }
+        var words = plan.steps.map(function (step) { return step.word; });
         var loadOnce = function (src) {
           return new Promise(function (resolve, reject) {
             var ex = doc.querySelector('script[src="' + src + '"]');
@@ -1174,30 +1200,24 @@
           });
         };
         btn.disabled = true;
-        if (statusEl) statusEl.textContent = 'Building offline student Word Chain packet (.html)...';
+        if (statusEl) statusEl.textContent = 'Preparing tile practice…';
         Promise.all([loadOnce('word_sounds_take_home_loader.js'), loadOnce('packets_heart_words_en.js')]).then(function () {
           var hwApi = win.AlloPacketHeartWords;
           var loaderApi = win.AlloWordSoundsTakeHome;
           if (!hwApi || !loaderApi) throw new Error('Word Chain builder could not load.');
           var res = hwApi.buildWordChainPacket({
             loader: loaderApi,
-            steps: words,
+            steps: plan.steps,
             title: 'Word Chain Practice: ' + words[0] + ' to ' + words[words.length - 1],
           });
           var fname = 'word-chain-' + words[0].toLowerCase().replace(/[^a-z0-9]+/g, '') + '.html';
-          var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
-          var u = URL.createObjectURL(blob);
-          var a = doc.createElement('a');
-          a.href = u; a.download = fname; a.hidden = true;
-          doc.body.appendChild(a);
-          try { a.click(); } finally {
-            if (a.parentNode) a.parentNode.removeChild(a);
-            setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 15000);
-          }
-          if (statusEl) statusEl.textContent = 'Downloaded ' + fname + ' (' + res.stepCount + ' interactive 1-sound swaps, 100% offline).';
+          if ($('wc-words').value !== raw) throw new Error('The chain changed. Save it again to use your latest words.');
+          if (res.stepCount !== words.length - 1) throw new Error('Check each pair for a single tile swap.');
+          if (!downloadBlob(doc, win, fname, res.html, 'text/html;charset=utf-8')) throw new Error('This browser could not start the download.');
+          if (statusEl) statusEl.textContent = 'Download started for ' + fname + '.';
         }).catch(function (err) {
-          if (statusEl) statusEl.textContent = 'Could not build student Word Chain packet: ' + String((err && err.message) || err);
-        }).finally(function () { btn.disabled = false; });
+          if (statusEl) statusEl.textContent = 'Could not make tile practice. ' + String((err && err.message) || err);
+        }).finally(updateHint);
       });
     }
     if ($('wc-done-offline-quiz')) {
@@ -1211,7 +1231,7 @@
         var words = (lastSummary && lastSummary.words && lastSummary.words.length)
           ? lastSummary.words : parseChainWords($('wc-words').value);
         var items = words.map(function (w, i) {
-          return { primary: w, secondary: i === 0 ? 'Start word' : (computeChainDiff(words[i - 1], w).cue || 'Change 1 sound') };
+          return { primary: w, secondary: i === 0 ? 'Start word' : (computeChainDiff(words[i - 1], w).summary || 'Read the next word') };
         });
         var name = 'Packets-word-chain-family-note-' + todayIso() + '.html';
         win.AlloPacketFamilyNote.downloadFamilyNote(doc, win, name, {
@@ -1219,7 +1239,7 @@
           studioLabel: 'Word Chaining & Sound Swaps',
           items: items,
           literacySkill: 'word_chain',
-          homeTip: 'Say one word in the chain and ask your child which single sound changed to make the next word!',
+          homeTip: 'Read two words together. Ask your child to point to the letters that changed and say both words.',
           homeLang: langSelect ? String(langSelect.value || '') : '',
           stationBilingual: win.AlloPacketStationBilingual
         });
@@ -1270,6 +1290,7 @@
     parseLearnerCodes: parseLearnerCodes,
     splitGraphemes: splitGraphemes,
     parseChainWords: parseChainWords,
+    studentChainPlan: studentChainPlan,
     computeChainDiff: computeChainDiff,
     buildChainResultCsv: buildChainResultCsv,
     buildChainSheetHtml: buildChainSheetHtml,

@@ -51,6 +51,7 @@ function loadBridgeContent() {
     vocabFlashcards: readStudy('track_vocab_flashcards.json'),
     casasListening: readStudy('casas_listening_steps.json'),
     hisetLabs: readStudy('hiset_science_social_lab.json'),
+    ppsParentBridge: readStudy('pps_parent_bridge.json'),
     i18n: readStudy('ui_i18n.json'),
     bank: [
       loadTrack('hiset-complete-foundation-pilot', 'HiSET'),
@@ -69,10 +70,13 @@ function prepareBridgeData(content) {
   const data = content || loadBridgeContent();
   const course = require('./curriculum.cjs')(data);
   const extra = JSON.parse(source('extra-glosses.json'));
+  const pageReaderLabels = JSON.parse(source('page-reader.json'));
   const ui = {};
   const languages = startOrder.map(code => {
     const locale = data.i18n.languages[code] || extra[code];
     const strings = JSON.parse(source(code + '.json'));
+    const [stepReader, stepFind] = pageReaderLabels[code] || [];
+    Object.assign(strings, { stepReader, stepFind });
     const keys = Object.keys(ui.en || strings);
     if (Object.keys(strings).length !== keys.length || keys.some(k => typeof strings[k] !== 'string' || !strings[k].trim())) {
       throw Error('Incomplete PAE bridge translations in ' + code);
@@ -94,6 +98,9 @@ function prepareBridgeData(content) {
     return {
       code, name: locale.nativeName || locale.name, englishName: englishNames[code], dir: locale.dir,
       recorded: true, libraryRecorded, extraAudio, librarySupported: true, previewAudio,
+      stories: data.i18n.languages[code].strings.findStories,
+      typing: data.i18n.languages[code].strings.findTyping,
+      clinicForm: data.i18n.languages[code].strings.formsClinicTab,
       ...(extra[code]?.libraryNote ? { libraryNote: extra[code].libraryNote } : {}),
       voiceNote: extra[code]?.voiceNote
     };
@@ -138,6 +145,18 @@ function prepareBridgeData(content) {
       const id = path.basename(set.questionAudio, '.mp3');
       addClip(id, id + '.mp3', 'en', set.question, 'question', 1);
     }
+  }
+  // Keep existing exam recordings available to full-library installations.
+  // Short lessons now reuse their own model phrase, so a first-time learner
+  // need not download these unrelated exam questions with the guided pack.
+  for (const number of ['032', '028', '035', '047', '018', '043', '068', '087', '091', '086', '088']) {
+    const id = 'hiset-' + number;
+    const item = data.bank.find(track => track.title === 'HiSET').items.find(row => row.id === id);
+    addClip('ch-' + id, 'ch-' + id + '.mp3', 'en', item.prompt, 'challenge', 0);
+  }
+  for (const id of ['sign-school', 'sign-yield', 'sign-speed-35']) {
+    const row = data.workforceSpecials.roadSigns.find(item => item.id === id);
+    addClip('ch-' + id, 'ch-' + id + '.mp3', 'en', row.quiz.prompt, 'challenge', 0);
   }
   for (const list of Object.values(course.challenge)) {
     for (const row of list) {
@@ -500,6 +519,157 @@ function prepareBridgeData(content) {
       addClip(code + '/leslla-num-' + row.id, code + '/leslla-num-' + row.id + '.mp3', code, localText, 'library-leslla-local', 0);
     }
   }
+  // Phase 21 library-only English studio audio (core = 0, locale = ''):
+  // 72 per-sentence Read-Along narrations (<story.id>-s1..s6.mp3) + 11 PPS Parent Bridge clips (pps-portal-1..6, pps-msg-1..5).
+  let sentenceClipCount = 0;
+  for (const row of readAlong) {
+    if (!Array.isArray(row.sentences) || !row.sentences.length) {
+      throw Error('Expected sentences array in read-along story ' + String(row.id));
+    }
+    row.sentences.forEach((sentence, idx) => {
+      const id = row.id + '-s' + (idx + 1);
+      addClip(id, id + '.mp3', 'en', sentence, 'library-read-along-sentence', 0);
+      sentenceClipCount += 1;
+    });
+  }
+  if (sentenceClipCount !== 72) {
+    throw Error('Expected 72 per-sentence Read-Along clips, got ' + sentenceClipCount);
+  }
+  const ppsPortalTasks = data.ppsParentBridge?.campusPortal?.tasks;
+  if (!Array.isArray(ppsPortalTasks) || ppsPortalTasks.length !== 6) {
+    throw Error('Expected 6 PPS Campus Portal tasks for library studio clips.');
+  }
+  ppsPortalTasks.forEach((task, idx) => {
+    const id = 'pps-portal-' + (idx + 1);
+    const spokenText = String(task.prompt || '').trim() + ' ' + String(task.rationale || '').trim();
+    addClip(id, id + '.mp3', 'en', spokenText, 'library-pps-portal', 0);
+  });
+  const ppsMsgScenarios = data.ppsParentBridge?.classroomMessaging?.scenarios;
+  if (!Array.isArray(ppsMsgScenarios) || ppsMsgScenarios.length !== 5) {
+    throw Error('Expected 5 PPS Classroom Messaging scenarios for library studio clips.');
+  }
+  ppsMsgScenarios.forEach((sc, idx) => {
+    const id = 'pps-msg-' + (idx + 1);
+    const modelReply = Array.isArray(sc.choices) && Number.isInteger(sc.answerIndex) ? String(sc.choices[sc.answerIndex] || '').trim() : '';
+    const spokenText = [String(sc.context || '').trim() + '.', String(sc.teacherNote || '').trim(), modelReply ? 'Model reply: ' + modelReply : ''].filter(Boolean).join(' ');
+    addClip(id, id + '.mp3', 'en', spokenText, 'library-pps-msg', 0);
+  });
+  // Phase 22 library-only English studio audio (core = 0, locale = ''):
+  // 40 dual minimal-pair word clips (pron-pair-01-a..20-b.mp3) + 24 NMRC spoken hiring-manager questions (nmrc-q-*.mp3).
+  const formatMinimalPairWord = (rawWord) => {
+    const cleaned = String(rawWord || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+    if (!cleaned) return '';
+    // Keep normal casing for TTS so stress-marked spellings (e.g. PREsent, fourTEEN, FORty) are not spelled out letter-by-letter.
+    const lower = cleaned.toLowerCase();
+    return lower.charAt(0).toUpperCase() + lower.slice(1) + '.';
+  };
+  for (const row of minimalPairs) {
+    const idA = 'pron-' + row.id + '-a';
+    const idB = 'pron-' + row.id + '-b';
+    const textA = row.id === 'pair-17' ? 'A birthday present.' : formatMinimalPairWord(row.wordA);
+    const textB = row.id === 'pair-17' ? 'To present a plan.' : formatMinimalPairWord(row.wordB);
+    addClip(idA, idA + '.mp3', 'en', textA, 'library-pronunciation-word', 0);
+    addClip(idB, idB + '.mp3', 'en', textB, 'library-pronunciation-word', 0);
+  }
+  for (const row of data.nmrc.questions) {
+    const id = 'nmrc-q-' + row.id;
+    addClip(id, id + '.mp3', 'en', row.question, 'library-nmrc-question', 0);
+  }
+  // Phase 23 library-only English studio audio (core = 0, locale = ''):
+  // 144 USCIS Civics supplemental Q+A clips (72 unique 2008/2025 supplemental cards x 2) +
+  // 52 Read-Along tap-to-define vocabulary words + 75 ESOL/Workforce shadowing phrases = 271 clips.
+  const { supplemental: civicsSupplemental, supplementalSlug } = require('../civics_editions.cjs');
+  const supEntries = Object.entries(civicsSupplemental || {});
+  if (supEntries.length !== 72) {
+    throw Error('Expected 72 supplemental USCIS civics cards for Phase 23 studio clips, got ' + supEntries.length);
+  }
+  for (const [key, pair] of supEntries) {
+    const slug = supplementalSlug(key);
+    const [qText, aText] = pair || [];
+    addClip('uscis-civics-sup-' + slug, 'uscis-civics-sup-' + slug + '.mp3', 'en', qText, 'library-uscis-civics-sup', 0);
+    addClip('uscis-civics-sup-ans-' + slug, 'uscis-civics-sup-ans-' + slug + '.mp3', 'en', aText, 'library-uscis-civics-sup-ans', 0);
+  }
+  const seenStoryVocab = new Map();
+  for (const story of readAlong) {
+    for (const v of (story.vocab || [])) {
+      const raw = String(v?.word || '').trim();
+      const slug = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (slug && !seenStoryVocab.has(slug)) {
+        const spoken = raw.charAt(0).toUpperCase() + raw.slice(1) + '.';
+        seenStoryVocab.set(slug, spoken);
+      }
+    }
+  }
+  if (seenStoryVocab.size !== 52) {
+    throw Error('Expected 52 unique Read-Along vocabulary words for Phase 23 studio clips, got ' + seenStoryVocab.size);
+  }
+  for (const [slug, spoken] of seenStoryVocab) {
+    const id = 'story-vocab-' + slug;
+    addClip(id, id + '.mp3', 'en', spoken, 'library-read-along-vocab', 0);
+  }
+  let esolShadowCount = 0;
+  for (const mod of (data.esol?.modules || [])) {
+    (mod.shadowing || []).forEach((phrase, idx) => {
+      const id = 'esol-shadow-' + mod.id + '-' + (idx + 1);
+      addClip(id, id + '.mp3', 'en', phrase, 'library-esol-shadow', 0);
+      esolShadowCount += 1;
+    });
+  }
+  if (esolShadowCount !== 75) {
+    throw Error('Expected 75 ESOL/Workforce shadowing phrases for Phase 23 studio clips, got ' + esolShadowCount);
+  }
+  // Phase 24 library-only English studio audio (core = 0, locale = ''):
+  // 34 "Math in words" readings (math-read-*.mp3) + 14 Career "Try a job task" lines (job-task-01..07-q/a.mp3) = 48 clips.
+  const { math: mathReadings } = require('../question_readings.cjs');
+  const mathEntries = Object.entries(mathReadings || {});
+  if (mathEntries.length !== 34) {
+    throw Error('Expected 34 Math in words entries for Phase 24 studio clips, got ' + mathEntries.length);
+  }
+  for (const [qId, pair] of mathEntries) {
+    const mathReading = Array.isArray(pair) ? String(pair[1] || '').trim() : '';
+    const id = 'math-read-' + qId;
+    addClip(id, id + '.mp3', 'en', mathReading, 'library-math-reading', 0);
+  }
+  const decodeHtmlEntities = (raw) => String(raw || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&ldquo;/g, '\u201c')
+    .replace(/&rdquo;/g, '\u201d')
+    .replace(/&lsquo;/g, '\u2018')
+    .replace(/&rsquo;/g, '\u2019')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/\s+/g, ' ')
+    .trim();
+  const studyHtml = fs.readFileSync(path.join(__dirname, '..', 'study.html'), 'utf8');
+  const shelfMatch = /<section[^>]*class="[^"]*\bjob-shelf\b[^"]*"[^>]*>([\s\S]*?)<\/section>/i.exec(studyHtml);
+  if (!shelfMatch) {
+    throw Error('Could not locate .job-shelf section in study.html for Phase 24 studio clips.');
+  }
+  const jobTaskBlocks = shelfMatch[1].split(/<details\s+class="job-task">/i).slice(1);
+  if (jobTaskBlocks.length !== 7) {
+    throw Error('Expected 7 .job-task blocks in study.html for Phase 24 studio clips, got ' + jobTaskBlocks.length);
+  }
+  let jobTaskClipCount = 0;
+  jobTaskBlocks.forEach((block, idx) => {
+    const paragraphs = [...block.matchAll(/<p>([\s\S]*?)<\/p>/gi)].map((m) => decodeHtmlEntities(m[1]));
+    if (paragraphs.length !== 2 || !paragraphs[0] || !paragraphs[1]) {
+      throw Error('Expected exactly 2 <p> lines (task + answer) in .job-task #' + (idx + 1));
+    }
+    const pad2 = String(idx + 1).padStart(2, '0');
+    const qId = 'job-task-' + pad2 + '-q';
+    const aId = 'job-task-' + pad2 + '-a';
+    addClip(qId, qId + '.mp3', 'en', paragraphs[0], 'library-job-task', 0);
+    addClip(aId, aId + '.mp3', 'en', paragraphs[1], 'library-job-task', 0);
+    jobTaskClipCount += 2;
+  });
+  if (jobTaskClipCount !== 14) {
+    throw Error('Expected 14 Career job-task clips for Phase 24 studio clips, got ' + jobTaskClipCount);
+  }
   return { course, ui, languages, desiredClips: desired, extraBridgeAudio };
 }
 
@@ -511,7 +681,29 @@ function buildExtraLibraryAudioMap(content) {
   return prepareBridgeData(content).extraBridgeAudio;
 }
 
-function buildBridge(content, library, digest) {
+// Use the same visible text, visibility and language rules as the full
+// Packet reader. The bridge already has a local audio player. Building
+// only these exports keeps its first visit small and the page self-contained.
+function pageReaderText() {
+  const reader = fs.readFileSync(path.join(root, 'packets_guided_reader.js'), 'utf8').replace(/\r\n/g, '\n');
+  const start = reader.indexOf('  var CATEGORIES = [');
+  const end = reader.indexOf('  var api = {', start);
+  if (start < 0 || end <= start || !reader.slice(start, end).includes('function resolveElementLang(')) {
+    throw Error('Review the shared Guided Reader helpers before rebuilding the guided study page.');
+  }
+  const source = 'const root = window;\n' + reader.slice(start, end) +
+    '\nexport { isElementVisible as visible, visibleText as text, resolveElementLang as lang };';
+  const code = require('esbuild').transformSync(source, {
+    format: 'iife', globalName: 'stepText', treeShaking: true, minify: true,
+    charset: 'utf8', target: 'es2020', legalComments: 'none'
+  }).code;
+  if (/\blocalStorage\b|\bsessionStorage\b|gr-quick-jump-trigger|speechSynthesis/.test(code)) {
+    throw Error('Only stateless text helpers belong in the bridge reader.');
+  }
+  return code;
+}
+
+function buildBridge(content, renderLibrary, digest) {
   const { course, ui, languages, desiredClips } = prepareBridgeData(content);
   const needed = new Set();
   const record = (url, langs = recorded.slice(1)) => {
@@ -551,14 +743,14 @@ function buildBridge(content, library, digest) {
     prompts.clips[clip.id] = { file: clip.file, lang: clip.lang, category: clip.category, core: clip.core, text: clip.text, bytes: audio.length, sha256: digest(audio) };
   }
   for (const url of needed) if (!files[url]) throw Error('Missing guided audio ' + url);
-  const sizes = {};
+  // Compute the audio totals once from the same selectors the worker uses.
+  const offlinePacks = require('./offline-packs.cjs');
+  const { tracks, sizeSummary } = offlinePacks({ files });
+  const sizes = {}, offlineSizes = {};
   for (const code of startOrder) {
-    const rows = Object.values(files).filter(row => !row[3] || row[3] === code);
-    sizes[code] = rows.reduce((acc, row) => {
-      acc.guided += row[2] ? row[1] : 0;
-      acc.library += row[1];
-      return acc;
-    }, { guided: 0, library: Buffer.byteLength(library) });
+    const { guidedBytes, fullLibraryBytes, trackSizes } = sizeSummary(code);
+    sizes[code] = { guided: guidedBytes, library: fullLibraryBytes };
+    offlineSizes[code] = { fullLibraryBytes, trackSizes };
   }
   const model = require('./learning.cjs').toString().replace(/\r\n/g, '\n');
   const profiles = require('./profiles.cjs').toString().replace(/\r\n/g, '\n');
@@ -567,11 +759,12 @@ function buildBridge(content, library, digest) {
     'const course = JSON.parse(document.getElementById("lesson-data").textContent);',
     'const model = (' + model + ')(course);',
     'const profiles = ' + profiles + ';',
-    ...['art.js', 'recording.js', 'sound.js', 'downloads.js', 'app.js'].map(source),
+    pageReaderText(),
+    ...['art.js', 'recording.js', 'sound.js', 'downloads.js', 'page-reader.js', 'app.js'].map(source),
     '})();'
   ].join('\n');
   const { transformSync } = require('esbuild');
-  const sourceStyles = source('bridge.css');
+  const sourceStyles = source('bridge.css') + '\n' + source('page-reader.css');
   // Preserve the exact media queries and selectors used for touch, focus
   // and print. Compact whitespace without changing their browser targets.
   const styles = transformSync(sourceStyles, {
@@ -585,23 +778,33 @@ function buildBridge(content, library, digest) {
   // JavaScript's dynamic Function constructor is case-sensitive. esbuild
   // also emits ordinary anonymous functions as lowercase function(...).
   const denied = text => /<\/script|\beval\s*\(|getUserMedia|SpeechRecognition|XMLHttpRequest|WebSocket|sendBeacon|\bfetch\(/i.test(text) ||
-    /\bFunction\s*\(/.test(text);
+    /\bFunction\s*\(/.test(text) || /\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b|\sstyle\s*=/i.test(text);
   if (denied(sourceScript) || denied(script) || /<\/style/i.test(sourceStyles) || /<\/style/i.test(styles)) {
-    throw Error('The guided page must use local content and must not request a microphone.');
+    throw Error('The guided page requires local content, safe rendering, and no microphone access.');
   }
   const template = source('bridge.html')
     .replace('__CSS_HASH__', digest(styles, 'base64')).replace('__JS_HASH__', digest(script, 'base64'))
     .replace('__CSS__', () => styles).replace('__JS__', () => script);
-  // Both packs contain this page. Its size is part of its own estimate, so
-  // repeat if a larger estimate added a digit to the embedded data.
-  let pageBytes = 0, html;
-  for (let pass = 0; pass < 4; pass++) {
+  // The guide, library and every track include the guide. The latter two
+  // also include the library. Iterate if embedding an estimate changes
+  // the number of digits in either page's byte count.
+  let guideBytes = 0, libraryBytes = 0, html, library;
+  for (let pass = 0; pass < 5; pass++) {
     html = template.replace('__DATA__', () => json({ ...course, languages, ui, sizes, spoken, spokenLocal }));
-    const delta = Buffer.byteLength(html) - pageBytes;
-    if (!delta) break;
-    if (pass === 3) throw Error('Unstable PAE download estimate');
-    pageBytes += delta;
-    for (const row of Object.values(sizes)) { row.guided += delta; row.library += delta; }
+    library = renderLibrary(offlineSizes);
+    const guideDelta = Buffer.byteLength(html) - guideBytes;
+    const libraryDelta = Buffer.byteLength(library) - libraryBytes;
+    if (!guideDelta && !libraryDelta) break;
+    if (pass === 4) throw Error('Unstable PAE download estimate');
+    guideBytes += guideDelta;
+    libraryBytes += libraryDelta;
+    for (const code of startOrder) {
+      sizes[code].guided += guideDelta;
+      sizes[code].library += guideDelta + libraryDelta;
+      const row = offlineSizes[code];
+      row.fullLibraryBytes = sizes[code].library;
+      for (const track of tracks) row.trackSizes[track] += guideDelta + libraryDelta;
+    }
   }
   if (!html.includes("connect-src 'none'") || !html.includes("worker-src 'self'")) throw Error('Unsafe guided page');
   // District offline builds stamp both pages. Accept those exact bytes as
@@ -613,7 +816,9 @@ function buildBridge(content, library, digest) {
       digest(stamped, 'base64'), Buffer.byteLength(stamped)];
   }
   const version = digest(json(files)).slice(0, 20);
-  const worker = source('offline-worker.js').replace('__INVENTORY__', () => json({ version, languages: startOrder, files }));
-  return { html, worker, prompts: JSON.stringify(prompts, null, 2) + '\n' };
+  const worker = source('offline-worker.js')
+    .replace('__OFFLINE_PACKS__', () => offlinePacks.toString().replace(/\r\n/g, '\n'))
+    .replace('__INVENTORY__', () => json({ version, languages: startOrder, files }));
+  return { html, library, worker, prompts: JSON.stringify(prompts, null, 2) + '\n' };
 }
 module.exports = { buildBridge, spoken, spokenLocal, desiredBridgeClips, buildExtraLibraryAudioMap, startOrder, libraryLanguages: recorded, extraLanguages };

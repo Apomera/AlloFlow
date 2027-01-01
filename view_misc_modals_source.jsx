@@ -4156,6 +4156,7 @@ function KeyboardShortcutsModal({ isOpen, onClose, theme = 'light', activeView =
       try { closeBtnRef.current?.focus(); } catch (_) {}
     });
     const onKeyDown = (e) => {
+      if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
@@ -4168,7 +4169,10 @@ function KeyboardShortcutsModal({ isOpen, onClose, theme = 'light', activeView =
         if (!focusables.length) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
+        if (!dialogRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
           last.focus();
         } else if (!e.shiftKey && document.activeElement === last) {
@@ -4223,61 +4227,68 @@ function KeyboardShortcutsModal({ isOpen, onClose, theme = 'light', activeView =
       ? 'bg-slate-950 text-slate-100 border border-slate-600'
       : 'bg-white text-slate-800 border border-slate-300 shadow-sm';
 
+  // Promote the relevant activity once. The map can keep a resource mounted
+  // behind it, so the palette supplies an empty activeView while on the map.
+  const reader = {
+    id: 'simplified',
+    title: tx('shortcuts.group_reader', 'Immersive Reader'),
+    items: [
+      { keys: 'Space', desc: tx('shortcuts.play_pause', 'Play or pause read-aloud') },
+      { keys: '← / →', desc: tx('shortcuts.prev_next_sentence', 'Move one sentence') },
+      { keys: 'Page Up / Down', desc: tx('shortcuts.jump_sentences', 'Move three sentences') },
+      { keys: 'Home / End', desc: tx('shortcuts.start_end', 'First or last sentence') },
+      { keys: 'Esc', desc: tx('shortcuts.exit_reader', 'Exit the reader') },
+    ],
+  };
+  const flashcards = {
+    id: 'glossary',
+    title: tx('shortcuts.group_activities', 'Flashcards'),
+    items: [
+      { keys: 'Space', desc: tx('shortcuts.flip_card', 'Flip a card') },
+      { keys: '← / →', desc: tx('shortcuts.prev_next_card', 'Previous or next card') },
+      { keys: 'A / P', desc: tx('shortcuts.play_card_audio', 'Play card audio') },
+      { keys: 'G / 1 · R / 2', desc: tx('shortcuts.mark_card', 'Got it (G) or Review again (R). Use 1 or 2 in review only.') },
+      { keys: '1–4', desc: tx('shortcuts.card_answer', 'Choose an answer in a flashcard quiz') },
+    ],
+  };
   const viewContextMap = {
-    simplified: {
-      id: 'simplified',
-      title: tx('shortcuts.context_reader', 'In this view — Adapted Text & Reader'),
-      items: [
-        { keys: 'Space', desc: tx('shortcuts.play_pause', 'Play or pause read-aloud') },
-        { keys: '← / →', desc: tx('shortcuts.prev_next_sentence', 'Previous or next sentence') },
-        { keys: 'Home / End', desc: tx('shortcuts.start_end', 'Jump to first or last sentence') },
-        { keys: 'Shift + F', desc: tx('shortcuts.focus_mode', 'Toggle Focus Mode') },
-      ],
-    },
-    glossary: {
-      id: 'glossary',
-      title: tx('shortcuts.context_glossary', 'In this view — Glossary & Flashcards'),
-      items: [
-        { keys: 'Space', desc: tx('shortcuts.flip_card', 'Flip flashcard') },
-        { keys: '← / →', desc: tx('shortcuts.prev_next_card', 'Previous or next flashcard') },
-        { keys: 'A / P', desc: tx('shortcuts.play_card_audio', 'Play flashcard audio') },
-        { keys: 'G / 1 · R / 2', desc: tx('shortcuts.mark_card', 'Mark card Got it (G/1) or Review again (R/2)') },
-      ],
-    },
+    simplified: reader,
+    glossary: flashcards,
     dbq: {
       id: 'dbq',
-      title: tx('shortcuts.context_dbq', 'In this view — DBQ Packet'),
+      title: tx('shortcuts.context_dbq', 'Document analysis (DBQ)'),
       items: [
-        { keys: 'Alt + 1–4', desc: tx('shortcuts.dbq_tabs', 'Jump directly to Docs, Corroborate, Essay, or Rubric') },
-        { keys: '← / →', desc: tx('shortcuts.tablist_arrows', 'Move across DBQ section tabs') },
+        { keys: 'Alt + 1–4', desc: tx('shortcuts.dbq_tabs', 'Open documents, corroboration, essay or rubric') },
+        { keys: '← / →', desc: tx('shortcuts.tablist_arrows', 'Move between section tabs') },
       ],
     },
     quiz: {
       id: 'quiz',
-      title: tx('shortcuts.context_quiz', 'In this view — Quiz & Assessment'),
+      title: tx('shortcuts.context_quiz', 'Taking a quiz'),
       items: [
-        { keys: 'Tab / Shift+Tab', desc: tx('shortcuts.quiz_nav', 'Move between questions, flag toggles, and Next unanswered') },
-        { keys: 'Space / Enter', desc: tx('shortcuts.quiz_select', 'Select an answer choice or check response') },
+        { keys: '[ / ]', desc: tx('shortcuts.quiz_nav', 'Previous or next question') },
+        { keys: '1–6', desc: tx('shortcuts.quiz_select', 'Choose a multiple-choice answer by position') },
+        { keys: 'F', desc: tx('shortcuts.quiz_flag', 'Flag a question if enabled') },
       ],
     },
     'concept-sort': {
       id: 'concept-sort',
-      title: tx('shortcuts.context_sort', 'In this view — Concept Sort'),
+      title: tx('shortcuts.context_sort', 'Concept Sort'),
       items: [
-        { keys: 'Enter / Space', desc: tx('shortcuts.select_sort_card', 'Pick up or drop a Concept Sort card') },
-        { keys: 'Esc', desc: tx('shortcuts.cancel_sort_pick', 'Cancel picking up a card') },
+        { keys: 'Tab', desc: tx('shortcuts.select_sort_card', 'Find the category menu beside a card') },
+        { keys: '↑ / ↓', desc: tx('shortcuts.move_sort_card', 'Choose a category in the menu') },
       ],
     },
     math: {
       id: 'math',
-      title: tx('shortcuts.context_math', 'In this view — Math Practice'),
+      title: tx('shortcuts.context_math', 'Math practice'),
       items: [
-        { keys: 'Enter', desc: tx('shortcuts.math_check', 'Submit or check the current math step') },
-        { keys: 'Tab', desc: tx('shortcuts.math_nav', 'Move across problem stepper pills and Next unanswered') },
+        { keys: 'Tab / Shift + Tab', desc: tx('shortcuts.math_nav', 'Move between answers and controls') },
+        { keys: 'Enter / Space', desc: tx('shortcuts.math_check', 'Activate the focused button') },
       ],
     },
   };
-  const contextGroup = activeView && viewContextMap[activeView] ? viewContextMap[activeView] : null;
+  const contextGroup = Object.prototype.hasOwnProperty.call(viewContextMap, activeView) ? viewContextMap[activeView] : null;
   const contextCardCls = isContrast
     ? 'bg-black border-2 border-yellow-400'
     : isDark
@@ -4286,45 +4297,49 @@ function KeyboardShortcutsModal({ isOpen, onClose, theme = 'light', activeView =
 
   const groups = [
     {
-      title: tx('shortcuts.group_workspace', 'Workspace & Navigation'),
+      id: 'workspace',
+      title: tx('shortcuts.group_workspace', 'Workspace'),
       items: [
-        { keys: 'Ctrl / ⌘ + K', desc: tx('shortcuts.quick_jump', 'Open Quick Jump / Command Palette') },
-        { keys: 'Ctrl / ⌘ + /', desc: tx('shortcuts.open_modal', 'Open or close Keyboard Shortcuts') },
-        { keys: '?', desc: tx('shortcuts.help_mode', 'Toggle Help Mode ("What does this do?")') },
-        { keys: 'Esc', desc: tx('shortcuts.escape', 'Close dialog or exit Focus Mode') },
+        { keys: 'Ctrl+K · ⌘K', desc: tx('shortcuts.open_search', 'Open Search') },
+        { keys: 'Ctrl+/ · ⌘/', desc: tx('shortcuts.open_modal', 'Show or hide shortcuts') },
+        { keys: '?', desc: tx('shortcuts.help_mode', 'Toggle Help Mode if enabled') },
+        { keys: 'Esc', desc: tx('shortcuts.escape', 'Close a dialog') },
       ],
     },
+    reader,
+    flashcards,
     {
-      title: tx('shortcuts.group_reader', 'Immersive Reader & Audio'),
-      items: [
-        { keys: 'Space', desc: tx('shortcuts.play_pause', 'Play or pause read-aloud') },
-        { keys: '← / →', desc: tx('shortcuts.prev_next_sentence', 'Previous or next sentence') },
-        { keys: 'Home / End', desc: tx('shortcuts.start_end', 'Jump to first or last sentence') },
-        { keys: 'Esc', desc: tx('shortcuts.exit_reader', 'Exit Immersive Reader') },
-      ],
-    },
-    {
-      title: tx('shortcuts.group_activities', 'Flashcards & Activities'),
-      items: [
-        { keys: 'Space', desc: tx('shortcuts.flip_card', 'Flip flashcard') },
-        { keys: '← / →', desc: tx('shortcuts.prev_next_card', 'Previous or next flashcard') },
-        { keys: 'A / P', desc: tx('shortcuts.play_card_audio', 'Play flashcard audio') },
-        { keys: 'G / 1 · R / 2', desc: tx('shortcuts.mark_card', 'Mark card Got it (G/1) or Review again (R/2)') },
-        { keys: 'Enter', desc: tx('shortcuts.select_sort_card', 'Pick up or drop a Concept Sort card') },
-      ],
-    },
-    {
+      id: 'builder',
       title: tx('shortcuts.group_builder', 'Document Builder'),
       items: [
-        { keys: 'Alt + Q', desc: tx('shortcuts.builder_toolbar', 'Focus the live preview editing toolbar') },
-        { keys: 'Esc', desc: tx('shortcuts.builder_close', 'Close preview or formatting popover') },
+        { keys: 'Alt + Q', desc: tx('shortcuts.builder_toolbar', 'Focus the preview toolbar') },
+        { keys: 'Esc', desc: tx('shortcuts.builder_close', 'Close the preview or formatting menu') },
       ],
     },
-  ];
+  ].filter(group => group !== contextGroup);
+  const shortcutRows = (group) => (
+    <>
+      <h3 className={`text-base font-bold leading-tight mb-2.5 ${headingCls}`}>{group.title}</h3>
+      <dl className="space-y-2.5">
+        {group.items.map(item => (
+          <div key={item.keys} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm">
+            <dt className={`min-w-0 leading-snug ${descCls}`} style={{ flex: '1 1 7rem' }}>{item.desc}</dt>
+            <dd className="min-w-0 max-w-full">
+              <kbd dir="ltr" className={`inline-block max-w-full rounded-md px-2 py-0.5 font-mono text-sm font-bold whitespace-normal ${kbdCls}`}>
+                {item.keys}
+              </kbd>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
 
   return (
     <div
-      className="no-print print:hidden fixed inset-0 z-[280] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
+      className="no-print print:hidden fixed inset-0 z-[12000] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm"
+      style={{ padding: 'min(1rem, 3vw)' }}
+      data-help-ignore="true"
       onClick={(e) => { if (e.target === e.currentTarget && typeof onClose === 'function') onClose(); }}
     >
       <div
@@ -4332,62 +4347,51 @@ function KeyboardShortcutsModal({ isOpen, onClose, theme = 'light', activeView =
         role="dialog"
         aria-modal="true"
         aria-labelledby="allo-keyboard-shortcuts-title"
+        aria-describedby="allo-keyboard-shortcuts-hint"
         data-keyboard-shortcuts-modal="true"
-        className={`w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden ${panelCls}`}
+        className={`min-w-0 w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden ${panelCls}`}
+        style={{ maxHeight: 'min(92dvh, 100%)', overflowWrap: 'anywhere' }}
+        onKeyDown={e => {
+          // Keep reading and activity shortcuts behind the dialog idle. Leave
+          // native keys (including scroll, Tab and button activation) intact.
+          if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
+        }}
       >
-        <div className={`flex items-center justify-between gap-3 px-5 py-4 ${headerCls}`}>
-          <div>
-            <h2 id="allo-keyboard-shortcuts-title" className="text-lg font-black">
-              {tx('shortcuts.title', 'Keyboard Shortcuts')}
-            </h2>
-            <p className={`text-xs mt-0.5 ${descCls}`}>
-              {tx('shortcuts.subtitle', 'Quick keys for navigating AlloFlow, reading aloud, and practicing.')}
-            </p>
-          </div>
+        <div className={`shrink-0 flex items-center justify-between gap-2 ${headerCls}`} style={{ padding: 'min(0.75rem, 2vh) min(1rem, 4vw)' }}>
+          <h2 id="allo-keyboard-shortcuts-title" className="min-w-0 text-lg leading-tight font-black">
+            {tx('shortcuts.title', 'Keyboard shortcuts')}
+          </h2>
+          <p id="allo-keyboard-shortcuts-hint" className="sr-only">
+            {tx('shortcuts.subtitle', 'Tab to the list and use the arrow keys to scroll. Press Escape to close.')}
+          </p>
           <button
             ref={closeBtnRef}
             type="button"
             data-keyboard-shortcuts-close="true"
             onClick={onClose}
             aria-label={tx('common.close', 'Close')}
-            className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl px-3 font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${isContrast ? 'border-2 border-yellow-400 text-yellow-300 hover:bg-yellow-400/20' : isDark ? 'border border-slate-700 text-slate-200 hover:bg-slate-800' : 'border border-slate-200 text-slate-700 hover:bg-slate-100'}`}
+            style={{ width: 44, height: 44 }}
+            className={`shrink-0 inline-flex items-center justify-center p-0 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${isContrast ? 'border-2 border-yellow-400 text-yellow-300 hover:bg-yellow-400/20' : isDark ? 'border border-slate-700 text-slate-200 hover:bg-slate-800' : 'border border-slate-200 text-slate-700 hover:bg-slate-100'}`}
           >
-            <X size={18} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <div className="overflow-y-auto p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div
+          role="region"
+          aria-labelledby="allo-keyboard-shortcuts-title"
+          tabIndex={0}
+          data-keyboard-shortcuts-list="true"
+          className="min-w-0 min-h-0 overflow-y-auto overscroll-contain grid gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+          style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 19rem), 1fr))', padding: 'min(1rem, 3vw)' }}
+        >
           {contextGroup && (
-            <section data-shortcuts-context-group={contextGroup.id} className={`sm:col-span-2 rounded-xl p-3.5 ${contextCardCls}`}>
-              <h3 className={`text-xs font-black uppercase tracking-wider mb-2.5 ${headingCls}`}>{contextGroup.title}</h3>
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
-                {contextGroup.items.map((item) => (
-                  <div key={item.keys + item.desc} className="flex items-center justify-between gap-2 text-xs">
-                    <dt className={`leading-snug ${descCls}`}>{item.desc}</dt>
-                    <dd className="shrink-0">
-                      <kbd className={`inline-block rounded-md px-2 py-0.5 font-mono text-xs font-bold whitespace-nowrap ${kbdCls}`}>
-                        {item.keys}
-                      </kbd>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+            <section data-shortcuts-context-group={contextGroup.id} className={`min-w-0 rounded-xl p-3 ${contextCardCls}`} style={{ gridColumn: groups.length % 2 === 0 ? '1 / -1' : undefined }}>
+              {shortcutRows(contextGroup)}
             </section>
           )}
-          {groups.map((group) => (
-            <section key={group.title} className={`rounded-xl p-3.5 ${cardCls}`}>
-              <h3 className={`text-xs font-black uppercase tracking-wider mb-2.5 ${headingCls}`}>{group.title}</h3>
-              <dl className="space-y-2">
-                {group.items.map((item) => (
-                  <div key={item.keys + item.desc} className="flex items-center justify-between gap-2 text-xs">
-                    <dt className={`leading-snug ${descCls}`}>{item.desc}</dt>
-                    <dd className="shrink-0">
-                      <kbd className={`inline-block rounded-md px-2 py-0.5 font-mono text-xs font-bold whitespace-nowrap ${kbdCls}`}>
-                        {item.keys}
-                      </kbd>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+          {groups.map(group => (
+            <section key={group.id} className={`min-w-0 rounded-xl p-3 ${cardCls}`}>
+              {shortcutRows(group)}
             </section>
           ))}
         </div>

@@ -1,0 +1,788 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Roda, Samba & Floresta — Brazilian Portuguese, Afro-Brazilian Arts & Amazon Ecology",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 3–6 Brazilian Portuguese, Afro-Indigenous heritage, and Amazon watershed UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "3rd–6th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Geography (honoring Brazil’s Afro-Brazilian, Indigenous Tupi-Guarani, and Lusophone multilingual heritage objectively); NGSS 5-ESS2-1 (Amazon Flying Rivers & Rainforest Transpiration); ACTFL World-Readiness Standards (Portuguese pt-BR); UDL Guidelines 3.0",
+    "createdAt": "2027-01-01T01:52:14.022Z",
+    "updatedAt": "2027-01-01T01:52:14.022Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by a Brazilian / Afro-Brazilian cultural broker or a native Brazilian Portuguese translator. Before classroom or community distribution, confirm natural pt-BR orthography (nasal ã/õ, cedilla ç), Tupi-Guarani etymologies, Capoeira heritage framing, and Amazon science accuracy.",
+      "requiredReviewers": [
+        "Brazilian / Afro-Brazilian Cultural Broker & Educator",
+        "Native Brazilian Portuguese (pt-BR) Translator & Linguist"
+      ],
+      "verificationChecklist": [
+        "Confirm natural, warm Brazilian Portuguese (pt-BR) spelling, accents (á, ã, ç), and Grade 3–6 definitions.",
+        "Confirm respectful, strengths-based framing of Afro-Brazilian Capoeira (UNESCO heritage), Berimbau, Samba, and Indigenous Tupi-Guarani living vocabulary.",
+        "Verify NGSS accuracy of Amazon rainforest transpiration (\"flying rivers\" / rios voadores) and biodiversity.",
+        "Review upcoming Brazilian Cordel Woodcut & Tropical Gouache artwork brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Celebrates Brazilian Portuguese (spoken by 215M+ people and a rapidly growing U.S. K–12 dual-language community!) — spotlighting nasal tilde vowels (ã), cedilla (ç), Afro-Brazilian Capoeira & Berimbau acoustics, Indigenous Tupi-Guarani loanwords, and Amazon \"flying rivers\"!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Brazilian Portuguese, Afro-Brazilian Music & Amazonian Indigenous Ecology",
+    "languages": [
+      "English",
+      "Portuguese (Brazil)"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Brazilian Cordel Folk-Woodcut Print & Vibrant Tropical Gouache (rainforest emerald, macaw cobalt, sunshine yellow, terracotta earth, warm cream, zero Portuguese/English text)",
+    "publicSchoolGuidance": "100% objective cultural, linguistic, musical, and earth-science study aligned with NCSS C3 World Cultures, ACTFL World Languages (pt-BR), and NGSS Water Cycle / Rainforest Ecosystems."
+  },
+  "sourceTopic": "Roda, Samba & Floresta: Brazilian Portuguese, Afro-Brazilian Arts & Amazon Ecology",
+  "history": [
+    {
+      "id": "pt-directions",
+      "type": "directions",
+      "title": "Explore Brazilian Portuguese, Music & Amazon Flying Rivers",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nDid you know that the **Amazon rainforest** breathes billions of tons of water vapor into the sky every day — forming invisible **\"flying rivers\"** (*rios voadores*) — AND that everyday English borrowed **toucan**, **jaguar**, and **cashew** straight from Indigenous **Tupi-Guarani** words via **Brazilian Portuguese**?\n\n1. Read or listen to **Three Living Roots of Brazil: Music, Tupi Words & Flying Rivers**.\n2. Explore **Brazilian Portuguese Word Bank** — notice the musical **nasal tilde (`ã`)** and soft **cedilla (`ç`)** in words like **Coração** and **Gratidão**, toggle **Transliteration**, and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword**!\n3. Keep **Brazilian Portuguese Sounds, Arts & Amazon Science Decoder** open as a visual reference.\n4. Sort the cultural, linguistic, and earth-science clues in **Sort Portuguese Sounds, Afro-Brazilian Arts & Amazon Science** and click **Why?**.\n5. Practice **Brazil Culture & Ecology Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Cordel Woodcut Music & Rainforest Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Brazilian cultural brokers and native Brazilian Portuguese translators before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "pt-goal-match",
+            "label": "Win Matching in Portuguese (Brazil) or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "pt-glossary"
+          },
+          {
+            "id": "pt-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "pt-glossary"
+          },
+          {
+            "id": "pt-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "pt-goal-amazon",
+            "label": "I explained how Amazon trees create flying rivers and shared one Afro-Brazilian or Tupi-Guarani word root",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "pt-reading"
+          },
+          {
+            "resourceRef": "pt-glossary"
+          },
+          {
+            "resourceRef": "pt-anchor"
+          },
+          {
+            "resourceRef": "pt-sort"
+          },
+          {
+            "resourceRef": "pt-frames"
+          },
+          {
+            "resourceRef": "pt-memory"
+          },
+          {
+            "resourceRef": "pt-quiz"
+          },
+          {
+            "resourceRef": "pt-faq"
+          },
+          {
+            "resourceRef": "pt-challenge"
+          },
+          {
+            "resourceRef": "pt-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • Brazilian Portuguese (pt-BR), Afro-Brazilian arts & Amazon science"
+    },
+    {
+      "id": "pt-reading",
+      "type": "simplified",
+      "title": "Three Living Roots of Brazil: Music, Tupi Words & Flying Rivers",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": "## Three Living Roots of Brazil: Music, Tupi Words & Flying Rivers\n\n**Brazilian Portuguese** (*Português Brasileiro*) is spoken by more than **215 million people** in South America and thriving communities across Massachusetts, Florida, New Jersey, New York, and California! Its musical rhythm weaves together **three vibrant cultural streams**: **Indigenous Tupi-Guarani** languages of the rainforest and coast, **West & Central African** rhythms and words, and **Portuguese** Romance roots.\n\n### Musical Spelling: Nasal `ã` & Soft `ç`\nListen closely to Brazilian Portuguese and you will hear a warm, singing melody! Two friendly spelling helpers make reading easy once you know their secret:\n- The wavy **tilde (`~`)** over **Coração** (*heart*) and **Gratidão** (*gratitude*) invites air gently through your nose (`-SOWNG`, `-DOWNG`)!\n- The tiny tail under **ç** (*cedilha*) always keeps C sounding soft like **\"S\"** before A, O, or U — never hard \"K\"!\n- And in many Brazilian regions, a final **\"de\"** (as in **Amizade**, *friendship*) sings gently like **\"jee\"**!\n\n### Afro-Brazilian Capoeira, Berimbau & Samba\nInside a circular **roda** (*circle*), players practice **Capoeira** — a UNESCO-recognized Afro-Brazilian art created by enslaved Africans seeking freedom, dignity, and solidarity. Capoeira blends balance, spinning physics, handstands, dialogue, and joyful call-and-response song led by the **Berimbau** — a single-string wooden bow with a hollowed gourd resonator that changes tone as a player presses a stone against the wire! Alongside **Samba** (whose name traces to Central African *semba*, inviting dancers into the circle) and lyrical **Choro**, Brazilian music celebrates resilience and togetherness.\n\n### Tupi-Guarani Words & Amazon \"Flying Rivers\"\nDid you know English words like **toucan** (**Tucano** ← Tupi *tukana*), **jaguar**, **piranha**, and **cashew** (*caju*) all come from Indigenous **Tupi-Guarani** languages? Today, protecting the **Floresta** (Amazon rainforest) matters for the whole planet: millions of giant trees release water vapor through **transpiration**, creating huge skyward currents called **\"flying rivers\"** (*rios voadores*) that carry life-giving rain thousands of miles across South America!",
+      "meta": "Grades 3–6 • Brazilian Portuguese, Afro-Brazilian & Tupi roots + Amazon ecology"
+    },
+    {
+      "id": "pt-glossary",
+      "type": "glossary",
+      "title": "Brazilian Portuguese Word Bank",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": [
+        {
+          "term": "Olá (Warm Hello)",
+          "def": "A cheerful everyday Brazilian Portuguese greeting spoken to classmates, neighbors, and new friends.",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "oh-LAH",
+          "syllables": [
+            "oh",
+            "lah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Students greet their teacher warmly every morning with \"Olá! Tudo bem?\" (\"Hello! All good?\").",
+          "translations": {
+            "Portuguese (Brazil)": {
+              "term": "Olá",
+              "definition": "Saudação alegre e acolhedora para cumprimentar amigos e colegas.",
+              "transliteration": "oh-LAH"
+            }
+          },
+          "etymology": "Spot the acute accent on á — it acts like a bright spotlight showing you which syllable gets the stress!"
+        },
+        {
+          "term": "Paz (Peace)",
+          "def": "Peace, calm harmony, and respectful living together across diverse communities.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "pahz",
+          "syllables": [
+            "pahz"
+          ],
+          "stressedSyllable": 0,
+          "example": "Music circles and neighborhood festivals celebrate paz, joy, and friendship.",
+          "translations": {
+            "Portuguese (Brazil)": {
+              "term": "Paz",
+              "definition": "Harmonia, tranquilidade e convivência respeitosa entre todas as pessoas.",
+              "transliteration": "pahz"
+            }
+          },
+          "etymology": "Cognate with Spanish Paz and Latin Pax — bridging Romance languages cleanly!"
+        },
+        {
+          "term": "Gratidão (Gratitude)",
+          "def": "Deep thankfulness and heartfelt appreciation for helpers, nature, music, and shared kindness.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "grah-chee-DOWNG",
+          "syllables": [
+            "grah",
+            "chee",
+            "downg"
+          ],
+          "stressedSyllable": 2,
+          "example": "Saying \"Obrigado!\" or \"Obrigada!\" shares warm gratidão in Brazilian Portuguese.",
+          "translations": {
+            "Portuguese (Brazil)": {
+              "term": "Gratidão",
+              "definition": "Sentimento sincero de reconhecimento e carinho pelas coisas boas recebidas.",
+              "transliteration": "grah-chee-DOWNG"
+            }
+          },
+          "etymology": "Spot the tilde (~) in -ão — one of Brazilian Portuguese’s signature musical nasal sounds!",
+          "roots": [
+            {
+              "root": "-ão (nasal)",
+              "lang": "Portuguese (Brazil)",
+              "meaning": "warm nasal diphthong ending"
+            }
+          ]
+        },
+        {
+          "term": "Coração (Heart & Caring)",
+          "def": "Both the beating physical heart and deep warmth, courage, and empathy (\"de todo coração\" = with all one’s heart).",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "koh-rah-SOWNG",
+          "syllables": [
+            "koh",
+            "rah",
+            "sowng"
+          ],
+          "stressedSyllable": 2,
+          "example": "Brazilian music is played com o coração — with full heart and community warmth!",
+          "translations": {
+            "Portuguese (Brazil)": {
+              "term": "Coração",
+              "definition": "Órgão vital e símbolo de afeto, coragem e generosidade.",
+              "transliteration": "koh-rah-SOWNG"
+            }
+          },
+          "etymology": "Showcases BOTH Portuguese spelling superpowers in one word: soft cedilla ç (\"s\") + nasal tilde ã!",
+          "roots": [
+            {
+              "root": "ç + ã",
+              "lang": "Portuguese (Brazil)",
+              "meaning": "soft \"s\" cedilla + nasal tilde"
+            }
+          ]
+        },
+        {
+          "term": "Capoeira (Afro-Brazilian Art of Rhythm & Movement)",
+          "def": "UNESCO-recognized Afro-Brazilian cultural heritage blending agile movement, balance physics, music, and history inside a joyful circle (roda).",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "kah-poh-EH-rah",
+          "syllables": [
+            "kah",
+            "poh",
+            "eh",
+            "rah"
+          ],
+          "stressedSyllable": 2,
+          "example": "Capoeira players communicate through rhythmic motion, mutual respect, and song rather than contact.",
+          "translations": {
+            "Portuguese (Brazil)": {
+              "term": "Capoeira",
+              "definition": "Expressão cultural afro-brasileira que une música, equilíbrio, dança e história na roda.",
+              "transliteration": "kah-poh-EH-rah"
+            }
+          },
+          "etymology": "Created by Afro-Brazilian communities as a living symbol of creativity, solidarity, and freedom!"
+        },
+        {
+          "term": "Berimbau (Musical Bow Instrument)",
+          "def": "An iconic Afro-Brazilian single-string wooden bow with a hollowed gourd resonator whose rhythmic voice guides every Capoeira circle.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "beh-reem-BOW",
+          "syllables": [
+            "beh",
+            "reem",
+            "bow"
+          ],
+          "stressedSyllable": 2,
+          "example": "Moving the berimbau’s gourd closer to or away from the body changes how sound waves resonate!",
+          "translations": {
+            "Portuguese (Brazil)": {
+              "term": "Berimbau",
+              "definition": "Instrumento musical afro-brasileiro de arco de madeira, arame e cabaça que conduz a roda.",
+              "transliteration": "beh-reem-BOW"
+            }
+          },
+          "etymology": "Traces its musical-bow lineage directly to Central and Southern African gourd-bow instruments (such as the Angolan hungu)!"
+        },
+        {
+          "term": "Samba (Joyful Brazilian Music & Dance)",
+          "def": "Beloved Afro-Brazilian musical tradition featuring lively syncopated percussion, acoustic guitar, and joyful community gathering.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "SAHM-bah",
+          "syllables": [
+            "sahm",
+            "bah"
+          ],
+          "stressedSyllable": 0,
+          "example": "Born in Rio de Janeiro and Bahia neighborhoods, Samba brings generations together in rhythmic celebration.",
+          "translations": {
+            "Portuguese (Brazil)": {
+              "term": "Samba",
+              "definition": "Gênero musical e dança afro-brasileira marcada por percussão vibrante e alegria coletiva.",
+              "transliteration": "SAHM-bah"
+            }
+          },
+          "etymology": "Connects to Kimbundu (Angolan Bantu) \"semba\" — celebrating Central African roots inside Brazilian culture!",
+          "roots": [
+            {
+              "root": "semba → Samba",
+              "lang": "Kimbundu → Portuguese",
+              "meaning": "joyful invitation to the dance circle"
+            }
+          ]
+        },
+        {
+          "term": "Amizade (Friendship)",
+          "def": "Warm, loyal friendship and caring partnership among classmates, families, and neighbors.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ah-mee-ZAH-jee",
+          "syllables": [
+            "ah",
+            "mee",
+            "zah",
+            "jee"
+          ],
+          "stressedSyllable": 2,
+          "example": "Sharing songs, stories, and teamwork builds lasting amizade across cultures.",
+          "translations": {
+            "Portuguese (Brazil)": {
+              "term": "Amizade",
+              "definition": "Laço de carinho, confiança e companheirismo entre amigos.",
+              "transliteration": "ah-mee-ZAH-jee"
+            }
+          },
+          "etymology": "Notice how Brazilian Portuguese softens the final -de into a melodic \"-jee\" sound!"
+        },
+        {
+          "term": "Floresta (Rainforest & Flying Rivers)",
+          "def": "Lush tropical rainforest such as the Amazon — home to extraordinary biodiversity and skyward \"flying rivers\" of transpired moisture.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "floh-REH-stah",
+          "syllables": [
+            "floh",
+            "reh",
+            "stah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Scientists call the moisture rising from the Amazon Floresta \"flying rivers\" because it waters farms thousands of miles away!",
+          "translations": {
+            "Portuguese (Brazil)": {
+              "term": "Floresta",
+              "definition": "Grande mata cheia de árvores, rios, animais e ciclos vitais de água como a Amazônia.",
+              "transliteration": "floh-REH-stah"
+            }
+          },
+          "etymology": "Shares Latin root *flos* (flower) with English \"forest\" and \"flora\"!"
+        },
+        {
+          "term": "Tucano (Toucan — Tupi-Guarani Living Word)",
+          "def": "A colorful rainforest bird whose name comes directly from Indigenous Tupi-Guarani \"tukana\" — showing how Indigenous languages live in daily Portuguese and English!",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "too-KAH-noh",
+          "syllables": [
+            "too",
+            "kah",
+            "noh"
+          ],
+          "stressedSyllable": 1,
+          "example": "Every time you say toucan, jaguar, or cashew, you are speaking Indigenous Tupi-Guarani words passed through Brazilian Portuguese!",
+          "translations": {
+            "Portuguese (Brazil)": {
+              "term": "Tucano",
+              "definition": "Ave colorida das florestas tropicais cujo nome vem da língua indígena tupi.",
+              "transliteration": "too-KAH-noh"
+            }
+          },
+          "etymology": "From Tupi-Guarani tukana — one of thousands of Indigenous plant, animal, and place names in Brazil!",
+          "roots": [
+            {
+              "root": "tukana → Tucano",
+              "lang": "Tupi-Guarani → Portuguese",
+              "meaning": "toucan (Indigenous rainforest loanword)"
+            }
+          ]
+        }
+      ],
+      "meta": "10 Brazilian Portuguese, Afro-Brazilian & Tupi-Guarani terms"
+    },
+    {
+      "id": "pt-anchor",
+      "type": "anchor-chart",
+      "title": "Brazilian Portuguese Sounds, Arts & Amazon Science Decoder",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "title": "Brazilian Portuguese Sounds, Arts & Amazon Science Decoder",
+        "layout": "columns",
+        "sections": [
+          {
+            "label": "1. MUSICAL BRAZILIAN PORTUGUESE SPELLING CUES",
+            "bullets": [
+              "Tilde (~) over ã/õ = warm nasal sound (Coração = koh-rah-SOWNG, Gratidão = grah-chee-DOWNG).",
+              "Cedilla (ç) always sounds soft like \"S\" before A, O, U!",
+              "UDL Tip: On standard US keyboards, typing \"coracao\" or \"gratidao\" matches cleanly in AlloFlow games!"
+            ]
+          },
+          {
+            "label": "2. THREE LIVING CULTURAL STREAMS",
+            "bullets": [
+              "Indigenous Tupi-Guarani: Tucano (toucan), Jaguar, Piranha, Caju (cashew), Abacaxi (pineapple).",
+              "Afro-Brazilian (Angolan/West African roots): Capoeira, Berimbau, Samba (from Kimbundu semba).",
+              "Lusophone Romance bridge: Paz, Floresta, Amizade — friendly cognates with Spanish and English!"
+            ]
+          },
+          {
+            "label": "3. AMAZON \"FLYING RIVERS\" (NGSS WATER CYCLE)",
+            "bullets": [
+              "Rainforest trees pull water through roots and release vapor from leaves (transpiration).",
+              "Wind currents carry billions of tons of vapor across South America as rios voadores (\"flying rivers\").",
+              "Protecting the Floresta protects freshwater rainfall and global biodiversity!"
+            ]
+          }
+        ]
+      },
+      "meta": "Visual anchor chart: pt-BR cues, 3 roots & Amazon science"
+    },
+    {
+      "id": "pt-sort",
+      "type": "concept-sort",
+      "title": "Sort Portuguese Sounds, Afro-Brazilian Arts & Amazon Science",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "categories": [
+          {
+            "id": "pt-sounds",
+            "label": "Portuguese Spelling & Tupi Words"
+          },
+          {
+            "id": "afro-arts",
+            "label": "Afro-Brazilian Music & Movement"
+          },
+          {
+            "id": "amazon-eco",
+            "label": "Amazon Rainforest & Water Cycle"
+          }
+        ],
+        "items": [
+          {
+            "id": "pt-s1",
+            "content": "Reading the wavy tilde (~) in Coração and Gratidão as a warm nasal vowel",
+            "categoryId": "pt-sounds",
+            "explanation": "The tilde marks nasal resonance, one of the signature musical features of Brazilian Portuguese."
+          },
+          {
+            "id": "pt-s2",
+            "content": "Keeping ç soft like \"S\" in Coração instead of hard \"K\"",
+            "categoryId": "pt-sounds",
+            "explanation": "The cedilha tail under C signals a soft \"s\" sound before a, o, or u."
+          },
+          {
+            "id": "pt-s3",
+            "content": "Tracing Tucano (toucan) and Jaguar to Indigenous Tupi-Guarani roots",
+            "categoryId": "pt-sounds",
+            "explanation": "Thousands of Brazilian wildlife, fruit, and river names preserve living Indigenous languages!"
+          },
+          {
+            "id": "pt-s4",
+            "content": "Playing the single-string Berimbau gourd bow to guide a Capoeira circle",
+            "categoryId": "afro-arts",
+            "explanation": "Pressing a stone on the wire and opening/closing the gourd modulates pitch and timbre."
+          },
+          {
+            "id": "pt-s5",
+            "content": "Practicing agile Capoeira balance and rhythmic dialogue inside a roda",
+            "categoryId": "afro-arts",
+            "explanation": "UNESCO-recognized Capoeira unites movement, music, mutual respect, and Afro-Brazilian history."
+          },
+          {
+            "id": "pt-s6",
+            "content": "Connecting Samba percussion back to Central African Kimbundu \"semba\"",
+            "categoryId": "afro-arts",
+            "explanation": "Samba honors Central African rhythmic roots that blossomed across Brazil."
+          },
+          {
+            "id": "pt-s7",
+            "content": "Rainforest trees transpiring vast clouds of moisture into \"flying rivers\"",
+            "categoryId": "amazon-eco",
+            "explanation": "Tree transpiration lifts huge volumes of water vapor skyward, watering distant regions!"
+          },
+          {
+            "id": "pt-s8",
+            "content": "Protecting Amazon canopy habitats where toucans and jaguars thrive",
+            "categoryId": "amazon-eco",
+            "explanation": "Intact rainforest layers sustain one of Earth’s richest webs of life."
+          },
+          {
+            "id": "pt-s9",
+            "content": "Observing how healthy Floresta roots filter rainwater cleanly into rivers",
+            "categoryId": "amazon-eco",
+            "explanation": "Forest roots prevent erosion and regulate river ecosystems from canopy to stream."
+          }
+        ]
+      },
+      "meta": "9-card concept sort with Why? feedback"
+    },
+    {
+      "id": "pt-frames",
+      "type": "sentence-frames",
+      "title": "Brazil Culture & Ecology Talk Frames",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "Amazon trees create \"flying rivers\" when their leaves release ____ through ____, bringing rain to ____.",
+            "studyKey": "flying-rivers"
+          },
+          {
+            "text": "In the word ____, the symbol ____ tells readers to pronounce the sound like ____.",
+            "studyKey": "pt-orthography"
+          },
+          {
+            "text": "Inside a Capoeira roda, the ____ instrument uses ____ to guide players’ rhythm and balance.",
+            "studyKey": "capoeira-berimbau"
+          },
+          {
+            "text": "When English speakers say ____, we are using a living Tupi-Guarani word that traveled through ____.",
+            "studyKey": "tupi-roots"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Global Explorer |\n|---|---|---|---|\n| Language & Heritage | Reads 1 Portuguese word | Explains ã/ç spelling & Afro-Brazilian/Tupi roots accurately | Connects Lusophone, African & Indigenous word streams seamlessly |\n| Amazon Science | Mentions rainforest | Explains transpiration & flying rivers accurately | Connects forest health to regional rainfall and biodiversity |"
+      },
+      "meta": "4 UDL discussion & writing frames"
+    },
+    {
+      "id": "pt-memory",
+      "type": "memory-aid",
+      "title": "Memory Cues for Brazilian Portuguese Words",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Memory Cues for Brazilian Portuguese Words",
+        "instructions": "Two visual-sound hooks for Brazilian Portuguese spelling marks (ç & ã) and Amazon \"flying rivers\"!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Coração combines soft cedilla ç (\"s\") and nasal tilde ã; Amazon Floresta trees transpire water vapor into \"flying rivers.\"",
+        "lessonRef": {
+          "resourceId": "pt-reading",
+          "title": "Three Living Roots of Brazil: Music, Tupi Words & Flying Rivers"
+        },
+        "cards": [
+          {
+            "id": "pt-ma-coracao",
+            "target": "Decoding Portuguese soft cedilla (ç) and nasal tilde (ã)",
+            "essentialFacts": [
+              "ç always sounds like soft \"s\" before a, o, u.",
+              "ã invites nasal resonance (\"-owng\") in Coração and Gratidão."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Crown & Tail in Coração: the little tail under ç whispers \"S\", and the wavy crown on ã hums through your nose (\"koh-rah-SOWNG\")!",
+            "mapping": "One beloved word unlocks dozens of Portuguese -ção / -dão words (Gratidão, Coração, Canção).",
+            "scaffoldStarter": "In Coração, the cedilla ç sounds like ____ and the wavy tilde ã makes a ____ sound!",
+            "scaffoldSteps": [
+              "Listen to Coração and Gratidão in the Word Bank.",
+              "Try Word Scramble typing plain \"coracao\" on a US keyboard!"
+            ],
+            "coachPrompts": [
+              "Which Spanish cognates look almost identical to Portuguese -ção words (like Corazón)?"
+            ],
+            "studentPrompt": "Say \"Coração\" and \"Gratidão\" aloud and feel your nose gently buzz on -ão!",
+            "reasoningPrompt": "Why do accent marks make pronunciation easier once you learn their code?",
+            "hookFact": {
+              "text": "In Brazilian Portuguese, ç sounds like soft \"s\" and the tilde (~) signals a nasal vowel.",
+              "sourceTitle": "Three Living Roots of Brazil: Music, Tupi Words & Flying Rivers"
+            }
+          },
+          {
+            "id": "pt-ma-amazon",
+            "target": "Remembering Brazil’s three living roots & Amazon flying rivers",
+            "essentialFacts": [
+              "Tupi-Guarani gave Tucano, Jaguar, Cashew.",
+              "Afro-Brazilian arts gave Capoeira, Berimbau, Samba; Amazon trees breathe flying rivers."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "T-A-F (Three Streams): Tupi Tucano + Afro-Brazilian Berimbau + Floresta Flying Rivers!",
+            "mapping": "Linking wildlife words, musical heritage, and earth science keeps all three pillars vivid.",
+            "scaffoldStarter": "The word ____ honors Tupi-Guarani roots, ____ honors Afro-Brazilian music, and ____ sustains flying rivers!",
+            "scaffoldSteps": [
+              "Find the Kimbundu root of Samba in the Word Bank.",
+              "Trace water from Amazon roots → leaves → sky clouds → distant rain!"
+            ],
+            "coachPrompts": [
+              "How does protecting Amazon trees protect farms thousands of miles away?"
+            ],
+            "studentPrompt": "Sketch a 3-step arrow cycle showing how a tree makes a flying river.",
+            "reasoningPrompt": "Why does a country’s vocabulary tell the history of all the peoples who shaped it?",
+            "hookFact": {
+              "text": "Amazon trees transpire billions of tons of water vapor into skyward \"flying rivers\" (rios voadores).",
+              "sourceTitle": "Three Living Roots of Brazil: Music, Tupi Words & Flying Rivers"
+            }
+          }
+        ]
+      },
+      "meta": "2 UDL Brazilian Portuguese & Amazon memory cues"
+    },
+    {
+      "id": "pt-quiz",
+      "type": "quiz",
+      "title": "Check-In: Brazilian Portuguese, Music & Amazon Ecology",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "What do the two special marks in the Brazilian Portuguese word \"Coração\" (heart) tell readers?",
+            "options": [
+              "To spell the word backward from right to left",
+              "To pronounce ç as soft \"s\" and ã as nasal",
+              "To skip both marked letters without speaking",
+              "To shout the first syllable louder than others"
+            ],
+            "correctAnswer": "To pronounce ç as soft \"s\" and ã as nasal",
+            "optionFeedback": [
+              "Portuguese reads left to right.",
+              "Spot-on! The cedilla ç keeps C soft (\"s\") and the tilde ã creates Portuguese’s warm nasal diphthong!",
+              "Both letters are fully voiced and central to the word’s musical sound.",
+              "The final syllable -ção carries the main stress."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "How do millions of trees in the Amazon Floresta help create South America’s \"flying rivers\"?",
+            "options": [
+              "By lifting heavy wooden canoes high into clouds",
+              "By freezing river waterfalls into floating glaciers",
+              "By releasing huge streams of water vapor via transpiration",
+              "By blocking ocean winds from entering any coastline"
+            ],
+            "correctAnswer": "By releasing huge streams of water vapor via transpiration",
+            "optionFeedback": [
+              "Flying rivers are atmospheric vapor currents, not boats!",
+              "The tropical Amazon rainforest does not form glaciers.",
+              "Exactly! Rainforest leaves transpire billions of tons of moisture daily, forming skyward rain currents.",
+              "Rainforest moisture actively fuels rainfall across the continent rather than blocking it."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which Indigenous language family gave both Brazilian Portuguese and English the words toucan (tucano), jaguar, and cashew?",
+            "options": [
+              "Ancient Classical Greek",
+              "Old Norse Icelandic",
+              "Central Asian Tibetan",
+              "Indigenous Tupi-Guarani"
+            ],
+            "correctAnswer": "Indigenous Tupi-Guarani",
+            "optionFeedback": [
+              "Greek contributed science roots like ecology, not rainforest animal names.",
+              "Old Norse influenced northern sea and calendar words.",
+              "Tibetan belongs to the Himalayan plateau.",
+              "Correct! Living Tupi-Guarani languages deeply shaped everyday Brazilian vocabulary and global wildlife names!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which Afro-Brazilian single-string wooden bow instrument with a gourd resonator leads the rhythm of a Capoeira roda?",
+            "options": [
+              "Berimbau",
+              "Clarinet",
+              "Bagpipe",
+              "Harpsichord"
+            ],
+            "correctAnswer": "Berimbau",
+            "optionFeedback": [
+              "Yes! The Berimbau’s wire, stone, and resonating gourd set the tempo and melody of every Capoeira circle.",
+              "Clarinet is famous in Klezmer and orchestral music rather than leading Capoeira.",
+              "Bagpipes belong to Scottish, Irish, and European folk traditions.",
+              "Harpsichord is a Baroque keyboard instrument."
+            ]
+          }
+        ],
+        "reflections": [
+          "What is one Brazilian Portuguese word whose spelling rule (ã or ç) or Indigenous Tupi root surprised you most?",
+          "How does learning about Amazon \"flying rivers\" show that ecosystems far away are connected to one another?"
+        ]
+      },
+      "meta": "4 balanced MCQs + 2 reflections"
+    },
+    {
+      "id": "pt-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Brazilian Portuguese & Brazil",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": [
+        {
+          "question": "Is Portuguese the same language as Spanish?",
+          "answer": "No — they are sister Romance languages! Speakers can often recognize many shared words (like Paz and Amizade/Amistad), yet Brazilian Portuguese has its own unique pronunciation, nasal vowels (ã, õ), grammar, and rich Indigenous Tupi and Afro-Brazilian vocabulary."
+        },
+        {
+          "question": "Why does Brazilian Portuguese matter in U.S. classrooms?",
+          "answer": "Hundreds of thousands of U.S. students speak Brazilian Portuguese at home — especially across New England, Florida, New York, New Jersey, and California — and dual-language Portuguese programs are growing rapidly!"
+        },
+        {
+          "question": "What is Cordel folk art?",
+          "answer": "Literatura de Cordel (\"string literature\") from Northeastern Brazil prints rhyming folk poems illustrated with bold black-and-white or hand-tinted woodcut prints hung on strings at outdoor markets!"
+        }
+      ],
+      "meta": "3 Brazilian Portuguese & culture FAQs"
+    },
+    {
+      "id": "pt-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Cordel Woodcut & Amazon Flying Rivers\" Illustrated Card",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Cordel Woodcut & Amazon Flying Rivers\" Illustrated Card",
+        "instructions": "Create a bold Cordel-style illustrated card showing BOTH how Amazon rainforest trees lift water vapor into \"flying rivers\" (Floresta) AND celebrating one Afro-Brazilian musical art (Capoeira, Berimbau, or Samba) or Tupi-Guarani animal root (Tucano) with 2 accurately spelled Portuguese words.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Integrates NGSS water-cycle transpiration science with Brazilian Portuguese phonology and Afro-Indigenous heritage.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school is curating an Americas Languages & Earth Science showcase highlighting living ecosystems and folk arts.",
+          "role": "Cordel Folk-Print Artist & Rainforest Communicator",
+          "audience": "Grades 3–6 classmates and families",
+          "drivingQuestion": "How do Brazil’s languages, Afro-Brazilian music, and Amazon \"flying rivers\" show deep connections between people and nature?",
+          "seedDirection": "Draw bold Cordel-style rainforest trees breathing cloud arrows skyward over a Tucano or Berimbau musical bow, label 2 Brazilian Portuguese words (check ã / ç!), and add a 1-sentence science + culture caption.",
+          "lockedLessonFacts": [
+            "Amazon trees release vast water vapor through transpiration, creating \"flying rivers\" (rios voadores).",
+            "Brazilian Portuguese blends Lusophone, Afro-Brazilian (Capoeira, Berimbau, Samba), and Indigenous Tupi-Guarani (Tucano, Jaguar) roots.",
+            "The tilde (~) signals nasal vowels and the cedilla (ç) keeps C soft like \"s\"."
+          ],
+          "openQuestions": [
+            "How would you explain transpiration to a younger sibling using the \"flying rivers\" picture?",
+            "Which Tupi-Guarani or Afro-Brazilian word surprised you most?"
+          ],
+          "stakeholders": [
+            "Students studying ecosystems and Americas cultures",
+            "Brazilian and Lusophone heritage families"
+          ],
+          "criteria": [
+            "Accurate explanation of Amazon transpiration / flying rivers",
+            "2 accurately spelled Brazilian Portuguese words",
+            "Respectful celebration of Afro-Brazilian or Tupi-Guarani heritage"
+          ],
+          "constraints": [
+            "One Cordel-style illustrated card or 60-second audio story"
+          ],
+          "deliverable": "One \"Cordel Woodcut & Amazon Flying Rivers\" Illustrated Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 4th grader drew a towering Amazon kapok tree with cloud-river ribbons arching above a toucan.",
+            "move": "They labeled Floresta (rainforest) and Tucano (Tupi-Guarani root), explained transpiration in one crisp sentence, and drew a Berimbau bow along the Cordel border.",
+            "whyItHelps": "Classmates immediately connect earth science with Brazil’s rich multilingual heritage."
+          },
+          "frameStarter": "In Brazil’s ____ (Floresta), trees lift water vapor into ____ while the word ____ honors ____ heritage.",
+          "frameChoices": [
+            "Amazon rainforest",
+            "flying rivers",
+            "Tucano",
+            "Tupi-Guarani"
+          ],
+          "coachPrompts": [
+            "Did you check the accent marks (á, ã, ç) on your Portuguese words?",
+            "Did you explain how tree transpiration powers the flying rivers?"
+          ]
+        },
+        "coachHint": "1 rainforest \"flying rivers\" drawing + 2 Portuguese words (check ã/ç!) + Afro-Brazilian or Tupi cultural link!",
+        "sourceExcerpt": "Brazilian Portuguese weaves Lusophone, Afro-Brazilian (Capoeira, Berimbau, Samba), and Indigenous Tupi-Guarani (Tucano) heritage alongside Amazon flying rivers.",
+        "lessonRef": {
+          "resourceId": "pt-reading",
+          "title": "Three Living Roots of Brazil: Music, Tupi Words & Flying Rivers"
+        }
+      },
+      "meta": "Grades 3–6 • Cordel art & Amazon ecology challenge"
+    },
+    {
+      "id": "pt-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 Brazilian Portuguese & Amazon UDL Guide",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Brazilian / Afro-Brazilian Cultural Broker; Native Brazilian Portuguese (pt-BR) Translator**.\n> **Before classroom use, confirm:**\n> - Verify natural pt-BR orthography (ã, ç, á), Tupi-Guarani etymologies, and Grade 3–6 definitions.\n> - Confirm respectful framing of Afro-Brazilian Capoeira, Berimbau, and Samba heritage.\n> - Review upcoming Cordel Woodcut & Tropical Gouache artwork brief before generating illustrations.\n\n## Educator Guide — Brazilian Portuguese & Amazon Ecology (Grades 3–6)\n\n- **Cognate bridge UDL tip:** Pair Spanish-speaking and Portuguese-speaking learners together to spot friendly cognates (*Paz*, *Floresta*, *Coração/Corazón*) while celebrating Brazil’s unique nasal melody and Tupi-Guarani wildlife names!",
+      "meta": "NCSS C3 + Brazilian Portuguese UDL teacher note"
+    }
+  ]
+}

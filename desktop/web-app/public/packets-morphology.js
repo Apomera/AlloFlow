@@ -242,9 +242,8 @@
         box.setAttribute('aria-live', 'polite');
         box.setAttribute('data-handoff-note', '1');
         box.setAttribute('data-handoff-banner', '');
-        var firstBlock = step1.querySelector('.block');
-        if (firstBlock) step1.insertBefore(box, firstBlock);
-        else step1.appendChild(box);
+        var heading = $('step-1-title');
+        step1.insertBefore(box, heading && heading.parentNode === step1 ? heading.nextSibling : step1.firstChild);
       }
       box.textContent = '';
       if (text) box.appendChild(el('p', '', text));
@@ -470,6 +469,17 @@
       });
       host.appendChild(card);
     });
+    if (window.AlloPacketPicker) {
+      var selected = bank.getSet(state.setId);
+      var custom = state.customText.trim() && bank.parseCustomLines(state.customText).length;
+      var words = activeWords();
+      window.AlloPacketPicker(host, {
+        singular: 'word set', plural: 'word sets', example: 'Try a root or a word',
+        title: custom ? 'Your own words' : selected && selected.title,
+        note: words.length + (words.length === 1 ? ' word' : ' words') + (words.length ? ' · ' + words.slice(0, 3).map(function (w) { return w.word; }).join(', ') : ''),
+        next: 'Review activities and supports', editor: 'custom-words-fold'
+      });
+    }
   }
 
   function syncCustomHint() {
@@ -611,6 +621,7 @@
     show('build-problem', false);
     show('save', false);
     show('try', false);
+    show('open-typing-practice', false);
     setText('making-line', 'Putting the offline Morphology file together…');
 
     var _morphCtxPromise = null;
@@ -649,10 +660,16 @@
         var tpLink = $('open-typing-practice');
         if (tpLink) {
           var tpWords = (words || []).map(function (w) { return String((w && w.word) || w || '').trim(); }).filter(Boolean).slice(0, 40);
-          var tpJoined = tpWords.join(' ').slice(0, 500).trim();
+          var tpJoined = tpWords.join(' ');
+          // Keep the last word whole within the typing link limit.
+          while (tpJoined.length > 500 && tpWords.length) {
+            tpWords.pop();
+            tpJoined = tpWords.join(' ');
+          }
           if (tpWords.length >= 2 && tpJoined.length >= 5) {
             var tpLabel = String(($('f-title') && $('f-title').value) || 'Morphology words').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Morphology words';
-            tpLink.setAttribute('href', 'packets-typing.html#custom=' + encodeURIComponent(tpJoined) + '&customLabel=' + encodeURIComponent(tpLabel) + '&zen=1');
+            tpLink.setAttribute('href', 'packets-typing.html#custom=' + encodeURIComponent(tpJoined) + '&customLabel=' + encodeURIComponent(tpLabel.replace(/[\uD800-\uDBFF]$/, '')) + '&zen=1');
+            setText('typing-practice-label', 'Practice typing · ' + tpWords.length + ' words');
             tpLink.hidden = false;
           } else {
             tpLink.setAttribute('href', 'packets-typing.html');

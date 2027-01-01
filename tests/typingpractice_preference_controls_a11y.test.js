@@ -34,7 +34,7 @@ function snippetAfter(marker, length = 520) {
 }
 
 describe('Typing Practice preference control accessibility', () => {
-  it('moves focus as well as scroll position when a settings jump link is used', () => {
+  it('moves focus and scroll position when opening a settings group', () => {
     const scroll = vi.fn();
     const focus = vi.fn();
     const helper = Function('scrollTypingPracticeIntoView', 'return (' + extractFunction('focusTypingPracticeSettingsSection') + ')')(scroll);
@@ -50,11 +50,12 @@ describe('Typing Practice preference control accessibility', () => {
 
   it('uses visible programmatically focusable headings as settings destinations', () => {
     const anchor = extractFunction('renderTypingPracticeSettingsAnchor');
-    expect(anchor).toContain("return h('h4'");
+    expect(anchor).toContain("return h(nested ? 'h4' : 'h3'");
+    expect(source).toContain("!active ? h('h3'");
     expect(anchor).toContain('tabIndex: -1');
     expect(anchor).toContain("className: 'tp-settings-anchor'");
 
-    const targets = ['tp-s-toggles', 'tp-s-sight', 'tp-s-rest', 'tp-s-appearance', 'tp-s-sample-len', 'tp-s-pace', 'tp-s-student', 'tp-s-clinician', 'tp-s-profile'];
+    const targets = ['tp-s-presets', 'tp-s-reading', 'tp-s-feedback', 'tp-s-toggles', 'tp-s-sight', 'tp-s-rest', 'tp-s-appearance', 'tp-s-sample-len', 'tp-s-pace', 'tp-s-student', 'tp-s-clinician', 'tp-s-profile'];
     for (const id of targets) expect(source).toContain("renderTypingPracticeSettingsAnchor('" + id + "'");
   });
 
@@ -75,7 +76,9 @@ describe('Typing Practice preference control accessibility', () => {
   });
 
   it('announces preference changes without moving focus', () => {
-    expect(source).toContain("setAnnounceText((label || key) + ' ' + (newAcc[key] ? 'on.' : 'off.'))");
+    expect(source).toContain('announceSupport(label || supportTitle(key), newAcc[key])');
+    expect(source).toContain("setAnnounceText(String(message).replace('{name}', label))");
+    expect(source).not.toContain('addToast(_bToast)');
     expect(source).toContain("setAnnounceText('Sound theme set to '");
     expect(source).toContain("'Sight-read count-in set to '");
     expect(source).toContain("'Rest-break reminder set to '");

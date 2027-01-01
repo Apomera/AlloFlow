@@ -10,10 +10,12 @@
 <meta name="description" content="Make a phonics and sound practice file in three steps. The file is put together in your browser. Runs without AI. No accounts.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-guided-reader.css">
 <link rel="stylesheet" href="packets-words.css">
 <link rel="stylesheet" href="packets-make.css">
 <link rel="stylesheet" href="packets-print-cards.css">
 <script src="packets-page.js" defer></script>
+<script src="packets_guided_reader.js" defer></script>
 <script src="packets_studio_helpers.js" defer></script>
 <script src="packets_teacher_drafts.js" defer></script>
 <script src="word_sounds_phonemes_en.js" defer></script>
@@ -205,6 +207,7 @@
       <a href="packets-grammar.html">Grammar &amp; Writing</a>
     </nav>
     <h1>Make phonics and sound practice</h1>
+    <div data-udl-comfort-host></div>
     <div class="maker-tools">
       <details class="maker-info">
         <summary>Teaching notes</summary>
@@ -243,7 +246,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the word lists, about 7.1 MB.</p>
+      <p class="count-line" role="status">Getting the word lists, about 7.4 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -386,6 +389,97 @@
         <button type="button" class="btn push" id="next-1">Next: choose the words</button>
         <p id="step-1-problem" class="actions-note" role="alert"></p>
       </div>
+      <details class="maker-fold" id="sor-tools-fold" open>
+        <summary>More phonics files <span class="more-now">Word chains, spelling, books and cards</span></summary>
+        <div id="sor-tools-body">
+          <label for="f-sor-kind">Choose a separate activity</label>
+          <select id="f-sor-kind" aria-describedby="sor-source">
+            <option value="">Choose a file to make</option>
+            <optgroup label="Interactive activities">
+              <option value="heart-words">Heart Words</option>
+              <option value="word-chain">Change one sound</option>
+              <option value="dictation">Sound-box spelling</option>
+              <option value="decodable-book">Read a mini-book</option>
+              <option value="cognate-bridge">Match related words</option>
+            </optgroup>
+            <optgroup label="Print on paper">
+              <option value="hw-flashcards">Heart Word cards</option>
+              <option value="print-minibook">Printable mini-book</option>
+              <option value="sound-wall">Sound wall cards</option>
+              <option value="family-slip">Family slip</option>
+            </optgroup>
+          </select>
+          <p class="hint" id="sor-source">These files use their own word sets. Your selections above stay in place.</p>
+          <div class="sor-controls">
+            <div data-sor-for="heart-words hw-flashcards sound-wall" hidden>
+              <label for="f-sor-hw-tier">Word set</label>
+              <select id="f-sor-hw-tier">
+                <option value="k">the, of, to and more</option>
+                <option value="1">their, other, about and more</option>
+                <option value="2">heart, earth, learn and more</option>
+              </select>
+            </div>
+            <div data-sor-for="word-chain dictation family-slip" hidden>
+              <label for="f-sor-chain-stage">Spelling pattern</label>
+              <select id="f-sor-chain-stage">
+                <option value="cvc_short_a">Short a and i</option>
+                <option value="cvc_mixed">Mixed short vowels</option>
+                <option value="digraph_sh_ch">sh and ch</option>
+                <option value="final_digraph_ck_ng">Final ck</option>
+                <option value="blend_st_tr">Blends with l</option>
+                <option value="vce_long_a">Silent e with a</option>
+                <option value="vce_long_i_o">Silent e with i, o</option>
+                <option value="vowel_team_ea_oa">Vowel teams ai, oa</option>
+                <option value="r_controlled_ar_or">Vowels with r</option>
+                <option value="diphthong_oi_ou">Vowel pairs oi, ou</option>
+              </select>
+            </div>
+            <div data-sor-for="decodable-book print-minibook" hidden>
+              <label for="f-sor-book">Book</label>
+              <select id="f-sor-book">
+                <option value="1">Sam in the Sun</option>
+                <option value="2">Pip and the Big Map</option>
+                <option value="3" selected>The Red Hen at the Pond</option>
+                <option value="4">Chip and the Ship Shop</option>
+                <option value="5">Frog on the Pine Trail</option>
+                <option value="6">Kate and the Kite by the Lake</option>
+                <option value="7">Rain Day at the Boat Bay</option>
+                <option value="8">The Star Lighthouse</option>
+                <option value="9">Sunset at the Observatory</option>
+              </select>
+            </div>
+            <div data-sor-for="cognate-bridge" hidden>
+              <label for="f-sor-cognate-lang">Language to pair with English</label>
+              <select id="f-sor-cognate-lang">
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+                <option value="pt">Portuguese</option>
+              </select>
+            </div>
+            <div data-sor-for="heart-words word-chain dictation cognate-bridge" hidden>
+              <label for="f-sor-hw-mode">How students respond</label>
+              <select id="f-sor-hw-mode">
+                <option value="practice">Practice with feedback</option>
+                <option value="check">One-try check</option>
+              </select>
+            </div>
+          </div>
+          <label class="radio" id="sor-add-story" hidden><input type="checkbox" id="f-sor-chain-decodable"> <span>Finish with a short reading activity</span></label>
+          <p id="sor-file-description" class="hint" hidden></p>
+          <div class="sor-downloads">
+            <button type="button" class="btn" id="btn-sor-heart-words" hidden>Save Heart Words</button>
+            <button type="button" class="btn" id="btn-sor-word-chain" hidden>Save word chain</button>
+            <button type="button" class="btn" id="btn-sor-dictation" hidden>Save sound-box dictation</button>
+            <button type="button" class="btn" id="btn-sor-decodable-book" hidden>Save interactive book</button>
+            <button type="button" class="btn" id="btn-sor-cognate-bridge" hidden>Save word matching</button>
+            <button type="button" class="btn" id="btn-sor-hw-flashcards" hidden>Save printable flashcards</button>
+            <button type="button" class="btn" id="btn-sor-print-minibook" hidden>Save printable book</button>
+            <button type="button" class="btn" id="btn-sor-sound-wall" hidden>Save printable desk cards</button>
+            <button type="button" class="btn" id="btn-sor-family-slip" hidden>Save printable family slip</button>
+          </div>
+          <p id="sor-tools-status" class="hint" role="status" aria-atomic="true"></p>
+        </div>
+      </details>
     </section>
 
     <section id="step-2" class="sheet" aria-labelledby="step-2-title" hidden>
@@ -833,6 +927,7 @@
           <button type="button" class="btn btn-small" id="print-cards" hidden>Print word cards</button>
           <a class="btn btn-small" id="open-present-export" href="packets-present-export.html#from-word-sounds" target="_blank" rel="noopener">Present &amp; print word cards <span class="sr-only">(opens in a new tab)</span></a>
           <a class="btn btn-small" id="open-symbol-runner" href="packets-symbol-runner.html" target="_blank" rel="noopener" hidden>Practice in Quick Naming <span class="sr-only">(opens in a new tab)</span></a>
+          <a class="btn btn-small" id="open-typing-practice" href="packets-typing.html" target="_blank" rel="noopener" hidden><span id="typing-practice-label">Practice typing</span> <span class="sr-only">(opens in a new tab)</span></a>
         </p>
         <details class="more" id="paper-more">
           <summary><span class="more-name">More to print and download</span><span class="more-now" id="paper-more-now">Teacher script, audio player, classroom bundle</span></summary>

@@ -7407,3 +7407,107 @@ body.pw-high-contrast .pw-assign-textarea {
   .pw-builder-sheet .pw-word-cell { padding: 3pt; font-size: 10pt; border: 1pt solid #000; background: #fff; color: #000; }
   .pw-builder-sheet .pw-write-line { height: 17pt; border-bottom: 1pt solid #000; }
 }
+
+/* The step picker opens one focused task. The default review stays available. */
+.pw-step-select-row .pw-first-task:not([hidden]) {
+  display: grid;
+  gap: .25rem;
+  flex: 1 1 100%;
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 650;
+  text-align: start;
+}
+.pw-step-select-row .pw-first-task select,
+.pw-step-select-row > select { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; }
+.pw-reading-task, .pw-task-work, .pw-task-slots, .pw-task-sentences {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .65rem;
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.pw-reading-task { margin-block: .85rem; }
+.pw-reading-task :is(h4, p, .pw-tile-tray) { margin: 0; }
+.pw-task-text-head, .pw-task-actions, .pw-task-parts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.pw-task-text-head { justify-content: space-between; }
+.pw-task-actions { justify-content: flex-end; }
+.pw-task-parts { justify-content: center; }
+.pw-task-piece, .pw-task-parts .pw-sound-box {
+  border: 2px dashed var(--accent, #0f766e);
+  border-radius: .65rem;
+  box-sizing: border-box;
+  padding: .5rem;
+  min-width: 3.1rem;
+  min-height: 3.1rem;
+  display: inline-grid;
+  place-content: center;
+  font: inherit;
+  font-weight: 750;
+  font-size: 1.2em;
+  background: var(--paper, #fff);
+  color: var(--ink, #172033);
+}
+.pw-reading-task .is-next { outline: 2px solid var(--accent, #0f766e); outline-offset: 2px; }
+.pw-reading-task .is-filled { border-style: solid; }
+.pw-task-slot, .pw-task-option, .pw-task-context {
+  display: grid;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 48px;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .65rem;
+  padding: .65rem .8rem;
+  font: inherit;
+  line-height: 1.5;
+  text-align: start;
+  border-radius: .75rem;
+  background: var(--paper, #fff);
+  color: var(--ink, #172033);
+  border: 2px solid var(--line, #cbd5e1);
+}
+.pw-task-slot { grid-template-columns: 1fr; gap: .15rem; }
+.pw-task-context { border-style: dashed; }
+.pw-task-option, .pw-task-slot { cursor: pointer; }
+.pw-task-option:hover, .pw-task-slot:hover { border-color: var(--accent, #0f766e); }
+.pw-reading-task [aria-pressed="true"] {
+  border-color: var(--accent, #0f766e);
+  border-inline-start-width: .5rem;
+}
+.pw-reading-task button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  scroll-margin-block: 5rem;
+}
+.pw-reading-task small { display: block; font-weight: 500; }
+.pw-task-passage { line-height: 1.65; }
+.pw-task-status, .pw-matched-label { font-weight: 700; line-height: 1.45; }
+.pw-task-status { padding: .5rem .7rem; border-inline-start: 4px solid var(--accent, #0f766e); }
+.pw-reading-task .pw-tile-btn { position: relative; padding-inline: 1rem; min-width: 3.6rem; }
+.pw-key-number {
+  position: absolute;
+  inset-inline-end: .24rem;
+  inset-block-start: .13rem;
+  font-size: .72rem;
+  line-height: 1;
+  font-weight: 500;
+}
+.pw-reading-task [data-task-action^="card-"] { scroll-margin-block-start: 7rem; }
+@media (hover: none) and (pointer: coarse) {
+  .pw-task-keys, .pw-key-number { display: none; }
+}
+@media (min-width: 54rem) {
+  .pw-task-slots { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); align-items: stretch; }
+  .pw-task-slot { align-content: start; }
+}
+@media (forced-colors: active) {
+  .pw-reading-task [aria-pressed="true"], .pw-reading-task .is-filled { border-color: Highlight; }
+  .pw-reading-task button:focus-visible { outline-color: Highlight; }
+}

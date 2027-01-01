@@ -1130,7 +1130,13 @@
             ],
             "correctAnswer": "The fixed point the bar turns on",
             "conceptLabel": "lever parts",
-            "studyKey": "question-074bb0d558"
+            "studyKey": "question-074bb0d558",
+            "optionFeedback": [
+              "The object being lifted is the load. What part stays in place while that load moves?",
+              "Think about the support in the middle of a seesaw. The board turns around that point.",
+              "Your push is the effort. Find the part the bar rests on as you push.",
+              "The long end moves through the air. What point does it turn around?"
+            ]
           },
           {
             "type": "mcq",
@@ -1143,7 +1149,13 @@
             ],
             "correctAnswer": "An inclined plane wrapped around a post",
             "conceptLabel": "machines in disguise",
-            "studyKey": "question-9dd28df7f1"
+            "studyKey": "question-9dd28df7f1",
+            "optionFeedback": [
+              "Look at the raised line on a screw. Does it pivot on one point like a seesaw?",
+              "A pulley uses a wheel and a rope. Trace the shape of one thread on a screw instead.",
+              "Imagine winding a paper ramp around a pencil. Its sloping edge makes a spiral like the thread on a screw.",
+              "A wedge has a sharp edge. What shape would the winding path of a screw make if you unwrapped it?"
+            ]
           },
           {
             "type": "mcq",
@@ -1156,7 +1168,13 @@
             ],
             "correctAnswer": "You use less force, but you travel a longer distance",
             "conceptLabel": "force distance trade",
-            "studyKey": "question-d4b7ba19fc"
+            "studyKey": "question-d4b7ba19fc",
+            "optionFeedback": [
+              "The same box still feels just as heavy if you lift it off the ramp. What changes about the path?",
+              "A rough ramp can still help. Think about the path from the bottom to the top.",
+              "If you let go on a smooth ramp, the box can slide back. What pulls it down?",
+              "A ramp spreads the same rise over a longer path. With little friction, you can push with less force along that path."
+            ]
           },
           {
             "type": "mcq",
@@ -1169,7 +1187,13 @@
             ],
             "correctAnswer": "The effort must move twice as far as the load",
             "conceptLabel": "force distance trade",
-            "studyKey": "question-24887c3075"
+            "studyKey": "question-24887c3075",
+            "optionFeedback": [
+              "In an ideal machine, force times distance stays the same. Halving the force means doubling the distance.",
+              "If the part you push never moves, how could your push do work on the load?",
+              "The problem says the load stays the same. Which distance could change instead?",
+              "Speed tells how fast something moves. Look for the trade between force and distance."
+            ]
           },
           {
             "type": "mcq",
@@ -1181,7 +1205,18 @@
               "All input energy always becomes heat before any useful work is done"
             ],
             "correctAnswer": "Some mechanical energy becomes heat, so more input work is needed",
-            "conceptLabel": "friction cost"
+            "conceptLabel": "friction cost",
+            "optionFeedback": [
+              "Rub your palms together and think about why they feel warm. Where does that energy come from?",
+              "Hinges and sliding parts also rub. What can happen where any two moving surfaces touch?",
+              "Friction warms moving parts. You have to put in extra work to lift the same load as well as warm those parts.",
+              "Think of a bike that moves even as its parts warm up. Can some energy still do useful work?"
+            ],
+            "transferPrompt": "Two toy cars start together on the same slope. One has wheels that rub against its body. Predict which rolls farther on the floor and explain what happens to energy.",
+            "transferCriteria": [
+              "I compared the cars using the rubbing wheels as evidence.",
+              "I described how some of the energy of motion can change into heat."
+            ]
           },
           {
             "type": "shortAnswer",

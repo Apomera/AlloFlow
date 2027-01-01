@@ -159,6 +159,147 @@ function mountMaker(seedStorage) {
   return { dom, w, d, $: (id) => d.getElementById(id), blobs };
 }
 
+describe('Fraction tasks from the editor to the worksheet', () => {
+  const activity = 'manip_fraction_bars';
+
+  it('previews reachable answers, calculates the comparison sign, and keeps optional hints in the editable list', () => {
+    const { w, d, $ } = mountMaker();
+    d.querySelector('[data-starter-id="frac_equiv_g4"]').click();
+    $('next-1').click();
+    const first = d.querySelector('.fraction-fields');
+    const edit = (sel, value, type = 'input') => {
+      const control = first.querySelector(sel);
+      control.value = value;
+      control.dispatchEvent(new w.Event(type, { bubbles: true }));
+    };
+    expect(first.querySelector('select').value).toBe('equiv');
+    expect(first.querySelector('.fraction-sample').textContent).toContain('One answer 2/4');
+    edit('[aria-label$=", Hint"]', 'Line up the left edges.');
+    edit('select', 'compare', 'change');
+    edit('[aria-label$=", First bar"]', '2/3');
+    edit('[aria-label$=", Second bar"]', '3/4');
+    expect(first.querySelector('.fraction-sample').textContent).toContain('2/3 < 3/4');
+    const parsed = M.parseItemsText(activity, $('f-items').value);
+    expect(parsed).toHaveLength(4);
+    expect(parsed[0]).toMatchObject({ task: 'compare', targetSymbol: '<', hint: 'Line up the left edges.' });
+  });
+
+  it('keeps the question, reference and reachable answer together when the target changes', () => {
+    const { w, d, $ } = mountMaker();
+    d.querySelector('[data-starter-id="frac_equiv_g4"]').click();
+    $('next-1').click();
+    const first = d.querySelector('.fraction-fields');
+    const field = label => first.querySelector('[aria-label$=", ' + label + '"]');
+    const edit = (label, value) => {
+      const control = field(label);
+      control.value = value;
+      control.dispatchEvent(new w.Event(control.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+    };
+    const sample = () => first.querySelector('.fraction-sample').textContent;
+    edit('Target fraction', '1/5');
+    expect(field('Reference bars (optional)').value).toBe('1/5');
+    expect(sample()).toContain('Show the same amount as 1/5');
+    expect(sample()).toContain('2/10');
+    expect($('f-items').value.split('\n')[0]).not.toContain('1/2');
+    expect(field('Student question').tagName).toBe('TEXTAREA');
+    edit('Student question', 'Can you match\nthe shaded length?');
+    expect($('f-items').value.split('\n')[0]).toContain('Can you match the shaded length?');
+    edit('Hint', 'Line up the left edges.');
+    edit('Worked example', 'Use two equal strips of paper.');
+    edit('task', 'compare');
+    edit('First bar', '2/3');
+    edit('Second bar', '3/4');
+    expect(sample()).toContain('2/3 < 3/4');
+    expect(sample()).toContain('Check that your wording');
+    expect(M.parseItemsText(activity, $('f-items').value)[0]).toMatchObject({
+      task: 'compare', targetSymbol: '<', prompt: 'Can you match the shaded length?',
+      hint: 'Line up the left edges.', workedExample: 'Use two equal strips of paper.'
+    });
+  });
+
+  it('keeps visual math starter hints separate from worked solutions', () => {
+    const sets = M.STARTER_SETS;
+    const items = sets.flatMap(s => s.items);
+    expect(items.length).toBeGreaterThanOrEqual(64);
+    for (const set of sets) {
+      const roundTrip = M.parseItemsText(set.activity, M.formatItemsText(set.activity, set.items));
+      set.items.forEach((item, index) => {
+        expect(roundTrip[index].hint, item.id).toBe(item.hint);
+        expect(item.hint, item.id).not.toMatch(/\d+\s*\/\s*\d+|\d+\s*=\s*\d+|\d+:\d\d|land on \d+/i);
+        expect(item.workedExample, item.id).toBeTruthy();
+      });
+    }
+  });
+
+  it('keeps invalid paste visible, points to the affected line, and never silently drops a problem', () => {
+    const { w, d, $ } = mountMaker();
+    d.querySelector('[data-starter-id="frac_equiv_g4"]').click();
+    $('next-1').click();
+    const paste = (raw) => {
+      $('f-items').value = raw;
+      $('f-items').dispatchEvent(new w.Event('input', { bubbles: true }));
+      $('next-2').click();
+      expect($('step-2').hidden).toBe(false);
+      expect(d.activeElement).toBe($('step-2-problem'));
+      expect($('f-items').value).toBe(raw);
+      return $('step-2-problem').textContent;
+    };
+    expect(paste('exact | 1/3\n\ncompare | 2/3 < 1/2')).toMatch(/Line 3.*2\/3 > 1\/2/);
+    expect(paste('add | 1/2 | Combine | 1/2+1/4')).toMatch(/target must equal the sum/);
+    expect(paste('equiv | 1/7 | Match | 1/7')).toMatch(/No other bar/);
+    expect(paste('exact | 13/12')).toMatch(/Target/);
+    expect(paste(Array(21).fill('exact | 1/4').join('\n'))).toMatch(/Line 21.*20 problems/);
+  });
+
+  it('gives fifths a ten-part option and uses reachable partitions in both worksheets and teacher keys', () => {
+    const { w } = mountMaker();
+    const items = M.parseItemsText(activity, [
+      'equiv | 1/5 | | 1/5',
+      'equiv | 1/3 | Match | 1/3',
+      'add | 3/4 | Add | 1/2+1/4',
+      'exact | 2/4 | Shade | 1/2',
+    ].join('\n'));
+    expect(items[0].denominators).toContain(10);
+    expect(items[0].prompt).toContain('different number of equal parts');
+    const cfg = { activity, items, mode: 'practice' };
+    const print = w.AlloManipulativesPrint;
+    const student = print.buildPrintableHtml(cfg, { answerKey: false });
+    const teacher = print.buildPrintableHtml(cfg, { answerKey: true });
+    const docx = print.buildDocxPayload(cfg, { answerKey: true });
+    ['2/10', '2/6', '3/4', '2/4'].forEach((fraction, i) => {
+      const entry = 'Problem ' + (i + 1) + ': ' + fraction;
+      expect(teacher).toContain(entry);
+      expect(student).not.toContain(entry);
+      expect(docx.answerKey[0].lines[i]).toBe(entry);
+      expect(student).toContain('Shade your fraction (' + fraction.split('/')[1] + ' equal parts)');
+    });
+    expect(items[0].startDenom).not.toBe(10);
+    expect(items[0].printSolution).toBeUndefined();
+  });
+
+  it('distinguishes equal length from the requested partition count in student feedback', () => {
+    const dom = new JSDOM('<!doctype html><html><body></body></html>');
+    opened.push(dom);
+    for (const task of ['exact', 'equiv']) {
+      const ctx = makeDirectCtx(dom.window.document);
+      const [item] = M.parseItemsText(activity, task + ' | 1/2 | Shade | 1/2');
+      M.ADAPTERS.manip_fraction_bars.render(item, ctx);
+      const click = (sel) => ctx.root.querySelector(sel).click();
+      click('[data-fb-denom="4"]');
+      click('[data-fb-part="0"]');
+      click('[data-fb-part="1"]');
+      click('[data-mn-submit]');
+      const answer = ctx._answers[0];
+      expect(answer.ok).toBe(task === 'equiv');
+      if (task === 'exact') expect(answer.meta.retryText).toMatch(/right length.*exactly 2 equal parts/);
+      else {
+        expect(answer.meta.correctText).toContain('same length');
+        expect(answer.meta.missedText).toContain('2/4');
+      }
+    }
+  });
+});
+
 describe('Fraction Bars Progressive CRA — Starter startDenom anti-spoiler', () => {
   it('does not pre-select the solution or common denominator in frac_equiv_g4 and frac_compare_add_g5 starter sets', () => {
     const eqSet = M.findStarter('frac_equiv_g4');
@@ -239,11 +380,26 @@ describe('Fraction Bars Progressive CRA — after (default), always (scaffolded)
     t.q('[data-mn-submit]').click();
     expect(t.q('[data-feedback]').textContent).toContain('different bar size');
     expect(wrap.getAttribute('data-fb-labels')).toBe('shown');
-    expect(t.q('[data-fb-denom="6"]').textContent).toBe('1/6');
+    expect(t.q('[data-fb-denom="6"]').textContent).toBe('6 parts · 1/6 each');
     expect(t.q('[data-fb-part="0"]').textContent).toBe('1/2');
     expect(t.qa('[data-fb-ref] .fb-part-static').every((p) => p.textContent === '1/2')).toBe(true);
     expect(t.q('[data-fb-readout]').textContent).toContain('Shaded: 1/2 (1 of 2 equal parts)');
     expect(t.q('[data-fb-align-guide]')).toBeTruthy();
+
+    // The two bars share an edge even with a long strip. Moving focus does
+    // not color a piece or change the denominator.
+    t.q('[data-fb-denom="12"]').click();
+    expect(t.q('.fb-ref-list').nextElementSibling.contains(t.q('[data-fb-strip]'))).toBe(true);
+    expect(t.qa('[data-fb-denom]').filter(b => b.tabIndex === 0)).toHaveLength(1);
+    const twelfths = t.qa('[data-fb-part]');
+    expect(twelfths).toHaveLength(12);
+    expect(twelfths.filter(b => b.tabIndex === 0)).toHaveLength(1);
+    const doc = twelfths[0].ownerDocument;
+    twelfths[0].focus();
+    twelfths[0].dispatchEvent(new doc.defaultView.KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    expect(doc.activeElement).toBe(twelfths[11]);
+    expect(twelfths.every(b => b.getAttribute('aria-pressed') === 'false')).toBe(true);
+    expect(twelfths[0].querySelector('.fb-unit').textContent).toBe('1/12');
 
     // Switch to sixths and submit valid equivalent 3/6 -> stays revealed and keeps winning 3/6 bar
     t.q('[data-fb-denom="6"]').click();
@@ -256,6 +412,7 @@ describe('Fraction Bars Progressive CRA — after (default), always (scaffolded)
     expect(t.q('[data-fb-readout]').textContent).toContain('Shaded: 3/6 (3 of 6 equal parts)');
     expect(t.qa('[data-fb-part]')).toHaveLength(6);
     expect(t.qa('[data-fb-part]').every((p) => p.textContent === '1/6')).toBe(true);
+    expect(wrap.getAttribute('data-fb-finished')).toBe('true');
 
     // Item 2 (fe-2: equiv to 1/3, startDenom 3) — first-try right answer also reveals labels & readout
     t.button('Next').click();
@@ -269,7 +426,7 @@ describe('Fraction Bars Progressive CRA — after (default), always (scaffolded)
     t.q('[data-mn-submit]').click();
     expect(t.q('[data-feedback]').textContent).toContain('Right');
     expect(t.q('[data-fb-part="0"]').textContent).toBe('1/6');
-    expect(t.q('[data-fb-denom="6"]').textContent).toBe('1/6');
+    expect(t.q('[data-fb-denom="6"]').textContent).toBe('6 parts · 1/6 each');
     expect(t.q('[data-fb-readout]').textContent).toContain('Shaded: 2/6 (2 of 6 equal parts)');
 
     // Direct handle.reveal() test in 'after' mode (also checks ctx.lesson.fractionLabelMode resolution)
@@ -285,7 +442,7 @@ describe('Fraction Bars Progressive CRA — after (default), always (scaffolded)
     expect(dCtx.root.querySelector('[data-fb-denom="4"]').textContent).toBe('4 parts');
     expect(dCtx.root.querySelector('[data-fb-part="0"]').textContent).toBe('');
     handle.reveal();
-    expect(dCtx.root.querySelector('[data-fb-denom="4"]').textContent).toBe('1/4');
+    expect(dCtx.root.querySelector('[data-fb-denom="4"]').textContent).toBe('4 parts · 1/4 each');
     expect(dCtx.root.querySelector('[data-fb-part="0"]').textContent).toBe('1/4');
     expect(dCtx.root.querySelector('[data-fb-readout]').textContent).toContain('Shaded: 3/4 (3 of 4 equal parts)');
 
@@ -430,8 +587,8 @@ describe('Fraction Bars Progressive CRA — after (default), always (scaffolded)
     t.q('[data-mn-submit]').click();
     t.button('Next').click();
 
-    expect(t.q('[data-fb-denom="2"]').textContent).toBe('1/2');
-    expect(t.q('[data-fb-denom="4"]').textContent).toBe('1/4');
+    expect(t.q('[data-fb-denom="2"]').textContent).toBe('2 parts · 1/2 each');
+    expect(t.q('[data-fb-denom="4"]').textContent).toBe('4 parts · 1/4 each');
     expect(t.q('[data-fb-part="0"]').textContent).toBe('1/2');
     expect(t.q('[data-fb-readout]').textContent).toContain('Shaded: 0/2 (0 of 2 equal parts)');
     t.q('[data-fb-denom="4"]').click();
@@ -557,23 +714,24 @@ describe('Maker UI (packets-manipulatives.html / .js) — Fraction bar labels co
     expect(sel.disabled).toBe(false);
     expect(sel.value).toBe('after');
     expect([...sel.options].map((o) => [o.value, o.textContent.trim()])).toEqual([
-      ['after', 'Reveal after solving (Default)'],
-      ['always', 'Show while solving (Scaffolded)'],
-      ['never', 'Keep hidden (Assessment)'],
+      ['after', 'Let students try first (default)'],
+      ['always', 'Show while solving'],
+      ['never', 'Keep hidden'],
     ]);
-    expect($('supports-now').textContent).toContain('Fraction labels: Reveal after solving');
+    expect($('supports-now').textContent).toContain('Fraction labels · Let students try first');
 
     // Change to Scaffolded ('always') -> updates summary, localStorage, Step 3 summary, and exported HTML
     sel.value = 'always';
     sel.dispatchEvent(new w.Event('change'));
-    expect($('supports-now').textContent).toContain('Fraction labels: Show while solving');
-    const stored = JSON.parse(w.localStorage.getItem('alloflow-packets-manipulatives/1'));
+    expect($('supports-now').textContent).toContain('Fraction labels · Show while solving');
+    const key = 'alloflow-packets-teacher-draft/1/manipulatives';
+    const stored = JSON.parse(w.localStorage.getItem(key)).lesson;
     expect(stored.fractionLabelMode).toBe('always');
 
     // Build Step 3 packet & inspect exported HTML + Step 3 summary + paper math mat
     $('next-2').click();
-    expect($('summary-rows').textContent).toContain('Fraction bar labels');
-    expect($('summary-rows').textContent).toContain('Show while solving (Scaffolded)');
+    expect($('summary-rows').textContent).toContain('Fraction labels');
+    expect($('summary-rows').textContent).toContain('Show while solving');
     // Paper math mat for fe-1 (forbidDenom 2, startDenom 2) still prints a valid 4-part bar (not forbidden 2-part)
     expect($('paper-manip-sheet').textContent).toContain('Shade your fraction (4 equal parts):');
 
@@ -587,7 +745,7 @@ describe('Maker UI (packets-manipulatives.html / .js) — Fraction bar labels co
     expect(reopenedAlways.fractionLabelMode).toBe('always');
 
     // Verify persistence across fresh page reload using saved localStorage
-    const reloadSeed = { 'alloflow-packets-manipulatives/1': w.localStorage.getItem('alloflow-packets-manipulatives/1') };
+    const reloadSeed = { [key]: w.localStorage.getItem(key) };
     const m2 = mountMaker(reloadSeed);
     m2.$('next-1').click();
     expect(m2.$('frac-labels-field').hidden).toBe(false);
@@ -603,7 +761,7 @@ describe('Maker UI (packets-manipulatives.html / .js) — Fraction bar labels co
     expect(m2.$('f-frac-labels').value).toBe('never');
     expect(m2.$('f-frac-labels').disabled).toBe(true);
     expect(m2.$('frac-labels-hint').textContent).toContain('Check mode');
-    expect(m2.$('supports-now').textContent).toContain('Fraction labels: Hidden in Check');
+    expect(m2.$('supports-now').textContent).toContain('Fraction labels · Hidden in Check');
 
     m2.$('next-2').click();
     const beforeCheckSave = m2.blobs.length;

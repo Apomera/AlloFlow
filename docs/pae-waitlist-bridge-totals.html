@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; style-src 'sha256-bZDhFNFQ6VPb+qQeVIZb/Oxmj2EpaDFfdk0ru3K5IkQ='; script-src 'sha256-gLFJUqmEnr4AVExquh0ZBBCurlXIzANnsSNqhs+ZU+g='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; style-src 'sha256-VdaE4X84feDmhPOH21UUmDS32ugvmnoc6kJIMJ/QJv4='; script-src 'sha256-6lwsUjUVz8gfYsjHw+rc6p0TCLfeVsBKs+V9S5SS3iI='">
 <title>Waitlist Bridge pilot totals</title>
 <style>
 *{box-sizing:border-box}
@@ -34,6 +34,22 @@ button.secondary{color:#184659;background:white;border:1px solid #456467}
 #slip-empty-note{margin-top:.5rem}
 .slip-activity-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.45rem 0 .75rem}
 .slip-activity-pill{background:#eef6f3;border:1px solid #c2d3ce;border-radius:999px;padding:.25rem .7rem;font-size:.9rem;font-variant-numeric:tabular-nums}
+.slip-analytics{margin:1rem 0 .85rem}
+.slip-analytics-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.65rem;margin-bottom:.45rem}
+.slip-analytics-head h3{margin:0}
+.slip-export-bar{display:flex;flex-wrap:wrap;gap:.55rem}
+.slip-export-bar button{min-height:48px}
+#slip-tvm-summary{margin:.25rem 0 .75rem;padding:.55rem .8rem;background:#edf6f3;border-inline-start:4px solid #00665a;border-radius:.45rem;color:#143849;font-weight:600}
+.slip-charts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.slip-chart-card{margin:0;background:#fbfdfc;border:1px solid #b7cdc6;border-radius:.75rem;padding:.75rem .85rem;min-width:0;break-inside:avoid}
+.slip-chart-card.slip-chart-wide{grid-column:1 / -1}
+.slip-chart-card figcaption{font-size:.95rem;font-weight:700;color:#12384a;margin:0 0 .45rem}
+.slip-chart-host{width:100%;overflow:hidden}
+.slip-chart-host svg{display:block;width:100%;height:auto}
+.slip-msg-badges{display:flex;flex-wrap:wrap;gap:.4rem;margin:.45rem 0 0}
+.slip-msg-badge{display:inline-flex;align-items:center;gap:.25rem;padding:.18rem .55rem;border-radius:999px;font-size:.82rem;font-weight:700;background:#dff2eb;color:#044d44;border:1px solid #96c4b7}
+.slip-msg-badge.is-flat{background:#eef3f6;color:#284657;border-color:#bccbd4}
+.slip-msg-badge.is-down{background:#fdf0e7;color:#8a3309;border-color:#e2b394}
 .slip-qr-box{margin:.75rem 0 .35rem;padding:.75rem .9rem;background:#f5faf8;border:1px solid #b7cdc6;border-radius:.75rem}
 .slip-qr-label{display:block;font-weight:650;margin:0}
 .slip-qr-row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:stretch;margin-top:.35rem}
@@ -74,19 +90,39 @@ fieldset .grid{margin-top:.35rem}
 #tasks:empty,#sources:empty,#bounds:empty,#coverage:empty,#detail:empty,#timing:empty{display:none}
 #bounds{padding:.8rem 1rem;background:#edf5f2;border-inline-start:4px solid #00665a}
 @media screen and (max-width:660px){
- section{padding:1rem min(4vw,1rem)}.grid,.slip-kpis{grid-template-columns:1fr;gap:.6rem}
+ section{padding:1rem min(4vw,1rem)}.grid,.slip-kpis,.slip-charts-grid{grid-template-columns:1fr;gap:.6rem}
+ .slip-chart-card.slip-chart-wide{grid-column:auto}
  table,tbody,tr,td,th{display:block}thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
  td,th{border:0;padding:.1rem 0}td:before{content:attr(data-label) "  ";color:#46616a;font-weight:500}
  tr{border-bottom:1px solid #c2d3ce;padding:.6rem 0}
 }
-@page{size:letter;margin:.58in}
+@page{size:letter;margin:.38in}
 @media print{
- :root{font:11pt/1.35 Arial,sans-serif;background:white}main{padding:0}h1{font-size:24pt}
- .entry,button,.btns,.slip-qr-box,#file-notice,#slip-notice,#slip-privacy,header .note,#slip-rollup.is-empty{display:none}#results,#slip-rollup{margin:1rem 0;border:none;padding:0}
- .slip-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
- th,td{padding:.43rem .4rem}#errors{display:block}
- #bounds{padding:.5rem .75rem;border:1pt solid #456467}#results{margin-bottom:.5rem}
- p{max-width:none}p,footer,tr,.slip-kpi{break-inside:avoid}.note,footer{font-size:10.5pt}
+ :root{font:9.5pt/1.28 Arial,sans-serif;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{padding:0;max-width:none}h1{font-size:17pt;margin:.1rem 0 .25rem}h2{font-size:11.5pt;margin:.18rem 0 .3rem}h3{font-size:9.5pt;margin:.4rem 0 .18rem}
+ .entry,button,.btns,.slip-export-bar,.slip-qr-box,#file-notice,#slip-notice,#slip-updates,#slip-privacy,header .note,#slip-rollup.is-empty{display:none}#results,#slip-rollup{margin:.4rem 0;border:none;padding:0}
+ body:not(.print-cohort-only) #slip-rollup{break-before:page}
+ #slip-rollup>.note,#slip-rollup-title span{display:none}
+ body.print-cohort-only #results,body.print-cohort-only #slip-activities,body.print-cohort-only .slip-activities-heading{display:none}
+ body.print-cohort-only header>p:not(:first-child){display:none}
+ body.print-cohort-only header>p:first-child{font-size:7.5pt;margin:0}
+ body.print-cohort-only h1{font-size:15pt;margin:.05rem 0 .15rem}
+ body.print-cohort-only h2{font-size:10.5pt;margin:.1rem 0 .2rem}
+ body.print-cohort-only h3{font-size:9pt;margin:.32rem 0 .14rem}
+ body.print-cohort-only #slip-rollup{margin:.15rem 0 0}
+ .slip-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;margin:.28rem 0}
+ .slip-kpi{padding:.32rem .45rem}.slip-kpi strong{font-size:10.8pt}.slip-kpi span{font-size:7.3pt}
+ #slip-tvm-summary{margin:.15rem 0 .3rem;padding:.28rem .5rem;font-size:8pt}
+ .slip-charts-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+ .slip-chart-card{padding:.32rem .45rem;border-color:#98b8af}.slip-chart-card figcaption{font-size:8.2pt;margin-bottom:.16rem}
+ .slip-chart-card.slip-chart-wide{grid-column:1 / -1}
+ .slip-chart-host svg{max-height:1.68in}
+ .slip-chart-card.slip-chart-wide svg{max-height:1.90in}
+ .slip-msg-badges{gap:.25rem;margin-top:.2rem}.slip-msg-badge{font-size:7.1pt;padding:.08rem .34rem}
+ #slip-review{display:none}
+ th,td{padding:.2rem .3rem;font-size:8pt}#errors{display:block}
+ #bounds{padding:.4rem .65rem;border:1pt solid #456467}#results{margin-bottom:.4rem}
+ p{max-width:none}p,footer,tr,.slip-kpi,.slip-chart-card{break-inside:avoid}.note,footer{font-size:7.8pt}
+ body.print-cohort-only footer{margin-top:.45rem;padding-top:.3rem}
 }
 </style>
 </head>
@@ -192,18 +228,19 @@ fieldset .grid{margin-top:.35rem}
 <button type="button" id="print">Print or save summary as PDF</button>
 <button type="button" id="save-totals" class="secondary">Save working totals (.json)</button>
 <button type="button" id="load-totals" class="secondary">Reopen totals (.json)</button>
-<button type="button" id="clear" class="secondary">Clear entries</button>
+<button type="button" id="clear" class="secondary">Clear observations</button>
 <input type="file" id="totals-file" accept=".json,application/json" aria-label="Working pilot totals file">
 </div>
 <p id="file-notice" class="note" role="status" aria-live="polite"></p>
 </section>
 <section id="slip-rollup" class="is-empty" aria-labelledby="slip-rollup-title">
-<h2 id="slip-rollup-title">Cohort Study Summary Slip Rollup (optional)</h2>
-<p class="note">Import one or more learner-shared Zero-PII Waitlist Study Summary Slip files (<code>pae-waitlist-summary-slip-v1</code>), or scan/paste a compact <code>PAE1|</code> Slip QR code from a printed summary slip. Every slip is verified locally against its deterministic <code>PAE-XXXX-XXXX</code> SHA-256 code, and any file or QR payload containing personal-information fields is rejected automatically. Practice totals are for voluntary coaching and pilot review only—not official MaineSTARS attendance.</p>
+<h2 id="slip-rollup-title">Practice totals from shared slips<span> (optional)</span></h2>
+<p class="note">Use one final summary per volunteer per review period. Import a shared file (<code>pae-waitlist-summary-slip-v1</code>) or scan its <code>PAE1|</code> QR. A local checksum checks file consistency. It cannot verify a person or attendance. Use this worksheet only for voluntary practice review. Keep official records in the program’s separate process.</p>
+<p class="note">Totals count slips. A random visit code helps spot updates from the same open library. Separate visits and older files may overlap. Check the list before sharing. Remove earlier copies manually when needed. Scores without a known scale are omitted.</p>
 <div class="btns">
 <button type="button" id="load-slips">Import Study Slips (.json)</button>
 <button type="button" id="scan-slip-qr" class="secondary">Scan Slip QR (Camera)</button>
-<button type="button" id="clear-slips" class="secondary" hidden>Clear imported slips</button>
+<button type="button" id="clear-slips" class="secondary">Clear slips and QR</button>
 <input type="file" id="slip-files" accept=".json,application/json" multiple aria-label="Learner study summary slip JSON files">
 </div>
 <div class="slip-qr-box">
@@ -219,21 +256,50 @@ fieldset .grid{margin-top:.35rem}
 </div>
 <p id="slip-notice" class="note" role="status" aria-live="polite"></p>
 <p id="slip-privacy" role="alert"></p>
+<div id="slip-updates" aria-label="Compare updates to earlier slips" role="region" hidden></div>
 <p id="slip-empty-note" class="note">No study summary slips imported yet.</p>
 <div id="slip-output" hidden>
 <div id="slip-kpis" class="slip-kpis"></div>
-<h3>Active study minutes by activity</h3>
+<div id="slip-analytics" class="slip-analytics">
+<div class="slip-analytics-head">
+<h3>Pilot practice summary</h3>
+<div class="slip-export-bar">
+<button type="button" id="export-slips-csv" class="secondary">Download practice summary CSV</button>
+<button type="button" id="print-cohort-summary" class="secondary">Print practice summary</button>
+</div>
+</div>
+<p id="slip-tvm-summary" class="note"></p>
+<div class="slip-charts-grid">
+<figure class="slip-chart-card">
+<figcaption>Activities by slip and active minutes</figcaption>
+<div id="slip-chart-tracks" class="slip-chart-host"></div>
+</figure>
+<figure class="slip-chart-card">
+<figcaption>Practice checks A and B · compare paired results only</figcaption>
+<div id="slip-chart-diagnostic" class="slip-chart-host"></div>
+<div id="slip-msg-badges" class="slip-msg-badges"></div>
+</figure>
+<figure class="slip-chart-card slip-chart-wide">
+<figcaption>Reported practice time by slip</figcaption>
+<div id="slip-chart-tvm" class="slip-chart-host"></div>
+</figure>
+</div>
+</div>
+<h3 class="slip-activities-heading">Active study minutes by activity</h3>
 <div id="slip-activities" class="slip-activity-row"></div>
-<h3>Cohort track progress</h3>
-<table aria-label="Cohort track progress">
+<h3>Practice by subject</h3>
+<table aria-label="Practice by subject">
 <thead><tr><th scope="col">Track</th><th scope="col">Tried</th><th scope="col">Correct</th><th scope="col">Accuracy</th><th scope="col">Mastered</th><th scope="col">Due</th></tr></thead>
 <tbody id="slip-tracks-body"></tbody>
 </table>
-<h3>Verified slips in this cohort rollup</h3>
+<div id="slip-review">
+<h3>Review individual slips</h3>
+<p class="note">This list stays on screen. Both print options and the summary CSV leave out individual slips. Choose <strong>Clear slips and QR</strong> before handing over this device.</p>
 <ul id="slip-list" class="slip-chips"></ul>
 </div>
+</div>
 </section>
-<footer>Report follow-up coverage and assistance with all results. A small sample or incomplete follow-up can change the interpretation. Share totals only.</footer>
+<footer>Report follow-up coverage and assistance with all results. A small sample or incomplete follow-up can change the interpretation. Share totals only. Withhold results that could identify someone in a small group.</footer>
 </main>
 <script>(() => {
   'use strict';
@@ -426,6 +492,27 @@ fieldset .grid{margin-top:.35rem}
     ['hours', 'Other / Hours']
   ];
   const SLIP_DRILL_KEYS = ['lessons', 'minimalPairs', 'sentenceBuilder', 'grammarCloze', 'lesllaNumeracy', 'readAlongStories'];
+  const SLIP_DIAG_STRAND_META = [
+    ['esolReading', 'ESOL Reading'],
+    ['grammar', 'Grammar'],
+    ['abeMath', 'ABE Math'],
+    ['hisetReasoning', 'HiSET Reasoning'],
+    ['diglitWorkforce', 'Digital/Workforce']
+  ];
+  const SLIP_ENGAGEMENT_META = [
+    ['esol', 'ESOL & LESLLA'],
+    ['hiset', 'HiSET'],
+    ['casas', 'CASAS'],
+    ['uscis', 'USCIS'],
+    ['diglit', 'Digital Skills'],
+    ['career', 'Career']
+  ];
+  const SLIP_TVM_BUCKETS = [
+    { id: 'under2', label: '< 2h', csvLabel: 'Under 2h', min: 0, max: 120 },
+    { id: 'h2to5', label: '2–5h', csvLabel: '2-5h', min: 120, max: 300 },
+    { id: 'h5to10', label: '5–10h', csvLabel: '5-10h', min: 300, max: 600 },
+    { id: 'tenHours', label: '10h+', csvLabel: '10h+', min: 600, max: Infinity }
+  ];
   function findSlipPiiKey(obj) {
     if (!obj || typeof obj !== 'object') return null;
     if (Array.isArray(obj)) {
@@ -453,7 +540,7 @@ fieldset .grid{margin-top:.35rem}
     }
     if (parsed.type !== slipType) throw Error('Wrong slip type');
     const allowedTop = new Set([
-      'type', 'date', 'activeMinutes', 'loggedMinutes', 'totalMinutes', 'sessions',
+      'type', 'date', 'visit', 'timerMinutes', 'activeMinutes', 'loggedMinutes', 'totalMinutes', 'sessions',
       'activeMinutesByTrack', 'tracks', 'lessonsCompleted', 'esolDrills',
       'diglitCompleted', 'diagnostic', 'verificationCode'
     ]);
@@ -465,6 +552,11 @@ fieldset .grid{margin-top:.35rem}
       if (!isNonNegInt(parsed[key])) throw Error('Invalid integer field: ' + key);
     }
     if (!isPlainObject(parsed.activeMinutesByTrack)) throw Error('Invalid activeMinutesByTrack');
+    if (Object.hasOwn(parsed, 'visit') || Object.hasOwn(parsed, 'timerMinutes')) {
+      if (typeof parsed.visit !== 'string' || !/^[0-9a-f]{16}$/.test(parsed.visit) ||
+          !isNonNegInt(parsed.timerMinutes) || parsed.timerMinutes > parsed.loggedMinutes ||
+          parsed.totalMinutes !== parsed.activeMinutes + parsed.loggedMinutes) throw Error('Invalid visit or minutes');
+    }
     const allowedAct = new Set(SLIP_ACTIVITY_META.map(([k]) => k));
     for (const [k, v] of Object.entries(parsed.activeMinutesByTrack)) {
       if (!allowedAct.has(k) || !isNonNegInt(v)) throw Error('Invalid activity minutes: ' + k);
@@ -484,10 +576,39 @@ fieldset .grid{margin-top:.35rem}
       if (!allowedDrills.has(k) || !isNonNegInt(v)) throw Error('Invalid ESOL drill count: ' + k);
     }
     if (!isPlainObject(parsed.diagnostic)) throw Error('Invalid diagnostic');
+    const scale = parsed.diagnostic.outOf;
+    if (scale !== undefined && ![15, 100].includes(scale)) throw Error('Unknown practice score scale');
+    const allowedStrands = new Set(SLIP_DIAG_STRAND_META.map(([k]) => k));
     for (const k of Object.keys(parsed.diagnostic)) {
-      if (k !== 'formA' && k !== 'formB') throw Error('Unexpected diagnostic field: ' + k);
-      const val = parsed.diagnostic[k];
-      if (val !== null && (!isNonNegInt(val) || val > 100)) throw Error('Invalid diagnostic score: ' + k);
+      if (k === 'outOf') continue;
+      if (k === 'formA' || k === 'formB') {
+        const val = parsed.diagnostic[k];
+        if (val !== null && (!isNonNegInt(val) || val > (scale || 100))) throw Error('Invalid diagnostic score: ' + k);
+      } else if (k === 'strands') {
+        const strands = parsed.diagnostic.strands;
+        if (strands !== null) {
+          if (!isPlainObject(strands)) throw Error('Invalid diagnostic strands');
+          for (const [sk, sv] of Object.entries(strands)) {
+            if (!allowedStrands.has(sk)) throw Error('Unexpected diagnostic strand: ' + sk);
+            let pre = null, post = null;
+            if (Array.isArray(sv) && sv.length === 2) { pre = sv[0]; post = sv[1]; }
+            else if (isPlainObject(sv)) {
+              for (const fk of Object.keys(sv)) {
+                if (fk !== 'pre' && fk !== 'post') throw Error('Unexpected strand field: ' + sk + '.' + fk);
+              }
+              pre = sv.pre ?? null;
+              post = sv.post ?? null;
+            } else {
+              throw Error('Invalid diagnostic strand entry: ' + sk);
+            }
+            const strandMax = scale === 15 ? 3 : 100;
+            if (pre !== null && (!isNonNegInt(pre) || pre > strandMax)) throw Error('Invalid strand pre score: ' + sk);
+            if (post !== null && (!isNonNegInt(post) || post > strandMax)) throw Error('Invalid strand post score: ' + sk);
+          }
+        }
+      } else {
+        throw Error('Unexpected diagnostic field: ' + k);
+      }
     }
     if (typeof parsed.verificationCode !== 'string' || !/^PAE-[0-9A-F]{4}-[0-9A-F]{4}$/.test(parsed.verificationCode)) {
       throw Error('Invalid verification code format');
@@ -521,7 +642,7 @@ fieldset .grid{margin-top:.35rem}
       throw err;
     }
     for (const k of Object.keys(compact)) {
-      if (!SLIP_COMPACT_KEYS.has(k)) throw Error('Unexpected QR field: ' + k);
+      if (k !== 'r' && !SLIP_COMPACT_KEYS.has(k)) throw Error('Unexpected QR field: ' + k);
     }
     for (const req of SLIP_COMPACT_KEYS) {
       if (!Object.hasOwn(compact, req)) throw Error('Missing QR field: ' + req);
@@ -563,38 +684,74 @@ fieldset .grid{margin-top:.35rem}
       diagnostic: { formA: compact.x[0], formB: compact.x[1] },
       verificationCode: compact.c
     };
+    if (Object.hasOwn(compact, 'r')) {
+      if (!Array.isArray(compact.r) || compact.r.length !== 3) throw Error('Invalid QR revision');
+      [expanded.visit, expanded.timerMinutes, expanded.diagnostic.outOf] = compact.r;
+    }
     return validateSlipPayload(expanded);
   }
-  function renderSlipRollup() {
-    const section = $('slip-rollup');
-    const out = $('slip-output');
-    const emptyNote = $('slip-empty-note');
-    const clearBtn = $('clear-slips');
-    const hasSlips = importedSlips.length > 0;
-    section.classList.toggle('is-empty', !hasSlips);
-    out.hidden = !hasSlips;
-    emptyNote.hidden = hasSlips;
-    clearBtn.hidden = !hasSlips;
-    if (!hasSlips) {
-      $('slip-kpis').replaceChildren();
-      $('slip-activities').replaceChildren();
-      $('slip-tracks-body').replaceChildren();
-      $('slip-list').replaceChildren();
-      return;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs = {}, text) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v !== undefined && v !== null) node.setAttribute(k, String(v));
     }
-
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function csvSafeCell(value) {
+    let s = value === null || value === undefined ? '' : String(value);
+    if (/^[\s\u0000-\u001f]*[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function countedMinutes(slip) {
+    // Older slips did not separate outside practice from the app timer.
+    // Count their active time, and show their log separately to avoid overlap.
+    return slip.visit ? slip.totalMinutes : slip.activeMinutes;
+  }
+  function computeCohortAnalytics() {
     let activeMin = 0, totalMin = 0, sessions = 0, quickLessons = 0, esolDrillSum = 0, diglitDone = 0, reachedHour = 0;
     const actTotals = Object.fromEntries(SLIP_ACTIVITY_META.map(([k]) => [k, 0]));
     const trackTotals = Object.fromEntries(SLIP_TRACK_META.map(([k]) => [k, { tried: 0, correct: 0, mastered: 0, due: 0 }]));
+    const engagement = Object.fromEntries(SLIP_ENGAGEMENT_META.map(([k, label]) => [k, { key: k, label, learners: 0, minutes: 0 }]));
+    const tvmBuckets = SLIP_TVM_BUCKETS.map(b => ({ ...b, count: 0, percent: 0 }));
+    const dates = [];
+
+    let timerMin = 0, selfMin = 0, legacyMin = 0, legacyCount = 0, unscaled = 0;
+    const toDiagPct = (value, scale) => typeof value === 'number' && scale ? Math.round(value * 100 / scale) : null;
+
+    let formASum = 0, formACount = 0, formBSum = 0, formBCount = 0;
+    let pairedPreSum = 0, pairedPostSum = 0, pairedCount = 0, pairedImproved = 0;
+    const strandAcc = Object.fromEntries(SLIP_DIAG_STRAND_META.map(([k, label]) => [k, {
+      key: k, label, preSum: 0, preCount: 0, postSum: 0, postCount: 0, pairedCount: 0, pairedPreSum: 0, pairedPostSum: 0
+    }]));
 
     for (const { slip } of importedSlips) {
+      dates.push(slip.date);
       activeMin += slip.activeMinutes;
-      totalMin += slip.totalMinutes;
+      const slipMins = countedMinutes(slip);
+      totalMin += slipMins;
+      if (slip.visit) {
+        timerMin += slip.timerMinutes;
+        selfMin += slip.loggedMinutes - slip.timerMinutes;
+      } else if (slip.loggedMinutes) {
+        legacyCount += 1;
+        legacyMin += slip.loggedMinutes;
+      }
       sessions += slip.sessions;
       quickLessons += slip.lessonsCompleted;
       diglitDone += slip.diglitCompleted;
-      if (slip.totalMinutes >= 60 || slip.activeMinutes >= 60) reachedHour += 1;
-      for (const dk of SLIP_DRILL_KEYS) esolDrillSum += (slip.esolDrills[dk] || 0);
+      // All time bands use the same non-overlapping minutes as the CSV.
+      if (slipMins >= 60) reachedHour += 1;
+      for (const bucket of tvmBuckets) {
+        if (slipMins >= bucket.min && slipMins < bucket.max) {
+          bucket.count += 1;
+          break;
+        }
+      }
+      const slipEsolDrills = SLIP_DRILL_KEYS.reduce((acc, dk) => acc + (slip.esolDrills[dk] || 0), 0);
+      esolDrillSum += slipEsolDrills;
       for (const [ak] of SLIP_ACTIVITY_META) actTotals[ak] += (slip.activeMinutesByTrack[ak] || 0);
       for (const [tk] of SLIP_TRACK_META) {
         const row = slip.tracks[tk];
@@ -604,14 +761,434 @@ fieldset .grid{margin-top:.35rem}
         trackTotals[tk].mastered += row.mastered;
         trackTotals[tk].due += row.due;
       }
+
+      // A slip can include several tracks. There is no roster or unique person count.
+      const byTrack = slip.activeMinutesByTrack || {};
+      const tr = slip.tracks || {};
+      const trackActive = {
+        esol: (byTrack.esol || 0) > 0 || slipEsolDrills > 0,
+        hiset: (byTrack.hiset || 0) > 0 || (tr.hiset && tr.hiset.tried > 0) || (tr.acc && tr.acc.tried > 0),
+        casas: (byTrack.casas || 0) > 0 || (tr.casas && tr.casas.tried > 0),
+        uscis: (byTrack.uscis || 0) > 0 || (tr.uscis && tr.uscis.tried > 0),
+        diglit: (byTrack.diglit || 0) > 0 || slip.diglitCompleted > 0,
+        career: (byTrack.career || 0) > 0 || (tr.cna && tr.cna.tried > 0) || (tr.cdl && tr.cdl.tried > 0)
+      };
+      for (const [ek] of SLIP_ENGAGEMENT_META) {
+        engagement[ek].minutes += (byTrack[ek] || 0);
+        if (trackActive[ek]) engagement[ek].learners += 1;
+      }
+
+      const scale = slip.diagnostic.outOf;
+      if (!scale && (slip.diagnostic.formA != null || slip.diagnostic.formB != null || slip.diagnostic.strands)) unscaled++;
+      const prePct = toDiagPct(slip.diagnostic.formA, scale);
+      const postPct = toDiagPct(slip.diagnostic.formB, scale);
+      if (prePct !== null) { formASum += prePct; formACount += 1; }
+      if (postPct !== null) { formBSum += postPct; formBCount += 1; }
+      if (prePct !== null && postPct !== null) {
+        pairedPreSum += prePct;
+        pairedPostSum += postPct;
+        pairedCount += 1;
+        if (postPct > prePct) pairedImproved += 1;
+      }
+
+      if (slip.diagnostic.strands && isPlainObject(slip.diagnostic.strands)) {
+        for (const [sk, sv] of Object.entries(slip.diagnostic.strands)) {
+          const st = strandAcc[sk];
+          if (!st) continue;
+          const sp = Array.isArray(sv) ? sv[0] : (sv.pre ?? null);
+          const sq = Array.isArray(sv) ? sv[1] : (sv.post ?? null);
+          const spVal = toDiagPct(sp, scale === 15 ? 3 : scale);
+          const sqVal = toDiagPct(sq, scale === 15 ? 3 : scale);
+          if (spVal !== null) { st.preSum += spVal; st.preCount += 1; }
+          if (sqVal !== null) { st.postSum += sqVal; st.postCount += 1; }
+          if (spVal !== null && sqVal !== null) {
+            st.pairedPreSum += spVal;
+            st.pairedPostSum += sqVal;
+            st.pairedCount += 1;
+          }
+        }
+      }
     }
+
+    const n = importedSlips.length;
+    for (const b of tvmBuckets) b.percent = n ? Math.round((b.count / n) * 100) : 0;
+    const tvmReady = tvmBuckets[3];
+    const overallPre = formACount ? Math.round(formASum / formACount) : null;
+    const overallPost = formBCount ? Math.round(formBSum / formBCount) : null;
+    const pairedPre = pairedCount ? Math.round(pairedPreSum / pairedCount) : null;
+    const pairedPost = pairedCount ? Math.round(pairedPostSum / pairedCount) : null;
+    const strandRows = Object.values(strandAcc)
+      .filter(s => s.preCount > 0 || s.postCount > 0)
+      .map(s => {
+        const pre = s.pairedCount > 0 ? Math.round(s.pairedPreSum / s.pairedCount) : (s.preCount ? Math.round(s.preSum / s.preCount) : null);
+        const post = s.pairedCount > 0 ? Math.round(s.pairedPostSum / s.pairedCount) : (s.postCount ? Math.round(s.postSum / s.postCount) : null);
+        const delta = s.pairedCount ? post - pre : null;
+        return { key: s.key, label: s.label, count: s.pairedCount, pre, post, delta };
+      });
+    dates.sort();
+
+    return {
+      count: n,
+      timerMin, selfMin, legacyMin, legacyCount, unscaled,
+      activeMin,
+      totalMin,
+      sessions,
+      quickLessons,
+      esolDrillSum,
+      diglitDone,
+      reachedHour,
+      actTotals,
+      trackTotals,
+      engagementRows: SLIP_ENGAGEMENT_META.map(([k]) => engagement[k]),
+      tvmBuckets,
+      tvmReadyCount: tvmReady.count,
+      tvmReadyPct: tvmReady.percent,
+      dateMin: dates[0] || '',
+      dateMax: dates[dates.length - 1] || '',
+      diagnostic: {
+        formACount,
+        formBCount,
+        overallPre,
+        overallPost,
+        overallDelta: null,
+        pairedCount,
+        pairedImproved,
+        pairedPre,
+        pairedPost,
+        pairedDelta: pairedPre !== null && pairedPost !== null ? pairedPost - pairedPre : null,
+        strands: strandRows
+      }
+    };
+  }
+  function renderTrackEngagementSvg(analytics) {
+    const rows = analytics.engagementRows;
+    const maxMin = Math.max(1, ...rows.map(r => r.minutes));
+    const useLearners = rows.every(r => r.minutes === 0);
+    const maxVal = useLearners ? Math.max(1, ...rows.map(r => r.learners)) : maxMin;
+    const w = 460, rowH = 31, padT = 14, padL = 104, barMaxW = 190, h = padT + rows.length * rowH + 12;
+    const summaryText = rows.map(r => r.label + ' · ' + r.learners + ' slips, ' + r.minutes + ' min').join(', ');
+    const svg = svgEl('svg', {
+      viewBox: '0 0 ' + w + ' ' + h,
+      role: 'img',
+      'aria-label': 'Track engagement bar chart. ' + summaryText
+    });
+    svg.append(svgEl('title', {}, 'Track Engagement: ' + summaryText));
+    svg.append(svgEl('rect', { x: 0, y: 0, width: w, height: h, fill: '#ffffff', rx: 6 }));
+
+    rows.forEach((row, idx) => {
+      const y = padT + idx * rowH;
+      const val = useLearners ? row.learners : row.minutes;
+      const bw = val > 0 ? Math.max(6, Math.round((val / maxVal) * barMaxW)) : 0;
+      const hrs = (row.minutes / 60).toFixed(1);
+      svg.append(svgEl('text', {
+        x: padL - 8, y: y + 15, 'text-anchor': 'end', fill: '#16334a',
+        'font-size': 11.5, 'font-weight': 650, 'font-family': 'system-ui,sans-serif'
+      }, row.label));
+      svg.append(svgEl('rect', { x: padL, y: y + 3, width: barMaxW, height: 16, rx: 4, fill: '#e8f1ee' }));
+      if (bw > 0) {
+        svg.append(svgEl('rect', { x: padL, y: y + 3, width: bw, height: 16, rx: 4, fill: '#00665a' }));
+      }
+      const stat = row.minutes + 'm (' + hrs + 'h) · ' + row.learners + (row.learners === 1 ? ' slip' : ' slips');
+      svg.append(svgEl('text', {
+        x: padL + barMaxW + 8, y: y + 15, fill: '#224658',
+        'font-size': 10.5, 'font-weight': 600, 'font-family': 'system-ui,sans-serif'
+      }, stat));
+    });
+    return svg;
+  }
+  function renderDiagnosticGrowthSvg(analytics) {
+    const diag = analytics.diagnostic;
+    const badgeHost = $('slip-msg-badges');
+    badgeHost.replaceChildren();
+    const chartRows = [];
+    if (diag.strands.length) {
+      if (diag.pairedCount > 0 || diag.formACount > 0 || diag.formBCount > 0) {
+        chartRows.push({
+          label: diag.pairedCount ? 'Paired (n=' + diag.pairedCount + ')' : 'A ' + diag.formACount + ' / B ' + diag.formBCount,
+          pre: diag.pairedCount > 0 ? diag.pairedPre : diag.overallPre,
+          post: diag.pairedCount > 0 ? diag.pairedPost : diag.overallPost,
+          delta: diag.pairedCount > 0 ? diag.pairedDelta : diag.overallDelta
+        });
+      }
+      for (const s of diag.strands) chartRows.push(s);
+    } else if (diag.formACount > 0 || diag.formBCount > 0) {
+      chartRows.push({
+        label: 'A ' + diag.formACount + ' / B ' + diag.formBCount,
+        pre: diag.overallPre,
+        post: diag.overallPost,
+        delta: diag.overallDelta
+      });
+      if (diag.pairedCount > 0) {
+        chartRows.push({
+          label: 'Paired (n=' + diag.pairedCount + ')',
+          pre: diag.pairedPre,
+          post: diag.pairedPost,
+          delta: diag.pairedDelta
+        });
+      }
+    }
+
+    const w = 460;
+    if (!chartRows.length) {
+      const svg = svgEl('svg', {
+        viewBox: '0 0 460 120',
+        role: 'img',
+        'aria-label': 'No practice scores with known scales.'
+      });
+      svg.append(svgEl('title', {}, 'No diagnostic scores in imported slips yet'));
+      svg.append(svgEl('rect', { x: 0, y: 0, width: 460, height: 120, fill: '#ffffff', rx: 6 }));
+      svg.append(svgEl('text', {
+        x: 230, y: 64, 'text-anchor': 'middle', fill: '#3a5866',
+        'font-size': 12.5, 'font-weight': 600, 'font-family': 'system-ui,sans-serif'
+      }, 'No practice scores with known scales.'));
+      return svg;
+    }
+
+    const rowH = 34, padT = 30, padL = 112, barMaxW = 205, h = padT + chartRows.length * rowH + 14;
+    const summaryText = chartRows.map(r => {
+      const dStr = r.delta === null ? 'no comparison' : ((r.delta >= 0 ? '+' : '') + r.delta + ' percentage points');
+      return r.label + ' · Form A ' + (r.pre === null ? '—' : r.pre + '%') + ', Form B ' + (r.post === null ? '—' : r.post + '%') + ' (' + dStr + ')';
+    }).join('; ');
+
+    const svg = svgEl('svg', {
+      viewBox: '0 0 ' + w + ' ' + h,
+      role: 'img',
+      'aria-label': 'Practice check scores. ' + summaryText
+    });
+    svg.append(svgEl('title', {}, 'Practice check scores · ' + summaryText));
+    svg.append(svgEl('rect', { x: 0, y: 0, width: w, height: h, fill: '#ffffff', rx: 6 }));
+
+    // Legend
+    svg.append(svgEl('rect', { x: padL, y: 8, width: 11, height: 11, rx: 2, fill: '#4f7087' }));
+    svg.append(svgEl('text', { x: padL + 16, y: 17, fill: '#16334a', 'font-size': 10.5, 'font-weight': 650, 'font-family': 'system-ui,sans-serif' }, 'Form A'));
+    svg.append(svgEl('rect', { x: padL + 122, y: 8, width: 11, height: 11, rx: 2, fill: '#00665a' }));
+    svg.append(svgEl('text', { x: padL + 138, y: 17, fill: '#16334a', 'font-size': 10.5, 'font-weight': 650, 'font-family': 'system-ui,sans-serif' }, 'Form B'));
+
+    chartRows.forEach((row, idx) => {
+      const y = padT + idx * rowH;
+      svg.append(svgEl('text', {
+        x: padL - 8, y: y + 17, 'text-anchor': 'end', fill: '#16334a',
+        'font-size': 11, 'font-weight': 650, 'font-family': 'system-ui,sans-serif'
+      }, row.label));
+      // Baseline bar
+      svg.append(svgEl('rect', { x: padL, y: y + 2, width: barMaxW, height: 10, rx: 3, fill: '#ebf1f4' }));
+      if (row.pre !== null) {
+        const bw = Math.max(4, Math.round((row.pre / 100) * barMaxW));
+        svg.append(svgEl('rect', { x: padL, y: y + 2, width: bw, height: 10, rx: 3, fill: '#4f7087' }));
+      }
+      // Post bar
+      svg.append(svgEl('rect', { x: padL, y: y + 15, width: barMaxW, height: 10, rx: 3, fill: '#e6f2ef' }));
+      if (row.post !== null) {
+        const pw = Math.max(4, Math.round((row.post / 100) * barMaxW));
+        svg.append(svgEl('rect', { x: padL, y: y + 15, width: pw, height: 10, rx: 3, fill: '#00665a' }));
+      }
+      const valText = (row.pre === null ? '—' : row.pre + '%') + (row.delta === null ? ' / ' : ' → ') + (row.post === null ? '—' : row.post + '%');
+      svg.append(svgEl('text', {
+        x: padL + barMaxW + 8, y: y + 11, fill: '#224658',
+        'font-size': 10, 'font-weight': 600, 'font-family': 'system-ui,sans-serif'
+      }, valText));
+      if (row.delta !== null) {
+        const dTxt = (row.delta > 0 ? '+' : '') + row.delta + ' pts';
+        const dFill = row.delta > 0 ? '#044d44' : (row.delta < 0 ? '#8a3309' : '#355362');
+        svg.append(svgEl('text', {
+          x: padL + barMaxW + 8, y: y + 24, fill: dFill,
+          'font-size': 10, 'font-weight': 750, 'font-family': 'system-ui,sans-serif'
+        }, dTxt));
+      }
+    });
+
+    // Only compare two practice checks from the same slip.
+    for (const row of chartRows) {
+      if (row.delta === null) continue;
+      const badge = document.createElement('span');
+      badge.className = 'slip-msg-badge' + (row.delta < 0 ? ' is-down' : (row.delta === 0 ? ' is-flat' : ''));
+      badge.textContent = row.label + ' · ' + (row.delta > 0 ? '+' : '') + row.delta + ' percentage points';
+      badgeHost.append(badge);
+    }
+    if (diag.pairedCount > 0) {
+      const msgBadge = document.createElement('span');
+      msgBadge.className = 'slip-msg-badge';
+      msgBadge.textContent = diag.pairedImproved + '/' + diag.pairedCount + ' paired slips scored higher on B';
+      badgeHost.append(msgBadge);
+    }
+    return svg;
+  }
+  function renderTvmHoursSvg(analytics) {
+    const buckets = analytics.tvmBuckets;
+    const maxCount = Math.max(1, ...buckets.map(b => b.count));
+    const w = 560, h = 198, padL = 36, padR = 24, padT = 38, padB = 42;
+    const plotW = w - padL - padR, plotH = h - padT - padB;
+    const slotW = plotW / buckets.length, barW = Math.min(76, Math.round(slotW * 0.56));
+    const summaryText = buckets.map(b => b.label + ': ' + b.count + ' (' + b.percent + '%)').join('; ');
+
+    const svg = svgEl('svg', {
+      viewBox: '0 0 ' + w + ' ' + h,
+      role: 'img',
+      'aria-label': 'Reported practice hours by slip. ' + summaryText
+    });
+    svg.append(svgEl('title', {}, 'Practice hours by slip · ' + summaryText));
+    svg.append(svgEl('rect', { x: 0, y: 0, width: w, height: h, fill: '#ffffff', rx: 6 }));
+
+    // Baseline axis
+    const baseY = padT + plotH;
+    svg.append(svgEl('line', { x1: padL, y1: baseY, x2: w - padR, y2: baseY, stroke: '#89a7a0', 'stroke-width': 1.5 }));
+
+    const fills = ['#6b8fa3', '#497e82', '#26726b', '#005a4f'];
+    buckets.forEach((b, idx) => {
+      const cx = Math.round(padL + idx * slotW + slotW / 2);
+      const bh = b.count > 0 ? Math.max(8, Math.round((b.count / maxCount) * plotH)) : 0;
+      const by = baseY - bh;
+      const x = Math.round(cx - barW / 2);
+      if (bh > 0) {
+        svg.append(svgEl('rect', {
+          x, y: by, width: barW, height: bh, rx: 5, fill: fills[idx],
+          stroke: idx === 3 ? '#003d36' : 'none', 'stroke-width': idx === 3 ? 1.5 : 0
+        }));
+      } else {
+        svg.append(svgEl('rect', { x, y: baseY - 3, width: barW, height: 3, rx: 1, fill: '#d3e2de' }));
+      }
+      // Value label strictly ABOVE every bar
+      svg.append(svgEl('text', {
+        x: cx, y: Math.max(16, by - 7), 'text-anchor': 'middle',
+        fill: idx === 3 ? '#004b42' : '#16334a',
+        'font-size': 11.5, 'font-weight': 750, 'font-family': 'system-ui,sans-serif'
+      }, b.count + ' (' + b.percent + '%)'));
+      // X-axis bucket label
+      svg.append(svgEl('text', {
+        x: cx, y: baseY + 19, 'text-anchor': 'middle',
+        fill: idx === 3 ? '#004b42' : '#214154',
+        'font-size': 11.5, 'font-weight': idx === 3 ? 750 : 650, 'font-family': 'system-ui,sans-serif'
+      }, b.label));
+      if (idx === 3) {
+        svg.append(svgEl('text', {
+          x: cx, y: baseY + 34, 'text-anchor': 'middle', fill: '#04554b',
+          'font-size': 9.8, 'font-weight': 700, 'font-family': 'system-ui,sans-serif'
+        }, 'Practice only'));
+      }
+    });
+    return svg;
+  }
+  function buildPracticeCsv(analytics) {
+    const rows = [
+      ['section', 'metric', 'count', 'percent', 'minutes', 'hours', 'form_a_pct', 'form_b_pct', 'change_points', 'tried', 'correct', 'accuracy_pct', 'mastered', 'due']
+    ];
+    const totalHrs = (analytics.totalMin / 60).toFixed(2);
+    const activeHrs = (analytics.activeMin / 60).toFixed(2);
+    const reached1hPct = analytics.count ? Math.round((analytics.reachedHour / analytics.count) * 100) : 0;
+
+    rows.push(['cohort_summary', 'Submitted practice slips', analytics.count, 100, analytics.totalMin, totalHrs, '', '', '', '', '', '', '', '']);
+    rows.push(['practice_source', 'Active app time', '', '', analytics.activeMin, activeHrs, '', '', '', '', '', '', '', '']);
+    for (const [label, mins] of [['Session timer', analytics.timerMin], ['Self-reported other practice', analytics.selfMin]]) {
+      rows.push(['practice_source', label, '', '', mins, (mins / 60).toFixed(2), '', '', '', '', '', '', '', '']);
+    }
+    if (analytics.legacyCount) {
+      rows.push(['excluded', 'Older logged minutes excluded for possible overlap', analytics.legacyCount, '',
+        analytics.legacyMin, (analytics.legacyMin / 60).toFixed(2), '', '', '', '', '', '', '', '']);
+    }
+    rows.push(['cohort_summary', 'Reached 1h+ study milestone', analytics.reachedHour, reached1hPct, '', '', '', '', '', '', '', '', '', '']);
+    rows.push(['cohort_summary', 'Slips reporting 10+ hours', analytics.tvmReadyCount, analytics.tvmReadyPct, '', '', '', '', '', '', '', '', '', '']);
+    rows.push(['cohort_summary', 'Domain Quick Lessons completed', analytics.quickLessons, '', '', '', '', '', '', '', '', '', '', '']);
+    rows.push(['cohort_summary', 'ESOL and LESLLA drills completed', analytics.esolDrillSum, '', '', '', '', '', '', '', '', '', '', '']);
+    rows.push(['cohort_summary', 'Digital Literacy modules completed', analytics.diglitDone, '', '', '', '', '', '', '', '', '', '', '']);
+    if (analytics.dateMin) {
+      rows.push(['cohort_summary', 'Slip date span (' + analytics.dateMin + ' to ' + analytics.dateMax + ')', analytics.count, '', '', '', '', '', '', '', '', '', '', '']);
+    }
+
+    for (const b of analytics.tvmBuckets) {
+      rows.push(['practice_hours', b.csvLabel, b.count, b.percent, '', '', '', '', '', '', '', '', '', '']);
+    }
+
+    for (const eng of analytics.engagementRows) {
+      const tr = analytics.trackTotals[eng.key];
+      const acc = tr && tr.tried > 0 ? Math.round((tr.correct / tr.tried) * 100) : '';
+      rows.push([
+        'track_engagement', eng.label, eng.learners,
+        analytics.count ? Math.round((eng.learners / analytics.count) * 100) : 0,
+        eng.minutes, (eng.minutes / 60).toFixed(2), '', '', '',
+        tr ? tr.tried : '', tr ? tr.correct : '', acc, tr ? tr.mastered : '', tr ? tr.due : ''
+      ]);
+    }
+    if (analytics.actTotals.hours > 0) {
+      rows.push(['track_engagement', 'Other / Hours', '', '', analytics.actTotals.hours, (analytics.actTotals.hours / 60).toFixed(2), '', '', '', '', '', '', '', '']);
+    }
+    for (const [tk, label] of [['cna', 'Maine CNA'], ['cdl', 'Maine Driver / CDL-B'], ['acc', 'ACCUPLACER']]) {
+      const tr = analytics.trackTotals[tk];
+      const acc = tr.tried > 0 ? Math.round((tr.correct / tr.tried) * 100) : '';
+      rows.push(['credential_track', label, '', '', '', '', '', '', '', tr.tried, tr.correct, acc, tr.mastered, tr.due]);
+    }
+
+    const d = analytics.diagnostic;
+    rows.push(['practice_check', 'Form A', d.formACount, '', '', '', d.overallPre ?? '', '', '', '', '', '', '', '']);
+    rows.push(['practice_check', 'Form B', d.formBCount, '', '', '', '', d.overallPost ?? '', '', '', '', '', '', '']);
+    rows.push(['practice_check', 'Slips excluded for missing score units', analytics.unscaled, '', '', '', '', '', '', '', '', '', '', '']);
+    rows.push([
+      'practice_check', 'Paired slips (A and B)', d.pairedCount,
+      d.pairedCount ? Math.round((d.pairedImproved / d.pairedCount) * 100) : '', '', '',
+      d.pairedPre ?? '', d.pairedPost ?? '', d.pairedDelta ?? '', '', '', '', '', ''
+    ]);
+    for (const s of d.strands) {
+      rows.push([
+        'diagnostic_strand', s.label, s.count, '', '', '',
+        s.pre ?? '', s.post ?? '', s.delta ?? '', '', '', '', '', ''
+      ]);
+    }
+    rows.push([
+      'scope', 'Counts submissions for voluntary practice only. No attendance, eligibility or formal gains. Visits may overlap.',
+      '', '', '', '', '', '', '', '', '', '', '', ''
+    ]);
+
+    return rows.map(r => r.map(csvSafeCell).join(',')).join('\r\n') + '\r\n';
+  }
+  function exportPracticeCsv() {
+    if (!importedSlips.length) {
+      setSlipNotice('Import at least one study summary slip before exporting practice totals.', true);
+      return;
+    }
+    const analytics = computeCohortAnalytics();
+    const csvText = buildPracticeCsv(analytics);
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(new Blob([csvText], { type: 'text/csv;charset=utf-8' }));
+    link.href = url;
+    link.download = 'PAE-pilot-practice-summary.csv';
+    document.body.append(link);
+    try {
+      link.click();
+      setSlipNotice('Exported a practice summary for ' + analytics.count + (analytics.count === 1 ? ' slip.' : ' slips.'));
+    } finally {
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+  }
+  function renderSlipRollup() {
+    const section = $('slip-rollup');
+    const out = $('slip-output');
+    const emptyNote = $('slip-empty-note');
+    const hasSlips = importedSlips.length > 0;
+    section.classList.toggle('is-empty', !hasSlips);
+    out.hidden = !hasSlips;
+    emptyNote.hidden = hasSlips;
+    if (!hasSlips) {
+      $('slip-kpis').replaceChildren();
+      $('slip-tvm-summary').textContent = '';
+      $('slip-chart-tracks').replaceChildren();
+      $('slip-chart-diagnostic').replaceChildren();
+      $('slip-msg-badges').replaceChildren();
+      $('slip-chart-tvm').replaceChildren();
+      $('slip-activities').replaceChildren();
+      $('slip-tracks-body').replaceChildren();
+      $('slip-list').replaceChildren();
+      return;
+    }
+
+    const analytics = computeCohortAnalytics();
+    const { activeMin, totalMin, sessions, quickLessons, esolDrillSum, diglitDone, reachedHour, actTotals, trackTotals } = analytics;
 
     const kpis = $('slip-kpis');
     kpis.replaceChildren();
     const activeHrs = (activeMin / 60).toFixed(1);
     for (const [big, label] of [
-      [String(importedSlips.length), 'Verified slips (' + reachedHour + ' reached ≥1 hr)'],
-      [activeMin + ' min (' + activeHrs + ' hr)', 'Active timer study (' + totalMin + ' total min · ' + sessions + ' sessions)'],
+      [String(importedSlips.length), 'Imported slips (' + reachedHour + ' reached ≥1 hr)'],
+      [activeMin + ' min (' + activeHrs + ' hr)', 'Active app time (' + totalMin + ' total min · ' + sessions + ' log entries)'],
       [String(quickLessons), 'Domain Quick Lessons completed'],
       [esolDrillSum + ' ESOL · ' + diglitDone + ' DigLit', 'ESOL/LESLLA drills & DigLit modules']
     ]) {
@@ -624,6 +1201,21 @@ fieldset .grid{margin-top:.35rem}
       card.append(st, sp);
       kpis.append(card);
     }
+
+    const totalCohortHrs = (totalMin / 60).toFixed(1);
+    $('slip-tvm-summary').textContent = 'Practice only · ' + analytics.tvmReadyCount + ' of ' + analytics.count +
+      ' slips (' + analytics.tvmReadyPct + '%) report 10+ hours · ' + totalCohortHrs + ' total hours. ' +
+      activeMin + ' active min · ' + analytics.timerMin + ' timer min · ' + analytics.selfMin + ' self-reported min.' +
+      (analytics.legacyCount ? ' On ' + analytics.legacyCount + ' older slip(s), ' + analytics.legacyMin +
+        ' logged minutes were excluded because they may overlap active time.' : '') +
+      (analytics.unscaled ? ' Scores omitted on ' + analytics.unscaled + ' slips with no scale.' : '') +
+      ' Counts refer to slips. No attendance or eligibility is established.';
+    const tracksHost = $('slip-chart-tracks');
+    tracksHost.replaceChildren(renderTrackEngagementSvg(analytics));
+    const diagHost = $('slip-chart-diagnostic');
+    diagHost.replaceChildren(renderDiagnosticGrowthSvg(analytics));
+    const tvmHost = $('slip-chart-tvm');
+    tvmHost.replaceChildren(renderTvmHoursSvg(analytics));
 
     const actBox = $('slip-activities');
     actBox.replaceChildren();
@@ -657,7 +1249,8 @@ fieldset .grid{margin-top:.35rem}
       const li = document.createElement('li');
       const drills = SLIP_DRILL_KEYS.reduce((acc, k) => acc + (slip.esolDrills[k] || 0), 0);
       const info = document.createElement('span');
-      info.textContent = slip.verificationCode + ' · ' + slip.date + ' · ' + slip.activeMinutes + ' active min · ' + slip.lessonsCompleted + ' lessons · ' + drills + ' drills';
+      info.textContent = slip.verificationCode + ' · ' + slip.date + ' · ' + countedMinutes(slip) + ' total min · ' + slip.activeMinutes + ' active min · ' + slip.lessonsCompleted + ' lessons · ' + drills + ' drills' +
+        (!slip.visit && slip.loggedMinutes ? ' · ' + slip.loggedMinutes + ' older logged min excluded' : '');
       const rm = document.createElement('button');
       rm.type = 'button';
       rm.className = 'secondary';
@@ -665,6 +1258,7 @@ fieldset .grid{margin-top:.35rem}
       rm.setAttribute('aria-label', 'Remove slip ' + slip.verificationCode);
       rm.addEventListener('click', () => {
         importedSlips.splice(idx, 1);
+        renderSlipUpdates();
         setSlipNotice('Removed slip ' + slip.verificationCode + '.');
         slipPrivacy.textContent = '';
         renderSlipRollup();
@@ -972,10 +1566,12 @@ fieldset .grid{margin-top:.35rem}
   const slipQrVideo = $('slip-qr-video');
   let qrStream = null;
   let qrRaf = 0;
-  let qrScanning = false;
+  // Ignore delayed camera permissions, scans and file reads after a handoff.
+  let qrRun = 0;
+  let slipBatch = 0;
 
   function stopSlipQrCamera() {
-    qrScanning = false;
+    qrRun++;
     if (qrRaf) { cancelAnimationFrame(qrRaf); qrRaf = 0; }
     if (qrStream) {
       for (const track of qrStream.getTracks()) track.stop();
@@ -985,17 +1581,67 @@ fieldset .grid{margin-top:.35rem}
     if (slipQrCamera) slipQrCamera.hidden = true;
   }
 
+  // Link revisions only inside one open visit. A match never replaces an earlier slip silently.
+  function receiveSlip(verified) {
+    const { visit } = verified.slip;
+    if (importedSlips.some(x => x.digest === verified.digest || x.update?.digest === verified.digest)) return 'duplicate';
+    const earlier = visit && importedSlips.find(x => x.slip.visit === visit);
+    if (earlier) {
+      if (earlier.update) throw Error('Review the pending update for this visit first');
+      earlier.update = verified;
+      renderSlipUpdates();
+      return 'update';
+    }
+    if (importedSlips.length >= 100) throw Error('limit of 100 slips reached');
+    importedSlips.push(verified);
+    return 'added';
+  }
+  function renderSlipUpdates() {
+    const host = $('slip-updates');
+    host.replaceChildren();
+    for (const entry of importedSlips) {
+      if (!entry.update) continue;
+      const proposed = entry.update;
+      const info = document.createElement('p');
+      const describe = slip => slip.verificationCode + ' (' + slip.date + ', ' + slip.totalMinutes + ' minutes, ' + slip.lessonsCompleted + ' lessons)';
+      info.textContent = 'Same visit. Current slip ' + describe(entry.slip) + '. Incoming slip ' + describe(proposed.slip) +
+        '. Only the current one counts until you choose.';
+      const actions = document.createElement('div');
+      actions.className = 'btns';
+      for (const replace of [false, true]) {
+        const action = document.createElement('button');
+        action.type = 'button';
+        action.textContent = (replace ? 'Replace with ' + proposed.slip.verificationCode : 'Keep ' + entry.slip.verificationCode);
+        action.addEventListener('click', () => {
+          if (entry.update !== proposed) return;
+          delete entry.update;
+          if (replace) Object.assign(entry, proposed);
+          renderSlipUpdates();
+          renderSlipRollup();
+          setSlipNotice('Kept one slip for this visit · ' + entry.slip.verificationCode + '.');
+          (host.querySelector('button') || $('import-slip-qr')).focus();
+        });
+        actions.append(action);
+      }
+      host.append(info, actions);
+    }
+    host.hidden = !host.childElementCount;
+  }
   function importSlipQrString(rawText, sourceLabel = 'QR code') {
     const existingCount = importedSlips.length;
     try {
-      if (importedSlips.length >= 100) throw Error('limit of 100 slips reached');
       const verified = decodeCompactSlipQr(rawText);
-      if (importedSlips.some(item => item.digest === verified.digest)) {
+      const outcome = receiveSlip(verified);
+      if (outcome === 'update') {
+        slipPrivacy.textContent = '';
+        setSlipNotice('Update from the same visit. Review the two slips below before replacing.');
+        return true;
+      }
+      if (outcome === 'duplicate') {
         slipPrivacy.textContent = '';
         setSlipNotice('Skipped 1 duplicate slip. 0 new valid slips added (' + existingCount + (existingCount === 1 ? ' existing slip kept).' : ' existing slips kept).'), true);
         return false;
       }
-      importedSlips.push(verified);
       slipPrivacy.textContent = '';
       setSlipNotice('Verified and added 1 study summary slip from ' + sourceLabel + ' (' + verified.slip.verificationCode + ').');
       renderSlipRollup();
@@ -1031,21 +1677,31 @@ fieldset .grid{margin-top:.35rem}
       if (slipQrInput) slipQrInput.focus();
       return;
     }
+    const run = qrRun;
+    slipQrCamera.hidden = false;
+    slipQrVideo.hidden = true;
+    setSlipNotice('Waiting for camera access. You can stop and paste a QR code instead.');
     try {
-      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-      slipQrVideo.srcObject = qrStream;
-      slipQrCamera.hidden = false;
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      if (run !== qrRun) {
+        for (const track of stream.getTracks()) track.stop();
+        return;
+      }
+      qrStream = stream;
+      slipQrVideo.srcObject = stream;
+      slipQrVideo.hidden = false;
       await slipQrVideo.play();
-      qrScanning = true;
+      if (run !== qrRun) return;
       slipPrivacy.textContent = '';
       setSlipNotice('Camera ready. Hold a printed Waitlist Study Summary Slip QR code steady in view.');
       let lastTick = 0;
       const tick = async now => {
-        if (!qrScanning) return;
+        if (run !== qrRun) return;
         if (now - lastTick >= 180 && slipQrVideo.readyState >= 2) {
           lastTick = now;
           try {
             const codes = await detector.detect(slipQrVideo);
+            if (run !== qrRun) return;
             for (const code of codes || []) {
               const raw = String(code && code.rawValue || '').trim();
               if (raw) {
@@ -1056,10 +1712,11 @@ fieldset .grid{margin-top:.35rem}
             }
           } catch (_) { /* continue scanning */ }
         }
-        if (qrScanning) qrRaf = requestAnimationFrame(tick);
+        if (run === qrRun) qrRaf = requestAnimationFrame(tick);
       };
       qrRaf = requestAnimationFrame(tick);
     } catch (_) {
+      if (run !== qrRun) return;
       stopSlipQrCamera();
       slipPrivacy.textContent = '';
       setSlipNotice('Camera access was unavailable or denied. Paste a scanned PAE1| QR code below or import the slip .json file.', true);
@@ -1072,7 +1729,19 @@ fieldset .grid{margin-top:.35rem}
     setNotice('');
     render();
   });
-  $('print').addEventListener('click', () => window.print());
+  $('print').addEventListener('click', () => {
+    document.body.classList.remove('print-cohort-only');
+    window.print();
+  });
+  $('export-slips-csv').addEventListener('click', exportPracticeCsv);
+  $('print-cohort-summary').addEventListener('click', () => {
+    if (!importedSlips.length) return;
+    document.body.classList.add('print-cohort-only');
+    window.print();
+  });
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('print-cohort-only');
+  });
   $('save-totals').addEventListener('click', saveTotals);
   $('load-totals').addEventListener('click', () => fileInput.click());
   $('load-slips').addEventListener('click', () => slipInput.click());
@@ -1091,12 +1760,19 @@ fieldset .grid{margin-top:.35rem}
       $('import-slip-qr').click();
     }
   });
-  window.addEventListener('pagehide', stopSlipQrCamera);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopSlipQrCamera(); });
+  function pauseSlipCamera() {
+    if (slipQrCamera.hidden) return;
+    stopSlipQrCamera();
+    setSlipNotice('Camera stopped. Choose Scan Slip QR to try again.');
+  }
+  window.addEventListener('pagehide', pauseSlipCamera);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pauseSlipCamera(); });
   $('clear-slips').addEventListener('click', () => {
     stopSlipQrCamera();
-    if (!importedSlips.length) return;
+    slipBatch++;
     importedSlips.length = 0;
+    renderSlipUpdates();
+    slipQrInput.value = '';
     setSlipNotice('Cleared all imported study summary slips.');
     slipPrivacy.textContent = '';
     renderSlipRollup();
@@ -1105,30 +1781,35 @@ fieldset .grid{margin-top:.35rem}
     const files = Array.from(event.target.files || []);
     event.target.value = '';
     if (!files.length) return;
+    const batch = slipBatch;
     const existingCount = importedSlips.length;
     let added = 0;
     let dupes = 0;
+    let updates = 0;
     const rejected = [];
     const piiBlocked = [];
-    for (const file of files) {
-      if (importedSlips.length >= 100) {
-        rejected.push('limit of 100 slips reached');
-        break;
-      }
+    for (const [index, file] of files.entries()) {
       try {
         if (file.size > 32768) throw Error('File exceeds 32 KB');
-        const parsed = JSON.parse(await file.text());
+        const text = await file.text();
+        if (batch !== slipBatch) return;
+        const parsed = JSON.parse(text);
         const verified = validateSlipPayload(parsed);
-        if (importedSlips.some(item => item.digest === verified.digest)) {
+        const outcome = receiveSlip(verified);
+        if (outcome === 'update') {
+          updates += 1;
+          continue;
+        }
+        if (outcome === 'duplicate') {
           dupes += 1;
           continue;
         }
-        importedSlips.push(verified);
         added += 1;
       } catch (err) {
-        const label = file.name ? file.name : 'file';
+        if (batch !== slipBatch) return;
+        const label = 'File ' + (index + 1);
         if (err && err.pii) piiBlocked.push(label + ': ' + err.message);
-        else rejected.push(label + ': ' + (err && err.message ? err.message : 'invalid slip'));
+        else rejected.push(label + ': ' + (err instanceof SyntaxError ? 'invalid JSON' : err?.message || 'invalid slip'));
       }
     }
     slipPrivacy.textContent = piiBlocked.length
@@ -1136,6 +1817,7 @@ fieldset .grid{margin-top:.35rem}
       : '';
     const parts = [];
     if (added) parts.push('Verified and added ' + added + (added === 1 ? ' study summary slip.' : ' study summary slips.'));
+    if (updates) parts.push('Review ' + updates + ' same-visit update(s) below. Only the earlier slips count.');
     if (dupes) parts.push('Skipped ' + dupes + (dupes === 1 ? ' duplicate slip.' : ' duplicate slips.'));
     if (rejected.length) parts.push('Rejected ' + rejected.length + ': ' + rejected.join('; ') + '.');
     if (!added && existingCount > 0) {

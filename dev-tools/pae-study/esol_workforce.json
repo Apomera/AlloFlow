@@ -142,27 +142,27 @@
       "group": "esol",
       "level": 1,
       "trackLabel": "ESOL Level 1 · Foundations",
-      "title": "Riding the Portland METRO Bus & Asking Directions",
-      "goal": "Ask which bus goes to your destination, confirm the fare, and recognize stop announcements.",
+      "title": "A bus ride to school · Practice story",
+      "goal": "Listen for the bus number, the length of the ride and how to ask for a stop. This story is for practice. Check your own route before you travel.",
       "vocab": [
         [
           "Bus stop",
-          "The marked sign where passengers wait to board the bus."
+          "A place where you get on or off the bus."
         ],
         [
-          "Fare",
-          "The ticket price you pay when boarding transit."
+          "Ride",
+          "A trip on a bus or in a car."
         ],
         [
-          "Transfer",
-          "Changing from one bus route to another route."
+          "About",
+          "Close to a number. About 15 minutes can mean 14, 15 or 16 minutes."
         ],
         [
-          "Next stop",
-          "The upcoming street or building where the bus will pause."
+          "Cord",
+          "A thin rope. On this bus, you pull it to ask for a stop."
         ]
       ],
-      "passage": "Excuse me, does Bus Route 2 go to Portland Adult Education on Casco Street? Yes, it stops right near the Monument Square library. The ride takes about fifteen minutes. Pull the yellow cord before your stop to tell the driver.",
+      "passage": "I take Bus 2 to school. The ride takes about fifteen minutes. I pull the yellow cord before my stop.",
       "questions": [
         {
           "prompt": "How long does the Route 2 bus ride take?",
@@ -175,10 +175,10 @@
           "answerIndex": 3,
           "explanation": "The speaker says the ride takes about fifteen minutes.",
           "choiceRationales": [
-            "Five minutes is one-third of the travel time described in the dialogue; the speaker gives a longer quarter-hour estimate to Monument Square.",
-            "Thirty minutes doubles the travel duration stated by the rider, who estimates the trip takes only half as long.",
-            "A full hour far exceeds the local Route 2 trip length to Casco Street; the speaker gives a much shorter estimate.",
-            "Correct. The speaker confirms that Route 2 goes near Casco Street and takes roughly fifteen minutes from that stop."
+            "Five is 5. Listen for the ending in fifteen, 15.",
+            "Thirty is 30. The ride in the story is shorter.",
+            "One hour is 60 minutes. Listen for how many minutes the rider says.",
+            "Yes. The rider says about fifteen minutes. Fifteen is 15."
           ]
         },
         {
@@ -190,19 +190,19 @@
             "Call out loudly from the back seat"
           ],
           "answerIndex": 1,
-          "explanation": "Pulling the yellow cord alerts the driver to stop at the next bus stop.",
+          "explanation": "In this story, the rider pulls the yellow cord before the stop.",
           "choiceRationales": [
-            "Standing in the doorway while a transit bus is moving is unsafe and does not activate the passenger stop-request bell for the driver.",
-            "Correct. Pulling the yellow cord ahead of your destination rings the bell and signals the METRO driver to pull over at the upcoming bus stop.",
-            "Tapping on window glass will not trigger the bus stop indicator and may go completely unheard over traffic and engine noise.",
-            "Shouting from the back of a crowded bus can distract the driver and is unreliable compared with using the installed yellow pull cord."
+            "Standing by the door does not ring the bell. What does the rider pull?",
+            "Yes. Pull the cord before your stop so the driver has time to stop.",
+            "The rider uses something yellow. Listen for the word cord.",
+            "The rider pulls the cord. There is no need to shout."
           ]
         }
       ],
       "shadowing": [
-        "Excuse me, does this bus go to Monument Square?",
-        "How much is the bus fare today?",
-        "Thank you very much for your help."
+        "Does this bus go to my school?",
+        "How long is the ride?",
+        "Please tell me when to get off."
       ]
     },
     {

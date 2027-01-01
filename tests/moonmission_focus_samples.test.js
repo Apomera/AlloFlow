@@ -150,6 +150,16 @@ describe('Moon Mission sample bag', () => {
   const P = () => { loadTool(FILE, ID); return window.MoonMissionPure; };
   const rock = (i, name) => ({ key: 'sample:' + i, name, type: 'x', icon: '', fact: '' });
 
+  it('points toward the sample in the wearer’s view, including after turning across north', () => {
+    const { evaBearing } = P();
+    expect(evaBearing(0, -4, 0)).toBe(0);
+    expect(evaBearing(4, 0, 0)).toBe(90);
+    expect(evaBearing(-4, 0, 0)).toBe(-90);
+    expect(evaBearing(-4, 0, Math.PI / 2)).toBe(0);
+    expect(evaBearing(4, 0, -Math.PI / 2)).toBe(0);
+    expect(evaBearing(0, -4, 3 * Math.PI / 2)).toBe(-90);
+  });
+
   it('counts distinct rock types: a re-collected rock and the traverse specimen do not count', () => {
     const pure = P();
     const four = [rock(0, 'Anorthosite'), rock(1, 'Basalt'), rock(2, 'Breccia'), rock(3, 'Regolith Core')];

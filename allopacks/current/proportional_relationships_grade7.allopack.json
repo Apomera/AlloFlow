@@ -1013,7 +1013,7 @@
             "content": "Table: (1,3), (2,6), (4,12)",
             "categoryId": "pr-yes",
             "image": "data:image/webp;base64,UklGRrgGAABXRUJQVlA4IKwGAAAQNACdASoYARgBPpVKoEylpDulojaI03ASiWduy+gVAAXeRRymBIDu0/6Ett1z7vpe9ADpNefV/cD4af8Lkmnne0b9RySTb2GLq0hkXjl1Bw5YlC4tVw0wepe6ULi1XDTB6jY9jYNWwhXmdBkxR+6/wNQgqTj1XmCGhS+RaeJz5MPdVQPNOjWRRj4BJhAGF9RtVMZHCtx2xt89zY6BOqR9XDCyUJm1rOqrdPNftekSiS0CH0rZ7e+AASE2raLF4gf6mHKXyslRrtRqT2OQh5llthiNqql7F/jFL4h1qkIFtVSRNE5dM4j6FNnnBAXyHvArmmykoXmh0aezXQbfdz1vbRa3dg3aBtBo7r5UzCvYZuebrUNLIt1pRce+FTIB9Tiw5PvlaqYqa82cNUjnreq3bhUP80ywGUvddcCPzp394RX6oo2OmHIRYYiMI8spfOnzn+pbykikcKOQAnWQVBlcwr50+dO/vCEx7xhF0tbXbHAEaAJuoH4CbqB5fq4AecWCXdzJpVZLcMe92zeLln0Go2YoFP4pUR5QuLVcNMHqXulC4tVw0wegAAD+/S+Sqsj4KFbwALJwAACw5AqihbafmyrHNOO97vGbIbOgZ0ZrL/IPS+Rs0yL7knMX1IcnK+Z02C7kFxtX2TsPiCVZGYvy/f8LvXmo5guOxk4Lo64iCuXorP3Kdxwc6xXegd5yrDAcbUKa8AV6k1Harxoion9yQy7CdfyUXrLTWRzXfJtH8qS69VNZXv5AaAQAepGpXPnU/J5/Gv0o7i9QdSY8ccSlTOP7EHK6ejkPifcBYT++79becvBQOlyqxzqdH/lzdnRafkPND9KHKlBlW3ZU8uWLEUburHQBT5mLl+2+7vVne5MdiLx0nGFZpkiHuzyVfV/U16c7IXedVZYSddK9gfrRPwqmNLLgpd3LPPw4GRniTCiBBT5OF7FIVBDy6jCCMyAWZOEgQCRWg6VGCHIDIZ2A0hNd1u11fGJ9gJB0EOYtf4zhdPMmcI6rbe/Gw/J3l8uut2ws1l1qANr5uyfn12atiwnZdbciTAuMUvR8WqDHfTmPi42KcJwSyjmWFLu54SDnBGcOWVCYeepDGHIvFiboy2/Xq5ZmVQBsafebNV6Rpu8hyWYrDtuRlMRw+oqav+3EQq/dDeeHv0JeyMVJTg5cleYF8Rrw1EEKl5tzAalWc57cyBZOXKteyJZQvKLRu7dByDNSUITOBwSOZFR8yjoFMDzEL3njwCE2lxvOHddI62rrtpIwp4Q09cQbDevuwXwPh3/17XW6H/P1tKwUKdLngjsf6f+JYomtEUWZTw+SSNbxNkW90tml7HBU4cVYgb9r69Nncer5jKo7ajhfntmmJSRMDzxYowyZdDDPzt6wBZaczh4hDHxl9T442NjE0cRoOgO35D5dDNR4VyiwIi8J3BTh+CfQ4DV9VUi0q+ZU27eANQ/XJFCU/4wRD2E/0d/rad/k3aCzQTYDlCWhl71aoMxLaqx7si+f2+cPm+XTW5xqakXOuX+Q4uPBHy588HB49J3IKiy84+2GU3vY5vnvrFBA6BF5f2Ayc/LKtPxdhKnrOIvgHyFTJ1y3Algr4D/5YOTP927rs0bB4osQuNM+vVvY65MGfiMpGT5wrb4A3k7zOosqRb9vEZq2rL5nFkMoY20w9BKwwYPz5RUB1fJP0eVDYH8+LMZ/mUx4fwKyEBTG1xIlLhaEcG2y4rG2Sh5+aKJQaQHrG/+x/KuQ3UbfT04mmYqqVdsrGOg+fiuhlxXdOeXDS7GURwVanu/24JvHawLn0OT4LLFKoIheInbp9YLuyDoqbu/sRMKzZN3yoa7c0y0MJ0jvGjB93/Rb+rBskmql1ETB2gYOJtopnWMF3WPtey+VgTMhZMzJ+FPOYZZq2l5nsWZM3blbHMZpJHYILMjUhb4EiriH9v3h3eGJ3CJzEnwxRDCIodH82e2gsF8dXq7LpGzhgFYou/I1ns9uMHJlhs8KKtskjorZyqK2fMV/VHtVoXbRHYyP+p3mlxLXzpkpGY99NoYJWiJJP8pMfZDJQx5liQkJghO7F8hmr/GRv9onZ6fQIbaVKDcUXDdTIcMwF+PgYT+V+K36b9uwn05EntnlwJmP818P1Oi31BjeF3/y9mc5AZwVB4AMtKGuagx31J2R1baLW4wsW1YYpvdiPSNXPHNpNZzID3mF7ka4AZawxMcb6qQPEVfjt1JXMbE9hM6ocOUKRZmxxhyrXxdh+EhbqBZ4c89kb12gZHAAAAAAAAAAAAAA",
-            "imageAlt": "A rising teal graph line passes through the origin with three red points plotted at increasing equal ratios along the line.",
+            "imageAlt": "A straight line rises from the origin. Three red dots mark the points in the table.",
             "imageAltHash": "img-1sn-6e269c08",
             "imageAltSource": "vision",
             "imageDecorative": false
@@ -1043,7 +1043,7 @@
             "content": "y = 2x + 5",
             "categoryId": "pr-no",
             "image": "data:image/webp;base64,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",
-            "imageAlt": "A rising teal graph line crosses the vertical axis at 5 on a coordinate grid with no plotted points.",
+            "imageAlt": "A straight line slopes upward from left to right. It crosses the vertical axis five grid spaces above zero.",
             "imageAltHash": "img-1rj-7718111d",
             "imageAltSource": "vision",
             "imageDecorative": false
@@ -1093,7 +1093,7 @@
             "content": "Distance traveled from the start at a constant 60 miles per hour",
             "categoryId": "pr-yes",
             "image": "data:image/webp;base64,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",
-            "imageAlt": "A small blue car driving steadily along a straight sunlit highway framed by evergreen trees beneath a simple tick-marked speedometer dial.",
+            "imageAlt": "A blue car is on a straight road. Above it, a needle points to a mark on a speedometer.",
             "imageAltHash": "img-6sz-5205f768",
             "imageAltSource": "vision",
             "imageDecorative": false
@@ -1120,7 +1120,13 @@
             ],
             "correctAnswer": "Equal y/x for nonzero x; any x = 0 row must have y = 0",
             "conceptLabel": "proportionality test",
-            "studyKey": "question-5a153c6598"
+            "studyKey": "question-5a153c6598",
+            "optionFeedback": [
+              "Try a table that adds the same fixed fee to every bill. Can the totals increase without having a constant ratio?",
+              "A distance and a time can be proportional even though their units differ. What calculation would test each pair?",
+              "One amount could always be larger by a fixed amount. Does that give the same multiplier in every row?",
+              "One multiplier must turn every input into its output. Division checks nonzero inputs, and multiplying zero always gives zero."
+            ]
           },
           {
             "type": "mcq",
@@ -1133,7 +1139,13 @@
             ],
             "correctAnswer": "6",
             "conceptLabel": "identifying the constant",
-            "studyKey": "question-bdf22ab767"
+            "studyKey": "question-bdf22ab767",
+            "optionFeedback": [
+              "The equation multiplies every input by 6. That fixed multiplier is the constant of proportionality.",
+              "The input can change from row to row. Which part of the equation stays fixed as the input changes?",
+              "The output changes with the input. Which number tells you how to get from one to the other?",
+              "Substituting zero gives one point on the graph. What multiplier works for all the other points as well?"
+            ]
           },
           {
             "type": "mcq",
@@ -1146,7 +1158,13 @@
             ],
             "correctAnswer": "A rising straight line through the origin (0, 0)",
             "conceptLabel": "proportional graphs",
-            "studyKey": "question-93549d8eff"
+            "studyKey": "question-93549d8eff",
+            "optionFeedback": [
+              "A curve changes its steepness. What would the same change in x do to y each time in a proportional relationship?",
+              "A fixed positive rate makes the line rise steadily. Multiplying an input of zero by that rate gives zero.",
+              "What would the output be at zero on this line? Compare that with multiplying zero by a constant.",
+              "A flat line has no rise as x increases. Does that fit a positive multiplier?"
+            ]
           },
           {
             "type": "mcq",
@@ -1159,7 +1177,13 @@
             ],
             "correctAnswer": "Yes, constant is 4.5",
             "conceptLabel": "finding the constant",
-            "studyKey": "question-5aa86b9acd"
+            "studyKey": "question-5aa86b9acd",
+            "optionFeedback": [
+              "You found the step between the inputs. Try dividing the output in one pair by its input.",
+              "Check all three quotients in the same order. Do 9 ÷ 2 and 18 ÷ 4 actually differ?",
+              "Each output divided by its input gives 4.5. One multiplier works for all three pairs.",
+              "Nine is the first output. How many input units does that output go with?"
+            ]
           },
           {
             "type": "mcq",
@@ -1172,7 +1196,13 @@
             ],
             "correctAnswer": "When x is 0, y is 2, not 0 — it does not pass through the origin",
             "conceptLabel": "why not proportional",
-            "studyKey": "question-5bda34ac44"
+            "studyKey": "question-5bda34ac44",
+            "optionFeedback": [
+              "The extra 2 gives a starting value of 2. A proportional rule would give an output of zero for an input of zero.",
+              "A proportional rule also takes an input. Compare this equation with the simpler rule y = 3x.",
+              "An odd number can be a constant multiplier. Which term in the equation is added after multiplying?",
+              "Try dividing the output by the input for two different nonzero inputs. Does the extra term affect both ratios equally?"
+            ]
           },
           {
             "type": "shortAnswer",

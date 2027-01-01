@@ -195,6 +195,7 @@
   var SVG_NS = (doc.querySelector('.brand svg') || doc.documentElement).namespaceURI;
   var svg = function (tag, attrs, text) {
     var node = doc.createElementNS(SVG_NS, tag);
+    if (tag === 'svg') node.setAttribute('focusable', 'false');
     Object.keys(attrs || {}).forEach(function (name) { node.setAttribute(name, attrs[name]); });
     if (text != null) node.textContent = text;
     return node;
@@ -735,7 +736,11 @@
     if (file && Number(file.size) > reader.MAX_BYTES) return Promise.reject(new Error('too_big'));
     if (file && file._bytes) {
       if (file._bytes.byteLength > reader.MAX_BYTES) return Promise.reject(new Error('too_big'));
-      try { return Promise.resolve(new TextDecoder('utf-8').decode(file._bytes)); }
+      try {
+        if (typeof TextDecoder === 'function') return Promise.resolve(new TextDecoder('utf-8').decode(file._bytes));
+        // Embedded readers can support FileReader without TextDecoder.
+        file = new Blob([file._bytes]);
+      }
       catch (_) { return Promise.reject(new Error('unreadable')); }
     }
     return new Promise(function (done, fail) {
@@ -2264,6 +2269,87 @@
     say(text);
   }
 
+  // A single return has a different first question from a class comparison.
+  // Use the reader's normalized counts and published rate, including its
+  // decision to withhold a rate. Never calculate a speed from a short run.
+  function drawOneReturn() {
+    var prior = $('single-return');
+    if (prior) prior.remove();
+    var heading = doc.querySelector('#state-results .results-head');
+    if (!heading || model.count !== 1 || model.learners.length !== 1) return;
+    var learner = model.learners[0];
+    var s = learner.sessions && learner.sessions[0];
+    if (!s || s.integrity === 'changed' || s.conflict || !s.summary) return;
+    var sums = s.summary;
+    var mathRate = s.measure === 'math_dcpm' && s.score;
+    var activities = s.byActivity || [];
+    var practice = s.mode === 'practice' && sums.given > 0 && sums.attempted > 0 && activities.some(function (a) {
+      return /^(?:vocab_|comp_|morph_|gram_|maze|manip_|math_|symbol_runner|word_chain|spelling|isolation|blending|segmentation|mapping|orthography)/.test(a.activity);
+    });
+    if (!mathRate && !practice) return;
+    var card = el('section', 'single-return no-print');
+    card.id = 'single-return';
+    card.setAttribute('aria-labelledby', 'single-return-title');
+    var title = el('h3', '', learner.label + ' · ' + (s.title || s.measureName || 'Practice'));
+    title.id = 'single-return-title';
+    if (practice && activities.every(function (a) { return !a.graded || /^vocab_/.test(a.activity); })) {
+      var words = Object.create(null);
+      (s.items || []).forEach(function (item) {
+        if (item.word && !item.practice && /^vocab_/.test(item.activity)) words[String(item.word).trim().toLowerCase()] = true;
+      });
+      var distinct = Object.keys(words).length;
+      if (distinct) title.textContent += ' · ' + count(distinct, 'word') + ', ' + count(sums.given, 'question');
+    }
+    var stats = el('dl', 'return-stats');
+    function metric(label, value, detail) {
+      var cell = el('div');
+      add(cell, el('dt', '', label), el('dd', 'return-number', value));
+      if (detail) add(cell, el('dd', 'return-description', detail));
+      stats.appendChild(cell);
+    }
+    var takeaway = '';
+    if (mathRate) {
+      var check = s.score;
+      var correct = check.itemsCorrect, attempted = check.itemsAttempted;
+      if (typeof correct === 'number' && attempted > 0) {
+        metric('Answer accuracy', Math.round(100 * correct / attempted) + '%', correct + ' of ' + attempted + ' questions right');
+      }
+      var timed = typeof s.value === 'number' && !check.noScore;
+      var reason = check.noScore === 'too_fast' ? 'Finished in under 20 seconds' :
+        (s.untimed || check.noScore === 'untimed_no_rate') ? 'Untimed check' : noScoreShort(check.noScore);
+      metric('Fluency rate', timed ? String(s.value) : 'No rate', timed ? unitFor(s.value, s.unitName) : reason);
+      if (typeof check.elapsedS === 'number' && check.elapsedS > 0) {
+        metric('Time used', Math.round(check.elapsedS * 10) / 10 + ' s', check.prorated ? 'Rate adjusted to one minute' : '');
+      }
+      if (check.noScore === 'too_fast') takeaway = 'Use the answers to review mistakes. For a fluency rate, take a new timed check with enough questions to last at least 20 seconds.';
+    } else {
+      var later = Math.max(0, sums.correct - sums.firstTry);
+      var review = Math.max(0, sums.attempted - sums.correct);
+      metric('Right on first try', sums.firstTry + ' of ' + sums.given, typeof sums.firstTryPct === 'number' ? sums.firstTryPct + '% of questions' : '');
+      metric('Right after a retry', String(later), sums.correct + ' right in all');
+      metric('Still to review', String(review), count(sums.attempted, 'question') + ' attempted');
+      var areas = activities.filter(function (a) { return a.graded && a.graded > a.correct; });
+      areas.sort(function (a, b) { return (b.graded - b.correct) - (a.graded - a.correct); });
+      if (areas.length && review && sums.attempted === sums.given) {
+        var area = areas[0];
+        takeaway = 'Start with “' + area.name + '” and review ' + count(area.graded - area.correct, 'missed question') + '.';
+      } else if (later && !review) {
+        takeaway = 'Try a fresh example of the work that took a second try.';
+      }
+      if (sums.given > sums.attempted) takeaway = count(sums.given - sums.attempted, 'question') + ' left unanswered.';
+    }
+    var full = button('btn btn-small', 'View student details');
+    full.addEventListener('click', function () {
+      state.view = 'learner';
+      state.learner = learner.key;
+      drawView();
+      if ($('learner-title')) $('learner-title').focus();
+    });
+    add(card, title, stats, takeaway ? el('p', 'return-next', takeaway) : null, full);
+    // Put the result before the import controls in both reading and tab order.
+    heading.insertBefore(card, heading.querySelector('.results-tools'));
+  }
+
   // State c: the results.
   function drawResults() {
     var range = dateRange(model.firstDate, model.lastDate);
@@ -2284,6 +2370,7 @@
       pick.appendChild(option);
     });
     pick.value = state.learner;
+    drawOneReturn();
     drawView();
     syncTriageTab(state.triageView || 'heatmap');
     syncLearnerControls();
@@ -4006,7 +4093,8 @@
     var hasTickets = addTicketReview(host, shown);
     addQuizItemAnalysis(host, shown);
     // Results in which nothing is scored (a read-along, Letter Trace alone): say so; an empty space reads as a fault.
-    if (!tables.length && !hasTickets) add(host, el('p', 'group-none', 'Nothing in these results is scored: they are practice that is never scored, such as a read-along. Choose One student to see what each student did.'));
+    var hasTyping = shown.some(function (learner) { return (learner.sessions || []).some(isTypingSession); });
+    if (!tables.length && !hasTickets && !hasTyping && shown.length) add(host, el('p', 'group-none', 'Nothing in these results is scored: they are practice that is never scored, such as a read-along. Choose One student to see what each student did.'));
     else if (q && !shown.length) add(host, el('p', 'hint', 'No students match "' + q + '". Clear the search box to show all ' + model.learners.length + ' students.'));
     else tables.forEach(function (spec, n) {
       var sort = state.sort[spec.id];
@@ -4110,7 +4198,12 @@
     var host = $('group-heatmap');
     if (!host || !reader || typeof reader.buildClassResultsHeatmap !== 'function') return;
     host.textContent = '';
-    var shown = filteredLearners();
+    // A drill can clear an accuracy threshold without every key being correct.
+    // Only item-level checks belong in the class mastery heatmap.
+    var shown = filteredLearners().map(function (learner) {
+      var sessions = (learner.sessions || []).filter(function (s) { return !isTypingSession(s); });
+      return Object.assign({}, learner, { sessions: sessions });
+    }).filter(function (learner) { return learner.sessions.length > 0; });
     if (!shown.length) { host.hidden = true; return; }
     var stdLabels = (window.AlloPacketPlaafp && window.AlloPacketPlaafp.standards) || null;
     var heatmap = reader.buildClassResultsHeatmap(shown, {
@@ -4296,7 +4389,7 @@
       var table = el('table', 'data data-small');
       table.setAttribute('data-heatmap-table', '1');
       var capMode = heatmap.mode === 'standard' ? 'standards' : (heatmap.mode === 'question' ? 'questions' : 'activities and checks');
-      add(table, el('caption', 'sr-only', 'Class mastery heatmap by ' + capMode + '. ' + heatmap.rows.length + ' students across ' + heatmap.columns.length + ' columns. Use arrow keys or Tab to inspect cells.'));
+      add(table, el('caption', 'sr-only', 'Class mastery heatmap by ' + capMode + '. ' + count(heatmap.rows.length, 'student') + ' across ' + count(heatmap.columns.length, 'column') + '. Use arrow keys or Tab to inspect cells.'));
 
       var thead = el('thead');
       var headRow = el('tr');
@@ -4316,16 +4409,18 @@
 
       var masteryRow = el('tr');
       masteryRow.setAttribute('data-heatmap-summary-row', '1');
-      var mTh = el('th', '', 'Class Mastery %');
+      var mTh = el('th', '', 'Students at 80% or higher');
       mTh.scope = 'row';
       var mCount = el('td', 'num', heatmap.rows.length + ' ' + (heatmap.rows.length === 1 ? 'student' : 'students'));
       add(masteryRow, mTh, mCount);
       heatmap.columns.forEach(function (col) {
         var td = el('td', 'num');
-        var badge = el('span', '', col.classMasteryPct !== null ? (col.symbol + ' ' + col.classMasteryPct + '%') : col.symbol);
+        var single = col.observedStudents === 1;
+        var badge = el('span', '', single ? col.masteryCount + ' of 1' :
+          col.classMasteryPct !== null ? (col.symbol + ' ' + col.classMasteryPct + '%') : col.symbol);
         styleHeatmapPill(badge, col.band);
         var subText = col.observedStudents > 0 ? (col.masteryCount + '/' + col.observedStudents + ' at 80%+') : 'Not observed';
-        add(td, badge, el('span', 'cell-sub', subText));
+        add(td, badge, single ? null : el('span', 'cell-sub', subText));
         masteryRow.appendChild(td);
       });
 
@@ -4594,6 +4689,32 @@
     add(host, add(scroll, add(table, thead, tbody)));
   }
 
+  function drawGroupStoryTrailReports(focusAttribute) {
+    drawGroupStoryTrailSkillGroups();
+    drawGroupStoryTrailMasteryMatrix();
+    var matrix = $('group-story-trail-mastery-matrix');
+    var tabs = $('group-tabs'), shortcut = $('story-trail-reports-link');
+    if (tabs && matrix && !matrix.hidden && !shortcut) {
+      shortcut = button('btn btn-small no-print', 'Review Story Trail skills and reports');
+      shortcut.id = 'story-trail-reports-link';
+      shortcut.addEventListener('click', function () {
+        syncGroupTab('skills');
+        var groups = $('group-story-trail-skill-groups');
+        var target = groups && !groups.hidden ? $('group-st-skill-groups-heading') : $('group-st-mastery-matrix-heading');
+        if (target) target.focus();
+      });
+      tabs.parentNode.insertBefore(shortcut, tabs.nextSibling);
+    }
+    if (shortcut) shortcut.hidden = !matrix || matrix.hidden;
+    // Replacing both panels removes the select that the teacher just used.
+    if (focusAttribute && matrix && !matrix.hidden) {
+      var control = matrix.querySelector('[' + focusAttribute + ']');
+      if (control) control.focus({ preventScroll: true });
+      var status = matrix.querySelector('[data-st-filter-count]');
+      if (status) say(status.textContent);
+    }
+  }
+
   function drawGroupStoryTrailSkillGroups() {
     var viewGroup = $('view-group');
     if (!viewGroup || !reader || typeof reader.buildStoryTrailSkillGroups !== 'function') return;
@@ -4629,6 +4750,8 @@
     }
     host.hidden = false;
     var heading = el('h4', 'next-practice-title', 'Small-Group Story Trail Grouping');
+    heading.id = 'group-st-skill-groups-heading';
+    heading.tabIndex = -1;
     var intro = el('p', 'hint', report.totalSessions + ' Story Trail sessions · ' + report.totalLearners + (report.totalLearners === 1 ? ' student' : ' students') + ' grouped by independent accuracy and support use (zero student names included in launched trails).');
     var grid = el('div', 'next-practice-links');
     report.groups.forEach(function (grp) {
@@ -4730,6 +4853,7 @@
     host.hidden = false;
     var heading = el('h4', 'next-practice-title', 'Story Trail Skill Mastery Matrix');
     heading.id = 'group-st-mastery-matrix-heading';
+    heading.tabIndex = -1;
 
     var filterBar = el('div', 'next-practice-links no-print');
     filterBar.setAttribute('data-st-results-filter', '1');
@@ -4749,8 +4873,7 @@
       sel.value = String(curVal || 'all');
       sel.addEventListener('change', function () {
         onChange(sel.value);
-        drawGroupStoryTrailSkillGroups();
-        drawGroupStoryTrailMasteryMatrix();
+        drawGroupStoryTrailReports(attrName);
       });
       return sel;
     };
@@ -4786,8 +4909,7 @@
     resetFilterBtn.disabled = !isFiltered;
     resetFilterBtn.addEventListener('click', function () {
       state.stFilter = { subject: 'all', companion: 'all', days: 'all' };
-      drawGroupStoryTrailSkillGroups();
-      drawGroupStoryTrailMasteryMatrix();
+      drawGroupStoryTrailReports('data-st-filter-subject');
       say('Reset Story Trail session filters.');
     });
     filterBar.appendChild(resetFilterBtn);
@@ -4819,6 +4941,7 @@
     });
 
     var table = el('table', 'results-table');
+    table.setAttribute('aria-labelledby', heading.id);
     var thead = el('thead');
     var htr = el('tr');
     ['Item', 'Subject', 'Strand', 'Attempts', 'Independent', 'Retries', 'Supported', 'Missed', 'Independent %'].forEach(function (col) {
@@ -4850,9 +4973,9 @@
     var actions = el('div', 'next-practice-links st-action-groups no-print');
     actions.setAttribute('data-st-results-toolbar-groups', '1');
     function makeActionGroup(groupKey, groupTitle) {
-      var grp = el('div', 'st-action-group');
+      var grp = el('details', 'st-action-group');
       grp.setAttribute('data-st-action-group', groupKey);
-      grp.appendChild(el('span', 'st-action-group-title', groupTitle));
+      grp.appendChild(el('summary', 'st-action-group-title', groupTitle));
       var btnWrap = el('div', 'st-action-group-btns');
       grp.appendChild(btnWrap);
       return { el: grp, btns: btnWrap };
@@ -6643,7 +6766,8 @@
           if (step === 5 || step === 6 || step === 12) return ['area_model', 'manipulatives', 'area_model', 'word_problem', 'math_check'];
           if (step === 7 || step === 8) return ['fractions', 'manipulatives', 'fractions', 'number_line', 'block:fractions_mastery_20'];
           if (step === 9) return ['time', 'manipulatives', 'time', 'word_problem', 'math_check'];
-          if (step === 10 || (step >= 13 && step <= 15)) return ['balance', 'number_line', 'balance', 'word_problem', 'block:algebra_balance_20'];
+          if (step >= 14 && step <= 20) return ['math_model:' + step, 'math_pathway:' + step, 'math_practice:' + step, 'math_pathway:' + step, 'math_check:' + step];
+          if (step === 10 || step === 13) return ['balance', 'number_line', 'balance', 'word_problem', 'block:algebra_balance_20'];
           return ['visual_math', 'balance', 'word_problem', 'visual_math', 'math_check'];
         }
         if (step <= 2) return ['phonics', 'chain', 'spelling', 'phonics', 'sound_check'];
@@ -7219,9 +7343,19 @@
   }
   function routeMathPathwayStudio(step, studioHref, strand, studentCodes, problems) {
     var rawS = Number(step);
-    var s = (isFinite(rawS) && rawS >= 1) ? Math.min(17, Math.round(rawS)) : 0;
+    var s = (isFinite(rawS) && rawS >= 1) ? Math.min(20, Math.round(rawS)) : 0;
     var rawHref = String(studioHref || '').trim();
     var base = /^packets-[a-z0-9-]+\.html(?:#[^\s"'<>]*)?$/i.test(rawHref) ? rawHref : '';
+    // The upper steps changed subjects. Old returns can contain a stale studio.
+    if (s >= 14) base = {
+      14: 'packets-coord-teach.html#preset=slope_two_points_g78',
+      15: 'packets-coord-teach.html#preset=linear_systems_g89',
+      16: 'packets-math-secondary.html#strand=rational&unit=ms_rat_u9&mode=practice',
+      17: 'packets-math-secondary.html#strand=algebra&unit=ms_alg_u10&mode=practice',
+      18: 'packets-geom-teach.html#preset=geom_pythagorean_g89',
+      19: 'packets-data-teach.html#preset=dot-center',
+      20: 'packets-ratio-teach.html#preset=percent_of_qty_g67'
+    }[s];
     if (!base) {
       if (s === 1) base = 'packets-math-teach.html';
       else if (s === 2 || s === 4) base = 'packets-place-value-teach.html';
@@ -7230,10 +7364,6 @@
       else if (s === 7 || s === 8) base = 'packets-fraction-teach.html';
       else if (s === 9) base = 'packets-time-teach.html';
       else if (s === 10 || s === 13) base = 'packets-balance-teach.html';
-      else if (s === 14) base = 'packets-ratio-teach.html';
-      else if (s === 15) base = 'packets-coord-teach.html';
-      else if (s === 16) base = 'packets-geom-teach.html';
-      else if (s === 17) base = 'packets-data-teach.html';
       else {
         var stLow = String(strand || '').toLowerCase();
         if (/fraction/.test(stLow)) base = 'packets-fraction-teach.html';
@@ -7253,7 +7383,7 @@
     if (Array.isArray(studentCodes) && studentCodes.length) {
       params.push('learners=' + encodeURIComponent(studentCodes.slice(0, 12).join(',')));
     }
-    if (Array.isArray(problems) && problems.length) {
+    if (s < 14 && Array.isArray(problems) && problems.length) {
       var cleanProbs = problems.map(function (p) { return String(p || '').trim(); }).filter(Boolean).slice(0, 10);
       if (cleanProbs.length) params.push('problems=' + encodeURIComponent(cleanProbs.join('\n')));
     }
@@ -7349,9 +7479,9 @@
         var act = String(it.activity || '').toLowerCase();
         var tk = String(it.teachKind || it.teach_kind || '').toLowerCase();
         if (act !== 'pathway_needs_teacher' && tk !== 'needs_teacher') return;
-        var itemIsMath = sessIsMath || act === 'guided_math_pathway' || act.indexOf('manip_') === 0 || act.indexOf('math_') === 0;
+        var itemIsMath = sessIsMath || act === 'guided_math_pathway' || act === 'hs_rti_problem' || act.indexOf('manip_') === 0 || act.indexOf('math_') === 0;
         var dom = itemIsMath ? 'math' : 'reading';
-        var maxSt = itemIsMath ? 17 : 16;
+        var maxSt = itemIsMath ? 20 : 16;
         var rawCode = String(it.missedSound || it.missed_sound || it.target || it.itemId || it.sound || '');
         var m = /step[_\s-]?(\d+)/i.exec(rawCode);
         var stepNum = m ? Math.max(1, Math.min(maxSt, Number(m[1]) || 1)) : Math.max(1, Math.min(maxSt, sessFallbackStep));
@@ -7379,6 +7509,7 @@
     var hasSt = isFinite(rawSt) && rawSt >= 1;
     var st = hasSt ? Math.round(rawSt) : 0;
     if (g.domain === 'math') {
+      if (st >= 14 && st <= 20) return 'math_model:' + st;
       var href = String(g.studioHref || '').toLowerCase();
       if (href.indexOf('place-value') >= 0) return 'place_value';
       if (href.indexOf('number-line') >= 0) return 'number_line';
@@ -7400,10 +7531,6 @@
       if (st === 7 || st === 8) return 'fractions';
       if (st === 9) return 'time';
       if (st === 10 || st === 13) return 'balance';
-      if (st === 14) return 'ratio';
-      if (st === 15) return 'coord';
-      if (st === 16) return 'geom';
-      if (st === 17) return 'data';
       var lowM = [g.strand, g.skill, g.skillText, g.skillName].filter(Boolean).join(' ').toLowerCase();
       if (/fraction/.test(lowM)) return 'fractions';
       if (/ratio|rate|prop|percent/.test(lowM)) return 'ratio';
@@ -7437,7 +7564,10 @@
         ? g.words.slice(0, 8).map(function (w) { return cleanPipeToken(w, 60); }).filter(Boolean).join(', ')
         : '';
       var primary = pathwayStudioKeyForGroup(g);
-      var pathKey = g.domain === 'math' ? 'math_pathway' : 'reading_pathway';
+      if (g.domain === 'math' && g.step >= 14 && g.step <= 20) {
+        return [label, '', learners, ''].concat(['math_model:' + g.step, 'math_pathway:' + g.step, 'math_practice:' + g.step, 'math_pathway:' + g.step, 'math_check:' + g.step]).join(' | ');
+      }
+      var pathKey = (g.domain === 'math' ? 'math_pathway:' : 'reading_pathway:') + g.step;
       var checkKey = g.domain === 'math' ? 'math_check' : 'orf';
       return [label, '', learners, words, primary, pathKey, primary, pathKey, checkKey].join(' | ');
     }).join('\n');
@@ -7681,10 +7811,12 @@
     });
     viewGroup.insertBefore(card, groupTable);
   }
+  function isTypingSession(s) {
+    return !!s && (s.activity === 'typing_practice' || s.domain === 'typing' || !!s.typingMetrics);
+  }
+
   function summarizeTypingSessions(sessions) {
-    var tp = (Array.isArray(sessions) ? sessions : []).filter(function (s) {
-      return s && (s.activity === 'typing_practice' || s.domain === 'typing' || (s.typingMetrics && typeof s.typingMetrics === 'object'));
-    });
+    var tp = (Array.isArray(sessions) ? sessions : []).filter(isTypingSession);
     if (!tp.length) return null;
     var sorted = tp.slice().sort(function (a, b) {
       var ta = Date.parse(a.finishedLocal || a.startedLocal || a.date || '') || 0;
@@ -7711,9 +7843,10 @@
       }
       if (Array.isArray(m.slowestKeys)) {
         m.slowestKeys.forEach(function (sk) {
-          if (sk && sk.key && Number(sk.medianMs) > 0) {
+          var latency = sk && Number(sk.ewmaMs || sk.medianMs);
+          if (sk && sk.key && isFinite(latency) && latency > 0) {
             var k = String(sk.key);
-            if (!slowMap[k] || Number(sk.medianMs) > slowMap[k]) slowMap[k] = Math.round(Number(sk.medianMs));
+            if (!slowMap[k] || latency > slowMap[k]) slowMap[k] = Math.round(latency);
           }
         });
       }
@@ -7727,6 +7860,8 @@
       count: sorted.length,
       timedCount: timedCount, latestTimedWpm: latestTimedWpm,
       latestWpm: latestWpm,
+      latestAccuracy: metric.accuracyPct == null || !isFinite(Number(metric.accuracyPct)) ? null :
+        Math.min(100, Math.max(0, Math.round(Number(metric.accuracyPct)))),
       bestWpm: bestWpm,
       avgAccuracy: accCount ? Math.round(accSum / accCount) : null,
       tierLabel: tierLabel || metric.tierLabel || ('Tier ' + (masteryLevel + 1)),
@@ -7828,15 +7963,20 @@
       var st = r.stats;
       tr.appendChild(el('td', '', r.learner.label));
       tr.appendChild(el('td', 'num', String(st.count)));
-      tr.appendChild(el('td', 'num', st.latestWpm == null ? 'Practice only' : String(st.latestWpm)));
+      tr.appendChild(el('td', 'num', st.latestWpm == null ? 'Practice only' + (st.latestAccuracy == null ? '' : ' \u00b7 ' + st.latestAccuracy + '% accuracy') : String(st.latestWpm)));
       tr.appendChild(el('td', 'num', st.bestWpm == null ? '—' : String(st.bestWpm)));
       tr.appendChild(el('td', 'num', st.avgAccuracy != null ? (st.avgAccuracy + '%') : '—'));
       tr.appendChild(el('td', '', st.tierLabel));
       tr.appendChild(el('td', '', st.slowKeys.length ? st.slowKeys.map(function (sk) { return sk.key.toUpperCase() + ' (' + sk.medianMs + ' ms)'; }).join(', ') : '—'));
       var actCell = el('td', '');
-      var assignLink = el('a', 'btn btn-small nav-new-tab', 'Assign typing');
+      var focusKeys = st.slowKeys.map(function (sk) { return sk.key.toLowerCase(); }).filter(function (k) {
+        return /^[a-z0-9\u00df-\u00f6\u00f8-\u00ff]$/.test(k);
+      });
+      var assignLink = el('a', 'btn btn-small nav-new-tab', focusKeys.length ? 'Practice these keys' : 'Assign typing');
       var studentCode = r.learner.label && r.learner.label !== reader.NO_NAME ? r.learner.label : '';
       assignLink.href = 'packets-typing.html#' + (studentCode ? ('student=' + encodeURIComponent(studentCode) + '&') : '') + 'zen=1';
+      if (focusKeys.length) assignLink.href += '&focusKeys=' + encodeURIComponent(focusKeys.join(','));
+      assignLink.setAttribute('aria-label', assignLink.textContent + (studentCode ? ' for ' + studentCode : '') + ', opens in a new tab');
       assignLink.target = '_blank';
       assignLink.rel = 'noopener';
       actCell.appendChild(assignLink);
@@ -8654,6 +8794,7 @@
       drawGroupMissed();
       drawGroupLiteracyWaves();
       drawGroupAdaptiveSkillGroups();
+      drawGroupStoryTrailReports();
       drawGroupHelpNeeded();
       drawGroupUdlSummary();
       drawGroupMtssHuddle();
@@ -8799,6 +8940,7 @@
     drawGroupMissed();
     drawGroupLiteracyWaves();
     drawGroupAdaptiveSkillGroups();
+    drawGroupStoryTrailReports();
     drawGroupHelpNeeded();
     drawGroupUdlSummary();
     drawGroupMtssHuddle(mtssPayload);
@@ -9885,7 +10027,7 @@
     if (k === 'steps_shown') return 'Showed step-by-step work (Math Studio)';
     if (k === 'tools') return 'Concrete visual model tool (Math Studio)';
     if (k === 'teacher_modeled') return 'Modeled live in Math Teach Studio';
-    if (k === 'math_hint') return 'Used a math hint';
+    if (k === 'math_hint' || k === 'strategy_hint') return 'Used a math hint';
     if (k === 'math_retrieval') return 'Started with the answer covered';
     if (k === 'math_independent') return 'Independent on the first try';
     if (k === 'math_prompted') return 'Correct with a prompt';
@@ -11261,8 +11403,9 @@
       add(tpBox, el('h4', '', 'Accessible Typing Practice'));
       var tpLine = learnerTyping.count + (learnerTyping.count === 1 ? ' session' : ' sessions')
         + (learnerTyping.latestWpm == null ? ' · Latest session was practice only' : ' · Latest ' + learnerTyping.latestWpm + ' WPM')
+        + (learnerTyping.latestAccuracy == null ? '' : ' \u00b7 Latest accuracy ' + learnerTyping.latestAccuracy + '%')
         + (learnerTyping.bestWpm == null ? '' : ' · Best ' + learnerTyping.bestWpm + ' WPM')
-        + (learnerTyping.avgAccuracy != null ? (' \u00b7 Avg accuracy: ' + learnerTyping.avgAccuracy + '%') : '')
+        + (learnerTyping.timedCount > 1 && learnerTyping.avgAccuracy != null ? (' \u00b7 Avg accuracy: ' + learnerTyping.avgAccuracy + '%') : '')
         + ' \u00b7 ' + learnerTyping.tierLabel;
       add(tpBox, el('p', '', tpLine));
       if (learnerTyping.slowKeys.length) {
@@ -12401,6 +12544,8 @@
       add(body, cmFold);
     }
     var learnerLinks = [];
+    var learnerStoryLink = storyTrailReteachLink(learner.sessions, 'learner');
+    if (learnerStoryLink) learnerLinks.push(learnerStoryLink);
     if (srMissed.length || srModes.length) {
       if (srMissed.length) {
         learnerLinks.push(navButton('Practice missed symbols in Quick Naming', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(srMissed.join(','))));

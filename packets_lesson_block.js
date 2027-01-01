@@ -9,6 +9,13 @@
   var FIRMUP_BUNDLE_KIND = 'alloflow-firmup-bundle/1';
   var MAX_STEPS = 12;
 
+  var pathwayTools = (root && root.AlloPacketDiTriage)
+    || (typeof module === 'object' && module.exports && typeof require === 'function' ? require('./packets_di_triage.js') : null);
+  function plannedLesson(token, learners) {
+    return pathwayTools && typeof pathwayTools.resolvePathwaySlot === 'function'
+      ? pathwayTools.resolvePathwaySlot(token, learners) : null;
+  }
+
   var STUDIO_CATALOG = {
     phonics: { label: 'Phonics & Sounds Studio', href: 'packets-make.html#teach=1', supportsWords: false, supportsLearners: false, wordsParam: 'rehearse' },
     chain: { label: 'Word-Chain Studio', href: 'packets-chain-teach.html', supportsWords: true, supportsLearners: true },
@@ -17,6 +24,12 @@
     vocab: { label: 'Vocabulary Studio', href: 'packets-vocab-teach.html', supportsWords: true, supportsLearners: true },
     fluency: { label: 'Fluency & Echo-Reading Studio', href: 'packets-fluency-teach.html', supportsWords: false, supportsLearners: true },
     sentence: { label: 'Sentence Building Studio', href: 'packets-sentence-teach.html', supportsWords: false, supportsLearners: true },
+    comprehension: { label: 'Guided Reading Comprehension', href: 'packets-comprehension.html', supportsWords: false, supportsLearners: false },
+    grammar: { label: 'Grammar & Academic Syntax', href: 'packets-grammar.html', supportsWords: false, supportsLearners: false },
+    math_studio: { label: 'Math Intervention Studio', href: 'packets-math-studio.html', supportsWords: false, supportsLearners: true },
+    math_secondary: { label: 'Grades 6–12 Interactive Math Studio', href: 'packets-math-secondary.html', supportsWords: false, supportsLearners: true },
+    reading_pathway: { label: 'Guided Reading Pathway', href: 'packets-pathway.html', supportsWords: false, supportsLearners: false },
+    math_pathway: { label: 'Guided Math Pathway', href: 'packets-math-pathway.html', supportsWords: false, supportsLearners: false },
     math: { label: 'Math Facts Studio', href: 'packets-math-teach.html', supportsWords: false, supportsLearners: true },
     place_value: { label: 'Place Value & Regrouping Studio', href: 'packets-place-value-teach.html', supportsWords: false, supportsLearners: true },
     area_model: { label: 'Multiplication Area-Model Studio', href: 'packets-area-model-teach.html', supportsWords: false, supportsLearners: true },
@@ -319,6 +332,8 @@
 
   function resolveStudioHref(studioKey, learners, words) {
     var key = String(studioKey || '').trim().toLowerCase();
+    var lesson = plannedLesson(key, learners);
+    if (lesson) return lesson;
     var entry = Object.prototype.hasOwnProperty.call(STUDIO_CATALOG, key) ? STUDIO_CATALOG[key] : null;
     if (!entry) {
       // Allow explicit safe relative packets-*.html filenames only
@@ -344,13 +359,32 @@
     return { label: entry.label, href: href };
   }
 
+  function resolveStepStudio(step, learners, words) {
+    // A timed block can contain several groups. Only send codes and words
+    // already listed in the block and assigned to this particular segment.
+    var note = String(step.note || '');
+    var group = /(?:^| · )(?:Group|Learners): ([^·]+)/.exec(note);
+    var focus = /(?:^| · )(?:Words|Focus): ([^·]+)/.exec(note);
+    if (group && Array.isArray(learners)) {
+      var codes = parseLearnerCodes(group[1]);
+      learners = learners.filter(function (code) { return codes.indexOf(code) >= 0; });
+    }
+    if (focus && Array.isArray(words)) {
+      var subset = parseFocusWords(focus[1]);
+      words = words.filter(function (word) { return subset.indexOf(word) >= 0; });
+    } else if (group) {
+      words = [];
+    }
+    return resolveStudioHref(step.studio, learners, words);
+  }
+
   function findUnknownStudioKeys(steps) {
     var seen = Object.create(null);
     var out = [];
     (Array.isArray(steps) ? steps : []).forEach(function (s) {
       var key = String(s && s.studio || '').trim().toLowerCase();
       if (!key) return;
-      if (Object.prototype.hasOwnProperty.call(STUDIO_CATALOG, key)) return;
+      if (Object.prototype.hasOwnProperty.call(STUDIO_CATALOG, key) || plannedLesson(key)) return;
       if (/^packets(?:-[a-z0-9-]+)?\.html(?:#[a-z0-9=_-]+)?$/i.test(key)) return;
       if (!seen[key]) { seen[key] = true; out.push(key); }
     });
@@ -466,7 +500,7 @@
     var p = buildPlanObject(plan || {});
     var totalMin = p.steps.reduce(function (acc, s) { return acc + (s.minutes || 0); }, 0);
     var rows = p.steps.map(function (s, idx) {
-      var link = resolveStudioHref(s.studio, p.learners, p.words);
+      var link = resolveStepStudio(s, p.learners, p.words);
       return '<tr><td class="num">' + (idx + 1) + '</td><td class="min">' + s.minutes + ' min</td>' +
         '<td><strong>' + escHtml(s.title) + '</strong><br><span class="sub">Studio: ' + escHtml(link.label) + '</span></td>' +
         '<td>' + escHtml(s.note || '') + '</td><td class="chk">&#9744;</td></tr>';
@@ -503,7 +537,7 @@
     var plannedMin = steps.reduce(function (a, s) { return a + (Number(s.minutes) || 0); }, 0);
     var actualSec = Number(sum.totalElapsedSec) || 0;
     var rows = steps.map(function (s, idx) {
-      var link = resolveStudioHref(s.studio, learners, words);
+      var link = resolveStepStudio(s, learners, words);
       return '<tr><td class="num">' + (idx + 1) + '</td>' +
         '<td><strong>' + escHtml(s.title) + '</strong><br><span class="sub">' + escHtml(link.label) + (s.note ? (' — ' + escHtml(s.note)) : '') + '</span></td>' +
         '<td class="min">' + (Number(s.minutes) || 0) + 'm</td>' +
@@ -551,7 +585,7 @@
     ];
     if (words.length) lines.push('Focus words: ' + words.join(', '));
     steps.forEach(function (s, idx) {
-      var link = resolveStudioHref(s.studio, learners, words);
+      var link = resolveStepStudio(s, learners, words);
       lines.push((s.completed ? '[x] ' : '[ ] ') + (idx + 1) + '. ' + cleanStr(s.title, 90) + ' (' + link.label + ', ' + formatMmSs(Number(s.elapsedSec) || 0) + ')');
     });
     return lines.join('\n');
@@ -565,7 +599,7 @@
     var steps = Array.isArray(sum.steps) ? sum.steps : [];
     var items = [];
     steps.slice(0, 6).forEach(function (s) {
-      var link = resolveStudioHref(s.studio, sum.learners, words);
+      var link = resolveStepStudio(s, sum.learners, words);
       items.push({ primary: cleanStr(s.title, 100), secondary: link.label });
     });
     if (words.length) {
@@ -599,7 +633,7 @@
     var p = buildPlanObject(plan || {});
     var totalMin = p.steps.reduce(function (acc, s) { return acc + (s.minutes || 0); }, 0);
     var rows = p.steps.map(function (s, idx) {
-      var link = resolveStudioHref(s.studio, p.learners, p.words);
+      var link = resolveStepStudio(s, p.learners, p.words);
       return [String(idx + 1), s.minutes + ' min', s.title + ' (' + link.label + ')', s.note || '—', '☐'];
     });
     return docxLib.buildGeneralHandoutDocx({
@@ -636,7 +670,7 @@
     var plannedMin = steps.reduce(function (a, s) { return a + (Number(s.minutes) || 0); }, 0);
     var actualSec = Number(sum.totalElapsedSec) || 0;
     var rows = steps.map(function (s, idx) {
-      var link = resolveStudioHref(s.studio, learners, words);
+      var link = resolveStepStudio(s, learners, words);
       return [
         String(idx + 1),
         s.title + ' — ' + link.label + (s.note ? (' (' + s.note + ')') : ''),
@@ -1238,7 +1272,8 @@
         if (!hasExact && st.studio) {
           var custom = doc.createElement('option');
           custom.value = st.studio;
-          custom.textContent = 'Custom / other: ' + st.studio;
+          var scheduled = plannedLesson(st.studio);
+          custom.textContent = scheduled ? scheduled.label : 'Custom / other: ' + st.studio;
           stSel.appendChild(custom);
         }
         stSel.value = st.studio;
@@ -1610,7 +1645,7 @@
       var pct = Math.min(100, Math.round((doneCount / Math.max(1, state.steps.length)) * 100));
       $('lb-progress').value = pct;
 
-      var link = resolveStudioHref(cur.studio, state.learners, state.words);
+      var link = resolveStepStudio(cur, state.learners, state.words);
       $('lb-open-studio').setAttribute('href', link.href);
       $('lb-open-studio').textContent = 'Open ' + link.label + ' (new tab)';
       $('lb-prev-step').disabled = state.activeIdx <= 0;
@@ -1630,7 +1665,7 @@
         main.appendChild(titleEl);
         var meta = doc.createElement('div');
         meta.className = 'lb-step-meta';
-        var stLink = resolveStudioHref(st.studio, state.learners, state.words);
+        var stLink = resolveStepStudio(st, state.learners, state.words);
         meta.textContent = stLink.label + (st.note ? (' · ' + st.note) : '');
         main.appendChild(meta);
         li.appendChild(main);

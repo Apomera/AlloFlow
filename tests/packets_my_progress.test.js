@@ -447,6 +447,50 @@ describe('My Reading Progress — JSDOM end-to-end flow with real AlloWordSounds
     return { dom, w, d };
   }
 
+  it('shows the same scored, independent answers in the math snapshot and the detailed report', async () => {
+    const { w, d } = bootDom();
+    try {
+      const text = JSON.stringify({
+        kind: 'alloflow-math-pathway-backpack', learnerCode: 'Cedar15', currentStep: 20,
+        attemptHistory: [
+          { firstSeq: 1, step: 18, correct: false },
+          { firstSeq: 1, step: 18, correct: true, supports: ['hint_1'] },
+          { step: 19, correct: true, supports: ['listen_requested'] },
+          { step: 20, correct: true, firstTry: true, supports: ['plot_target'] },
+          { step: 20, attempted: false, correct: false },
+          { step: 20, scored: false, correct: true }
+        ]
+      });
+      const ctl = w.AlloPacketMyProgress._controller;
+      expect((await ctl.handleFiles([{ name: 'math.json', text: async () => text }])).added).toBe(1);
+      expect(d.getElementById('math-pathway-snapshot').textContent).toMatch(/1 of 3 correct without help on the first try \(33%\)/);
+      expect(d.getElementById('math-pathway-banner').textContent).toContain('33%');
+      expect(d.getElementById('math-pathway-snapshot').textContent).toContain('Step 20 of 20');
+    } finally { w.close(); }
+  });
+
+  it('keeps completed stories and saved reading steps distinct from answers', () => {
+    const reading = { kind: 'alloflow-reading-pathway-backpack', learnerCode: 'Oak', currentStep: 8 };
+    const saved = (raw) => tracker.normalizeDroppedBackpack(raw, 'local.json').session;
+    const empty = tracker.summarizeSessions([saved(reading)]);
+    expect(empty.guidedPathway.items).toBe(0);
+    expect(tracker.buildPlainTextSummary(empty)).not.toMatch(/0 of 0/);
+    const completed = saved({
+      kind: 'alloflow-story-trail-cottage-save',
+      cottage: { day: 5, learnerCode: 'Oak', completedStories: ['one', 'two', 'three'] }
+    });
+    const progress = tracker.summarizeSessions([completed]);
+    expect(progress.storyTrails[0]).toMatchObject({ attempted: 0, firstTry: 0, completedStories: 3, step: 0 });
+    expect(progress.history[0].firstTryPct).toBeNull();
+    expect(tracker.buildPlainTextSummary(progress)).toContain('3 stories completed');
+    reading.attemptHistory = [
+      { correct: true, supports: ['clue_requested'] }, { correct: true, supports: ['listen_requested'] },
+      { correct: true, tries: 2 }, { correct: false, attempted: false }, { correct: true, scored: false }, { step: 8 }
+    ];
+    const measured = tracker.summarizeSessions([saved(reading)]);
+    expect(measured.guidedPathway).toMatchObject({ items: 3, correct: 3, firstTry: 1, guidedCorrect: 1, listenRequests: 1 });
+  });
+
   it('keeps practice-only typing out of speed comparisons through a Backpack round trip', async () => {
     const { w, d } = bootDom();
     const ctl = w.AlloPacketMyProgress._controller;
@@ -465,6 +509,10 @@ describe('My Reading Progress — JSDOM end-to-end flow with real AlloWordSounds
       expect((await ctl.handleFiles([{ name: 'practice.json', text: async () => json }])).added).toBe(1);
       const banner = d.getElementById('typing-pathway-banner');
       expect(banner.textContent).toContain('practice only');
+      expect(banner.textContent).toContain('95% accuracy');
+      expect(banner.textContent).not.toContain('Average');
+      expect(d.querySelector('#history-host [data-label="Strand"]').textContent).toContain('95% accuracy · Practice only');
+      expect(d.querySelector('#history-host [data-label="First-try %"]').textContent).toBe('\u2014');
       expect(banner.textContent).not.toContain('WPM');
       expect(d.getElementById('dashboard-sub').textContent).not.toContain('WPM');
       expect(d.getElementById('goal-milestones-grid').hidden).toBe(true);
@@ -490,6 +538,8 @@ describe('My Reading Progress — JSDOM end-to-end flow with real AlloWordSounds
       expect(banner.querySelector('a').hash).toBe('#zen=1&student=River3');
       expect(d.getElementById('dashboard-sub').textContent).toContain('1 typing session');
       expect(d.getElementById('history-host').textContent).toContain('Typing practice');
+      expect(d.querySelector('#history-host [data-label="Strand"]').textContent).toContain('96% accuracy');
+      expect(d.querySelector('#history-host [data-label="First-try %"]').textContent).toBe('\u2014');
       expect(d.getElementById('stem-labs-banner').textContent).not.toContain('Other work');
       expect(d.getElementById('goal-milestones-grid').hidden).toBe(true);
       expect(d.getElementById('launchpad-section').hidden).toBe(true);

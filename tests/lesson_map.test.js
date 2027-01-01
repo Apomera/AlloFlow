@@ -2774,6 +2774,8 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     });
     const openSavedBtn = host.querySelector('[data-lesson-map-open-saved-lesson]');
     expect(openSavedBtn).toBeTruthy();
+    expect(openSavedBtn.textContent).toMatch(/Open saved lesson\s+\.json, \.html, \.htm$/);
+    expect(openSavedBtn.querySelector('bdi')?.dir).toBe('ltr');
     act(() => openSavedBtn.click());
     expect(onOpenSavedLesson).toHaveBeenCalledOnce();
 

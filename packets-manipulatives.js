@@ -173,6 +173,74 @@
     }).filter(Boolean).join('\n');
   }
 
+
+  // Keep the practice preference when a teacher switches to a one-try check.
+  // A check never passes that preference to the student file.
+  var LABEL_HELP = {
+    manip_fraction_bars: {
+      what: 'Unit fractions, shaded totals and comparison bars',
+      after: 'Students build their own bars. Labels appear after the first answer.',
+    },
+    manip_base_ten: {
+      what: 'Block counts and the total value',
+      after: 'Students see the block counts. The total appears when the problem is solved.',
+    },
+    manip_number_line: {
+      what: 'Numbers between the main marks on the line',
+      after: 'The main marks stay visible. Extra numbers appear after students check their first answer.',
+    },
+    manip_balance_scale: {
+      what: 'The divisor and the reminder to enter the value of x',
+      after: 'Students choose how to split both sides. A reminder appears when x is alone.',
+    },
+    manip_clock: {
+      what: 'Five-minute marks and the digital display for setting a clock',
+      after: 'Students can ask to see the digital time when setting a clock. Five-minute marks appear after a try.',
+    },
+    manip_area_model: {
+      what: 'Array totals and partial-product equations',
+      after: 'Students use the array first. Products and partial-product equations appear with feedback.',
+    },
+  };
+
+  function labelMode(value) {
+    return value === 'always' || value === 'never' ? value : 'after';
+  }
+
+  function labelKey(activity) {
+    return activity === 'manip_fraction_bars' ? 'fractionLabelMode' : 'manipLabelMode';
+  }
+
+  function labelPlan(source) {
+    var activity = source.activity;
+    var isCheck = source.mode === 'probe';
+    var mode = isCheck ? 'never' : labelMode(source[labelKey(activity)]);
+    var info = LABEL_HELP[activity];
+    return {
+      mode: mode,
+      title: activity === 'manip_fraction_bars' ? 'Fraction labels' : 'Extra labels',
+      choice: isCheck ? 'Hidden in Check' : mode === 'always' ? 'Show while solving' : mode === 'never' ? 'Keep hidden' : 'Let students try first',
+      help: isCheck ? 'Check mode hides ' + info.what.charAt(0).toLowerCase() + info.what.slice(1) + '.'
+        : mode === 'after' ? info.after
+        : info.what + (mode === 'always' ? ' appear during practice.' : ' stay hidden during practice.'),
+    };
+  }
+
+  function showLabelChoice() {
+    var plan = labelPlan(state);
+    var frac = state.activity === 'manip_fraction_bars';
+    ['frac', 'manip'].forEach(function (id) {
+      var visible = (id === 'frac') === frac;
+      $(id + '-labels-field').hidden = !visible;
+      var select = $('f-' + id + '-labels');
+      select.disabled = !visible || state.mode === 'probe';
+      if (visible) {
+        select.value = plan.mode;
+        setText(id + '-labels-hint', plan.help);
+      }
+    });
+  }
+
   function defaultState() {
     var first = builder.STARTER_SETS[0];
     var texts = {};
@@ -186,6 +254,8 @@
       mode: 'practice',
       title: first.title,
       adaptiveScaffold: false,
+      fractionLabelMode: 'after',
+      manipLabelMode: 'after',
       form: 'Form A',
       timeLimitMin: '',
       teacherCode: '',
@@ -286,6 +356,8 @@
       if (parsed.mode === 'probe' || parsed.mode === 'practice') base.mode = parsed.mode;
       if (typeof parsed.title === 'string' && parsed.title.trim()) base.title = parsed.title;
       base.adaptiveScaffold = !!parsed.adaptiveScaffold;
+      base.fractionLabelMode = labelMode(parsed.fractionLabelMode);
+      base.manipLabelMode = labelMode(parsed.manipLabelMode);
       if (typeof parsed.form === 'string') base.form = parsed.form;
       if (parsed.timeLimitMin != null) base.timeLimitMin = String(parsed.timeLimitMin);
       base.allowReadAloudInCheck = parsed.readAloudRule === READ_ALOUD_RULE ? parsed.allowReadAloudInCheck !== false : true;
@@ -312,12 +384,12 @@
     return base;
   }
 
-  function applyStarter(starter) {
+  function applyStarter(starter, workingCopy) {
     state.starterId = starter.id;
     state.activity = starter.activity;
     state.title = starter.title;
     state.itemsByActivity[starter.activity] = builder.formatItemsText(starter.activity, starter.items);
-    remember();
+    if (!workingCopy) remember();
     drawStep1();
     if (step === 2) drawStep2();
     announce('Loaded starter set: ' + starter.name + '.');
@@ -351,6 +423,17 @@
       card.addEventListener('click', function () { applyStarter(s); });
       list.appendChild(card);
     });
+    if (window.AlloPacketPicker) {
+      var selected = builder.findStarter(state.starterId);
+      var activity = builder.ADAPTERS[state.activity];
+      var count = builder.parseItemsText(state.activity, state.itemsByActivity[state.activity] || '').length;
+      window.AlloPacketPicker(list, {
+        singular: 'problem set', plural: 'problem sets', example: 'Try time, fractions or a grade',
+        title: selected ? selected.name : state.title || 'Your own problems',
+        note: (activity ? activity.title + ' · ' : '') + count + (count === 1 ? ' problem' : ' problems'),
+        next: 'Review problems and supports', edit: 'Change math model', editor: 'model-options'
+      });
+    }
   }
 
   function drawStep1() {
@@ -370,6 +453,7 @@
     $('f-check-time').value = state.timeLimitMin || '';
     $('f-check-code').value = state.teacherCode || '';
     if ($('f-check-read-aloud')) $('f-check-read-aloud').checked = !!state.allowReadAloudInCheck;
+    showLabelChoice();
     setText('step-1-problem', '');
   }
 
@@ -403,26 +487,311 @@
   }
 
   function updateSupportsSummary() {
-    var parts = [];
+    var plan = labelPlan(state);
+    var parts = [plan.title + ' · ' + plan.choice];
     if (state.homeLanguages.length) parts.push('Languages: ' + state.homeLanguages.join(', '));
     else parts.push('English only');
-    var glossCount = Object.keys(parseGlossaryText(state.glossaryText)).length;
+    var glossCount = state.mode === 'probe' ? 0 : Object.keys(parseGlossaryText(state.glossaryText)).length;
     if (glossCount) parts.push(glossCount + (glossCount === 1 ? ' glossary term' : ' glossary terms'));
     if (state.stationMode) parts.push('Station Mode');
     if (state.qrPublicKey && state.qrPublicKey.trim()) parts.push('Sealed QR');
     setText('supports-now', parts.join(' \u00b7 '));
   }
 
+  var FRACTION_TASKS = {
+    equiv: 'Build an equivalent fraction',
+    exact: 'Shade the exact fraction',
+    add: 'Add fractions',
+    compare: 'Compare two fractions',
+  };
+
+  function fractionInputs(parts) {
+    var example = '';
+    var values = parts.filter(function (value) {
+      var match = /^example\s*=\s*(.+)$/i.exec(value);
+      if (match) example = match[1];
+      return !match;
+    });
+    if (values.length === 1 && /^\d+\s*\/\s*\d+$/.test(values[0])) values.unshift('equiv');
+    var kind = (values[0] || '').toLowerCase();
+    var compare = kind === 'compare';
+    var goal = values[1] || '';
+    var sides = compare && /^(.*?)\s*([<=>?])\s*(.*)$/.exec(goal);
+    return {
+      kind: kind, first: sides ? sides[1] : goal, second: sides ? sides[3] : '', sign: sides ? sides[2] : '',
+      prompt: values[2] || '', refs: compare ? '' : values[3] || '',
+      hint: values[compare ? 3 : 4] || '', example: example,
+      extra: values.length > (compare ? 4 : 5) || parts.length - values.length > 1,
+    };
+  }
+
+  function barValue(token) {
+    var match = /^(\d+)\s*\/\s*(\d+)$/.exec(String(token || '').trim());
+    if (!match || +match[2] < 1 || +match[2] > 12 || +match[1] > +match[2]) return null;
+    return { num: +match[1], den: +match[2] };
+  }
+
+  function barSign(a, b) {
+    if (!a || !b) return '?';
+    var diff = a.num * b.den - a.den * b.num;
+    return diff < 0 ? '<' : (diff > 0 ? '>' : '=');
+  }
+
+  // A paper bar cannot change size. Use the same reachable answer in the
+  // teacher preview, printed workspace and answer key, never the initial
+  // size of the interactive tool (which may be a deliberately poor fit).
+  function fractionSolution(item) {
+    var num = Number(item.targetNum), den = Number(item.targetDen);
+    var matches = (item.denominators || [den]).filter(function (d) {
+      return item.match === 'exact' ? d === den : d !== item.forbidDenom && (num * d) % den === 0;
+    });
+    if (!matches.length) return null;
+    var size = matches.indexOf(den) >= 0 ? den : matches[0];
+    var shaded = num * size / den;
+    return { num: shaded, den: size, value: shaded + '/' + size, sizes: matches };
+  }
+
+  function fractionReview(parts) {
+    var row = fractionInputs(parts);
+    if (!Object.prototype.hasOwnProperty.call(FRACTION_TASKS, row.kind)) return { error: 'Choose a fraction task.' };
+    if (row.extra) return { error: 'Remove extra separators or duplicate examples in the pasted list.' };
+    if (row.prompt.length > 220) return { error: 'Shorten the student question to 220 characters.' };
+    var first = barValue(row.first);
+    var second = barValue(row.second);
+    var problem = 'Use a fraction from 0 to 1 with up to 12 equal parts, such as 3/4.';
+    if (!first) return { error: (row.kind === 'compare' ? 'First bar. ' : 'Target. ') + problem };
+    if (row.kind === 'compare') {
+      if (!second) return { error: 'Second bar. ' + problem };
+      var sign = barSign(first, second);
+      if (sign !== row.sign) return { error: 'Compare the shaded lengths. Use ' + row.first + ' ' + sign + ' ' + row.second + '.' };
+      return { bars: [first, second], caption: row.first + ' ' + sign + ' ' + row.second };
+    }
+    var refs = row.refs ? row.refs.split('+').map(barValue) : [];
+    if (refs.length > 2) return { error: 'Use one or two reference bars for each problem.' };
+    if (refs.some(function (x) { return !x; })) return { error: 'Reference bar. ' + problem };
+    if (row.kind === 'add' && refs.length) {
+      if (refs.length !== 2) return { error: 'Give two fractions to add, such as 1/2 + 1/4.' };
+      var a = refs[0], b = refs[1];
+      var sum = { num: a.num * b.den + b.num * a.den, den: a.den * b.den };
+      if (sum.num > sum.den) return { error: 'Choose two fractions that fit on one bar when added.' };
+      if (barSign(sum, first) !== '=') return { error: 'The target must equal the sum of ' + row.refs + '. Check the target or the two addends.' };
+    }
+    if (row.kind === 'add' && !refs.length && !row.prompt) return { error: 'Give two addends in the question or reference bars.' };
+    var item = builder.parseItemsText('manip_fraction_bars', parts.join('|'))[0];
+    if (!item) return { error: 'Check the target and the reference bars.' };
+    var solution = fractionSolution(item);
+    if (!solution) return { error: 'No other bar up to 12 parts can show this amount. Choose the exact fraction task or a different target.' };
+    var matches = solution.sizes;
+    return {
+      bars: refs.concat([solution]),
+      label: item.forbidDenom ? 'One answer' : 'Target',
+      caption: 'Target ' + row.first + ' · ' + (matches.length === 1 ? 'Use ' + matches[0] : 'Can use ' + matches.join(', ')) + ' equal parts',
+    };
+  }
+
+  function renderFractionFields(fields, parts, index, commit) {
+    var row = fractionInputs(parts);
+
+    var firstRow = Object.assign({}, row);
+    var inputs = {};
+    var edited = {};
+    var updateNote = '';
+    var starter = null;
+    builder.STARTER_SETS.some(function (set) {
+      if (set.activity !== 'manip_fraction_bars') return false;
+      starter = set.items.find(function (it) { return it.prompt && it.prompt === row.prompt; });
+      return !!starter;
+    });
+
+    // Match starter text exactly. Preserve each field as soon as a teacher
+    // edits it, even if a later change affects the numbers in the problem.
+    function updateStarter() {
+      var unchanged = row.kind === firstRow.kind && row.first === firstRow.first &&
+        (row.kind === 'compare' ? row.second === firstRow.second : row.refs === firstRow.refs);
+      var kept = false, refreshed = false;
+      function adjust(key, original, replacement) {
+        if (edited[key] || !starter || !original || firstRow[key] !== original) {
+          if (row[key] && (key === 'prompt' || state.mode !== 'probe')) kept = true;
+          return;
+        }
+        row[key] = unchanged ? firstRow[key] : replacement;
+        if (inputs[key]) inputs[key].value = row[key];
+        refreshed = true;
+      }
+      var tips = {
+        compare: 'Start the bars at the same edge. Compare the lengths you shaded.',
+        add: 'Find a bar size that can show both amounts in equal pieces. Count the pieces together.',
+        exact: 'Choose a bar with as many equal parts as the bottom number. Then use the top number.',
+        equiv: 'Keep the shaded length the same. Count the pieces on your new bar.',
+      };
+      adjust('prompt', starter && starter.prompt, '');
+      adjust('hint', starter && starter.hint, tips[row.kind]);
+      adjust('example', starter && starter.workedExample, '');
+      updateNote = unchanged ? '' : kept ? 'Check that your wording still fits the new problem.'
+        : refreshed ? 'The starter question now follows the numbers.' : '';
+    }
+
+    var task = el('select');
+    var prefix = 'Problem ' + (index + 1) + ', ';
+    fields.classList.add('fraction-fields');
+    var taskCell = el('label', 'pipe-cell');
+    taskCell.appendChild(el('span', 'pipe-cell-label', 'Task'));
+    task.setAttribute('aria-label', prefix + 'task');
+    task.setAttribute('data-pipe-col', '0');
+    if (!Object.prototype.hasOwnProperty.call(FRACTION_TASKS, row.kind)) {
+      var pick = el('option', '', 'Choose a task');
+      pick.value = '';
+      task.appendChild(pick);
+    }
+    Object.keys(FRACTION_TASKS).forEach(function (key) {
+      var option = el('option', '', FRACTION_TASKS[key]);
+      option.value = key;
+      task.appendChild(option);
+    });
+    task.value = row.kind;
+    taskCell.appendChild(task);
+    fields.appendChild(taskCell);
+    var body = el('div', 'fraction-body');
+    var preview = el('div', 'fraction-sample');
+    fields.appendChild(body);
+    fields.appendChild(preview);
+
+    function drawSample() {
+      var valid = fractionReview(parts);
+      preview.textContent = '';
+      preview.classList.toggle('fraction-error', !!valid.error);
+      if (valid.error) {
+        preview.appendChild(el('p', '', valid.error));
+        return;
+      }
+      preview.appendChild(el('strong', '', 'Teacher preview'));
+      var sampleItem = builder.parseItemsText('manip_fraction_bars', parts.join('|'))[0];
+      if (sampleItem) preview.appendChild(el('p', 'fraction-question', sampleItem.prompt));
+      if (updateNote) preview.appendChild(el('p', 'hint fraction-update', updateNote));
+      valid.bars.forEach(function (fraction, i) {
+        var strip = el('div', 'fraction-strip');
+        var value = fraction.num + '/' + fraction.den;
+        var label = row.kind === 'compare' ? (i ? 'Second' : 'First') :
+          (i === valid.bars.length - 1 ? valid.label : (row.kind === 'add' ? 'Addend' : 'Reference'));
+        strip.appendChild(el('span', '', label + ' ' + value));
+        var bar = el('span', 'fraction-cells');
+        bar.setAttribute('aria-hidden', 'true');
+        for (var n = 0; n < fraction.den; n++) bar.appendChild(el('span', n < fraction.num ? 'filled' : ''));
+        strip.appendChild(bar);
+        preview.appendChild(strip);
+      });
+      preview.appendChild(el('p', 'hint', valid.caption));
+    }
+    function write() {
+      var compare = row.kind === 'compare';
+      var target = compare ? row.first + ' ' + row.sign + ' ' + row.second : row.first;
+      parts.length = 0;
+      parts.push(row.kind, target, row.prompt);
+      if (!compare) parts.push(row.refs);
+      parts.push(row.hint);
+      if (row.example) parts.push('example=' + row.example);
+      commit();
+      drawSample();
+    }
+    function input(parent, key, label, placeholder, col) {
+      var cell = el('label', 'pipe-cell');
+      cell.appendChild(el('span', 'pipe-cell-label', label));
+      var longText = key === 'prompt' || key === 'hint' || key === 'example';
+      var text = el(longText ? 'textarea' : 'input');
+      if (longText) text.rows = key === 'example' ? 3 : 2;
+      else text.type = 'text';
+      text.value = row[key] || '';
+      text.placeholder = placeholder || '';
+      if (col != null) text.setAttribute('data-pipe-col', col);
+      text.setAttribute('aria-label', prefix + label);
+      inputs[key] = text;
+      text.addEventListener('input', function () {
+        row[key] = text.value.replace(/[|\r\n]+/g, ' ').trim();
+        edited[key] = true;
+        if (key === 'first' && row.kind === 'equiv' && firstRow.refs === firstRow.first && firstRow.first && !edited.refs) {
+          row.refs = row.first;
+          inputs.refs.value = row.refs;
+        }
+        if (key === 'first' || key === 'second' || key === 'refs') updateStarter();
+        else if (key === 'prompt') updateNote = '';
+        if ((key === 'first' || key === 'second') && row.kind === 'compare') row.sign = barSign(barValue(row.first), barValue(row.second));
+        write();
+      });
+      cell.appendChild(text);
+      parent.appendChild(cell);
+    }
+    function drawForm() {
+      body.textContent = '';
+      if (row.extra) {
+        task.disabled = true;
+        drawSample();
+        return;
+      }
+      var numbers = el('div', 'fraction-inputs');
+      body.appendChild(numbers);
+      var compare = row.kind === 'compare';
+      input(numbers, 'first', compare ? 'First bar' : (row.kind === 'add' ? 'Sum to shade' : 'Target fraction'), '1/2', '1');
+      if (compare) input(numbers, 'second', 'Second bar', '2/3');
+      else input(numbers, 'refs', row.kind === 'add' ? 'Addends' : 'Reference bars (optional)', row.kind === 'add' ? '1/2 + 1/4' : '1/2');
+      input(body, 'prompt', 'Student question', 'Leave blank for the suggested question', '2');
+      var more = el('details', 'fraction-help');
+      more.hidden = state.mode === 'probe';
+      more.appendChild(el('summary', '', 'Practice hint and worked example'));
+      input(more, 'hint', 'Hint', 'Suggest a first move.');
+      input(more, 'example', 'Worked example', 'Use different numbers to show the steps.');
+      body.appendChild(more);
+      drawSample();
+    }
+    task.addEventListener('change', function () {
+      row.kind = task.value;
+      if (!edited.refs && starter) {
+        row.refs = row.kind === 'equiv' && firstRow.refs === firstRow.first ? row.first : row.kind === firstRow.kind ? firstRow.refs : '';
+      }
+      updateStarter();
+      row.sign = barSign(barValue(row.first), barValue(row.second));
+      write();
+      drawForm();
+    });
+    drawForm();
+  }
+
+
+  function problemIssue(text) {
+    var rows = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    var number = 0;
+    for (var line = 0; line < rows.length; line++) {
+      var raw = rows[line].trim();
+      if (!raw) continue;
+      number++;
+      var at = 'Line ' + (line + 1) + ' · ';
+      if (number > 20) return at + 'A packet holds up to 20 problems. Save the remaining lines for another packet.';
+      if (state.activity === 'manip_fraction_bars') {
+        var result = fractionReview(raw.split('|').map(function (s) { return s.trim(); }));
+        if (result.error) return at + result.error;
+      }
+      if (state.activity === 'manip_number_line' && builder.numberLineSpec) {
+        var lineParts = raw.split('|').map(function (s) { return s.trim(); }).filter(function (s) { return !/^example\s*=/i.test(s); });
+        var range = builder.numberLineSpec(lineParts);
+        if (range.error) return at + range.error;
+      }
+      if (!builder.parseItemsText(state.activity, raw).length) return at + 'Check “' + raw.slice(0, 42) + '”. Use the example in Paste a problem list.';
+    }
+    return '';
+  }
+
   function updateParseNote() {
+    var issue = problemIssue(state.itemsByActivity[state.activity]);
+    if (issue) { setText('items-parse-note', issue); return; }
     var parsed = builder.parseItemsText(state.activity, state.itemsByActivity[state.activity] || '');
     if (!parsed.length) {
-      setText('items-parse-note', 'No valid problems parsed yet. Follow the line format shown above.');
+      setText('items-parse-note', 'Add a problem or paste a list to get started.');
     } else {
       setText('items-parse-note', parsed.length + (parsed.length === 1 ? ' problem ready.' : ' problems ready.'));
     }
   }
 
   function drawStep2() {
+    showLabelChoice();
     var actTitle = builder.ADAPTERS[state.activity] ? builder.ADAPTERS[state.activity].title : state.activity;
     setText('editor-heading', actTitle + ' problems');
     setText('editor-format-hint', FORMAT_HINTS[state.activity] || '');
@@ -431,25 +800,35 @@
       var MANIP_COLS = {
         manip_base_ten: [{ label: 'Target number' }, { label: 'Prompt' }, { label: 'Mode (value or exact)' }],
         manip_fraction_bars: [{ label: 'Mode (equiv/exact/add/compare)' }, { label: 'Target fraction' }, { label: 'Prompt' }],
-        manip_number_line: [{ label: 'Start' }, { label: 'Target' }, { label: 'Range (Min..Max)' }, { label: 'Prompt' }],
+        manip_number_line: [{ label: 'Start' }, { label: 'Target' }, { label: 'Range (0..20 or 0..2/4 for fourths)' }, { label: 'Prompt' }],
         manip_balance_scale: [{ label: 'Equation (ax + b = c)' }, { label: 'Prompt' }, { label: 'Optional hint' }],
         manip_clock: [{ label: 'Mode (set or elapsed)' }, { label: 'Time / Start time' }, { label: 'Target time or prompt' }],
         manip_area_model: [{ label: 'Mode (array or partial)' }, { label: 'Dimensions (e.g. 14x6)' }, { label: 'Prompt' }],
       };
       var MANIP_DEFAULTS = {
         manip_base_ten: '24 | Build 24 with base-ten blocks. | value',
-        manip_fraction_bars: 'equiv | 2/4 | Shade a fraction equal to 1/2.',
+        manip_fraction_bars: 'equiv | 1/2 | | 1/2',
         manip_number_line: '4 | 11 | 0..20 | Start at 4 and hop +7.',
         manip_balance_scale: '2x + 2 = 10 | Solve 2x + 2 = 10 on the balance scale.',
         manip_clock: 'set | 3:15 PM | Set the clock to 3:15 PM.',
         manip_area_model: 'partial | 14x6 | Split 14 x 6 into Tens and Ones.',
       };
-      window.AlloPacketHandoff.mountPipeRowEditor($('f-items'), {
+      var editor = window.AlloPacketHandoff.mountPipeRowEditor($('f-items'), {
         itemLabel: 'Problem',
         maxRows: 20,
+        renderFields: state.activity === 'manip_fraction_bars' ? renderFractionFields : null,
         columns: MANIP_COLS[state.activity] || [{ label: 'Value' }, { label: 'Prompt' }],
         defaultRow: MANIP_DEFAULTS[state.activity] || '10 | Solve this problem.',
       });
+      if (editor && editor.node) {
+        var bulk = editor.node.querySelector('.pipe-bulk-fold');
+        var label = document.querySelector('label[for="f-items"]');
+        if (bulk) {
+          bulk.querySelector('summary').textContent = 'Paste a problem list';
+          if (label) bulk.insertBefore(label, $('f-items'));
+          bulk.insertBefore($('editor-format-hint'), $('f-items'));
+        }
+      }
     }
     drawBilingualPills();
     $('f-glossary').value = state.glossaryText || '';
@@ -498,6 +877,8 @@
         return 'Line ' + (li + 1) + ': Check files strip answer targets. Replace ? with the answer key before making the file.';
       }
     }
+    var issue = problemIssue(rawText);
+    if (issue) return issue;
     var items = builder.parseItemsText(state.activity, rawText);
     if (!items.length) return 'Add at least 1 valid problem line before making the file.';
     var qrKey = String(state.qrPublicKey || '').trim();
@@ -515,7 +896,7 @@
     var items = builder.parseItemsText(state.activity, state.itemsByActivity[state.activity] || '');
     var timeMin = Number(state.timeLimitMin);
     var starter = builder.findStarter(state.starterId) || builder.defaultStarterFor(state.activity);
-    return {
+    var cfg = {
       starterId: starter ? starter.id : '',
       activity: state.activity,
       mode: state.mode,
@@ -531,6 +912,8 @@
       stationMode: !!state.stationMode,
       qrPublicKey: String(state.qrPublicKey || '').trim() || undefined,
     };
+    cfg[labelKey(state.activity)] = labelPlan(state).mode;
+    return cfg;
   }
 
   function batchList() {
@@ -858,6 +1241,9 @@
           }, seedBase + ':cmpeasy:' + (next.prompt || '') + ':' + idx);
         }
         next.printCompareChoices = cmpList;
+      } else if (cfg.activity === 'manip_fraction_bars') {
+        next.printSolution = fractionSolution(next);
+        if (!next.printSolution) return null;
       } else if (Array.isArray(next.choices) && next.choices.length) {
         var ch = next.choices.slice();
         if (opts.form !== 'A' && ch.length > 1) {
@@ -874,6 +1260,7 @@
       }
       return next;
     });
+    if (items.indexOf(null) !== -1) return null;
     return {
       title: cfg.title || 'Visual Math Mat',
       activity: cfg.activity || 'manipulatives',
@@ -1098,13 +1485,10 @@
           card.appendChild(cmp);
           keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetSymbol || it.target || '='));
         } else {
-          var workDen = Number(it.startDenom) || Number(it.targetDen) || 4;
-          if (it.forbidDenom && workDen === Number(it.forbidDenom)) {
-            workDen = Number(it.targetDen) || (workDen * 2 <= 12 ? workDen * 2 : 6);
-          }
+          var workDen = it.printSolution.den;
           appendFractionStrip(card, 'Shade your fraction (' + workDen + ' equal parts):', workDen, 0);
           card.appendChild(el('p', 'paper-manip-ans', 'My Fraction = _____ / _____'));
-          keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetNum != null && it.targetDen ? (it.targetNum + '/' + it.targetDen) : String(it.target || '')) + (it.forbidDenom ? ' (different denominator than ' + it.forbidDenom + ')' : ''));
+          keyEntries.push('Problem ' + (idx + 1) + ': ' + it.printSolution.value);
         }
       } else if (prep.activity === 'manip_number_line') {
         var minV = Number(it.min != null ? it.min : 0);
@@ -1540,13 +1924,10 @@
           body.push('</div>');
           keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetSymbol || it.target || '='));
         } else {
-          var workDen = Number(it.startDenom) || Number(it.targetDen) || 4;
-          if (it.forbidDenom && workDen === Number(it.forbidDenom)) {
-            workDen = Number(it.targetDen) || (workDen * 2 <= 12 ? workDen * 2 : 6);
-          }
+          var workDen = it.printSolution.den;
           body.push(stripHtml('Shade your fraction (' + workDen + ' equal parts):', workDen, 0));
           body.push('<p class="ws-ans">My Fraction = _____ / _____</p>');
-          keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetNum != null && it.targetDen ? (it.targetNum + '/' + it.targetDen) : String(it.target || '')) + (it.forbidDenom ? ' (different denominator than ' + it.forbidDenom + ')' : ''));
+          keyEntries.push('Problem ' + (idx + 1) + ': ' + it.printSolution.value);
         }
       } else if (prep.activity === 'manip_number_line') {
         var minV = Number(it.min != null ? it.min : 0);
@@ -1799,10 +2180,7 @@
           });
           keyEntries.push(pTitle + ': ' + (it.targetSymbol || it.target || '='));
         } else {
-          var workDen = Number(it.startDenom) || Number(it.targetDen) || 4;
-          if (it.forbidDenom && workDen === Number(it.forbidDenom)) {
-            workDen = Number(it.targetDen) || (workDen * 2 <= 12 ? workDen * 2 : 6);
-          }
+          var workDen = it.printSolution.den;
           var dirLine = (refText ? ('Reference: ' + refText + ' \u2014 ') : '') + promptTxt + '  My Fraction = ____ / ____';
           if (workDen <= 8) {
             var cols = [];
@@ -1821,7 +2199,7 @@
               items: [{ title: 'Fraction Bar Workspace (' + workDen + ' equal parts)', detail: 'Shade your target fraction and write the numerator and denominator above.', writeLines: 1 }],
             });
           }
-          keyEntries.push(pTitle + ': ' + (it.targetNum != null && it.targetDen ? (it.targetNum + '/' + it.targetDen) : String(it.target || '')) + (it.forbidDenom ? ' (different denominator than ' + it.forbidDenom + ')' : ''));
+          keyEntries.push(pTitle + ': ' + it.printSolution.value);
         }
       } else if (prep.activity === 'manip_number_line') {
         var minV = Number(it.min != null ? it.min : 0);
@@ -2142,6 +2520,8 @@
     var lines = [];
     lines.push('AlloFlow Visual Math Manipulatives \u2014 ' + (cfg.title || (result.lesson && result.lesson.title) || actTitle || 'Manipulative'));
     lines.push('Manipulative: ' + actTitle + ' (' + countText + ') \u00b7 ' + modeLabel);
+    var labels = labelPlan(cfg);
+    lines.push(labels.title + ' · ' + labels.choice + '. ' + labels.help);
     if (result.mode === 'probe') {
       lines.push('Read aloud (Check): ' + (cfg.allowReadAloudInCheck === false ? 'Off' : READ_ALOUD_ON_SAID));
       lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted in Check mode.');
@@ -2294,6 +2674,8 @@
       addRow('Manipulative', actTitle);
       addRow('Problems', String(result.itemCount));
       addRow('Mode', modeLabel);
+    var labels = labelPlan(cfg);
+    addRow(labels.title, labels.choice + '. ' + labels.help);
       if (result.mode === 'probe') addRow('Read aloud (Check)', cfg.allowReadAloudInCheck === false ? 'Off' : READ_ALOUD_ON_SAID);
       if (result.mode !== 'probe') addRow('Adaptive scaffolding', cfg.adaptiveScaffold ? 'On (hint card, reinforcement, Stretch Challenge)' : 'Off');
       addRow('File size', fileSize(result.bytes));
@@ -2421,7 +2803,12 @@
     if (next === 3) {
       var problem = validateStep2();
       setText('step-2-problem', problem);
-      if (problem) return;
+      if (problem) {
+        if (step !== 2) { gotoStep(2, false); setText('step-2-problem', problem); }
+        $('step-2-problem').tabIndex = -1;
+        $('step-2-problem').focus();
+        return;
+      }
     }
     step = next;
     syncQrSwitch();
@@ -2478,6 +2865,7 @@
     state.mode = res.mode || 'practice';
     state.title = res.title || state.title;
     state.adaptiveScaffold = !!res.adaptiveScaffold;
+    if (res.mode !== 'probe') state[labelKey(res.activity)] = labelMode(res[labelKey(res.activity)]);
     state.form = res.form || 'Form A';
     state.timeLimitMin = res.timeLimitS ? String(Math.round(res.timeLimitS / 60)) : '';
     if (res.mode === 'probe') {
@@ -2554,6 +2942,8 @@
       || builder.STARTER_SETS[0];
     if (st) applyStarter(st);
     state.mode = 'practice';
+    var key = labelKey(state.activity);
+    if (draft[key]) state[key] = labelMode(draft[key]);
     if (typeof draft.title === 'string' && draft.title.trim()) state.title = draft.title.replace(/\s+/g, ' ').trim().slice(0, 80);
     var handoff = window.AlloPacketHandoff;
     var codes = (handoff && typeof handoff.cleanStudentCodes === 'function') ? handoff.cleanStudentCodes(draft.studentCodes) : [];
@@ -2575,7 +2965,7 @@
   function checkHandoff() {
     var handoff = window.AlloPacketHandoff;
     var h = window.location ? String(window.location.hash || '') : '';
-    if (/^#(?:activity|starter|script)=/i.test(h) || (h.indexOf('activity=') > 0 && h.charAt(0) === '#')) {
+    if (/(?:^#|&)(?:(?:activity|starter|script|mode)=|(?:check|practice)-mode(?:&|$))/i.test(h)) {
       var params = Object.create(null);
       h.slice(1).split('&').forEach(function (seg) {
         var eq = seg.indexOf('=');
@@ -2585,6 +2975,9 @@
         try { v = decodeURIComponent(v); } catch (_) {}
         params[k] = v;
       });
+      var intent = /(?:^#|&)(check|practice)-mode(?:&|$)/.exec(h);
+      var requested = intent ? intent[1] : params.mode;
+      var checkRequested = requested === 'check' || requested === 'probe';
       var wantScriptOnly = (params.script === '1' || params.script === 'true') && !params.starter && !params.activity;
       var targetStarter = (params.starter && builder.findStarter(params.starter))
         || (params.activity && builder.defaultStarterFor(params.activity))
@@ -2592,13 +2985,21 @@
         || null;
       if (targetStarter) {
         try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
-        applyStarter(targetStarter);
-        state.mode = 'practice';
-        remember();
+        state.mode = checkRequested ? 'probe' : 'practice';
+        if (!checkRequested && /^(after|always|never)$/.test(params.labels)) {
+          state[labelKey(targetStarter.activity)] = params.labels;
+        }
+        applyStarter(targetStarter, true);
         var wantScript = params.script === '1' || params.script === 'true';
         if (wantScript) pendingScriptFocus = true;
         gotoStep(wantScript ? 3 : 2, false);
-        showReopenNote('Opened ' + targetStarter.name + ' ready for Practice' + (wantScript ? ' with the Teacher DI script below.' : '.'), [], null);
+        showReopenNote('Opened ' + targetStarter.name + ' ready for ' + (checkRequested ? 'Check' : 'Practice') + (wantScript ? ' with the Teacher DI script below.' : '.'), [], null);
+        return;
+      }
+      if (checkRequested || requested === 'practice') {
+        // Apply an explicit link to the working copy without saving over a local draft on arrival.
+        state.mode = checkRequested ? 'probe' : 'practice';
+        drawStep1();
         return;
       }
     }
@@ -2658,6 +3059,15 @@
       });
     }
 
+    ['f-frac-labels', 'f-manip-labels'].forEach(function (id) {
+      $(id).addEventListener('change', function () {
+        if (this.disabled || state.mode === 'probe') return;
+        state[labelKey(state.activity)] = labelMode(this.value);
+        showLabelChoice();
+        updateSupportsSummary();
+        remember();
+      });
+    });
     $('f-adaptive').addEventListener('change', function (e) {
       state.adaptiveScaffold = !!e.target.checked;
       remember();
@@ -2676,6 +3086,7 @@
 
     $('f-items').addEventListener('input', function (e) {
       state.itemsByActivity[state.activity] = e.target.value;
+      setText('step-2-problem', '');
       remember();
       updateParseNote();
     });

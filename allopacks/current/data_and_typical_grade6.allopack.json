@@ -942,7 +942,7 @@
             "content": "How many pets do the families on my street have?",
             "categoryId": "dg-stat",
             "image": "data:image/webp;base64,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",
-            "imageAlt": "Four pastel cut-paper houses line a sidewalk with a dog on one porch, two cats playing on a lawn, and a birdcage in a window.",
+            "imageAlt": "Four houses stand along a street. Pets are visible by the homes and on the grass.",
             "imageAltHash": "img-9wf-c1580c20",
             "imageAltSource": "vision",
             "imageDecorative": false
@@ -1131,7 +1131,18 @@
               "What score did I get on yesterday's spelling test?"
             ],
             "correctAnswer": "How long do people wait at this particular bus stop?",
-            "conceptLabel": "statistical questions"
+            "conceptLabel": "statistical questions",
+            "optionFeedback": [
+              "Each rider can have a different wait. Several wait times help describe what happens at the stop.",
+              "Check the timetable. How many scheduled times identify the first bus?",
+              "This asks for a single class count today. How would the question change if you tracked attendance for a month?",
+              "One score answers this. What might vary if you compared scores from several tests?"
+            ],
+            "transferPrompt": "Rewrite “How long was my walk to school today?” so you could investigate it with a class set of data. What would you record?",
+            "transferCriteria": [
+              "I asked a question that needs several observations.",
+              "I named a measurement that could differ from one observation to another."
+            ]
           },
           {
             "type": "mcq",
@@ -1143,7 +1154,18 @@
               "The answer will always be a decimal rather than a whole number"
             ],
             "correctAnswer": "You expect the answers to vary before you collect them",
-            "conceptLabel": "statistical questions"
+            "conceptLabel": "statistical questions",
+            "optionFeedback": [
+              "You can use a calculator for one fixed cost. Does that make it a study of data?",
+              "A statistical question invites several observations and makes room for differences among them.",
+              "A crowd can still have one total head count. Think about what you expect to measure for each person.",
+              "Children might own different whole numbers of books. Would those counts make useful data?"
+            ],
+            "transferPrompt": "A classmate says “How many pages does this one book have?” is statistical because the book is long. What would you change to make it a statistical question?",
+            "transferCriteria": [
+              "I explained why the length of one book gives a single answer.",
+              "I described a group of measurements that could vary."
+            ]
           },
           {
             "type": "mcq",
@@ -1156,7 +1178,13 @@
             ],
             "correctAnswer": "The middle values are 5 and 8, so it is 6.5",
             "conceptLabel": "finding the median",
-            "studyKey": "question-af52867a05"
+            "studyKey": "question-af52867a05",
+            "optionFeedback": [
+              "With an even count there are two center positions. Find the point halfway between their values.",
+              "Circle both middle numbers. Is the upper one halfway between them?",
+              "The median lies halfway between the two middle values. Add 5 and 8, then divide by 2.",
+              "You found the total of the middle pair. What operation turns that total into their average?"
+            ]
           },
           {
             "type": "mcq",
@@ -1169,7 +1197,13 @@
             ],
             "correctAnswer": "The sum changes, while the third ordered value stays 6",
             "conceptLabel": "outliers",
-            "studyKey": "question-21ddc6e221"
+            "studyKey": "question-21ddc6e221",
+            "optionFeedback": [
+              "Try a list with a single very small value. Does the mean always end up on the same side of the median?",
+              "Use all five values in each list. Which position is in the center each time?",
+              "Keep the largest value in both lists. Does changing it move any number past the middle?",
+              "The mean uses the new total. The median still comes from the middle position, which the largest value never crosses."
+            ]
           },
           {
             "type": "mcq",
@@ -1182,7 +1216,13 @@
             ],
             "correctAnswer": "The mean alone does not determine how spread out either group is",
             "conceptLabel": "centre and spread",
-            "studyKey": "question-57121f7ad8"
+            "studyKey": "question-57121f7ad8",
+            "optionFeedback": [
+              "The pairs 49 and 51, and 10 and 90, both average 50. Their distances from the center differ.",
+              "Compare two scores just above and below 50 with two scores much farther away. Can both pairs balance at 50?",
+              "Imagine swapping the names of the two groups. Would the distances between their scores change?",
+              "Average 40 and 60. Must the average be a number that appears in the list?"
+            ]
           },
           {
             "type": "mcq",
@@ -1195,7 +1235,13 @@
             ],
             "correctAnswer": "A few very expensive books are dragging the mean upward",
             "conceptLabel": "outliers",
-            "studyKey": "question-0852ea4c3f"
+            "studyKey": "question-0852ea4c3f",
+            "optionFeedback": [
+              "Try pricing four books at 2 dollars each and one at 32 dollars. Compare the mean with the price of most books.",
+              "Every price goes into the total. A few high prices can raise the mean even when most books cost little.",
+              "Put the prices in order. If most are low, where is the middle price likely to fall?",
+              "You can add prices and divide by the number of books. Think about which prices most affect that sum."
+            ]
           },
           {
             "type": "shortAnswer",

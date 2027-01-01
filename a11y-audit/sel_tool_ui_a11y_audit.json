@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T21:40:21.768Z",
+  "generatedAt": "2027-01-01T01:01:30.315Z",
   "toolCount": 72,
   "themesAudited": [
     "light",
@@ -25,7 +25,7 @@
     {
       "id": "advocacy",
       "label": "Self-Advocacy Workshop",
-      "renderedBytes": 422764,
+      "renderedBytes": 422710,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -33,7 +33,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 140924,
+          "renderedBytes": 140906,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -42,7 +42,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 140924,
+          "renderedBytes": 140906,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -51,7 +51,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 140916,
+          "renderedBytes": 140898,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -415,7 +415,7 @@
     {
       "id": "compassion",
       "label": "Self-Compassion",
-      "renderedBytes": 49780,
+      "renderedBytes": 49807,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -423,7 +423,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 16677,
+          "renderedBytes": 16686,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -432,7 +432,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 16677,
+          "renderedBytes": 16686,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -441,7 +441,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 16426,
+          "renderedBytes": 16435,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1663,7 +1663,7 @@
     {
       "id": "peersupport",
       "label": "Peer Support Coach",
-      "renderedBytes": 56802,
+      "renderedBytes": 57009,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1671,7 +1671,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 18934,
+          "renderedBytes": 19003,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1680,7 +1680,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 18934,
+          "renderedBytes": 19003,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1689,7 +1689,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 18934,
+          "renderedBytes": 19003,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2482,7 +2482,7 @@
     {
       "id": "transitions",
       "label": "Transitions & Change",
-      "renderedBytes": 53031,
+      "renderedBytes": 53112,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2490,7 +2490,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 17722,
+          "renderedBytes": 17749,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2499,7 +2499,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 17722,
+          "renderedBytes": 17749,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2508,7 +2508,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 17587,
+          "renderedBytes": 17614,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2560,7 +2560,7 @@
     {
       "id": "upstander",
       "label": "Upstander Workshop",
-      "renderedBytes": 207687,
+      "renderedBytes": 207696,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2568,7 +2568,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 69229,
+          "renderedBytes": 69232,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2577,7 +2577,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 69229,
+          "renderedBytes": 69232,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2586,7 +2586,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 69229,
+          "renderedBytes": 69232,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2677,7 +2677,7 @@
     {
       "id": "voicedetective",
       "label": "Voice Detective",
-      "renderedBytes": 41091,
+      "renderedBytes": 41226,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2685,7 +2685,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 13697,
+          "renderedBytes": 13742,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2694,7 +2694,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 13697,
+          "renderedBytes": 13742,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2703,7 +2703,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 13697,
+          "renderedBytes": 13742,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,

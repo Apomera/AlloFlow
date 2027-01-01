@@ -44,6 +44,122 @@ function mount(role, extra = {}) {
 const toggle = () => host.querySelector('[data-compact-view-toggle]');
 const expandedControls = { UiLanguageSelector: () => null, GlobalMuteButton: () => null, AnimatedNumber: () => null };
 
+describe('Fast voice in the header', () => {
+  const fast = 'af_heart_fast';
+  const preview = () => document.querySelector('[data-kokoro-fast-test-voice]');
+  const strings = {
+    'header.audio_cache_fast_voice': 'Schnelle Stimme',
+    'header.audio_cache_ready': 'Bereit',
+    'header.voice_preview': 'Vorschau',
+    'header.voice_preview_named': 'Vorschau {voice}',
+    'voice_engine.preparing': 'Sprach-Engine wird vorbereitet…',
+    'voice_engine.downloading_model': 'Sprachmodell wird heruntergeladen'
+  };
+  const openVoice = (extra = {}) => {
+    localStorage.setItem('allo_header_collapsed', 'false');
+    vi.stubGlobal('Worker', class {});
+    const speak = vi.fn(async () => 'blob:voice-preview');
+    const addToast = vi.fn();
+    vi.stubGlobal('_kokoroFastTTS', { ready: true, isVoiceReady: id => id === fast, speak });
+    const t = (key, params) => (strings[key] || key).replace('{voice}', params?.voice || '');
+    mount({ isTeacherMode: true }, {
+      ...expandedControls, t, addToast, selectedVoice: fast, showVoiceSettings: true,
+      KOKORO_VOICES: [{ id: fast, label: 'Heart' }], voiceVolume: 0.4, voiceSpeed: 1.25, ...extra
+    });
+    return { speak, addToast };
+  };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('asks for a delayed voice list on opening and updates the open picker without downloading a model', () => {
+    const promote = vi.fn();
+    const load = vi.fn();
+    vi.stubGlobal('__alloPromoteModule', promote);
+    vi.stubGlobal('__loadKokoroFastTTS', load);
+    vi.stubGlobal('AlloModules', { ...window.AlloModules, VoiceConfig: undefined });
+    openVoice({ KOKORO_VOICES: [] });
+    const options = () => document.querySelectorAll('#header-spoken-output-voice option[value="af_heart_fast"]');
+    expect(promote).toHaveBeenCalledWith('VoiceConfig');
+    expect(options()).toHaveLength(0);
+    window.AlloModules.VoiceConfig = { KOKORO_VOICES: [{ id: fast, label: 'Heart' }] };
+    act(() => { window.dispatchEvent(new Event('alloflow:module-registry-changed')); });
+    expect(options()).toHaveLength(1);
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it('does not pull a deferred voice list into the closed toolbar', () => {
+    const promote = vi.fn();
+    vi.stubGlobal('__alloPromoteModule', promote);
+    openVoice({ KOKORO_VOICES: [], showVoiceSettings: false });
+    expect(promote).not.toHaveBeenCalledWith('VoiceConfig');
+  });
+
+  it('offers one localized preview and respects global mute', async () => {
+    vi.stubGlobal('__alloGlobalMuted', true);
+    const { speak, addToast } = openVoice();
+    expect(preview()).toBe(document.querySelector('[data-voice-preview="kokoro-fast"]'));
+    expect(preview().textContent).toBe('Vorschau');
+    expect(preview().getAttribute('aria-label')).toContain('Schnelle Stimme');
+    expect(document.querySelector('[data-kokoro-fast-cache-badge]').textContent).toBe('Bereit');
+    await act(async () => { preview().click(); });
+    expect(speak).not.toHaveBeenCalled();
+    expect(addToast).toHaveBeenCalledWith(expect.stringMatching(/unmute/i), 'warning');
+  });
+
+  it('explains zero volume without starting a sample', async () => {
+    const { speak, addToast } = openVoice({ voiceVolume: 0 });
+    await act(async () => { preview().click(); });
+    expect(speak).not.toHaveBeenCalled();
+    expect(addToast).toHaveBeenCalledWith(expect.stringMatching(/raise the voice volume/i), 'warning');
+  });
+
+  it('disables the one preview when spoken output is off', () => {
+    localStorage.setItem('alloflow_ai_config', JSON.stringify({ ttsProvider: 'off' }));
+    const { speak } = openVoice();
+    expect(preview().disabled).toBe(true);
+    preview().click();
+    expect(speak).not.toHaveBeenCalled();
+  });
+
+  it('does not play a different Fast voice if the selected one failed to load', async () => {
+    const load = vi.fn(async () => false);
+    vi.stubGlobal('__loadKokoroFastTTS', load);
+    const { speak, addToast } = openVoice({
+      selectedVoice: 'af_wren_fast', KOKORO_VOICES: [{ id: 'af_wren_fast', label: 'Wren' }]
+    });
+    await act(async () => { preview().click(); });
+    expect(load).toHaveBeenCalledExactlyOnceWith(null, 'af_wren_fast');
+    expect(speak).not.toHaveBeenCalled();
+    expect(addToast).toHaveBeenCalledWith(expect.stringContaining('Wren'), 'error');
+    expect(preview().disabled).toBe(false);
+  });
+
+  it('uses the selected voice, volume and speed, then stops on mute', async () => {
+    const audio = { play: vi.fn(), pause: vi.fn(), removeAttribute: vi.fn() };
+    vi.stubGlobal('Audio', class { constructor() { return audio; } });
+    const { speak } = openVoice();
+    await act(async () => { preview().click(); });
+    expect(speak).toHaveBeenCalledWith(expect.stringContaining('AlloFlow'), fast, 1, expect.objectContaining({ signal: expect.anything() }));
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(audio.volume).toBe(0.4);
+    expect(audio.playbackRate).toBe(1.25);
+    expect(preview().disabled).toBe(true);
+    act(() => { window.dispatchEvent(new CustomEvent('alloflow-mute-changed', { detail: { muted: true } })); });
+    expect(audio.pause).toHaveBeenCalledTimes(1);
+    expect(preview().disabled).toBe(false);
+  });
+
+  it('names the progress bar and prevents a second request during preparation', () => {
+    vi.stubGlobal('__kokoroFastTTSDownloading', true);
+    openVoice({ selectedVoice: 'af_wren_fast', KOKORO_VOICES: [{ id: 'af_wren_fast', label: 'Wren' }] });
+    const meter = document.querySelector('[data-kokoro-fast-progress]');
+    expect(meter.getAttribute('aria-label')).toBe(strings['voice_engine.downloading_model']);
+    expect(meter.hasAttribute('value')).toBe(false);
+    expect(document.querySelector('[data-kokoro-fast-cache-badge]').textContent).toBe(strings['voice_engine.preparing']);
+    expect(preview().disabled).toBe(true);
+  });
+});
+
 describe('privacy reminder while starting up', () => {
   it.each(['missing', 'key'])('keeps the appropriate notice visible when labels return %s', mode => {
     const t = key => key.startsWith('header.pii_warning_') && mode === 'missing' ? undefined : STRINGS[key] || key;
@@ -278,6 +394,27 @@ describe('phone role and workspace routes', () => {
   afterEach(() => {
     vi.useRealTimers();
     window.innerWidth = priorWidth;
+  });
+
+  it('does not request a deferred command label while the notebook is empty', () => {
+    const t = vi.fn(key => STRINGS[key] || key);
+    mount({ isTeacherMode: true }, { ...expandedControls, t, notebookEntryCount: 0, setShowNotebook: vi.fn() });
+    toggleBar();
+    expect(host.querySelector('[data-help-key="header_open_notebook"]')).toBeNull();
+    expect(t.mock.calls.map(([key]) => key)).not.toContain('cmd.open_notebook');
+  });
+
+  it('keeps the localized notebook label, count and action when notes are available', () => {
+    const setShowNotebook = vi.fn();
+    const t = key => key === 'cmd.open_notebook' ? 'Abrir mi cuaderno' : STRINGS[key] || key;
+    mount({ isTeacherMode: true }, { ...expandedControls, t, notebookEntryCount: 2, setShowNotebook });
+    toggleBar();
+    const button = host.querySelector('[data-help-key="header_open_notebook"]');
+    expect(button.getAttribute('aria-label')).toBe('Abrir mi cuaderno (2)');
+    expect(button.title).toBe(button.getAttribute('aria-label'));
+    expect(button.textContent).toContain('Abrir mi cuaderno');
+    press(button);
+    expect(setShowNotebook).toHaveBeenCalledExactlyOnceWith(true);
   });
 
   it.each([

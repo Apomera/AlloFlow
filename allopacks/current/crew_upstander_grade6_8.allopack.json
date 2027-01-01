@@ -697,7 +697,13 @@
             ],
             "correctAnswer": "They are waiting for someone else to move, or do not know what a move is",
             "conceptLabel": "the ring is not cruel",
-            "studyKey": "question-7f13d6de8f"
+            "studyKey": "question-7f13d6de8f",
+            "optionFeedback": [
+              "Watching quietly does not tell you what someone enjoys. What does the reading say a watcher may be unsure about?",
+              "Silence alone cannot tell you what people believe. Look for a reason a person who wants to help might hesitate.",
+              "The people form a ring around the event. What might keep someone nearby from acting?",
+              "Several people may each expect someone else to act. Others may want to help but have no idea what to do."
+            ]
           },
           {
             "type": "mcq",
@@ -710,7 +716,13 @@
             ],
             "correctAnswer": "The more people watching, the less likely any one of them is to act",
             "conceptLabel": "bystander effect",
-            "studyKey": "question-b262c7617a"
+            "studyKey": "question-b262c7617a",
+            "optionFeedback": [
+              "When many people see the same event, each may think someone else will help. That can make any one person less likely to act.",
+              "A crowd might feel supportive. What happens if each person assumes another watcher will help?",
+              "This describes a feeling afterward. The question asks how the number of watchers affects action in the moment.",
+              "The effect compares different sizes of groups. Is age the factor being compared?"
+            ]
           },
           {
             "type": "mcq",
@@ -723,7 +735,13 @@
             ],
             "correctAnswer": "Jae said \"Hold on, Tomas, what happened next?\"",
             "conceptLabel": "small moves count",
-            "studyKey": "question-8135b990a1"
+            "studyKey": "question-8135b990a1",
+            "optionFeedback": [
+              "Check who Jae spoke to. Was the focus on correcting Reyna or bringing someone back into the conversation?",
+              "Did the group stop for a decision? Look for the short question that changed who was speaking.",
+              "Jae invited Tomas to finish his story. A brief question gave him a way back into the conversation.",
+              "Getting help can be appropriate. Which words does the story say Jae used at the table?"
+            ]
           },
           {
             "type": "mcq",
@@ -736,7 +754,13 @@
             ],
             "correctAnswer": "Because it makes a spectacle and makes everyone else defensive",
             "conceptLabel": "small beats spectacle",
-            "studyKey": "question-6c35383540"
+            "studyKey": "question-6c35383540",
+            "optionFeedback": [
+              "Think about what being called out in front of a group might feel like, even if there were plenty of time.",
+              "A public lecture can put people on the defensive and draw more attention to the person being targeted. A small move can shift the focus.",
+              "Look at how the people involved might react. Does the explanation depend on a teacher's preference?",
+              "The reading does not assume exactly what a person will say next. What can a public speech do to the whole group?"
+            ]
           },
           {
             "type": "mcq",
@@ -749,7 +773,13 @@
             ],
             "correctAnswer": "Getting an adult, which is the correct size, not tattling",
             "conceptLabel": "bigger than a move",
-            "studyKey": "question-61c0e57a78"
+            "studyKey": "question-61c0e57a78",
+            "optionFeedback": [
+              "A threat calls for help from a trusted adult. You do not have to confront the person or handle the situation alone.",
+              "Changing the subject may help with an interruption. A threat needs someone who can help keep people safe.",
+              "A public confrontation could put people at risk. Who can help without asking a student to face the threat alone?",
+              "A threat is already a reason to seek help. Which response gets support without waiting for it to happen again?"
+            ]
           },
           {
             "type": "shortAnswer",

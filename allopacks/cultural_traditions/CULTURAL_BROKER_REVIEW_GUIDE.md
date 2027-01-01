@@ -10,7 +10,7 @@ Every AlloPack in this collection remains tagged **`draft-awaiting-cultural-brok
 
 ## Quick Reviewer Workflow (15–20 Minutes)
 
-1. **Preview offline immediately:** Open [`preview.html`](preview.html) in any browser (no login or install required), filter to your tradition, and inspect the **Illustrated Word Bank**, **Target-Language Matching Demo**, **Interactive Concept Sort (`Why?`)**, and **Review Checklist**.
+1. **Preview & redline offline immediately:** Open [`preview.html`](preview.html) in any browser (no login or install required), filter to your tradition, and inspect the **Illustrated Word Bank**, **Flip Flashcards Demo**, **Target-Language Matching Demo**, **Word Scramble Demo**, **Interactive Concept Sort (`Why?`)**, and **Full Reading & Quiz**. Toggle **📝 Review & Redline Mode** to enter inline card notes, score the 5-point rubric, and export `.md`/`.json` feedback (or batch-export across multiple packs via **📦 Export All Reviews**).
 2. **Test the full UDL lesson in AlloFlow (optional):** Click **Download `.allopack.json`** and import it in AlloFlow via **Load Project** to inspect the reading passage, Anchor Chart, Memory Aids, Quiz, Sentence Frames, Crossword, Memory Pairs, and Educator Guide.
 3. **Share quick notes using the 5-Point Rubric below:** Even 3–5 bullet notes (e.g., *"Change one vowel mark on word #4,"* *"Soften distractor in Q2,"* or *"Add a note honoring Sephardic/Mizrahi pronunciation"*) dramatically improve classroom authenticity.
 
@@ -84,9 +84,19 @@ Every AlloPack in this collection remains tagged **`draft-awaiting-cultural-brok
 
 ---
 
-## Promoting a Pack After Sign-Off (JSON Record)
+## Promoting a Pack After Sign-Off (CLI & JSON Record)
 
-Once both a Cultural Broker and a Native Translator have reviewed and approved revisions on a pack, update its `allopack` envelope in the `.allopack.json` file (and `collection.json`):
+Once both a Cultural Broker and a Native Translator have reviewed and exported their `*_signoff.json` files from `preview.html` (with all 5 rubric criteria marked `pass` and every pack-specific checklist item verified), run the dry-run governance verifier before applying:
+
+```powershell
+# 1. Dry-run verification (blocks if either role is missing, any criterion is Needs Edit, or any checklist/schema gate fails)
+node dev-tools/apply_cultural_review_signoff.cjs allopacks/cultural_traditions/<pack>.allopack.json broker_signoff.json translator_signoff.json
+
+# 2. Apply promotion once verified
+node dev-tools/apply_cultural_review_signoff.cjs allopacks/cultural_traditions/<pack>.allopack.json broker_signoff.json translator_signoff.json --apply
+```
+
+The CLI updates the pack's `allopack` envelope cleanly (and re-runs all 4 native validation gates before writing):
 
 ```json
 "reviewStatus": "community-reviewed",

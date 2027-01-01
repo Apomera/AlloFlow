@@ -195,6 +195,145 @@ describe('School entry and completion', () => {
   });
 });
 
+describe('Guided reading activities', () => {
+  const deep = require('../packets_pathway_deep_banks.js');
+  const bank = require('../packets_pathway_bank.js');
+
+  it('keeps every task solvable after a clue and records all matches in the return', () => {
+    const positions = new Set();
+    const items = [...deep.TEXT_EVIDENCE_ITEMS, ...deep.MORPHEME_BUILDER_ITEMS,
+      ...deep.ORGANIZER_SLOT_ITEMS, ...deep.ELKONIN_SOUND_TAP_ITEMS];
+    expect(items.length).toBeGreaterThanOrEqual(36);
+    for (const raw of items) {
+      const item = bank.preparePracticeItem(raw);
+      let correct, wrong;
+      if (item.itemType === 'text_evidence_click') {
+        positions.add(item.evidenceIndex);
+        expect(item.guidedSentenceIndices).toHaveLength(2);
+        expect(item.guidedSentenceIndices[item.guidedAnswer]).toBe(item.evidenceIndex);
+        expect(item.guidedHint).not.toMatch(/sentence \d/i);
+        correct = { sentenceIndex: item.evidenceIndex };
+        wrong = { sentenceIndex: item.guidedSentenceIndices.find(i => i !== item.evidenceIndex) };
+      } else if (item.itemType === 'organizer_slot_match') {
+        const matches = Object.fromEntries(item.slots.map(slot => [slot.id, slot.expectedCardId]));
+        expect(new Set(Object.values(matches)).size).toBe(item.slots.length);
+        correct = { slotAssignments: matches };
+        wrong = { slotAssignments: { ...matches, [item.slots[0].id]: item.slots[1].expectedCardId } };
+      } else if (item.itemType === 'morpheme_tile_build') {
+        const parts = item.expectedMorphemes.map(m => m.text);
+        expect(parts.join('')).toBe(item.targetWord);
+        for (const tiles of [item.tileBank, item.guidedTileBank]) {
+          expect(tiles.map(m => m.text)).toEqual(expect.arrayContaining(parts));
+        }
+        correct = { morphemes: parts };
+        wrong = { morphemes: [...parts].reverse() };
+      } else {
+        for (const tiles of [item.tileBank, item.guidedTileBank]) {
+          expect(tiles).toEqual(expect.arrayContaining(item.boxes));
+        }
+        expect(item.modelSounds).toHaveLength(item.boxes.length);
+        expect(windowBuilder.narration.plan(item, 'standard').some(p => p[0] === 'sounds')).toBe(false);
+        correct = { tileValues: item.boxes.slice(), tappedCount: item.boxes.length };
+        wrong = { ...correct, tappedCount: item.boxes.length - 1 };
+      }
+      const fresh = () => engine.createBranchState(item, 0);
+      const submit = (b, response) => engine.submitBranchChoice(b, item, response);
+      expect(submit(fresh(), item.answer).phase, item.id).toBe('guided');
+      const independent = submit(fresh(), correct);
+      expect(independent.outcome, item.id).toBe('mastered');
+      if (item.slots) {
+        for (const slot of item.slots) {
+          const card = item.cards.find(c => c.id === slot.expectedCardId);
+          expect(independent.responses[0], item.id).toContain(slot.label + ' → ' + card.text);
+        }
+      }
+      const retry = fresh();
+      expect(submit(retry, wrong).phase, item.id).toBe('guided');
+      const assisted = submit(retry, correct);
+      expect(assisted.outcome, item.id).toBe('completed_guided');
+      expect(assisted.responsePhases).toEqual(['standard', 'guided']);
+      expect(assisted.responses[0]).not.toBe(assisted.responses[1]);
+      expect(assisted.responses[1]).toBe(independent.responses[0]);
+      const clue = fresh();
+      expect(engine.requestClue(clue)).toBe(true);
+      expect(submit(clue, correct).outcome, item.id).toBe('completed_guided');
+      const taught = fresh();
+      submit(taught, wrong);
+      expect(submit(taught, wrong).phase, item.id).toBe('micro_lesson');
+      expect(submit(taught, item.microLesson.checkAnswer).outcome, item.id).toBe('completed_after_lesson');
+    }
+    expect(positions).toEqual(new Set([0, 1, 2, 3]));
+  });
+
+  it('uses the student step picker, lets a learner edit before Check and preserves keyboard focus', () => {
+    const { w, d, by, click, input, errors } = page({ hash: '#zen=1' });
+    const host = by('pw-stage-host');
+    const action = key => host.querySelector('[data-task-action="' + key + '"]');
+    const key = name => d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+    const start = (step, type) => {
+      click('pw-zen-step-picker');
+      input('pw-student-step-select', String(step), 'change');
+      input('pw-student-first-task', type, 'change');
+      click('pw-student-jump-step');
+      expect(host.querySelector('[data-item-type]').dataset.itemType).toBe(type);
+      expect(action('check').disabled).toBe(true);
+    };
+    const add = part => {
+      const button = Array.from(host.querySelectorAll('[data-task-action^="part-"]')).find(b => b.firstChild.textContent === part);
+      expect(button, part).toBeTruthy();
+      key(button.getAttribute('aria-keyshortcuts'));
+    };
+    start(4, 'elkonin_sound_tap');
+    expect(host.querySelector('[data-pw-listen="prompt"]').textContent).toBe('Hear word');
+    expect(host.querySelector('[data-pw-listen="phoneme"]')).toBeNull();
+    expect(action('sound-1').disabled).toBe(true);
+    action('sound-0').click();
+    expect(d.activeElement).toBe(action('sound-1'));
+    action('sound-1').click();
+    action('sound-2').click();
+    const word = host.querySelector('h3').textContent.includes('ship') ? ['sh', 'i', 'p'] : ['ch', 'i', 'n'];
+    word.forEach(add);
+    expect(d.activeElement).toBe(action('check'));
+    key('Backspace');
+    expect(action('check').disabled).toBe(true);
+    add(word[2]);
+    action('check').click();
+    expect(by('pw-feedback').textContent).toContain('first try');
+    start(2, 'elkonin_sound_tap');
+    key('h');
+    expect(host.querySelector('[data-pw-listen="phoneme"]').textContent).toBe('Hear sounds');
+    start(7, 'morpheme_tile_build');
+    ['un', 'help', 'ed'].forEach(add);
+    action('undo').focus();
+    expect(key('Enter')).toBe(true);
+    action('undo').click();
+    expect(action('check').disabled).toBe(true);
+    add('ful');
+    action('check').click();
+    expect(by('pw-feedback').textContent).toContain('first try');
+    start(8, 'text_evidence_click');
+    key('2');
+    expect(action('line-1').getAttribute('aria-pressed')).toBe('true');
+    action('check').click();
+    expect(host.querySelectorAll('.pw-task-sentences button')).toHaveLength(2);
+    expect(host.querySelectorAll('.pw-task-context')).toHaveLength(2);
+    key('3');
+    action('check').click();
+    expect(by('pw-feedback').textContent).toContain('clue');
+    start(11, 'organizer_slot_match');
+    ['1', '3', '2'].forEach(key);
+    action('slot-0').click();
+    action('card-1').click();
+    expect(action('check').disabled).toBe(true);
+    expect(action('slot-2')).toBeNull();
+    key('1');
+    expect(d.activeElement).toBe(action('check'));
+    action('check').click();
+    expect(by('pw-feedback').textContent).toContain('first try');
+    expect(errors).toEqual([]);
+  });
+});
+
 describe('Reading observations and written work', () => {
   it('preserves all 1,400 characters of a submitted Written Synthesis in the actual offline packet and both teacher imports', async () => {
     const cp = require('../packet_comprehension_builder.js');

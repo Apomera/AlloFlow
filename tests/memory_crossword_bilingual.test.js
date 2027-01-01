@@ -329,7 +329,7 @@ describe('WordScrambleGame Target-Language Mode (RTL Hebrew, Transliteration, Au
 });
 
 describe('Teacher BingoGame Caller Language Filter (Single-Language Clean TTS & RTL Display)', () => {
-  it('speaks only crisp English in default mode (never concatenating 5 scripts) and switches cleanly to RTL Arabic/Hebrew caller clues', () => {
+  it('speaks only crisp English in default mode (never concatenating 5 scripts) and switches cleanly to RTL Arabic/Hebrew caller clues', async () => {
     const speak = vi.fn();
     window.AlloSpeechPlayer = { speak, stop: vi.fn() };
     game = mountGame('BingoGame', {
@@ -349,31 +349,45 @@ describe('Teacher BingoGame Caller Language Filter (Single-Language Clean TTS & 
     expect(langSelect).toBeTruthy();
 
     // Advance to first clue in default English mode
-    click(c.querySelector('[data-help-key="bingo_next_clue"]'));
+    await act(async () => {
+      c.querySelector('[data-help-key="bingo_next_clue"]').click();
+      await Promise.resolve();
+    });
     const enClue = c.querySelector('[data-bingo-caller-clue="English"]');
     expect(enClue).toBeTruthy();
     expect(enClue.getAttribute('dir')).toBe('ltr');
+    expect(enClue.getAttribute('lang')).toBe('en');
     expect(speak).toHaveBeenCalledTimes(1);
     const [spokenEn, spokenEnOpts] = speak.mock.calls[0];
     expect(spokenEnOpts).toEqual({ language: 'English' });
     // Crucial regression guard: English caller must NOT concatenate Hebrew, Arabic, Devanagari, Hanzi, or Greek
     expect(/[\u0590-\u05FF\u0600-\u06FF\u0900-\u097F\u4E00-\u9FFF\u0370-\u03FF]/.test(spokenEn)).toBe(false);
 
-    // Switch caller language to Arabic -> RTL Arabic clue + clean Arabic-only TTS
+    // Switch caller language to Arabic -> RTL Arabic clue + clean Arabic-only TTS + lang="ar"
     speak.mockClear();
-    selectValue(langSelect, 'Arabic');
+    await act(async () => {
+      langSelect.value = 'Arabic';
+      langSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      await Promise.resolve();
+    });
     const arClue = c.querySelector('[data-bingo-caller-clue="Arabic"]');
     expect(arClue).toBeTruthy();
     expect(arClue.getAttribute('dir')).toBe('rtl');
+    expect(arClue.getAttribute('lang')).toBe('ar');
     expect(/[\u0600-\u06FF]/.test(arClue.textContent)).toBe(true);
     expect(speak).toHaveBeenCalledWith(expect.stringMatching(/[\u0600-\u06FF]/), { language: 'Arabic' });
 
-    // Switch caller language to Hebrew -> RTL Hebrew clue + clean Hebrew-only TTS
+    // Switch caller language to Hebrew -> RTL Hebrew clue + clean Hebrew-only TTS + lang="he"
     speak.mockClear();
-    selectValue(langSelect, 'Hebrew');
+    await act(async () => {
+      langSelect.value = 'Hebrew';
+      langSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      await Promise.resolve();
+    });
     const heClue = c.querySelector('[data-bingo-caller-clue="Hebrew"]');
     expect(heClue).toBeTruthy();
     expect(heClue.getAttribute('dir')).toBe('rtl');
+    expect(heClue.getAttribute('lang')).toBe('he');
     expect(/[\u0590-\u05FF]/.test(heClue.textContent)).toBe(true);
     expect(speak).toHaveBeenCalledWith(expect.stringMatching(/[\u0590-\u05FF]/), { language: 'Hebrew' });
   });
@@ -401,7 +415,7 @@ describe('Teacher BingoGame Caller Language Filter (Single-Language Clean TTS & 
 
     const heCells = [...c.querySelectorAll('[data-bingo-print-term="Hebrew"]')];
     expect(heCells.length).toBe(3);
-    expect(heCells.every(el => el.getAttribute('dir') === 'rtl')).toBe(true);
+    expect(heCells.every(el => el.getAttribute('dir') === 'rtl' && el.getAttribute('lang') === 'he')).toBe(true);
     expect(heCells.some(el => /[\u0591-\u05C7]/.test(el.textContent))).toBe(true);
     expect(c.querySelector('[data-bingo-print-translit="Hebrew"]')).toBeNull();
 
@@ -436,7 +450,7 @@ describe('DefinitionDetectiveGame & FillTheGapGame Target-Language Parity + App-
 
     const heChoices = [...c.querySelectorAll('[data-detective-target-term="Hebrew"]')];
     expect(heChoices.length).toBeGreaterThanOrEqual(2);
-    expect(heChoices.every(el => el.getAttribute('dir') === 'rtl')).toBe(true);
+    expect(heChoices.every(el => el.getAttribute('dir') === 'rtl' && el.getAttribute('lang') === 'he')).toBe(true);
     expect(heChoices.some(el => /[\u0591-\u05C7]/.test(el.textContent))).toBe(true);
 
     // Toggle vowel marks OFF and transliteration ON
@@ -498,5 +512,104 @@ describe('DefinitionDetectiveGame & FillTheGapGame Target-Language Parity + App-
     const opts = [...game.container.querySelectorAll('select option')].map(o => o.value);
     expect(opts).toEqual(['Spanish', 'English']);
     expect(game.container.querySelector('select').value).toBe('Spanish');
+  });
+
+  it('folds Hawaiian okina, Vietnamese barred d, Polish slashed l, and handles Thai abugida + Ukrainian Cyrillic in GameTextUtils', () => {
+    const utils = window.AlloModules.GameTextUtils;
+    expect(utils.gameFoldAnswer('ʻOhana')).toBe('ohana');
+    expect(utils.gameFoldAnswer('Aloha ʻĀina')).toBe('alohaaina');
+    expect(utils.gameFoldAnswer('Đồng bằng')).toBe('dongbang');
+    expect(utils.gameFoldAnswer('Tết')).toBe('tet');
+    expect(utils.gameFoldAnswer('Słońce')).toBe('slonce');
+    expect(utils.gameFoldAnswer('Fáilte')).toBe('failte');
+
+    expect(utils.gameBcp47('Thai')).toBe('th');
+    expect(utils.gameBcp47('Vietnamese')).toBe('vi');
+    expect(utils.gameBcp47('Ukrainian')).toBe('uk');
+    expect(utils.gameBcp47('Polish')).toBe('pl');
+    expect(utils.gameBcp47('Hawaiian')).toBe('haw');
+    expect(utils.gameBcp47('Quechua')).toBe('qu');
+    expect(utils.gameBcp47('Nahuatl')).toBe('nah');
+
+    const seaPack = JSON.parse(readFileSync('allopacks/cultural_traditions/southeast_asian_tet_songkran_shadow_puppets_grade3_6.allopack.json', 'utf8'));
+    const seaGloss = seaPack.history.find(r => r.type === 'glossary').data;
+    const thaiCw = utils.buildCrosswordWords(seaGloss, 'Thai');
+    expect(thaiCw.words.length).toBe(10);
+    expect(thaiCw.isRtl).toBe(false);
+    // Thai vowel/tone signs stay bound to their base consonant grapheme cluster
+    expect(utils.gameGraphemes('น้ำใจ')).toEqual(['น้ำ', 'ใ', 'จ']);
+
+    const slPack = JSON.parse(readFileSync('allopacks/cultural_traditions/slavic_pysanky_cyrillic_folk_songs_grade3_6.allopack.json', 'utf8'));
+    const slGloss = slPack.history.find(r => r.type === 'glossary').data;
+    const ukCw = utils.buildCrosswordWords(slGloss, 'Ukrainian');
+    expect(ukCw.words.length).toBe(10);
+    expect(ukCw.isRtl).toBe(false);
+
+    // 14-script support: Armenian, Georgian, Tibetan (with tsheg syllable dots), Noongar
+    expect(utils.gameBcp47('Armenian')).toBe('hy');
+    expect(utils.gameBcp47('Georgian')).toBe('ka');
+    expect(utils.gameBcp47('Tibetan')).toBe('bo');
+    expect(utils.gameBcp47('Noongar')).toBe('nys');
+    expect(utils.gameScriptOf('བཀྲ་ཤིས་བདེ་ལེགས')).toBe('tibetan');
+    expect(utils.gameScriptOf('Բարև')).toBe('armenian');
+    expect(utils.gameScriptOf('გამარჯობა')).toBe('georgian');
+
+    const boPack = JSON.parse(readFileSync('allopacks/cultural_traditions/himalayan_tibetan_mandala_geometry_ecology_grade4_7.allopack.json', 'utf8'));
+    const boGloss = boPack.history.find(r => r.type === 'glossary').data;
+    expect(utils.buildCrosswordWords(boGloss, 'Tibetan').words.length).toBe(10);
+
+    // Wave 4: Turkish dotted/dotless İ/ı folding, Yiddish RTL full-vowel Hebrew script, Haitian Creole phonetic Latin
+    expect(utils.gameFoldAnswer('Barış')).toBe('baris');
+    expect(utils.gameFoldAnswer('Işık')).toBe('isik');
+    expect(utils.gameFoldAnswer('İstanbul')).toBe('istanbul');
+    expect(utils.gameBcp47('Turkish')).toBe('tr');
+    expect(utils.gameBcp47('Yiddish')).toBe('yi');
+    expect(utils.gameBcp47('Haitian Creole')).toBe('ht');
+    expect(utils.gameScriptOf('מענטש')).toBe('hebrew');
+
+    const yiPack = JSON.parse(readFileSync('allopacks/cultural_traditions/yiddish_ladino_diaspora_proverbs_music_grade4_7.allopack.json', 'utf8'));
+    const yiGloss = yiPack.history.find(r => r.type === 'glossary').data;
+    const yiCw = utils.buildCrosswordWords(yiGloss, 'Yiddish');
+    expect(yiCw.words.length).toBe(10);
+    expect(yiCw.isRtl).toBe(true);
+
+    const trPack = JSON.parse(readFileSync('allopacks/cultural_traditions/turkish_ebru_marbling_vowel_harmony_grade4_7.allopack.json', 'utf8'));
+    const trGloss = trPack.history.find(r => r.type === 'glossary').data;
+    const trCw = utils.buildCrosswordWords(trGloss, 'Turkish');
+    expect(trCw.words.length).toBe(10);
+    expect(trCw.isRtl).toBe(false);
+
+    const htPack = JSON.parse(readFileSync('allopacks/cultural_traditions/caribbean_haitian_creole_proverbs_ecology_grade3_6.allopack.json', 'utf8'));
+    const htGloss = htPack.history.find(r => r.type === 'glossary').data;
+    const htCw = utils.buildCrosswordWords(htGloss, 'Haitian Creole');
+    expect(htCw.words.length).toBe(10);
+    expect(htCw.isRtl).toBe(false);
+
+    // Wave 5: Yoruba tone/sub-dot folding, Igbo sub-dots, Tamil Abugida (15th script), Brazilian Portuguese ã/ç
+    expect(utils.gameFoldAnswer('Àṣẹ')).toBe('ase');
+    expect(utils.gameFoldAnswer('Ọmọlúàbí')).toBe('omoluabi');
+    expect(utils.gameFoldAnswer('Ezinụlọ')).toBe('ezinulo');
+    expect(utils.gameFoldAnswer('Coração')).toBe('coracao');
+    expect(utils.gameFoldAnswer('Gratidão')).toBe('gratidao');
+    expect(utils.gameBcp47('Yoruba')).toBe('yo');
+    expect(utils.gameBcp47('Igbo')).toBe('ig');
+    expect(utils.gameBcp47('Tamil')).toBe('ta');
+    expect(utils.gameBcp47('Portuguese (Brazil)')).toBe('pt-BR');
+    expect(utils.gameScriptOf('வணக்கம்')).toBe('indic');
+
+    const yoIgPack = JSON.parse(readFileSync('allopacks/cultural_traditions/yoruba_igbo_proverbs_talking_drums_ethics_grade3_6.allopack.json', 'utf8'));
+    const yoIgGloss = yoIgPack.history.find(r => r.type === 'glossary').data;
+    expect(utils.buildCrosswordWords(yoIgGloss, 'Yoruba').words.length).toBe(10);
+    expect(utils.buildCrosswordWords(yoIgGloss, 'Igbo').words.length).toBe(10);
+
+    const taPack = JSON.parse(readFileSync('allopacks/cultural_traditions/tamil_kolam_geometry_sangam_poetry_pongal_grade4_7.allopack.json', 'utf8'));
+    const taGloss = taPack.history.find(r => r.type === 'glossary').data;
+    const taCw = utils.buildCrosswordWords(taGloss, 'Tamil');
+    expect(taCw.words.length).toBe(10);
+    expect(taCw.isRtl).toBe(false);
+
+    const ptPack = JSON.parse(readFileSync('allopacks/cultural_traditions/brazilian_portuguese_capoeira_choro_amazon_ecology_grade3_6.allopack.json', 'utf8'));
+    const ptGloss = ptPack.history.find(r => r.type === 'glossary').data;
+    expect(utils.buildCrosswordWords(ptGloss, 'Portuguese (Brazil)').words.length).toBe(10);
   });
 });

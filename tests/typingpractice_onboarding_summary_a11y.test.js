@@ -51,8 +51,9 @@ describe('Typing Practice onboarding and summary accessibility', () => {
     expect(source).toContain("'aria-labelledby': 'tp-drill-intro-title'");
     expect(source).toContain("id: 'tp-session-preview-title'");
     expect(source).toContain("'aria-labelledby': 'tp-quick-adjust-title'");
-    expect(source).toContain("'aria-label': opt.spoken");
-    expect(source).toContain("setAnnounceText(opt.spoken + (nextOn ? ' on.' : ' off.'))");
+    expect(source).toContain("var label = supportTitle(key);");
+    expect(source).toContain("}, isOn ? '✓ ' : '○ '), label)");
+    expect(source).toContain('announceSupport(label, !isOn)');
     expect(source).toContain("width: '24px', height: '24px'");
   });
 
@@ -81,7 +82,8 @@ describe('Typing Practice onboarding and summary accessibility', () => {
     expect(source).toContain("'aria-labelledby': 'tp-summary-reflection-title'");
     expect(source).toContain("'aria-pressed': isActive ? 'true' : 'false'");
     expect(source).toContain("'Session reflection cleared.'");
-    expect(source).toContain("!s.isWarmup ? h('section', {");
+    expect(source).toContain("!s.isWarmup ? h('details', {");
+    expect(source).toContain("'data-tp-summary-details': 'true'");
   });
 
   it('supports labelled note help, character count, keyboard save, and draft clearing', () => {

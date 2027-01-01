@@ -950,7 +950,13 @@
             ],
             "correctAnswer": "It changed into water vapor and mixed into the air",
             "conceptLabel": "evaporation basics",
-            "studyKey": "question-cc098062ab"
+            "studyKey": "question-cc098062ab",
+            "optionFeedback": [
+              "The dish has no leak. How else could water leave through the open top?",
+              "Heating can change the state of water. Where might that water go if it is no longer liquid?",
+              "Think about a change of state. Would the water molecules have to split into different substances?",
+              "Water molecules can escape from the surface as vapor. Evaporation leaves less liquid in the dish."
+            ]
           },
           {
             "type": "mcq",
@@ -963,7 +969,13 @@
             ],
             "correctAnswer": "Tiny floating water droplets and ice crystals",
             "conceptLabel": "condensation and clouds",
-            "studyKey": "question-036339f356"
+            "studyKey": "question-036339f356",
+            "optionFeedback": [
+              "Water vapor can cool into tiny visible drops or form ice crystals. These particles scatter light and make a cloud visible.",
+              "A cloud can form far from smoke. Which part of the water cycle puts visible particles into the sky?",
+              "Water vapor itself is invisible. What change must happen for us to see a cloud?",
+              "A fluffy appearance is a clue about shape. What happens to moisture when air cools?"
+            ]
           },
           {
             "type": "mcq",
@@ -976,7 +988,13 @@
             ],
             "correctAnswer": "Water vapor cools at the surface and becomes liquid",
             "conceptLabel": "condensation and clouds",
-            "studyKey": "question-f14ec9b298"
+            "studyKey": "question-f14ec9b298",
+            "optionFeedback": [
+              "The drops are water. Where could that moisture have been before the surface cooled the nearby air?",
+              "Water vapor in nearby air cools enough to condense. The liquid collects on the outside of the glass.",
+              "Watch a large drop slide down the side. What does that motion tell you about gravity?",
+              "The glass stays solid. Think about the water already present in the air around it."
+            ]
           },
           {
             "type": "mcq",
@@ -989,7 +1007,13 @@
             ],
             "correctAnswer": "Fog sitting over a field",
             "conceptLabel": "precipitation forms",
-            "studyKey": "question-b51ce43020"
+            "studyKey": "question-b51ce43020",
+            "optionFeedback": [
+              "Notice the word “falling.” The question asks which example stays suspended near the ground.",
+              "Trace the hail backward from the roof. How did it get from a cloud to the ground?",
+              "Fog is a cloud of tiny droplets near the ground. Precipitation falls from the atmosphere to the surface.",
+              "Sleet reaches the window from above. Does being frozen stop something from counting as precipitation?"
+            ]
           },
           {
             "type": "mcq",
@@ -1002,7 +1026,13 @@
             ],
             "correctAnswer": "Water can return to the air without first reaching a river",
             "conceptLabel": "multiple water pathways",
-            "studyKey": "question-9e4b2322f9"
+            "studyKey": "question-9e4b2322f9",
+            "optionFeedback": [
+              "Sunlight can help water evaporate from a puddle. Water has several possible routes back into the air.",
+              "Start at the puddle and trace the next change described. Did that route include the ocean?",
+              "Rain and evaporation both happen in this example. Which part would keep a puddle outside the cycle?",
+              "Imagine one drop soaking into soil and another staying in the sun. Must they reach the air at the same time?"
+            ]
           },
           {
             "type": "shortAnswer",

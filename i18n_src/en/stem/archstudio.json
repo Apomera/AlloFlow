@@ -1012,7 +1012,7 @@
     "share_paste_hint": "Paste a code below to import:",
     "shortcut_edit_selection": "D Duplicate selected • Delete Remove • Esc Deselect",
     "shortcut_modes_floor": "1-4 Modes • R Rotate • Page Up/Down Floor",
-    "shortcut_shot_gravity": "S Screenshot • G Gravity",
+    "shortcut_shot_gravity": "S Screenshot • G Gravity • B Blueprint • M Symmetry • H Heatmap • X Section • L Lighting",
     "shortcut_tools": "P Place • E Erase • A Paint • I Pick",
     "shortcut_undo_redo": "Ctrl+Z Undo • Ctrl+Y or Ctrl+Shift+Z Redo",
     "sr_buckling_revealed": "Beam deflection forecast revealed. Doubling span multiplies sag by 8 times.",

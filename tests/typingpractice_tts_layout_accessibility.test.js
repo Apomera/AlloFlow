@@ -18,7 +18,8 @@ describe('Typing Practice locale speech and profile controls', () => {
 
   it('keeps the keyboard layout setting available without the visual keyboard', () => {
     expect(source).not.toContain("(acc.largeKeys || acc.showKeyboard) ? h('div', { style: { padding: '12px 0'");
-    expect(source).toContain('This setting stays available even when the visual keyboard is hidden.');
+    expect(source).toContain('tp-keyboard-layout-description');
+    expect(source.indexOf("id: 'tp-keyboard-layout-label'")).toBeGreaterThan(source.indexOf("function renderSettingsGroup("));
   });
 
   it('keeps profile buttons operable and exposes their selected state', () => {
@@ -26,28 +27,33 @@ describe('Typing Practice locale speech and profile controls', () => {
     expect(source).toContain("'aria-labelledby': 'tp-keyboard-layout-label'");
     expect(source).toContain("'aria-pressed': active ? 'true' : 'false'");
     expect(source).toContain("upd('keyboardLayout', opt.id)");
-    expect(source).toContain('renderOnScreenKeyboard(nextKeyMeta, palette, state.accommodations.focusKeyboard, state.keyboardLayout, null, { hand: drill.oneHanded || null, fade: fade })');
+    const start = source.indexOf('renderOnScreenKeyboard(nextKeyMeta, palette, state.accommodations.focusKeyboard, state.keyboardLayout, null, {');
+    expect(start).toBeGreaterThan(-1);
+    const keyboard = source.slice(start, start + 900);
+    expect(keyboard).toContain('hand: drill.oneHanded || null');
+    expect(keyboard).toContain('fade: fade');
+    expect(keyboard).toContain('showHandGuide: state.accommodations.showHandGuide !== false');
     expect(source).toContain('renderErrorHeatmap(agg, maxErr, palette, state.keyboardLayout)');
   });
 
   it('round-trips the selected keyboard layout in portable profiles', () => {
-    expect(source).toContain("keyboardLayout: state.keyboardLayout || 'qwerty-us'");
-    expect(source).toContain('if (parsed.keyboardLayout !== undefined)');
-    expect(source).toContain("Object.prototype.hasOwnProperty.call(KEYBOARD_LAYOUTS, parsed.keyboardLayout)");
-    expect(source).toContain("throw new Error('Unknown keyboard layout.')");
-    expect(source).toContain('updates.keyboardLayout = parsed.keyboardLayout');
-    expect(source).toContain('audio theme, and keyboard layout will be replaced');
+    expect(source).toContain('}, typingPracticeProfileSettings(state))');
+    expect(source).toContain('var updates = typingPracticeProfileSettings(parsed)');
+    expect(source).toContain('updates.keyboardLayout = checked(source.keyboardLayout, Object.keys(KEYBOARD_LAYOUTS))');
+    expect(source).toContain("throw new Error('Unsupported profile choice.')");
+    expect(source).toContain("if (profileId !== restoreRequestRef.current) return;");
+    expect(source).not.toContain('updates.studentName = parsed.studentName');
   });
 
   it('guards full-backup restore against unknown keyboard layouts', () => {
     expect(source).toContain("parsed.state.keyboardLayout !== undefined");
     expect(source).toContain("Backup uses an unknown keyboard layout.");
     expect(source).toContain("var restorePreview =");
-    expect(source).toContain("Keyboard layout: ' + layoutLabel");
+    expect(source).toContain(".replace('{layout}', layoutLabel)");
   });
 
   it('gives battle pressure gauges an explicit spoken value', () => {
-    expect(source).toContain("'aria-valuetext': s.length + ' of ' + BATTLE_STACK_LIMIT + ' rows in stack'");
+    expect(source).toContain("'aria-valuetext': __alloT('stem.typingpractice.a11y_rows_in_stack_vt', '{count} of {limit} rows in stack').replace('{count}', s.length).replace('{limit}', BATTLE_STACK_LIMIT)");
   });
 
   it('announces countdown and pause status changes to assistive technology', () => {

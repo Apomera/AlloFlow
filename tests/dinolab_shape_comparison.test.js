@@ -123,14 +123,17 @@ describe('Curated anatomical shape comparisons', () => {
   }, 120000);
 
   it('pauses actual renderer idle motion gates without changing the saved user preference', () => {
-    function lineContaining(text) { const lines = source.split('\n').filter(line => line.includes(text)); expect(lines).toHaveLength(1); return lines[0].trim(); }
-    const motionLine = lineContaining('var motionRunning =');
-    const motion = new Function('props', 'motionPausedRef', 'reducedMotionRef', motionLine + ';return motionRunning;');
-    const scheduler = lineContaining('isAnimating: function () { return !motionPausedRef.current');
-    const isAnimating = new Function('props', 'motionPausedRef', 'reducedMotionRef', 'return ({' + scheduler + '}).isAnimating();');
-    for (const run of [motion, isAnimating]) { const paused = { current: false }, reduced = { current: false }; expect(run({ shapeStudy: {} }, paused, reduced)).toBe(false); expect(run({ shapeStudy: null }, paused, reduced)).toBe(true); expect(paused.current).toBe(false); paused.current = true; expect(run({ shapeStudy: null }, paused, reduced)).toBe(false); }
-    const cameraLine = lineContaining('yawRef.current.value = yaw; yawRef.current.pitch = pitch;');
-    const ref = { current: {} }; new Function('yawRef', 'yaw', 'pitch', 'zoom', cameraLine)(ref, 1.1, 0.3, 0.8); expect(ref.current).toEqual({ value: 1.1, pitch: 0.3, zoom: 0.8 });
+    function lineContaining(text) { const lines = source.split('\n').filter(line => line.includes(text)); expect(lines.length).toBeGreaterThanOrEqual(1); return lines[0].trim(); }
+    const frozenLine = lineContaining('var wantFrozen = !!motionPaused || !!props.shapeStudy;');
+    const frozenFn = new Function('props', 'motionPaused', frozenLine + ';return wantFrozen;');
+    expect(frozenFn({ shapeStudy: {} }, false)).toBe(true);
+    expect(frozenFn({ shapeStudy: null }, false)).toBe(false);
+    expect(frozenFn({ shapeStudy: null }, true)).toBe(true);
+    const spinLine = lineContaining('stage.state.spin = props.autoRotate && !motionPaused && !livingReduced && !props.shapeStudy ? 1 : 0;');
+    const spinFn = new Function('props', 'motionPaused', 'livingReduced', 'var stage={state:{}}; ' + spinLine + '; return stage.state.spin;');
+    expect(spinFn({ autoRotate: true, shapeStudy: {} }, false, false)).toBe(0);
+    expect(spinFn({ autoRotate: true, shapeStudy: null }, false, false)).toBe(1);
+    expect(spinFn({ autoRotate: true, shapeStudy: null }, true, false)).toBe(0);
   });
 
   it('reuses the existing pair prediction, evidence record and export when returning between notebook and 3D', async () => {

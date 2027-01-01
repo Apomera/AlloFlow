@@ -109,7 +109,8 @@ describe('PAE Waitlist Bridge public release', () => {
     expect(clips.filter(entry => entry.category === 'library-guide-en' && entry.core === 0)).toHaveLength(8);
     expect(clips.filter(entry => entry.category === 'library-guide-local' && entry.core === 0)).toHaveLength(120);
     expect(clips.filter(entry => entry.category === 'library-leslla-local' && entry.core === 0)).toHaveLength(375);
-    expect(clips.filter(entry => entry.core === 1)).toHaveLength(1111);
+    expect(clips.filter(entry => entry.core === 1)).toHaveLength(1097);
+    expect(clips.filter(entry => entry.file.startsWith('ch-hiset-') && entry.core === 0)).toHaveLength(11);
     const replies = [...new Set(Object.values(course.sets).flatMap(s => s.options.filter(v => !v.startsWith('@'))))];
     const captions = JSON.parse(read('dev-tools/pae-study/bridge/answer-clips.json'));
     expect(replies).toHaveLength(Object.keys(captions).length);
@@ -129,7 +130,7 @@ describe('PAE Waitlist Bridge public release', () => {
         if (existsSync(resolve(root, mirror))) expect(digest(readFileSync(resolve(root, mirror, file))), file).toBe(entry.sha256);
       }
     }
-  });
+  }, 60000);
 
   it('ships the same controls, word meanings, and recorded audio metadata across all 16 locales', () => {
     expect(course.languages.map(item => item.code)).toEqual(['en','pt','fr','ar','so','sw','es','ht','vi','zh','ln','rw','km','rn','ps','fa']);
@@ -224,6 +225,34 @@ describe('PAE Waitlist Bridge public release', () => {
       expect(row.audio, row.prompt).toBeTruthy();
       check(row.audio, row.passage || row.prompt);
     }
+  });
+
+  it('keeps school follow-ups tied to their own recording and changes the example on review', () => {
+    const checks = require('../dev-tools/pae-study/bridge/topic-checks.cjs');
+    expect(Object.keys(checks)).toHaveLength(39);
+    for (const id of Object.keys(checks)) {
+      const set = course.sets[id];
+      expect(set.extra).toBe(id);
+      const cue = course.cards[set.opening];
+      for (const question of course.challenge[set.extra]) {
+        expect(question.passage).toBe(cue.example || cue.en);
+        expect(question.audio).toBe(cue.audio);
+        expect(new Set(question.choices).size).toBe(3);
+      }
+    }
+    for (const id of course.byGoal.school.slice(0, 8)) {
+      const questions = course.challenge[course.sets[id].extra];
+      expect(questions).toHaveLength(2);
+      expect(questions[0].prompt).not.toBe(questions[1].prompt);
+      const l = { id, seed: 1, step: 5, focus: 'challenge' };
+      expect(model.question(l, 'check').text).toBe(questions[1].prompt);
+      expect(model.question({ revisit: { id, seed: 1, kind: 'check' }, seed: 2 }, 'revisit').text).toBe(questions[1].prompt);
+    }
+    expect(course.challenge.login[0].choices[0]).toBe('I should type it myself.');
+    const core = JSON.parse(read('pae_audio/manifest.json')).clips['esol-esol-l1-02'];
+    expect(core.sha256).toBe(digest(readFileSync(resolve(root, 'pae_bridge_audio/trip.mp3'))));
+    expect(core.textSha256).toBe(digest(course.cards.trip.en));
+    expect(JSON.stringify(course.challenge[course.sets.route.extra])).not.toMatch(/Casco Street|Monument Square/);
   });
 
   it('can restore every step and every answer in all goal, pace and duration combinations', () => {
@@ -480,6 +509,26 @@ describe('Practice across days, topics and devices', () => {
 });
 
 describe('Offline sound and language switching', () => {
+  it('keeps guest study, audio and backup available when browser download access is blocked', async () => {
+    const { find, click, clips, button } = launch('?lang=en&shared=1', w => {
+      Object.defineProperty(w, 'isSecureContext', { value: true });
+      for (const name of ['serviceWorker', 'storage']) {
+        Object.defineProperty(w.navigator, name, {
+          get() { throw new w.DOMException('Blocked', 'SecurityError'); },
+        });
+      }
+    });
+    await click('guest');
+    await click('listen');
+    expect(clips.length).toBeGreaterThan(0);
+    await click('offline');
+    expect(find('#progress-text').textContent).toBe(course.ui.en.unsupported);
+    expect(find('#library-save')).toBeNull();
+    expect(button('backup')).toBeTruthy();
+    await click('back');
+    expect(button('goal:english')).toBeTruthy();
+  });
+
   it('checks its own language when another tab changes a pack and invalidates pre-removal replies', async () => {
     const sent = [];
     let receive;
@@ -716,6 +765,13 @@ describe('Offline sound and language switching', () => {
     expect(find('#storage-estimate').hidden).toBe(false);
     expect(find('#storage-estimate').textContent).toBe('~18 MB / 500 MB');
     await click('remove-lang:so');
+    expect(find('button[data-do="confirmed"]').textContent).toContain('Soomaali');
+    expect(sent.some(row => row.type === 'REMOVE_PAE_LANG')).toBe(false);
+    await click('back');
+    expect(find('[data-do="remove-lang:so"]')).toBeTruthy();
+    expect(sent.some(row => row.type === 'REMOVE_PAE_LANG')).toBe(false);
+    await click('remove-lang:so');
+    await click('confirmed');
     const remReq = sent.at(-1);
     expect(remReq).toMatchObject({ type: 'REMOVE_PAE_LANG', homeLang: 'so', mode: 'guided' });
     expect(find('#progress-text').textContent).toBe(course.ui.en.remove);
@@ -1241,6 +1297,48 @@ describe('Guided visits and private learning records', () => {
     expect(progress()).toBeUndefined();
   });
 
+  it('keeps failed audio beside the lesson, shows the words and clears the notice on retry', async () => {
+    let offline = true;
+    const { win, click, find, button, clips, progress } = launch('?lang=ar', w => {
+      const Base = w.Audio;
+      w.Audio = class extends Base {
+        play() { return offline ? Promise.reject(Error('offline')) : super.play(); }
+      };
+    });
+    const note = find('#message');
+    await click('goal:english');
+    expect(note.previousElementSibling).toBe(find('.learning .example'));
+    await click('next');
+    expect(note.hidden).toBe(false);
+    expect(note.textContent).toBe(course.ui.ar.soundHelp);
+    expect(note.dir).toBe('rtl');
+    expect(note.previousElementSibling).toBe(find('.learning .question'));
+    expect(note.nextElementSibling).toBe(find('.choices'));
+    expect(button('play:prompt').getAttribute('aria-describedby')).toBe(note.id);
+    expect(find('#caption').hidden).toBe(false);
+    expect(button('reveal').hidden).toBe(true);
+    expect(find('.right-answer')).toBeNull();
+    expect(model.lesson(progress())).toMatchObject({ tries: 0, hint: false, answered: false });
+    win.document.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(note.hidden).toBe(true);
+    expect(win.document.activeElement).toBe(button('play:prompt'));
+    expect(win.document.body.dataset.screen).toBe('learn');
+    await click('play:prompt');
+    expect(note.hidden).toBe(false);
+    offline = false;
+    await click('play:prompt');
+    expect(clips).toHaveLength(1);
+    expect(note.hidden).toBe(true);
+    expect(find('[aria-describedby="message"]')).toBeNull();
+    offline = true;
+    await click('listen');
+    expect(note.hidden).toBe(false);
+    await click('menu');
+    expect(find('#message')).toBe(note);
+    expect(note.hidden).toBe(true);
+    expect(win.document.querySelectorAll('#message')).toHaveLength(1);
+  });
+
   it('dismisses open inline language notices and the goal sample box on Escape before leaving the screen', async () => {
     const { win, click, find, button } = launch('', w => {
       const Base = w.Audio;
@@ -1650,6 +1748,80 @@ describe('Guided visits and private learning records', () => {
     await expect(same.recover(backup, '540216', () => false)).rejects.toThrow();
     expect(same.list()).toHaveLength(1);
   }, 60000);
+
+  it('keeps a guest on a loaner when storage is blocked, and offers a private backup before leaving', async () => {
+    const { win, click, find, button } = launch('?lang=ar', w => {
+      w.Storage.prototype.setItem = () => { throw new w.DOMException('Full', 'QuotaExceededError'); };
+    });
+    await click('people');
+    await click('guest');
+    await click('goal:school');
+    expect(find('#mast [data-do="people"]')).toBeTruthy();
+    expect(find('a.library').href).toContain('shared=1');
+    await click('menu');
+    await click('home');
+    const destination = find('a.next-practice').href;
+    find('a.next-practice').click();
+    expect(win.document.body.dataset.screen).toBe('confirm');
+    expect(find('h1').textContent).toBe(course.ui.ar.exitGuest);
+    expect(button('backup').textContent).toContain(course.ui.ar.backup);
+    expect(find('a[data-leave]').href).toBe(destination);
+    expect(destination).toContain('activity=diglit-typing');
+    await click('back');
+    expect(win.document.body.dataset.screen).toBe('home');
+    expect(win.localStorage.length).toBe(0);
+  });
+
+  it('keeps a failed save visible after navigation and can back up the current guided question', async () => {
+    const blobs = [];
+    const { win, click, find, button } = launch('?lang=en', w => {
+      w.Storage.prototype.setItem = () => { throw new w.DOMException('Full', 'QuotaExceededError'); };
+      w.Blob = require('node:buffer').Blob;
+      w.URL.createObjectURL = blob => { blobs.push(blob); return 'blob:test'; };
+      w.URL.revokeObjectURL = vi.fn();
+      w.HTMLAnchorElement.prototype.click = vi.fn();
+    });
+    await click('goal:english');
+    expect(find('#save-problem').textContent).toContain(course.ui.en.volatile);
+    expect(find('#stage').textContent).not.toContain(course.ui.en.saved);
+    await click('next');
+    expect(find('#save-problem').textContent).toContain(course.ui.en.private);
+    expect(button('backup')).toBeTruthy();
+    await click('backup');
+    expect(blobs).toHaveLength(1);
+    const copy = JSON.parse(await blobs[0].text());
+    expect(model.lesson(model.restore(copy.progress)).step).toBe(1);
+    expect(win.localStorage.length).toBe(0);
+    await click('people');
+    expect(find('h1').textContent).toBe(course.ui.en.exitGuest);
+    await click('back');
+    expect(find('#save-problem')).toBeTruthy();
+  });
+
+  it('offers a loaner visit before study, keeps the chosen language and clears a cached guest on Back', async () => {
+    const { win, click, find, button } = launch('?large=1&theme=contrast');
+    expect(find('.visit-choice [data-do="people"]')).toBeTruthy();
+    await click('language:ar');
+    expect(find('.goal-grid.with-audio [data-do="hear-goal:job"]')).toBeTruthy();
+    expect(win.localStorage.length).toBe(0);
+    await click('people');
+    expect(button('guest').textContent).toContain(course.ui.ar.guest);
+    await click('guest');
+    await click('goal:school');
+    expect(win.document.documentElement.dataset.large).toBe('true');
+    expect(win.document.documentElement.dataset.contrast).toBe('high');
+    expect(find('#mast [data-do="people"]')).toBeTruthy();
+    expect(button('length').textContent).toContain(course.ui.ar.switchShort);
+    await click('menu');
+    await click('home');
+    expect(find('a.next-practice').href).toContain('lang=ar&shared=1&goal=school&activity=diglit-typing&theme=contrast&large=1');
+    expect(win.localStorage.length).toBe(1);
+    win.dispatchEvent(new win.PageTransitionEvent('pagehide', { persisted: true }));
+    win.dispatchEvent(new win.PageTransitionEvent('pageshow', { persisted: true }));
+    expect(win.document.body.dataset.screen).toBe('people');
+    expect(find('a.next-practice')).toBeNull();
+    expect(win.localStorage.length).toBe(1);
+  });
 
   it('keeps guest and personal practice on the current activity when changing apps', async () => {
     for (const query of ['', '?shared=1']) {

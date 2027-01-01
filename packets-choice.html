@@ -420,6 +420,67 @@
           <label for="f-tw-checklist">Self-check rubric items (one per line)</label>
           <textarea id="f-tw-checklist" rows="3"></textarea>
         </div>
+        <section class="tw-extras" aria-labelledby="tw-extras-name">
+          <h4 id="tw-extras-name">Examples and writing supports</h4>
+          <p class="hint" id="tw-extras-help">Changing the topic keeps the examples from the template. Review them here or switch them off for this packet. Your edits will stay in this draft.</p>
+          <label class="tw-include"><input type="checkbox" id="f-tw-extras" aria-describedby="tw-extras-help"> Include the supports below</label>
+          <p id="tw-extras-status" class="hint" role="status"></p>
+          <div id="tw-extras-edit">
+            <details>
+              <summary>Hint and worked example</summary>
+              <div class="field">
+                <label for="f-tw-hint">Hint</label>
+                <textarea id="f-tw-hint" rows="2" maxlength="260"></textarea>
+              </div>
+              <div class="field">
+                <label for="f-tw-example">Worked example</label>
+                <textarea id="f-tw-example" rows="4" maxlength="400"></textarea>
+              </div>
+            </details>
+            <details>
+              <summary>Combine two sentences <span id="tw-total-combine"></span></summary>
+              <p class="hint">Students can join each pair, compare with your example and add their sentence to a draft.</p>
+              <div id="f-tw-combine"></div>
+            </details>
+            <details>
+              <summary>Label a model paragraph <span id="tw-total-mentor"></span></summary>
+              <p class="hint">Students match each sentence to its role. For example, a sentence can give a reason or describe a result.</p>
+              <div id="f-tw-mentor"></div>
+            </details>
+            <details>
+              <summary>Compare two drafts</summary>
+              <p class="hint">Students can look for changes between drafts. Leave both drafts and their notes empty to skip this activity.</p>
+              <div class="tw-drafts">
+                <div class="field">
+                  <label for="f-tw-ex-weak">First draft</label>
+                  <textarea id="f-tw-ex-weak" rows="5" maxlength="600"></textarea>
+                  <label for="f-tw-ex-weak-notes">What to look for in the first draft</label>
+                  <textarea id="f-tw-ex-weak-notes" rows="3" aria-describedby="tw-notes-help"></textarea>
+                </div>
+                <div class="field">
+                  <label for="f-tw-ex-strong">Revised draft</label>
+                  <textarea id="f-tw-ex-strong" rows="5" maxlength="900"></textarea>
+                  <label for="f-tw-ex-strong-notes">What changed in the revision</label>
+                  <textarea id="f-tw-ex-strong-notes" rows="3" aria-describedby="tw-notes-help"></textarea>
+                </div>
+              </div>
+              <p class="hint" id="tw-notes-help">Add up to four notes per draft, one per line. Each note can have up to 160 characters.</p>
+              <p class="hint">For each feature, mark the drafts that show it. Leave a feature blank to skip it.</p>
+              <div id="f-tw-checks"></div>
+            </details>
+            <details>
+              <summary>Plan a response <span id="tw-total-planner"></span></summary>
+              <p class="hint">Students can turn their planning notes into a draft.</p>
+              <div id="f-tw-planner"></div>
+              <div class="field">
+                <label for="f-tw-transitions">Linking words and phrases</label>
+                <textarea id="f-tw-transitions" rows="4" aria-describedby="tw-link-help"></textarea>
+                <p class="hint" id="tw-link-help">Up to 12 phrases of 40 characters each, one per line. Keep any commas you want in the text.</p>
+              </div>
+            </details>
+          </div>
+          <p id="tw-support-problem" class="hint" hidden></p>
+        </section>
       </div>
 
       <!-- Choice Board Editor -->

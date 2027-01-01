@@ -1843,6 +1843,7 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     { id: 'pipeline_verification', icon: '✅', roles: 'teacher', when: (c) => !!c.pipelineOpen, label: t('cmd.pipeline_verification', 'Go to pipeline verification'), aliases: ['verification', 'verify section', 'evidence'], hint: t('cmd.pipeline_verification_hint', 'Scrolls to the Verification section'), run: (c) => { return c.jumpToPipelineSection('allo-sec-verify') ? t('cmd.pipeline_verification_done', 'Verification section.') : t('cmd.pipeline_jump_miss', 'That section isn’t on screen right now.'); } },
 
     // ── Show me how (tours by command) ──
+    { id: 'open_keyboard_shortcuts', icon: '⌨️', roles: 'all', label: t('common.activity_controls.keyboard_shortcuts', 'Keyboard shortcuts'), aliases: ['keyboard shortcuts', 'shortcut keys', 'keyboard help'], run: () => { window.dispatchEvent(new CustomEvent('alloflow:open-keyboard-shortcuts')); } },
     { id: 'app_tour', icon: '✨', roles: 'all', when: (c) => !!c.startAppTour, label: t('cmd.app_tour', 'Show me around the app'), aliases: ['tour', 'app tour', 'show me around', 'how does this work', 'walkthrough'], hint: t('cmd.app_tour_hint', 'A guided tour of the main features'), run: (c) => { c.startAppTour(); return t('cmd.app_tour_done', 'Starting the tour — use Next to walk through.'); } },
     { id: 'pipeline_tour', icon: '\uD83D\uDD0E', roles: 'teacher', when: (c) => !!c.pipelineOpen && !!c.startPipelineTour, label: t('cmd.pipeline_tour', 'Show me around these results'), aliases: ['pipeline tour', 'explain this screen', 'walk me through the results'], hint: t('cmd.pipeline_tour_hint', 'A 60-second tour of the remediation results'), run: (c) => { c.startPipelineTour('results'); return t('cmd.pipeline_tour_done', 'Starting the results tour.'); } },
 
@@ -11575,6 +11576,18 @@ function _ensureAlloCommandsA11yCss() {
   const style = document.createElement('style');
   style.id = 'allo-commands-a11y-css';
   style.textContent = [
+    // Keep Search and its actions visible at high zoom. The three buttons
+    // wrap as one group when the field needs a row of its own.
+    '[data-allo-command-palette] { padding: min(14vh, max(8px, 50dvh - 17rem)) min(3vw, 1rem) min(2vh, 1rem); }',
+    '[data-allo-command-palette] [role="dialog"] { display: flex; flex-direction: column; min-width: 0; max-height: 100%; overflow-wrap: anywhere; }',
+    '[data-allo-command-palette] [data-palette-search] { flex: none; flex-wrap: wrap; padding: min(2vh, 0.75rem) min(3vw, 1rem); gap: 6px; }',
+    '[data-allo-command-palette] [role="combobox"] { flex: 1 1 min(100%, 8rem); font-size: max(16px, 1rem); min-height: 44px; padding-inline: 8px; }',
+    '[data-allo-command-palette] [data-palette-tools] { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }',
+    '[data-allo-command-palette] [data-palette-tools] button { min-height: 44px; min-width: 44px; padding: 0; }',
+    '[data-allo-command-palette] :is(#allo-palette-list, #allo-palette-empty) { min-height: 0; overscroll-behavior: contain; overflow-y: auto; }',
+    '[data-allo-command-palette] [role="option"] { padding-inline: min(3.5vw, 1rem); gap: min(2vw, 0.75rem); }',
+    '[data-allo-command-palette] [data-palette-hints] { flex: none; }',
+    '@media (max-width: 480px), (max-height: 480px) { [data-allo-command-palette] { padding-top: min(3vh, 1rem); } [data-allo-command-palette] [data-palette-hints], [data-allo-command-palette] [data-palette-tools] kbd { display: none; } }',
     '[data-allo-command-palette="true"] :where(button, a, summary, input, select, textarea, label, [role="option"]), [data-allo-command-progress="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-allo-command-palette="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible, [data-allo-command-progress="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
     ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-command-progress="true"] :where(article, [data-allo-progress-pill]) { background-color: #1e293b !important; border-color: #6366f1 !important; color: #f8fafc !important; }',
@@ -11646,11 +11659,13 @@ function _namedPaletteTool(ctx, commands, query) {
   return leading.length === 1 ? leading[0] : null;
 }
 
-const AlloCommandPalette = ({ ctx }) => {
+const AlloCommandPalette = ({ ctx, activeView = ctx?.activeView, theme = ctx?.theme }) => {
   // Before a role is chosen, the host's default teacher flag is provisional.
   // Keep the chooser in control, including on a return from the workspace.
   const choosingRole = !ctx || ctx.onboardingStage === 'path' || ctx.onboardingStage === 'role';
   const [requestedOpen, setOpen] = useState(false);
+  const [shortcutHelp, setShortcutHelp] = useState('');
+  const closeShortcuts = useCallback(() => setShortcutHelp(''), []);
   const open = requestedOpen && !choosingRole;
   const [query, setQuery] = useState('');
   const [sel, setSel] = useState(0);
@@ -11765,6 +11780,7 @@ const AlloCommandPalette = ({ ctx }) => {
     if (choosingRole) {
       prevFocusRef.current = null;
       launchRef.current = null;
+      setShortcutHelp('');
       setOpen(false);
       setQuery('');
       setConfirming(null);
@@ -11773,12 +11789,28 @@ const AlloCommandPalette = ({ ctx }) => {
     const rememberCurrentFocus = () => {
       try { prevFocusRef.current = document.activeElement; } catch (_) {}
     };
+    const requestShortcuts = () => {
+      if (blocked()) return;
+      setOpen(false);
+      setShortcutHelp('requested');
+    };
     const onKey = (e) => {
       if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
       const k = (e.key || '').toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && k === '/') {
+        if (blocked() || e.defaultPrevented) return;
+        e.preventDefault();
+        if (!e.repeat) {
+          setOpen(false);
+          setShortcutHelp(current => current ? '' : 'requested');
+        }
+        return;
+      }
+      if (k === 'escape') setShortcutHelp('');
       if (((e.ctrlKey || e.metaKey) && !e.shiftKey && k === 'k') || ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'p')) {
         e.preventDefault();
         if (blocked()) return;
+        setShortcutHelp('');
         setOpen((v) => {
           if (!v) rememberCurrentFocus();
           return !v;
@@ -11788,6 +11820,7 @@ const AlloCommandPalette = ({ ctx }) => {
     };
     const onOpenRequest = (event) => {
       if (blocked()) return;
+      setShortcutHelp('');
       const requested = event && event.detail ? event.detail.query : '';
       const initialQuery = typeof requested === 'string' ? requested.trim().slice(0, 160) : '';
       setOpen((wasOpen) => {
@@ -11800,9 +11833,11 @@ const AlloCommandPalette = ({ ctx }) => {
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener(ALLO_COMMAND_PALETTE_OPEN_EVENT, onOpenRequest);
+    window.addEventListener('alloflow:open-keyboard-shortcuts', requestShortcuts);
     return () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener(ALLO_COMMAND_PALETTE_OPEN_EVENT, onOpenRequest);
+      window.removeEventListener('alloflow:open-keyboard-shortcuts', requestShortcuts);
     };
   }, [choosingRole]);
 
@@ -11829,9 +11864,31 @@ const AlloCommandPalette = ({ ctx }) => {
       }
     }
   }, [open]);
+  // Let Search restore its opener before the help dialog records return focus.
+  useEffect(() => {
+    if (choosingRole || shortcutHelp !== 'requested') return;
+    if (window.AlloModules?.KeyboardShortcutsModal) {
+      setShortcutHelp('ready');
+      return;
+    }
+    let current = true;
+    const loadHelp = async () => {
+      try {
+        await window.__alloEnsureLazyModule('MiscModals', () => window.__alloPromoteModule('MiscModals'), 'KeyboardShortcutsModal');
+        if (!window.AlloModules?.KeyboardShortcutsModal) throw new Error('Keyboard shortcuts unavailable');
+        if (current) setShortcutHelp('ready');
+      } catch (_) {
+        if (!current) return;
+        setShortcutHelp('');
+        ctx.addToast?.(t('common.generic_error', 'Could not load keyboard shortcuts. Please try again.'), 'error');
+      }
+    };
+    loadHelp();
+    return () => { current = false; };
+  }, [choosingRole, shortcutHelp]);
   // Keep the modal keyboard-contained even if focus moves away from the
-  // combobox. Options use aria-activedescendant, so only the search and close
-  // controls participate in Tab order; Arrow keys continue to move selection.
+  // combobox. Tab moves between the field and toolbar controls. The arrow
+  // keys select options through aria-activedescendant.
   useEffect(() => {
     if (!open) return undefined;
     _ensureAlloCommandsA11yCss();
@@ -11983,7 +12040,7 @@ const AlloCommandPalette = ({ ctx }) => {
       return;
     }
     rememberCommand(cmd.id);
-    executedCommandRef.current = true;
+    executedCommandRef.current = cmd.id !== 'open_keyboard_shortcuts';
     if (result.narration && !result.pending && priorDialogs) {
       const previous = prevFocusRef.current;
       const opener = previous?.closest?.(LOADING_DIALOG)?.__alloReturnFocus || previous;
@@ -11995,6 +12052,10 @@ const AlloCommandPalette = ({ ctx }) => {
     setOpen(false);
   }, [ctx, commands, confirming, announce, rememberCommand, t]);
 
+  if (!choosingRole && shortcutHelp === 'ready' && window.AlloModules?.KeyboardShortcutsModal) {
+    const Help = window.AlloModules.KeyboardShortcutsModal;
+    return <Help isOpen onClose={closeShortcuts} activeView={activeView} theme={theme} t={ctx.t} />;
+  }
   if (!open) return null;
   return (
     <div data-allo-command-palette="true" className="fixed inset-0 z-[12000] flex items-start justify-center pt-[14vh] px-4" role="presentation" onClick={() => setOpen(false)}>
@@ -12002,9 +12063,8 @@ const AlloCommandPalette = ({ ctx }) => {
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="allo-palette-title" tabIndex={-1} data-help-ignore="true"
         className="allo-docsuite relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-indigo-200 overflow-hidden"
         onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-200">
+        <div data-palette-search="true" className="flex items-center gap-2 px-4 py-3 border-b border-slate-200">
           <h2 id="allo-palette-title" className="sr-only">{t('palette.aria', 'AlloFlow command palette')}</h2>
-          <span aria-hidden="true">⚡</span>
           <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
               if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -12012,33 +12072,39 @@ const AlloCommandPalette = ({ ctx }) => {
               else if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => { for (let j = selectable.length - 1; j >= 0; j--) if (selectable[j] < s) return selectable[j]; return selectable.length ? selectable[0] : s; }); }
               else if (e.key === 'Enter') { e.preventDefault(); const row = rows[sel]; if (row && row.kind === 'cmd') runCmd(row.c); }
             }}
-            placeholder={getCommandAudience(ctx) === 'student' ? (t('student.actions_search') || 'Try “read directions”, “check my progress”, or “save my work”…') : t('palette.placeholder', 'Type a command — “bigger text”, “educator hub”, “read this page”…')}
+            placeholder={getCommandAudience(ctx) === 'student' ? (t('student.actions_search') || 'Try “read directions”, “check my progress”, or “save my work”…') : t('common.search', 'Search')}
             aria-label={t('palette.input_aria', 'Search commands')} role="combobox" aria-expanded={commandRowCount > 0} aria-autocomplete="list" aria-controls={commandRowCount > 0 ? 'allo-palette-list' : undefined} aria-describedby="allo-palette-status" aria-activedescendant={commandRowCount > 0 && selectedCommandId ? ('allo-cmd-' + selectedCommandId) : undefined}
             className="min-w-0 flex-1 text-sm outline-none bg-transparent text-slate-800 placeholder:text-slate-600 rounded px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" />
-          <button type="button" onClick={toggleSelectedFavorite} disabled={!selectedCommand || selectedCommand.available === false} aria-pressed={selectedIsFavorite}
-             aria-label={(selectedIsFavorite ? t('palette.remove_selected_favorite', 'Remove selected command from favorites') : t('palette.pin_selected_favorite', 'Pin selected command to favorites')) + (selectedCommand ? ': ' + selectedCommand.label : '')}
-             title={selectedIsFavorite ? t('palette.remove_favorite', 'Remove from favorites') : t('palette.pin_favorite', 'Pin to favorites')}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg text-amber-600 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600">
-            <span aria-hidden="true">{selectedIsFavorite ? '★' : '☆'}</span>
-          </button>
-           <kbd className="text-xs text-slate-600 border border-slate-300 rounded px-1.5 py-0.5">{t('palette.escape_key', 'Esc')}</kbd>
-          <button
-            type="button"
-            data-palette-open-shortcuts="true"
-            onClick={() => {
-              setOpen(false);
-              try { window.dispatchEvent(new CustomEvent('alloflow:open-keyboard-shortcuts')); } catch (_) {}
-            }}
-            aria-label={t('palette.shortcuts_aria', 'Open keyboard shortcuts (Ctrl/⌘ + /)')}
-            title={t('palette.shortcuts_aria', 'Open keyboard shortcuts (Ctrl/⌘ + /)')}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-base text-indigo-700 hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-          >
-            <span aria-hidden="true">⌨️</span>
-          </button>
-          <button type="button" onClick={() => setOpen(false)} aria-label={t('palette.close', 'Close command palette')}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-xl leading-none text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-            <span aria-hidden="true">×</span>
-          </button>
+          <div data-palette-tools="true">
+            <button type="button" onClick={toggleSelectedFavorite} disabled={!selectedCommand || selectedCommand.available === false} aria-pressed={selectedIsFavorite}
+               aria-label={(selectedIsFavorite ? t('palette.remove_selected_favorite', 'Remove selected command from favorites') : t('palette.pin_selected_favorite', 'Pin selected command to favorites')) + (selectedCommand ? ': ' + selectedCommand.label : '')}
+               title={selectedIsFavorite ? t('palette.remove_favorite', 'Remove from favorites') : t('palette.pin_favorite', 'Pin to favorites')}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg text-amber-600 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600">
+              <span aria-hidden="true">{selectedIsFavorite ? '★' : '☆'}</span>
+            </button>
+            <button
+              type="button"
+              data-palette-open-shortcuts="true"
+              aria-keyshortcuts="Control+/ Meta+/"
+              onClick={() => {
+                setOpen(false);
+                try { window.dispatchEvent(new CustomEvent('alloflow:open-keyboard-shortcuts')); } catch (_) {}
+              }}
+              aria-label={t('palette.shortcuts_aria', 'Open keyboard shortcuts (Ctrl/⌘ + /)')}
+              title={t('palette.shortcuts_aria', 'Open keyboard shortcuts (Ctrl/⌘ + /)')}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-base text-indigo-700 hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            >
+              <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+                <rect x="2" y="5" width="20" height="14" rx="3" />
+                <path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8" />
+              </svg>
+            </button>
+            <kbd className="text-xs text-slate-600 border border-slate-300 rounded px-1.5 py-0.5">{t('palette.escape_key', 'Esc')}</kbd>
+            <button type="button" onClick={() => setOpen(false)} aria-label={t('palette.close', 'Close command palette')}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-xl leading-none text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
         </div>
         <div id="allo-palette-status" role="status" aria-live="polite" aria-atomic="true" className="sr-only">{paletteStatus}</div>
         {commandRowCount === 0 ? (
@@ -12065,10 +12131,10 @@ const AlloCommandPalette = ({ ctx }) => {
             ))}
           </ul>
         )}
-        <div className="px-4 py-2 border-t border-slate-200 text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <div data-palette-hints="true" className="px-4 py-2 border-t border-slate-200 text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <span><kbd className="border border-slate-300 rounded px-1">↑↓</kbd> {t('palette.nav', 'navigate')}</span>
           <span><kbd className="border border-slate-300 rounded px-1">↵</kbd> {t('palette.run', 'run')}</span>
-          <span><kbd className="border border-slate-300 rounded px-1">Ctrl/⌘ /</kbd> {t('palette.shortcuts_btn', 'shortcuts')}</span>
+          <span><kbd dir="ltr" className="border border-slate-300 rounded px-1">Ctrl+/ · ⌘/</kbd> {t('palette.shortcuts_btn', 'shortcuts')}</span>
           <span className="ms-auto">{t('palette.footer', 'Every action is announced. Ctrl+K toggles.')}</span>
         </div>
       </div>

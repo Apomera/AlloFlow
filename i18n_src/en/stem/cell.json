@@ -308,6 +308,11 @@
     "scale_card_d": "Diameter d",
     "scale_card_sav": "SA : V ratio (6 / d)",
     "scale_card_why": "Why cells stay tiny",
-    "scale_why_note": "Doubling diameter multiplies surface area by 4× but volume by 8×, halving SA:V (0.50×) and slowing nutrient diffusion."
+    "scale_why_note": "Doubling diameter multiplies surface area by 4× but volume by 8×, halving SA:V (0.50×) and slowing nutrient diffusion.",
+    "osmosis_dynamics_canvas_aria": "Osmosis water-potential dynamics over 60 seconds: final relative volume {vol}x, final inside solute {solute} mOsm/L, {outcome}",
+    "comparison_field_aria": "Comparison {field}",
+    "quick_oxygen_presets_aria": "Quick oxygen presets",
+    "etc_modulator_toggle_aria": "ETC inhibitor or uncoupler toggle",
+    "five_studio_pillars_aria": "Cell Lab five studio pillars"
   }
 }

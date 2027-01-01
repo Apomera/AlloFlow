@@ -246,7 +246,8 @@ describe('Wave 101 Task 2: Choice, Sort & Write Practice-only worked examples, C
     openWindows.push(dom.window);
 
     const tpls = choice.templates();
-    expect(tpls).toHaveLength(7);
+    expect(tpls).toHaveLength(25);
+    expect(tpls.filter((t) => t.activity === 'tiered_writing')).toHaveLength(19);
 
     // 1. Standalone templates (concept_sort, sequence_order, tiered_writing)
     for (const tpl of tpls.filter((t) => t.activity !== 'choice_board')) {

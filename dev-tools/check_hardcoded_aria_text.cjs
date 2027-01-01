@@ -62,7 +62,7 @@ const SPOKEN_ATTRS = new Set([
 const BASE_CREATE = new Set(['h', 'e', 'createElement', '_jsx', '_jsxs']);
 const SKIP_KEYS = new Set(['type', 'start', 'end', 'loc']);
 // Helpers that hand a string to a translator. Files use several spellings.
-const T_FN = /^(__alloT|t|tt|tr|tx|__t|translate|_lmTx|_mathT|_simplifiedSafeT|viewText|daText|_alloW2T|_alloE2T|_alloS2T|_alloF2T)$/;
+const T_FN = /^(__alloT|t|tt|tr|tx|__t|translate|_lmTx|_mathT|_simplifiedSafeT|viewText|readerText|builderText|label|_conceptSortText|_timelineReviewLabel|daText|_alloW2T|_alloE2T|_alloS2T|_alloF2T)$/;
 
 function defaultFiles() {
   const files = [];

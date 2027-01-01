@@ -437,6 +437,11 @@ body.pw-high-contrast .gr-qj-tab[aria-pressed="true"] {
     outline-offset: -2px !important;
     background: Canvas !important;
   }
+  /* System colors win even if a high-contrast or warm reading theme
+     is still selected when the system switches palettes. */
+  .gr-dock-note,
+  .gr-table-pos,
+  .gr-qj-empty { color: CanvasText !important; }
   .gr-dock,
   .gr-modal,
   .gr-group,
@@ -445,9 +450,9 @@ body.pw-high-contrast .gr-qj-tab[aria-pressed="true"] {
   .gr-select,
   .gr-qj-tab,
   .gr-qj-item {
-    background: Canvas;
-    color: CanvasText;
-    border-color: ButtonBorder;
+    background: Canvas !important;
+    color: CanvasText !important;
+    border-color: ButtonBorder !important;
     box-shadow: none;
     forced-color-adjust: auto;
   }

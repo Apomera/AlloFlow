@@ -4829,12 +4829,12 @@
         "linear-timed-computer-based"
       ],
       "packUrl": "./test_prep/hiset_complete_foundation_pilot.json",
-      "sha256": "12a492aefc69b270adc89452323c21cc5c051a9cf78394bd6182841c06fecd91",
+      "sha256": "d4da7d2e0243755d4e936991faa6b30c38a58e895c9496d1396050685117c8c9",
       "learningLibraryUrl": "./test_prep/hiset_complete_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/hiset_complete_foundation_pilot_qa.json",
       "learningLibrarySha256": "cf82c650fbc2eee7f96def799a324685c412a63711fe134f7ae983390002d1b3",
-      "nativeQaSha256": "40200f143c40a8dcb1a6e811c8cc009263c3fe62d4d7096e6b06b98c092c77e2"
+      "nativeQaSha256": "ab162d56620789deda40ae4b4f979a7f0a7e12df17be6acb5312ac5a2a47d7f1"
     },
     {
       "id": "casas-nrs-efl-foundation-pilot",
@@ -4863,12 +4863,12 @@
         "linear-timed-computer-based"
       ],
       "packUrl": "./test_prep/casas_nrs_efl_foundation_pilot.json",
-      "sha256": "b8947fe1120cab7f8aab843d57334aad52c255527dde7aa08ab069025e76fc6b",
+      "sha256": "708a344901c47ca844108f4d2241334a8a616d9b8fb8797f221242abbade8e64",
       "learningLibraryUrl": "./test_prep/casas_nrs_efl_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/casas_nrs_efl_foundation_pilot_qa.json",
       "learningLibrarySha256": "35b105907375184b483b121acbace4f7a5791b9df709769cc89bba63cebaa2cb",
-      "nativeQaSha256": "dd3a28bdc26f558e5680d9de0cf14b1caff8f4f23477334ea52fbe3433c8b863"
+      "nativeQaSha256": "273496558327c944a3a2c5ae7d58e9c663d0cc3b7f956a15a06098fb65f8d47a"
     },
     {
       "id": "uscis-citizenship-foundation-pilot",
@@ -4897,12 +4897,12 @@
         "linear-timed-computer-based"
       ],
       "packUrl": "./test_prep/uscis_citizenship_foundation_pilot.json",
-      "sha256": "5df80e733ae1c250f8bef008f6b36ce75cffd296ddb99ad9a42c133b75a70848",
+      "sha256": "8933a81d07e06adcd2472881c42d82eb18feeefb6efb65e95c4a22bbf0260403",
       "learningLibraryUrl": "./test_prep/uscis_citizenship_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/uscis_citizenship_foundation_pilot_qa.json",
       "learningLibrarySha256": "c16744e637e683841bfb45407513d63cd4298a776fad008793c63a68cf7e4b3e",
-      "nativeQaSha256": "c426df21b71c2dac41b1f49647bf7bb21ff80302473c5d7e9b10026fed252999"
+      "nativeQaSha256": "659c9c1fb8f4861eab794b694fb638d6371dc209e38b9807d84d4d5edd6fcd86"
     },
     {
       "id": "maine-cna-medical-foundation-pilot",
@@ -4999,12 +4999,12 @@
         "linear-timed-computer-based"
       ],
       "packUrl": "./test_prep/accuplacer_college_transitions_foundation_pilot.json",
-      "sha256": "0cee88a3c1cce0214d925840375c1d0786c016048e3ac36bfda539ff2101a7fa",
+      "sha256": "2f66be64d0574feed59c99715da4a340c8c4ba485bc8de8c79aaee8180ef69c4",
       "learningLibraryUrl": "./test_prep/accuplacer_college_transitions_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/accuplacer_college_transitions_foundation_pilot_qa.json",
       "learningLibrarySha256": "72f20d5085806e618ef9547dedd3a1a68842e241fe398553c782738618db3543",
-      "nativeQaSha256": "4ba52f60510845f446e4c033ce72628ef920b4cfa06b26ce01b8457d784757a7"
+      "nativeQaSha256": "c3a496fdd09eaba8fb34272f755bd7759ecb72b72afcd0afc91bcd9710856ae7"
     },
     {
       "id": "pae-casas-applied-documents-pilot",

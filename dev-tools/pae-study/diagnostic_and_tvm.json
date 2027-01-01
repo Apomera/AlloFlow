@@ -1002,7 +1002,7 @@
       },
       {
         "unitId": "tvm-uscis-civics",
-        "title": "USCIS Citizenship Oral Civics Suite (100 Civics Topics + 65/20 Core Filter)",
+        "title": "USCIS oral civics practice (general, 2008 or 2025 with separate 65/20 lists)",
         "category": "USCIS Citizenship (IELCE)",
         "tabTarget": "tab-uscis",
         "sectionTarget": "uscis-suite",
@@ -1010,7 +1010,7 @@
       },
       {
         "unitId": "tvm-uscis-english-n400",
-        "title": "USCIS English Reading (24), Writing Dictation (24) & Zero-PII N-400 Interview Practice (18)",
+        "title": "USCIS English Reading (24), Writing Dictation (24) & Sample N-400 Interview Practice (18)",
         "category": "USCIS Citizenship (IELCE)",
         "tabTarget": "tab-uscis",
         "sectionTarget": "uscis-suite",

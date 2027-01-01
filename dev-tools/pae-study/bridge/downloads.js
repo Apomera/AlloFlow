@@ -1,15 +1,19 @@
 function offlineCopies(change) {
-  const api = navigator.serviceWorker;
-  const supported = !!api && /^https?:$/.test(location.protocol) && window.isSecureContext;
+  // Some browsers deny even reading this property. Guest study and
+  // private backup must work when browser downloads are unavailable.
+  let api;
+  try { if (/^https?:$/.test(location.protocol) && window.isSecureContext) api = navigator.serviceWorker; }
+  catch (_) { /* Keep the rest of the guide available. */ }
+  const supported = typeof api?.addEventListener === 'function';
   const script = new URL('./pae-offline-sw.js', location.href).href;
   const scope = new URL('./pae-', location.href).href;
-  const state = { supported, busy: false, ready: false, present: false, error: '', quota: false,
+  const state = { supported, busy: false, ready: false, present: false, trackOnly: false, error: '', quota: false,
     storageUsed: 0, storageQuota: 0, cachedBytes: 0, fullLibraryBytes: 0, guidedBytes: 0,
     current: 0, total: 0, library: false, available: [], savedTracks: [], trackSizes: {} };
   let locale, timeout, currentRequest = 0, refreshPending = false;
   function refreshEstimate() {
-    if (!navigator.storage?.estimate) return;
     try {
+      if (!navigator.storage?.estimate) return;
       Promise.resolve(navigator.storage.estimate()).then(est => {
         if (!est || typeof est !== 'object') return;
         const used = Number.isFinite(est.usage) && est.usage >= 0 ? est.usage : 0;
@@ -24,7 +28,7 @@ function offlineCopies(change) {
   }
   function finish(fields) {
     clearTimeout(timeout);
-    Object.assign(state, { busy: false, verifying: false, removing: false }, fields);
+    Object.assign(state, { busy: false, trackOnly: false, verifying: false, removing: false }, fields);
     change(state);
     refreshEstimate();
     if (refreshPending) { refreshPending = false; check(locale); }
@@ -77,8 +81,9 @@ function offlineCopies(change) {
       const tested = ready && (updated || msg.verify) && msg.lang === locale;
       const audioIssue = tested ? !await practiceRecordings.checkAudio().catch(() => false) : state.audioIssue;
       if (id !== currentRequest) return;
-      if (updated && navigator.storage?.persist) {
-        try { Promise.resolve(navigator.storage.persist()).catch(() => {}); } catch (_) {}
+      if (updated) {
+        try { if (navigator.storage?.persist) Promise.resolve(navigator.storage.persist()).catch(() => {}); }
+        catch (_) { /* Persistence is optional. */ }
       }
       const rawAvailable = Array.isArray(msg.available) ? msg.available : Array.isArray(msg.savedLangs) ? msg.savedLangs : [];
       const available = rawAvailable.filter(supportedCode);
@@ -92,8 +97,10 @@ function offlineCopies(change) {
           present: updated || msg.present, cachedBytes, savedTracks, trackSizes, fullLibraryBytes, guidedBytes, quota: false, error: '' });
         return check(locale);
       }
-      const partial = msg.present && (msg.requested !== false || !available.length);
-      finish({ ready, present: updated || msg.present, stale: msg.stale, audioIssue, available, savedTracks, trackSizes, fullLibraryBytes, guidedBytes, cachedBytes,
+      // Study tracks can be saved independently of guided learning.
+      const trackOnly = !ready && !msg.stale && msg.requested === false && savedTracks.length > 0;
+      const partial = msg.present && !trackOnly && (msg.requested !== false || !available.length);
+      finish({ ready, trackOnly, present: updated || msg.present, stale: msg.stale, audioIssue, available, savedTracks, trackSizes, fullLibraryBytes, guidedBytes, cachedBytes,
         library: msg.libraryReady, quota: false, error: msg.incomplete || (!ready && (msg.verify || partial)) ? 'missing' : '' });
     }
   }
@@ -103,6 +110,7 @@ function offlineCopies(change) {
     if (locale !== lang) {
       locale = lang;
       state.ready = false;
+      state.trackOnly = false;
       state.library = false;
       state.stale = false;
       state.audioIssue = false;

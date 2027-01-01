@@ -460,6 +460,119 @@
     return MINI_BOOKS[s] || MINI_BOOKS[1];
   }
 
+  // Conservative word maps for shared reading. A teacher confirms prerequisite
+  // sounds and exception words. Unlisted words always go to the adult reader.
+  // The short texts are separate from the narrated books and all scored items.
+  var EARLY_GUIDES = {
+    1: [
+      'Listen first. No independent print reading is expected.',
+      '', '',
+      'Say sun. Stretch /s/ and blend it back into sun. Which starts the same, sock or map? Accept a spoken, signed or pointed response.',
+      'What was Sam doing when the cat came by? Retell the story in order.'
+    ],
+    2: [
+      'Connect sounds to letters. Keep print supported while the vowel correspondences are still being taught.',
+      '', '',
+      'Say map without showing a picture. Move a counter for each sound. Replace /m/ with /t/. Blend the sounds and choose the first letter of tap.',
+      'Who found a pin? What would you want to look for in the mud?'
+    ],
+    3: [
+      'Check the five short vowels, single consonant sounds and blending of VC and CVC words. Include h, b, g, d, t, r, l, n, s, w, m, p and c for /k/.',
+      'red hen sat on wet log big bug cup in mud did not let it hop ran hut hid dug got up rug pup sun hot tub get',
+      'a the',
+      'Say bug. Move a counter for each sound. Replace /b/ with /r/ and blend. Write rug from speech, then try the invented word mip.',
+      'How did the hen treat the bug? Retell what happened. Compare with an event in a short reading.',
+      [
+        ['A Red Hen', 'A red hen sat on a log. A big bug hid in a cup. The hen did not get the bug. The bug ran up the log.', 'Where did the bug hide?'],
+        ['A Wet Rug', 'A pup got wet in a tub. The pup ran. It sat on a red rug. The rug got wet.', 'Why might the rug be wet?'],
+        ['In the Sun', 'A hen sat in the sun. The hen got hot. The hen ran. It sat in a tub.', 'Where was the hen at the end?']
+      ]
+    ],
+    4: [
+      'Add sh, ch, th, wh and final ck. Check the ending in shell. Read a digraph as one sound. Check short vowels and single consonants first.',
+      'chip ran dock ship shop beth thick shell with which red can rush big rock had fish on dish shut got back sack in at sat not net wet ten it hid mud nap',
+      'a the to',
+      'Say shop. Change /sh/ to /ch/ and blend. Spell chop without seeing it. Try the invented word chab. Accept pointing to letters or using a keyboard.',
+      'What did Chip and Beth do near the water? Tell which details came from the story.',
+      [
+        ['Chip at the Dock', 'Chip had a fish in a dish. The dish sat on the dock. Chip got a net. The fish hid in a shell.', 'Where did the fish hide?'],
+        ['A Wet Sack', 'Beth got a sack. A big shell sat in the sack. The shell had mud on it. Beth got the sack wet.', 'What was in the sack?'],
+        ['The Red Ship', 'A red ship sat at the dock. Chip got on it. Chip had a nap. It got back at ten.', 'When did the ship get back?']
+      ]
+    ],
+    5: [
+      'Add initial and final consonant blends and keep each sound. Review short vowels, digraphs, ck and doubled endings such as ss and ff.',
+      'brisk frog plop splash slid off slick flat rock clap trent ten past stump glad slept on soft clump grass ran sat in pond wet got back and skunk hit log mud went up hill hid big bent hand lift did not it',
+      'a the of',
+      'Say slip. Tap four sounds. Remove /s/ and blend again. Spell lip and slip by ear. Try the invented word frup.',
+      'Which words helped you picture the frog? Use one of them to describe a different animal.',
+      [
+        ['A Frog on a Rock', 'A frog sat on a flat rock. The rock got wet. The frog slid off. Splash! It went in the pond.', 'What made the frog slip?'],
+        ['Trent and the Log', 'Trent ran up a hill. A big log sat in the mud. Trent bent and got a hand on it. The log did not lift.', 'What was hard for Trent?'],
+        ['A Skunk in the Grass', 'A skunk hid in a clump of grass. A frog hit a log. The skunk ran past the stump. The frog hid.', 'Name one thing the frog did.']
+      ]
+    ],
+    6: [
+      'Add silent e in a_e, i_e, o_e and u_e. Check /w/ in white and the two sounds of long u. Preview words whose final e does another job.',
+      'kate rode fine bike pine lane lake dave wide kite with white rope rose at back home and ate cake',
+      'a the to her gave',
+      'Read kit and kite. Cover the e and read again. Spell cap, then cape. Test the change with a different pair.',
+      'How did Kate get to the lake? Explain what had to happen for the kite to rise.'
+    ],
+    7: [
+      'Add ai, ay, ee, ea for long e, oa and ow for long o. Check earlier blends and silent e. Preview endings and words with more than one syllable.',
+      'gray rain bay dean green oak see each team coat from ate sweet peach toast while pane',
+      'the to they',
+      'Build rain and day. Spell chain and play from speech. Explain where each vowel team appears in the word.',
+      'What do you know about the weather? Use a detail from the story.'
+    ],
+    8: [
+      'Add ar, or, er, oi, oy and ou. Confirm local pronunciations and earlier teams. Preview unfamiliar place words.',
+      'far past dark roy loud horn storm with sharp beam south at port',
+      'a the her',
+      'Blend bark and storm. Spell farm and fork. Compare the vowel in boy and coin.',
+      'Retell what the lighthouse keeper did. How might that help a boat?'
+    ],
+    9: [
+      'Add closed and open syllables and final consonant plus le. Try a different division if the first pronunciation does not make sense.',
+      'sunset notebook inside canvas basket maple hilltop garden silver dome like at',
+      'a the and',
+      'Mark the vowel sounds in sunset. Blend each syllable and read the whole word. Spell basket, then check the two parts.',
+      'Which setting details tell you about the time of day? Explain your reasoning.'
+    ],
+    10: [
+      'Add the meaningful parts re-, un-, pre-, -ful and -less. Confirm each base word before asking for independent reading.',
+      'helpful steep trail before sunrise spring had made wooden steps across hikers thankful clear up',
+      'a the to and for',
+      'Build helpful and helpless. Say each meaning, then spell both words from dictation. Apply the same endings to hope.',
+      'Identify the problem on the trail. How did the builders address it?'
+    ]
+  };
+
+  function getReadingGuide(step) {
+    var book = getMiniBook(step), row = EARLY_GUIDES[book.step];
+    if (!row) return null;
+    var known = row[1].split(' '), exceptions = row[2].split(' ');
+    function mapWords(text) {
+      var list = text.toLowerCase().match(/[a-z'-]+/g) || [];
+      var out = { taught: [], exception: [], together: [] };
+      list.forEach(function (word, i) {
+        if (list.indexOf(word) !== i) return;
+        var target = exceptions.includes(word) ? 'exception' : known.includes(word) ? 'taught' : 'together';
+        out[target].push(word);
+      });
+      return out;
+    }
+    return {
+      before: row[0], sounds: row[3], retell: row[4],
+      pages: book.pages.map(function (p) { return mapWords(p.text); }),
+      readings: (row[5] || []).map(function (r, index) {
+        return { id: 'daily-' + book.step + '-' + (index + 1), title: r[0], text: r[1], retell: r[2],
+          words: mapWords(r[0] + ' ' + r[1]) };
+      })
+    };
+  }
+
   // ==================== 3. TACTILE MODE #8: 68 AUDIO-DICTATION ORTHOGRAPHIC MAPPING ITEMS (STEPS 2-16) ====================
   var VOWEL_GRAPHEME_RE = /^(?:a|e|i|o|u|ai|ay|ee|ea|oa|oo|ou|ow|oi|oy|aw|au|ar|er|ir|or|ur)$/i;
   var FOIL_BLOCKLIST = { crap: 1, shat: 1, shart: 1, damn: 1, hell: 1, piss: 1, shit: 1, ass: 1, cock: 1, dick: 1, slut: 1, mun: 1 };
@@ -1008,6 +1121,7 @@
     CLAUSE_ASSEMBLY_ITEMS: CLAUSE_ASSEMBLY_ITEMS,
     buildSceneSvg: buildSceneSvg,
     getMiniBook: getMiniBook,
+    getReadingGuide: getReadingGuide,
     getOralPassageForStep: getOralPassageForStep,
     getDictationItemsForStep: getDictationItemsForStep,
     getClauseItemsForStep: getClauseItemsForStep,

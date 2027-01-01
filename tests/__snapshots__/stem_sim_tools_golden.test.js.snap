@@ -262,14 +262,14 @@ exports[`science-sim + studio render goldens > renders + pins a digest for molec
 
 exports[`science-sim + studio render goldens > renders + pins a digest for moonMission [ssr] 1`] = `
 {
-  "buttons": 25,
-  "canvases": 1,
-  "inputs": 4,
-  "lengthBucket": 190,
-  "paths": 3,
+  "buttons": 17,
+  "canvases": 2,
+  "inputs": 10,
+  "lengthBucket": 171,
+  "paths": 14,
   "selects": 0,
-  "sha": "90fb6f0eeece8212",
-  "svgs": 3,
+  "sha": "6c8ac3945e433de9",
+  "svgs": 10,
 }
 `;
 

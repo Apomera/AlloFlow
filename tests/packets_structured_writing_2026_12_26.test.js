@@ -35,6 +35,62 @@ describe('Wave 4 — K-12 Structured Writing Studio & Deterministic Revision Coa
     }
   });
 
+  it('reviews supports, refuses half a sentence pair and keeps edits when examples are switched off and on', () => {
+    const dom = new JSDOM(read('packets-choice.html'), { url: 'https://packets.test/packets-choice.html', runScripts: 'outside-only', pretendToBeVisual: true });
+    const w = dom.window;
+    const doc = w.document;
+    const id = (key) => doc.getElementById(key);
+    const fill = (key, value) => {
+      id(key).value = value;
+      id(key).dispatchEvent(new w.Event('input', { bubbles: true }));
+    };
+    let packet;
+    w.HTMLElement.prototype.scrollIntoView = () => {};
+    w.URL.createObjectURL = () => 'blob:practice';
+    w.URL.revokeObjectURL = () => {};
+    w.Blob = class extends w.Blob {
+      constructor(content, opts) {
+        super(content, opts);
+        if (opts && opts.type.startsWith('text/html')) packet = content[0];
+      }
+    };
+    const first = () => require('../packets_verify_core.js').readParts(packet).lesson.blocks[0].items[0];
+    try {
+      for (const tag of doc.querySelectorAll('script[src]')) w.eval(read(tag.getAttribute('src')));
+      doc.dispatchEvent(new w.Event('DOMContentLoaded'));
+      doc.querySelector('[data-template-id="ela_claim_evidence_write"]').click();
+      id('next-1').click();
+      expect(id('f-tw-mentor-0-text').value).toContain('garden');
+      expect(id('f-tw-transitions').value.split('\n')[0]).toBe('For example,');
+      fill('f-tw-combine-0-b', '');
+      id('next-2').click();
+      expect(id('step-2').hidden).toBe(false);
+      expect(id('f-tw-combine').closest('details').open).toBe(true);
+      expect(doc.activeElement).toBe(id('f-tw-combine-0-b'));
+      fill('f-tw-combine-0-b', 'We measured the soil.');
+      fill('f-tw-ex-strong', 'The soil is dry. We need to water the plants.');
+      fill('f-tw-transitions', 'First,\nFor example,');
+      id('f-tw-extras').click();
+      id('next-2').click();
+      expect(first().combineWarmup).toEqual([]);
+      expect(first().mentorText).toEqual([]);
+      expect(first().exemplar).toBeFalsy();
+      expect(first().workedExample).toBeFalsy();
+      id('back-3').click();
+      id('f-tw-extras').click();
+      expect(id('f-tw-combine-0-b').value).toBe('We measured the soil.');
+      id('next-2').click();
+      const item = first();
+      expect(item.combineWarmup[0].b).toBe('We measured the soil.');
+      expect(item.exemplar.strong).toContain('We need to water');
+      expect(item.transitionBank).toEqual(['First,', 'For example,']);
+      expect(item.plannerFields[0].label).toBe('My Claim');
+      expect(require('../packets_verify_core.js').verifyPacket(packet).result).toBe('closed');
+    } finally {
+      w.close();
+    }
+  });
+
   it('runs all 4 Writing Studio stages in JSDOM: Mentor Deconstruction, Planner -> Draft, Transitions + Ear Test, and Revision Coach', () => {
     const tpl = choiceBuilder.templateById('write_35_opinion_oreo');
     const item = swAdapters.normalizeTieredWritingItem(tpl.item, 0);

@@ -66,8 +66,8 @@ describe('published lesson permalinks', () => {
     expect(document.activeElement).toBe(input);
   });
   it('requires a deliberate handoff from a populated workspace on a card or preview', async () => {
-    const load = vi.fn(() => ({success:true})), dismissed = vi.fn();
-    await render({ loadProjectFromJson: load, hasWorkspaceContent: true, onLessonImported: dismissed });
+    const load = vi.fn(() => ({success:true})), dismissed = vi.fn(), notify = vi.fn();
+    await render({ loadProjectFromJson: load, hasWorkspaceContent: true, onLessonImported: dismissed, addToast: notify });
     const original = Array.from(container.querySelectorAll('button')).find(button => button.textContent === 'Load in AlloFlow');
     await click('Load in AlloFlow');
     expect(fetcher).toHaveBeenCalledTimes(1);
@@ -85,9 +85,11 @@ describe('published lesson permalinks', () => {
     expect(container.querySelector('iframe')).toBe(frame);
     expect(load).not.toHaveBeenCalled();
     expect(dismissed).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
     await click('Load in AlloFlow');
     await click('Replace and load');
     expect(load).toHaveBeenCalledExactlyOnceWith(lesson);
+    expect(notify).toHaveBeenCalledExactlyOnceWith('Loaded "Class discussion" into AlloFlow.', 'success');
     expect(dismissed).toHaveBeenCalledTimes(1);
   });
   it('shows the authored short task and keeps optional resources out of the initial print selection', async () => {

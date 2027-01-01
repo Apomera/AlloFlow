@@ -32,10 +32,15 @@ module.exports = function profiles(window, model, onProblem) {
     return item && { ...item, number: i + 1 };
   }).filter(Boolean);
   const vacant = () => avatars.find(name => read(name) === null);
-  const shared = () => read('shared') === '1';
+  // Keep a loaner visit a loaner even if storage is unavailable, or another
+  // tab changes the device preference while this learner is practicing.
+  let sharedHere = false;
+  const shared = () => sharedHere || read('shared') === '1';
   function setShared(on) {
-    write('last', null);
-    write('shared', on ? '1' : null);
+    const cleared = write('last', null);
+    const saved = write('shared', on ? '1' : null);
+    sharedHere = !!on || !cleared || !saved;
+    return cleared && saved;
   }
   const b64 = data => {
     let text = '';

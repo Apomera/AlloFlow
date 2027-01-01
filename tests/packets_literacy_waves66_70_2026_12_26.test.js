@@ -136,7 +136,12 @@ describe('AlloFlow Packets — Deep Literacy Enhancements Waves 66–70', () => 
     const resHtml = read('packets-research.html');
     expect(resHtml).toContain('Words I Want to Practice');
     expect(resHtml).toContain('Greek &amp; Latin Roots');
-    expect(resHtml).toContain('Quote [EV] Highlight');
+    const reflection = read('packet_comprehension_builder.js');
+    for (const label of ['+ Quote my [EV] highlight', 'Choose a sentence to quote']) {
+      expect(reflection).toContain(label);
+      expect(resHtml).toContain(label);
+    }
+    expect(resHtml).toContain('packets-manipulatives.html#activity=manip_number_line');
     expect(resHtml).toContain('academic-word revision coach');
     expect(resHtml).not.toContain('zero-AI');
   });

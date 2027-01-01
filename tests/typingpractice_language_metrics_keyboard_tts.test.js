@@ -59,7 +59,8 @@ describe('Typing Practice language metrics, keyboard profiles, and TTS locale fo
     expect(source).toContain('metricLabel: sessionMetric.label');
     expect(source).toContain('language: sessionMetric.language');
     expect(source).toContain('metricValue: wmMetric.value');
-    expect(source).toContain("renderMetric(s.metricUnit || 'WPM'");
+    expect(source).toContain("renderMetric(s.metricUnit ? (s.metricUnit === 'WPM' ? __alloT('stem.typingpractice.metric_wpm', 'WPM') : s.metricUnit)");
+    expect(source).toContain('s.metricValue == null ? s.wpm : s.metricValue');
   });
 
   it('offers persisted, announced keyboard-layout profiles and applies them to cues', () => {

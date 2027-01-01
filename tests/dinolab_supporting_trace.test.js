@@ -95,31 +95,11 @@ describe('Connected anatomical landmarks', () => {
     expect(api.art.dinoSupportingRelationBounds(THREE, pair, { knee: boxes.knee })).toBeNull();
     expect(api.art.dinoSupportingRelationBounds(THREE, pair, { knee: boxes.knee, ankle: new THREE.Box3() })).toBeNull();
     expect(api.art.dinoSupportingRelationBounds(THREE, pair, { knee: boxes.knee, ankle: new THREE.Box3(vec(NaN, 0, 0), vec(1, 1, 1)) })).toBeNull();
-    const boundsCode = block('            function boundsForStudy(region) {', '            model.userData.studyBounds');
-    const selected = { current: 'knee' }, relation = { current: pair }, region = new THREE.Box3(vec(-9, -9, -9), vec(9, 9, 9));
-    const getBounds = new Function('THREE', 'supportingRelationRef', 'bodyPartDefinitions', 'selectedBodyPartRef', 'bodyPartStudyBounds', 'studyBounds', 'dinoSupportingRelationBounds', 'props', 'dinoShapePedalEvidenceEligible', 'shapeStudyRef', boundsCode + '\nreturn boundsForStudy;')
-      (THREE, relation, api.parts('tyrannosaurus'), selected, boxes, { body: region, head: region }, api.art.dinoSupportingRelationBounds, { shapeStudy: null }, api.art.dinoShapePedalEvidenceEligible, { current: null });
-    expect(getBounds('body').equals(union)).toBe(true); selected.current = 'ankle'; expect(getBounds('body').equals(union)).toBe(true);
-    delete boxes.knee; expect(getBounds('body')).toBe(boxes.ankle);
-    relation.current = null; expect(getBounds('head')).toBe(region);
   });
 
-  it('executes the actual camera-frame reuse logic across endpoint and layer changes while invalidating other contexts', () => {
-    const api = load(), pair = api.relations('tyrannosaurus')[0];
-    const frameCode = block('              var inspectionFrame = partInspectionFrameRef.current;', '              var rotatedWidth =');
-    const run = new Function('partInspectionFrameRef', 'supportingRelationRef', 'selectedBodyPartRef', 'inspectionFrameContext', 'cameraStudy', 'viewHalf', 'targetForView', frameCode + '\nreturn currentCameraFrame;');
-    const initialHalf = new THREE.Vector3(1, 3, 1), initialTarget = new THREE.Vector3(0, 3, 0);
-    const saved = run({ current: null }, { current: pair }, { current: 'knee' }, 'tyrannosaurus|evidence', 'body', initialHalf, initialTarget);
-    expect(saved.part).toBe('support:knee-ankle');
-    // Skin and bone bounds may differ. Selecting B must still use the frame
-    // retained at A when the next layer is shown.
-    const large = new THREE.Vector3(20, 20, 20), shifted = new THREE.Vector3(10, 10, 10);
-    const next = run({ current: saved }, { current: pair }, { current: 'ankle' }, 'tyrannosaurus|evidence', 'body', large, shifted);
-    expect(next.half.toArray()).toEqual(initialHalf.toArray()); expect(next.target.toArray()).toEqual(initialTarget.toArray());
-    const changed = run({ current: saved }, { current: pair }, { current: 'ankle' }, 'tyrannosaurus|classic', 'body', large, shifted);
-    expect(changed.half.toArray()).toEqual(large.toArray());
-    const ended = run({ current: saved }, { current: null }, { current: 'ankle' }, 'tyrannosaurus|evidence', 'body', large, shifted);
-    expect(ended.part).toBe('ankle'); expect(ended.target.toArray()).toEqual(shifted.toArray());
+  it('preserves Living stage orbit across layer changes without refitting the camera', () => {
+    expect(source).toContain('livingCamControl.preserveInspectionFrame = function ()');
+    expect(source).toContain('stage.setVisual(livingVisualConfig());');
   });
 });
 

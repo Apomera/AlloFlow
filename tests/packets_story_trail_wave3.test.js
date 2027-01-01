@@ -427,14 +427,19 @@ describe('Story Trail Wave 3 Phase 2: 139 Gemini Aoede static clips, offline bri
     dirBtn.click();
     expect(played[played.length - 1]).toBe(kokoroBank.cues.st_dir_vocab_build);
 
-    // Standalone HTML subsets ONLY active companion (8 quips + 1 weather + 3 biome) + 1 visitor tip + 4 retell + 3 breath + 3 active visitor valley echoes = 23 companion clips,
-    // subject-scoped st_dir_* cues, and active lesson vocabDefs/Examples — zero speechSynthesis tokens
+    // Companions and weather can change offline. Keep every greeting but
+    // scope the visitor tip, direction cues and definitions to this lesson.
     const standalone = api.buildStandaloneStoryTrailHtml({ subject: 'vocab', words: 'unhappy, microscope', seed: 'w3-sa-sub' });
     expect(/speechSynthesis|SpeechSynthesisUtterance/.test(standalone)).toBe(false);
     const m = standalone.match(/window\.AlloPacketStoryTrailVoices=(\{.*?\});/);
     expect(m).toBeTruthy();
     const emb = JSON.parse(m[1]);
-    expect(Object.keys(emb.companion)).toHaveLength(23);
+    const companionKeys = Object.keys(emb.companion);
+    expect(companionKeys).toHaveLength(70);
+    const greetings = Object.values(api.COMPANION_LINE_KEYS).filter(k => !k.startsWith('tip:'));
+    expect(greetings).toHaveLength(56);
+    for (const key of greetings) expect(emb.companion[key], key).toBe(kokoroBank.companion[key]);
+    expect(companionKeys.filter(k => k.startsWith('tip:'))).toEqual([expect.stringMatching(/^tip:\w+:vocab$/)]);
     expect(emb.cues.st_dir_vocab_word).toBeTruthy();
     expect(emb.cues.st_bridge_listen).toBeUndefined();
     expect(emb.cues.st_dir_math_missing).toBeUndefined();

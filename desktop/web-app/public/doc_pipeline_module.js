@@ -32887,7 +32887,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     const _zipVerificationFor = result => _decisions.get(result) || _batchVerificationFor(result);
     for (const f of results) {
       if (f.id == null || _zipNameFor.has(f.id) || !f.result?.accessibleHtml) {
-        addToast('Batch download paused. A completed file has no unique identity or no accessible HTML. Review the queue and retry.', 'error');
+        addToast(_alloW2T('doc_pipeline.batch_paused_missing_identity', 'Batch download paused. A completed file has no unique identity or no accessible HTML. Review the queue and retry.'), 'error');
         return;
       }
       const base = f.fileName.replace(/\.(pdf|docx|pptx|png|jpe?g|webp|md|markdown|csv|tsv|xlsx?|xlsb|ods|txt)$/i, '')
@@ -33138,7 +33138,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     }
     if (_expected.size !== results.length + _taggedCount + 3 || Object.keys(zip.files).length !== _expected.size
         || Array.from(_expected).some(name => !zip.file(name))) {
-      addToast('Batch download paused. The archive does not contain every expected file. Review the queue and retry.', 'error');
+      addToast(_alloW2T('doc_pipeline.batch_paused_incomplete_archive', 'Batch download paused. The archive does not contain every expected file. Review the queue and retry.'), 'error');
       return;
     }
 

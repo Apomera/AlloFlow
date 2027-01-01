@@ -52,12 +52,12 @@ describe('Both endpoints receive a safe supporting-trace callout', () => {
   });
 
   it('passes pair focus to the actual renderer call and leaves ordinary views without a focus list', () => {
-    const call = source.split('\n').find(line => line.startsWith('              var layouts = dinoBodyLabelLayout('));
-    const run = new Function('dinoBodyLabelLayout', 'points', 'width', 'height', 'top', 'bottom', 'selectedBodyPartRef', 'previousBodyLabels', 'pairVisible', 'relation', 'cameraStudy', 'dinoInitialBodyLabelPriority', 'shapeLensVisible', 'shapeLensIds', call + '\nreturn layouts;');
+    const call = source.split('\n').find(line => line.trim().startsWith('var layouts = dinoBodyLabelLayout('));
+    const run = new Function('dinoBodyLabelLayout', 'points', 'width', 'height', 'top', 'selectedBodyPartRef', 'livingPrevLabelsRef', 'pairVisible', 'relation', 'L', 'dinoInitialBodyLabelPriority', 'shapeLensVisible', 'shapeLensIds', call + '\nreturn layouts;');
     const mock = vi.fn(() => []), relation = { ids: ['knee', 'ankle'] };
-    run(mock, [], 390, 520, 100, 18, { current: 'ankle' }, [], true, relation, 'body', () => [], false, []);
+    run(mock, [], 390, 520, 100, { current: 'ankle' }, { current: [] }, true, relation, { activeStudy: 'body' }, () => [], false, []);
     expect(mock.mock.calls.at(-1)).toHaveLength(9); expect(mock.mock.calls.at(-1).at(-1)).toBe(relation.ids);
-    run(mock, [], 390, 520, 100, 18, { current: 'ankle' }, [], false, null, 'body', () => [], false, []);
+    run(mock, [], 390, 520, 100, { current: 'ankle' }, { current: [] }, false, null, { activeStudy: 'body' }, () => [], false, []);
     expect(mock.mock.calls.at(-1).at(-1)).toBeNull();
   });
 });

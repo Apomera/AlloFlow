@@ -556,6 +556,9 @@
     "gap_card_cutoff": "Photon Cutoff (λc)",
     "compare_entry_aria": "Compare {label}",
     "restore_entry_aria": "Restore {label}",
-    "steps_complete_valuetext": "{step} of 3 steps complete"
+    "steps_complete_valuetext": "{step} of 3 steps complete",
+    "apply_sample_aria": "Apply sample {index}: {value} {unit}",
+    "component_resistance_aria": "Resistance for component {index}",
+    "remove_component_aria": "Remove component {index} {name}"
   }
 }

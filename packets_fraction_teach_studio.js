@@ -453,6 +453,8 @@
       }
     } catch (_) {}
 
+    var initialPreset = CORE && CORE.initialStudioPreset
+      ? CORE.initialStudioPreset(PRESETS, win.location && win.location.hash) : PRESETS[0];
     var presetSel = $('fr-preset');
     PRESETS.forEach(function (p) {
       var opt = doc.createElement('option');
@@ -548,8 +550,8 @@
       $('fr-gen-build').addEventListener('click', function () { frGenSeed = 20261218; runFracGen(false); });
       $('fr-gen-next').addEventListener('click', function () { runFracGen(true); });
     }
-    presetSel.value = PRESETS[0].id;
-    $('fr-pairs').value = PRESETS[0].lines;
+    presetSel.value = initialPreset.id;
+    $('fr-pairs').value = initialPreset.lines;
     var handedLearners = parseHashLearners(win.location && win.location.hash);
     if (handedLearners.length && $('fr-learner')) {
       $('fr-learner').value = handedLearners.join(', ');

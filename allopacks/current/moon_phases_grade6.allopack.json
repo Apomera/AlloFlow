@@ -1019,7 +1019,13 @@
             ],
             "correctAnswer": "Approximately half, the hemisphere facing the Sun",
             "conceptLabel": "illuminated hemisphere",
-            "studyKey": "question-9577eb0921"
+            "studyKey": "question-9577eb0921",
+            "optionFeedback": [
+              "A crescent describes the bright part you see. Could some sunlight be reaching the side you cannot see?",
+              "The Sun lights roughly half the Moon at a time. The phase tells us how much of that lit half we can see.",
+              "Imagine shining a light on a ball. Would light reach the side facing away from the light source?",
+              "The question asks which side receives sunlight. Does the side facing Earth always face the Sun?"
+            ]
           },
           {
             "type": "mcq",
@@ -1032,7 +1038,13 @@
             ],
             "correctAnswer": "The Moon moved along its orbit, so we see the lit half from a new angle",
             "conceptLabel": "phases are angles",
-            "studyKey": "question-88b1a624af"
+            "studyKey": "question-88b1a624af",
+            "optionFeedback": [
+              "Think about the positions of the Sun, Earth and Moon over a week. Which one moves around Earth?",
+              "Clouds may hide the view for one observer. Why do the phases follow a regular pattern even under clear skies?",
+              "Earth's shadow can cause an eclipse. What changes regularly even when the Moon misses that shadow?",
+              "As the Moon orbits Earth, our view of its sunlit half changes. At a quarter phase we see half of the disk lit."
+            ]
           },
           {
             "type": "mcq",
@@ -1045,7 +1057,13 @@
             ],
             "correctAnswer": "Earth’s cast shadow causes lunar eclipses, not ordinary phases",
             "conceptLabel": "phases are angles",
-            "studyKey": "question-f3038b21ce"
+            "studyKey": "question-f3038b21ce",
+            "optionFeedback": [
+              "An eclipse needs a particular alignment. Does the Moon pass through Earth's shadow whenever it looks like a crescent?",
+              "In a crescent phase we see a thin portion of the sunlit half. Earth's shadow reaches the Moon during a lunar eclipse.",
+              "During a total lunar eclipse the whole Moon can enter Earth's shadow. What else explains an ordinary crescent?",
+              "The Sun supplies the light. Think about which part of the sunlit side faces an observer on Earth."
+            ]
           },
           {
             "type": "mcq",
@@ -1058,7 +1076,13 @@
             ],
             "correctAnswer": "Full moon, because the Moon is on the far side of Earth from the Sun",
             "conceptLabel": "eclipse geometry",
-            "studyKey": "question-585bb4683d"
+            "studyKey": "question-585bb4683d",
+            "optionFeedback": [
+              "At new moon the Moon lies toward the Sun as seen from Earth. Which way does Earth's shadow point?",
+              "At first quarter, the Sun and Moon are roughly at right angles in our sky. Could the Moon be directly behind Earth then?",
+              "At full moon, Earth is between the Sun and Moon. If the three line up closely enough, the Moon enters Earth's shadow.",
+              "Clouds affect what an observer sees. What arrangement must occur in space for Earth's shadow to fall on the Moon?"
+            ]
           },
           {
             "type": "mcq",
@@ -1071,7 +1095,13 @@
             ],
             "correctAnswer": "The Moon's orbit is tilted, so it usually passes above or below Earth's shadow",
             "conceptLabel": "eclipse geometry",
-            "studyKey": "question-a7f11d468f"
+            "studyKey": "question-a7f11d468f",
+            "optionFeedback": [
+              "The Moon usually goes a little above or below the shadow at full moon. An eclipse needs a closer alignment.",
+              "Picture a shadow extending beyond the Moon's distance. How could the Moon still pass to one side of it?",
+              "Speed could change how long an eclipse lasts. What decides whether the Moon enters the shadow at all?",
+              "Think about the angle of the Moon's path. Can two objects be the right distance apart but out of line?"
+            ]
           },
           {
             "type": "shortAnswer",

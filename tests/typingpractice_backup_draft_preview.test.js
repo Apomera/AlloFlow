@@ -8,9 +8,8 @@ const mirror = fs.readFileSync(path.join(root, 'desktop/web-app/public/stem_lab/
 
 describe('Typing Practice backup draft transparency', () => {
   it('discloses unfinished resume drafts in backup copy', () => {
-    expect(source).toContain('any unfinished private resume draft');
-    expect(source).toContain("var draftNotice = parsed.state.interruptedDrill ?");
-    expect(source).toContain('private unfinished resume draft.');
+    expect(source).toContain('saved passages and any unfinished work. Keep it private.');
+    expect(source).toContain("if (restoredState.interruptedDrill) restorePreview += ' ' + __alloT('stem.typingpractice.backup_draft', 'It includes unfinished work.');");
   });
 
   it('keeps the deployed mirror aligned with backup copy', () => {

@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
+const printSheets = require('./pae-study/print_sheets.cjs');
 const itPrivacyBrief = require('./pae-study/bridge/it-privacy-brief.cjs');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const name = 'PAE-IT-Privacy-Accessibility-Brief';
@@ -36,7 +37,7 @@ async function build(out = path.resolve(__dirname, '../output')) {
     if (pages !== 1 || errors.length) {
       throw Error('Check IT privacy brief print layout (' + pages + ' pages): ' + errors.join('; '));
     }
-    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
+    const pdf = await printSheets(page);
     fs.mkdirSync(path.join(out, 'pdf'), { recursive: true });
     const output = path.join(out, 'pdf', name + '.pdf');
     writeGeneratedFile(path.join(out, name + '.html'), html);

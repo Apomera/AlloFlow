@@ -132,10 +132,23 @@
   // Embedded CSS for the Split-Pane Adolescent Comprehension Reader
   // ---------------------------------------------------------------------------
   var EXTRA_CSS = [
-    '.cp-split{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}',
+    '.cp-split{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}',
     '@media (min-width:760px){.cp-split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}}',
     '.cp-passage-pane{border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 14px;max-height:66vh;overflow-y:auto}',
-    '@media (max-width:759px){.cp-passage-pane{max-height:42vh}}',
+    '.cp-reading{min-width:0;overflow-wrap:anywhere}',
+    '.cp-reading .cp-passage-pane{max-height:56vh}',
+    '.cp-reading .cp-passage-head{margin:0;padding:0 0 8px;border:0;justify-content:flex-start;gap:6px}',
+    '.cp-reading .cp-passage-title{flex-basis:100%}',
+    '.cp-reading .cp-ra-status:empty{display:none}',
+    '.cp-reading .cp-ra-bar button:disabled{display:none}',
+    '.cp-reading .cp-ra-primary{margin:0;width:auto;max-width:100%}',
+    '.cp-reading .cp-reading-tools summary{color:var(--accent);font-weight:700;cursor:pointer;min-height:44px;line-height:1.3;padding:11px 5px;font-size:.9rem}',
+    '.cp-reading-tools[open]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 8px 8px}',
+    '.cp-reading-tools .cp-mark-bar{padding-top:6px;border-top:1px solid var(--line)}',
+    '.cp-reading summary:focus-visible,.cp-reading .cp-passage-pane:focus-visible,.cp-sent[role=button]:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
+    '.cp-reading .cp-sent[role=button]{cursor:pointer}',
+    '@media (max-width:759px){.cp-passage-pane{max-height:42vh}.cp-reading .cp-passage-pane{max-height:clamp(12rem,35vh,25rem);padding:6px}.cp-reading .cp-para{padding:6px 4px;gap:6px}.cp-reading .cp-passage-head{gap:4px}.cp-reading .cp-ra-btn,.cp-reading .cp-mark-btn{padding-inline:7px}}',
+    '@media print{.cp-reading .cp-passage-pane{max-height:none;overflow:visible}.cp-reading-tools,.cp-reading .cp-mark-btn{display:none}}',
     '.cp-passage-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:10px;border-bottom:1.5px solid var(--line)}',
     '.cp-passage-title{margin:0;font-size:1.05rem;font-weight:800;line-height:1.3}',
     '.cp-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}',
@@ -635,7 +648,7 @@
     }
     function updateRaButtons() {
       if (raPlayBtn) {
-        raPlayBtn.textContent = raPaused ? '\u25B6 Resume' : (raPlaying ? '\u25B6 Playing' : '\u25B6 Play');
+        raPlayBtn.textContent = raPaused ? 'Resume' : (raPlaying ? 'Playing' : 'Listen');
         raPlayBtn.setAttribute('aria-pressed', raPlaying ? 'true' : 'false');
       }
       if (raPauseBtn) raPauseBtn.disabled = !raPlaying;
@@ -759,6 +772,7 @@
       on: {
         click: function () {
           rulerOn = !rulerOn;
+          if (rulerOn && markMode !== 'off' && markBtns.off) markBtns.off.click();
           rulerBtn.setAttribute('aria-pressed', rulerOn ? 'true' : 'false');
           paraNodes.forEach(function (pn, idx) {
             pn.classList.toggle('is-ruler', rulerOn && idx === rulerIdx);
@@ -1032,8 +1046,9 @@
         orfChecks,
       ]);
     }
-    pHead.appendChild(toolBar);
-    if (orfPanelEl) pHead.appendChild(orfPanelEl);
+    var readingTools = el('details', { class: 'cp-reading-tools' }, [
+      el('summary', { text: 'Tools', 'aria-label': 'Reading tools' }), toolBar,
+    ]);
 
     function applySentMarkVisual(coord, spNode) {
       if (!spNode) return;
@@ -1054,7 +1069,7 @@
       [
         { id: 'off', label: 'Mark: Off' },
         { id: 'key', label: '\u2605 Key Idea' },
-        { id: 'ev', label: '\u2713 Evidence' },
+        { id: 'ev', label: 'Mark evidence' },
         { id: 'q', label: '? Question' },
       ].forEach(function (m) {
         var mb = el('button', {
@@ -1065,20 +1080,33 @@
           text: m.label,
           on: {
             click: function () {
-              markMode = m.id;
+              markMode = markMode === m.id ? 'off' : m.id;
+              if (rulerOn && markMode !== 'off') rulerBtn.click();
               Object.keys(markBtns).forEach(function (k) {
                 markBtns[k].setAttribute('aria-pressed', k === markMode ? 'true' : 'false');
+              });
+              markBtns.ev.textContent = markMode === 'ev' ? 'Done highlighting' : 'Mark evidence';
+              flatSents.forEach(function (entry, i) {
+                if (markMode !== 'off') {
+                  entry.node.setAttribute('role', 'button');
+                  entry.node.tabIndex = i === 0 ? 0 : -1;
+                  entry.node.setAttribute('aria-pressed', String(marksMap[entry.pi + ':' + entry.si] === markMode));
+                } else {
+                  entry.node.removeAttribute('role');
+                  entry.node.removeAttribute('tabindex');
+                  entry.node.removeAttribute('aria-pressed');
+                }
               });
               if (markStatusEl) {
                 markStatusEl.textContent = markMode === 'off'
                   ? ''
-                  : ('Active highlighting on (' + m.label + '). Click any sentence in the passage to highlight or clear it.');
+                  : 'Select a sentence to mark it. Select again to clear. Arrow keys move between sentences.';
               }
             },
           },
         });
         markBtns[m.id] = mb;
-        markBar.appendChild(mb);
+        if (m.id !== 'ev') markBar.appendChild(mb);
       });
       markBar.appendChild(el('button', {
         type: 'button',
@@ -1088,14 +1116,16 @@
         on: {
           click: function () {
             Object.keys(marksMap).forEach(function (k) { delete marksMap[k]; });
-            flatSents.forEach(function (fs) { applySentMarkVisual(fs.pi + ':' + fs.si, fs.node); });
+            flatSents.forEach(function (fs) {
+              applySentMarkVisual(fs.pi + ':' + fs.si, fs.node);
+              if (markMode !== 'off') fs.node.setAttribute('aria-pressed', 'false');
+            });
             if (markStatusEl) markStatusEl.textContent = 'Cleared all passage marks.';
           },
         },
       }));
       markStatusEl = el('p', { class: 'cp-ra-status', 'data-cp-mark-status': '', role: 'status', 'aria-live': 'polite', text: '' });
-      markBar.appendChild(markStatusEl);
-      pHead.appendChild(markBar);
+      readingTools.appendChild(markBar);
     }
 
     if (canReadAloud) {
@@ -1105,7 +1135,7 @@
         class: 'cp-ra-btn',
         'data-cp-ra-play': '',
         'aria-pressed': 'false',
-        text: '\u25B6 Play',
+        text: 'Listen',
         on: {
           click: function () {
             if (raPlaying) return;
@@ -1151,11 +1181,16 @@
       raBar.appendChild(raPlayBtn);
       raBar.appendChild(raPauseBtn);
       raBar.appendChild(raStopBtn);
-      raBar.appendChild(raSpeedBtn);
-      raBar.appendChild(raStatusEl);
+      raBar.classList.add('cp-ra-primary');
+      toolBar.appendChild(raSpeedBtn);
       pHead.appendChild(raBar);
     }
-    pPane.appendChild(pHead);
+    if (markBtns.ev) pHead.appendChild(markBtns.ev);
+    pHead.appendChild(readingTools);
+    if (raStatusEl) pHead.appendChild(raStatusEl);
+    if (markStatusEl) pHead.appendChild(markStatusEl);
+    if (orfPanelEl) pHead.appendChild(orfPanelEl);
+    pPane.tabIndex = 0;
     if (!isCheck) {
       signalLegendEl = el('div', { class: 'cp-sig-legend', 'data-cp-signal-legend': '', role: 'note', hidden: true }, [
         'Text Structure Signals: [CAUSE] cause & effect \u00b7 [CONTRAST] shift or counterpoint \u00b7 [EVIDENCE] proof & data \u00b7 [SEQUENCE] time order',
@@ -1252,6 +1287,25 @@
           if (canReadAloud) spAttrs['data-cp-read-from'] = coord;
           spAttrs.title = !isCheck ? 'Click to read from here, or mark when a highlight tool is active' : 'Click to read from this sentence';
           spAttrs.on = {
+            keydown: function (ev) {
+              if (markMode === 'off' || isCheck || ev.target !== sp) return;
+              if (ev.key === ' ' || ev.key === 'Enter') {
+                ev.preventDefault();
+                ev.stopPropagation();
+                sp.click();
+                return;
+              }
+              var target = ev.key === 'Home' ? 0 : ev.key === 'End' ? flatSents.length - 1
+                : ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? flatIndex + 1
+                : ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? flatIndex - 1 : null;
+              if (target === null) return;
+              ev.preventDefault();
+              ev.stopPropagation();
+              if (!flatSents[target]) return;
+              sp.tabIndex = -1;
+              flatSents[target].node.tabIndex = 0;
+              flatSents[target].node.focus();
+            },
             click: function (ev) {
               if (rulerOn) return;
               if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
@@ -1259,6 +1313,7 @@
                 if (marksMap[coord] === markMode) delete marksMap[coord];
                 else marksMap[coord] = markMode;
                 applySentMarkVisual(coord, sp);
+                  sp.setAttribute('aria-pressed', String(marksMap[coord] === markMode));
                 if (typeof ctx.support === 'function') ctx.support('active_highlight');
                 if (markStatusEl) {
                   markStatusEl.textContent = marksMap[coord]
@@ -1330,7 +1385,7 @@
       chunkNavEl = el('div', { class: 'cp-chunk-nav', 'data-cp-chunk-nav': '', hidden: true, role: 'group', 'aria-label': 'Paragraph navigation' }, [chunkPrevBtn, chunkLabelEl, chunkNextBtn]);
       pPane.appendChild(chunkNavEl);
     }
-    split.appendChild(pPane);
+    split.appendChild(el('div', { class: 'cp-reading' }, [pHead, pPane]));
 
     // Right Pane: Strategy Badge + Question + Look Back Slot + Step-Down Rescue Slot
     var qPane = el('div', { class: 'cp-question-pane' });
@@ -1390,8 +1445,8 @@
       ]);
     }
     qPane.appendChild(badges);
-    if (cpStratDrawer) qPane.appendChild(cpStratDrawer);
     qPane.appendChild(el('p', { class: 'cp-prompt', text: item.prompt || 'Choose the best answer based on the passage.' }));
+    if (cpStratDrawer) qPane.appendChild(cpStratDrawer);
 
     var lookbackSlot = el('div', { 'data-cp-lookback': '', hidden: true });
     qPane.appendChild(lookbackSlot);
@@ -1958,7 +2013,7 @@
       raBar.appendChild(raStatusEl);
       pHead.appendChild(raBar);
     }
-    pPane.appendChild(pHead);
+    pPane.tabIndex = 0;
 
     var selectedBox = el('div', { class: 'cp-selected-box', 'aria-live': 'polite', text: 'Click any sentence in the passage on the left to select it as your text evidence.' });
 
@@ -2029,7 +2084,7 @@
       paraNodes.push(pEl);
       pPane.appendChild(pEl);
     });
-    split.appendChild(pPane);
+    split.appendChild(el('div', { class: 'cp-reading' }, [pHead, pPane]));
 
     var qPane = el('div', { class: 'cp-question-pane' });
     var evBadges = el('div', { class: 'cp-badge-row' }, [
@@ -2536,7 +2591,7 @@
       raBar.appendChild(raStatusEl);
       pHead.appendChild(raBar);
     }
-    pPane.appendChild(pHead);
+    pPane.tabIndex = 0;
 
     paragraphs.forEach(function (sents, pi) {
       if (splitAt > 0 && pi === 0) {
@@ -2587,7 +2642,7 @@
       paraNodes.push(pEl);
       pPane.appendChild(pEl);
     });
-    split.appendChild(pPane);
+    split.appendChild(el('div', { class: 'cp-reading' }, [pHead, pPane]));
 
     // Right Pane: Interactive Graphic Organizer Board
     var qPane = el('div', { class: 'cp-question-pane' });
@@ -3057,12 +3112,9 @@
       ? {
           badge: 'Text-Evidence Response (RACE)',
           minWords: 12,
-          placeholder: 'Restate and answer the question, click a sentence on the left to cite text evidence, and explain why it fits\u2026',
-          p1: 'Answer (12+ words)',
-          p2: 'Text citation',
-          p3: 'Explanation',
-          coachEmpty: 'Writing Coach: Restate and answer the question, click a passage sentence to cite evidence, then explain how it supports your answer.',
-          coachDone: 'Writing Coach: Complete RACE response! Re-read once to check that your answer is clear, then save.',
+          placeholder: 'Answer the question, choose a passage sentence, and explain why it fits\u2026',
+          coachEmpty: 'Answer the question in your own words. Choose a sentence from the passage and explain how it supports your answer.',
+          coachDone: 'Read your answer again. Does your example support it? Revise or save your draft for teacher review.',
           frames: 'Frame: "Based on the passage, ___. In Paragraph ___, the text states, \\"___\\" This shows ___."',
           starters: 'Starters: "The passage explains that..." / "In Paragraph ___, the author writes..." / "This detail shows that..."',
           independent: 'RACE Guide: Restate the question, Answer clearly, Cite one sentence from the passage, and Explain in your own words.',
@@ -3080,14 +3132,11 @@
         ? {
             badge: 'Opinion Response (OREO)',
             minWords: 12,
-            placeholder: 'Share your opinion, give a clear reason, click a sentence on the left for an example, and wrap up your opinion\u2026',
-            p1: 'Opinion (12+ words)',
-            p2: 'Text example',
-            p3: 'Reason link',
+            placeholder: 'Give your opinion and a reason. Choose an example from the passage and restate your opinion\u2026',
             coachEmpty: splitAt > 0
-              ? 'Writing Coach: Share your opinion, click one example from Text A and one from Text B, and explain your reason.'
-              : 'Writing Coach: State your opinion, give a reason, click a passage sentence as an example, and wrap up your opinion.',
-            coachDone: 'Writing Coach: Complete OREO opinion draft! Check that your reason and example match your opinion, then save.',
+              ? 'Share your opinion. Choose an example from each text and explain your reason.'
+              : 'Share your opinion, give a reason, choose an example from the passage, and restate your opinion.',
+            coachDone: 'Do your reason and example support your opinion? Check your ending before you save.',
             frames: splitAt > 0
               ? 'Frame: "In my opinion, ___ is the better choice because ___. Text A shows ___, while Text B explains ___. For these reasons, I choose ___."'
               : 'Frame: "In my opinion, ___ because ___. In Paragraph ___, the text states, \\"___\\" That is why I believe ___."',
@@ -3110,11 +3159,8 @@
               badge: 'Story Retell (SWBST)',
               minWords: 12,
               placeholder: 'Retell the story: who wanted what, what problem happened, how they solved it, and how it ended\u2026',
-              p1: 'Retell (12+ words)',
-              p2: 'Story detail',
-              p3: 'Problem & solution',
-              coachEmpty: 'Writing Coach: Retell the character and goal (Somebody/Wanted), the problem (But), the fix (So), and the ending (Then).',
-              coachDone: 'Writing Coach: Complete SWBST story retell! Check that your events are in order, then save.',
+              coachEmpty: 'Who wanted something? Tell what happened, how the problem was solved and how the story ended.',
+              coachDone: 'Read your retelling once more. Are the events in order? Check the ending before you save.',
               frames: 'Frame: "In this story, ___ wanted to ___. But ___. So ___. Then, at the end, ___."',
               starters: 'Starters: "At the beginning..." / "The problem started when..." / "To solve the problem..." / "At the end, the character learned..."',
               independent: 'SWBST Guide: Tell Somebody, Wanted, But (problem), So (solution), and Then (ending) using at least one story detail.',
@@ -3129,6 +3175,12 @@
               mentorTail: ' Ending: Because they stayed calm and tried a new idea, they solved the problem together.',
             }
           : null;
+    var starters = modeSpec ? modeSpec.stems : [
+      { id: 'claim', label: '+ Claim starter', text: splitAt > 0 ? 'Comparing both passages shows that ' : 'The central point of the passage is that ' },
+      { id: 'evidence', label: '+ Evidence stem', text: 'For example, the author points out that ' },
+      { id: 'reasoning', label: '+ Reasoning stem', text: 'This evidence proves the claim because ' },
+      { id: 'transition', label: '+ Academic connector', text: 'Consequently, this demonstrates that ' },
+    ];
     var minWords = modeSpec ? modeSpec.minWords : 15;
     var savedMarks = (ctx.sessionCache && ctx.sessionCache.compMarks && typeof ctx.sessionCache.compMarks === 'object')
       ? ctx.sessionCache.compMarks
@@ -3140,78 +3192,124 @@
     var pPane = el('section', { class: 'cp-passage-pane', 'aria-label': 'Reference passage: ' + (item.passageTitle || 'Passage') });
     pPane.appendChild(el('div', { class: 'cp-passage-head' }, [
       el('h3', { class: 'cp-passage-title', text: item.passageTitle || 'Reference Passage' }),
-      el('p', { class: 'cp-cite-hint', text: 'Tip: Click any sentence below to insert a quoted citation into your response.' }),
+      el('p', { class: 'cp-cite-hint', text: 'Select a sentence to add the quote and its paragraph number to your response.' }),
     ]));
 
-    var ta = el('textarea', { class: 'cp-textarea', rows: '6', maxlength: '1400', autocomplete: 'off', 'aria-label': 'Your text-based response', placeholder: modeSpec ? modeSpec.placeholder : 'State your claim, click a sentence on the left to cite text evidence, and explain your reasoning\u2026' });
-    var countEl = el('p', { class: 'cp-count', role: 'status', text: '0 words (aim for ' + minWords + '+ words)' });
-    var cerClaimPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'claim', text: '\u25CB ' + (modeSpec ? modeSpec.p1 : 'Claim (15+ words)') });
-    var cerEvPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'evidence', text: '\u25CB ' + (modeSpec ? modeSpec.p2 : 'Text citation') });
-    var cerReasonPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'reasoning', text: '\u25CB ' + (modeSpec ? modeSpec.p3 : 'Reasoning link') });
-    var cerPairedPill = splitAt > 0 ? el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'paired', text: '\u25CB Both texts cited' }) : null;
-    var coachEl = el('p', { class: 'cp-cer-coach', 'data-cp-cer-coach': '', role: 'status', 'aria-live': 'polite', text: modeSpec ? modeSpec.coachEmpty : (splitAt > 0 ? 'Revision Coach: Compare both passages \u2014 click one sentence from Text A and one from Text B, then explain how they connect.' : 'Revision Coach: State your claim, click a passage sentence to cite evidence, then explain why it proves your point.') });
+    var ta = el('textarea', { class: 'cp-textarea', rows: '6', maxlength: '1400', autocomplete: 'off', 'aria-label': 'Your text-based response', placeholder: modeSpec ? modeSpec.placeholder : 'State your claim, choose a sentence from the passage, and explain how it supports your claim\u2026' });
+    var countEl = el('p', { class: 'cp-count', role: 'status', text: '0 draft words' });
+    var draftLabel = minWords + '+ draft words';
+    var draftPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'claim', text: '\u25CB ' + draftLabel });
+    var cerEvPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'evidence', text: '\u25CB Text reference' });
+    var cerReasonPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'reasoning', text: '\u25CB Linking word' });
+    var cerPairedPill = splitAt > 0 ? el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'paired', text: '\u25CB Text A and B' }) : null;
+    var coachStart = modeSpec ? modeSpec.coachEmpty : (splitAt > 0
+      ? 'Compare the passages. Choose a sentence from each one, then explain how the details connect.'
+      : 'Give your answer, choose a sentence from the passage, then explain how it supports your answer.');
+    var coachEl = el('p', { class: 'cp-cer-coach', 'data-cp-cer-coach': '', role: 'status', 'aria-live': 'polite', text: coachStart });
     var mentorOpen = false;
     var mentorBtn = null;
     var mentorCard = null;
     var copyCerBtn = null;
-    var copyCerStatus = el('p', { class: 'cp-count', 'data-cp-copy-status': '', role: 'status', 'aria-live': 'polite', text: '' });
+    var copyVersion = 0;
+    var copyCerStatus = el('p', { class: 'cp-count', 'data-cp-copy-status': '', role: 'status', 'aria-live': 'polite', hidden: true, text: '' });
 
+    var passageQuotes = [];
     function refreshCerStatus() {
+      copyVersion++;
+      copyCerStatus.textContent = '';
+      copyCerStatus.hidden = true;
       if (ctx.readingDraft && !locked) ctx.readingDraft.set(ta.value);
       var val = String(ta.value || '').trim();
       var wc = val ? val.split(/\s+/).filter(Boolean).length : 0;
-      var hasClaim = wc >= minWords;
-      var hasEv = /\b(?:paragraph|para|p\d|text\s+[ab]|story|passage)\b|["\u201c\u201d]/i.test(val);
-      var hasReason = /\b(?:because|shows|proves|suggests|demonstrates|explains|therefore|consequently|furthermore|matters|means|indicates|supports|but|so|then|solved|learned|reason)\b/i.test(val);
-      var citesA = /\btext\s+a\b/i.test(val);
-      var citesB = /\btext\s+b\b/i.test(val);
-      var hasBothTexts = splitAt > 0 ? (citesA && citesB) : true;
-      cerClaimPill.classList.toggle('is-met', hasClaim);
-      cerClaimPill.textContent = (hasClaim ? '\u2713 ' : '\u25CB ') + (modeSpec ? modeSpec.p1 : 'Claim (15+ words)');
-      cerEvPill.classList.toggle('is-met', hasEv);
-      cerEvPill.textContent = (hasEv ? '\u2713 ' : '\u25CB ') + (modeSpec ? modeSpec.p2 : 'Text citation');
-      cerReasonPill.classList.toggle('is-met', hasReason);
-      cerReasonPill.textContent = (hasReason ? '\u2713 ' : '\u25CB ') + (modeSpec ? modeSpec.p3 : 'Reasoning link');
-      if (cerPairedPill) {
-        cerPairedPill.classList.toggle('is-met', hasBothTexts);
-        cerPairedPill.textContent = (hasBothTexts ? '\u2713 ' : '\u25CB ') + 'Both texts cited';
+      // These are writing cues, not an automatic grade. Keep the saved response verbatim.
+      // Ignore quoted speech (even when the quoted sentence itself has quotation marks)
+      // and pre-filled starters when measuring how much writing the learner has added.
+      var prose = val;
+      passageQuotes.forEach(function (quote) {
+        if (prose.indexOf(quote) >= 0) prose = prose.split(quote).join('"…"');
+      });
+      var reference = prose.replace(/["\u201c][^"\u201d]+["\u201d]/g, '\n');
+      var quoted = reference !== prose;
+      var draft = reference.replace(/\bIn (?:Text [AB], )?Paragraph \d+, the text states,[ \t]*(?=\n)/gi, '');
+      var reasonStarter = '';
+      starters.forEach(function (st) {
+        if (st.id === 'reasoning') reasonStarter = st.text.trim();
+        else draft = draft.split(st.text.trim()).join('\n');
+      });
+      var parts = draft.split(reasonStarter);
+      var hasCompletion = parts.slice(1).some(function (text) { return /^[ \t]*[a-z0-9\u00c0-\u02af]/i.test(text); });
+      draft = parts.join('\n');
+      var draftCount = draft.split(/\s+/).filter(function (word) { return /[a-z0-9\u00c0-\u02af\u0370-\uffef]/i.test(word); }).length;
+      var atGoal = draftCount >= minWords;
+      var citesA = /\btext\s+a\b/i.test(reference);
+      var citesB = /\btext\s+b\b/i.test(reference);
+      var hasEv = quoted || citesA || citesB || /\b(?:paragraph|para|p\d+|story|passage)\b/i.test(draft);
+      var hasReason = hasCompletion || /\b(?:because|shows|proves|suggests|demonstrates|explains|therefore|consequently|furthermore|matters|means|indicates|supports|but|so|then|solved|learned|reason)\b[ ,\t]+[a-z0-9\u00c0-\u02af]/i.test(draft);
+      function mark(pill, met, label) {
+        pill.classList.toggle('is-met', met);
+        pill.textContent = (met ? '\u2713 ' : '\u25CB ') + label;
       }
-      var totalChecks = splitAt > 0 ? 4 : 3;
-      var metCount = (hasClaim ? 1 : 0) + (hasEv ? 1 : 0) + (hasReason ? 1 : 0) + (splitAt > 0 && hasBothTexts ? 1 : 0);
-      var elemLabel = wMode === 'race' ? 'RACE' : wMode === 'oreo' ? 'OREO' : wMode === 'retell' ? 'SWBST' : 'CER';
-      countEl.textContent = wc + ' word' + (wc === 1 ? '' : 's') + ' \u00b7 ' + metCount + ' of ' + totalChecks + ' ' + elemLabel + ' elements spotted' + (wc < minWords ? ' (aim for ' + minWords + '+ words)' : ' \u2014 ready to save');
-      if (!wc) {
-        coachEl.textContent = modeSpec ? modeSpec.coachEmpty : (splitAt > 0
-          ? 'Revision Coach: Compare both passages \u2014 click one sentence from Text A and one from Text B, then explain how they connect.'
-          : 'Revision Coach: State your claim, click a passage sentence to cite evidence, then explain why it proves your point.');
-      } else if (splitAt > 0 && citesA && !citesB) {
-        coachEl.textContent = 'Paired-Text Coach: You cited Text A \u2014 click a sentence in Text B on the left so your response compares both texts.';
-      } else if (splitAt > 0 && citesB && !citesA) {
-        coachEl.textContent = 'Paired-Text Coach: You cited Text B \u2014 click a sentence in Text A on the left so your response compares both texts.';
-      } else if (hasEv && !hasReason) {
-        coachEl.textContent = 'Revision Coach: You cited text evidence \u2014 add one sentence explaining HOW that detail supports your point.';
-      } else if (hasClaim && hasReason && !hasEv) {
-        coachEl.textContent = 'Revision Coach: Strong explanation \u2014 click any sentence in the passage on the left to add a quoted text citation.';
-      } else if (!hasClaim) {
-        coachEl.textContent = 'Revision Coach: Expand your response to at least ' + minWords + ' words so your idea and explanation are clear.';
-      } else {
-        coachEl.textContent = modeSpec ? modeSpec.coachDone : 'Revision Coach: Complete Claim\u2013Evidence\u2013Reasoning draft! Review once for clarity, compare with the mentor example if helpful, and save.';
+      mark(draftPill, atGoal, draftLabel);
+      mark(cerEvPill, hasEv, 'Text reference');
+      mark(cerReasonPill, hasReason, 'Linking word');
+      if (cerPairedPill) mark(cerPairedPill, citesA && citesB, 'Text A and B');
+      var nextCount = draftCount + ' draft word' + (draftCount === 1 ? '' : 's') +
+        (wc !== draftCount ? ' · ' + wc + ' total with quotes or starters' : '');
+      if (countEl.textContent !== nextCount) countEl.textContent = nextCount;
+      var tip = coachStart;
+      if (wc) {
+        if (splitAt > 0 && citesA !== citesB) {
+          tip = citesA ? 'You cited Text A. Choose a sentence from Text B to compare them.' : 'You cited Text B. Choose a sentence from Text A to compare them.';
+        } else if (!draftCount && hasEv) {
+          tip = wMode === 'retell' ? 'You have a story detail. Tell what happened in your own words.'
+            : 'Add your own answer, then explain how that detail supports it.';
+        } else if (!draftCount) {
+          tip = 'Finish the starter with your own words.';
+        } else if (splitAt > 0 && !citesA && !citesB) {
+          tip = 'Choose a sentence from Text A and one from Text B. Explain how they connect.';
+        } else if (!hasEv) {
+          tip = 'Choose a sentence from the passage to support your idea.';
+        } else if (!hasReason) {
+          tip = wMode === 'retell' ? 'What happened next? Try linking events with “but”, “so” or “then”.'
+            : 'Explain how the detail supports your answer. Try a word like “because”.';
+        } else if (!atGoal) {
+          tip = 'Add a detail in your own words if it helps. You can save a shorter response too.';
+        } else {
+          tip = modeSpec ? modeSpec.coachDone : 'Does your quote support your answer? Read your explanation once more before you save.';
+        }
       }
+      if (coachEl.textContent !== tip) coachEl.textContent = tip;
       if (mentorBtn && !locked) {
         var canSeeMentor = wc >= 8;
         mentorBtn.disabled = !canSeeMentor;
-        mentorBtn.title = canSeeMentor ? 'Compare your draft with a structured mentor CER model' : 'Write at least 8 words of your own draft first to unlock the mentor comparison';
+        mentorBtn.title = canSeeMentor ? 'Compare with a writing example' : 'Start with 8 words in the response box to compare with an example';
       }
       if (copyCerBtn) copyCerBtn.disabled = !val;
     }
 
     function appendToResponse(snippet) {
-      if (locked || ctx.isDone()) return;
+      if (locked || ctx.isDone()) return false;
       var cur = String(ta.value || '');
       var sep = cur && !/\s$/.test(cur) ? ' ' : '';
-      ta.value = (cur + sep + snippet).slice(0, 1400);
+      var next = cur + sep + snippet;
+      if (next.length > 1400) {
+        countEl.textContent = 'This addition will not fit. Shorten your response or choose a shorter sentence. Your draft is unchanged.';
+        ta.focus();
+        return false;
+      }
+      ta.value = next;
       refreshCerStatus();
       ta.focus();
+      return true;
+    }
+
+    function citeSentence(pi, sentence, tag) {
+      var passage = splitAt > 0 ? (pi < splitAt ? 'Text A, ' : 'Text B, ') : '';
+      var loc = passage + 'Paragraph ' + (pi + 1);
+      var quote = String(sentence || '').trim();
+      if (!quote || !appendToResponse('In ' + loc + ', the text states, "' + quote + '"')) return;
+      if (typeof ctx.support === 'function') ctx.support(tag);
+      if (typeof ctx.announce === 'function') ctx.announce('Inserted quote from ' + loc + '.');
     }
 
     paragraphs.forEach(function (sents, pi) {
@@ -3232,6 +3330,7 @@
         var mk = savedMarks[key] || '';
         var mkCls = mk === 'key' ? ' is-mark-key' : mk === 'ev' ? ' is-mark-ev' : mk === 'q' ? ' is-mark-q' : '';
         var mkTag = mk === 'key' ? '[KEY] ' : mk === 'ev' ? '[EV] ' : mk === 'q' ? '[?] ' : '';
+        if (String(sText || '').trim()) passageQuotes.push('"' + String(sText).trim() + '"');
         var citeBtn = el('button', {
           type: 'button',
           class: 'cp-sent-btn' + mkCls,
@@ -3240,13 +3339,7 @@
           text: mkTag + String(sText) + ' ',
           on: {
             click: function () {
-              if (locked || ctx.isDone()) return;
-              if (typeof ctx.support === 'function') ctx.support('click_to_cite');
-              var loc = splitAt > 0
-                ? ((pi < splitAt ? 'Text A, Paragraph ' : 'Text B, Paragraph ') + (pi + 1))
-                : ('Paragraph ' + (pi + 1));
-              appendToResponse('In ' + loc + ', the text states, "' + String(sText).trim() + '"');
-              if (typeof ctx.announce === 'function') ctx.announce('Inserted quote from ' + loc + '.');
+              citeSentence(pi, sText, 'click_to_cite');
             },
           },
         });
@@ -3269,7 +3362,7 @@
     var tiers = [
       { id: 'frames', label: 'Sentence Frame', text: modeSpec ? modeSpec.frames : (splitAt > 0 ? 'Frame: "In Text A (Paragraph ___), the author shows ___. In Text B (Paragraph ___), the author adds ___. Together, these details prove ___."' : 'Frame: "The passage demonstrates that ___. In Paragraph ___, the text states, \\"___\\" This evidence matters because ___."') },
       { id: 'starters', label: 'Sentence Starters', text: modeSpec ? modeSpec.starters : (splitAt > 0 ? 'Starters: "Text A emphasizes..." / "Meanwhile, Text B argues..." / "Comparing both texts shows..."' : 'Starters: "One key claim in the passage is..." / "In Paragraph ___, the author notes..." / "This evidence shows that..."') },
-      { id: 'independent', label: 'Independent', text: modeSpec ? modeSpec.independent : 'CER Guide: State a clear claim, cite at least one paragraph quote (click any sentence on the left), and explain how it proves your point.' },
+      { id: 'independent', label: 'Independent', text: modeSpec ? modeSpec.independent : 'CER Guide: State a clear claim, choose a sentence from the passage, and explain how it proves your point.' },
     ];
     var tierBtns = [];
     function paintTier() {
@@ -3306,9 +3399,6 @@
       var shelf = el('div', { class: 'cp-saved-marks', 'data-cp-saved-marks': '', role: 'region', 'aria-label': 'Your highlighted passage evidence' });
       shelf.appendChild(el('p', { class: 'cp-strat-title', text: 'Your Highlighted Evidence (' + markedCiteList.length + ') \u2014 Tap + Cite to insert' }));
       markedCiteList.slice(0, 4).forEach(function (entry) {
-        var loc = splitAt > 0
-          ? ((entry.pi < splitAt ? 'Text A, Paragraph ' : 'Text B, Paragraph ') + (entry.pi + 1))
-          : ('Paragraph ' + (entry.pi + 1));
         var preview = entry.text.length > 96 ? (entry.text.slice(0, 93) + '\u2026') : entry.text;
         shelf.appendChild(el('div', { class: 'cp-saved-mark-row' }, [
           el('span', { text: (entry.mk === 'key' ? '[KEY] ' : '[EV] ') + 'P' + (entry.pi + 1) + ': "' + preview + '"' }),
@@ -3317,12 +3407,10 @@
             class: 'cp-quick-cite-btn',
             'data-cp-quick-cite': entry.pi + ':' + entry.si,
             text: '+ Cite',
+            'aria-label': 'Cite paragraph ' + (entry.pi + 1) + ', sentence ' + (entry.si + 1),
             on: {
               click: function () {
-                if (locked || ctx.isDone()) return;
-                if (typeof ctx.support === 'function') ctx.support('click_to_cite');
-                appendToResponse('In ' + loc + ', the text states, "' + entry.text + '"');
-                if (typeof ctx.announce === 'function') ctx.announce('Inserted highlighted quote from ' + loc + '.');
+                citeSentence(entry.pi, entry.text, 'click_to_cite');
               },
             },
           }),
@@ -3332,12 +3420,7 @@
     }
 
     var stemBar = el('div', { class: 'cp-cer-stems', role: 'group', 'aria-label': 'Insert sentence starters' });
-    (modeSpec ? modeSpec.stems : [
-      { id: 'claim', label: '+ Claim starter', text: splitAt > 0 ? 'Comparing both passages shows that ' : 'The central point of the passage is that ' },
-      { id: 'evidence', label: '+ Evidence stem', text: 'For example, the author points out that ' },
-      { id: 'reasoning', label: '+ Reasoning stem', text: 'This evidence proves the claim because ' },
-      { id: 'transition', label: '+ Academic connector', text: 'Consequently, this demonstrates that ' },
-    ]).forEach(function (st) {
+    starters.forEach(function (st) {
       stemBar.appendChild(el('button', {
         type: 'button',
         class: 'cp-cer-stem-btn',
@@ -3347,24 +3430,27 @@
       }));
     });
     if (!ctx.check) {
+      var evidence = markedCiteList.filter(function (entry) { return entry.mk === 'ev'; });
+      var quoteAction = evidence.length === 1 ? '+ Quote my [EV] highlight'
+        : (evidence.length ? 'Choose highlighted evidence' : 'Choose a sentence to quote');
       stemBar.appendChild(el('button', {
         type: 'button',
         class: 'cp-cer-stem-btn',
         'data-cp-insert-ev': '1',
-        text: '+ Quote my [EV] highlight',
+        text: quoteAction,
         on: {
           click: function () {
-            var evKey = Object.keys(savedMarks || {}).find(function (k) { return savedMarks[k] === 'ev'; })
-              || Object.keys(savedMarks || {}).find(function (k) { return savedMarks[k] === 'key'; });
-            if (!evKey) {
-              appendToResponse('In Paragraph 1, the text states, "');
+            if (locked || ctx.isDone()) return;
+            if (evidence.length === 1) {
+              citeSentence(evidence[0].pi, evidence[0].text, 'insert_highlight_quote');
               return;
             }
-            var pts = evKey.split(':');
-            var pi = Number(pts[0]), si = Number(pts[1]);
-            var quote = (paragraphs[pi] && paragraphs[pi][si]) ? String(paragraphs[pi][si]).trim() : '';
-            if (quote) appendToResponse('In Paragraph ' + (pi + 1) + ', the text states, "' + quote + '" ');
-            if (typeof ctx.support === 'function') ctx.support('insert_highlight_quote');
+            // The learner chooses the quote. Focusing a sentence never writes a citation.
+            var first = pPane.querySelector(evidence.length ? '.cp-sent-btn.is-mark-ev' : '[data-cp-cite-sent]');
+            if (first) {
+              first.focus();
+              if (typeof ctx.announce === 'function') ctx.announce('Choose a sentence in the passage to add it to your response.');
+            }
           },
         },
       }));
@@ -3389,8 +3475,8 @@
     qPane.appendChild(stemBar);
 
     ta.addEventListener('input', refreshCerStatus);
-    var cerCheckRow = el('div', { class: 'cp-cer-checks', 'data-cp-cer-check': '', 'aria-label': 'Claim, Evidence, and Reasoning self-check' },
-      cerPairedPill ? [cerClaimPill, cerEvPill, cerReasonPill, cerPairedPill] : [cerClaimPill, cerEvPill, cerReasonPill]
+    var cerCheckRow = el('div', { class: 'cp-cer-checks', 'data-cp-cer-check': '', role: 'group', 'aria-label': 'Draft reminders' },
+      cerPairedPill ? [draftPill, cerEvPill, cerReasonPill, cerPairedPill] : [draftPill, cerEvPill, cerReasonPill]
     );
     var discNotesCard = !ctx.check ? el('div', {
       class: 'cp-mentor-card',
@@ -3435,14 +3521,14 @@
         on: {
           click: function () {
             var winRef = ctx.root && ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
-            var okFn = function () { noteStatus.textContent = 'Copied your Reading Notes & Partner Discussion card.'; };
+            var failed = function () {
+              noteStatus.textContent = 'Your browser could not copy the notes. Select the text above and use Copy, or choose Save Notes.';
+            };
             try {
-              if (winRef && winRef.navigator && winRef.navigator.clipboard) {
-                winRef.navigator.clipboard.writeText(summaryTxt).then(okFn, function () { noteStatus.textContent = 'Ready to share aloud with a partner or teacher.'; });
-              } else {
-                noteStatus.textContent = 'Ready to share aloud with a partner or teacher.';
-              }
-            } catch (_) { noteStatus.textContent = 'Ready to share aloud with a partner or teacher.'; }
+              winRef.navigator.clipboard.writeText(summaryTxt).then(function () {
+                noteStatus.textContent = 'Notes copied. Others on this device could paste them too.';
+              }, failed);
+            } catch (_) { failed(); }
           },
         },
       });
@@ -3471,16 +3557,19 @@
                 if (winRef && typeof winRef.setTimeout === 'function') {
                   winRef.setTimeout(function () { try { UrlApi.revokeObjectURL(url); } catch (_) {} }, 1500);
                 }
-                noteStatus.textContent = 'Saved Reading Notes (.txt) to this device.';
+                noteStatus.textContent = 'Notes download started.';
+                return;
               }
-            } catch (_) { noteStatus.textContent = 'Ready to copy or share aloud with your partner.'; }
+            } catch (_) {}
+            noteStatus.textContent = 'The download could not start. Your notes are still available above.';
           },
         },
       });
       var pre = el('pre', { style: 'white-space:pre-wrap;font:inherit;font-size:.88rem;margin:6px 0;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)', text: summaryTxt });
       discNotesCard.appendChild(el('p', { class: 'cp-mentor-head', text: 'Partner Discussion & Reading Notes (Ready for Small-Group Talk)' }));
       discNotesCard.appendChild(pre);
-      discNotesCard.appendChild(el('div', { class: 'cp-actions' }, [copyNotesBtn, saveNotesBtn]));
+      if (ctx.sharedReadingStation) noteStatus.textContent = 'Shared device. Review your notes with your teacher before saving a file.';
+      discNotesCard.appendChild(el('div', { class: 'cp-actions' }, ctx.sharedReadingStation ? [saveNotesBtn] : [copyNotesBtn, saveNotesBtn]));
       discNotesCard.appendChild(noteStatus);
       discNotesCard.hidden = false;
     };
@@ -3524,7 +3613,7 @@
       'data-cp-mentor-toggle': '',
       'aria-pressed': 'false',
       disabled: true,
-      title: 'Write at least 8 words of your own draft first to unlock the mentor comparison',
+      title: 'Start with 8 words in the response box to compare with an example',
       text: 'Compare with Mentor Example',
       on: {
         click: function () {
@@ -3540,22 +3629,31 @@
       'data-cp-copy-cer': '',
       title: 'Copy on a private device only. Someone else using this device could paste your response.',
       disabled: true,
-      text: 'Copy My CER',
+      text: 'Copy response',
       on: {
         click: function () {
           var val = String(ta.value || '').trim();
           if (!val) return;
           var winRef = ctx.root && ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
-          var done = function () { copyCerStatus.textContent = 'Copied your CER response. Others on this device could paste it too.'; };
-          try {
-            if (winRef && winRef.navigator) {
-              winRef.navigator.clipboard.writeText(val).then(done, function () { copyCerStatus.textContent = val; });
-            } else {
-              copyCerStatus.textContent = val;
-            }
-          } catch (_) {
-            copyCerStatus.textContent = val;
-          }
+          var request = ++copyVersion;
+          copyCerStatus.textContent = '';
+          copyCerStatus.hidden = false;
+          var done = function () {
+            if (request === copyVersion) copyCerStatus.textContent = 'Response copied. Others on this device could paste it too.';
+          };
+          var selectDraft = function () {
+            if (request !== copyVersion) return;
+            copyCerStatus.textContent = 'Your browser could not copy the response. Use Copy on the selected text.';
+            var field = el('textarea', {
+              class: 'cp-textarea', rows: '3', readonly: '', 'data-cp-copy-field': '',
+              'aria-label': 'Response for manual copying', text: val,
+            });
+            copyCerStatus.appendChild(field);
+            field.focus();
+            field.select();
+          };
+          try { winRef.navigator.clipboard.writeText(val).then(done, selectDraft); }
+          catch (_) { selectDraft(); }
         },
       },
     }) : null;

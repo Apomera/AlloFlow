@@ -66,11 +66,13 @@
 }
 .ra-support-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 0.75rem;
   margin: 0.5rem 0 0.85rem;
 }
 .ra-support-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
   margin: 0;
   padding: 0.75rem 0.85rem;
   border: 1px solid var(--line);
@@ -85,12 +87,16 @@
   background: var(--accent-soft);
 }
 .ra-support-card label.radio {
+  min-width: 0;
   align-items: flex-start;
   border: 0;
   padding: 0;
   background: transparent;
   min-height: 0;
 }
+.ra-support-card :is(.field, select, label > span) { min-width: 0; max-width: 100%; }
+#f-gloss-lang-wrap { margin-top: 0.65rem; }
+#ra-print-status { overflow-wrap: anywhere; }
 .ra-support-card strong {
   display: block;
   color: var(--ink);
@@ -307,7 +313,7 @@
 }
 .ra-sup-picker-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.25rem), 1fr));
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
@@ -374,7 +380,7 @@
 }
 .ra-subpanel-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 0.65rem;
 }
 .ra-subpanel-grid .field {
@@ -402,6 +408,28 @@
   border-radius: 0.35rem;
   background: var(--surface);
   cursor: pointer;
+}
+/* Keep nested reading controls inside the sheet when text is enlarged. */
+.ra-subpanel, .ra-subpanel-grid > *, .ra-preset-row > *, .ra-print-opt .radio {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ra-subpanel-grid select { width: 100%; min-width: 0; }
+.ra-color-pick { flex-wrap: wrap; }
+@media screen and (max-width: 34rem) {
+  main.maker, .maker .sheet, .maker .more-body, .maker .more > summary,
+  .ra-subpanel, .ra-support-card, .ra-print-opt .radio, .ra-preset-row > :is(select, input[type="text"], .btn) {
+    padding-inline: min(0.85rem, 3vw);
+  }
+  .maker :is(.sheet, .btn, .radio, .more > summary) {
+    overflow-wrap: anywhere;
+  }
+  .maker :is(.field, .radio > span, .btn, .ra-print-opt, .ra-file-opts, .ra-subpanel-title) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .maker .radio input[type="checkbox"] { flex: none; }
 }
 .ra-preset-row {
   display: flex;

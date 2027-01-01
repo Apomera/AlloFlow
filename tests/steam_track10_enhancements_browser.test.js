@@ -126,10 +126,17 @@ describe('STEAM Track 10 browser verification — desktop lift, phone, 320px 200
     page.on('pageerror', (e) => errors.push(e.message));
     try {
       await mountStemTool(page, { id: 'moonMission', file: 'stem_lab/stem_tool_moonmission.js', state: {} });
+      const plan = page.locator('[data-mm-plan-toggle]');
+      expect(await plan.getAttribute('aria-expanded')).toBe('false');
+      await plan.press('Enter');
+      expect(await plan.getAttribute('aria-expanded')).toBe('true');
       const svgBox = await page.locator('.mm-trajectory-ribbon svg').first().boundingBox();
       expect(svgBox).toBeTruthy();
       expect(svgBox.y).toBeLessThan(530);
 
+      await plan.press('Escape');
+      expect(await plan.getAttribute('aria-expanded')).toBe('false');
+      await page.locator('[data-mm-physics] > summary').tap();
       await page.locator('[data-moon-dv-trial="saturn_sic"]').press('Enter');
       await page.locator('[data-moon-dv-action="freeze"]').tap();
       await page.locator('[data-moon-dv-trial="upgrade-lh2"]').tap();

@@ -35,6 +35,7 @@
   var STARTER_TEMPLATES = [
     {
       id: 'k2_phonics',
+      subject: 'Literacy',
       label: 'Grades K–2 · Short & Long Vowels Quick Check',
       title: 'K–2 Phonics & Vowel Check',
       text: [
@@ -46,6 +47,7 @@
     },
     {
       id: 'g35_fractions',
+      subject: 'Math',
       label: 'Grades 3–5 · Equivalent & Comparing Fractions',
       title: 'Grades 3–5 Fractions Exit Ticket',
       text: [
@@ -57,6 +59,7 @@
     },
     {
       id: 'g36_morphology',
+      subject: 'Literacy',
       label: 'Grades 3–6 · Academic Vocabulary & Morphemes',
       title: 'Grades 3–6 Morphology & Vocabulary Check',
       text: [
@@ -68,6 +71,7 @@
     },
     {
       id: 'g68_equations',
+      subject: 'Math',
       label: 'Grades 6–8 · One- & Two-Step Linear Equations',
       title: 'Grades 6–8 Equations Quick Check',
       text: [
@@ -75,6 +79,150 @@
         'Solve for n: 3n = 27 | 6 | 8 | *9 | 24',
         'Solve for x: 2x + 5 = 17 | 4 | *6 | 11 | 12',
         'Explain the first inverse operation you would use to solve 4x - 3 = 13.'
+      ].join('\n')
+    },
+    {
+      id: 'k2_heart_words',
+      subject: 'Literacy',
+      label: 'K–2 · Heart words',
+      title: 'Words with a tricky spelling',
+      text: [
+        'Which word completes “She ___ hello”? | sed | saide | *said | sade',
+        'Which word names the number in “I have ___ socks, one for each foot”? | to | *two | too | tow',
+        'Which word completes “I ___ at the park yesterday”? | *was | wos | waz | wus',
+        'Write a sentence with the word “said”. Underline the letters that spell the middle sound or name them after your sentence.'
+      ].join('\n')
+    },
+    {
+      id: 'k2_sound_boxes',
+      subject: 'Literacy',
+      label: 'K–2 · Sound boxes',
+      title: 'One box for each sound',
+      text: [
+        'Use one box for each sound in “fish”. How many boxes do you need? | 2 | *3 | 4 | 5',
+        'Which letters share the first sound box in “chip”? | hi | ip | ci | *ch',
+        'Which word needs four sound boxes? | *slip | sun | shop | it',
+        'Say “ship” slowly. Write the letters for each sound with a space between the groups.'
+      ].join('\n')
+    },
+    {
+      id: 'g25_context_vocab',
+      subject: 'Literacy',
+      label: 'Grades 2–5 · Context clues',
+      title: 'Use clues to work out word meanings',
+      text: [
+        'The path was damp after a light rain. What does “damp” mean? | Very hot | Completely dry | Very rough | *A little wet',
+        'The puppy was eager to play. It ran to the door with a ball. What does “eager” mean? | Afraid | *Excited and ready | Sleepy | Upset',
+        'The room was dim until I turned on a lamp. What does “dim” mean? | Full of noise | Too cold | *With little light | Empty',
+        'The glass was fragile, so Ren wrapped it in towels. What does “fragile” mean? Which clue helped you?'
+      ].join('\n')
+    },
+    {
+      id: 'g25_comp_evidence',
+      subject: 'Literacy',
+      label: 'Grades 2–5 · Find evidence',
+      title: 'Which detail supports the idea?',
+      text: [
+        'Sam packed a book, a red hat and an umbrella. Which detail best suggests Sam expects rain? | Red hat | *Umbrella | Book | The order of the list',
+        'The bus was late. Jo checked the clock three times and held a blue bag. Which detail suggests Jo was worried about time? | The bus was large | The bag was blue | Jo held a bag | *Jo checked the clock three times',
+        'Ana planted seeds. A week later, green shoots poked through the soil. Which detail shows the seeds began to grow? | *Green shoots appeared | Ana planted them | A week passed | The soil was in a pot',
+        'Rae gave up a turn so a new player could join. What does this tell you about Rae? Use a detail from the sentence.'
+      ].join('\n')
+    },
+    {
+      id: 'g25_fluency_prosody',
+      subject: 'Literacy',
+      label: 'Grades 2–5 · Read in phrases',
+      title: 'Punctuation and phrasing',
+      text: [
+        'Which reading keeps the words “the little dog” together? A slash marks a pause. | The / little dog ran. | The little / dog ran. | *The little dog / ran. | The / little / dog ran.',
+        'Which line asks a question? | We found a nest. | *Where is the nest? | Look at that nest! | The nest is high.',
+        'Which mark separates “After lunch” from the rest of “After lunch, we went outside.”? | Period | Question mark | Exclamation mark | *Comma',
+        'Mark one place to pause in “When the bell rang, everyone lined up.” Read the line aloud and explain your choice.'
+      ].join('\n')
+    },
+    {
+      id: 'g35_opinion_oreo',
+      subject: 'Literacy',
+      label: 'Grades 3–5 · Opinion writing',
+      title: 'Opinion, reason, example and ending',
+      text: [
+        'Which sentence gives an opinion? | *Our class should have a garden. | A seed is in the cup. | The box is brown. | There are six pots.',
+        'Which reason supports having a class garden? | The bus stops at noon. | There are ten desks. | *We could watch how plants grow. | My shoes are blue.',
+        'Which example shows students learning from a garden? | They ate lunch. | *They measured a stem each week. | They closed the door. | They chose a team name.',
+        'Should the class plant a garden? Give your opinion, a reason and an example. Finish by restating your opinion.'
+      ].join('\n')
+    },
+    {
+      id: 'g38_sentence_combining',
+      subject: 'Literacy',
+      label: 'Grades 3–8 · Combine sentences',
+      title: 'Link ideas in a sentence',
+      text: [
+        'The path closed. The river rose. Which sentence gives the rising river as the cause? | The river rose because the path closed. | *The path closed because the river rose. | The path stayed open. | The river fell.',
+        'Which word shows a contrast in “The bag looked small, ___ it held all my books”? | because | so | or | *but',
+        'Which sentence joins “Ari drew a map” and “Ari labeled the map” without losing an action? | *Ari drew and labeled a map. | Ari looked at a map. | Ari drew a map. | Ari labeled a map.',
+        'Join “The clouds cleared” and “We saw the stars” in one sentence that shows how the ideas connect.'
+      ].join('\n')
+    },
+    {
+      id: 'g312_cognates_bridge',
+      subject: 'Literacy',
+      label: 'Grades 3–12 · Spanish and English cognates',
+      title: 'Find words that share a meaning',
+      text: [
+        'Which English word has the same meaning as the Spanish word “familia”? | Farm | Famous | *Family | Familiar',
+        'In a lesson about space, which English word matches Spanish “planeta”? | Plant | Plan | Plane | *Planet',
+        'The Spanish “biblioteca” is a place to borrow books. Which English word fits? | *Library | Book | Bakery | Notebook',
+        'Choose two words in Spanish and English that look alike and share a meaning. For example, both languages use “animal”. Explain the meaning of your pair.'
+      ].join('\n')
+    },
+    {
+      id: 'k2_make_ten',
+      subject: 'Math',
+      label: 'K–2 · Make ten',
+      title: 'Find the missing part of ten',
+      text: [
+        'A ten-frame has 7 dots. How many spaces are empty? | *3 | 2 | 4 | 7',
+        'Which pair makes 10? | 4 and 5 | 6 and 5 | *6 and 4 | 6 and 3',
+        'I have 2 red cubes and some blue cubes. I have 10 cubes in all. How many are blue? | 5 | *8 | 10 | 12',
+        'Make 10 in two different ways. Draw the parts on paper or write both addition sentences.'
+      ].join('\n')
+    },
+    {
+      id: 'g35_place_value',
+      subject: 'Math',
+      label: 'Grades 3–5 · Place value',
+      title: 'Reason about the value of a digit',
+      text: [
+        'What is the value of the 6 in 463? | 6 | 600 | *60 | 46',
+        'Which number has 4 hundreds, 0 tens and 7 ones? | 47 | 470 | 740 | *407',
+        'Which number is 10 more than 395? | *405 | 396 | 495 | 385',
+        'Compare 504 and 450. Which is greater? Use place value to explain your answer.'
+      ].join('\n')
+    },
+    {
+      id: 'g68_unit_rates',
+      subject: 'Math',
+      label: 'Grades 6–8 · Unit rates',
+      title: 'Compare rates with the same units',
+      text: [
+        'Four notebooks cost $12. What is the cost per notebook? | $2 | *$3 | $4 | $8',
+        'A rider travels 18 km in 3 hours at a steady speed. What is the speed in km per hour? | 3 | 9 | *6 | 54',
+        'Which offer has the lowest price per pencil? | 2 for $4 | 3 for $6 | 4 for $12 | *5 for $5',
+        'Which costs less per bottle, 6 for $9 or 8 for $10? Show both unit prices and explain.'
+      ].join('\n')
+    },
+    {
+      id: 'g912_linear_models',
+      subject: 'Math',
+      label: 'Grades 9–12 · Linear models',
+      title: 'Interpret a linear model',
+      text: [
+        'A bike rental costs C = 5 + 3h dollars for h hours. What is the one-time fee? | *$5 | $3 | $8 | $15',
+        'A tank holds V = 40 − 2t liters after t minutes. How does the volume change each minute? | Gains 2 liters | Loses 40 liters | *Loses 2 liters | Gains 40 liters',
+        'Which equation represents a starting value of 8 and an increase of 4 per step? | y = 8x + 4 | *y = 4x + 8 | y = 8 − 4x | y = 4 − 8x',
+        'Plan A costs 10 + 2x dollars. Plan B costs 4 + 3x dollars. At what value of x do they cost the same? Explain how you checked.'
       ].join('\n')
     }
   ];
@@ -1232,7 +1380,9 @@
       'tools.appendChild(szBtn);tools.appendChild(hcBtn);',
       readAloudOn ? 'var stopReadBtn=document.createElement("button");stopReadBtn.type="button";stopReadBtn.className="btn q-stop-read";stopReadBtn.id="q-stop-read";stopReadBtn.hidden=true;stopReadBtn.textContent="Stop reading";stopReadBtn.setAttribute("aria-label","Stop reading aloud");tools.appendChild(stopReadBtn);' : '',
       'top.appendChild(tools);app.appendChild(top);',
-      'var meta=document.createElement("p");meta.className="meta";meta.textContent=lesson.teacherReview?"Single submission. Your teacher will review your answers.":isCheck?"Offline check (single submission, no answer hints shown) · Zero AI · Zero account · Zero network.":"Offline self-grading quick check · Zero AI · Zero account · Zero network.";app.appendChild(meta);',
+      'var meta=document.createElement("p");meta.className="meta";',
+      'var hasWritten=list.some(function(q){return q.type!=="mc";});var hasChoices=list.some(function(q){return q.type==="mc";});',
+      'meta.textContent=lesson.teacherReview?"Submit once, then save your work for your teacher to review.":isCheck?"Submit once. You will not see which answers are right. Save your results for your teacher.":!hasChoices?"Write your answers, then save your results for your teacher.":hasWritten?"Check your choices and try again. Your teacher reviews written answers.":"Check your answers and try again. Save your results when you finish.";app.appendChild(meta);',
       'if(lesson.homeBanner&&lesson.homeBanner.text){',
       '  var hb=document.createElement("div");hb.className="q-lang";hb.id="q-home-banner";hb.setAttribute("dir",lesson.homeBanner.dir==="rtl"?"rtl":"ltr");hb.setAttribute("lang",lesson.homeBanner.code||"");',
       '  var hst=document.createElement("strong");hst.textContent=(lesson.homeBanner.heading||lesson.homeBanner.name)+": ";hb.appendChild(hst);',
@@ -1260,7 +1410,7 @@
       'lf.appendChild(ll);lf.appendChild(li);app.appendChild(lf);',
       'var progRow=document.createElement("div");progRow.className="q-prog";',
       'var progTxt=document.createElement("span");progTxt.id="q-progress";progTxt.textContent="Answered 0 of "+list.length;',
-      'var progBar=document.createElement("progress");progBar.id="q-progress-bar";progBar.max=Math.max(1,list.length);progBar.value=0;',
+      'var progBar=document.createElement("progress");progBar.id="q-progress-bar";progBar.setAttribute("aria-labelledby","q-progress");progBar.max=Math.max(1,list.length);progBar.value=0;',
       'progRow.appendChild(progTxt);progRow.appendChild(progBar);app.appendChild(progRow);',
       'var host=document.createElement("div");host.id="q-list";app.appendChild(host);',
       'var act=document.createElement("div");act.className="actions";',
@@ -1345,12 +1495,14 @@
       '    resetter=function(){Array.prototype.forEach.call(grp.querySelectorAll("input"),function(el){el.checked=false;});};',
       '    locker=function(){Array.prototype.forEach.call(grp.querySelectorAll("input"),function(el){el.disabled=true;});};',
       '  }else{',
-      '    var inp=document.createElement("input");inp.type="text";inp.className="q-text";inp.maxLength=240;inp.placeholder="Type your answer";inp.setAttribute("aria-label","Question "+(idx+1)+": "+it.prompt);',
-      '    inp.addEventListener("input",edited);',
-      '    card.appendChild(inp);',
+      '    var inp=document.createElement("textarea");inp.rows=4;inp.className="q-text";inp.maxLength=240;inp.placeholder="Write your answer";inp.setAttribute("aria-label","Question "+(idx+1)+": "+it.prompt);',
+      '    var limit=document.createElement("div");limit.id="q-limit-"+idx;limit.className="q-limit";inp.setAttribute("aria-describedby",limit.id);',
+      '    function setCount(){var left=inp.maxLength-inp.value.length;limit.textContent=left===0?"Character limit reached":left+(left===1?" character left":" characters left");}',
+      '    inp.addEventListener("input",function(){setCount();edited();});',
+      '    card.appendChild(inp);card.appendChild(limit);setCount();',
       '    getter=function(){return String(inp.value||"").trim();};',
-      '    setter=function(v){inp.value=String(v||"").slice(0,240);};',
-      '    resetter=function(){inp.value="";};',
+      '    setter=function(v){inp.value=String(v||"").slice(0,240);setCount();};',
+      '    resetter=function(){setter("");};',
       '    locker=function(){inp.disabled=true;};',
       '  }',
       '  card.appendChild(fb);host.appendChild(card);',
@@ -1539,13 +1691,14 @@
       '.q-visual{margin:6px 0 10px;padding:8px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;overflow-x:auto}.q-visual-svg{display:block;max-width:100%;height:auto}' +
       '.q-qr-box{margin-top:14px;padding:14px;border:2px solid #124e45;border-radius:12px;background:#fff;text-align:center}.q-qr-box img{max-width:100%;height:auto;image-rendering:pixelated;border:6px solid #fff}' +
       '.field{margin:0 0 16px}.field label{display:block;font-weight:700;margin-bottom:4px}' +
-      '.field input,.q-text{width:100%;max-width:28rem;padding:10px 12px;border:1.5px solid #64748b;border-radius:10px;font:inherit}' +
+      '.field input,.q-text{box-sizing:border-box;min-width:0;width:100%;max-width:28rem;padding:10px 12px;border:1.5px solid #64748b;border-radius:10px;font:inherit}' +
+      '.q-text{display:block;max-width:100%;resize:vertical;field-sizing:content;min-height:5em;max-height:17em}.q-limit{text-align:end;font-size:.85rem;margin-top:4px}.q-text:disabled{color:inherit;opacity:1}' +
       '.field input[aria-invalid="true"]{border-color:#991b1b;box-shadow:0 0 0 2px rgba(153,27,27,.18)}' +
-      '.q-prog{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:.92rem;font-weight:600}.q-prog progress{flex:1;height:12px;accent-color:#124e45}' +
+      '.q-prog{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;font-size:.92rem;font-weight:600}.q-prog progress{flex:1 1 6rem;min-width:0;max-width:100%;height:12px;accent-color:#124e45}' +
       '.q-card{border:1.5px solid #c6d6d0;border-radius:12px;padding:14px;margin:0 0 12px;background:#fcfdfd}' +
       '.q-card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}' +
-      '.q-prompt{margin:0;font-size:1.05rem;flex:1 1 16rem}.q-speak{min-height:36px;padding:6px 12px;font-size:.88rem}.q-speak.q-speaking{background:#124e45;color:#fff}.q-opts{display:grid;gap:6px}' +
-      '.q-opt{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:10px;cursor:pointer;background:#fff}' +
+      '.q-prompt{margin:0;font-size:1.05rem;flex:1 1 16rem}.q-speak{min-height:36px;padding:6px 12px;font-size:.88rem}.q-speak.q-speaking{background:#124e45;color:#fff}.q-opts{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}' +
+      '.q-opt{display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:10px;cursor:pointer;background:#fff}' +
       '.q-fb{margin:8px 0 0;font-weight:700;font-size:.92rem}.q-ok{color:#065f46}.q-miss{color:#991b1b}.q-note{color:#1e3a8a}' +
       '.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}' +
       '.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:2px solid #124e45;background:#fff;color:#124e45;font:inherit;font-weight:700;cursor:pointer}' +
@@ -1555,6 +1708,8 @@
       '.math-model-table-disclosure{margin-top:8px;text-align:left;border:1.5px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#f8fafc;color:#0f172a;font-size:.9rem}' +
       '.math-model-table-disclosure summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;color:#124e45}' +
       '.math-model-data-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:.88rem}.math-model-data-table caption{text-align:left;font-weight:700;margin-bottom:4px}.math-model-data-table th,.math-model-data-table td{border:1px solid #cbd5e1;padding:5px 8px;text-align:left;vertical-align:top}' +
+      'main{overflow-wrap:anywhere}.q-top>*,.q-tools,.q-card-head>*,.actions>*,.q-opt>*{min-width:0;max-width:100%}.q-opt input{flex-shrink:0}.q-prog span{min-width:0}.q-text:focus-visible{outline:3px solid #124e45;outline-offset:2px}body.q-hc .q-text:focus-visible{outline-color:#fff}' +
+      '@media(max-width:30rem){body{padding:8px}main{padding:14px}.q-card{padding:11px}.q-tools{width:100%}.q-tools button{flex:1 1 auto}.actions .btn{width:100%}}' +
       'body.q-text-lg{font-size:1.25rem}body.q-text-lg .q-prompt{font-size:1.35rem}body.q-text-lg .q-opt{min-height:52px;padding:10px 14px}' +
       'body.q-hc{background:#000;color:#fff}body.q-hc main,body.q-hc .q-card,body.q-hc .q-opt,body.q-hc .q-lang,body.q-hc .q-passage,body.q-hc .q-im-stem,body.q-hc .field input,body.q-hc .q-text,body.q-hc .math-model-table-disclosure{background:#000;color:#fff;border-color:#fbbf24}' +
       'body.q-hc .math-model-table-disclosure summary{color:#fde047}body.q-hc .math-model-data-table th,body.q-hc .math-model-data-table td{border-color:#fbbf24;color:#fff}' +
@@ -2683,20 +2838,61 @@
 
     var tplSel = $('qe-template');
     if (tplSel) {
-      STARTER_TEMPLATES.forEach(function (tpl) {
-        var opt = doc.createElement('option');
-        opt.value = tpl.id;
-        opt.textContent = tpl.label;
-        tplSel.appendChild(opt);
+      var titleBox = $('qe-title'), questionBox = $('qe-items');
+      var confirmBox = $('qe-replace'), message = $('qe-template-message');
+      var pendingTemplate = null;
+      ['Literacy', 'Math'].forEach(function (subject) {
+        var group = doc.createElement('optgroup');
+        group.label = subject;
+        STARTER_TEMPLATES.filter(function (t) { return t.subject === subject; }).forEach(function (tpl) {
+          var opt = doc.createElement('option');
+          opt.value = tpl.id;
+          opt.textContent = tpl.label;
+          group.appendChild(opt);
+        });
+        tplSel.appendChild(group);
       });
+      var resetStarter = function () {
+        pendingTemplate = null;
+        tplSel.value = '';
+        if (confirmBox) confirmBox.hidden = true;
+        if (message) message.textContent = '';
+      };
+      function loadStarter(found) {
+        titleBox.value = found.title;
+        questionBox.value = found.text;
+        updateHint();
+        tplSel.value = found.id;
+        var note = 'Loaded “' + found.title + '”. You can edit the questions below.';
+        if (message) message.textContent = note;
+        $('qe-status').textContent = note;
+      }
       tplSel.addEventListener('change', function () {
         var found = STARTER_TEMPLATES.find(function (t) { return t.id === tplSel.value; });
-        if (!found) return;
-        $('qe-title').value = found.title;
-        $('qe-items').value = found.text;
-        updateHint();
-        $('qe-status').textContent = 'Loaded starter template "' + found.title + '". Edit any question or download right away.';
+        if (!found) { resetStarter(); return; }
+        var untouched = STARTER_TEMPLATES.some(function (t) {
+          return t.title === titleBox.value && t.text === questionBox.value;
+        });
+        if (confirmBox && !untouched && (titleBox.value.trim() || questionBox.value.trim())) {
+          pendingTemplate = found;
+          message.textContent = 'Your draft is unchanged. Replace it with “' + found.title + '”?';
+          confirmBox.hidden = false;
+          return;
+        }
+        loadStarter(found);
       });
+      if (confirmBox) {
+        $('qe-keep-draft').addEventListener('click', function () {
+          resetStarter();
+          message.textContent = 'Your title and questions are unchanged.';
+          tplSel.focus();
+        });
+        $('qe-use-template').addEventListener('click', function () {
+          if (pendingTemplate) loadStarter(pendingTemplate);
+          titleBox.focus();
+        });
+      }
+      titleBox.addEventListener('input', resetStarter);
     }
 
     var pendingAiken = '';
@@ -2779,6 +2975,7 @@
       }
     });
     function updateHint() {
+      if (resetStarter) resetStarter();
       clearAiken();
       var sum = summarizeFormDraft($('qe-items').value);
       $('qe-parse-hint').textContent = sum.message;

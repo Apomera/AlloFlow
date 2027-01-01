@@ -5,8 +5,11 @@
 const practiceRecordings = (() => {
   const pending = new WeakMap();
   function create(path, savedOnly = false) {
-    const controlled = /^https?:$/.test(location.protocol) &&
-      navigator.serviceWorker?.controller?.scriptURL === new URL('./pae-offline-sw.js', location.href).href;
+    let controlled = false;
+    try {
+      controlled = /^https?:$/.test(location.protocol) &&
+        navigator.serviceWorker?.controller?.scriptURL === new URL('./pae-offline-sw.js', location.href).href;
+    } catch (_) { /* Restricted browsers can still play the recording directly. */ }
     if (!controlled || typeof URL.createObjectURL !== 'function') {
       if (savedOnly) throw Error('No verified download');
       return new Audio(path);

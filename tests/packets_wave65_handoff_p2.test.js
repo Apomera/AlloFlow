@@ -82,14 +82,28 @@ describe('Priority 2.1, 2.2, 2.3, 2.8 — Packets front door, standards, and pac
     }
   });
 
-  it('2.8: puts the 9-goal picker on packets.html with zero extra JS', () => {
+  it('2.8: keeps all nine home goals usable before the page tools or reader load', () => {
     const front = read('packets.html');
     expect(front).toContain('What should students do?');
     // 2026-12-01 (Phase 2 hub simplification): retired #goal-more so all 9 core goals sit in one clean .goal-grid.
     expect(front).not.toContain('class="goal-more"');
-    expect(front).toContain('Or start from a ready pack');
+    const doc = new JSDOM(front).window.document;
+    const goals = [...doc.querySelectorAll('.goal-grid > .goal-item')];
+    expect(goals).toHaveLength(9);
+    for (const goal of goals) {
+      // Subgrid reserves one row for the action and one for all related links.
+      const links = goal.querySelectorAll('a.goal-pack');
+      expect(goal.firstElementChild.matches('a.goal-btn[href]')).toBe(true);
+      expect(goal.firstElementChild.getAttribute('href')).toMatch(/^packets-[\w-]+\.html(?:[?#]|$)/);
+      expect(goal.childElementCount).toBe(links.length ? 2 : 1);
+      expect(goal.querySelectorAll(':scope > .goal-links > a.goal-pack')).toHaveLength(links.length);
+    }
+    expect(goals[0].querySelectorAll('.goal-pack')).toHaveLength(4);
+    expect(goals[2].querySelectorAll('.goal-pack')).toHaveLength(4);
+    expect(goals[0].querySelector('a[href*="oer_phonics_cvc_k2"]')).toBeTruthy();
+    expect(goals[4].querySelector('a[href*="oer_maze_bench_g45_a"]')).toBeTruthy();
     const scripts = front.match(/<script\b[^>]*>/gi) || [];
-    expect(scripts).toEqual(['<script src="packets-page.js" defer>']);
+    expect(scripts).toEqual(['<script src="packets-page.js" defer>', '<script src="packets_guided_reader.js" defer>']);
   });
 });
 

@@ -13,6 +13,8 @@ const REVIEW_FORMAT = 'pae-language-review-v1';
 const RECORDED_LANGUAGES = ['en', 'pt', 'fr', 'ar', 'so', 'sw', 'es', 'ht', 'vi', 'zh', 'ln', 'rw'];
 const EXTRA_LANGUAGES = ['km', 'rn', 'ps', 'fa'];
 const SUPPORTED_LANGUAGES = [...RECORDED_LANGUAGES, ...EXTRA_LANGUAGES];
+const PAGE_READER_FILE = 'dev-tools/pae-study/bridge/page-reader.json';
+const PAGE_READER_KEYS = ['stepReader', 'stepFind'];
 const VALID_RESULTS = new Set(['clear', 'words', 'sound', 'both']);
 const MAX_NOTE_LENGTH = 400;
 const MAX_FILE_BYTES = 1_000_000;
@@ -572,11 +574,12 @@ function resolveItemMapping(context, language, id) {
     const bridgeClipId = language === 'en'
       ? (enAudio ? (key === 'intro' ? 'startintro' : key) : null)
       : (localAudio ? `${language}/${key === 'intro' ? 'startintro' : key}` : null);
+    const readerIndex = PAGE_READER_KEYS.indexOf(key);
     return {
-      kind: 'bridge_ui',
+      kind: readerIndex < 0 ? 'bridge_ui' : 'page_reader',
       key,
-      sourceFile: `dev-tools/pae-study/bridge/${language}.json`,
-      sourcePath: key,
+      sourceFile: readerIndex < 0 ? `dev-tools/pae-study/bridge/${language}.json` : PAGE_READER_FILE,
+      sourcePath: readerIndex < 0 ? key : `${language}[${readerIndex}]`,
       autoApplicable: true,
       englishText: context.ui.en[key],
       localText: context.ui[language][key],
@@ -739,6 +742,24 @@ function resolveItemMapping(context, language, id) {
   throw new Error(`Unsupported item id prefix: ${id}`);
 }
 
+// Use the same lookup when preparing a review and just before applying it.
+// A newer translation must not be replaced by a previously prepared plan.
+function translationValue(source, language, { kind, key }) {
+  switch (kind) {
+    case 'bridge_ui': return source[key];
+    case 'page_reader': return source[language]?.[PAGE_READER_KEYS.indexOf(key)];
+    case 'extra_note': return source[language]?.[key];
+    case 'extra_gloss': return source[language]?.meaning?.[key];
+    case 'lib_guide': return source.languages?.[language]?.strings?.[key];
+    case 'leslla_num': {
+      const row = Array.isArray(source.survivalNumeracy)
+        ? source.survivalNumeracy.find(item => item && item.id === key)
+        : null;
+      return language === 'en' ? row?.audioText : row?.localizedAudioText?.[language];
+    }
+  }
+}
+
 /**
  * Plans source updates, shared-bank / manual follow-ups, and the structured
  * audio re-recording queue from validated review data without mutating disk.
@@ -810,23 +831,7 @@ function planReviewUpdates(validated, options = {}) {
       if (mapping.autoApplicable) {
         if (item.trimmedNote.length > 0) {
           const diskObj = readDiskJson(mapping.sourceFile);
-          let currentDiskText;
-          if (mapping.kind === 'bridge_ui') {
-            currentDiskText = diskObj[mapping.key];
-          } else if (mapping.kind === 'extra_note') {
-            currentDiskText = diskObj[item.language]?.[mapping.key];
-          } else if (mapping.kind === 'extra_gloss') {
-            currentDiskText = diskObj[item.language]?.meaning?.[mapping.key];
-          } else if (mapping.kind === 'lib_guide') {
-            currentDiskText = diskObj.languages?.[item.language]?.strings?.[mapping.key];
-          } else if (mapping.kind === 'leslla_num') {
-            const row = Array.isArray(diskObj.survivalNumeracy)
-              ? diskObj.survivalNumeracy.find(entry => entry && entry.id === mapping.key)
-              : null;
-            currentDiskText = item.language === 'en'
-              ? row?.audioText
-              : row?.localizedAudioText?.[item.language];
-          }
+          const currentDiskText = translationValue(diskObj, item.language, mapping);
           if (typeof currentDiskText !== 'string') {
             throw new Error(`Missing target key ${mapping.sourcePath} in ${mapping.sourceFile}`);
           }
@@ -997,9 +1002,8 @@ function assertSafeTranslationValue(value, contextLabel) {
 }
 
 /**
- * Atomically applies planned JSON text updates to `bridge/<lang>.json` and
- * `bridge/extra-glosses.json`, preserving 2-space formatting, LF endings,
- * trailing newline, and exact key integrity.
+ * Validate all planned changes before writing any source file. Keep language
+ * keys, reader label positions, LF endings and trailing newlines intact.
  */
 function applyReviewPlan(plan, options = {}) {
   const root = path.resolve(options.root || plan.root || DEFAULT_ROOT);
@@ -1039,7 +1043,29 @@ function applyReviewPlan(plan, options = {}) {
     const before = readJsonFile(absPath, relFile);
     const after = JSON.parse(JSON.stringify(before));
 
-    if (relFile === 'dev-tools/pae-study/bridge/extra-glosses.json') {
+    for (const update of updates) {
+      if (translationValue(before, update.language, update) !== update.currentText) {
+        throw new Error(`Translation changed since review: ${relFile} (${update.jsonPath}). Review the latest text first.`);
+      }
+    }
+
+    if (relFile === PAGE_READER_FILE) {
+      for (const code of SUPPORTED_LANGUAGES) {
+        const labels = after[code];
+        if (!Array.isArray(labels) || labels.length !== PAGE_READER_KEYS.length ||
+            labels.some(label => typeof label !== 'string' || !label.trim())) {
+          throw new Error(`Invalid page reader labels for ${code} in ${relFile}`);
+        }
+      }
+      for (const update of updates) {
+        const index = PAGE_READER_KEYS.indexOf(update.key);
+        if (update.kind !== 'page_reader' || index < 0 || !SUPPORTED_LANGUAGES.includes(update.language)) {
+          throw new Error(`Unsupported page reader label ${update.jsonPath}`);
+        }
+        assertSafeTranslationValue(update.proposedText, `${relFile} (${update.jsonPath})`);
+        after[update.language][index] = update.proposedText;
+      }
+    } else if (relFile === 'dev-tools/pae-study/bridge/extra-glosses.json') {
       const expectedTopKeys = Object.keys(before);
       for (const update of updates) {
         assertSafeTranslationValue(update.proposedText, `${relFile} (${update.jsonPath})`);
@@ -1182,7 +1208,11 @@ function applyReviewPlan(plan, options = {}) {
       throw new Error(`Refusing to auto-write unsupported target file: ${relFile}`);
     }
 
-    const serialized = JSON.stringify(after, null, 2) + '\n';
+    // Page Reader stores one compact pair per language. Preserve its ordering.
+    const serialized = relFile === PAGE_READER_FILE
+      ? '{\n' + Object.entries(after).map(([code, labels]) =>
+        '  ' + JSON.stringify(code) + ': ' + JSON.stringify(labels)).join(',\n') + '\n}\n'
+      : JSON.stringify(after, null, 2) + '\n';
     staged.push({
       relFile,
       absPath,
@@ -1424,7 +1454,7 @@ function usageText() {
     '  node dev-tools/apply_pae_language_review.cjs [--apply] [--allow-edition-mismatch] [--validate-audio] [--report-json=<path>] [--queue-md=<path>] <review1.json> [review2.json ...]',
     '',
     'Options:',
-    '  --apply                     Atomically apply planned text updates to bridge/<lang>.json, extra-glosses.json, ui_i18n.json (libGuide.*), and preliterate_phonics.json (lesllaNum.*) (default is safe dry-run)',
+    '  --apply                     Atomically apply planned text updates to bridge/<lang>.json, page-reader.json, extra-glosses.json, ui_i18n.json (libGuide.*), and preliterate_phonics.json (lesllaNum.*) (default is safe dry-run)',
     '  --dry-run                   Preview triage, diff, and re-recording queue without writing repo files (default)',
     '  --allow-edition-mismatch    Proceed with a warning if review edition differs from current pae-study.html / manifests',
     '  --validate-audio            Verify every queued MP3 path against disk and audio manifest.json (reports exists/missing/manifestMatch)',

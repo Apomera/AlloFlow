@@ -1103,7 +1103,7 @@ const handleLoadProject = (e, deps) => {
                     setIsTeacherMode(true);
                     setIsParentMode(false);
                     setIsStudentLinkMode(false);
-                    addToast(t('toasts.independent_project_loaded'), "success");
+                    if (deps.successMessage !== false) addToast(t('toasts.independent_project_loaded'), "success");
                 }
                 if (rawData.settings) {
                     setStudentProjectSettings({
@@ -1613,8 +1613,8 @@ const handleLoadProject = (e, deps) => {
                     setIsFullscreen(true);
 
                     if (!rawData.studentNickname) addToast(t('toasts.loaded_student_view'), "info");
-                } else {
-                     addToast(deps.successMessage || t('toasts.project_loaded'), "success");
+                } else if (deps.successMessage !== false) {
+                    addToast(deps.successMessage || t('toasts.project_loaded'), "success");
                 }
                 if (hydratedHistory.length > 0) {
                     // Preserve teacher projects' last inline resource. New learner files

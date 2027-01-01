@@ -35,16 +35,22 @@ function snippet(marker, length = 850) {
 
 describe('Typing Practice contextual status accessibility', () => {
   it('adds a concise finger guide only after a learner is repeatedly stuck', () => {
-    const fingerCue = Function(
+    const createFingerCue = Function(
+      '__alloTPCtx',
       'findKeyMeta',
       'fingerLabel',
-      'return (' + extractFunction('typingPracticeMistakeFingerCue') + ')'
-    )(() => ({ f: 'LI' }), code => code === 'LI' ? 'left index finger' : 'unknown finger');
+      source.slice(source.indexOf('var __alloTPT = function'), source.indexOf('};', source.indexOf('var __alloTPT = function')) + 2) +
+        'return (' + extractFunction('typingPracticeMistakeFingerCue') + ')'
+    );
+    const fingerCue = createFingerCue(null, () => ({ f: 'LI' }), code => code === 'LI' ? 'left index finger' : 'unknown finger');
 
     expect(fingerCue({ expected: 'f', attempt: 2, advanced: false })).toBe('');
     expect(fingerCue({ expected: 'f', attempt: 3, advanced: true })).toBe('');
     expect(fingerCue({ expected: 'f', attempt: 3, advanced: false }))
-      .toBe(' Finger guide: use your left index finger.');
+      .toBe(' Use your left index finger.');
+    const translated = createFingerCue({ t: key => key === 'stem.typingpractice.spoken_finger' ? 'Usa el {finger}.' : key },
+      () => ({ f: 'LI' }), () => 'índice izquierdo');
+    expect(translated({ expected: 'f', attempt: 3, advanced: false })).toBe(' Usa el índice izquierdo.');
     expect(extractFunction('typingPracticeMistakeAnnouncement'))
       .toContain('typingPracticeMistakeFingerCue(feedback)');
   });

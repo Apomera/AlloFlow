@@ -2,6 +2,26 @@
  * Inherits core palette, typography, and maker shell from packets.css & packets-make.css.
  */
 
+.ms-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem 1.25rem;
+  margin-block: .4rem 1rem;
+}
+.ms-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.ms-settings .field, .ms-unit-picker, .ms-unit-card, .ms-preview-box { min-width: 0; }
+.ms-settings .hint { display: block; line-height: 1.35; margin-top: .4rem; }
+.ms-unit-picker { margin-block: .5rem 1rem; }
+.ms-unit-picker[open] { padding-inline: .7rem; }
+.ms-unit-picker > label { display: block; margin-top: .6rem; }
+#ms-unit-search { width: 100%; min-height: 44px; }
+#ms-unit-count { margin-block: .5rem .9rem; }
+.ms-preview-box { overflow-wrap: anywhere; }
+.ms-selection-meta { margin: 0; font-weight: 700; color: var(--accent); }
+.ms-first-question { border-block-start: 1px solid var(--line); margin: 0; padding-top: .5rem; }
+.ms-first-question strong { display: block; font-size: .94rem; margin-bottom: .2rem; }
+.ms-preview-detail summary { font-weight: 650; cursor: pointer; min-height: 44px; padding: .55rem 0; }
+.ms-preview-detail[open] p { margin-block: .55rem; }
 .ms-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -64,7 +84,7 @@
 
 .ms-unit-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 10px;
   margin: 0 0 16px;
 }
@@ -72,7 +92,8 @@
 .ms-unit-card {
   display: grid;
   gap: 4px;
-  text-align: left;
+  text-align: start;
+  overflow-wrap: anywhere;
   padding: 12px 14px;
   min-height: 44px;
   border: 2px solid var(--line, #cbd5e1);

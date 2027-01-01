@@ -75,6 +75,15 @@
   .qe-bank-item button { justify-self: start; margin-block: .35rem; }
   .qe-bank > summary .more-now { flex-basis: 100%; }
 }
+#qe-replace.actions { margin-block: .65rem 1rem; padding-top: 0; border-top: 0; }
+#qe-template-message:not(:empty) { font-weight: 600; color: var(--ink); }
+.qe-step-card { min-width: 0; overflow-wrap: anywhere; }
+.qe-step-card .btn { max-inline-size: 100%; white-space: normal; }
+@media (max-width: 32rem) {
+  .qe-step-card, .qe-step-card .qe-more-exports, .qe-step-card .qe-set-loader { padding-inline: min(.7rem, 3vw); }
+  .qe-step-card .field, .qe-step-card .actions, .qe-step-card .more-body { min-inline-size: 0; }
+  #qe-replace .btn { width: 100%; }
+}
 @media (max-width: 28rem) {
   .qe-bank-filters .field:nth-child(n+3) { grid-column: 1 / -1; }
   .qe-bank-skill { grid-row: auto; }

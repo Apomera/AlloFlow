@@ -646,7 +646,8 @@
       "what_was_going_on_before_you_felt_this_way": "What was going on before you felt this way?",
       "who_did_you_contact": "Who did you contact?",
       "why_does_this_matter": "Why does this matter?",
-      "search_tools_plain": "Search {count} tools by name or problem (e.g., \"how often\", \"two observers\", \"break card\")…"
+      "search_tools_plain": "Search {count} tools by name or problem (e.g., \"how often\", \"two observers\", \"break card\")…",
+      "ai_scenario_topic_hint": "Optional: topic hint (e.g. \"elopement\", \"vocal stereotypy\")"
     },
     "toast": {
       "added_n_entries_to_abc_data": "Added {n} entries to ABC data!",
@@ -2364,6 +2365,26 @@
       "close_aria": "Close tool jumper",
       "matching_tools_aria": "Matching BehaviorLens tools",
       "favorite_aria": "Favorite"
+    },
+    "a11y": {
+      "student_persona_description": "Student persona description",
+      "additional_instructions": "Additional instructions",
+      "enable_ai_images": "Enable AI-generated images",
+      "self_assessment_rating": "Self-assessment rating 1 to 5",
+      "counseling_reflection_notes": "Counseling strategy reflection notes",
+      "export_transcript": "Export Transcript",
+      "new_session": "New Session",
+      "save_and_close": "Save & Close",
+      "end_session": "End Session",
+      "counselor_response": "Your counselor response",
+      "send_message": "Send message",
+      "ai_scenario_topic_hint": "AI scenario topic hint",
+      "generate_ai_scenario": "Generate Ai Scenario",
+      "start_observation": "Start Observation",
+      "interval_result_title": "Interval {index}: {result}",
+      "correct": "Correct",
+      "incorrect": "Incorrect",
+      "change_method": "Change Method"
     }
   }
 }

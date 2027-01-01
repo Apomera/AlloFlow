@@ -1,0 +1,832 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Pysanky, Cyrillic & Folk Songs — Slavic Geometry, Seasons & Alphabet Bridges",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 3–6 Slavic & Eastern European cultural and linguistic UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "3rd–6th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Geography (honoring distinct Ukrainian, Polish & broader Slavic living communities); ACTFL World-Readiness Standards (Cyrillic vs. Latin Slavic cognate decoding); CCSS Math Symmetry & Geometry (Pysanky & Wycinanki); UDL Guidelines 3.0",
+    "createdAt": "2027-01-01T00:48:57.214Z",
+    "updatedAt": "2027-01-01T00:48:57.214Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Ukrainian or Polish cultural brokers and native Ukrainian & Polish translators. Before classroom or community distribution, confirm Ukrainian Cyrillic spelling, Polish diacritics (ł, ś, ć, ź, ż, ą, ę), pronunciation guides, and respectful cultural framing.",
+      "requiredReviewers": [
+        "Ukrainian Cultural Broker & Native Ukrainian Translator",
+        "Polish Cultural Broker & Native Polish Translator"
+      ],
+      "verificationChecklist": [
+        "Confirm accurate Ukrainian Cyrillic orthography (note distinct Ukrainian letters і, ї, є, ґ) and natural Grade 3–6 definitions.",
+        "Confirm accurate Polish orthography and diacritics (ą, ć, ę, ł, ń, ó, ś, ź, ż) and pronunciation approximations.",
+        "Verify accurate representation of Pysanky/Pisanki wax-resist symmetry, Vyshyvanka embroidery, Wycinanki papercuts, and Bread-and-Salt hospitality.",
+        "Review upcoming Pysanky & Wycinanki artwork brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Unlocks the Cyrillic alphabet effortlessly by pairing Ukrainian (Cyrillic) and Polish (Latin) side by side on shared Slavic cognates — Писанка / Pisanka, Весна / Wiosna, Сонце / Słońce — alongside mathematical Pysanky egg symmetry and warm bread-and-salt hospitality!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Slavic & Eastern European Folk Arts, Cyrillic Script & Musical Traditions (Ukrainian & Polish)",
+    "languages": [
+      "English",
+      "Ukrainian",
+      "Polish"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Ukrainian Pysanky Wax-Resist Geometric Folk-Art & Polish Wycinanki Symmetrical Papercut (rich cobalt blue, sunflower gold, cherry crimson, forest green, warm linen cream, crisp geometric symmetry, zero Cyrillic/Polish/English text)",
+    "publicSchoolGuidance": "100% objective cultural, mathematical, and linguistic study aligned with NCSS C3 World Cultures and CCSS Geometry (rotational & reflective folk-art symmetry); clearly distinguishes Ukrainian and Polish languages and histories."
+  },
+  "sourceTopic": "Pysanky, Cyrillic & Folk Songs: Slavic Geometry, Seasons & Alphabet Bridges",
+  "history": [
+    {
+      "id": "sl-directions",
+      "type": "directions",
+      "title": "Crack the Cyrillic Code Through Ukrainian & Polish Cognates",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nDid you know you can start reading the **Cyrillic alphabet** in just five minutes by comparing two neighboring Slavic languages side by side? **Ukrainian** writes in Cyrillic (`Писанка`, `Весна`, `Сонце`), while **Polish** writes closely related Slavic words in the Latin alphabet (`Pisanka`, `Wiosna`, `Słońce`)!\n\n1. Read or listen to **One Family, Two Alphabets: Wax-Resist Geometry & Warm Bread**.\n2. Explore **Ukrainian & Polish Word Bank** — switch between **Ukrainian (Cyrillic)** and **Polish (Latin)**, toggle **Transliteration On/Off**, and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword**!\n3. Keep **Decode Cyrillic & Slavic Folk Symmetry** open as a quick reference.\n4. Sort the cultural & linguistic examples in **Sort Scripts, Folk Symmetry & Hospitality** and click **Why?**.\n5. Practice **Slavic Cognate & Symmetry Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Symmetrical Pysanka / Wycinanki Pattern Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Ukrainian and Polish cultural brokers and native translators before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "sl-goal-match",
+            "label": "Win Matching in Ukrainian (Cyrillic) or Polish mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "sl-glossary"
+          },
+          {
+            "id": "sl-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "sl-glossary"
+          },
+          {
+            "id": "sl-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "sl-goal-cyrillic",
+            "label": "I decoded at least 3 Ukrainian Cyrillic words using Greek or Polish letter clues",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "sl-reading"
+          },
+          {
+            "resourceRef": "sl-glossary"
+          },
+          {
+            "resourceRef": "sl-anchor"
+          },
+          {
+            "resourceRef": "sl-sort"
+          },
+          {
+            "resourceRef": "sl-frames"
+          },
+          {
+            "resourceRef": "sl-memory"
+          },
+          {
+            "resourceRef": "sl-quiz"
+          },
+          {
+            "resourceRef": "sl-faq"
+          },
+          {
+            "resourceRef": "sl-challenge"
+          },
+          {
+            "resourceRef": "sl-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • Ukrainian Cyrillic, Polish cognates & geometric folk art"
+    },
+    {
+      "id": "sl-reading",
+      "type": "simplified",
+      "title": "One Family, Two Alphabets: Wax-Resist Geometry & Warm Bread",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": "## One Family, Two Alphabets: Wax-Resist Geometry & Warm Bread\n\nWalk across **Ukraine** and **Poland** in springtime and you will hear cheerful folk songs, spot intricate geometric embroidery, and discover a fascinating linguistic bridge: **Ukrainian** and **Polish** are close cousins in the **Slavic language family**, yet Ukrainian uses the **Cyrillic alphabet** while Polish uses the **Latin alphabet** with special diacritic marks!\n\n### Cracking the Cyrillic Code\nOver a thousand years ago, scholars in medieval Eastern Europe designed the **Cyrillic alphabet** inspired largely by the **Greek alphabet** (which you may recognize from our Classical Greek pack!) plus custom letters for crisp Slavic sounds like `Ш` (*sh*), `Ж` (*zh*), and `Б` (*b*). Some Cyrillic letters look and sound just like English (`А, К, М, О, Т`), while a few are playful \"false friends\" — for example, Cyrillic **`П`** is Greek Pi (**P**), **`С`** sounds like **S**, and **`Р`** sounds like **R**! Watch how easy it becomes when you line up Ukrainian and Polish cousins:\n- **Писанка** (*py-SAHN-kah*) ↔ **Pisanka** (wax-resist spring egg — from the Slavic root *pys-/pis-*, \"to write or draw\"!)\n- **Весна** (*ves-NAH*) ↔ **Wiosna** (springtime!)\n- **Сонце** (*SOHN-tseh*) ↔ **Słońce** (the sun!)\n\n### Geometric Math in Pysanky, Vyshyvanka & Wycinanki\nTraditional Eastern European folk art is living **mathematics**! To create a **Pysanka** (`Писанка`), artists divide an eggshell into crisp bands, eight-pointed stars, wheat sheaves, and endless waves using melted beeswax and natural dyes — demonstrating **rotational and reflective symmetry**. Similarly, Ukrainian embroidered shirts (**Vyshyvanka**, `Вишиванка`) weave regional geometric codes in crimson, indigo, and gold, while Polish **Wycinanki** artists fold bright paper to cut dazzling symmetrical birds and sunbursts with sheep shears!\n\n### Bread, Salt & Song\nAcross Ukraine, Poland, and neighboring Slavic cultures, welcoming honored guests with a round braided loaf of **bread and salt** (**Khlib i sil** / **Chleb i sól**) on an embroidered cloth expresses a timeless blessing: *may your home never lack nourishment, flavor, or friendship*!",
+      "meta": "Grades 3–6 • Cyrillic decoding, Slavic cognates & folk symmetry"
+    },
+    {
+      "id": "sl-glossary",
+      "type": "glossary",
+      "title": "Ukrainian (Cyrillic) & Polish Word Bank",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": [
+        {
+          "term": "Pysanka / Pisanka (Wax-Resist Egg)",
+          "def": "A springtime eggshell decorated with symmetrical stars, waves, and geometric patterns using melted beeswax resist and layered dyes.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "py-SAHN-kah",
+          "syllables": [
+            "py",
+            "sahn",
+            "kah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Because pysanky are drawn with a stylus called a kistka, their name literally comes from the Slavic verb \"to write\"!",
+          "translations": {
+            "Ukrainian": {
+              "term": "Писанка",
+              "definition": "Традиційне весняне яйце, розписане геометричними та природними візерунками за допомогою воску і барвників.",
+              "transliteration": "py-SAHN-kah"
+            },
+            "Polish": {
+              "term": "Pisanka",
+              "definition": "Tradycyjne wiosenne jajko zdobione symetrycznymi wzorami za pomocą wosku i naturalnych barwników.",
+              "transliteration": "pee-SAHN-kah"
+            }
+          },
+          "etymology": "Built from the Slavic root pys-/pis- (\"to write/inscribe\") — you literally \"write\" patterns onto the shell!",
+          "roots": [
+            {
+              "root": "пис- / pis-",
+              "lang": "Slavic",
+              "meaning": "to write, inscribe, decorate"
+            }
+          ]
+        },
+        {
+          "term": "Peace (Myr / Pokój)",
+          "def": "Peace, safety, and harmonious life among neighbors and nations — Ukrainian Myr also historically means \"the whole community/world.\"",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "MEER / POH-koy",
+          "syllables": [
+            "poh",
+            "koy"
+          ],
+          "stressedSyllable": 0,
+          "example": "In Ukrainian Cyrillic, Мир uses just three crisp letters (М-и-р) to mean both peace and community harmony.",
+          "translations": {
+            "Ukrainian": {
+              "term": "Мир",
+              "definition": "Спокій, безпека, злагода та дружні стосунки між людьми і народами.",
+              "transliteration": "myr"
+            },
+            "Polish": {
+              "term": "Pokój",
+              "definition": "Stan spokoju, bezpieczeństwa i zgodnego współżycia między ludźmi i narodami.",
+              "transliteration": "POH-koy"
+            }
+          },
+          "etymology": "Spot Cyrillic М (M) and Р (R) in Мир — a quick 3-letter Cyrillic victory!"
+        },
+        {
+          "term": "Hospitality (Hostynnist / Gościnność)",
+          "def": "Warm, openhearted welcome offered to guests, neighbors, and travelers.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "hoh-STYN-neest / gosh-CHEEN-noshch",
+          "syllables": [
+            "hoh",
+            "styn",
+            "neest"
+          ],
+          "stressedSyllable": 1,
+          "example": "A famous Polish proverb teaches: \"Gość w dom, radość w dom\" — a guest in the home brings joy to the home.",
+          "translations": {
+            "Ukrainian": {
+              "term": "Гостинність",
+              "definition": "Щире, тепле і радісне прийняття гостей у своєму домі.",
+              "transliteration": "hoh-STYN-neest"
+            },
+            "Polish": {
+              "term": "Gościnność",
+              "definition": "Serdeczne, otwarte i życzliwe przyjmowanie gości oraz podróżnych.",
+              "transliteration": "gosh-CHEEN-noshch"
+            }
+          },
+          "etymology": "Slavic host/gość (\"guest\") is an ancient Indo-European cousin of English \"guest\" and \"hospitality\"!",
+          "roots": [
+            {
+              "root": "гост- / gość",
+              "lang": "Slavic / Indo-European",
+              "meaning": "guest, host, welcome"
+            }
+          ]
+        },
+        {
+          "term": "Bread & Salt (Khlib i Sil / Chleb i Sól)",
+          "def": "Traditional Slavic ceremony greeting guests with a fresh round loaf of bread and a pinch of salt on an embroidered cloth.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "khleeb ee SEEL / khlep ee SOOL",
+          "syllables": [
+            "khleeb",
+            "ee",
+            "seel"
+          ],
+          "stressedSyllable": 2,
+          "example": "Offering bread and salt welcomes newcomers with wishes of abundance, warmth, and lasting friendship.",
+          "translations": {
+            "Ukrainian": {
+              "term": "Хліб і сіль",
+              "definition": "Традиційний символ щирої гостинності, добробуту та дружнього вітання.",
+              "transliteration": "khleeb ee seel"
+            },
+            "Polish": {
+              "term": "Chleb i sól",
+              "definition": "Tradycyjny znak serdecznego powitania gości, obfitości i życzliwości.",
+              "transliteration": "khlep ee sool"
+            }
+          },
+          "etymology": "Compare Ukrainian сіль and Polish sól directly with English \"salt\" — another shared Indo-European root!"
+        },
+        {
+          "term": "Springtime (Vesna / Wiosna)",
+          "def": "The bright season of snowmelt, returning birds, blossoming orchards, and springtime songs.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ves-NAH / VYOHS-nah",
+          "syllables": [
+            "ves",
+            "nah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Traditional Ukrainian spring songs called vesnyanky celebrate green sprouts and returning swallows.",
+          "translations": {
+            "Ukrainian": {
+              "term": "Весна",
+              "definition": "Пора року, коли тане сніг, повертаються птахи і розквітає природа.",
+              "transliteration": "ves-NAH"
+            },
+            "Polish": {
+              "term": "Wiosna",
+              "definition": "Pora roku, gdy topnieje śnieg, rozkwitają kwiaty i wracają ptaki.",
+              "transliteration": "VYOHS-nah"
+            }
+          },
+          "etymology": "In Polish, the letter W sounds like English V — matching Cyrillic В in Весна!"
+        },
+        {
+          "term": "Folk Song (Pisnya / Pieśń)",
+          "def": "A melodic community song passing down seasonal joy, humor, history, and harmony across generations.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "PEES-nyah / pyeshn",
+          "syllables": [
+            "pees",
+            "nyah"
+          ],
+          "stressedSyllable": 0,
+          "example": "Choirs across Ukraine and Poland preserve centuries of rich multi-part polyphonic folk songs.",
+          "translations": {
+            "Ukrainian": {
+              "term": "Пісня",
+              "definition": "Народна або лірична мелодія зі словами, що передає настрій, історію і традиції.",
+              "transliteration": "PEES-nyah"
+            },
+            "Polish": {
+              "term": "Pieśń",
+              "definition": "Uroczysta lub ludowa melodia ze słowami przekazywana z pokolenia na pokolenie.",
+              "transliteration": "pyeshn"
+            }
+          },
+          "etymology": "Spot the Ukrainian letter і (with one dot, sounding like \"ee\") right after П (P) in Пісня!"
+        },
+        {
+          "term": "Embroidery (Vyshyvanka / Haft)",
+          "def": "Traditional hand-stitched geometric and floral embroidery — especially Ukrainian embroidered shirts whose motifs tell regional stories.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "vy-shy-VAHN-kah / hahft",
+          "syllables": [
+            "vy",
+            "shy",
+            "vahn",
+            "kah"
+          ],
+          "stressedSyllable": 2,
+          "example": "Every region of Ukraine has signature vyshyvanka stitch patterns combining diamonds, stars, and oak leaves.",
+          "translations": {
+            "Ukrainian": {
+              "term": "Вишиванка",
+              "definition": "Традиційна українська сорочка, прикрашена символічною геометричною та квітковою вишивкою.",
+              "transliteration": "vy-shy-VAHN-kah"
+            },
+            "Polish": {
+              "term": "Haft",
+              "definition": "Sztuka ręcznego zdobienia tkanin barwnymi nićmi w geometryczne i kwiatowe wzory.",
+              "transliteration": "hahft"
+            }
+          },
+          "etymology": "Built from Ukrainian вишивати (vyshyvaty, \"to embroider\") — celebrating textiles as visual storytelling."
+        },
+        {
+          "term": "Sun & Star Symmetry (Sontse / Słońce)",
+          "def": "The bright sun — depicted as an eight-pointed star or radiant rosette at the center of Pysanky eggs and Wycinanki papercuts.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "SOHN-tseh / SWOHN-tseh",
+          "syllables": [
+            "sohn",
+            "tseh"
+          ],
+          "stressedSyllable": 0,
+          "example": "Polish Słońce uses the special slashed letter ł (pronounced like English \"w\")!",
+          "translations": {
+            "Ukrainian": {
+              "term": "Сонце",
+              "definition": "Яскраве небесне світило та давній символ тепла і світла в народному мистецтві.",
+              "transliteration": "SOHN-tseh"
+            },
+            "Polish": {
+              "term": "Słońce",
+              "definition": "Jasna gwiazda dająca ciepło i światło, częsty motyw symetrycznych wycinanek i pisanek.",
+              "transliteration": "SWOHN-tseh"
+            }
+          },
+          "etymology": "Compare Ukrainian Сонце and Polish Słońce with English \"sun\" and Latin \"sol\"!"
+        },
+        {
+          "term": "Gratitude (Dyakuyu / Dziękuję)",
+          "def": "Warm, everyday \"thank you\" spoken to hosts, teachers, neighbors, and friends.",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "DYAH-koo-yoo / jen-KOO-yeh",
+          "syllables": [
+            "dyah",
+            "koo",
+            "yoo"
+          ],
+          "stressedSyllable": 0,
+          "example": "Saying \"Dyakuyu!\" in Ukrainian or \"Dziękuję!\" in Polish expresses heartfelt thanks.",
+          "translations": {
+            "Ukrainian": {
+              "term": "Дякую",
+              "definition": "Тепле слово вдячності за допомогу, гостинність або добрий вчинок.",
+              "transliteration": "DYAH-koo-yoo"
+            },
+            "Polish": {
+              "term": "Dziękuję",
+              "definition": "Uprzejme i serdeczne wyrażenie wdzięczności za okazaną pomoc lub życzliwość.",
+              "transliteration": "jen-KOO-yeh"
+            }
+          },
+          "etymology": "Notice Polish nasal vowels ę and ą — distinctive hooks under vowels found in Polish!"
+        },
+        {
+          "term": "Friendship (Druzhba / Przyjaźń)",
+          "def": "Loyal friendship, mutual support, and warm community partnership.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "DROOZH-bah / PSHY-yazhn",
+          "syllables": [
+            "droozh",
+            "bah"
+          ],
+          "stressedSyllable": 0,
+          "example": "Ukrainian Дружба showcases the star-shaped Cyrillic letter Ж, which makes the soft \"zh\" sound in \"treasure\"!",
+          "translations": {
+            "Ukrainian": {
+              "term": "Дружба",
+              "definition": "Щира взаємна підтримка, довіра та близька товариська приязнь.",
+              "transliteration": "DROOZH-bah"
+            },
+            "Polish": {
+              "term": "Przyjaźń",
+              "definition": "Bliska, oparta na zaufaniu i życzliwości więź między ludźmi.",
+              "transliteration": "PSHY-yazhn"
+            }
+          },
+          "etymology": "Cyrillic Ж (zh) looks almost like a geometric snowflake or stitched embroidery star!"
+        }
+      ],
+      "meta": "10 concepts • English, Ukrainian (Cyrillic) & Polish (Latin) with transliteration"
+    },
+    {
+      "id": "sl-anchor",
+      "type": "anchor-chart",
+      "title": "Decode Cyrillic & Slavic Folk Symmetry",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "title": "Decode Cyrillic & Slavic Folk Symmetry",
+        "layout": "columns",
+        "sections": [
+          {
+            "label": "1. CYRILLIC DECODER CLUES",
+            "bullets": [
+              "True friends: А (A), К (K), М (M), О (O), Т (T) — instant recognition!",
+              "Greek-bridge letters: П = P, Р = R, С = S, Д = D, Ж = zh (like in \"treasure\")"
+            ]
+          },
+          {
+            "label": "2. POLISH SLAVIC DIACRITICS",
+            "bullets": [
+              "Slashed ł sounds like English \"w\" (Słońce = SWOHN-tseh)",
+              "Nasal hooks ą / ę & accents ś / ć / ź capture crisp Slavic sounds in Latin script"
+            ]
+          },
+          {
+            "label": "3. LIVING FOLK GEOMETRY",
+            "bullets": [
+              "Pysanky eggs use wax-resist layers for rotational & reflective symmetry",
+              "Vyshyvanka embroidery & Wycinanki papercuts turn math patterns into cultural stories"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Cyrillic bridge, Polish diacritics & folk symmetry"
+    },
+    {
+      "id": "sl-sort",
+      "type": "concept-sort",
+      "title": "Sort Scripts, Folk Symmetry & Hospitality (Slavic Traditions)",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "categories": [
+          {
+            "id": "sl-cat-script",
+            "label": "Cyrillic & Slavic Language Bridges",
+            "color": "bg-indigo-500"
+          },
+          {
+            "id": "sl-cat-art",
+            "label": "Folk Geometry & Music",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "sl-cat-hosp",
+            "label": "Hospitality & Community",
+            "color": "bg-emerald-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "sl-s1",
+            "content": "Decoding Cyrillic Мир (Myr) by recognizing М = M and Р = R like Greek Rho.",
+            "categoryId": "sl-cat-script",
+            "explanation": "Cyrillic borrows shapes from Greek, making letters like П (P) and Р (R) easy to unlock!"
+          },
+          {
+            "id": "sl-s2",
+            "content": "Comparing Ukrainian Весна and Polish Wiosna to spot shared Slavic springtime cognates.",
+            "categoryId": "sl-cat-script",
+            "explanation": "Ukrainian and Polish share Slavic roots even though they use Cyrillic and Latin alphabets."
+          },
+          {
+            "id": "sl-s3",
+            "content": "Reading Polish Słońce with its slashed letter ł pronounced like English \"w\".",
+            "categoryId": "sl-cat-script",
+            "explanation": "Polish uses special marks like ł, ś, and ę to write Slavic sounds in the Latin alphabet."
+          },
+          {
+            "id": "sl-s4",
+            "content": "Drawing symmetrical eight-pointed stars on an egg with beeswax and layered dyes (Pysanka / Писанка).",
+            "categoryId": "sl-cat-art",
+            "explanation": "Pysanky combine wax-resist craft with rotational and reflective geometric symmetry."
+          },
+          {
+            "id": "sl-s5",
+            "content": "Stitching regional geometric diamonds and blossoms onto linen sleeves (Vyshyvanka / Вишиванка).",
+            "categoryId": "sl-cat-art",
+            "explanation": "Ukrainian embroidery turns geometric patterns into wearable regional heritage."
+          },
+          {
+            "id": "sl-s6",
+            "content": "Folding bright paper in half to snip symmetrical roosters and sunbursts (Polish Wycinanki) while singing folk songs.",
+            "categoryId": "sl-cat-art",
+            "explanation": "Wycinanki papercuts and folk songs celebrate springtime joy and mirror symmetry."
+          },
+          {
+            "id": "sl-s7",
+            "content": "Greeting visitors with a warm braided loaf of bread and a pinch of salt (Khlib i sil / Chleb i sól).",
+            "categoryId": "sl-cat-hosp",
+            "explanation": "Bread and salt symbolize abundance, warmth, and openhearted Slavic hospitality."
+          },
+          {
+            "id": "sl-s8",
+            "content": "Saying Dyakuyu (Дякую) or Dziękuję warmly when neighbors share food and music.",
+            "categoryId": "sl-cat-hosp",
+            "explanation": "Heartfelt gratitude strengthens friendships across families and neighborhoods."
+          },
+          {
+            "id": "sl-s9",
+            "content": "Building trustworthy friendship and mutual help in a community circle (Druzhba / Przyjaźń).",
+            "categoryId": "sl-cat-hosp",
+            "explanation": "Druzhba and Przyjaźń celebrate loyal friendship and shared belonging."
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "sl-frames",
+      "type": "sentence-frames",
+      "title": "Slavic Cognate & Symmetry Talk Frames",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "Even though Ukrainian uses the ____ alphabet and Polish uses the ____ alphabet, cognates like ____ and ____ prove they are close cousins.",
+            "studyKey": "slavic-cognates"
+          },
+          {
+            "text": "I can decode the Ukrainian Cyrillic word ____ because the letter ____ makes the ____ sound.",
+            "studyKey": "cyrillic-code"
+          },
+          {
+            "text": "In Pysanky egg art or Wycinanki papercuts, artists use ____ symmetry when they ____.",
+            "studyKey": "folk-symmetry"
+          },
+          {
+            "text": "Welcoming guests with bread and salt communicates the community value of ____.",
+            "studyKey": "hospitality"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Global Linguist |\n|---|---|---|---|\n| Alphabet Bridge | Spots 1 Cyrillic letter | Decodes Ukrainian Cyrillic & compares with Polish cognate | Connects Cyrillic shapes to Greek origins and Slavic roots |\n| Symmetry Link | Mentions egg/paper art | Identifies reflective or rotational symmetry accurately | Connects geometric craft directly to seasonal & cultural meaning |"
+      },
+      "meta": "4 Grades 3–6 talk/write frames"
+    },
+    {
+      "id": "sl-memory",
+      "type": "memory-aid",
+      "title": "Remember Cyrillic Sound-Alikes & Pysanky Roots",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Cyrillic Sound-Alikes & Pysanky Roots",
+        "instructions": "Two visual tricks for reading Cyrillic letters smoothly and remembering Pysanka’s hidden root!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Cyrillic borrows П (P), Р (R), and С (S) from Greek. Pysanka comes from the Slavic verb \"to write,\" and Ukrainian/Polish share cognates across two scripts.",
+        "lessonRef": {
+          "resourceId": "sl-reading",
+          "title": "One Family, Two Alphabets: Wax-Resist Geometry & Warm Bread"
+        },
+        "cards": [
+          {
+            "id": "sl-ma-greek",
+            "target": "Decoding the 3 famous Cyrillic Greek-bridge letters: П, Р, С",
+            "essentialFacts": [
+              "П = P (like math Pi!)",
+              "Р = R (like Greek Rho!)",
+              "С = S (like Sigma!)"
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Look at the top of П — it’s literally a Greek Pi gate (P)! Now read Писанка (P-y-s-a-n-k-a) and Мир (M-y-r) right out loud!",
+            "mapping": "Knowing just П, Р, and С unlocks dozens of Cyrillic words on sight.",
+            "scaffoldStarter": "In Cyrillic, П sounds like ____, Р sounds like ____, and С sounds like ____!",
+            "scaffoldSteps": [
+              "Find П, Р, and С in the Ukrainian Word Bank.",
+              "Try Word Scramble in Ukrainian mode with the letter tiles!"
+            ],
+            "coachPrompts": [
+              "Which letter in Дружба looks like a symmetrical star and sounds like \"zh\"?"
+            ],
+            "studentPrompt": "Write your first name or \"Pysanka\" using Cyrillic sound clues.",
+            "reasoningPrompt": "Why do Cyrillic and Greek share so many letter shapes?",
+            "hookFact": {
+              "text": "Scholars designed the Cyrillic alphabet inspired largely by Greek plus special letters for Slavic sounds.",
+              "sourceTitle": "One Family, Two Alphabets: Wax-Resist Geometry & Warm Bread"
+            }
+          },
+          {
+            "id": "sl-ma-write",
+            "target": "Remembering Pysanka’s root meaning & Bread-and-Salt welcome",
+            "essentialFacts": [
+              "Pys-/pis- means \"to write\" — patterns are written in beeswax.",
+              "Khlib i sil / Chleb i sól = bread and salt welcome."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "P-B-S: Pysanka (\"written\" wax-resist egg), Bread & Salt (warm home welcome), Symmetry (stars & papercut geometry)!",
+            "mapping": "Linking \"Pysanka\" to writing with a wax pen makes both the craft and the Slavic root unforgettable.",
+            "scaffoldStarter": "The word Pysanka comes from the Slavic root meaning \"____,\" because artists draw designs with ____.",
+            "scaffoldSteps": [
+              "Compare Ukrainian Писанка and Polish Pisanka side by side.",
+              "Spot the shared root in both scripts!"
+            ],
+            "coachPrompts": [
+              "What mathematical kind of symmetry do you see when you fold paper for Polish Wycinanki?"
+            ],
+            "studentPrompt": "Fold a scrap paper once and cut a symmetrical sunburst or bird wing!",
+            "reasoningPrompt": "How can folk art teach mathematics and cultural history at the same time?",
+            "hookFact": {
+              "text": "Pysanka comes from the Slavic verb \"to write,\" because artists write geometric patterns onto shells in melted beeswax.",
+              "sourceTitle": "One Family, Two Alphabets: Wax-Resist Geometry & Warm Bread"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • 2 UDL memory cues"
+    },
+    {
+      "id": "sl-quiz",
+      "type": "quiz",
+      "title": "Slavic Scripts & Folk Geometry Check-In",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "What does the Slavic root inside both Ukrainian Писанка (Pysanka) and Polish Pisanka literally mean?",
+            "options": [
+              "To sail wooden boats across icy northern coastal fjords",
+              "To write or inscribe patterns onto shells with melted beeswax",
+              "To bake braided saffron loaves for autumn harvest feasts",
+              "To carve slender wooden flutes from riverfront bamboo stalks"
+            ],
+            "correctAnswer": "To write or inscribe patterns onto shells with melted beeswax",
+            "conceptLabel": "Pysanka etymology",
+            "studyKey": "slavic-cognates",
+            "optionFeedback": [
+              "Fjord sailing belongs to Nordic sea-lore rather than Pysanky.",
+              "Yes! Artists literally \"write\" geometric patterns onto the eggshell with a wax stylus called a kistka.",
+              "Bread and salt is a hospitality custom, while pys-/pis- means \"to write.\"",
+              "Flutes are musical instruments rather than egg-writing crafts."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "In the Ukrainian Cyrillic word Мир (Myr, peace), which sound does the final letter Р make?",
+            "options": [
+              "The \"P\" sound like in English \"paper\" or \"peace\"",
+              "The \"B\" sound like in English \"bread\" or \"bridge\"",
+              "The \"R\" sound (descended from Greek letter Rho)",
+              "A silent vowel marker that is never spoken aloud"
+            ],
+            "correctAnswer": "The \"R\" sound (descended from Greek letter Rho)",
+            "conceptLabel": "Cyrillic Greek-bridge decoding",
+            "studyKey": "cyrillic-code",
+            "optionFeedback": [
+              "Cyrillic П (like Greek Pi) makes the P sound; Р is a famous \"false friend\"!",
+              "Cyrillic Б makes the B sound.",
+              "Yes! Cyrillic Р comes from Greek Rho and makes the R sound — so Мир reads \"Myr\"!",
+              "Every letter in Мир is clearly pronounced."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "How do traditional Polish Wycinanki papercuts and Ukrainian Pysanky demonstrate classroom geometry?",
+            "options": [
+              "By writing base-20 algebraic equations across wet clay bricks",
+              "By measuring tall ocean swells with hanging brass pendulums",
+              "By stacking smooth trail stones along misty highland ridges",
+              "By using folded mirror lines and star bands for clear symmetry"
+            ],
+            "correctAnswer": "By using folded mirror lines and star bands for clear symmetry",
+            "conceptLabel": "Folk-art geometric symmetry",
+            "studyKey": "folk-symmetry",
+            "optionFeedback": [
+              "Base-20 positional notation comes from Mesoamerican Maya mathematics.",
+              "Ocean swell navigation comes from Pacific wayfinding.",
+              "Trail cairns come from Celtic and mountain hiking traditions.",
+              "Yes! Folding Wycinanki creates crisp reflective symmetry, and Pysanky bands create rotational symmetry!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What traditional Slavic greeting ritual welcomes guests with wishes of abundance, warmth, and friendship?",
+            "options": [
+              "Offering a fresh round loaf of bread and salt on an embroidered cloth",
+              "Ringing twelve bronze bells at midnight during winter solstice snow",
+              "Floating glowing clay oil lamps down a sunlit canyon during equinox",
+              "Folding colorful square origami paper cranes onto a mossy cedar bench"
+            ],
+            "correctAnswer": "Offering a fresh round loaf of bread and salt on an embroidered cloth",
+            "conceptLabel": "Bread and salt hospitality",
+            "studyKey": "hospitality",
+            "optionFeedback": [
+              "Yes! Bread and salt on an embroidered cloth is an iconic Slavic symbol of warm hospitality.",
+              "Bread and salt is the signature Slavic welcoming ritual.",
+              "Clay oil lamps are iconic in South Asian Diwali celebrations.",
+              "Origami paper cranes are a cherished Japanese craft."
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "What helped you most when decoding Ukrainian Cyrillic letters — comparing them to Greek letters, matching them with Polish cognates, or listening to pronunciation?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • NCSS C3 & CCSS Geometry check"
+    },
+    {
+      "id": "sl-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Cyrillic, Ukrainian & Polish",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": [
+        {
+          "question": "Why do Ukrainian and Polish sound similar yet use completely different alphabets?",
+          "answer": "Both belong to the Slavic language family! Centuries ago, medieval Eastern Slavic regions adopted the Cyrillic alphabet via Byzantine/Greek scholarship, while Western Slavic regions like Poland adopted the Latin alphabet and added diacritics (ł, ś, ą, ę) for Slavic sounds."
+        },
+        {
+          "question": "Is Ukrainian Cyrillic identical to Russian Cyrillic?",
+          "answer": "No — Ukrainian has its own distinct alphabet and letters (including і, ї, є, and ґ) and is a separate language closely connected to Belarusian and Polish!"
+        },
+        {
+          "question": "How does Polish pronounce the slashed letter ł in Słońce?",
+          "answer": "Modern Polish ł sounds just like the English \"w\" in \"water\"! That is why Słońce sounds like \"SWOHN-tseh\" — and AlloFlow’s Word Scramble even accepts regular \"l\" if you are typing on a standard English keyboard."
+        }
+      ],
+      "meta": "3 Slavic linguistics & cultural FAQs"
+    },
+    {
+      "id": "sl-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Symmetrical Pysanka / Wycinanki & Cyrillic Bridge\" Card",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Symmetrical Pysanka / Wycinanki & Cyrillic Bridge\" Card",
+        "instructions": "Create a symmetrical geometric folk-art card pairing ONE Ukrainian Cyrillic term with its Polish cognate (plus accurate transliteration) and labeling at least one line of reflective or rotational symmetry.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Merging geometry, bilingual script comparison, and folk art engages both analytical and artistic learners.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your math and world cultures teachers are hosting a \"Math & Alphabets Around the World\" gallery walk.",
+          "role": "Folk-Art Geometry & Linguistics Curator",
+          "audience": "Grades 3–6 students and families",
+          "drivingQuestion": "How do Slavic folk artists combine geometric symmetry with language and hospitality?",
+          "seedDirection": "Draw an egg or folded papercut pattern with clear symmetry lines, display 1 pair of Ukrainian (Cyrillic) + Polish cognates with pronunciations, and explain one Cyrillic letter clue.",
+          "lockedLessonFacts": [
+            "Ukrainian uses Cyrillic (with unique letters like і, ї, є) while Polish uses Latin with diacritics (ł, ś, ą, ę).",
+            "Pysanka comes from the Slavic root meaning \"to write\" and showcases geometric symmetry.",
+            "Bread and salt (Khlib i sil / Chleb i sól) symbolize warm Slavic hospitality."
+          ],
+          "openQuestions": [
+            "How many lines of symmetry does your eight-pointed star or folded papercut have?",
+            "Which Cyrillic letter clue will help classmates read your Ukrainian word on sight?"
+          ],
+          "stakeholders": [
+            "Students studying geometry and world alphabets",
+            "Ukrainian, Polish, and Eastern European heritage families"
+          ],
+          "criteria": [
+            "Accurate Ukrainian Cyrillic + Polish spelling & pronunciation",
+            "Marks at least 1 clear geometric symmetry feature",
+            "Explains 1 Cyrillic or Polish sound clue"
+          ],
+          "constraints": [
+            "One card, folded paper design, or digital slide"
+          ],
+          "deliverable": "One \"Symmetrical Pysanka / Wycinanki & Cyrillic Bridge\" Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 5th grader paired Сонце (Sontse) and Słońce.",
+            "move": "They folded gold paper to cut an 8-pointed symmetrical sunburst, marked 4 lines of symmetry, and highlighted С = S in Ukrainian alongside ł = w in Polish!",
+            "whyItHelps": "Classmates immediately connect math symmetry with two real living alphabets."
+          },
+          "frameStarter": "My design pairs Ukrainian ____ (Cyrillic) with Polish ____ (Latin) and shows ____ symmetry.",
+          "frameChoices": [
+            "Сонце / Słońce",
+            "Писанка / Pisanka",
+            "Весна / Wiosna"
+          ],
+          "coachPrompts": [
+            "Did you check Ukrainian vs. Polish spelling carefully?",
+            "Did you label your line(s) of symmetry?"
+          ]
+        },
+        "coachHint": "1 Ukrainian + Polish cognate pair + 1 Cyrillic clue + labeled geometric symmetry!",
+        "sourceExcerpt": "Ukrainian and Polish are close Slavic cousins using Cyrillic and Latin alphabets alongside living geometric folk art.",
+        "lessonRef": {
+          "resourceId": "sl-reading",
+          "title": "One Family, Two Alphabets: Wax-Resist Geometry & Warm Bread"
+        }
+      },
+      "meta": "Grades 3–6 • Folk symmetry & Cyrillic decoding challenge"
+    },
+    {
+      "id": "sl-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 Slavic & Eastern European UDL Guide",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Ukrainian Cultural Broker & Native Ukrainian Translator; Polish Cultural Broker & Native Polish Translator**.\n> **Before classroom use, confirm:**\n> - Verify Ukrainian Cyrillic orthography (including distinct letters і, ї, є, ґ) and Polish diacritics (ł, ś, ć, ź, ż, ą, ę).\n> - Verify respectful, distinct representation of Ukrainian and Polish cultural heritage.\n> - Review upcoming Pysanky & Wycinanki artwork brief before generating illustrations.\n\n## Educator Guide — Slavic Scripts, Geometry & Folk Arts (Grades 3–6)\n\n- **Keyboard-friendly UDL:** AlloFlow’s Word Scramble folds Polish `ł`/`Ł` and diacritics (`Słońce` ↔ `Slonce`) for typed answers while keeping exact Polish diacritics and Ukrainian Cyrillic letter tiles clickable!\n- **STEM + Literacy bridge:** Pair with our Classical Greek pack so students literally trace how Greek `Π`, `Ρ`, and `Σ` evolved into Cyrillic `П`, `Р`, and `С`.",
+      "meta": "NCSS C3 + Cyrillic/Polish UDL teacher note"
+    }
+  ]
+}

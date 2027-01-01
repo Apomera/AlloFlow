@@ -22,6 +22,14 @@ let UdlReaderBar = null;
 try { UdlReaderBar = require('./remediation_udl_reader_bar.cjs'); } catch (_) { UdlReaderBar = null; }
 let NodeExporters = null;
 try { NodeExporters = require('./remediation_node_exporters.cjs'); } catch (_) { NodeExporters = null; }
+let ShowcaseCoreAudit = null;
+let ShowcaseCoreReader = null;
+let ShowcaseCoreQa = null;
+let ShowcaseCoreTools = null;
+try { ShowcaseCoreAudit = require(path.join(__dirname, '..', '..', 'dev-tools', 'showcase-core', 'comprehensive_audit_builder.cjs')); } catch (_) { ShowcaseCoreAudit = null; }
+try { ShowcaseCoreReader = require(path.join(__dirname, '..', '..', 'dev-tools', 'showcase-core', 'reader_v10_injector.cjs')); } catch (_) { ShowcaseCoreReader = null; }
+try { ShowcaseCoreQa = require(path.join(__dirname, '..', '..', 'dev-tools', 'showcase-core', 'human_qa_workbench.cjs')); } catch (_) { ShowcaseCoreQa = null; }
+try { ShowcaseCoreTools = require(path.join(__dirname, '..', '..', 'dev-tools', 'showcase-core', 'universal_tools_pack.cjs')); } catch (_) { ShowcaseCoreTools = null; }
 
 const MAX_BUNDLE_HTML_BYTES = 32 * 1024 * 1024;
 const MAX_BUNDLE_HASH_BYTES = 256 * 1024 * 1024;
@@ -658,9 +666,12 @@ async function renderBundle(opts, html, requested, outputDir, paths, stem, wantR
   if (requested.includes('html')) {
     const dest = paths.html;
     const useUdlBar = Boolean(opts.includeUdlReaderBar && UdlReaderBar && typeof UdlReaderBar.injectUdlReaderToolbar === 'function');
-    const outHtml = useUdlBar
+    let outHtml = useUdlBar
       ? UdlReaderBar.injectUdlReaderToolbar(html)
       : (opts.includeLowVisionToolbar ? injectLowVisionToolbar(html) : html);
+    if (opts.includeReadAloudFallback && ShowcaseCoreReader && typeof ShowcaseCoreReader.injectSpeechFallback === 'function') {
+      outHtml = ShowcaseCoreReader.injectSpeechFallback(outHtml);
+    }
     write(dest, outHtml);
     artifacts.html = {
       path: dest,
@@ -668,6 +679,19 @@ async function renderBundle(opts, html, requested, outputDir, paths, stem, wantR
       sha256: sha256File(dest),
       lowVisionToolbar: !useUdlBar && Boolean(opts.includeLowVisionToolbar),
       ...(useUdlBar ? { udlReaderBar: true } : {}),
+      ...(opts.includeReadAloudFallback ? { readAloudFallback: true } : {}),
+    };
+  }
+
+  if (requested.includes('cms_dropin') && ShowcaseCoreTools && typeof ShowcaseCoreTools.stripForCmsDropin === 'function') {
+    const dest = path.join(outputDir, `${stem}_cms_dropin.html`);
+    const dropinHtml = ShowcaseCoreTools.stripForCmsDropin(html, title, opts.orgName || 'Public Organization');
+    write(dest, dropinHtml);
+    artifacts.cms_dropin = {
+      path: dest,
+      bytes: fs.statSync(dest).size,
+      sha256: sha256File(dest),
+      zeroJs: true,
     };
   }
 
@@ -681,13 +705,37 @@ async function renderBundle(opts, html, requested, outputDir, paths, stem, wantR
       origTitle: title,
     });
     write(dest, upgraded.html);
+    if (opts.includeV10QaWorkbench && ShowcaseCoreQa && typeof ShowcaseCoreQa.upgradeHumanQaWorkbench === 'function') {
+      try { ShowcaseCoreQa.upgradeHumanQaWorkbench(outputDir, { force: true }); } catch (_) {}
+    }
     artifacts.review_copy = {
       path: dest,
       bytes: fs.statSync(dest).size,
       sha256: sha256File(dest),
       editable: true,
       sideBySidePdf: upgraded.hasSideBySidePdf,
+      ...(opts.includeV10QaWorkbench ? { v10QaWorkbench: true } : {}),
     };
+  }
+
+  if (requested.includes('audit_report') && ShowcaseCoreAudit && typeof ShowcaseCoreAudit.buildDocComprehensiveAudit === 'function') {
+    try {
+      const audRes = ShowcaseCoreAudit.buildDocComprehensiveAudit(outputDir, {
+        orgName: opts.orgName || '',
+        force: true,
+        writeValidationJson: true,
+      });
+      const audPath = path.join(outputDir, '05_ACCESSIBILITY_CHECK_REPORT.html');
+      if (fs.existsSync(audPath)) {
+        artifacts.audit_report = {
+          path: audPath,
+          bytes: fs.statSync(audPath).size,
+          sha256: sha256File(audPath),
+          gateStatus: audRes.gateStatus,
+          estimatedHumanQaMinutes: audRes.estimatedHumanQaMinutes,
+        };
+      }
+    } catch (_) {}
   }
 
   if (requested.includes('large_print')) {

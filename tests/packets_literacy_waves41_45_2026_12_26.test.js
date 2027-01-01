@@ -122,6 +122,66 @@ describe('Literacy Enhancements Waves 41-45 (2026-12-26)', () => {
     }
   });
 
+  it('offers a selected clean draft on copy failure and ignores stale replies after editing', async () => {
+    const tpl = ChoiceBuilder.templateById('write_35_opinion_oreo');
+    const built = ChoiceBuilder.buildChoicePacket({
+      activity: 'tiered_writing', item: tpl.item, title: tpl.title,
+      loader: Loader, adapters: SortWriteAdapters, mode: 'practice',
+    });
+    const dom = new JSDOM(built.html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://packets.local/write.html' });
+    const w = dom.window;
+    const find = (s) => w.document.querySelector(s);
+    try {
+      find('#learner-name').value = 'BlueFox';
+      find('#app button.primary').click();
+      find('[data-tw-level="independent"]').click();
+      const copy = find('[data-tw-copy-draft]');
+      const save = find('[data-tw-download-draft]');
+      const editor = find('textarea[data-tw-editor]');
+      const field = () => find('[data-tw-manual-copy]');
+      const change = (v) => {
+        editor.value = v;
+        editor.dispatchEvent(new w.Event('input', { bubbles: true }));
+      };
+      change('');
+      expect(copy.disabled && save.disabled).toBe(true);
+      change('Small leaves fell.');
+      const api = { writeText: () => Promise.reject(new Error('denied')) };
+      Object.defineProperty(w.navigator, 'clipboard', { value: api, configurable: true });
+      copy.click();
+      await Promise.resolve();
+      expect(copy.textContent).toBe('Copy clean draft');
+      expect(field().value).toBe(editor.value);
+      expect(field().readOnly).toBe(true);
+      expect(field().selectionEnd - field().selectionStart).toBe(editor.value.length);
+      expect(w.document.activeElement).toBe(field());
+
+      change('Small leaves floated.');
+      expect(field()).toBeNull();
+      let copied;
+      api.writeText = async (s) => { copied = s; };
+      copy.click();
+      await Promise.resolve();
+      expect(copied).toBe(editor.value);
+      expect(copy.textContent).toBe('Draft copied');
+
+      let rejectCopy;
+      api.writeText = () => new Promise((resolve, reject) => { rejectCopy = reject; });
+      copy.click();
+      change('Bright leaves floated.');
+      rejectCopy(new Error('denied'));
+      await Promise.resolve();
+      expect(field()).toBeNull();
+      expect(copy.textContent).toBe('Copy clean draft');
+      Object.defineProperty(w.URL, 'createObjectURL', { value: undefined, configurable: true });
+      save.click();
+      expect(field().value).toBe('Bright leaves floated.');
+      expect(editor.value).toBe('Bright leaves floated.');
+    } finally {
+      w.close();
+    }
+  });
+
   it('Wave 44: Sound-Box Dictation automatically appends Connected Sentence Transfer stage in Practice mode', () => {
     const res = HeartWords.buildSoundBoxDictationPacket({
       loader: Loader,

@@ -146,11 +146,15 @@
   {
     "id": "stx-sort-3",
     "kind": "sort",
-    "file": "stx-sort-3.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "Curved red motion marks sit beside a bicycle’s front wheel.",
-    "altHash": "img-q2z-f13cd696"
+    "file": "current-sort/stx-sort-3.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A red bike lies on the grass beside a path. A blue helmet is nearby.",
+    "altHash": "img-hsr-1900c5b3",
+    "itemId": "sc3",
+    "source": "embedded-webp",
+    "supersedes": "stx-sort-3.webp",
+    "review": "educator review pending"
   },
   {
     "id": "stx-sort-4",
@@ -164,11 +168,15 @@
   {
     "id": "stx-sort-5",
     "kind": "sort",
-    "file": "stx-sort-5.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "Curved red motion marks sit beside a bicycle’s front wheel.",
-    "altHash": "img-q2z-f13cd696"
+    "file": "current-sort/stx-sort-5.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "Short curved lines around the wheels of a red bike show movement near a park bench.",
+    "altHash": "img-hsn-fce16988",
+    "itemId": "sc5",
+    "source": "embedded-webp",
+    "supersedes": "stx-sort-5.webp",
+    "review": "educator review pending"
   },
   {
     "id": "stx-sort-6",

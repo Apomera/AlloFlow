@@ -32,9 +32,9 @@ describe('Typing Practice forced-colors resilience', () => {
 
   it('shows switch state with text as well as color and thumb position', () => {
     expect(source).toContain("className: 'tp-toggle-state'");
-    expect(source).toContain("}, isOn ? 'On' : 'Off')");
+    expect(source).toContain("isOn ? __alloTPT('stem.typingpractice.switch_on', 'On') : __alloTPT('stem.typingpractice.switch_off', 'Off')");
     expect(source).toContain("className: 'tp-toggle-thumb'");
-    expect(source).toContain("width: '80px'");
+    expect(source).toContain("minWidth: '80px'");
     expect(source).toContain("'  .tp-root .tp-toggle-switch { background: ButtonFace !important;");
   });
 

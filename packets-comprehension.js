@@ -530,6 +530,7 @@
     list.forEach(function (p) {
       var card = el('button', 'template-card');
       card.type = 'button';
+      card.setAttribute('data-passage-id', p.id);
       card.setAttribute('aria-pressed', p.id === state.passageId && !usingCustom() ? 'true' : 'false');
       var meta = el('div', 'template-meta');
       var zTag = el('span', 'template-tag', (COMP_ZONE_CUES[p.zone] ? COMP_ZONE_CUES[p.zone] + ' ' : '') + (zoneLabel[p.zone] || p.zone));
@@ -562,6 +563,17 @@
       });
       host.appendChild(card);
     });
+    if (window.AlloPacketPicker) {
+      var current = bank.getPassage(state.passageId);
+      var custom = usingCustom();
+      var questions = custom ? builder.parseCustomItems(state.customItemsText, builder.splitPassage(state.customText)) : (current && current.items || []);
+      window.AlloPacketPicker(host, {
+        singular: 'passage', plural: 'passages', example: 'Title, topic or reading skill',
+        title: custom ? state.customTitle.trim() || 'Your own passage' : current && current.title,
+        note: (custom ? 'Custom passage' : current && genreLabel[current.genre] || 'Library') + ' · ' + questions.length + (questions.length === 1 ? ' question' : ' questions'),
+        next: 'Review questions and supports', editor: 'custom-passage-fold'
+      });
+    }
   }
 
   function ensureMorphBankLoaded() {
@@ -1093,7 +1105,7 @@
       });
     });
 
-    if ($('f-custom-title')) $('f-custom-title').addEventListener('input', function () { state.customTitle = $('f-custom-title').value.slice(0, 80); saveState(); });
+    if ($('f-custom-title')) $('f-custom-title').addEventListener('input', function () { state.customTitle = $('f-custom-title').value.slice(0, 80); saveState(); if (usingCustom()) renderPassages(); });
     if ($('f-custom-text')) $('f-custom-text').addEventListener('input', function () { state.customText = $('f-custom-text').value.slice(0, 6000); saveState(); syncCustomStatus(); renderPassages(); });
     if ($('f-custom-items')) $('f-custom-items').addEventListener('input', function () { state.customItemsText = $('f-custom-items').value; saveState(); syncCustomStatus(); renderPassages(); });
 

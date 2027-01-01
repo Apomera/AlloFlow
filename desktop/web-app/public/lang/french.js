@@ -35486,7 +35486,8 @@
     "restart_all": "Recommencer toutes les paires",
     "mode_smart": "Intelligent (images et définitions)",
     "mode_mixed": "Défi mixte",
-    "mixed_instructions": "Associez chaque mot à sa définition, son image ou sa traduction."
+    "mixed_instructions": "Associez chaque mot à sa définition, son image ou sa traduction.",
+    "language_print_instructions": "Écrivez la lettre de la traduction correspondante à côté de chaque mot."
   },
   "languages_list": {
     "English": "Anglais",

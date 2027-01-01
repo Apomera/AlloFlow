@@ -10,8 +10,10 @@
 <meta name="description" content="Find the right offline K–12 and AP math tool in seconds: Guided Math Pathway (Steps 1–20), fact practice, timed checks, 6 visual manipulatives, 23 visual lessons, 12 live teaching studios, 33 secondary units, and 4 interactive math labs. Runs without AI. No accounts.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-guided-reader.css">
 <link rel="stylesheet" href="packets-math.css">
 <script src="packets-page.js" defer></script>
+<script src="packets_guided_reader.js" defer></script>
 <script src="packets-math.js" defer></script>
 </head>
 <body>
@@ -147,7 +149,7 @@
     </summary>
     <div class="wrap proof-body">
       <ul>
-        <li>This page loads six files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-math.css</code>), two small scripts (<code>packets-page.js</code>, <code>packets-math.js</code>), and the icon in the browser tab. It loads no fonts, no trackers, and nothing from another site.</li>
+        <li>This page loads eight files from this site. They include this page, three stylesheets (<code>packets.css</code>, <code>packets-guided-reader.css</code> and <code>packets-math.css</code>), three scripts (<code>packets-page.js</code>, <code>packets_guided_reader.js</code> and <code>packets-math.js</code>) and the icon in the browser tab. It loads no fonts, no trackers, and nothing from another site.</li>
         <li>Filtering and searching happen locally in this browser tab. Nothing you type or select is sent anywhere.</li>
         <li>There are no cookies and nothing to sign in to.</li>
       </ul>
@@ -174,22 +176,23 @@
       <a href="packets-stem-suite.html">Math Labs</a>
     </nav>
 
-    <section class="mh-hero" aria-labelledby="mh-title">
-      <p class="mh-kicker">K–12 &amp; AP Offline Mathematics · No accounts</p>
-      <h1 id="mh-title">Math Hub &amp; Tool Chooser</h1>
-      <p class="lead">Every offline math pathway, practice maker, progress check, live teaching studio, and interactive lab in one place—organized by what you need to do right now.</p>
-      <p class="scope">For classroom instruction, intervention practice, and checking progress. Not a standardized test.</p>
+    <section class="mh-hero" aria-labelledby="mh-title" data-udl-comfort-host>
+      <h1 id="mh-title">Math Hub</h1>
+      <p class="lead">Find a skill, then choose practice, a check or a live lesson.</p>
+      <p class="scope">K–12 and AP · Not a standardized test.</p>
       <noscript><p class="note">JavaScript is turned off. All math tools and the comparison guide below are ready to browse and open.</p></noscript>
     </section>
 
     <section class="mh-controls pw-no-print" role="search" aria-label="Filter math tools">
       <div class="mh-search-row">
         <label class="sr-only" for="mh-search">Search math tools, topics, or skills</label>
-        <input type="search" id="mh-search" class="mh-search-input" placeholder="Search a topic or tool (e.g., fractions, make 10, elapsed time, slope, SAT, money, calculus)…" autocomplete="off">
+        <input type="search" id="mh-search" class="mh-search-input" placeholder="Try make ten or compare fractions" autocomplete="off">
         <kbd class="mh-kbd" aria-hidden="true" title="Press / to search">/</kbd>
         <button type="button" class="btn btn-small" id="mh-copy-link" hidden>Copy link</button>
         <button type="button" class="btn btn-small" id="mh-clear" hidden>Clear filters</button>
       </div>
+      <details data-skill-filter open>
+      <summary>Filter by goal or grade</summary>
       <div class="mh-chip-groups">
         <div class="mh-chip-row" role="group" aria-label="Filter by goal">
           <span class="mh-chip-label">Goal:</span>
@@ -208,6 +211,7 @@
           <button type="button" class="mh-chip" data-mh-grade="912" aria-pressed="false">9–12 / AP</button>
         </div>
       </div>
+      </details>
       <p id="mh-status" class="mh-status" role="status" aria-live="polite"></p>
       <nav class="mh-jump no-print" aria-label="Jump to a math section">
         <span class="mh-jump-label">Jump to:</span>
@@ -248,7 +252,7 @@
               </tr>
               <tr>
                 <td>Monitor fluency or early number sense week to week (1–2 min)</td>
-                <td><a href="packets-check.html">Timed Math Check (K–5)</a> or <a href="packets-symbol-runner.html#check-mode">Quick Naming</a></td>
+                <td><a href="packets-check.html">Timed Math Check (K–5)</a> or <a href="packets-symbol-runner.html#check-mode&amp;mode=math_make_10">Quick Naming</a></td>
                 <td>One try, neutral, parallel Forms A/B/C scored in DCPM (Math Check) or 1-minute card naming (Quick Naming for 0–9, Make 10, dots, squares).</td>
               </tr>
               <tr>
@@ -291,7 +295,7 @@
     <section class="mh-section" id="sec-student" data-mh-section="student" aria-labelledby="sec-student-title">
       <div class="mh-section-head">
         <h2 id="sec-student-title">1. Self-Paced Student Practice</h2>
-        <p class="mh-section-desc">Students open directly in a browser (no setup file needed) and work independently with audio and instant coaching.</p>
+        <p class="mh-section-desc">Start guided math in this browser. For a take-home activity, choose a set and save the student file.</p>
       </div>
       <div class="mh-grid">
         <article class="mh-card" data-mh-card data-role="student" data-grades="k2 35 68 912" data-keywords="guided math pathway steps 1 20 cra adaptive placement spiral review high school rti sat psat algebra geometry statistics fractions place value area model clock balance scale">
@@ -304,7 +308,7 @@
           <p class="mh-card-when"><strong>Best when:</strong> You want daily independent progression with automatic placement, fading hints, and 5-minute teacher check-ins.</p>
           <div class="mh-card-actions">
             <a class="btn btn-primary btn-small" href="packets-math-pathway.html#zen=1">Start Student View</a>
-            <a class="btn btn-small" href="packets-math-pathway.html">Teacher RTI View</a>
+            <a class="btn btn-small" href="packets-math-pathway.html#mode=teacher">Teacher RTI View</a>
           </div>
         </article>
 
@@ -331,7 +335,7 @@
           <p class="mh-card-when"><strong>Best when:</strong> Building automatic recall or subitizing speed after accuracy is established.</p>
           <div class="mh-card-actions">
             <a class="btn btn-primary btn-small" href="packets-symbol-runner.html#mode=math_make_10">Open Make-10 Practice</a>
-            <a class="btn btn-small" href="packets-symbol-runner.html#check-mode">1-Min Check</a>
+            <a class="btn btn-small" href="packets-symbol-runner.html#check-mode&amp;mode=math_make_10">1-Min Check</a>
           </div>
         </article>
 
@@ -577,11 +581,11 @@
             <span class="mh-badge mh-badge-check">1-Min Naming Check</span>
             <span class="mh-badge mh-badge-grade">K–5</span>
           </div>
-          <h3><a href="packets-symbol-runner.html#check-mode">1-Minute Quick Naming Math Check</a></h3>
+          <h3><a href="packets-symbol-runner.html#check-mode&amp;mode=math_make_10">1-Minute Quick Naming Math Check</a></h3>
           <p class="mh-card-purpose">Timed 60-second automaticity check (with 2 practice cards and optional untimed mode) for number naming, teens/tens, Make 10, doubles, ×2/×5/×10, squares, or dot subitizing.</p>
           <p class="mh-card-when"><strong>Best when:</strong> Checking rapid number identification or mental-math reflex speed in 1 minute.</p>
           <div class="mh-card-actions">
-            <a class="btn btn-primary btn-small" href="packets-symbol-runner.html#check-mode">Make 1-Min Check</a>
+            <a class="btn btn-primary btn-small" href="packets-symbol-runner.html#check-mode&amp;mode=math_make_10">Make 1-Min Check</a>
           </div>
         </article>
       </div>

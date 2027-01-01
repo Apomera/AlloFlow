@@ -125,7 +125,7 @@ describe('Sprint 51: Offline Quiz Save-Place/Progress Bridge, CSV/Aiken Importer
     const r2 = d2.querySelector('input[type="radio"][value="3/4"]');
     r2.checked = true;
     r2.dispatchEvent(new dom2.window.Event('change', { bubbles: true }));
-    const shortInp = d2.querySelector('input.q-text');
+    const shortInp = d2.querySelector('textarea.q-text');
     shortInp.value = 'Double numerator and denominator';
     shortInp.dispatchEvent(new dom2.window.Event('input', { bubbles: true }));
     d2.getElementById('q-check').click();

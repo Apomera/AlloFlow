@@ -21,6 +21,7 @@
 //   7. with Reading plans: build the blank teacher ZIP and set its link in the output copy of packets-reading-download.js.
 // A drift check reads every copied script for a quoted address of a file in this repository that is not copied; it
 // fails unless that address is in NOT_LOADED with the reason. Files on other sites are never copied (OTHER_SITES).
+// Explicit page subsets also check the selected download packs and limit the legacy lab worker's prefetch list.
 // Nothing is deployed and no account is used.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -37,6 +38,20 @@ const RUNTIME = [
   { from: 'packets-make.js', how: 'fetch (sound banks, word store index)', files: ['audio_bank/phonemes.json', 'audio_bank/isolation.json', 'audio_bank/instructions.json', 'word_audio_kokoro_bank.json', 'audio_bank_kokoro.json', 'audio_bank_teach.json', 'audio_bank_nonwords.json', 'audio_bank_directions_pt_br.json', 'audio_bank_directions_es.json', 'audio_bank_directions_fr.json', 'audio_bank_directions_ar.json', 'audio_bank_directions_so.json', 'audio_bank_directions_ln.json', 'audio_bank_directions_rw.json', 'audio_bank_directions_zh.json', 'audio_bank_directions_vi.json', 'audio_bank_directions_ps.json', 'audio_bank_directions_fa.json', 'audio_bank_directions_ht.json', 'audio_bank_directions_sw.json', 'audio_bank_directions_rn.json',
     'audio_bank_directions_uk.json', 'audio_bank_directions_ru.json', 'audio_bank_directions_hi.json', 'audio_bank_directions_bn.json', 'audio_bank_directions_ur.json', 'audio_bank_directions_ne.json', 'audio_bank_directions_ko.json', 'audio_bank_directions_tl.json', 'word_audio_shards/index.json'] },
   { from: 'packets-make.js', how: 'adds a script', files: ['packets_audio_kit.js', 'word_picture_matcher.js'] },
+  { from: 'packets-make.js', how: 'adds decodable books, audio for the chosen step and literacy printables on demand', files: [
+    'packets_heart_words_en.js', 'packets_pathway_minibooks.js', 'packet_read_along_builder.js', 'packets_decodable_studio.js',
+    'packets_pathway_book_audio/steps_01_04.js', 'packets_pathway_book_audio/steps_05_08.js',
+    'packets_pathway_book_audio/steps_09_12.js', 'packets_pathway_book_audio/steps_13_16.js',
+    'packets_literacy_desk_cards.js', 'packets_sound_wall_card.js', 'packets_family_note.js', 'packets_cognate_bridge.js'] },
+  { from: 'packets_teach_studio_core.js', how: 'loads studio visuals and document exports', files: [
+    'packets_math_render.js', 'packets_math_visual_practice.js', 'packets_zip.js', 'packets_docx.js'] },
+  { from: 'packets_chain_teach_studio.js', how: 'builds tile practice', files: ['word_sounds_take_home_loader.js', 'packets_heart_words_en.js'] },
+  { from: 'packets_spelling_teach_studio.js', how: 'builds spelling practice', files: ['word_sounds_take_home_loader.js', 'packets_heart_words_en.js'] },
+  { from: 'packets_fluency_teach_studio.js', how: 'builds shared reading and prints a fluency bookmark', files: [
+    'word_sounds_take_home_loader.js', 'packet_read_along_builder.js', 'packets_literacy_desk_cards.js'] },
+  { from: 'packets_morphology_teach_studio.js', how: 'builds morphology practice', files: ['word_sounds_take_home_loader.js', 'packet_morphology_builder.js'] },
+  { from: 'packets_sentence_teach_studio.js', how: 'builds sentence practice for home', files: [
+    'word_sounds_take_home_loader.js', 'packet_sort_write_adapters.js', 'packet_choice_builder.js'] },
   { from: 'packets_class_build.js', how: 'fetch (class practice sound banks)', files: [
     'audio_bank/phonemes.json', 'audio_bank/isolation.json', 'audio_bank/instructions.json', 'word_audio_kokoro_bank.json', 'audio_bank_kokoro.json'] },
   { from: 'packets_class_build.js', how: 'adds scripts for English sound activities', files: [
@@ -46,10 +61,14 @@ const RUNTIME = [
   { from: 'packets_class_reading.js', how: 'reads an optional saved Read-Along file', files: ['packets_verify_core.js'] },
   { from: 'packets_class_scan.js', how: 'renders a private student link locally on request', files: ['qrcode.js'] },
   { from: 'packets-lesson.js', how: 'loads the single activity builder needed by the opened student link', files: [
-    'word_sounds_core.js', 'packet_math_practice_builder.js', 'packet_read_along_builder.js', 'packets_class_recordings.js'] },
+    'word_sounds_core.js', 'packet_math_practice_builder.js', 'packet_manipulative_builder.js', 'packet_read_along_builder.js', 'packets_class_recordings.js'] },
   { from: 'packets-symbol-runner.js', how: 'fetch / adds a script (sound banks, word store index, Word export)', files: ['audio_bank/phonemes.json', 'audio_bank/letters.json', 'word_audio_shards/index.json', 'packets_docx.js'] },
   { from: 'packets-present-export.js', how: 'fetch / adds a script', files: ['audio_bank/phonemes.json', 'vendor/pptxgenjs-3.12.0.bundle.js', 'packets_zip.js', 'packets_docx.js', 'packets_handoff.js', 'word_sounds_take_home_loader.js', 'word_sounds_pronunciations.js'] },
   { from: 'packets_vocab_media.js', how: 'fetch / adds a script', files: ['word_audio_shards/index.json', 'packets_audio_kit.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js'] },
+  { from: 'packets-read-along.js', how: 'prints a family reading slip or fluency bookmark', files: ['packets_family_note.js', 'packets_literacy_desk_cards.js'] },
+  { from: 'packets-playlist.js', how: 'loads placement, secondary math, read-aloud and family materials for the chosen stages', files: [
+    'packets_read_aloud_math_secondary.js', 'packet_math_placement_builder.js', 'packet_math_secondary_builder.js',
+    'packets_math_render.js', 'packets_family_note.js'] },
   { from: 'packets-read-along.js', how: 'adds a script', files: ['word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js', 'packets_my_words.js', 'packets_vocab_bank_en.js', 'packets_docx.js', 'packets-print-cards.css', 'packets-print-cards.js'] },
   { from: 'packets-vocab.js', how: 'adds a script (audio kit, syllables, check directions, and printable cards on demand)', files: ['packets_audio_kit.js', 'syllable_table_en.js', 'packets_check_directions.js', 'packets-print-cards.js'] },
   { from: 'packets-reading-plan.js', how: 'loads optional take-home, results-reader, strand builders, and Guided Reading pathway scripts on demand',
@@ -117,6 +136,8 @@ const RUNTIME = [
   { from: 'packets-manipulatives.js', how: 'adds a script (Word worksheet export and on-demand Read aloud clips)', files: ['packets_docx.js', 'packets_read_aloud_manipulatives.js'] },
   { from: 'packets-math-practice.js', how: 'loads printable lessons and Word worksheets', files: ['packets_docx.js', 'packets_print_di_scripts.js'] },
   { from: 'packets-math-routines.js', how: 'loads optional Word and ZIP exports', files: ['packets_zip.js', 'packets_docx.js'] },
+  { from: 'packets-math-routines.js', how: 'loads an on-device voice for live reading', files: ['kokoro_fast_tts_loader.js'] },
+  { from: 'packets-maze.js', how: 'opens the passage for shared reading or prints a family note', files: ['packet_read_along_builder.js', 'packets_family_note.js'] },
   { from: 'packets-maze.js', how: 'adds a script (Word worksheet export and Direct Instruction Teacher script)', files: ['packets_docx.js', 'packets-print-cards.js'] },
   { from: 'packets-math-placement.js', how: 'adds optional math renderer, lazy secondary spoken-math audio shard index, and Word placement check export on demand', files: ['packets_math_render.js', 'packets_math_secondary_audio_shards/index.js', 'packets_docx.js'] },
   { from: 'packets-stem-suite.js', how: 'lazy-loads local QR encoder on demand when generating standalone STEM lab QR launch codes', files: ['packets_qr_crypto.js'] },
@@ -142,7 +163,10 @@ const RUNTIME = [
     'packets_story_trail_sounds.js', 'packets_story_trail_companion.js', 'packets_story_trail_examples.js',
     'packets_story_trail_vocab_apply.js', 'packets_story_trail_riddles.js', 'packets_story_trail_glossary.js', 'packets_story_trail_listening.js', 'packets_story_trail_listening_ext.js', 'packets_story_trail_passages_ext.js',
     'packets_story_trail_books.js', 'packets_story_trail_readback.js',
-    'packets_story_trail_harbor.js', 'packets_story_trail_companion.js',
+    'packets_story_trail_harbor.js', 'packets_story_trail_worlds.js',
+    'packets_story_trail_packet_shared.js', 'packets_story_trail_packet_early.js',
+    'packets_story_trail_packet_growing.js', 'packets_story_trail_packet_fluent.js',
+    'packets_story_trail_plain_early.js', 'packets_story_trail_plain_growing.js', 'packets_story_trail_plain_fluent.js',
     'packets_story_trail_oren.js', 'packets_story_trail_oren_phonics.js', 'packets_story_trail_oren_vocab.js', 'packets_story_trail_oren_math.js',
     'packets_story_trail_bram.js', 'packets_story_trail_bram_phonics.js', 'packets_story_trail_bram_vocab.js', 'packets_story_trail_bram_math.js',
     'packets_story_trail_tessa.js', 'packets_story_trail_tessa_phonics.js', 'packets_story_trail_tessa_vocab.js', 'packets_story_trail_tessa_math.js',
@@ -257,6 +281,84 @@ function isFile(p) { try { return fs.statSync(path.join(ROOT, p)).isFile(); } ca
 function read(p) { return fs.readFileSync(path.join(ROOT, p), 'utf8'); }
 function fail(msg) { const e = new Error(msg); e.packetsSite = true; throw e; }
 
+// The unified worker lists several independent, opt-in downloads. On a
+// smaller site only ignore literals in an inactive pack (or a cache eviction).
+// A fetch on a different line, even of the same path, must still pass drift.
+function selectedOfflinePacks(files) {
+  const worker = 'packets-offline-sw.js';
+  const inactive = new Set();
+  const optionalTokens = new Set();
+  function readWorker(file) {
+    const text = read(file);
+    const ast = require('acorn').parse(text, { ecmaVersion: 'latest', locations: true });
+    const body = ast.body[0]?.expression?.callee?.body?.body;
+    if (!body) fail('Check pack declarations in ' + file);
+    const vars = new Map(body.flatMap(s => (s.declarations || []).map(d => [d.id.name, d.init])));
+    return { text, body, vars };
+  }
+  function literals(node, name) {
+    // CORE_ASSETS.concat([...]) and plain arrays are the two list formats.
+    const array = node?.callee?.property?.name === 'concat' ? node.arguments[0] : node;
+    if (array?.type !== 'ArrayExpression' || array.elements.some(e => e?.type !== 'Literal' || typeof e.value !== 'string')) {
+      fail('Check the static asset list for ' + name);
+    }
+    return array.elements;
+  }
+  function checkList(node, name, active) {
+    for (const { value, loc } of literals(node, name)) {
+      if (files.has(value)) continue;
+      if (active) fail(worker + ' requires ' + value + ' for ' + name);
+      inactive.add(value);
+      optionalTokens.add(loc.start.line + ':' + loc.start.column);
+    }
+  }
+  const { body, vars } = readWorker(worker);
+  checkList(vars.get('CORE_ASSETS'), 'worker installation', true);
+  checkList(vars.get('TYPING_ASSETS'), 'Typing', files.has('packets-typing.html'));
+  checkList(vars.get('OPEN_ASSETS'), 'Open', files.has('packets-open.html'));
+  checkList(vars.get('STEM_HOST_BASE'), 'lab host', files.has('packets-stem-host.js'));
+  // The single-lab Save button requests stem:<tool-id>, never the entire suite.
+  checkList(vars.get('STEM_SUITE_ASSETS'), 'lab suite', false);
+  const labs = new Set();
+  for (const tool of vars.get('STEM_TOOL_PACKS')?.properties || []) {
+    const page = tool.value.elements?.[0]?.value;
+    if (!/^packets-[\w-]+\.html$/.test(page)) fail('Check the lab page for ' + tool.key.name);
+    if (files.has(page)) {
+      if (!read(page).includes('data-tool-id="' + tool.key.name + '"')) fail('Wrong offline pack for ' + page);
+      labs.add(page);
+    }
+    checkList(tool.value, page, files.has(page));
+  }
+  for (const file of files.keys()) {
+    if (/^packets-[\w-]+\.html$/.test(file) && read(file).includes('data-tool-id="') && !labs.has(file)) fail('Missing offline lab pack for ' + file);
+  }
+  const clear = body.find(s => s.type === 'FunctionDeclaration' && s.id.name === 'clearPackExclusive');
+  for (let branch of clear?.body.body || []) {
+    while (branch?.type === 'IfStatement') {
+      for (const item of branch.consequent.body || []) {
+        const expr = item.expression;
+        if (expr?.type === 'AssignmentExpression' && expr.left.name === 'dropList') {
+          for (const { value, loc } of literals(expr.right, 'cache eviction')) {
+            if (inactive.has(value)) optionalTokens.add(loc.start.line + ':' + loc.start.column);
+          }
+        }
+      }
+      branch = branch.alternate;
+    }
+  }
+  // Unlike the unified worker, the legacy one downloads its entire allowlist
+  // on update. Remove only inactive paths from the copy in the small site.
+  let legacy;
+  if (files.has('packets-stem-sw.js')) {
+    const old = readWorker('packets-stem-sw.js');
+    const list = old.vars.get('ALLOWED_PATHS');
+    const values = literals(list, 'legacy lab updates').map(e => e.value);
+    const kept = values.filter(v => !inactive.has(v));
+    if (kept.length !== values.length) legacy = old.text.slice(0, list.start) + JSON.stringify(kept, null, 2) + old.text.slice(list.end);
+  }
+  return { optionalTokens, legacy };
+}
+
 // What goes in the folder: { files: Map(path -> [reasons]), runtime: [...], external: [...], pages: [...] }
 function plan(options) {
   const opt = options || {};
@@ -272,8 +374,26 @@ function plan(options) {
   let mathStudioRequested = false;
   const add = (p, why) => { if (!files.has(p)) files.set(p, []); files.get(p).push(why); };
   const want = (p, why) => { if (isFile(p)) add(p, why); else missing.push(p + ' (' + why + ')'); };
-  for (const page of pages) {
-    add(page, 'page');
+  // The hub links thousands of clips. Index each folder once per plan, but
+  // copy only the individual paths validated against its public inventory.
+  const audioFolders = new Map();
+  function wantClip(file, meta) {
+    const dir = path.dirname(file);
+    if (!audioFolders.has(dir)) {
+      const names = new Set();
+      for (const item of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+        if (item.isFile()) names.add(item.name);
+      }
+      audioFolders.set(dir, names);
+    }
+    if (audioFolders.get(dir).has(path.basename(file))) add(file, meta);
+    else want(file, meta); // Includes existing symbolic links and keeps missing-file diagnostics.
+  }
+  // Saving Typing also saves its two accessibility reports. Read their
+  // real page dependencies while keeping the requested navigation list intact.
+  const reports = pages.includes('packets-typing.html') ? ['packets-typing-vpat.html', 'packets-vpat.html'] : [];
+  for (const page of new Set([...pages, ...reports])) {
+    want(page, 'page');
     const html = read(page);
     html.split('\n').forEach((ln, i) => {
       for (const m of ln.matchAll(/<(script|link|img|a|source|audio|video|iframe)\b[^>]*?\s(src|href)="([^"]*)"/gi)) {
@@ -297,7 +417,7 @@ function plan(options) {
       want(meta, 'PAE audio inventory');
       for (const { file } of Object.values(JSON.parse(read(meta)).clips)) {
         if (!/^(?:[a-z]{2}\/)?[a-z0-9_-]+\.mp3$/.test(file)) fail('Invalid audio path in ' + meta);
-        want(dir + '/' + file, meta);
+        wantClip(dir + '/' + file, meta);
       }
     }
   }
@@ -309,7 +429,7 @@ function plan(options) {
       if (!/^(?:cat-[a-z0-9-]+-(?:en|es|fr|pt|ar|so)|[a-z0-9-]+-(?:en|es|fr|pt|ar|so)(?:-(?:title|t[1-4]|g[0-2]|act))?)\.mp3$/.test(file)) {
         fail('Invalid audio path in ' + meta + ': ' + file);
       }
-      want('allopedia_audio/' + file, meta);
+      wantClip('allopedia_audio/' + file, meta);
     }
   }
   // Style sheets: url() and @import.
@@ -330,12 +450,12 @@ function plan(options) {
       if (!loadsOf(entry.from) || seenRuntime.has(entry)) continue;
       seenRuntime.add(entry);
       grew = true;
-      const text = read(entry.from);
+      const lines = read(entry.from).split('\n');
       for (const f of entry.files) {
         if (opt.offlineOnly && OFFLINE_OMITTED_RUNTIME_FILES.has(f)) continue;
         if (opt.slimVoices && SLIM_OMITTED_VOICES.has(f)) continue;
         // The first line that names it in code (not in a comment).
-        const line = text.split('\n').findIndex((ln) => !/^\s*(\/\/|\*|\/\*)/.test(ln) && (ln.includes("'" + f + "'") || ln.includes('"' + f + '"'))) + 1;
+        const line = lines.findIndex((ln) => !/^\s*(\/\/|\*|\/\*)/.test(ln) && (ln.includes("'" + f + "'") || ln.includes('"' + f + '"'))) + 1;
         if (!line) fail(entry.from + ' no longer names ' + f + ': read it again and update RUNTIME in dev-tools/build_packets_site.cjs.');
         runtime.push({ file: f, from: entry.from + ':' + line, how: entry.how });
         want(f, entry.from + ':' + line + ' (' + entry.how + ')');
@@ -404,9 +524,12 @@ function plan(options) {
   if (missing.length) fail('A page or script names a file that is not in the repository:\n  ' + missing.join('\n  '));
   for (const p of files.keys()) if (EXCLUDED.some((re) => re.test(p))) fail('Refusing to copy ' + p + ': it matches a private or test path (' + files.get(p)[0] + ').');
   // Drift: a quoted address of a repository file, on a line that is not a comment, in a copied script, that is not copied.
+  const partial = opt.pages && pages.length !== allPages.length && files.has('packets-offline-sw.js')
+    ? selectedOfflinePacks(files) : null;
   const unknown = [];
   for (const p of [...files.keys()].filter((f) => f.endsWith('.js') && !f.startsWith('vendor/') && !/\.min\.js$/.test(f))) {
-    read(p).split('\n').forEach((ln, i) => {
+    const source = (p === 'packets-stem-sw.js' && partial?.legacy) || read(p);
+    source.split('\n').forEach((ln, i) => {
       const code = ln.trim();
       if (/^(\/\/|\*|\/\*)/.test(code)) return;
       for (const m of ln.matchAll(/['"`]([A-Za-z0-9_][\w\-./]*\.(?:js|json|css|svg|png|webp|jpe?g|gif|woff2?|ttf|mp3|wav|ogg|wasm|mjs|data|onnx|txt))['"`]/g)) {
@@ -415,6 +538,7 @@ function plan(options) {
         if (isSubset && /^packets[\w-]*\.html$/.test(v)) continue; // a subset build leaves other pages out
         if (opt.offlineOnly && OFFLINE_OMITTED_RUNTIME_FILES.has(v)) continue;
         if (opt.slimVoices && SLIM_OMITTED_VOICES.has(v)) continue;
+        if (p === 'packets-offline-sw.js' && partial?.optionalTokens.has((i + 1) + ':' + m.index)) continue;
         if (NOT_LOADED[v] || NOT_LOADED[v + '@' + p]) continue;
         // Inside a comment at the end of a line.
         const before = ln.slice(0, m.index);
@@ -424,7 +548,7 @@ function plan(options) {
     });
   }
   if (unknown.length) fail('A copied script names a repository file that is not copied. Add it to RUNTIME if a page loads it, or to NOT_LOADED with the reason:\n  ' + unknown.join('\n  '));
-  return { pages, files, runtime, external: [...external.values()], mathStudio: mathStudioRequested && pages.includes('packets-math-studio.html') };
+  return { pages, files, runtime, ...(partial?.legacy ? { legacyLabWorker: partial.legacy } : {}), external: [...external.values()], mathStudio: mathStudioRequested && pages.includes('packets-math-studio.html') };
 }
 
 function headersText(pages) {
@@ -712,8 +836,10 @@ function build(options) {
     fs.mkdirSync(path.dirname(to), { recursive: true });
     // An optional local Lab build may reuse immutable media from a prior test
     // release. Always compare against the current source, including linked files.
-    if (!opt.reuseMedia || !opt.reuseMedia(src, from, to)) fs.copyFileSync(from, to);
-    const a = fs.readFileSync(from), b = fs.readFileSync(to);
+    const legacy = src === 'packets-stem-sw.js' && p.legacyLabWorker;
+    if (legacy) fs.writeFileSync(to, legacy, { flag: 'wx' });
+    else if (!opt.reuseMedia || !opt.reuseMedia(src, from, to)) fs.copyFileSync(from, to);
+    const a = legacy ? Buffer.from(legacy) : fs.readFileSync(from), b = fs.readFileSync(to);
     if (!a.equals(b)) fail('The copy of ' + src + ' differs from the file.');
     entries.push({ path: dest, bytes: b.length, sha256: sha256(b) });
   };
@@ -747,7 +873,8 @@ function build(options) {
   }
   // Standalone readers linked by the front door participate in both offline
   // verification and route policy, including when building a page subset.
-  const extraHeaderPages = ['allopedia-k3.html', 'pae-study.html', 'pae-library.html'].filter((file) => p.files.has(file));
+  const extraHeaderPages = ['allopedia-k3.html', 'pae-study.html', 'pae-library.html', 'packets-typing-vpat.html', 'packets-vpat.html']
+    .filter((file) => p.files.has(file) && !p.pages.includes(file));
   if (opt.offlineOnly) {
     const offlineMeta = '<meta name="alloflow-offline-only" content="1">';
     let stampedCount = 0;

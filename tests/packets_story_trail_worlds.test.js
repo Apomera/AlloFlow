@@ -750,7 +750,10 @@ describe('Pick a place without changing the lesson', () => {
     const {meta} = require('../dev-tools/story_trail_companion_en.json');
     const lines = Object.entries(trail.COMPANION_LINE_KEYS);
     expect(lines).toHaveLength(74);
-    expect(Object.keys(companion).sort()).toEqual(lines.map(([,key])=>key).sort());
+    // Other companion recordings (biomes, badges, breathing) share this file.
+    const greetingKeys = bank => Object.keys(bank).filter(key => /^(quip|weather|tip):/.test(key));
+    expect(greetingKeys(companion).sort()).toEqual(lines.map(([,key])=>key).sort());
+    expect(Object.keys(meta).sort()).toEqual(greetingKeys(companion).sort());
     for (const [line,key] of lines) {
       expect(meta[key].text).toBe(line);
       expect(companion[key].slice(0,23)).toBe('data:audio/mpeg;base64,');
@@ -764,7 +767,8 @@ describe('Pick a place without changing the lesson', () => {
       const marker='window.AlloPacketStoryTrailVoices=';
       const start=html.indexOf(marker)+marker.length;
       const included=JSON.parse(html.slice(start,html.indexOf(';</script>',start))).companion;
-      expect(Object.keys(included)).toHaveLength(57);
+      expect(greetingKeys(included)).toHaveLength(57);
+      expect(included['retell:first']).toBe(companion['retell:first']);
       expect(Object.keys(included).filter(k=>k.startsWith('tip:'))).toEqual(['tip:bram:phonics']);
       for (const key of Object.keys(included)) expect(included[key]===companion[key]).toBe(true);
     } finally {

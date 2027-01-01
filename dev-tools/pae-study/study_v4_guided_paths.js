@@ -85,6 +85,14 @@
     return node;
   }
 
+  // The activities teach English inside a translated interface. Keep the
+  // surrounding controls and the translated examples in their own languages.
+  function englishText(node) {
+    node.lang = 'en';
+    node.dir = 'ltr';
+    return node;
+  }
+
   function mkBtn(doc, text, onClick, opts) {
     const btn = mk(doc, 'button', text, opts && opts.className);
     btn.type = 'button';
@@ -662,15 +670,15 @@
       : (paths[0] ? paths[0].id : '');
 
     let currentLang = normalizeLangCode(cfg.lang || pathsData.defaultLang || 'en');
-    let glossLang = currentLang !== 'en'
-      ? currentLang
-      : (NON_EN_LANGS.includes(normalizeLangCode(cfg.nativeLang || '')) ? normalizeLangCode(cfg.nativeLang) : 'es');
+    const nativeLang = normalizeLangCode(cfg.nativeLang || '');
+    const defaultGloss = NON_EN_LANGS.includes(nativeLang) ? nativeLang : 'es';
+    let glossLang = currentLang === 'en' ? defaultGloss : currentLang;
 
     let activePathId = defaultPathId;
     const lessonIndexByPath = Object.create(null);
     const completedByPath = Object.create(null);
     const completedTvmUnits = new Set();
-    let activeStepIndex = 0;
+    const stepIndexByPath = Object.create(null);
     let runnerOpen = cfg.startOpen !== false;
     let statusMessage = '';
     const drillFeedbackByKey = Object.create(null);
@@ -679,6 +687,7 @@
     function initPathPointers() {
       for (const p of paths) {
         lessonIndexByPath[p.id] = 0;
+        stepIndexByPath[p.id] = 0;
         completedByPath[p.id] = new Set();
       }
       if (defaultPathId && Number.isInteger(cfg.initialLessonIndex)) {
@@ -696,15 +705,18 @@
       if (paths.some(p => p.id === saved.activePathId)) activePathId = saved.activePathId;
       for (const p of paths) {
         const index = saved.lessonIndexByPath?.[p.id];
-        if (Number.isInteger(index) && p.lessons[index]) lessonIndexByPath[p.id] = index;
+        const validLesson = Number.isInteger(index) && !!p.lessons[index];
+        if (validLesson) lessonIndexByPath[p.id] = index;
+        // Older copies stored a single step for the path that was open.
+        const step = saved.stepIndexByPath?.[p.id] ?? (p.id === saved.activePathId ? saved.activeStepIndex : undefined);
+        if ((validLesson || index === undefined) && Number.isInteger(step) && p.lessons[lessonIndexByPath[p.id]]?.steps?.[step]) {
+          stepIndexByPath[p.id] = step;
+        }
         for (const lesson of p.lessons) {
           if (!completed.has(lesson.id)) continue;
           completedByPath[p.id].add(lesson.id);
           if (lesson.tvmUnitId) completedTvmUnits.add(lesson.tvmUnitId);
         }
-      }
-      if (Number.isInteger(saved.activeStepIndex) && getActiveLesson()?.steps?.[saved.activeStepIndex]) {
-        activeStepIndex = saved.activeStepIndex;
       }
     }
 
@@ -723,8 +735,8 @@
     function getActiveStep() {
       const lesson = getActiveLesson();
       if (!lesson || !Array.isArray(lesson.steps) || !lesson.steps.length) return null;
-      const idx = Math.max(0, Math.min(lesson.steps.length - 1, activeStepIndex));
-      activeStepIndex = idx;
+      const idx = Math.max(0, Math.min(lesson.steps.length - 1, stepIndexByPath[activePathId] || 0));
+      stepIndexByPath[activePathId] = idx;
       return lesson.steps[idx];
     }
 
@@ -743,7 +755,8 @@
         glossLang,
         activePathId,
         activeLessonIndex: lessonIndexByPath[activePathId] || 0,
-        activeStepIndex,
+        activeStepIndex: stepIndexByPath[activePathId] || 0,
+        stepIndexByPath: Object.assign({}, stepIndexByPath),
         lessonIndexByPath: Object.assign({}, lessonIndexByPath),
         completedLessonsByPath,
         completedLessonIds: allCompleted,
@@ -774,7 +787,7 @@
           pathId: pathObj ? pathObj.id : '',
           lessonId: lesson ? lesson.id : '',
           lessonNumber: lesson ? lesson.day : 1,
-          stepNumber: step.stepNumber || (activeStepIndex + 1),
+          stepNumber: step.stepNumber || ((stepIndexByPath[activePathId] || 0) + 1),
           kind: step.kind || '',
           targetSection: step.targetSection || '',
           roleplayId: step.roleplayId || '',
@@ -811,7 +824,7 @@
       const curIdx = lessonIndexByPath[pathObj.id] || 0;
       const nextIdx = curIdx + 1 < totalLessons ? curIdx + 1 : curIdx;
       lessonIndexByPath[pathObj.id] = nextIdx;
-      activeStepIndex = 0;
+      stepIndexByPath[pathObj.id] = 0;
 
       const dayDoneLabel = fmt(s.dayLabel, { n: lesson.day });
       const nextLesson = pathObj.lessons && pathObj.lessons[nextIdx];
@@ -822,7 +835,7 @@
       if (typeof cfg.onCompleteLesson === 'function') {
         cfg.onCompleteLesson(payload);
       }
-      render();
+      render('.pae-gp-runner-title');
       notifyStateChange();
     }
 
@@ -890,33 +903,44 @@
       box.append(headerRow);
 
       const choiceList = mk(doc, 'div', null, 'pae-gp-choice-grid');
-      const selected = drillFeedbackByKey[key];
+      const fb = mk(doc, 'p', '', 'pae-gp-quiz-feedback');
+      fb.setAttribute('role', 'status');
+      fb.setAttribute('aria-live', 'polite');
+      fb.setAttribute('aria-atomic', 'true');
+      // Leave the buttons and status node mounted when a learner answers.
+      // This keeps keyboard focus, expanded hints and the reading position.
+      function showChoice() {
+        const selected = drillFeedbackByKey[key];
+        Array.from(choiceList.children).forEach((btn, index) => {
+          const picked = Boolean(selected && selected.idx === index);
+          btn.setAttribute('aria-pressed', String(picked));
+          btn.classList.toggle('is-correct', picked && selected.correct);
+          btn.classList.toggle('is-retry', picked && !selected.correct);
+        });
+        if (selected) {
+          fb.classList.toggle('is-correct', selected.correct);
+          fb.classList.toggle('is-retry', !selected.correct);
+          fb.textContent = selected.message;
+        }
+      }
       choices.forEach((choice, idx) => {
         const labelText = typeof choice === 'string' ? choice : String(choice && choice.label ? choice.label : '');
-        const isPicked = selected && selected.idx === idx;
         const isRight = idx === answerIndex;
-        let cls = 'pae-gp-btn pae-gp-choice-btn';
-        if (isPicked) cls += isRight ? ' is-correct' : ' is-retry';
         const cBtn = mkBtn(doc, labelText, () => {
           drillFeedbackByKey[key] = {
             idx,
             correct: isRight,
             message: isRight ? (feedbackOk || 'Correct!') : 'Try listening once more and pick another choice.',
           };
-          render();
+          showChoice();
         }, {
-          className: cls,
-          ariaPressed: Boolean(isPicked),
+          className: 'pae-gp-btn pae-gp-choice-btn',
           dataAttrs: { 'quiz-key': key, 'choice-index': idx },
         });
         choiceList.append(cBtn);
       });
-      box.append(choiceList);
-
-      const fb = mk(doc, 'p', selected ? selected.message : '', 'pae-gp-quiz-feedback' + (selected ? (selected.correct ? ' is-correct' : ' is-retry') : ''));
-      fb.setAttribute('role', 'status');
-      fb.setAttribute('aria-live', 'polite');
-      box.append(fb);
+      box.append(choiceList, fb);
+      showChoice();
       parent.append(box);
     }
 
@@ -1214,7 +1238,7 @@
         if (group.childNodes.length) bodyEl.append(group);
       }
 
-      // 11. USCIS Civics Batch (100 questions + 65/20 markers)
+      // General recorded cards have local numbers. Version-specific lists live in the civics studio.
       if (Array.isArray(step.civicsIds) && step.civicsIds.length) {
         const group = mk(doc, 'div', null, 'pae-gp-card-list');
         for (const id of step.civicsIds) {
@@ -1222,14 +1246,13 @@
           if (!item) continue;
           const card = mk(doc, 'article', null, 'pae-gp-item-card pae-gp-civics-card');
           card.setAttribute('data-item-id', 'civics-' + item.id);
-          const badge = item.is6520 ? ' · 65/20 Core' : '';
           card.append(
-            mk(doc, 'h4', '#' + item.id + ': ' + item.q, 'pae-gp-item-title'),
-            mk(doc, 'p', item.topic + badge, 'pae-gp-item-meta')
+            mk(doc, 'h4', item.q, 'pae-gp-item-title'),
+            mk(doc, 'p', 'General civics · ' + item.topic, 'pae-gp-item-meta')
           );
           renderListenPair(card, '', item.q + ' ' + item.a, '', '', activeGloss, s);
           const det = mk(doc, 'details', null, 'pae-gp-details');
-          det.append(mk(doc, 'summary', 'Show official answer'), mk(doc, 'p', item.a));
+          det.append(mk(doc, 'summary', 'Show example answer'), mk(doc, 'p', item.a));
           card.append(det);
           group.append(card);
         }
@@ -1337,13 +1360,14 @@
     shell.setAttribute('aria-labelledby', headingId);
     container.replaceChildren(shell);
 
-    function render() {
+    function render(focusSelector) {
       if (destroyed) return;
       const i18nInfo = resolveGuidedI18n(currentLang, pathsData);
       const s = i18nInfo.strings;
       const activePath = getActivePath();
       const activeLesson = getActiveLesson();
       const activeStep = getActiveStep();
+      const activeStepIndex = stepIndexByPath[activePathId] || 0;
 
       shell.setAttribute('lang', i18nInfo.code);
       shell.setAttribute('dir', i18nInfo.dir);
@@ -1394,9 +1418,8 @@
         const cardBtn = mkBtn(doc, null, () => {
           if (activePathId !== pathObj.id) {
             activePathId = pathObj.id;
-            activeStepIndex = 0;
             statusMessage = '';
-            render();
+            render('.pae-gp-path-card.is-selected');
             notifyStateChange();
           }
         }, {
@@ -1425,9 +1448,7 @@
         const ctaBar = mk(doc, 'div', null, 'pae-gp-cta-bar');
         const startContinueBtn = mkBtn(doc, ctaText, () => {
           runnerOpen = true;
-          render();
-          const runnerHeading = shell.querySelector('.pae-gp-runner-title');
-          if (runnerHeading && typeof runnerHeading.focus === 'function') runnerHeading.focus();
+          render('.pae-gp-runner-title');
           notifyStateChange();
         }, {
           className: 'pae-gp-btn pae-gp-btn-primary pae-gp-cta-btn',
@@ -1450,7 +1471,7 @@
           }
           glossSelect.addEventListener('change', () => {
             glossLang = normalizeLangCode(glossSelect.value);
-            render();
+            render('.pae-gp-select');
             notifyStateChange();
           });
           glossWrap.append(glossLabel, glossSelect);
@@ -1463,6 +1484,7 @@
       const statusEl = mk(doc, 'p', statusMessage, 'pae-gp-status' + (statusMessage ? ' is-visible' : ''));
       statusEl.setAttribute('role', 'status');
       statusEl.setAttribute('aria-live', 'polite');
+      statusEl.id = nextUid('pae-gp-status');
       frag.append(statusEl);
 
       // 3. 12-Lesson Progress Rail (Day 1 - Day 12)
@@ -1486,11 +1508,11 @@
           const dayTxt = fmt(s.dayLabel, { n: lesson.day });
 
           const dayBtn = mkBtn(doc, null, () => {
+            if (lessonIndexByPath[activePath.id] !== idx) stepIndexByPath[activePath.id] = 0;
             lessonIndexByPath[activePath.id] = idx;
-            activeStepIndex = 0;
             runnerOpen = true;
             statusMessage = '';
-            render();
+            render('.pae-gp-runner-title');
             notifyStateChange();
           }, {
             className: 'pae-gp-btn pae-gp-day-btn is-' + stateKey,
@@ -1508,8 +1530,9 @@
             const pos = buttons.indexOf(dayBtn);
             if (pos < 0) return;
             let nextPos = -1;
-            if (ev.key === 'ArrowRight') nextPos = (pos + 1) % buttons.length;
-            else if (ev.key === 'ArrowLeft') nextPos = (pos - 1 + buttons.length) % buttons.length;
+            const forward = i18nInfo.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+            if (ev.key === forward) nextPos = (pos + 1) % buttons.length;
+            else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') nextPos = (pos - 1 + buttons.length) % buttons.length;
             else if (ev.key === 'Home') nextPos = 0;
             else if (ev.key === 'End') nextPos = buttons.length - 1;
             if (nextPos >= 0 && buttons[nextPos]) {
@@ -1539,21 +1562,24 @@
         const runnerTitle = mk(
           doc,
           'h3',
-          fmt(s.dayLabel, { n: activeLesson.day }) + ' · ' + stripDayPrefix(activeLesson.title),
+          fmt(s.dayLabel, { n: activeLesson.day }) + ' · ',
           'pae-gp-runner-title'
         );
+        runnerTitle.append(englishText(mk(doc, 'bdi', stripDayPrefix(activeLesson.title))));
         runnerTitle.id = runnerTitleId;
         runnerTitle.tabIndex = -1;
+        if (statusMessage) runnerTitle.setAttribute('aria-describedby', statusEl.id);
 
         const stepNum = activeStep.stepNumber || (activeStepIndex + 1);
         const stepBadge = mk(doc, 'span', fmt(s.stepOf4, { step: stepNum }), 'pae-gp-step-badge');
         stepBadge.setAttribute('data-gp-step-number', String(stepNum));
+        stepBadge.id = nextUid('pae-gp-step-count');
         runnerHead.append(runnerTitle, stepBadge);
 
         const metaBar = mk(doc, 'div', null, 'pae-gp-runner-meta');
         metaBar.append(
-          mk(doc, 'span', activeLesson.focus, 'pae-gp-focus-text'),
-          mk(doc, 'span', dataIdx.tvmUnits.get(activeLesson.tvmUnitId)?.category || activePath.title, 'pae-gp-tvm-pill')
+          englishText(mk(doc, 'span', activeLesson.focus, 'pae-gp-focus-text')),
+          englishText(mk(doc, 'span', dataIdx.tvmUnits.get(activeLesson.tvmUnitId)?.category || activePath.title, 'pae-gp-tvm-pill'))
         );
 
         // Mini 4-step indicator bar
@@ -1565,8 +1591,8 @@
           const isCur = idx === activeStepIndex;
           const isPrev = idx < activeStepIndex;
           const dotBtn = mkBtn(doc, String(stItem.stepNumber || (idx + 1)), () => {
-            activeStepIndex = idx;
-            render();
+            stepIndexByPath[activePath.id] = idx;
+            render('.pae-gp-step-title');
             notifyStateChange();
           }, {
             className: 'pae-gp-step-dot' + (isCur ? ' is-current' : (isPrev ? ' is-done' : '')),
@@ -1577,14 +1603,19 @@
           stepDots.append(dotBtn);
         });
 
-        const stepHeader = mk(doc, 'div', null, 'pae-gp-step-header');
+        const stepHeader = englishText(mk(doc, 'div', null, 'pae-gp-step-header'));
+        const stepHeading = mk(doc, 'h4', activeStep.title, 'pae-gp-step-title');
+        stepHeading.tabIndex = -1;
+        stepHeading.setAttribute('aria-describedby', stepBadge.id);
         stepHeader.append(
-          mk(doc, 'h4', activeStep.title, 'pae-gp-step-title'),
+          stepHeading,
           mk(doc, 'p', activeStep.prompt, 'pae-gp-step-prompt')
         );
 
         const stepBody = mk(doc, 'div', null, 'pae-gp-step-body');
         renderStepBody(stepBody, activeStep, activeLesson, activePath, i18nInfo);
+        // Mark text only. Reversing the card grid would change the order of choices.
+        stepBody.querySelectorAll('h4, p:not([lang]), details, dl, ul, .pae-gp-choice-btn').forEach(englishText);
 
         // Open Full Activity 1-tap button
         const activityBar = mk(doc, 'div', null, 'pae-gp-activity-bar');
@@ -1605,8 +1636,8 @@
         const navFooter = mk(doc, 'div', null, 'pae-gp-nav-footer');
         const backBtn = mkBtn(doc, s.back, () => {
           if (activeStepIndex > 0) {
-            activeStepIndex -= 1;
-            render();
+            stepIndexByPath[activePath.id] = activeStepIndex - 1;
+            render('.pae-gp-step-title');
             notifyStateChange();
           }
         }, {
@@ -1618,8 +1649,8 @@
 
         if (activeStepIndex < totalSteps - 1) {
           const nextBtn = mkBtn(doc, s.nextStep + ' →', () => {
-            activeStepIndex += 1;
-            render();
+            stepIndexByPath[activePath.id] = activeStepIndex + 1;
+            render('.pae-gp-step-title');
             notifyStateChange();
           }, {
             className: 'pae-gp-btn pae-gp-btn-primary pae-gp-nav-btn pae-gp-next-btn',
@@ -1641,6 +1672,8 @@
       }
 
       shell.replaceChildren(frag);
+      // Initial load and programmatic updates must leave focus with the caller.
+      if (focusSelector) shell.querySelector(focusSelector)?.focus();
     }
 
     function selectPath(pathId, lessonIndex) {
@@ -1648,9 +1681,10 @@
       if (!target) return false;
       activePathId = target.id;
       if (Number.isInteger(lessonIndex) && Array.isArray(target.lessons) && target.lessons.length) {
-        lessonIndexByPath[target.id] = Math.max(0, Math.min(target.lessons.length - 1, lessonIndex));
+        const idx = Math.max(0, Math.min(target.lessons.length - 1, lessonIndex));
+        if (lessonIndexByPath[target.id] !== idx) stepIndexByPath[target.id] = 0;
+        lessonIndexByPath[target.id] = idx;
       }
-      activeStepIndex = 0;
       runnerOpen = true;
       statusMessage = '';
       render();
@@ -1667,9 +1701,10 @@
       notifyStateChange();
     }
 
-    function reset() {
+    function reset(langCode = currentLang) {
+      currentLang = normalizeLangCode(langCode);
+      glossLang = currentLang === 'en' ? defaultGloss : currentLang;
       activePathId = defaultPathId;
-      activeStepIndex = 0;
       runnerOpen = cfg.startOpen !== false;
       statusMessage = '';
       completedTvmUnits.clear();

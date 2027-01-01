@@ -745,7 +745,13 @@
             ],
             "correctAnswer": "A root widening a rock crack",
             "conceptLabel": "land processes",
-            "studyKey": "question-7a22ebe818"
+            "studyKey": "question-7a22ebe818",
+            "optionFeedback": [
+              "The sand is already loose. Is the stream breaking rock or carrying pieces away?",
+              "The grains move to a new place. Look for rock breaking where it sits.",
+              "A growing root pushes the crack wider. It breaks the rock in place, which is weathering.",
+              "The mud has stopped moving. Which choice shows a rock starting to break?"
+            ]
           },
           {
             "type": "mcq",
@@ -758,7 +764,13 @@
             ],
             "correctAnswer": "Loose material moving elsewhere",
             "conceptLabel": "land processes",
-            "studyKey": "question-1ed2b376d3"
+            "studyKey": "question-1ed2b376d3",
+            "optionFeedback": [
+              "Ice can push a crack wider. Has a piece of rock traveled anywhere yet?",
+              "Notice the words “in one place.” What would have to happen for the pieces to leave that spot?",
+              "Resting tells you the trip is over. What happened while the flood carried the soil?",
+              "Erosion carries pieces of rock or soil away. Water, wind and ice can all move them."
+            ]
           },
           {
             "type": "mcq",
@@ -771,7 +783,13 @@
             ],
             "correctAnswer": "Sand settling as water slows",
             "conceptLabel": "land processes",
-            "studyKey": "question-abeff855a6"
+            "studyKey": "question-abeff855a6",
+            "optionFeedback": [
+              "When water slows, it can drop the sand it was carrying. That settling is deposition.",
+              "A root can split rock. What would happen at the end of a grain's trip?",
+              "Watch what the grain does after the wind lets go of it. Has it reached a resting place yet?",
+              "The mud is still on the move. Look for the moment it stops traveling."
+            ]
           },
           {
             "type": "mcq",
@@ -784,7 +802,13 @@
             ],
             "correctAnswer": "Soil type and water input",
             "conceptLabel": "fair models",
-            "studyKey": "question-d721848e2b"
+            "studyKey": "question-d721848e2b",
+            "optionFeedback": [
+              "How much soil moves is what you measure. Should you decide that amount before the test?",
+              "Use the same kind of soil and the same amount of water. Then you can compare what changes when the tray gets steeper.",
+              "Results tell you what happened. What can you set up the same way before you pour any water?",
+              "If the ends stay at the same heights in every trial, how will you change the slope?"
+            ]
           },
           {
             "type": "mcq",
@@ -797,7 +821,13 @@
             ],
             "correctAnswer": "It leaves out parts of real hills",
             "conceptLabel": "fair models",
-            "studyKey": "question-3e13a4c359"
+            "studyKey": "question-3e13a4c359",
+            "optionFeedback": [
+              "A small model can teach you something. Which real features might it miss?",
+              "Picture a rocky hill and a grassy hill. Would one tray show everything about both?",
+              "A tray can show soil moving downhill. Real hills also have things like plant roots and rocks that may be missing from the tray.",
+              "Water can help you see soil move. Think about what a small tray cannot show about a whole hillside."
+            ]
           },
           {
             "type": "shortAnswer",

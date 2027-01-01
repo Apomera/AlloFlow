@@ -6519,18 +6519,18 @@
       "difficulty": "intermediate",
       "prompt": "In a Maine tidal mudflat food web, soft-shell clams filter microscopic phytoplankton from seawater, and migrating shorebirds prey heavily on young clams. If invasive European green crabs drastically reduce the clam population, what short-term ecological shift is most likely?",
       "choices": [
-        "Both phytoplankton and clam-eating shorebirds will double immediately from fewer clams.",
-        "Shorebirds will switch immediately to filtering microscopic phytoplankton with their beaks.",
-        "Green crabs will begin performing photosynthesis to replace missing coastal phytoplankton.",
-        "Phytoplankton numbers may increase while clam-eating shorebirds face sharper food scarcity."
+        "Phytoplankton may decrease, and shorebirds may have less food available.",
+        "Phytoplankton may increase, and shorebirds may have more food available.",
+        "Phytoplankton may decrease, and shorebirds may have more food available.",
+        "Phytoplankton may increase, and shorebirds may have less food available."
       ],
       "answerIndex": 3,
-      "rationale": "Removing filter-feeding clams eases grazing pressure on phytoplankton (allowing algae to rise) while simultaneously stripping away a primary food supply for shorebirds.",
+      "rationale": "Trace each feeding link. With fewer clams, less phytoplankton is filtered out of the water. The same loss of clams leaves less food for shorebirds.",
       "choiceRationales": [
-        "Loss of a staple prey species restricts shorebird food availability rather than doubling their population.",
-        "Shorebird beaks are physically adapted for probing invertebrates, not filter-feeding microscopic algae.",
-        "Crabs are heterotrophic marine animals and cannot carry out photosynthesis like plants or algae.",
-        "Fewer filter-feeding clams reduce grazing on phytoplankton while depriving shorebirds of clam prey."
+        "The birds lose prey, but fewer clams also means less phytoplankton gets eaten.",
+        "More algae in the water cannot replace the young clams these birds eat.",
+        "This reverses both effects. There is less filtering and less clam prey.",
+        "Fewer clams filter the water, and fewer young clams are available to birds."
       ],
       "references": [
         "https://hiset.org/test-takers-prepare/",
@@ -7585,18 +7585,18 @@
       "difficulty": "intermediate",
       "prompt": "To evaluate whether County A’s radio ads boosted seasonal flu vaccination, a student surveys 200 hospital nurses in County A (89% vaccinated) and 200 retired residents in County B (64% vaccinated), concluding the radio ads raised vaccination by 25 percentage points. What is the primary flaw in this conclusion?",
       "choices": [
-        "Sample sizes of 200 residents per county can never be converted into percentages.",
-        "Flu vaccines only work for hospital staff and provide zero protection to retired adults.",
-        "Radio advertisements cannot be measured unless listeners take written spelling exams.",
-        "Occupation and workplace vaccine policies confound the comparison between the two counties."
+        "The student should have compared the numbers vaccinated instead of percentages.",
+        "The two groups should have been sized in proportion to the county populations.",
+        "The difference between the two rates was reported using the wrong unit.",
+        "The groups differ in occupation, which may affect access to vaccination."
       ],
       "answerIndex": 3,
-      "rationale": "Hospital nurses frequently face employer vaccination mandates and on-site clinics, so comparing nurses in County A against retirees in County B confounds county ads with occupation.",
+      "rationale": "The survey found a 25 percentage point gap. It compared nurses in one county with retirees in another. Differences in access or workplace policies could explain some of that gap, so the survey cannot isolate the effect of the ads.",
       "choiceRationales": [
-        "Two hundred people per group easily convert to percentages; the real defect is non-equivalent populations.",
-        "Seasonal influenza vaccines protect older adults as well as healthcare staff, disproving this claim.",
-        "Audience reach can be evaluated with matched random community surveys rather than spelling exams.",
-        "Comparing mandated hospital nurses against general retirees mixes occupational effects with radio advertising."
+        "With 200 people in each group, both counts and percentages show the same pattern.",
+        "A different sample size would still leave nurses in one group and retirees in the other.",
+        "Subtracting 64 percent from 89 percent gives a gap of 25 percentage points.",
+        "Job requirements and access can affect vaccination independently of radio advertising."
       ],
       "references": [
         "https://hiset.org/test-takers-prepare/",
@@ -7831,18 +7831,18 @@
       "difficulty": "intermediate",
       "prompt": "A startup claims its redesigned winter tool battery lasts 40% longer than standard cells after testing just 2 prototype batteries once at 0 degrees Celsius with no control battery tested alongside them. Which revision best strengthens the scientific validity of the test?",
       "choices": [
-        "Paint both prototype batteries bright orange so technicians see them clearly in snow.",
-        "Measure only one battery at warm room temperature to avoid cold-weather voltage dips.",
-        "Test a larger random sample of redesigned and standard control batteries across repeated trials.",
-        "Publish the 40% figure immediately because two prototypes always represent factory averages."
+        "Test more prototypes at 0 °C and compare them with standard cells tested indoors at 20 °C.",
+        "Test the same two prototypes repeatedly at 0 °C and average their run times.",
+        "Test larger random samples of both types side by side at 0 °C in repeated trials.",
+        "Test many standard cells and compare their average with the two original results."
       ],
       "answerIndex": 2,
-      "rationale": "Expanding sample size, including matched standard control batteries under identical 0-degree conditions, and repeating trials control random variation and provide a valid baseline comparison.",
+      "rationale": "A claim of longer life needs a baseline. Test both designs under the same load and temperature. Use multiple batteries of each type and repeat the trials to see how much results vary.",
       "choiceRationales": [
-        "Changing outer plastic casing color affects visual visibility rather than validating scientific battery-runtime statistics.",
-        "Testing a single cell at room temperature abandons both replication and the winter-cold claim being tested.",
-        "Larger samples, matched standard controls, and repeated cold trials directly guard against chance fluke results.",
-        "Two prototypes form far too small a sample to rule out manufacturing quirks or confirm a 40% gain."
+        "The temperature difference could change battery life and confuse the comparison.",
+        "Repetition helps, but this plan still lacks a group of standard batteries.",
+        "The matched conditions, extra batteries and repeated trials make a fair comparison possible.",
+        "A larger comparison group does little to address the tiny sample of prototypes."
       ],
       "references": [
         "https://hiset.org/test-takers-prepare/",
@@ -8733,18 +8733,18 @@
       "difficulty": "intermediate",
       "prompt": "During a year when the Consumer Price Index (overall inflation) rises by 5%, a medical billing clerk receives a 3% annual raise in nominal hourly pay. What happens to the clerk’s real purchasing power?",
       "choices": [
-        "Real purchasing power rises by 8% because both wages and prices grew upward.",
-        "Real purchasing power falls by roughly 2% because prices climbed faster than wages.",
-        "Real purchasing power rises by 3% because consumer inflation never affects paychecks.",
-        "Real purchasing power remains completely unchanged whenever any annual raise is paid."
+        "Purchasing power rises by about 2% because the two rates differ by two points.",
+        "Purchasing power falls by about 2% because prices rose faster than pay.",
+        "Purchasing power rises by about 3% because the raise increased the hourly wage.",
+        "Purchasing power falls by about 5% because the price index rose by that amount."
       ],
       "answerIndex": 1,
-      "rationale": "Real wage change approximates nominal wage growth minus inflation (3% - 5% = -2%), meaning the clerk’s paycheck buys roughly 2% fewer goods and services despite the nominal raise.",
+      "rationale": "A basket that cost $100 now costs $105. Pay that used to be $100 is now $103. The ratio 103 ÷ 105 is about 0.981, a drop of roughly 2% in purchasing power.",
       "choiceRationales": [
-        "Adding 3% plus 5% mistakenly treats rising consumer living costs as extra household income.",
-        "When 5% price inflation outpaces a 3% nominal raise, real purchasing power slips by roughly 2%.",
-        "Ignoring 5% inflation confuses nominal paycheck numbers with what those dollars actually buy.",
-        "A raise preserves real purchasing power only when nominal pay grows at least as fast as inflation."
+        "The size of the gap is close, but the direction is reversed. Prices rose faster.",
+        "Dividing the pay factor by the price factor gives a value below one.",
+        "The raise measures the change in dollars earned before accounting for higher prices.",
+        "This uses the price change alone and leaves out the increase in hourly pay."
       ],
       "references": [
         "https://hiset.org/test-takers-prepare/",

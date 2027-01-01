@@ -19,11 +19,11 @@ const audioBuilder = require('../dev-tools/build_packets_gram_audio.cjs');
 const MP3_URI_RE = /^data:audio\/mpeg;base64,[A-Za-z0-9+/=]{60,}$/;
 
 describe('Grades 6-12 Grammar Item Audio (Vertex Kore)', () => {
-  it('ships valid Vertex Kore MP3 clips for all 276 speakable items plus 96 model/paragraph clips and matches its mirror', () => {
+  it('ships 360 recorded bank items plus 124 model and paragraph clips across all 31 units and matches its mirror', () => {
     const planned = audioBuilder.planUnits();
-    expect(planned.unitCount).toBe(24);
-    expect(planned.paragraphCount).toBe(24);
-    expect(planned.itemCount).toBe(276);
+    expect(planned.unitCount).toBe(31);
+    expect(planned.paragraphCount).toBe(31);
+    expect(planned.itemCount).toBe(360);
 
     const check = audioBuilder.checkModule(planned);
     expect(check.ok).toBe(true);
@@ -31,8 +31,8 @@ describe('Grades 6-12 Grammar Item Audio (Vertex Kore)', () => {
 
     expect(gramAudio.provider).toBe('vertex-gemini');
     expect(gramAudio.voice).toBe('Kore');
-    expect(gramAudio.itemCount).toBe(276);
-    expect(gramAudio.clipCount).toBe(372);
+    expect(gramAudio.itemCount).toBe(planned.itemCount);
+    expect(gramAudio.clipCount).toBe(484);
 
     for (const it of planned.items) {
       const rec = gramAudio.items[it.id];

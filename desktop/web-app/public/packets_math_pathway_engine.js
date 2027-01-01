@@ -3037,7 +3037,7 @@
 
   function resolveExplicitPathwayStep(sources, bank) {
     var src = sources && typeof sources === 'object' ? sources : {};
-    var maxStep = (bank && Array.isArray(bank.MILESTONES)) ? bank.MILESTONES.length : 17;
+    var maxStep = (bank && Array.isArray(bank.MILESTONES)) ? bank.MILESTONES.length : 20;
     var checkInt = function (v) {
       if (v == null || v === '' || typeof v === 'boolean') return 0;
       var n = Number(v);
@@ -3065,16 +3065,16 @@
     var title = String(titleRaw || '').toLowerCase();
     var hay = pid + ' ' + title;
     if (/\bratio-teach\b|^ratio-teach-/.test(pid) || /\bratio teach studio\b/.test(title)) {
-      return { step: 14, label: 'Ratio Teach Studio (' + acc + '% accuracy)' };
+      return { step: 20, label: 'Ratio Teach Studio (' + acc + '% accuracy)' };
     }
     if (/\bcoord-teach\b|^coord-teach-/.test(pid) || /\bcoord(?:inate)?(?: plane)?(?: & slope)? teach studio\b/.test(title)) {
-      return { step: 15, label: 'Coordinate Plane & Slope Teach Studio (' + acc + '% accuracy)' };
+      return { step: 14, label: 'Coordinate Plane & Slope Teach Studio (' + acc + '% accuracy)' };
     }
     if (/\bgeom-teach\b|^geom-teach-/.test(pid) || /\bgeom(?:etry)? teach studio\b/.test(title)) {
-      return { step: 16, label: 'Geometry Teach Studio (' + acc + '% accuracy)' };
+      return { step: 18, label: 'Geometry Teach Studio (' + acc + '% accuracy)' };
     }
     if (/\bdata-teach\b|^data-teach-/.test(pid) || /\bdata(?:,?\s*statistics)?(?:\s*&\s*probability)?\s*(?:teach\s*)?studio\b/.test(title)) {
-      return { step: 17, label: 'Data & Statistics Teach Studio (' + acc + '% accuracy)' };
+      return { step: 19, label: 'Data & Statistics Teach Studio (' + acc + '% accuracy)' };
     }
     if (/^placeval-teach-/.test(pid)) {
       return { step: acc >= 80 ? 4 : 2, label: 'Place Value Teach Studio (' + acc + '% accuracy)' };
@@ -3100,10 +3100,10 @@
     if (/^math-teach-studio-/.test(pid)) {
       return { step: acc >= 80 ? 5 : 1, label: 'Math Teach Studio (' + acc + '% accuracy)' };
     }
-    if (/\bratio-teach\b/.test(hay)) return { step: 14, label: 'Ratio Teach Studio (' + acc + '% accuracy)' };
-    if (/\bcoord-teach\b/.test(hay)) return { step: 15, label: 'Coordinate Plane & Slope Teach Studio (' + acc + '% accuracy)' };
-    if (/\bgeom-teach\b/.test(hay)) return { step: 16, label: 'Geometry Teach Studio (' + acc + '% accuracy)' };
-    if (/\bdata-teach\b/.test(hay)) return { step: 17, label: 'Data & Statistics Teach Studio (' + acc + '% accuracy)' };
+    if (/\bratio-teach\b/.test(hay)) return { step: 20, label: 'Ratio Teach Studio (' + acc + '% accuracy)' };
+    if (/\bcoord-teach\b/.test(hay)) return { step: 14, label: 'Coordinate Plane & Slope Teach Studio (' + acc + '% accuracy)' };
+    if (/\bgeom-teach\b/.test(hay)) return { step: 18, label: 'Geometry Teach Studio (' + acc + '% accuracy)' };
+    if (/\bdata-teach\b/.test(hay)) return { step: 19, label: 'Data & Statistics Teach Studio (' + acc + '% accuracy)' };
     return null;
   }
 
@@ -3119,7 +3119,7 @@
     var acts = scored.map(function (it) { return String(it.activity || '').toLowerCase(); });
 
     var bank = getBank();
-    var maxMsStep = (bank && Array.isArray(bank.MILESTONES)) ? bank.MILESTONES.length : 17;
+    var maxMsStep = (bank && Array.isArray(bank.MILESTONES)) ? bank.MILESTONES.length : 20;
 
     var explicitCsvStep = resolveExplicitPathwayStep({
       pathwayStep: session.pathwayStep || (session.packet && session.packet.pathwayStep),
@@ -4892,6 +4892,41 @@ function createDefaultHsRtiState(bank, startStep, opts) {
     };
   }
 
+  // A familiar activity can suggest a place to practice. Opening it does
+  // not award mastery or create a placement score from a different assignment.
+  function practiceFromMathItems(items, learner, source) {
+    if (!items.length) return null;
+    var steps = {
+      math_sec_data: 19, math_sec_linear: 14, math_sec_ratio: 20, math_sec_rational: 11,
+      math_sec_algebra: 13, math_sec_geometry: 18, manip_base_ten: 2, manip_number_line: 3,
+      manip_area_model: 5, manip_fraction_bars: 7, manip_clock: 9, manip_balance_scale: 10,
+      math_ccc: 1, math_rehearsal: 1, math_computation: 3, missing_number: 10
+    };
+    var lessons = {
+      rat: [11, 11, 8, 8, 11, 12, 20, 20, 16, 16, 16],
+      alg: [20, 14, 12, 12, 10, 13, 13, 15, 15, 17, 17],
+      geo: [14, 14, 14, 18, 18, 18, 18, 19, 18, 19, 19]
+    };
+    function relatedStep(it) {
+      var act = String(it.activity || '').toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(steps, act)) return 0;
+      var id = String(it.itemId || it.id || '').toLowerCase();
+      var unit = /^ms_(rat|alg|geo)_u(\d+)(?:_|-|$)/.exec(id);
+      if (unit && /^math_sec_/.test(act)) return lessons[unit[1]][Number(unit[2]) - 1] || 0;
+      if (act === 'math_sec_linear' && /^sys:/.test(id)) return 15;
+      return steps[act];
+    }
+    var step = relatedStep(items[0]);
+    if (!step || !items.every(function (item) { return relatedStep(item) === step; })) return null;
+    var bank = getBank();
+    if (clampStep(step, bank) !== step) return null;
+    var lesson = bank && bank.getMilestone(step);
+    return {
+      source: source, profile: createProfile({ learnerCode: learner, startStep: step }),
+      summary: 'Opened related practice at Step ' + step + (lesson ? ' · ' + lesson.name : '') + '. Your placement and scores are unchanged.'
+    };
+  }
+
   function importExternalMathResults(rawText) {
     var txt = String(rawText || '').trim();
     if (!txt) return null;
@@ -4939,7 +4974,9 @@ function createDefaultHsRtiState(bank, startStep, opts) {
           math_computation: acc >= 80 ? 6 : 3,
           missing_number: 10,
         };
-        if (!Object.prototype.hasOwnProperty.call(mapStep, firstAct)) return null;
+        if (!Object.prototype.hasOwnProperty.call(mapStep, firstAct)) {
+          return /^math_sec_/.test(firstAct) ? practiceFromMathItems(items, learner, 'result') : null;
+        }
         recStep = mapStep[firstAct];
         reason = 'Auto-placed from ' + firstAct.replace(/_/g, ' ') + ' results (' + acc + '% accuracy) -> Step ' + recStep + '.';
       }
@@ -4958,7 +4995,11 @@ function createDefaultHsRtiState(bank, startStep, opts) {
       var idStep = /^guided-math-pathway-step-(\d{1,2})$/.exec(session.packetId);
       var titleStep = /^Guided Math Pathway \(Step (\d{1,2})\b/.exec(session.title);
       var exact = idStep || titleStep;
-      if (!exact || !session.items.some(function (it) { return it.attempted && !it.practice; })) return null;
+      var scored = session.items.filter(function (it) {
+        return it && it.attempted && !it.practice && it.scored !== false && typeof it.correct === 'boolean';
+      });
+      if (!scored.length) return null;
+      if (!exact) return practiceFromMathItems(scored, session.learner, 'csv');
       var actual = clampStep(Number(exact[1]), getBank());
       if (actual !== Number(exact[1])) return null;
       return {

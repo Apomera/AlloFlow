@@ -62,9 +62,9 @@ describe('Typing Practice backup integrity', () => {
     expect(source).toContain('MAX_BACKUP_FILE_CHARS = 5000000');
     expect(source).toContain('rawBackup.length > MAX_BACKUP_FILE_CHARS');
     expect(source).toContain('var restorePreview =');
-    expect(source).toContain("backupSummary.passages + ' saved passages, '");
-    expect(source).toContain("backupSummary.customDrills + ' custom drills, and '");
-    expect(source).toContain("backupSummary.visualImages + ' visual images. Keyboard layout:");
+    expect(source).toContain("stem.typingpractice.backup_preview");
+    expect(source).toContain(".replace('{sessions}', n).replace('{passages}', backupSummary.passages)");
+    expect(source).toContain(".replace('{drills}', backupSummary.customDrills).replace('{images}', backupSummary.visualImages).replace('{layout}', layoutLabel)");
   });
 
   it('keeps the deployed mirror byte-identical', () => {

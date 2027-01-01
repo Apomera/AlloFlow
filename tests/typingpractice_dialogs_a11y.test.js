@@ -31,10 +31,12 @@ describe('Typing Practice decision and print-message accessibility', () => {
   });
 
   it('routes every decision step through the accessible service', () => {
-    expect(source.match(/askTypingPracticeConfirmation\(/g)).toHaveLength(13);
-    expect(source).toContain("title: isWarmup ? 'Exit warmup?' : 'Save and exit?'");
-    for (const title of [
+    // One definition, one warmup/drill exit and the decisions listed below.
+    expect(source).toContain("title: isWarmup ? __alloT('stem.typingpractice.exit_warm', 'Exit warmup?') : __alloT('stem.typingpractice.exit_title', 'Pause this drill?')");
+    const decisions = [
       'Quit Battle Mode?',
+      'Edit saved text',
+      'Discard saved practice?',
       'Remove custom drill',
       'Remove saved passage',
       'Discard this session?',
@@ -44,7 +46,12 @@ describe('Typing Practice decision and print-message accessibility', () => {
       'Replace saved practice?',
       'Clear all typing practice data?',
       'Are you absolutely sure?',
-    ]) expect(source).toContain(`title: '${title}'`);
+    ];
+    expect(source.match(/askTypingPracticeConfirmation\(/g)).toHaveLength(decisions.length + 2);
+    for (const title of decisions) {
+      const titleExpressions = source.match(/title: (?:__alloT\('[^']+', )?'[^']+'\)?/g);
+      expect(titleExpressions.some(expr => expr.includes("'" + title + "'")), title).toBe(true);
+    }
   });
 
   it('announces print failures non-modally with a visible fallback', () => {

@@ -23965,7 +23965,8 @@
     "language_instructions": "先選擇一個詞語，再將其與對應的譯文配對。",
     "mode_smart": "智慧（圖片與釋義）",
     "mode_mixed": "綜合挑戰",
-    "mixed_instructions": "將每個詞與其釋義、圖片或翻譯配對。"
+    "mixed_instructions": "將每個詞與其釋義、圖片或翻譯配對。",
+    "language_print_instructions": "在每個詞語旁寫出對應翻譯的字母。"
   },
   "probes": {
     "benchmark_battery": "基準探測組合",

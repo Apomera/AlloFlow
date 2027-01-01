@@ -36,22 +36,27 @@ async function axe(page, selector) {
 }
 const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
 
-test('a living animal walks in its habitat and hands over to the evidence model', async ({ page }) => {
+test('a living animal walks in its habitat and keeps the same model for evidence scanning', async ({ page }) => {
   await mount(page, { tab: 'field3d', selected: 'tyrannosaurus' });
   const view = station(page); await ready(view);
   await expect(view).toHaveAttribute('data-dinolab-living', 'tyrannosaurus');
   await view.getByRole('button', { name: 'Walk', exact: true }).click();
+  // The animation pauses automatically when the viewer leaves the viewport.
+  await view.locator('.dinolab-3d-canvas').scrollIntoViewIfNeeded();
   await expect(view.locator('.dinolab-living-readouts dd').first()).toContainText(/^Walking/);
   const a = await frames(view); await expect.poll(() => frames(view)).toBeGreaterThan(a + 5);
   await view.getByRole('button', { name: 'Freeze', exact: true }).click();
   await view.locator('canvas').focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('+');
-  await view.getByRole('button', { name: 'X-ray', exact: true }).click();
-  await expect(view.getByRole('button', { name: 'X-ray', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await view.locator('[data-living-layer="xray"]').click();
+  await expect(view.locator('[data-living-layer="xray"]')).toHaveAttribute('aria-pressed', 'true');
   await view.screenshot({ path: report + '/station-xray.png' });
   expect(await axe(page, '.dinolab-root')).toEqual([]);
-  await page.locator('[data-dinolab-view="evidence"]').click();
-  await expect(page.locator('.dinolab-3d-shell').first()).toBeVisible(); await expect(station(page)).toHaveCount(0);
-  await page.locator('[data-dinolab-view="living"]').click(); await ready(station(page));
+  const canvas = await view.locator('.dinolab-3d-canvas').elementHandle();
+  await page.getByRole('button', { name: 'Step 2 Scan, Ready' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Step 2 Scan, Current' })).toBeVisible();
+  await expect(station(page)).toHaveCount(1);
+  await ready(station(page));
+  expect(await canvas!.evaluate(c => c.isConnected && document.querySelector('.dinolab-3d-canvas') === c)).toBe(true);
   expect(await errors(page)).toEqual([]);
 });
 
@@ -61,7 +66,12 @@ test('reduced motion shows a still pose until the learner asks for movement', as
   const a = await frames(view); await page.waitForTimeout(1200); expect((await frames(view)) - a).toBeLessThan(4);
   await view.getByRole('button', { name: 'Play movement anyway' }).click();
   await view.getByRole('button', { name: 'Walk', exact: true }).click();
+  await expect(view.getByText('Motion is paused by your device preference.')).toHaveCount(0);
+  await expect(view.getByRole('button', { name: 'Pause motion', exact: true })).toBeEnabled();
+  await view.locator('.dinolab-3d-canvas').scrollIntoViewIfNeeded();
   const b = await frames(view); await expect.poll(() => frames(view)).toBeGreaterThan(b + 5);
+  await view.getByRole('button', { name: 'Stop movement', exact: true }).press('Enter');
+  await expect(view.getByText('Motion is paused by your device preference.')).toBeVisible();
   expect(await errors(page)).toEqual([]);
 });
 

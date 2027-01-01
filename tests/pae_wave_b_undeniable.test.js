@@ -298,6 +298,7 @@ describe('PAE Learning Lab Wave B — Undeniable Adult Ed Suite', () => {
 
     // 4. Reopen the learner's copy. Persist only practice data.
     click('save');
+    click('confirm-private-file');
     const savedHtml = await downloads[1].text();
     const reopened = openWaveB({ html: savedHtml });
     expect(reopened.$('diag-gain-panel').hidden).toBe(false);
@@ -371,6 +372,7 @@ describe('PAE Learning Lab Wave B — Undeniable Adult Ed Suite', () => {
     expect(csv).not.toMatch(/MaineSTARS|WIOA|verified mastery|proxy_hours|mastery_pct/i);
 
     click('save');
+    click('confirm-private-file');
     const reopened = openWaveB({ html: await downloads[2].text() });
     expect(reopened.$('tvm-total-hours').textContent).toBe('2 of 26 units reviewed');
     const restored = reopened.$('assigned-playlist-units').querySelector('[data-assigned-unit="tvm-esol-l1-l2"] input');

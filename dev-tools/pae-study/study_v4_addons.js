@@ -78,6 +78,7 @@
     const suf = extra && extra.suffix ? String(extra.suffix) : '';
     node.dataset.uiKey = key;
     node.dataset.uiFallback = fb;
+    if (extra && extra.i18n && !pre && !suf) node.dataset.i18n = key;
     if (pre) node.dataset.uiPrefix = pre;
     else delete node.dataset.uiPrefix;
     if (suf) node.dataset.uiSuffix = suf;
@@ -115,7 +116,7 @@
     btn.type = 'button';
     if (opts && opts.uiKey) {
       const hObj = opts.t ? { t: opts.t } : (opts.helpers || null);
-      uiText(btn, opts.uiKey, text, hObj, { prefix: opts.uiPrefix, suffix: opts.uiSuffix });
+      uiText(btn, opts.uiKey, text, hObj, { prefix: opts.uiPrefix, suffix: opts.uiSuffix, i18n: Boolean(opts.i18n) });
     }
     if (opts && opts.ariaLabel) btn.setAttribute('aria-label', opts.ariaLabel);
     if (opts && opts.ariaPressed !== undefined) btn.setAttribute('aria-pressed', String(Boolean(opts.ariaPressed)));
@@ -1931,6 +1932,68 @@
     };
   }
 
+  // Both career exams are mounted together. Mounting or switching a tab
+  // must not consume an unseen attempt or submit a blank practice test.
+  function practiceCountdown(container, helpers, seconds, onFinish) {
+    const win = getWin(container);
+    const doc = getDoc(container);
+    let remainingSec = seconds;
+    let interval = null;
+    let paused = false;
+    const pill = mk(doc, 'span', '', 'pae-timer-pill');
+    const hint = mk(doc, 'small', 'The timer starts with your first answer or when you select Start Timer.');
+    const button = mkBtn(doc, 'Start Timer', () => {
+      if (interval !== null) {
+        pause();
+      } else {
+        paused = false;
+        start();
+      }
+    });
+
+    function showTime() {
+      pill.textContent = 'Time Left: ' + formatMmSs(remainingSec);
+    }
+    function stop() {
+      if (interval !== null) win.clearInterval(interval);
+      interval = null;
+    }
+    function pause() {
+      stop();
+      paused = true;
+      button.textContent = 'Resume Timer';
+    }
+    function start() {
+      if (!win || interval !== null || paused || button.hidden) return;
+      hint.hidden = true;
+      button.textContent = 'Pause Timer';
+      interval = win.setInterval(() => {
+        if (doc.visibilityState === 'hidden' || container.closest('[hidden], details:not([open])') || helpers.isTourPreview?.()) return;
+        remainingSec = Math.max(0, remainingSec - 1);
+        showTime();
+        if (!remainingSec) onFinish();
+      }, 1000);
+    }
+    function reset(value) {
+      stop();
+      paused = false;
+      remainingSec = value;
+      button.hidden = hint.hidden = false;
+      button.textContent = 'Start Timer';
+      showTime();
+    }
+    function finish() {
+      stop();
+      button.hidden = hint.hidden = true;
+    }
+    showTime();
+    return {
+      pill, hint, button, start, reset, finish, stop,
+      get paused() { return paused; },
+      get remainingSec() { return remainingSec; },
+    };
+  }
+
   function mountCasasSimulator(container, casasData, helpers) {
     if (!container) throw new Error('mountCasasSimulator requires a container element.');
     const doc = getDoc(container);
@@ -1949,31 +2012,8 @@
     let answers = Object.create(null);
     let struck = Object.create(null);
     let submitted = false;
-    let paused = false;
-    let remainingSec = ((forms[activeFormKey] && forms[activeFormKey].timeLimitMin) || 25) * 60;
-    let timerId = null;
     let lastReport = null;
-
-    function stopTimer() {
-      if (timerId && win) {
-        win.clearInterval(timerId);
-        timerId = null;
-      }
-    }
-
-    function startTimer() {
-      stopTimer();
-      if (!win || submitted || paused) return;
-      timerId = win.setInterval(() => {
-        if (paused || submitted) return;
-        remainingSec = Math.max(0, remainingSec - 1);
-        timerPill.textContent = 'Time Left: ' + formatMmSs(remainingSec);
-        if (remainingSec === 0) {
-          stopTimer();
-          submitForm();
-        }
-      }, 1000);
-    }
+    const clock = practiceCountdown(container, h, ((forms[activeFormKey] && forms[activeFormKey].timeLimitMin) || 25) * 60, submitForm);
 
     const shell = mk(doc, 'section', null, 'pae-v4-shell pae-casas-shell');
     const headingId = nextUid('pae-casas-heading');
@@ -2005,18 +2045,10 @@
 
     const topbar = mk(doc, 'div', null, 'pae-casas-topbar');
     const progressPill = mk(doc, 'span', '', 'pae-progress-pill');
-    const timerPill = mk(doc, 'span', 'Time Left: ' + formatMmSs(remainingSec), 'pae-timer-pill');
     const topbarActions = mk(doc, 'div', null, 'actions');
-    const pauseBtn = mkBtn(doc, 'Pause Timer', () => {
-      paused = !paused;
-      pauseBtn.textContent = paused ? 'Resume Timer' : 'Pause Timer';
-      pauseBtn.setAttribute('aria-pressed', String(paused));
-      if (paused) stopTimer();
-      else startTimer();
-    }, { ariaPressed: false });
     const submitTopBtn = mkBtn(doc, 'Finish & Score Practice', () => submitForm());
-    topbarActions.append(pauseBtn, submitTopBtn);
-    topbar.append(progressPill, timerPill, topbarActions);
+    topbarActions.append(clock.button, submitTopBtn);
+    topbar.append(progressPill, clock.pill, topbarActions, clock.hint);
 
     const stage = mk(doc, 'div', null, 'pae-v4-shell');
     const toolkitHost = mk(doc, 'div', null, 'pae-toolkit-host');
@@ -2186,7 +2218,6 @@
 
       const answeredCount = Object.keys(answers).length;
       progressPill.textContent = 'Item ' + (currentIdx + 1) + ' of ' + items.length + ' · ' + answeredCount + ' answered';
-      timerPill.textContent = 'Time Left: ' + formatMmSs(remainingSec);
 
       if (submitted) {
         renderReport();
@@ -2269,6 +2300,7 @@
         radio.value = String(cIdx);
         radio.checked = answers[item.id] === cIdx;
         radio.addEventListener('change', () => {
+          clock.start();
           answers[item.id] = cIdx;
           if (struckSet.has(cIdx)) {
             struckSet.delete(cIdx);
@@ -2426,7 +2458,7 @@
       if (submitted) return lastReport;
       submitted = true;
       stopCasasAudio();
-      stopTimer();
+      clock.finish();
       renderStage();
       return lastReport;
     }
@@ -2440,20 +2472,15 @@
       struck = Object.create(null);
       if (casasToolkit && typeof casasToolkit.reset === 'function') casasToolkit.reset();
       submitted = false;
-      paused = false;
       lastReport = null;
-      remainingSec = (Number(forms[key].timeLimitMin) || 25) * 60;
-      pauseBtn.textContent = 'Pause Timer';
-      pauseBtn.setAttribute('aria-pressed', 'false');
+      clock.reset((Number(forms[key].timeLimitMin) || 25) * 60);
       for (const [k, btn] of Object.entries(formButtons)) {
         btn.setAttribute('aria-pressed', String(k === activeFormKey));
       }
       renderStage();
-      startTimer();
     }
 
     renderStage();
-    startTimer();
 
     return {
       selectForm,
@@ -2461,7 +2488,7 @@
       reset: () => selectForm(activeFormKey),
       cleanup: () => {
         stopCasasAudio();
-        stopTimer();
+        clock.stop();
       },
       getState() {
         return {
@@ -2469,8 +2496,8 @@
           currentIdx,
           answeredCount: Object.keys(answers).length,
           submitted,
-          paused,
-          remainingSec,
+          paused: clock.paused,
+          remainingSec: clock.remainingSec,
           lastReport,
         };
       },
@@ -2494,9 +2521,7 @@
     let struck = Object.create(null);
     let flagged = new Set();
     let submitted = false;
-    let paused = false;
-    let remainingSec = totalSecondsInit;
-    let timerId = null;
+    const clock = practiceCountdown(container, h, totalSecondsInit, submitExam);
     let lastSummary = null;
     let activeExamAudio = null;
     let activeExamContext = null;
@@ -2641,27 +2666,6 @@
       }
     }
 
-    function stopTimer() {
-      if (timerId && win) {
-        win.clearInterval(timerId);
-        timerId = null;
-      }
-    }
-
-    function startTimer() {
-      stopTimer();
-      if (!win || submitted || paused) return;
-      timerId = win.setInterval(() => {
-        if (paused || submitted) return;
-        remainingSec = Math.max(0, remainingSec - 1);
-        timerPill.textContent = 'Time Left: ' + formatMmSs(remainingSec);
-        if (remainingSec === 0) {
-          stopTimer();
-          submitExam();
-        }
-      }, 1000);
-    }
-
     const shell = mk(doc, 'section', null, 'pae-v4-shell pae-cred-shell');
     const headingId = nextUid('pae-cred-heading');
     shell.setAttribute('aria-labelledby', headingId);
@@ -2681,18 +2685,10 @@
 
     const topbar = mk(doc, 'div', null, 'pae-cred-topbar');
     const progressPill = mk(doc, 'span', '', 'pae-progress-pill');
-    const timerPill = mk(doc, 'span', 'Time Left: ' + formatMmSs(remainingSec), 'pae-timer-pill');
     const topActions = mk(doc, 'div', null, 'actions');
-    const pauseBtn = mkBtn(doc, 'Pause Timer', () => {
-      paused = !paused;
-      pauseBtn.textContent = paused ? 'Resume Timer' : 'Pause Timer';
-      pauseBtn.setAttribute('aria-pressed', String(paused));
-      if (paused) stopTimer();
-      else startTimer();
-    }, { ariaPressed: false });
     const submitTopBtn = mkBtn(doc, 'Submit Exam', () => submitExam());
-    topActions.append(pauseBtn, submitTopBtn);
-    topbar.append(progressPill, timerPill, topActions);
+    topActions.append(clock.button, submitTopBtn);
+    topbar.append(progressPill, clock.pill, topActions, clock.hint);
 
     const paletteNav = mk(doc, 'div', null, 'pae-cred-palette');
     paletteNav.setAttribute('role', 'group');
@@ -2742,7 +2738,6 @@
       const answeredCount = Object.keys(answers).length;
       progressPill.textContent = 'Question ' + (currentIdx + 1) + ' of ' + items.length +
         ' · ' + answeredCount + ' answered · ' + flagged.size + ' flagged';
-      timerPill.textContent = 'Time Left: ' + formatMmSs(remainingSec);
       renderPalette();
 
       if (submitted) {
@@ -2790,6 +2785,7 @@
         radio.value = String(cIdx);
         radio.checked = answers[item.id] === cIdx;
         radio.addEventListener('change', () => {
+          clock.start();
           answers[item.id] = cIdx;
           if (struckSet.has(cIdx)) {
             struckSet.delete(cIdx);
@@ -2968,7 +2964,7 @@
       if (submitted) return lastSummary;
       submitted = true;
       stopExamAudio();
-      stopTimer();
+      clock.finish();
       renderStage();
       return lastSummary;
     }
@@ -2981,17 +2977,12 @@
       flagged.clear();
       if (examToolkit && typeof examToolkit.reset === 'function') examToolkit.reset();
       submitted = false;
-      paused = false;
       lastSummary = null;
-      remainingSec = totalSecondsInit;
-      pauseBtn.textContent = 'Pause Timer';
-      pauseBtn.setAttribute('aria-pressed', 'false');
+      clock.reset(totalSecondsInit);
       renderStage();
-      startTimer();
     }
 
     renderStage();
-    startTimer();
 
     return {
       goTo,
@@ -3000,7 +2991,7 @@
       reset,
       cleanup: () => {
         stopExamAudio();
-        stopTimer();
+        clock.stop();
       },
       getState() {
         return {
@@ -3010,8 +3001,8 @@
           answeredCount: Object.keys(answers).length,
           flaggedIds: Array.from(flagged),
           submitted,
-          paused,
-          remainingSec,
+          paused: clock.paused,
+          remainingSec: clock.remainingSec,
           lastSummary,
         };
       },
@@ -3258,8 +3249,8 @@
     let activeCategory = 'all';
     let currentIdx = 0;
     let slowMode = false;
-    let marks = Object.create(null);
-    let pickedMap = Object.create(null);
+    // The library owns the answer map even before this tab is mounted.
+    const pickedMap = h.picks || Object.create(null);
     let activeAudio = null;
     let activeContext = null;
     let activeSource = null;
@@ -3376,15 +3367,17 @@
     container.replaceChildren(shell);
 
     function getState() {
-      const completed = Object.keys(marks).length;
-      const correct = Object.values(marks).filter(Boolean).length;
+      const tried = item => Number.isInteger(pickedMap[item.id]);
+      const matched = item => tried(item) && pickedMap[item.id] === item.answerIndex;
+      const completed = allItems.filter(tried).length;
+      const correct = allItems.filter(matched).length;
       const byCategory = Object.create(null);
       for (const cat of ['money', 'clock', 'calendar', 'transit', 'dosage']) {
         const pool = allItems.filter(it => it.category === cat);
         byCategory[cat] = {
           total: pool.length,
-          completed: pool.filter(it => typeof marks[it.id] === 'boolean').length,
-          correct: pool.filter(it => marks[it.id] === true).length,
+          completed: pool.filter(tried).length,
+          correct: pool.filter(matched).length,
         };
       }
       return { total: allItems.length, completed, correct, byCategory, activeCategory, currentIdx, slowMode };
@@ -3509,7 +3502,6 @@
         if (alreadyPicked === cIdx) cls.push(cIdx === item.answerIndex ? 'is-correct' : 'is-wrong');
         const cBtn = mkBtn(doc, (letters[cIdx] || String(cIdx + 1)) + '. ' + String(choiceText), () => {
           pickedMap[item.id] = cIdx;
-          marks[item.id] = cIdx === item.answerIndex;
           updateProgress();
           for (const b of choicesWrap.querySelectorAll('button.pae-num-choice-btn')) {
             const idx = Number(b.dataset.choiceIdx);
@@ -3517,7 +3509,7 @@
             b.classList.toggle('is-wrong', idx === cIdx && idx !== item.answerIndex);
           }
           renderFeedback(cIdx);
-          if (typeof h.onChange === 'function') h.onChange(getState());
+          if (typeof h.onChange === 'function') h.onChange(getState(), item.id);
         }, { className: cls.join(' ') });
         cBtn.dataset.choiceIdx = String(cIdx);
         choicesWrap.append(cBtn);
@@ -3566,8 +3558,7 @@
       activeCategory = 'all';
       currentIdx = 0;
       slowMode = false;
-      marks = Object.create(null);
-      pickedMap = Object.create(null);
+      for (const id of Object.keys(pickedMap)) delete pickedMap[id];
       renderFilters();
       renderStage();
     }
@@ -4084,12 +4075,20 @@
   function mountPronunciationLab(container, pairsInput, helpers) {
     if (!container) throw new Error('mountPronunciationLab requires a container element.');
     const doc = getDoc(container);
+    const win = getWin(container);
     const pairs = Array.isArray(pairsInput) ? pairsInput.filter(Boolean) : [];
     const h = helpers && typeof helpers === 'object' ? helpers : {};
 
     let currentIdx = 0;
-    let earMarks = Object.create(null);
+    const earMarks = h.earMarks || Object.create(null);
     let voiceCompare = null;
+    let blindTarget = '';
+    let blindAnswered = false;
+    let blindPicked = '';
+    let blindScore = 0;
+    let blindTotal = 0;
+    let blindStreak = 0;
+    let blindBestStreak = 0;
 
     const shell = mk(doc, 'div', null, 'pae-pron-shell');
     const headRow = mk(doc, 'div', null, 'score-heading');
@@ -4111,6 +4110,9 @@
     });
     sel.addEventListener('change', () => {
       currentIdx = Number(sel.value) || 0;
+      blindTarget = '';
+      blindAnswered = false;
+      blindPicked = '';
       renderPair();
     });
     pickerRow.append(selLbl, sel);
@@ -4125,6 +4127,12 @@
       return safe ? ('./pae_bridge_audio/pron-' + safe + '.mp3') : '';
     }
 
+    function wordClipUrl(pair, side) {
+      const safe = String(pair && pair.id || '').replace(/[^a-z0-9_-]/gi, '');
+      const suf = String(side || '').toLowerCase() === 'b' ? 'b' : 'a';
+      return safe ? ('./pae_bridge_audio/pron-' + safe + '-' + suf + '.mp3') : '';
+    }
+
     function playPair(pair, slow, onDone) {
       const url = clipUrl(pair);
       if (typeof h.playItemAudio === 'function' && url) {
@@ -4132,6 +4140,36 @@
       } else if (typeof onDone === 'function') {
         onDone();
       }
+    }
+
+    function playWord(pair, side, onDone) {
+      const normSide = String(side || '').toUpperCase() === 'B' ? 'B' : 'A';
+      const url = wordClipUrl(pair, normSide);
+      const spoken = normSide === 'B' ? String(pair.wordB || '') : String(pair.wordA || '');
+      if (typeof h.playItemAudio === 'function' && url) {
+        h.playItemAudio(url, spoken, { slow: false, rate: 1, item: pair, wordSide: normSide, onEnd: onDone });
+        return;
+      }
+      try {
+        if (win && win.speechSynthesis && typeof win.SpeechSynthesisUtterance === 'function' && spoken) {
+          win.speechSynthesis.cancel();
+          const u = new win.SpeechSynthesisUtterance(spoken);
+          u.lang = 'en-US';
+          u.rate = 0.95;
+          if (typeof onDone === 'function') {
+            u.onend = onDone;
+            u.onerror = onDone;
+          }
+          win.speechSynthesis.speak(u);
+          return;
+        }
+      } catch (_) {}
+      if (typeof onDone === 'function') onDone();
+    }
+
+    function pickRandomSide() {
+      const r = typeof h.randomFn === 'function' ? Number(h.randomFn()) : Math.random();
+      return r < 0.5 ? 'A' : 'B';
     }
 
     voiceCompare = createVoiceCompareWidget(vcHost, { label: pairs[0]?.contrast || 'Pronunciation' });
@@ -4142,6 +4180,12 @@
         completed: Object.keys(earMarks).length,
         correct: Object.values(earMarks).filter(Boolean).length,
         currentIdx,
+        blindScore,
+        blindTotal,
+        blindStreak,
+        blindBestStreak,
+        blindTarget,
+        blindAnswered,
       };
     }
 
@@ -4157,12 +4201,34 @@
       sel.value = String(currentIdx);
       posEl.textContent = 'Pair ' + (currentIdx + 1) + ' of ' + pairs.length + ' · ' + pair.contrast;
 
+      // Dual-Word Minimal-Pair Cards with Hear Word A / Hear Word B studio buttons
       const wordsBox = mk(doc, 'div', null, 'pae-pron-words');
-      wordsBox.append(
-        mk(doc, 'div', 'A · ' + pair.wordA, 'pae-pron-word-pill'),
-        mk(doc, 'span', 'vs', 'small'),
-        mk(doc, 'div', 'B · ' + pair.wordB, 'pae-pron-word-pill')
-      );
+
+      const cardA = mk(doc, 'div', null, 'pae-pron-word-card');
+      cardA.append(mk(doc, 'div', 'A · ' + pair.wordA, 'pae-pron-word-pill'));
+      const hearABtn = mkBtn(doc, '', () => playWord(pair, 'A'), { className: 'pae-pron-word-btn pae-pron-word-a-btn' });
+      hearABtn.dataset.audioUrl = wordClipUrl(pair, 'A');
+      hearABtn.dataset.wordSide = 'A';
+      const icoA = mk(doc, 'span', '🔊 ', 'pae-pron-ico');
+      icoA.setAttribute('aria-hidden', 'true');
+      const lblA = mk(doc, 'span', 'Hear Word A', 'pae-pron-hear-lbl');
+      uiText(lblA, 'pronHearA', 'Hear Word A', h, { i18n: true });
+      hearABtn.append(icoA, lblA);
+      cardA.append(hearABtn);
+
+      const cardB = mk(doc, 'div', null, 'pae-pron-word-card');
+      cardB.append(mk(doc, 'div', 'B · ' + pair.wordB, 'pae-pron-word-pill'));
+      const hearBBtn = mkBtn(doc, '', () => playWord(pair, 'B'), { className: 'pae-pron-word-btn pae-pron-word-b-btn' });
+      hearBBtn.dataset.audioUrl = wordClipUrl(pair, 'B');
+      hearBBtn.dataset.wordSide = 'B';
+      const icoB = mk(doc, 'span', '🔊 ', 'pae-pron-ico');
+      icoB.setAttribute('aria-hidden', 'true');
+      const lblB = mk(doc, 'span', 'Hear Word B', 'pae-pron-hear-lbl');
+      uiText(lblB, 'pronHearB', 'Hear Word B', h, { i18n: true });
+      hearBBtn.append(icoB, lblB);
+      cardB.append(hearBBtn);
+
+      wordsBox.append(cardA, mk(doc, 'span', 'vs', 'small pae-pron-vs'), cardB);
 
       const tipEl = mk(doc, 'p', 'Mouth & tongue tip: ' + pair.tip, 'small');
       const sentEl = mk(doc, 'p', 'Practice sentence: “' + pair.sentence + '”', 'big-sentence');
@@ -4174,6 +4240,96 @@
       slowBtn.dataset.audioUrl = clipUrl(pair);
       audioRow.append(listenBtn, slowBtn);
 
+      // Phase 22: Randomized Blind Ear-Discrimination Quiz
+      const blindBox = mk(doc, 'section', null, 'pae-pron-blind-box');
+      const blindHead = mk(doc, 'div', null, 'score-heading');
+      const blindPromptEl = mk(doc, 'strong', 'Which word did you hear?', 'pae-pron-blind-prompt');
+      uiText(blindPromptEl, 'pronBlindPrompt', 'Which word did you hear?', h, { i18n: true });
+      const blindScoreEl = mk(doc, 'span', '', 'count pae-pron-blind-score');
+      blindHead.append(blindPromptEl, blindScoreEl);
+
+      const blindActions = mk(doc, 'div', null, 'actions');
+      const blindChoicesWrap = mk(doc, 'div', null, 'actions pae-pron-blind-choices');
+      const blindFb = mk(doc, 'p', '', 'pae-num-fb pae-pron-blind-fb');
+      blindFb.setAttribute('role', 'status');
+      blindFb.setAttribute('aria-live', 'polite');
+
+      function updateBlindScoreText() {
+        blindScoreEl.textContent = 'Blind Ear: ' + blindScore + '/' + blindTotal + ' · Streak: ' + blindStreak;
+      }
+
+      function syncBlindUi() {
+        updateBlindScoreText();
+        const ready = Boolean(blindTarget);
+        for (const btn of blindChoicesWrap.querySelectorAll('button.pae-pron-blind-choice')) {
+          const side = btn.dataset.blindChoice;
+          btn.disabled = !ready || blindAnswered;
+          btn.classList.toggle('is-correct', blindAnswered && side === blindTarget);
+          btn.classList.toggle('is-wrong', blindAnswered && side === blindPicked && side !== blindTarget);
+        }
+        nextMysteryBtn.hidden = !blindAnswered;
+      }
+
+      function startMystery(forceNew) {
+        if (forceNew || !blindTarget || blindAnswered) {
+          blindTarget = pickRandomSide();
+          blindAnswered = false;
+          blindPicked = '';
+          blindFb.hidden = true;
+          blindFb.textContent = '';
+        }
+        playWord(pair, blindTarget);
+        syncBlindUi();
+      }
+
+      const playMysteryBtn = mkBtn(doc, 'Play Mystery Word', () => startMystery(false), {
+        className: 'primary pae-pron-blind-play-btn',
+        uiKey: 'pronBlindPlay',
+        i18n: true,
+        helpers: h,
+      });
+      const nextMysteryBtn = mkBtn(doc, 'Next Mystery Word', () => startMystery(true), {
+        className: 'pae-pron-blind-next-btn',
+        uiKey: 'pronBlindNext',
+        i18n: true,
+        helpers: h,
+      });
+      nextMysteryBtn.hidden = !blindAnswered;
+      blindActions.append(playMysteryBtn, nextMysteryBtn);
+
+      for (const side of ['A', 'B']) {
+        const word = side === 'A' ? pair.wordA : pair.wordB;
+        const b = mkBtn(doc, 'Word ' + side + ': ' + word, () => {
+          if (!blindTarget || blindAnswered) return;
+          blindAnswered = true;
+          blindPicked = side;
+          blindTotal += 1;
+          const ok = side === blindTarget;
+          if (ok) {
+            blindScore += 1;
+            blindStreak += 1;
+            if (blindStreak > blindBestStreak) blindBestStreak = blindStreak;
+          } else {
+            blindStreak = 0;
+          }
+          const actualWord = blindTarget === 'A' ? pair.wordA : pair.wordB;
+          blindFb.hidden = false;
+          blindFb.className = 'pae-num-fb pae-pron-blind-fb' + (ok ? '' : ' is-wrong');
+          blindFb.textContent = ok
+            ? ('Correct! You heard Word ' + blindTarget + ' (“' + actualWord + '”). ' + pair.tip)
+            : ('Listen again — the mystery word was Word ' + blindTarget + ' (“' + actualWord + '”). ' + pair.tip);
+          syncBlindUi();
+          if (typeof h.onChange === 'function') h.onChange(getState());
+        }, { className: 'pae-num-choice-btn pae-pron-blind-choice', disabled: !blindTarget || blindAnswered });
+        b.dataset.blindChoice = side;
+        blindChoicesWrap.append(b);
+      }
+
+      if (!blindAnswered) blindFb.hidden = true;
+      blindBox.append(blindHead, blindActions, blindChoicesWrap, blindFb);
+      syncBlindUi();
+
+      // Existing Sentence Ear-Training Check (100% preserved for backwards compatibility)
       const earBox = mk(doc, 'div', null, 'pae-pron-ear');
       earBox.append(mk(doc, 'strong', 'Ear-Training Check: ' + pair.earPrompt));
       const earBtns = mk(doc, 'div', null, 'actions');
@@ -4182,11 +4338,16 @@
       earFb.setAttribute('aria-live', 'polite');
       earFb.hidden = true;
 
+      const previous = earMarks[pair.id];
+      const chosen = typeof previous === 'boolean' ? (previous ? pair.earTarget : (pair.earTarget === 'A' ? 'B' : 'A')) : '';
       for (const side of ['A', 'B']) {
         const word = side === 'A' ? pair.wordA : pair.wordB;
         const b = mkBtn(doc, side + ': ' + word, () => {
           const ok = side === pair.earTarget;
-          earMarks[pair.id] = ok;
+          if (!h.isTourPreview?.()) earMarks[pair.id] = ok;
+          for (const choice of earBtns.querySelectorAll('[data-ear-side]')) {
+            choice.setAttribute('aria-pressed', String(choice.dataset.earSide === side));
+          }
           earFb.hidden = false;
           earFb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
           const targetWord = pair.earTarget === 'A' ? pair.wordA : pair.wordB;
@@ -4195,9 +4356,10 @@
             : ('Listen again — the target word is ' + pair.earTarget + ' (“' + targetWord + '”). ' + pair.tip);
           const nextSt = getState();
           scoreEl.textContent = nextSt.completed + ' of ' + nextSt.total + ' ear checks (' + nextSt.correct + ' correct)';
-          if (typeof h.onChange === 'function') h.onChange(nextSt);
+          if (!h.isTourPreview?.() && typeof h.onChange === 'function') h.onChange(nextSt, pair.id);
         }, { className: 'pae-num-choice-btn pae-pron-ear-btn' });
         b.dataset.earSide = side;
+        b.setAttribute('aria-pressed', String(chosen === side));
         earBtns.append(b);
       }
       earBox.append(earBtns, earFb);
@@ -4208,6 +4370,9 @@
           if (currentIdx > 0) {
             if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
             currentIdx -= 1;
+            blindTarget = '';
+            blindAnswered = false;
+            blindPicked = '';
             renderPair();
           }
         }, { disabled: currentIdx === 0, uiKey: 'studioPrev', helpers: h }),
@@ -4215,12 +4380,15 @@
           if (currentIdx < pairs.length - 1) {
             if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
             currentIdx += 1;
+            blindTarget = '';
+            blindAnswered = false;
+            blindPicked = '';
             renderPair();
           }
         }, { disabled: currentIdx >= pairs.length - 1, className: currentIdx < pairs.length - 1 ? 'primary' : '', uiKey: 'studioNext', helpers: h })
       );
 
-      stage.append(wordsBox, tipEl, sentEl, audioRow, earBox, nav);
+      stage.append(wordsBox, tipEl, sentEl, audioRow, blindBox, earBox, nav);
       if (voiceCompare) {
         voiceCompare.setPrompt({
           label: pair.wordA + ' / ' + pair.wordB,
@@ -4230,23 +4398,40 @@
     }
 
     function reset() {
-      earMarks = Object.create(null);
+      for (const id of Object.keys(earMarks)) delete earMarks[id];
       currentIdx = 0;
+      blindTarget = '';
+      blindAnswered = false;
+      blindPicked = '';
+      blindScore = 0;
+      blindTotal = 0;
+      blindStreak = 0;
+      blindBestStreak = 0;
       if (voiceCompare) voiceCompare.reset();
       renderPair();
     }
 
     renderPair();
     return {
-      goTo(idx) { currentIdx = Math.max(0, Math.min(pairs.length - 1, Number(idx) || 0)); renderPair(); },
+      goTo(idx) {
+        currentIdx = Math.max(0, Math.min(pairs.length - 1, Number(idx) || 0));
+        blindTarget = '';
+        blindAnswered = false;
+        blindPicked = '';
+        renderPair();
+      },
       selectPairById(pairId) {
         const idx = pairs.findIndex(p => p && p.id === pairId);
         if (idx >= 0) {
           currentIdx = idx;
+          blindTarget = '';
+          blindAnswered = false;
+          blindPicked = '';
           renderPair();
         }
       },
       reset,
+      refreshAfterTour: renderPair,
       cleanup() {
         if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
         if (voiceCompare) voiceCompare.cleanup();
@@ -4284,9 +4469,8 @@
     let gramCat = 'all';
     let gramIdx = 0;
     let slowMode = false;
-    let sentDone = Object.create(null);
-    let gramMarks = Object.create(null);
-    let gramPicked = Object.create(null);
+    const sentDone = h.sentences || Object.create(null);
+    const gramPicked = h.grammar || Object.create(null);
     let placedTileIds = [];
 
     const gramCatLabels = {
@@ -4320,8 +4504,8 @@
         totalSentences: sentences.length,
         sentencesCompleted: Object.values(sentDone).filter(Boolean).length,
         totalGrammar: grammar.length,
-        grammarCompleted: Object.keys(gramMarks).length,
-        grammarCorrect: Object.values(gramMarks).filter(Boolean).length,
+        grammarCompleted: Object.keys(gramPicked).length,
+        grammarCorrect: grammar.filter(item => Number.isInteger(gramPicked[item.id]) && gramPicked[item.id] === item.answerIndex).length,
       };
     }
 
@@ -4424,7 +4608,7 @@
             fb.textContent = 'Correct! “' + item.targetSentence + '”';
             const nextSt = getState();
             head.lastChild.textContent = nextSt.sentencesCompleted + ' of ' + nextSt.totalSentences + ' built';
-            if (typeof h.onChange === 'function') h.onChange(nextSt);
+            if (typeof h.onChange === 'function') h.onChange(nextSt, item.id);
           } else {
             fb.textContent = 'Not quite yet — check the word order or tap Hint. Target structure: ' + (item.hint || 'Try putting the subject and verb first.');
           }
@@ -4528,7 +4712,6 @@
         if (already === cIdx) cls.push(cIdx === item.answerIndex ? 'is-correct' : 'is-wrong');
         const b = mkBtn(doc, (letters[cIdx] || String(cIdx + 1)) + '. ' + String(choiceText), () => {
           gramPicked[item.id] = cIdx;
-          gramMarks[item.id] = cIdx === item.answerIndex;
           for (const btn of choicesWrap.querySelectorAll('button.pae-num-choice-btn')) {
             const idx = Number(btn.dataset.choiceIdx);
             btn.classList.toggle('is-correct', idx === cIdx && idx === item.answerIndex);
@@ -4537,7 +4720,7 @@
           showGramFb(cIdx);
           const nextSt = getState();
           head.lastChild.textContent = nextSt.grammarCompleted + ' of ' + nextSt.totalGrammar + ' completed (' + nextSt.grammarCorrect + ' correct)';
-          if (typeof h.onChange === 'function') h.onChange(nextSt);
+          if (typeof h.onChange === 'function') h.onChange(nextSt, item.id);
         }, { className: cls.join(' ') });
         b.dataset.choiceIdx = String(cIdx);
         choicesWrap.append(b);
@@ -4563,9 +4746,8 @@
       gramCat = 'all';
       gramIdx = 0;
       slowMode = false;
-      sentDone = Object.create(null);
-      gramMarks = Object.create(null);
-      gramPicked = Object.create(null);
+      for (const id of Object.keys(sentDone)) delete sentDone[id];
+      for (const id of Object.keys(gramPicked)) delete gramPicked[id];
       placedTileIds = [];
       setMode('sentence');
     }
@@ -4606,6 +4788,11 @@
     let storyIdx = 0;
     let followMode = true;
     let activeSentenceIdx = 0;
+    let playRate = 1;
+    let syncedPlaying = false;
+    let syncFinished = false;
+    let playingSentenceIdx = -1;
+    let syncSessionId = 0;
     let selectedVocabKey = '';
     let qAnswers = Object.create(null);
     let storiesDone = Object.create(null);
@@ -4645,12 +4832,74 @@
       return allStories.filter(s => Number(s.eflLevel) === Number(eflFilter));
     }
 
+    function currentStory() {
+      const vis = visibleStories();
+      if (!vis.length) return null;
+      if (storyIdx >= vis.length) storyIdx = 0;
+      return vis[storyIdx] || null;
+    }
+
     function clipUrl(story) {
       const safe = String(story && story.id || '').replace(/[^a-z0-9_-]/gi, '');
       return safe ? ('./pae_bridge_audio/' + safe + '.mp3') : '';
     }
 
+    function sentenceClipUrl(story, sIdx) {
+      const safe = String(story && story.id || '').replace(/[^a-z0-9_-]/gi, '');
+      const n = Number(sIdx) + 1;
+      return (safe && Number.isInteger(n) && n >= 1) ? ('./pae_bridge_audio/' + safe + '-s' + n + '.mp3') : '';
+    }
+
+    function updateSentenceHighlightDom() {
+      const story = currentStory();
+      const totalSent = story && Array.isArray(story.sentences) ? story.sentences.length : 0;
+      const highlightActive = followMode || syncedPlaying || playingSentenceIdx >= 0;
+      for (const row of stage.querySelectorAll('.read-along-sentence[data-sentence-idx]')) {
+        const idx = Number(row.dataset.sentenceIdx);
+        const isAct = highlightActive && idx === activeSentenceIdx;
+        const isPlaying = idx === playingSentenceIdx;
+        row.classList.toggle('is-active', isAct);
+        row.classList.toggle('is-playing', isPlaying);
+        if (isAct) row.setAttribute('aria-current', 'true');
+        else row.removeAttribute('aria-current');
+        const playBtn = row.querySelector('.read-along-sent-play-btn');
+        if (playBtn) playBtn.setAttribute('aria-pressed', String(isPlaying));
+      }
+      const posSpan = stage.querySelector('.pae-ra-sent-pos');
+      if (posSpan && totalSent > 0) {
+        posSpan.textContent = 'Sentence ' + (activeSentenceIdx + 1) + ' of ' + totalSent;
+      }
+      const prevBtn = stage.querySelector('.pae-ra-sent-prev');
+      if (prevBtn) prevBtn.disabled = activeSentenceIdx <= 0;
+      const nextBtn = stage.querySelector('.pae-ra-sent-next');
+      if (nextBtn) nextBtn.disabled = totalSent <= 0 || activeSentenceIdx >= totalSent - 1;
+      const syncBtn = stage.querySelector('.pae-ra-sync-play-btn');
+      if (syncBtn) syncBtn.setAttribute('aria-pressed', String(syncedPlaying));
+      const stopBtn = stage.querySelector('.pae-ra-sync-stop-btn');
+      if (stopBtn) stopBtn.hidden = !syncedPlaying && playingSentenceIdx < 0;
+      for (const spBtn of stage.querySelectorAll('.pae-ra-speed-btn')) {
+        const sp = Number(spBtn.dataset.raSpeed);
+        spBtn.setAttribute('aria-pressed', String(Math.abs(sp - playRate) < 0.01));
+      }
+    }
+
+    function stopSynced(opts) {
+      syncSessionId += 1;
+      syncedPlaying = false;
+      playingSentenceIdx = -1;
+      if (!(opts && opts.skipAudioStop)) {
+        if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+        try {
+          if (win && win.speechSynthesis && typeof win.speechSynthesis.cancel === 'function') {
+            win.speechSynthesis.cancel();
+          }
+        } catch (_) {}
+      }
+      if (!(opts && opts.skipDomUpdate)) updateSentenceHighlightDom();
+    }
+
     function playStory(story, slow, onDone) {
+      stopSynced({ skipAudioStop: true });
       const url = clipUrl(story);
       if (typeof h.playItemAudio === 'function' && url) {
         h.playItemAudio(url, story.audioText || story.sentences.join(' '), {
@@ -4662,6 +4911,136 @@
       } else if (typeof onDone === 'function') {
         onDone();
       }
+    }
+
+    function playSentenceAudio(story, sIdx, rateVal, onDone) {
+      const sentences = story && Array.isArray(story.sentences) ? story.sentences : [];
+      const text = String(sentences[sIdx] || '').trim();
+      const url = sentenceClipUrl(story, sIdx);
+      const effectiveRate = Number(rateVal) === 0.75 ? 0.75 : 1;
+      if (typeof h.playItemAudio === 'function' && url) {
+        h.playItemAudio(url, text, {
+          slow: effectiveRate < 0.9,
+          rate: effectiveRate,
+          item: story,
+          sentenceIdx: sIdx,
+          onEnd: onDone,
+        });
+        return;
+      }
+      try {
+        if (win && win.speechSynthesis && typeof win.SpeechSynthesisUtterance === 'function' && text) {
+          win.speechSynthesis.cancel();
+          const u = new win.SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = effectiveRate;
+          if (typeof onDone === 'function') {
+            let done = false;
+            const fin = () => {
+              if (done) return;
+              done = true;
+              onDone();
+            };
+            u.onend = fin;
+            u.onerror = fin;
+          }
+          win.speechSynthesis.speak(u);
+          return;
+        }
+      } catch (_) {}
+      if (typeof onDone === 'function') onDone();
+    }
+
+    function playSingleSentence(story, sIdx) {
+      if (!story || !Array.isArray(story.sentences) || sIdx < 0 || sIdx >= story.sentences.length) return;
+      syncSessionId += 1;
+      const mySession = syncSessionId;
+      syncedPlaying = false;
+      syncFinished = false;
+      activeSentenceIdx = sIdx;
+      playingSentenceIdx = sIdx;
+      updateSentenceHighlightDom();
+      let inCall = true;
+      let endedSync = false;
+      const handleDone = () => {
+        if (mySession !== syncSessionId) return;
+        if (inCall) {
+          endedSync = true;
+          return;
+        }
+        playingSentenceIdx = -1;
+        updateSentenceHighlightDom();
+      };
+      playSentenceAudio(story, sIdx, playRate, handleDone);
+      inCall = false;
+      if (endedSync && mySession === syncSessionId) {
+        playingSentenceIdx = -1;
+        updateSentenceHighlightDom();
+      }
+    }
+
+    function startSyncedReadAlong(story, startIdx) {
+      if (!story || !Array.isArray(story.sentences) || !story.sentences.length) return;
+      const sentences = story.sentences;
+      syncSessionId += 1;
+      const mySession = syncSessionId;
+      syncedPlaying = true;
+      syncFinished = false;
+      let begin = typeof startIdx === 'number' ? startIdx : activeSentenceIdx;
+      if (begin < 0 || begin >= sentences.length) begin = 0;
+
+      function playStep(idx) {
+        if (mySession !== syncSessionId) return;
+        if (idx >= sentences.length) {
+          syncedPlaying = false;
+          playingSentenceIdx = -1;
+          syncFinished = true;
+          updateSentenceHighlightDom();
+          return;
+        }
+        activeSentenceIdx = idx;
+        playingSentenceIdx = idx;
+        updateSentenceHighlightDom();
+        let inCall = true;
+        let endedSync = false;
+        const handleEnd = () => {
+          if (mySession !== syncSessionId) return;
+          if (inCall) {
+            endedSync = true;
+            return;
+          }
+          if (idx + 1 < sentences.length) {
+            playStep(idx + 1);
+          } else {
+            syncedPlaying = false;
+            playingSentenceIdx = -1;
+            syncFinished = true;
+            updateSentenceHighlightDom();
+          }
+        };
+        playSentenceAudio(story, idx, playRate, handleEnd);
+        inCall = false;
+        if (endedSync && mySession === syncSessionId) {
+          syncedPlaying = false;
+          playingSentenceIdx = -1;
+          updateSentenceHighlightDom();
+        }
+      }
+
+      playStep(begin);
+    }
+
+    function setPlayRate(nextRate) {
+      const normalized = Number(nextRate) === 0.75 ? 0.75 : 1;
+      playRate = normalized;
+      if (syncedPlaying) {
+        const story = currentStory();
+        if (story) {
+          startSyncedReadAlong(story, activeSentenceIdx);
+          return;
+        }
+      }
+      updateSentenceHighlightDom();
     }
 
     function speakWord(word) {
@@ -4702,6 +5081,9 @@
         eflFilter,
         storyIdx,
         activeSentenceIdx,
+        playRate,
+        syncedPlaying,
+        playingSentenceIdx,
         followMode,
         answeredQuestions,
         correctQuestions,
@@ -4721,10 +5103,11 @@
       for (const [key, label] of opts) {
         const active = String(eflFilter) === key;
         const b = mkBtn(doc, label, () => {
-          if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+          stopSynced({ skipDomUpdate: true });
           eflFilter = key === 'all' ? 'all' : Number(key);
           storyIdx = 0;
           activeSentenceIdx = 0;
+          syncFinished = false;
           selectedVocabKey = '';
           renderAll();
         }, key === 'all'
@@ -4747,9 +5130,10 @@
     }
 
     sel.addEventListener('change', () => {
-      if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+      stopSynced({ skipDomUpdate: true });
       storyIdx = Number(sel.value) || 0;
       activeSentenceIdx = 0;
+      syncFinished = false;
       selectedVocabKey = '';
       renderAll();
     });
@@ -4839,9 +5223,58 @@
       }
       storyBox.append(metaRow, mk(doc, 'h3', story.title));
 
-      // Audio + Follow controls
+      // Phase 21: True Per-Sentence Synced Read-Along Player Bar
+      const syncRow = mk(doc, 'div', null, 'actions pae-num-actions pae-ra-sync-bar');
+      const syncPlayBtn = mkBtn(doc, 'Play synced read-along', () => {
+        if (syncedPlaying) {
+          stopSynced();
+        } else {
+          const startFrom = (syncFinished || activeSentenceIdx >= sentences.length) ? 0 : activeSentenceIdx;
+          startSyncedReadAlong(story, startFrom);
+        }
+      }, {
+        className: 'primary pae-ra-sync-play-btn',
+        ariaPressed: syncedPlaying,
+        uiKey: 'storyPlaySynced',
+        i18n: true,
+        helpers: h,
+      });
+
+      const speedGroup = mk(doc, 'div', null, 'pae-ra-speed-group');
+      speedGroup.setAttribute('role', 'group');
+      speedGroup.setAttribute('aria-label', 'Read-along playback speed');
+      const normalSpeedBtn = mkBtn(doc, 'Normal (1×)', () => setPlayRate(1), {
+        className: 'pae-ra-speed-btn pae-ra-speed-normal',
+        ariaPressed: Math.abs(playRate - 1) < 0.01,
+        uiKey: 'storyNormalSpeed',
+        i18n: true,
+        helpers: h,
+      });
+      normalSpeedBtn.dataset.raSpeed = '1';
+      const slowSpeedBtn = mkBtn(doc, 'Slow (0.75×)', () => setPlayRate(0.75), {
+        className: 'pae-ra-speed-btn pae-ra-speed-slow',
+        ariaPressed: Math.abs(playRate - 0.75) < 0.01,
+        uiKey: 'storySlowSpeed',
+        i18n: true,
+        helpers: h,
+      });
+      slowSpeedBtn.dataset.raSpeed = '0.75';
+      speedGroup.append(normalSpeedBtn, slowSpeedBtn);
+
+      const syncStopBtn = mkBtn(doc, 'Stop audio', () => stopSynced(), {
+        className: 'pae-ra-sync-stop-btn',
+        uiKey: 'stopAudio',
+        i18n: true,
+        helpers: h,
+      });
+      syncStopBtn.hidden = !syncedPlaying && playingSentenceIdx < 0;
+
+      syncRow.append(syncPlayBtn, speedGroup, syncStopBtn);
+      storyBox.append(syncRow);
+
+      // Existing Full-Story Audio + Follow controls (100% preserved)
       const audioRow = mk(doc, 'div', null, 'actions pae-num-actions');
-      const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => playStory(story, false), { className: 'primary pae-ra-listen-btn', uiKey: 'studioListen', helpers: h });
+      const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => playStory(story, false), { className: 'pae-ra-listen-btn', uiKey: 'studioListen', helpers: h });
       listenBtn.dataset.audioUrl = clipUrl(story);
       const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => playStory(story, true), { className: 'pae-ra-slow-btn', uiKey: 'studioSlow', helpers: h });
       slowBtn.dataset.audioUrl = clipUrl(story);
@@ -4852,19 +5285,27 @@
       audioRow.append(listenBtn, slowBtn, followBtn);
       storyBox.append(audioRow);
 
+      const tapHint = mk(doc, 'p', 'Tap any sentence to hear it', 'small pae-ra-tap-hint');
+      uiText(tapHint, 'storyTapSentence', 'Tap any sentence to hear it', h, { i18n: true });
+      storyBox.append(tapHint);
+
       // Follow navigation bar
       const followBar = mk(doc, 'div', null, 'read-along-follow-bar');
       followBar.hidden = !followMode;
       const prevSentBtn = mkBtn(doc, '← Previous sentence', () => {
         if (activeSentenceIdx > 0) {
+          stopSynced({ skipDomUpdate: true });
           activeSentenceIdx -= 1;
+          syncFinished = false;
           renderStage(vis);
         }
       }, { className: 'pae-ra-sent-prev', disabled: activeSentenceIdx <= 0, uiKey: 'studioPrevSentence', helpers: h });
       const sentPos = mk(doc, 'span', 'Sentence ' + (activeSentenceIdx + 1) + ' of ' + sentences.length, 'small pae-ra-sent-pos');
       const nextSentBtn = mkBtn(doc, 'Next sentence →', () => {
         if (activeSentenceIdx < sentences.length - 1) {
+          stopSynced({ skipDomUpdate: true });
           activeSentenceIdx += 1;
+          syncFinished = false;
           renderStage(vis);
         }
       }, { className: 'pae-ra-sent-next', disabled: activeSentenceIdx >= sentences.length - 1, uiKey: 'studioNextSentence', helpers: h });
@@ -4877,19 +5318,42 @@
         renderStage(vis);
       };
 
-      // Story sentences with inline pure-DOM vocabulary buttons
+      // Story sentences with per-sentence play button + clickable text + pure-DOM inline vocabulary buttons (zero nested buttons)
       const sentencesWrap = mk(doc, 'div', null, 'read-along-sentences');
+      const highlightActive = followMode || syncedPlaying || playingSentenceIdx >= 0;
       sentences.forEach((sentText, sIdx) => {
-        const p = mk(doc, 'p', null, 'read-along-sentence' + (followMode && sIdx === activeSentenceIdx ? ' is-active' : ''));
-        p.dataset.sentenceIdx = String(sIdx);
-        p.addEventListener('click', () => {
-          if (followMode && activeSentenceIdx !== sIdx) {
-            activeSentenceIdx = sIdx;
-            renderStage(vis);
-          }
+        const isAct = highlightActive && sIdx === activeSentenceIdx;
+        const isPlaying = playingSentenceIdx === sIdx;
+        const sentUrl = sentenceClipUrl(story, sIdx);
+        const row = mk(doc, 'div', null, 'read-along-sentence' + (isAct ? ' is-active' : '') + (isPlaying ? ' is-playing' : ''));
+        row.dataset.sentenceIdx = String(sIdx);
+        row.dataset.audioUrl = sentUrl;
+        if (isAct) row.setAttribute('aria-current', 'true');
+
+        const playSentBtn = mkBtn(doc, '', ev => {
+          if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+          playSingleSentence(story, sIdx);
+        }, {
+          className: 'read-along-sent-play-btn',
+          ariaPressed: isPlaying,
+          ariaLabel: 'Play sentence ' + (sIdx + 1) + ' of ' + sentences.length,
+        });
+        playSentBtn.dataset.sentencePlay = String(sIdx);
+        playSentBtn.dataset.audioUrl = sentUrl;
+        const ico = mk(doc, 'span', '🔊', 'pae-ra-sent-ico');
+        ico.setAttribute('aria-hidden', 'true');
+        const num = mk(doc, 'span', String(sIdx + 1), 'pae-ra-sent-num');
+        playSentBtn.append(ico, num);
+
+        const p = mk(doc, 'p', null, 'read-along-sent-text');
+        p.addEventListener('click', ev => {
+          if (ev && ev.target && typeof ev.target.closest === 'function' && ev.target.closest('.read-along-vocab-btn')) return;
+          playSingleSentence(story, sIdx);
         });
         appendSentenceWithVocab(p, String(sentText), vocabList, onPickVocab);
-        sentencesWrap.append(p);
+
+        row.append(playSentBtn, p);
+        sentencesWrap.append(row);
       });
       storyBox.append(sentencesWrap);
 
@@ -4962,9 +5426,9 @@
           const cls = ['pae-num-choice-btn'];
           if (already === cIdx) cls.push(cIdx === q.answerIndex ? 'is-correct' : 'is-wrong');
           const btn = mkBtn(doc, (letters[cIdx] || String(cIdx + 1)) + '. ' + String(choiceText), () => {
-            qAnswers[q.id] = cIdx;
+            if (!h.isTourPreview?.()) qAnswers[q.id] = cIdx;
             const allAnswered = questions.every(item => qAnswers[item.id] !== undefined);
-            if (allAnswered && !storiesDone[story.id]) {
+            if (!h.isTourPreview?.() && allAnswered && !storiesDone[story.id]) {
               storiesDone[story.id] = true;
             }
             for (const b of choicesWrap.querySelectorAll('button.pae-num-choice-btn')) {
@@ -4981,7 +5445,7 @@
               uiText(doneBadge, 'studioCompleted', 'Completed', h, { suffix: ' ✓' });
               metaRow.append(doneBadge);
             }
-            notifyChange();
+            if (!h.isTourPreview?.()) notifyChange();
           }, { className: cls.join(' ') });
           btn.dataset.choiceIdx = String(cIdx);
           btn.dataset.raChoice = q.id + ':' + cIdx;
@@ -4997,18 +5461,20 @@
       nav.append(
         mkBtn(doc, '← Previous story', () => {
           if (storyIdx > 0) {
-            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            stopSynced({ skipDomUpdate: true });
             storyIdx -= 1;
             activeSentenceIdx = 0;
+            syncFinished = false;
             selectedVocabKey = '';
             renderAll();
           }
         }, { disabled: storyIdx <= 0, uiKey: 'studioPrev', helpers: h }),
         mkBtn(doc, 'Next story →', () => {
           if (storyIdx < vis.length - 1) {
-            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            stopSynced({ skipDomUpdate: true });
             storyIdx += 1;
             activeSentenceIdx = 0;
+            syncFinished = false;
             selectedVocabKey = '';
             renderAll();
           }
@@ -5030,10 +5496,13 @@
     }
 
     function reset() {
+      stopSynced({ skipDomUpdate: true });
       eflFilter = 'all';
       storyIdx = 0;
       followMode = true;
       activeSentenceIdx = 0;
+      playRate = 1;
+      syncFinished = false;
       selectedVocabKey = '';
       qAnswers = Object.create(null);
       storiesDone = Object.create(null);
@@ -5044,25 +5513,31 @@
     renderAll();
     return {
       setEflFilter(level) {
+        stopSynced({ skipDomUpdate: true });
         eflFilter = level === 'all' ? 'all' : Number(level);
         storyIdx = 0;
         activeSentenceIdx = 0;
+        syncFinished = false;
         selectedVocabKey = '';
         renderAll();
       },
       goTo(idx) {
+        stopSynced({ skipDomUpdate: true });
         const vis = visibleStories();
         storyIdx = Math.max(0, Math.min(vis.length - 1, Number(idx) || 0));
         activeSentenceIdx = 0;
+        syncFinished = false;
         selectedVocabKey = '';
         renderAll();
       },
       selectStoryById(id) {
         const idx = allStories.findIndex(s => s.id === id);
         if (idx < 0) return;
+        stopSynced({ skipDomUpdate: true });
         eflFilter = 'all';
         storyIdx = idx;
         activeSentenceIdx = 0;
+        syncFinished = false;
         selectedVocabKey = '';
         renderAll();
       },
@@ -5070,13 +5545,28 @@
         const vis = visibleStories();
         const story = vis[storyIdx];
         if (!story) return;
+        stopSynced({ skipDomUpdate: true });
         const max = Math.max(0, (story.sentences || []).length - 1);
         activeSentenceIdx = Math.max(0, Math.min(max, activeSentenceIdx + (Number(delta) || 0)));
+        syncFinished = false;
         renderStage(vis);
       },
+      playSentence(idx) {
+        const story = currentStory();
+        if (!story) return;
+        playSingleSentence(story, Number(idx) || 0);
+      },
+      playSynced(startIdx) {
+        const story = currentStory();
+        if (!story) return;
+        startSyncedReadAlong(story, startIdx);
+      },
+      stopSynced,
+      setPlayRate,
       reset,
+      refreshAfterTour: renderAll,
       cleanup() {
-        if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+        stopSynced({ skipDomUpdate: true });
         voiceCompare.cleanup();
       },
       getState,
@@ -5088,7 +5578,17 @@
   const SLIP_QR_ACTIVITY_ORDER = ['hiset', 'casas', 'uscis', 'esol', 'diglit', 'career', 'hours'];
   const SLIP_QR_TRACK_ORDER = ['hiset', 'casas', 'uscis', 'cna', 'cdl', 'acc'];
   const SLIP_QR_DRILL_ORDER = ['lessons', 'minimalPairs', 'sentenceBuilder', 'grammarCloze', 'lesllaNumeracy', 'readAlongStories'];
-  const SLIP_QR_ALLOWED_KEYS = new Set(['d', 'm', 'a', 't', 'l', 'e', 'g', 'x', 'c']);
+  const SLIP_QR_ALLOWED_KEYS = new Set(['d', 'm', 'a', 't', 'l', 'e', 'g', 'x', 'c', 'r']);
+
+  function checkSlipRevision(tuple, logged, scores) {
+    if (!Array.isArray(tuple) || tuple.length !== 3 ||
+        typeof tuple[0] !== 'string' || !/^[0-9a-f]{16}$/.test(tuple[0]) ||
+        !Number.isSafeInteger(tuple[1]) || tuple[1] < 0 || tuple[1] > logged ||
+        ![15, 100].includes(tuple[2]) ||
+        scores.some(n => n !== null && (!Number.isSafeInteger(n) || n < 0 || n > tuple[2]))) {
+      throw new Error('Invalid practice summary revision');
+    }
+  }
   const SLIP_QR_PII_RE = /^(?:name|fullName|firstName|lastName|learnerName|studentName|email|phone|telephone|mobile|dob|birthDate|dateOfBirth|studentId|learnerId|learnerCode|ssn|address|street|notes?)$/i;
 
   function toNonNegInt(v) {
@@ -5124,6 +5624,10 @@
       ],
       c: String(slip.verificationCode || computeSlipVerificationCode(slip)),
     };
+    if (slip.visit !== undefined || slip.timerMinutes !== undefined || dg.outOf !== undefined) {
+      compact.r = [slip.visit, slip.timerMinutes, dg.outOf];
+      checkSlipRevision(compact.r, compact.m[1], compact.x);
+    }
     return 'PAE1|' + JSON.stringify(compact);
   }
 
@@ -5179,6 +5683,10 @@
       },
       verificationCode: parsed.c,
     };
+    if (Object.hasOwn(parsed, 'r')) {
+      checkSlipRevision(parsed.r, parsed.m[1], parsed.x);
+      [expanded.visit, expanded.timerMinutes, expanded.diagnostic.outOf] = parsed.r;
+    }
     const expected = computeSlipVerificationCode(expanded);
     if (expected !== parsed.c) throw new Error('Verification code mismatch');
     return expanded;
@@ -5519,7 +6027,7 @@
     };
   }
 
-  // ==================== PHASE 15: CAREER RESUME WORKSHOP, 60-TERM VOCAB FLASHCARDS & USCIS 6/10 OFFICER MOCK ====================
+  // Career resume workshop, vocabulary flashcards and self-rated civics interviews
 
   function mountCareerResumeWorkshop(container, templatesInput, helpers) {
     if (!container) throw new Error('mountCareerResumeWorkshop requires a container element.');
@@ -6045,13 +6553,22 @@
     const allCivics = Array.isArray(civicsListInput) ? civicsListInput.filter(Boolean) : [];
     const h = helpers && typeof helpers === 'object' ? helpers : {};
 
+    let edition = 'general';
     let only6520 = false;
+    let studyCards = allCivics;
+    let review = [];
+    function format() {
+      if (edition === 'general') return { max: 10, goal: null, stop: null };
+      return edition === '2025' && !only6520
+        ? { max: 20, goal: 12, stop: 9 }
+        : { max: 10, goal: 6, stop: 5 };
+    }
     let deck = [];
     let qIdx = 0;
     let correct = 0;
     let missed = 0;
     let revealed = false;
-    let status = 'idle'; // 'idle' | 'active' | 'passed' | 'retry'
+    let status = 'idle'; // idle, active, complete, target or review
     let roundSeed = 1;
 
     const shell = mk(doc, 'div', null, 'pae-num-shell');
@@ -6064,16 +6581,27 @@
     const voiceCompare = createVoiceCompareWidget(vcHost, { label: 'USCIS Oral Civics' });
 
     function qAudioUrl(item) {
-      return './pae_bridge_audio/uscis-civics-' + String(item.id).padStart(3, '0') + '.mp3';
+      if (Number.isInteger(item.id)) return './pae_bridge_audio/uscis-civics-' + String(item.id).padStart(3, '0') + '.mp3';
+      if (typeof item.id === 'string' && /^[a-zA-Z0-9]+$/.test(item.id)) {
+        const slug = item.id.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+        return './pae_bridge_audio/uscis-civics-sup-' + slug + '.mp3';
+      }
+      return '';
     }
     function ansAudioUrl(item) {
-      return './pae_bridge_audio/uscis-civics-ans-' + String(item.id).padStart(3, '0') + '.mp3';
+      if (Number.isInteger(item.id)) return './pae_bridge_audio/uscis-civics-ans-' + String(item.id).padStart(3, '0') + '.mp3';
+      if (typeof item.id === 'string' && /^[a-zA-Z0-9]+$/.test(item.id)) {
+        const slug = item.id.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+        return './pae_bridge_audio/uscis-civics-sup-ans-' + slug + '.mp3';
+      }
+      return '';
     }
 
     function startNewRound() {
       if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
-      const pool = only6520 ? allCivics.filter(c => c.is6520) : allCivics;
-      deck = deterministicShuffle(pool, 'uscis-mock-' + (only6520 ? '6520-' : 'all-') + (++roundSeed)).slice(0, 10);
+      const pool = only6520 ? studyCards.filter(c => c.is6520) : studyCards;
+      deck = deterministicShuffle(pool, 'uscis-' + edition + '-' + (only6520 ? '6520-' : 'all-') + (++roundSeed)).slice(0, format().max);
+      review = [];
       qIdx = 0;
       correct = 0;
       missed = 0;
@@ -6085,24 +6613,29 @@
 
     function gradeCurrent(isRight) {
       if (status !== 'active') return;
+      if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+      voiceCompare.reset();
       if (isRight) correct += 1;
-      else missed += 1;
-      revealed = false;
-      if (correct >= 6) {
-        status = 'passed';
-      } else if (missed >= 5 || qIdx >= deck.length - 1) {
-        status = correct >= 6 ? 'passed' : 'retry';
-      } else {
-        qIdx += 1;
+      else {
+        missed += 1;
+        review.push(deck[qIdx]);
       }
+      const { goal, stop } = format();
+      revealed = false;
+      if (goal && correct >= goal) status = 'target';
+      else if (stop && missed >= stop) status = 'review';
+      else if (qIdx + 1 >= deck.length) status = 'complete';
+      else qIdx += 1;
       renderAll();
+      const focus = stage.querySelector('.big-sentence, .pae-officer-result');
+      if (focus) { focus.tabIndex = -1; focus.focus(); }
       if (typeof h.onChange === 'function') h.onChange(getState());
     }
 
     function getState() {
       return {
         status,
-        only6520,
+        only6520, edition, format: format(),
         qIdx,
         asked: correct + missed,
         correct,
@@ -6114,51 +6647,54 @@
 
     function renderControls() {
       topControls.replaceChildren();
-      const startBtn = mkBtn(doc, status === 'idle' ? 'Start 10-Question Officer Mock' : 'Start New Mock Interview', () => startNewRound(), { className: 'primary pae-officer-start-btn', uiKey: 'studioStartMock', helpers: h });
-      const toggle6520 = mkBtn(doc, only6520 ? '65/20 Mode: ON (20 Q)' : '65/20 Mode: OFF (100 Q)', () => {
-        only6520 = !only6520;
-        if (status !== 'idle') startNewRound();
-        else renderControls();
-      }, { ariaPressed: only6520, className: 'pae-officer-6520-btn' });
-      topControls.append(startBtn, toggle6520);
+      const startBtn = mkBtn(doc, 'Start practice interview', startNewRound,
+        { className: 'primary pae-officer-start-btn', uiKey: 'studioStartMock', helpers: h });
+      topControls.append(startBtn);
     }
 
     function renderStage() {
       stage.replaceChildren();
       if (status === 'idle') {
         vcHost.hidden = true;
-        stage.append(mk(doc, 'p', 'Simulate the real USCIS oral civics interview: the officer asks up to 10 questions. Reach 6 accurate answers to pass automatically (the interview stops at 6 correct or 5 misses).', 'small'));
+        const { max, goal, stop } = format();
+        const message = goal
+          ? edition + (only6520 ? ' · 65/20' : '') + ' · Up to ' + max + ' questions. Stop at ' + goal + ' correct or ' + stop + ' to review.'
+          : 'General practice · 10 questions. Keep your own count or choose a version for its stopping rules.';
+        stage.append(mk(doc, 'p', message + ' This is a self-check. It cannot predict an interview result.', 'small'));
         return;
       }
       const scorebar = mk(doc, 'div', null, 'pae-officer-scorebar');
       scorebar.append(
         mk(doc, 'strong', 'Question ' + Math.min(qIdx + 1, deck.length) + ' of ' + deck.length + (only6520 ? ' · 65/20' : '')),
-        mk(doc, 'span', 'Accurate: ' + correct + '/6 needed · Practice: ' + missed + '/5 max', 'count')
+        mk(doc, 'span', (edition === 'general' ? 'General' : edition) + ' · ' + correct + ' correct · ' + missed + ' to review', 'count')
       );
       stage.append(scorebar);
 
-      if (status === 'passed' || status === 'retry') {
+      if (status !== 'active') {
         vcHost.hidden = true;
-        const box = mk(doc, 'div', null, 'pae-officer-result' + (status === 'retry' ? ' is-retry' : ''));
+        const box = mk(doc, 'div', null, 'pae-officer-result' + (status === 'review' ? ' is-retry' : ''));
         box.setAttribute('role', 'status');
-        box.append(
-          mk(doc, 'strong', status === 'passed'
-            ? ('Passed Official 6/10 Practice Gate! (' + correct + ' accurate out of ' + (correct + missed) + ' asked)')
-            : ('Practice Round Complete (' + correct + ' accurate, ' + missed + ' need review)')),
-          mk(doc, 'p', status === 'passed'
-            ? 'In a real USCIS interview, the officer stops once you reach 6 correct answers. Great work!'
-            : 'In a real USCIS interview, 5 misses means you need 6/10 to pass. Review your missed questions and try another 10-question mock!')
-        );
+        const title = status === 'target' ? 'Practice goal reached' : status === 'review' ? 'Ready for review' : 'Practice complete';
+        box.append(mk(doc, 'strong', title + ' · ' + correct + ' of ' + (correct + missed) + ' self-rated correct'),
+          mk(doc, 'p', 'Use this practice to decide what to study next. Only USCIS can determine the outcome of your interview.'));
+        for (const entry of review) {
+          const reminder = mk(doc, 'details');
+          reminder.append(mk(doc, 'summary', entry.q), mk(doc, 'p', entry.a));
+          box.append(reminder);
+        }
         stage.append(box);
         return;
       }
 
-      vcHost.hidden = false;
       const item = deck[qIdx];
       const qUrl = qAudioUrl(item);
       const aUrl = ansAudioUrl(item);
+      const canListen = !!qUrl || h.canSpeak?.();
+      vcHost.hidden = !aUrl;
+      const changed = [23, 28, 31, 38, 39, 57, 60, 'presidentParty', 'justicesNow'].includes(item.id);
       stage.append(
-        mk(doc, 'p', 'Officer Question #' + item.id + (item.topic ? ' · ' + item.topic : ''), 'small'),
+        mk(doc, 'p', (edition === 'general' ? 'General card ' : edition + ' study topic ') + (item.number || item.id) +
+          (item.topic ? ' · ' + item.topic : '') + (changed ? ' · Check the current answer with a tutor.' : ''), 'small'),
         mk(doc, 'p', item.q, 'big-sentence')
       );
       const audioRow = mk(doc, 'div', null, 'actions');
@@ -6170,19 +6706,21 @@
         if (typeof h.playItemAudio === 'function') h.playItemAudio(qUrl, item.q, { slow: true, rate: 0.75, item });
       }, { className: 'pae-officer-slow-q', uiKey: 'studioSlow', helpers: h });
       slowQBtn.dataset.audioUrl = qUrl;
-      const revealBtn = mkBtn(doc, revealed ? 'Replay Official Answer' : 'Reveal Official Answer', () => {
+      const revealBtn = mkBtn(doc, revealed ? 'Review example answer' : 'Show example answer', () => {
         revealed = true;
-        if (typeof h.playItemAudio === 'function') h.playItemAudio(aUrl, item.a, { slow: false, rate: 1, item });
+        if (canListen && typeof h.playItemAudio === 'function') h.playItemAudio(aUrl, item.a, { slow: false, rate: 1, item });
         renderStage();
+        stage.querySelector('.pae-officer-reveal-btn')?.focus({ preventScroll: true });
       }, { className: 'pae-officer-reveal-btn' });
       revealBtn.dataset.audioUrl = aUrl;
-      audioRow.append(playQBtn, slowQBtn, revealBtn);
+      if (canListen) audioRow.append(playQBtn, slowQBtn);
+      audioRow.append(revealBtn);
       stage.append(audioRow);
 
       if (revealed) {
         const ansBox = mk(doc, 'div', null, 'pae-num-fb');
         ansBox.setAttribute('role', 'status');
-        ansBox.append(mk(doc, 'strong', 'Acceptable USCIS Answer(s): '), doc.createTextNode(String(item.a || '')));
+        ansBox.append(mk(doc, 'strong', changed ? 'Check before your interview · ' : 'Example answer · '), doc.createTextNode(String(item.a || '')));
         stage.append(ansBox);
       }
 
@@ -6193,7 +6731,7 @@
       stage.append(gradeRow);
 
       voiceCompare.setPrompt({
-        label: 'Civics #' + item.id + ' Answer',
+        label: 'Civics #' + (item.number || item.id) + ' Answer',
         playModel: onDone => {
           if (typeof h.playItemAudio === 'function') h.playItemAudio(aUrl, item.a, { slow: false, rate: 1, item, onEnd: onDone });
           else if (typeof onDone === 'function') onDone();
@@ -6206,8 +6744,12 @@
       renderStage();
     }
 
-    function reset() {
-      only6520 = false;
+    function setMode(version, special, cards) {
+      if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+      edition = ['2008', '2025'].includes(version) && Array.isArray(cards) ? version : 'general';
+      only6520 = edition !== 'general' && Boolean(special);
+      studyCards = edition === 'general' ? allCivics : cards;
+      review = [];
       deck = [];
       qIdx = 0;
       correct = 0;
@@ -6218,10 +6760,12 @@
       renderAll();
     }
 
+    function reset() { setMode('general', false); }
     renderAll();
     return {
       start: startNewRound,
       grade: gradeCurrent,
+      setMode,
       reset,
       cleanup() {
         if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
@@ -7306,6 +7850,7 @@
   function mountPpsParentBridge(container, dataInput, helpers) {
     if (!container) throw new Error('mountPpsParentBridge requires a container element.');
     const doc = getDoc(container);
+    const win = getWin(container);
     const data = dataInput && typeof dataInput === 'object' ? dataInput : {};
     const h = helpers && typeof helpers === 'object' ? helpers : {};
     const portal = data.campusPortal && typeof data.campusPortal === 'object' ? data.campusPortal : {};
@@ -7351,6 +7896,37 @@
     shell.append(tabBar, headRow, panel);
     container.replaceChildren(shell);
 
+    function playPpsAudio(kind, idx, item) {
+      const clipKind = kind === 'msg' ? 'msg' : 'portal';
+      const url = './pae_bridge_audio/pps-' + clipKind + '-' + (idx + 1) + '.mp3';
+      const fallbackText = String(
+        item.audioText ||
+        (item.teacherNote ? (item.teacherNote + ' ' + String(item.prompt || '')) : String(item.prompt || ''))
+      ).trim();
+      if (typeof h.playItemAudio === 'function') {
+        h.playItemAudio(url, fallbackText, { rate: 0.95, item, ppsKind: clipKind, ppsIdx: idx + 1 });
+        return;
+      }
+      try {
+        if (win && win.speechSynthesis && typeof win.SpeechSynthesisUtterance === 'function' && fallbackText) {
+          win.speechSynthesis.cancel();
+          const u = new win.SpeechSynthesisUtterance(fallbackText);
+          u.lang = 'en-US';
+          u.rate = 0.95;
+          win.speechSynthesis.speak(u);
+        }
+      } catch (_) {}
+    }
+
+    function stopPpsAudio() {
+      if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+      try {
+        if (win && win.speechSynthesis && typeof win.speechSynthesis.cancel === 'function') {
+          win.speechSynthesis.cancel();
+        }
+      } catch (_) {}
+    }
+
     function totalItems() {
       return tasks.length + scenarios.length;
     }
@@ -7373,15 +7949,31 @@
       countEl.textContent = st.answered + ' of ' + st.total + ' completed (' + st.correct + ' correct)';
     }
 
-    function renderQuizList(items, prefixLabel) {
+    function renderQuizList(items, prefixLabel, audioKind) {
       const listWrap = mk(doc, 'div', null, 'read-along-q-list');
       const letters = ['A', 'B', 'C', 'D'];
+      const kind = audioKind === 'msg' ? 'msg' : 'portal';
+      const uiKey = kind === 'msg' ? 'ppsListenReply' : 'ppsListenNotice';
+      const fallbackLbl = kind === 'msg' ? 'Listen to message reply' : 'Listen to school notice';
       items.forEach((item, idx) => {
         const card = mk(doc, 'div', null, 'read-along-q-card');
         card.dataset.ppsItemId = item.id || ('item-' + idx);
+        const clipUrl = './pae_bridge_audio/pps-' + kind + '-' + (idx + 1) + '.mp3';
+        const topBar = mk(doc, 'div', null, 'pae-pps-card-head');
         if (item.context) {
-          card.append(mk(doc, 'span', String(item.context), 'pae-ra-efl-badge'));
+          topBar.append(mk(doc, 'span', String(item.context), 'pae-ra-efl-badge'));
         }
+        const listenBtn = mkBtn(doc, '', () => playPpsAudio(kind, idx, item), { className: 'pae-pps-listen-btn' });
+        listenBtn.dataset.ppsAudioUrl = clipUrl;
+        listenBtn.dataset.ppsAudioKind = kind;
+        listenBtn.dataset.ppsAudioIdx = String(idx + 1);
+        const listenIco = mk(doc, 'span', '🔊 ', 'pae-pps-listen-ico');
+        listenIco.setAttribute('aria-hidden', 'true');
+        const listenLbl = mk(doc, 'span', fallbackLbl, 'pae-pps-listen-lbl');
+        uiText(listenLbl, uiKey, fallbackLbl, h, { i18n: true });
+        listenBtn.append(listenIco, listenLbl);
+        topBar.append(listenBtn);
+        card.append(topBar);
         if (item.teacherNote) {
           const noteBox = mk(doc, 'div', null, 'pae-pps-msg-card');
           noteBox.append(mk(doc, 'strong', 'Sample Teacher Message:'), mk(doc, 'p', String(item.teacherNote)));
@@ -7528,12 +8120,12 @@
         }
 
         if (tasks.length) {
-          panel.append(mk(doc, 'strong', 'Practice Portal Tasks'), renderQuizList(tasks, 'Portal Task'));
+          panel.append(mk(doc, 'strong', 'Practice Portal Tasks'), renderQuizList(tasks, 'Portal Task', 'portal'));
         }
       } else {
         panel.append(
           mk(doc, 'strong', 'Practice Teacher & Google Classroom Messages'),
-          renderQuizList(scenarios, 'Scenario')
+          renderQuizList(scenarios, 'Scenario', 'msg')
         );
       }
 
@@ -7543,11 +8135,13 @@
     }
 
     function setTab(next) {
+      stopPpsAudio();
       activeTab = next === 'classroom' ? 'classroom' : 'portal';
       renderPanel();
     }
 
     function reset() {
+      stopPpsAudio();
       activeTab = 'portal';
       picked = Object.create(null);
       marks = Object.create(null);
@@ -7555,7 +8149,1320 @@
     }
 
     renderPanel();
-    return { setTab, reset, cleanup() {}, getState };
+    return { setTab, reset, cleanup: stopPpsAudio, getState };
+  }
+
+  // ==================== PHASE 21: ZERO-TECH EQUITY TAKE-HOME PRACTICE PACKET & DETACHABLE TUTOR KEY ====================
+
+  function mountTakeHomePacketBuilder(container, dataSources, helpers) {
+    if (!container) throw new Error('mountTakeHomePacketBuilder requires a container element.');
+    const doc = getDoc(container);
+    const win = getWin(container);
+    const src = dataSources && typeof dataSources === 'object' ? dataSources : {};
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    const TRACK_OPTIONS = [
+      { id: 'missed', label: 'Missed & Review Questions', uiKey: 'packetTrackMissed' },
+      { id: 'esol', label: 'ESOL & Everyday English' },
+      { id: 'hiset', label: 'HiSET High School Equivalency' },
+      { id: 'casas', label: 'CASAS Everyday Documents & Reading' },
+      { id: 'uscis', label: 'U.S. Citizenship (USCIS Civics)' },
+      { id: 'diglit', label: 'Digital Literacy & Maine Life' },
+      { id: 'career', label: 'Maine Careers (CNA, CDL & Workplace)' },
+      { id: 'leslla', label: 'LESLLA Survival Math & Writing Lines' },
+    ];
+
+    let selectedTopic = 'missed';
+    let selectedCount = 10;
+    let largePrint = false;
+    let includeKey = true;
+    let renderedItems = [];
+    let usedFallback = false;
+    let previewBuilt = false;
+    let activeAfterPrint = null;
+
+    function normalizeMcqItem(raw, fallbackTag, opts) {
+      if (!raw || typeof raw !== 'object') return null;
+      const prompt = String(raw.prompt || raw.q || '').trim();
+      if (!prompt) return null;
+      const rawChoices = Array.isArray(raw.choices)
+        ? raw.choices.map(c => String(c || '').replace(/^\s*[A-D][.)]\s+/i, '').trim()).filter(Boolean)
+        : [];
+      const ansIdx = Number.isInteger(raw.answerIndex)
+        ? raw.answerIndex
+        : (Number.isInteger(raw.answer) ? raw.answer : -1);
+      const modelAnswer = rawChoices.length && ansIdx >= 0 && rawChoices[ansIdx]
+        ? ((LETTERS[ansIdx] || String(ansIdx + 1)) + ' — ' + rawChoices[ansIdx])
+        : String(raw.answer || raw.a || '').trim();
+      if (!modelAnswer) return null;
+      const rationale = String(
+        raw.rationale ||
+        raw.explanation ||
+        (Array.isArray(raw.choiceRationales) && ansIdx >= 0 ? raw.choiceRationales[ansIdx] : '') ||
+        (raw.topic ? ('Topic: ' + raw.topic) : '')
+      ).trim();
+      const visualCaption = raw.visual && raw.visual.caption ? String(raw.visual.caption).trim() : '';
+      return {
+        id: String(raw.id || ''),
+        tag: String(raw.tag || raw.domain || raw.category || raw.skill || raw.topic || fallbackTag || '').trim(),
+        prompt,
+        choices: rawChoices,
+        answerIndex: ansIdx,
+        answerText: modelAnswer,
+        rationale,
+        visualCaption,
+        writingLines: Boolean((opts && opts.writingLines) || !rawChoices.length),
+      };
+    }
+
+    function dedupeItems(list) {
+      const seen = new Set();
+      const out = [];
+      for (const it of list) {
+        if (!it || !it.prompt) continue;
+        const key = it.prompt.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(it);
+      }
+      return out;
+    }
+
+    function collectTrackItems(topicId) {
+      const bankList = Array.isArray(src.bank) ? src.bank : [];
+      const credList = Array.isArray(src.credentials) ? src.credentials : [];
+      const items = [];
+
+      if (topicId === 'esol') {
+        const esolMods = src.esol && Array.isArray(src.esol.modules) ? src.esol.modules : [];
+        for (const mod of esolMods) {
+          for (const q of (mod.questions || [])) {
+            const norm = normalizeMcqItem(q, mod.title || 'ESOL');
+            if (norm) items.push(norm);
+          }
+        }
+        const cloze = src.esolLab && Array.isArray(src.esolLab.grammarCloze) ? src.esolLab.grammarCloze : [];
+        for (const q of cloze) {
+          const norm = normalizeMcqItem(q, q.title || 'Workplace Grammar');
+          if (norm) items.push(norm);
+        }
+        const raStories = src.readAlongStories && Array.isArray(src.readAlongStories.stories)
+          ? src.readAlongStories.stories
+          : [];
+        for (const st of raStories) {
+          for (const q of (st.questions || [])) {
+            const norm = normalizeMcqItem(q, st.title || 'Read-Along');
+            if (norm) items.push(norm);
+          }
+        }
+        return dedupeItems(items);
+      }
+
+      if (topicId === 'hiset') {
+        for (const trk of bankList) {
+          const idTitle = String((trk && trk.id || '') + ' ' + (trk && trk.title || ''));
+          if (/hiset/i.test(idTitle)) {
+            for (const q of (trk.items || [])) {
+              const norm = normalizeMcqItem(q, trk.title || 'HiSET');
+              if (norm) items.push(norm);
+            }
+          }
+        }
+        return dedupeItems(items);
+      }
+
+      if (topicId === 'casas') {
+        for (const trk of bankList) {
+          const idTitle = String((trk && trk.id || '') + ' ' + (trk && trk.title || ''));
+          if (/casas/i.test(idTitle)) {
+            for (const q of (trk.items || [])) {
+              const norm = normalizeMcqItem(q, trk.title || 'CASAS');
+              if (norm) items.push(norm);
+            }
+          }
+        }
+        const docsList = src.casasDocs && Array.isArray(src.casasDocs.documents) ? src.casasDocs.documents : [];
+        for (const d of docsList) {
+          for (const q of (d.questions || [])) {
+            const norm = normalizeMcqItem(q, d.title || 'CASAS Document');
+            if (norm) items.push(norm);
+          }
+        }
+        return dedupeItems(items);
+      }
+
+      if (topicId === 'uscis') {
+        for (const trk of bankList) {
+          const idTitle = String((trk && trk.id || '') + ' ' + (trk && trk.title || ''));
+          if (/uscis|civic/i.test(idTitle)) {
+            for (const q of (trk.items || [])) {
+              const norm = normalizeMcqItem(q, trk.title || 'USCIS Civics');
+              if (norm) items.push(norm);
+            }
+          }
+        }
+        const civList = Array.isArray(src.civics) ? src.civics : [];
+        for (const c of civList) {
+          const norm = normalizeMcqItem({
+            id: 'civics-' + c.id,
+            prompt: c.q || c.prompt,
+            answer: c.a || c.answer,
+            topic: c.topic || 'USCIS Civics',
+            rationale: c.topic ? ('General civics · ' + c.topic) : 'General civics practice.',
+          }, 'USCIS Civics', { writingLines: true });
+          if (norm) items.push(norm);
+        }
+        return dedupeItems(items);
+      }
+
+      if (topicId === 'diglit') {
+        const dlMods = src.diglit && Array.isArray(src.diglit.modules) ? src.diglit.modules : [];
+        for (const mod of dlMods) {
+          for (const q of (mod.tasks || mod.questions || [])) {
+            const norm = normalizeMcqItem(q, mod.shortTitle || mod.title || 'Digital Literacy');
+            if (norm) items.push(norm);
+          }
+        }
+        const pps = src.ppsParentBridge && typeof src.ppsParentBridge === 'object' ? src.ppsParentBridge : null;
+        if (pps) {
+          for (const tItem of (pps.campusPortal && Array.isArray(pps.campusPortal.tasks) ? pps.campusPortal.tasks : [])) {
+            const norm = normalizeMcqItem(tItem, 'PPS Parent Portal');
+            if (norm) items.push(norm);
+          }
+          for (const mItem of (pps.classroomMessaging && Array.isArray(pps.classroomMessaging.scenarios) ? pps.classroomMessaging.scenarios : [])) {
+            const norm = normalizeMcqItem(mItem, 'PPS Family Messaging');
+            if (norm) items.push(norm);
+          }
+        }
+        return dedupeItems(items);
+      }
+
+      if (topicId === 'career') {
+        for (const trk of credList) {
+          for (const q of (trk.items || [])) {
+            const norm = normalizeMcqItem(q, trk.title || 'Career');
+            if (norm) items.push(norm);
+          }
+        }
+        return dedupeItems(items);
+      }
+
+      if (topicId === 'leslla') {
+        const numList = src.prelitPhonics && Array.isArray(src.prelitPhonics.survivalNumeracy)
+          ? src.prelitPhonics.survivalNumeracy
+          : [];
+        for (const q of numList) {
+          const norm = normalizeMcqItem(q, q.title || 'Survival Math', { writingLines: true });
+          if (norm) items.push(norm);
+        }
+        return dedupeItems(items);
+      }
+
+      // 'missed' — gather missed & review items from live callback, else balanced starter review
+      const rawMissed = typeof h.getMissedItems === 'function' ? h.getMissedItems() : (Array.isArray(src.missedItems) ? src.missedItems : []);
+      if (Array.isArray(rawMissed) && rawMissed.length) {
+        for (const m of rawMissed) {
+          const norm = normalizeMcqItem(m, m && m.trackTitle ? m.trackTitle : 'Review');
+          if (norm) items.push(norm);
+        }
+        if (items.length) return dedupeItems(items);
+      }
+      return [];
+    }
+
+    function collectBalancedStarter(limit) {
+      const pools = [
+        collectTrackItems('esol'),
+        collectTrackItems('hiset'),
+        collectTrackItems('casas'),
+        collectTrackItems('diglit'),
+        collectTrackItems('career'),
+        collectTrackItems('leslla'),
+        collectTrackItems('uscis'),
+      ].filter(p => p.length > 0);
+      const out = [];
+      let roundIdx = 0;
+      while (out.length < limit && pools.length > 0) {
+        let addedAny = false;
+        for (const pool of pools) {
+          if (roundIdx < pool.length) {
+            out.push(pool[roundIdx]);
+            addedAny = true;
+            if (out.length >= limit) break;
+          }
+        }
+        if (!addedAny) break;
+        roundIdx += 1;
+      }
+      return dedupeItems(out).slice(0, limit);
+    }
+
+    function selectPacketItems() {
+      const limit = Math.max(1, Math.min(15, Number(selectedCount) || 10));
+      usedFallback = false;
+      let pool = collectTrackItems(selectedTopic);
+      if (selectedTopic === 'missed' && !pool.length) {
+        usedFallback = true;
+        pool = collectBalancedStarter(limit);
+      }
+      return pool.slice(0, limit);
+    }
+
+    const shell = mk(doc, 'div', null, 'pae-packet-shell');
+    const controls = mk(doc, 'div', null, 'pae-packet-controls');
+
+    const rowTop = mk(doc, 'div', null, 'pae-packet-control-grid');
+    const topicId = nextUid('pae-packet-topic');
+    const topicWrap = mk(doc, 'div', null, 'pae-packet-field');
+    const topicLbl = mk(doc, 'label', 'Choose topic');
+    topicLbl.setAttribute('for', topicId);
+    uiText(topicLbl, 'packetTrackLabel', 'Choose topic', h, { i18n: true });
+    const topicSel = mk(doc, 'select');
+    topicSel.id = topicId;
+    topicSel.dataset.packetTopic = 'true';
+    for (const optDef of TRACK_OPTIONS) {
+      const opt = doc.createElement('option');
+      opt.value = optDef.id;
+      if (optDef.uiKey) uiText(opt, optDef.uiKey, optDef.label, h, { i18n: true });
+      else opt.textContent = optDef.label;
+      topicSel.append(opt);
+    }
+    topicSel.value = selectedTopic;
+    topicSel.addEventListener('change', () => {
+      selectedTopic = topicSel.value || 'missed';
+      if (previewBuilt) buildPreview();
+    });
+    topicWrap.append(topicLbl, topicSel);
+
+    const countId = nextUid('pae-packet-count');
+    const countWrap = mk(doc, 'div', null, 'pae-packet-field');
+    const countLbl = mk(doc, 'label', 'How many questions');
+    countLbl.setAttribute('for', countId);
+    uiText(countLbl, 'packetCountLabel', 'How many questions', h, { i18n: true });
+    const countSel = mk(doc, 'select');
+    countSel.id = countId;
+    countSel.dataset.packetCount = 'true';
+    for (const n of [5, 10, 15]) {
+      const opt = doc.createElement('option');
+      opt.value = String(n);
+      opt.textContent = String(n) + ' questions';
+      countSel.append(opt);
+    }
+    countSel.value = String(selectedCount);
+    countSel.addEventListener('change', () => {
+      selectedCount = Number(countSel.value) || 10;
+      if (previewBuilt) buildPreview();
+    });
+    countWrap.append(countLbl, countSel);
+    rowTop.append(topicWrap, countWrap);
+
+    const togglesRow = mk(doc, 'div', null, 'pae-packet-toggles');
+    const largeId = nextUid('pae-packet-large');
+    const largeLbl = mk(doc, 'label', null, 'pae-packet-check');
+    largeLbl.setAttribute('for', largeId);
+    const largeChk = doc.createElement('input');
+    largeChk.type = 'checkbox';
+    largeChk.id = largeId;
+    largeChk.checked = largePrint;
+    largeChk.dataset.packetLargePrint = 'true';
+    const largeSpan = mk(doc, 'span', 'Large print (16pt)');
+    uiText(largeSpan, 'packetLargePrint', 'Large print (16pt)', h, { i18n: true });
+    largeLbl.append(largeChk, largeSpan);
+
+    const keyId = nextUid('pae-packet-key');
+    const keyLbl = mk(doc, 'label', null, 'pae-packet-check');
+    keyLbl.setAttribute('for', keyId);
+    const keyChk = doc.createElement('input');
+    keyChk.type = 'checkbox';
+    keyChk.id = keyId;
+    keyChk.checked = includeKey;
+    keyChk.dataset.packetIncludeKey = 'true';
+    const keySpan = mk(doc, 'span', 'Include detachable Tutor Answer Key (Page 2)');
+    uiText(keySpan, 'packetIncludeKey', 'Include detachable Tutor Answer Key (Page 2)', h, { i18n: true });
+    keyLbl.append(keyChk, keySpan);
+    togglesRow.append(largeLbl, keyLbl);
+
+    const actionRow = mk(doc, 'div', null, 'actions');
+    const previewBtn = mkBtn(doc, 'Build Worksheet Preview', () => buildPreview(), {
+      className: 'primary pae-packet-preview-btn',
+      uiKey: 'packetPreviewBtn',
+      i18n: true,
+      helpers: h,
+    });
+    const printBtn = mkBtn(doc, 'Print Paper Packet', () => printPacket(), {
+      className: 'pae-packet-print-btn',
+      uiKey: 'packetPrintBtn',
+      i18n: true,
+      helpers: h,
+    });
+    actionRow.append(previewBtn, printBtn);
+
+    const statusBar = mk(doc, 'p', '', 'small pae-packet-status-bar');
+    statusBar.setAttribute('role', 'status');
+    statusBar.setAttribute('aria-live', 'polite');
+
+    controls.append(rowTop, togglesRow, actionRow);
+
+    const preview = mk(doc, 'div', null, 'pae-packet-preview');
+    preview.id = 'pae-packet-preview';
+    preview.hidden = true;
+
+    shell.append(controls, statusBar, preview);
+    container.replaceChildren(shell);
+
+    largeChk.addEventListener('change', () => {
+      largePrint = Boolean(largeChk.checked);
+      preview.classList.toggle('is-large-print', largePrint);
+      if (typeof h.onChange === 'function') h.onChange(getState());
+    });
+
+    keyChk.addEventListener('change', () => {
+      includeKey = Boolean(keyChk.checked);
+      if (previewBuilt) buildPreview();
+    });
+
+    function clearPrintClass() {
+      if (doc && doc.body) doc.body.classList.remove('pae-printing-packet');
+      if (win && activeAfterPrint) {
+        win.removeEventListener('afterprint', activeAfterPrint);
+        activeAfterPrint = null;
+      }
+    }
+
+    function topicDisplayLabel() {
+      const opt = TRACK_OPTIONS.find(o => o.id === selectedTopic);
+      if (!opt) return selectedTopic;
+      return opt.uiKey ? tr(h, opt.uiKey, opt.label) : opt.label;
+    }
+
+    function buildPreview() {
+      renderedItems = selectPacketItems();
+      previewBuilt = true;
+      preview.replaceChildren();
+      preview.hidden = false;
+      preview.classList.toggle('is-large-print', largePrint);
+
+      const page1 = mk(doc, 'article', null, 'pae-packet-sheet');
+      const header = mk(doc, 'header', null, 'pae-packet-sheet-head');
+      header.append(
+        mk(doc, 'p', 'Portland Adult Education · Waitlist Bridge · Zero-Tech Take-Home Packet', 'overline'),
+        mk(doc, 'h3', topicDisplayLabel() + ' (' + renderedItems.length + ' Questions)')
+      );
+      const paperLines = mk(doc, 'p', 'Name (write on paper only): _______________________   Date: ______________   Study Goal: ________________', 'pae-packet-paper-lines');
+      header.append(paperLines);
+      page1.append(header);
+
+      if (selectedTopic === 'missed' && usedFallback) {
+        page1.append(mk(doc, 'p', 'No missed questions recorded in this session yet — showing a balanced starter review worksheet across study topics.', 'small pae-packet-fallback-note'));
+      }
+
+      if (!renderedItems.length) {
+        page1.append(mk(doc, 'p', 'No practice questions are available for this topic yet. Choose another topic above.', 'small'));
+      } else {
+        const qList = mk(doc, 'ol', null, 'pae-packet-q-list');
+        renderedItems.forEach((item, idx) => {
+          const li = mk(doc, 'li', null, 'pae-packet-q-item');
+          li.dataset.packetItemIdx = String(idx);
+          const qTop = mk(doc, 'div', null, 'pae-packet-q-head');
+          qTop.append(mk(doc, 'strong', 'Question ' + (idx + 1)));
+          if (item.tag) qTop.append(mk(doc, 'span', item.tag, 'pae-packet-q-tag'));
+          li.append(qTop);
+
+          li.append(mk(doc, 'p', item.prompt, 'pae-packet-q-prompt'));
+
+          if (item.visualCaption) {
+            li.append(mk(doc, 'p', 'Real-world cue: ' + item.visualCaption, 'small pae-packet-visual-note'));
+          }
+
+          if (item.choices.length) {
+            const cList = mk(doc, 'ul', null, 'pae-packet-choices');
+            item.choices.forEach((ch, cIdx) => {
+              const cli = mk(doc, 'li', null, 'pae-packet-choice-row');
+              const letter = LETTERS[cIdx] || String(cIdx + 1);
+              const cleanCh = String(ch || '').replace(/^\s*[A-D][.)]\s+/i, '').trim();
+              const bub = mk(doc, 'span', letter, 'pae-packet-bubble');
+              bub.setAttribute('aria-hidden', 'true');
+              const srLetter = mk(doc, 'span', letter + '. ', 'pae-sr-only');
+              const txt = mk(doc, 'span', cleanCh, 'pae-packet-choice-text');
+              cli.append(bub, srLetter, txt);
+              cList.append(cli);
+            });
+            li.append(cList);
+          }
+
+          if (item.writingLines) {
+            const wBox = mk(doc, 'div', null, 'pae-packet-writing-lines');
+            wBox.append(
+              mk(doc, 'span', 'Write your answer on the lines below:', 'small pae-packet-write-cue'),
+              mk(doc, 'div', '', 'pae-packet-write-line'),
+              mk(doc, 'div', '', 'pae-packet-write-line')
+            );
+            li.append(wBox);
+          }
+
+          qList.append(li);
+        });
+        page1.append(qList);
+      }
+
+      // Take-Home Study Log (Maine TVM Paper Log)
+      const tvmBox = mk(doc, 'section', null, 'pae-packet-tvm-log');
+      const tvmTitle = mk(doc, 'h3', 'Take-Home Study Log (Date / Minutes / Tutor)');
+      uiText(tvmTitle, 'packetTvmLogLabel', 'Take-Home Study Log (Date / Minutes / Tutor)', h, { i18n: true });
+      tvmBox.append(tvmTitle);
+
+      const tblWrap = mk(doc, 'div', null, 'table-wrap');
+      const tbl = mk(doc, 'table', null, 'log-table pae-packet-tvm-table');
+      tbl.setAttribute('aria-label', 'Take-home study log table for paper tracking');
+      const headRow = tbl.createTHead().insertRow();
+      for (const col of ['Date', 'Topic / Questions Done', 'Minutes', 'Tutor / Staff Initials']) {
+        const th = mk(doc, 'th', col);
+        th.scope = 'col';
+        headRow.append(th);
+      }
+      const tbody = tbl.createTBody();
+      for (let r = 0; r < 4; r += 1) {
+        const tr = tbody.insertRow();
+        for (let c = 0; c < 4; c += 1) {
+          tr.append(mk(doc, 'td', '\u00a0'));
+        }
+      }
+      tblWrap.append(tbl);
+      tvmBox.append(
+        tblWrap,
+        mk(doc, 'p', 'Independent offline self-study packet · Zero personal information stored · Write your name on paper only and bring this log to PAE tutoring.', 'small pae-packet-disclaimer')
+      );
+      page1.append(tvmBox);
+      preview.append(page1);
+
+      // Page 2: Detachable Tutor Answer Key
+      if (includeKey && renderedItems.length) {
+        const keySec = mk(doc, 'section', null, 'pae-packet-answer-key');
+        const keyHeadId = nextUid('pae-packet-key-heading');
+        keySec.setAttribute('aria-labelledby', keyHeadId);
+        keySec.append(mk(doc, 'p', '✂ Detach Page 2 — Tutor & Self-Check Answer Key', 'pae-packet-detach-line'));
+        const keyH = mk(doc, 'h3', 'Tutor Answer Key · ' + topicDisplayLabel());
+        keyH.id = keyHeadId;
+        keySec.append(keyH);
+        keySec.append(mk(doc, 'p', 'Fold or detach this page before handing Page 1 to the learner. Plain-English explanations support family or volunteer tutors.', 'small'));
+
+        const keyList = mk(doc, 'ol', null, 'pae-packet-key-list');
+        renderedItems.forEach((item, idx) => {
+          const kli = mk(doc, 'li', null, 'pae-packet-key-item');
+          kli.append(mk(doc, 'strong', (idx + 1) + '. Answer: ' + item.answerText));
+          if (item.rationale) {
+            kli.append(mk(doc, 'p', item.rationale, 'small pae-packet-key-why'));
+          }
+          keyList.append(kli);
+        });
+        keySec.append(keyList);
+        preview.append(keySec);
+      }
+
+      statusBar.textContent = 'Worksheet ready: ' + renderedItems.length + ' questions'
+        + (largePrint ? ' · Large print (16pt)' : '')
+        + (includeKey && renderedItems.length ? ' · Includes Page 2 Tutor Answer Key' : ' · Worksheet only') + '.';
+      if (typeof h.onChange === 'function') h.onChange(getState());
+      return getState();
+    }
+
+    function printPacket() {
+      if (!previewBuilt || !renderedItems.length) buildPreview();
+      clearPrintClass();
+      if (doc && doc.body) doc.body.classList.add('pae-printing-packet');
+      if (win && typeof win.addEventListener === 'function') {
+        activeAfterPrint = () => clearPrintClass();
+        win.addEventListener('afterprint', activeAfterPrint, { once: true });
+      }
+      if (typeof h.onPrint === 'function') {
+        h.onPrint(getState());
+      } else if (win && typeof win.print === 'function') {
+        win.print();
+      }
+    }
+
+    function getState() {
+      return {
+        topic: selectedTopic,
+        count: selectedCount,
+        largePrint,
+        includeKey,
+        previewBuilt,
+        usedFallback,
+        renderedCount: renderedItems.length,
+        hasAnswerKey: Boolean(previewBuilt && includeKey && renderedItems.length > 0),
+        printing: Boolean(doc && doc.body && doc.body.classList.contains('pae-printing-packet')),
+      };
+    }
+
+    function reset() {
+      clearPrintClass();
+      selectedTopic = 'missed';
+      selectedCount = 10;
+      largePrint = false;
+      includeKey = true;
+      renderedItems = [];
+      usedFallback = false;
+      previewBuilt = false;
+      topicSel.value = selectedTopic;
+      countSel.value = String(selectedCount);
+      largeChk.checked = largePrint;
+      keyChk.checked = includeKey;
+      preview.classList.remove('is-large-print');
+      preview.replaceChildren();
+      preview.hidden = true;
+      statusBar.textContent = '';
+    }
+
+    return {
+      buildPreview,
+      printPacket,
+      setTopic(nextTopic) {
+        if (TRACK_OPTIONS.some(o => o.id === nextTopic)) {
+          selectedTopic = nextTopic;
+          topicSel.value = nextTopic;
+        }
+      },
+      setCount(nextCount) {
+        const n = Number(nextCount);
+        if (n === 5 || n === 10 || n === 15) {
+          selectedCount = n;
+          countSel.value = String(n);
+        }
+      },
+      setLargePrint(val) {
+        largePrint = Boolean(val);
+        largeChk.checked = largePrint;
+        preview.classList.toggle('is-large-print', largePrint);
+      },
+      setIncludeKey(val) {
+        includeKey = Boolean(val);
+        keyChk.checked = includeKey;
+        if (previewBuilt) buildPreview();
+      },
+      reset,
+      cleanup: clearPrintClass,
+      getState,
+    };
+  }
+
+  // ==================== PHASE 22: SPOKEN NMRC HIRING-MANAGER MOCK CONTROLLER ====================
+
+  function createNmrcSpokenMock(elements, helpers) {
+    const els = elements && typeof elements === 'object' ? elements : {};
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+    const durationSec = Math.max(5, Number(h.durationSec) || 60);
+
+    let activeQuestion = null;
+    let secondsLeft = durationSec;
+    let timerId = null;
+    let running = false;
+
+    function safeId(q) {
+      return String(q && q.id || '').replace(/[^a-z0-9_-]/gi, '');
+    }
+
+    function questionUrl(q) {
+      const id = safeId(q);
+      return id ? ('./pae_bridge_audio/nmrc-q-' + id + '.mp3') : '';
+    }
+
+    function answerUrl(q) {
+      const id = safeId(q);
+      return id ? ('./pae_bridge_audio/nmrc-ans-' + id + '.mp3') : '';
+    }
+
+    function syncTimerUi() {
+      if (els.timerSecEl) els.timerSecEl.textContent = String(secondsLeft) + 's';
+      if (els.timerBtn) {
+        els.timerBtn.setAttribute('aria-pressed', String(running));
+        els.timerBtn.classList.toggle('is-running', running);
+      }
+      if (els.timerBadge) {
+        els.timerBadge.classList.toggle('is-running', running);
+        els.timerBadge.classList.toggle('is-done', !running && secondsLeft === 0);
+      }
+    }
+
+    function stopTimer(opts) {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      running = false;
+      if (!(opts && opts.keepSeconds)) secondsLeft = durationSec;
+      syncTimerUi();
+    }
+
+    function playQuestion(rate) {
+      if (!activeQuestion) return '';
+      const url = questionUrl(activeQuestion);
+      const effectiveRate = Number(rate) === 0.75 ? 0.75 : 1;
+      if (typeof h.playItemAudio === 'function' && url) {
+        h.playItemAudio(url, String(activeQuestion.question || ''), {
+          slow: effectiveRate < 0.9,
+          rate: effectiveRate,
+          item: activeQuestion,
+          kind: 'question',
+        });
+      }
+      return url;
+    }
+
+    function playAnswer(rate) {
+      if (!activeQuestion) return '';
+      const url = answerUrl(activeQuestion);
+      const effectiveRate = Number(rate) === 0.75 ? 0.75 : 1;
+      if (typeof h.playItemAudio === 'function' && url) {
+        h.playItemAudio(url, String(activeQuestion.sampleAnswer || ''), {
+          slow: effectiveRate < 0.9,
+          rate: effectiveRate,
+          item: activeQuestion,
+          kind: 'answer',
+        });
+      }
+      return url;
+    }
+
+    function startMock() {
+      stopTimer();
+      running = true;
+      secondsLeft = durationSec;
+      syncTimerUi();
+      playQuestion(1);
+      timerId = setInterval(() => {
+        if (h.isTourPreview?.()) return;
+        if (secondsLeft > 1) {
+          secondsLeft -= 1;
+          syncTimerUi();
+        } else {
+          secondsLeft = 0;
+          stopTimer({ keepSeconds: true });
+          if (typeof h.onTimerComplete === 'function') h.onTimerComplete(activeQuestion);
+        }
+      }, 1000);
+    }
+
+    function toggleMock() {
+      if (running) {
+        stopTimer();
+        if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+      } else {
+        startMock();
+      }
+    }
+
+    function setQuestion(q) {
+      stopTimer();
+      activeQuestion = q && typeof q === 'object' ? q : null;
+      const qUrl = questionUrl(activeQuestion);
+      const aUrl = answerUrl(activeQuestion);
+      if (els.playQuestionBtn) els.playQuestionBtn.dataset.audioUrl = qUrl;
+      if (els.playQuestionSlowBtn) els.playQuestionSlowBtn.dataset.audioUrl = qUrl;
+      if (els.playAnswerBtn) els.playAnswerBtn.dataset.audioUrl = aUrl;
+      if (els.playAnswerSlowBtn) els.playAnswerSlowBtn.dataset.audioUrl = aUrl;
+      syncTimerUi();
+    }
+
+    if (els.playQuestionBtn) els.playQuestionBtn.onclick = () => playQuestion(1);
+    if (els.playQuestionSlowBtn) els.playQuestionSlowBtn.onclick = () => playQuestion(0.75);
+    if (els.playAnswerBtn) els.playAnswerBtn.onclick = () => playAnswer(1);
+    if (els.playAnswerSlowBtn) els.playAnswerSlowBtn.onclick = () => playAnswer(0.75);
+    if (els.timerBtn) els.timerBtn.onclick = toggleMock;
+
+    syncTimerUi();
+    return {
+      setQuestion,
+      playQuestion,
+      playAnswer,
+      startMock,
+      toggleMock,
+      stopTimer,
+      reset() {
+        stopTimer();
+      },
+      cleanup() {
+        stopTimer();
+      },
+      getState: () => ({
+        questionId: activeQuestion ? activeQuestion.id : '',
+        questionUrl: questionUrl(activeQuestion),
+        answerUrl: answerUrl(activeQuestion),
+        running,
+        secondsLeft,
+      }),
+    };
+  }
+
+  // ==================== PHASE 22: FICTIONAL-PERSONA MAINE EVERYDAY FORMS & PORTLAND COMMUNITY LAB ====================
+
+  function mountMaineFormsLab(container, helpers) {
+    if (!container) throw new Error('mountMaineFormsLab requires a container element.');
+    const doc = getDoc(container);
+    const win = getWin(container);
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    const PERSONA = {
+      firstName: 'Amina',
+      lastName: 'Hassan',
+      dob: '04/18/1992',
+      phone: '207-555-0148',
+      address: '42 Brackett St, Apt 2B, Portland, ME 04102',
+      unit: 'Apt 2B',
+      emergency: 'Yusuf Hassan · 207-555-0192',
+      position: 'Certified Nursing Assistant (CNA)',
+      reference: 'Ms. Sarah Brooks (PAE Tutor) · 207-555-0177',
+      repairDate: '01/15/2026',
+      repairDesc: 'Kitchen sink pipe is leaking slowly under the cabinet.',
+    };
+
+    const INTERPRETER_SCRIPT = 'Hello. I need a free interpreter in my language, please. Under federal civil rights law (Title VI), clinics, hospitals, schools, and public offices provide free language interpretation.';
+
+    const TABS = [
+      { id: 'clinic', label: 'Clinic Intake', uiKey: 'formsClinicTab' },
+      { id: 'job', label: 'Job Application', uiKey: 'formsJobTab' },
+      { id: 'rental', label: 'Rental Repair', uiKey: 'formsRentalTab' },
+      { id: 'community', label: 'Portland 211 & Help', uiKey: 'formsCommunityTab' },
+    ];
+
+    let activeTab = 'clinic';
+    let lastValidation = { tab: '', valid: false, detectedDateSwap: false, issues: [] };
+    let formValues = createEmptyValues();
+
+    function createEmptyValues() {
+      return {
+        clinicLast: '',
+        clinicFirst: '',
+        clinicDob: '',
+        clinicPhone: '',
+        clinicEmergency: '',
+        jobPosition: '',
+        jobPhone: '',
+        jobShifts: { morning: false, evening: false, weekend: false },
+        jobReference: '',
+        rentalUnit: '',
+        rentalCategory: 'plumbing',
+        rentalPriority: 'urgent',
+        rentalDate: '',
+        rentalDesc: '',
+      };
+    }
+
+    function validateUsDate(raw) {
+      const val = String(raw || '').trim();
+      if (!val) return { ok: false, swap: false, msg: 'Enter a date using U.S. format MM/DD/YYYY (example: 04/18/1992).' };
+      const m = val.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (!m) {
+        return { ok: false, swap: false, msg: 'Use Month/Day/Year with a 4-digit year, such as 04/18/1992.' };
+      }
+      const p1 = Number(m[1]);
+      const p2 = Number(m[2]);
+      const yr = Number(m[3]);
+      if (p1 > 12 && p1 <= 31 && p2 >= 1 && p2 <= 12) {
+        return {
+          ok: false,
+          swap: true,
+          msg: 'Day and Month look swapped (DD/MM/YYYY). U.S. forms put Month first, then Day — write '
+            + String(p2).padStart(2, '0') + '/' + String(p1).padStart(2, '0') + '/' + yr + ' instead of ' + val + '.',
+        };
+      }
+      if (p1 < 1 || p1 > 12 || p2 < 1 || p2 > 31 || yr < 1900 || yr > 2030) {
+        return { ok: false, swap: false, msg: 'Check the month (01–12), day (01–31), and 4-digit year in MM/DD/YYYY format.' };
+      }
+      return { ok: true, swap: false, msg: '' };
+    }
+
+    function validateMainePhone(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (!digits) return { ok: false, msg: 'Enter a 10-digit Maine practice phone number (example: 207-555-0148).' };
+      if (digits.length === 7) {
+        return { ok: false, msg: 'Add Maine’s 3-digit area code (207) before the 7 digits — example: 207-555-0148.' };
+      }
+      if (digits.length !== 10) {
+        return { ok: false, msg: 'U.S. phone numbers have 10 digits (example: 207-555-0148).' };
+      }
+      if (!digits.startsWith('207')) {
+        return { ok: false, msg: 'Practice using a Maine 207 area code (example: 207-555-0148).' };
+      }
+      return { ok: true, msg: '' };
+    }
+
+    const shell = mk(doc, 'div', null, 'pae-forms-shell');
+
+    // Top Fictional Persona Banner (Zero real PII)
+    const personaCard = mk(doc, 'div', null, 'pae-forms-persona-banner');
+    personaCard.append(
+      mk(doc, 'strong', 'Practice Character Only (Fictional — Never type your own real name, DOB, or phone)'),
+      mk(doc, 'p', 'Amina Hassan (Last: Hassan · First: Amina) · DOB 04/18/1992 · Phone 207-555-0148 · 42 Brackett St, Apt 2B, Portland, ME 04102 · Emergency: Yusuf Hassan 207-555-0192', 'small pae-forms-persona-details')
+    );
+
+    const tabBar = mk(doc, 'div', null, 'pae-num-filters pae-forms-tabs');
+    tabBar.setAttribute('role', 'tablist');
+    tabBar.setAttribute('aria-label', 'Maine Everyday Forms and Community Lab tabs');
+    const panelId = nextUid('pae-forms-panel');
+    const tabBtns = Object.create(null);
+
+    for (const tabDef of TABS) {
+      const tid = nextUid('pae-forms-tab-' + tabDef.id);
+      const btn = mkBtn(doc, tabDef.label, () => setTab(tabDef.id), {
+        className: 'pae-sg-tab pae-forms-tab-btn',
+        uiKey: tabDef.uiKey,
+        i18n: true,
+        helpers: h,
+      });
+      btn.id = tid;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-controls', panelId);
+      btn.dataset.formsTab = tabDef.id;
+      tabBtns[tabDef.id] = btn;
+      tabBar.append(btn);
+    }
+
+    const panel = mk(doc, 'div', null, 'pae-num-stage pae-forms-panel');
+    panel.id = panelId;
+    panel.setAttribute('role', 'tabpanel');
+
+    shell.append(personaCard, tabBar, panel);
+    container.replaceChildren(shell);
+
+    function speakScript(text) {
+      if (typeof h.speakText === 'function') {
+        h.speakText(text);
+        return;
+      }
+      try {
+        if (win && win.speechSynthesis && typeof win.SpeechSynthesisUtterance === 'function') {
+          win.speechSynthesis.cancel();
+          const u = new win.SpeechSynthesisUtterance(String(text || ''));
+          u.lang = 'en-US';
+          u.rate = 0.9;
+          win.speechSynthesis.speak(u);
+        }
+      } catch (_) {}
+    }
+
+    function mkField(labelText, fieldKey, val, placeholder, hintText) {
+      const id = nextUid('pae-form-' + fieldKey);
+      const wrap = mk(doc, 'div', null, 'pae-forms-field');
+      const lbl = mk(doc, 'label', labelText);
+      lbl.setAttribute('for', id);
+      const inp = doc.createElement('input');
+      inp.type = 'text';
+      inp.id = id;
+      inp.value = String(val || '');
+      inp.placeholder = String(placeholder || '');
+      inp.autocomplete = 'off';
+      inp.spellcheck = false;
+      inp.dataset.formField = fieldKey;
+      wrap.append(lbl, inp);
+      if (hintText) {
+        const hid = id + '-hint';
+        const hint = mk(doc, 'span', hintText, 'small pae-forms-hint');
+        hint.id = hid;
+        inp.setAttribute('aria-describedby', hid);
+        wrap.append(hint);
+      }
+      return { wrap, inp };
+    }
+
+    function renderFeedbackBox(fbBox, issues, okMsg, extraTip) {
+      fbBox.hidden = false;
+      fbBox.replaceChildren();
+      const valid = issues.length === 0;
+      fbBox.className = 'pae-num-fb pae-forms-fb' + (valid ? '' : ' is-wrong');
+      if (valid) {
+        fbBox.append(mk(doc, 'strong', 'Great work! '), doc.createTextNode(okMsg));
+      } else {
+        fbBox.append(mk(doc, 'strong', 'Check ' + issues.length + (issues.length === 1 ? ' item' : ' items') + ' before submitting:'));
+        const ul = mk(doc, 'ul', null, 'pae-forms-issues');
+        for (const msg of issues) ul.append(mk(doc, 'li', msg));
+        fbBox.append(ul);
+      }
+      if (extraTip) {
+        fbBox.append(mk(doc, 'p', extraTip, 'small pae-forms-tip-line'));
+      }
+    }
+
+    function renderPanel() {
+      panel.replaceChildren();
+      for (const tabDef of TABS) {
+        tabBtns[tabDef.id].setAttribute('aria-selected', String(activeTab === tabDef.id));
+      }
+      panel.setAttribute('aria-labelledby', tabBtns[activeTab].id);
+
+      if (activeTab === 'clinic') {
+        const grid = mk(doc, 'div', null, 'pae-forms-grid');
+        const fLast = mkField('Last Name (Family Name — listed FIRST on U.S. clinic forms)', 'clinic-last', formValues.clinicLast, 'Hassan');
+        const fFirst = mkField('First Name (Given Name)', 'clinic-first', formValues.clinicFirst, 'Amina');
+        const fDob = mkField('Date of Birth (MM/DD/YYYY)', 'clinic-dob', formValues.clinicDob, '04/18/1992', 'U.S. order: Month first, then Day, then Year');
+        const fPhone = mkField('Maine Phone Number', 'clinic-phone', formValues.clinicPhone, '207-555-0148');
+        const fEmerg = mkField('Emergency Contact (Name & Phone)', 'clinic-emergency', formValues.clinicEmergency, 'Yusuf Hassan · 207-555-0192');
+
+        fLast.inp.addEventListener('input', () => { formValues.clinicLast = fLast.inp.value; });
+        fFirst.inp.addEventListener('input', () => { formValues.clinicFirst = fFirst.inp.value; });
+        fDob.inp.addEventListener('input', () => { formValues.clinicDob = fDob.inp.value; });
+        fPhone.inp.addEventListener('input', () => { formValues.clinicPhone = fPhone.inp.value; });
+        fEmerg.inp.addEventListener('input', () => { formValues.clinicEmergency = fEmerg.inp.value; });
+
+        grid.append(fLast.wrap, fFirst.wrap, fDob.wrap, fPhone.wrap, fEmerg.wrap);
+
+        const fb = mk(doc, 'div', null, 'pae-num-fb pae-forms-fb');
+        fb.setAttribute('role', 'status');
+        fb.hidden = true;
+
+        const checkClinic = () => {
+          const issues = [];
+          let detectedDateSwap = false;
+          const last = fLast.inp.value.trim();
+          const first = fFirst.inp.value.trim();
+          if (!last) {
+            issues.push('Enter the fictional Last Name (Family Name), e.g., Hassan.');
+            fLast.inp.setAttribute('aria-invalid', 'true');
+          } else {
+            fLast.inp.removeAttribute('aria-invalid');
+          }
+          if (!first) {
+            issues.push('Enter the fictional First Name (Given Name), e.g., Amina.');
+            fFirst.inp.setAttribute('aria-invalid', 'true');
+          } else {
+            fFirst.inp.removeAttribute('aria-invalid');
+          }
+          if (last.toLowerCase() === 'amina' && first.toLowerCase() === 'hassan') {
+            issues.push('Last Name and First Name look swapped. U.S. clinic forms ask for Family Name (Hassan) in Last Name and Given Name (Amina) in First Name.');
+            fLast.inp.setAttribute('aria-invalid', 'true');
+            fFirst.inp.setAttribute('aria-invalid', 'true');
+          }
+          const dobRes = validateUsDate(fDob.inp.value);
+          if (!dobRes.ok) {
+            issues.push(dobRes.msg);
+            if (dobRes.swap) detectedDateSwap = true;
+            fDob.inp.setAttribute('aria-invalid', 'true');
+          } else {
+            fDob.inp.removeAttribute('aria-invalid');
+          }
+          const phRes = validateMainePhone(fPhone.inp.value);
+          if (!phRes.ok) {
+            issues.push(phRes.msg);
+            fPhone.inp.setAttribute('aria-invalid', 'true');
+          } else {
+            fPhone.inp.removeAttribute('aria-invalid');
+          }
+          const emerg = fEmerg.inp.value.trim();
+          if (emerg.replace(/\D/g, '').length < 7 || emerg.replace(/[^a-z]/gi, '').length < 2) {
+            issues.push('Include both a fictional contact name and phone number for Emergency Contact (example: Yusuf Hassan · 207-555-0192).');
+            fEmerg.inp.setAttribute('aria-invalid', 'true');
+          } else {
+            fEmerg.inp.removeAttribute('aria-invalid');
+          }
+          lastValidation = { tab: 'clinic', valid: issues.length === 0, detectedDateSwap, issues };
+          renderFeedbackBox(
+            fb,
+            issues,
+            'Your fictional clinic intake form uses U.S. Last/First name order, MM/DD/YYYY date format, and a Maine 207 phone number.',
+            'Maine Clinic Tip: You always have the right to ask for a free medical interpreter when checking in.'
+          );
+          if (typeof h.onChange === 'function') h.onChange(getState());
+        };
+
+        const acts = mk(doc, 'div', null, 'actions');
+        acts.append(
+          mkBtn(doc, 'Check My Practice Form', checkClinic, { className: 'primary pae-forms-check-btn', uiKey: 'formsCheckBtn', i18n: true, helpers: h }),
+          mkBtn(doc, 'Fill with Sample Character', () => {
+            formValues.clinicLast = PERSONA.lastName;
+            formValues.clinicFirst = PERSONA.firstName;
+            formValues.clinicDob = PERSONA.dob;
+            formValues.clinicPhone = PERSONA.phone;
+            formValues.clinicEmergency = PERSONA.emergency;
+            renderPanel();
+          }, { className: 'pae-forms-autofill-btn' }),
+          mkBtn(doc, 'Clear', () => {
+            formValues.clinicLast = '';
+            formValues.clinicFirst = '';
+            formValues.clinicDob = '';
+            formValues.clinicPhone = '';
+            formValues.clinicEmergency = '';
+            renderPanel();
+          }, { className: 'pae-forms-clear-btn', uiKey: 'studioClear', helpers: h })
+        );
+        panel.append(grid, acts, fb);
+        return;
+      }
+
+      if (activeTab === 'job') {
+        const grid = mk(doc, 'div', null, 'pae-forms-grid');
+        const fPos = mkField('Position Applied For', 'job-position', formValues.jobPosition, 'Certified Nursing Assistant (CNA)');
+        const fPhone = mkField('Maine Phone Number (207)', 'job-phone', formValues.jobPhone, '207-555-0148');
+        const fRef = mkField('Work or Volunteer Reference (Name & Phone)', 'job-reference', formValues.jobReference, 'Ms. Sarah Brooks (PAE Tutor) · 207-555-0177');
+
+        fPos.inp.addEventListener('input', () => { formValues.jobPosition = fPos.inp.value; });
+        fPhone.inp.addEventListener('input', () => { formValues.jobPhone = fPhone.inp.value; });
+        fRef.inp.addEventListener('input', () => { formValues.jobReference = fRef.inp.value; });
+        grid.append(fPos.wrap, fPhone.wrap, fRef.wrap);
+
+        const shiftFs = mk(doc, 'fieldset', null, 'pae-forms-shifts');
+        shiftFs.append(mk(doc, 'legend', 'Shift Availability (choose at least one)'));
+        const shiftDefs = [
+          ['morning', 'Morning (7:00 AM – 3:00 PM)'],
+          ['evening', 'Evening (3:00 PM – 11:00 PM)'],
+          ['weekend', 'Weekend shifts'],
+        ];
+        const shiftRow = mk(doc, 'div', null, 'pae-packet-toggles');
+        for (const [k, label] of shiftDefs) {
+          const cid = nextUid('pae-shift-' + k);
+          const lbl = mk(doc, 'label', null, 'pae-packet-check');
+          lbl.setAttribute('for', cid);
+          const chk = doc.createElement('input');
+          chk.type = 'checkbox';
+          chk.id = cid;
+          chk.checked = Boolean(formValues.jobShifts[k]);
+          chk.dataset.formShift = k;
+          chk.addEventListener('change', () => { formValues.jobShifts[k] = Boolean(chk.checked); });
+          lbl.append(chk, mk(doc, 'span', label));
+          shiftRow.append(lbl);
+        }
+        shiftFs.append(shiftRow);
+
+        const fb = mk(doc, 'div', null, 'pae-num-fb pae-forms-fb');
+        fb.setAttribute('role', 'status');
+        fb.hidden = true;
+
+        const checkJob = () => {
+          const issues = [];
+          if (!fPos.inp.value.trim()) {
+            issues.push('Enter the job title you are practicing for (example: Certified Nursing Assistant or Dietary Aide).');
+            fPos.inp.setAttribute('aria-invalid', 'true');
+          } else {
+            fPos.inp.removeAttribute('aria-invalid');
+          }
+          const phRes = validateMainePhone(fPhone.inp.value);
+          if (!phRes.ok) {
+            issues.push(phRes.msg);
+            fPhone.inp.setAttribute('aria-invalid', 'true');
+          } else {
+            fPhone.inp.removeAttribute('aria-invalid');
+          }
+          const anyShift = Boolean(formValues.jobShifts.morning || formValues.jobShifts.evening || formValues.jobShifts.weekend);
+          if (!anyShift) {
+            issues.push('Select at least one shift availability option so a Maine employer knows when you can work.');
+          }
+          const refVal = fRef.inp.value.trim();
+          if (!refVal || /^\s*(me|self|myself)\s*$/i.test(refVal)) {
+            issues.push('List a supervisor, teacher, or volunteer coordinator as your reference (never list yourself).');
+            fRef.inp.setAttribute('aria-invalid', 'true');
+          } else {
+            fRef.inp.removeAttribute('aria-invalid');
+          }
+          lastValidation = { tab: 'job', valid: issues.length === 0, detectedDateSwap: false, issues };
+          renderFeedbackBox(
+            fb,
+            issues,
+            'Your practice Maine job application is complete with a clear job title, 207 phone number, shift schedule, and reference.',
+            'Maine Hiring Tip: Ask your reference for permission first, and bring a printed copy of their phone number and email.'
+          );
+          if (typeof h.onChange === 'function') h.onChange(getState());
+        };
+
+        const acts = mk(doc, 'div', null, 'actions');
+        acts.append(
+          mkBtn(doc, 'Check My Practice Form', checkJob, { className: 'primary pae-forms-check-btn', uiKey: 'formsCheckBtn', i18n: true, helpers: h }),
+          mkBtn(doc, 'Fill with Sample Character', () => {
+            formValues.jobPosition = PERSONA.position;
+            formValues.jobPhone = PERSONA.phone;
+            formValues.jobShifts = { morning: true, evening: false, weekend: true };
+            formValues.jobReference = PERSONA.reference;
+            renderPanel();
+          }, { className: 'pae-forms-autofill-btn' }),
+          mkBtn(doc, 'Clear', () => {
+            formValues.jobPosition = '';
+            formValues.jobPhone = '';
+            formValues.jobShifts = { morning: false, evening: false, weekend: false };
+            formValues.jobReference = '';
+            renderPanel();
+          }, { className: 'pae-forms-clear-btn', uiKey: 'studioClear', helpers: h })
+        );
+        panel.append(grid, shiftFs, acts, fb);
+        return;
+      }
+
+      if (activeTab === 'rental') {
+        const grid = mk(doc, 'div', null, 'pae-forms-grid');
+        const fUnit = mkField('Apartment / Unit #', 'rental-unit', formValues.rentalUnit, 'Apt 2B');
+
+        const catId = nextUid('pae-rental-cat');
+        const catWrap = mk(doc, 'div', null, 'pae-forms-field');
+        const catLbl = mk(doc, 'label', 'Issue Category');
+        catLbl.setAttribute('for', catId);
+        const catSel = mk(doc, 'select');
+        catSel.id = catId;
+        catSel.dataset.formField = 'rental-category';
+        for (const [val, txt] of [
+          ['heat', 'No Heat / Heating System'],
+          ['plumbing', 'Plumbing / Water Leak'],
+          ['locks', 'Door Locks / Broken Window'],
+          ['electrical', 'Electrical / Appliance'],
+          ['pests', 'Pests / Mold / Dampness'],
+        ]) {
+          const opt = doc.createElement('option');
+          opt.value = val;
+          opt.textContent = txt;
+          catSel.append(opt);
+        }
+        catSel.value = formValues.rentalCategory;
+        catSel.addEventListener('change', () => { formValues.rentalCategory = catSel.value; });
+        catWrap.append(catLbl, catSel);
+
+        const priId = nextUid('pae-rental-pri');
+        const priWrap = mk(doc, 'div', null, 'pae-forms-field');
+        const priLbl = mk(doc, 'label', 'Priority Level');
+        priLbl.setAttribute('for', priId);
+        const priSel = mk(doc, 'select');
+        priSel.id = priId;
+        priSel.dataset.formField = 'rental-priority';
+        for (const [val, txt] of [
+          ['urgent', 'Urgent (No Heat / Safety / Active Leak)'],
+          ['routine', 'Routine Repair (Standard Scheduling)'],
+        ]) {
+          const opt = doc.createElement('option');
+          opt.value = val;
+          opt.textContent = txt;
+          priSel.append(opt);
+        }
+        priSel.value = formValues.rentalPriority;
+        priSel.addEventListener('change', () => { formValues.rentalPriority = priSel.value; });
+        priWrap.append(priLbl, priSel);
+
+        const fDate = mkField('Date Problem Started (MM/DD/YYYY)', 'rental-date', formValues.rentalDate, '01/15/2026');
+        const fDesc = mkField('Short Description of Problem', 'rental-desc', formValues.rentalDesc, 'Kitchen sink pipe is leaking under the cabinet.');
+
+        fUnit.inp.addEventListener('input', () => { formValues.rentalUnit = fUnit.inp.value; });
+        fDate.inp.addEventListener('input', () => { formValues.rentalDate = fDate.inp.value; });
+        fDesc.inp.addEventListener('input', () => { formValues.rentalDesc = fDesc.inp.value; });
+        grid.append(fUnit.wrap, catWrap, priWrap, fDate.wrap, fDesc.wrap);
+
+        const tenantTip = mk(doc, 'p', 'Maine Tenant Tip: Always keep a photo or written copy of your repair request with the date!', 'small pae-forms-tenant-tip');
+        const fb = mk(doc, 'div', null, 'pae-num-fb pae-forms-fb');
+        fb.setAttribute('role', 'status');
+        fb.hidden = true;
+
+        const checkRental = () => {
+          const issues = [];
+          let detectedDateSwap = false;
+          if (!fUnit.inp.value.trim()) {
+            issues.push('Include the fictional apartment or unit number (example: Apt 2B).');
+            fUnit.inp.setAttribute('aria-invalid', 'true');
+          } else {
+            fUnit.inp.removeAttribute('aria-invalid');
+          }
+          const dateRes = validateUsDate(fDate.inp.value);
+          if (!dateRes.ok) {
+            issues.push(dateRes.msg);
+            if (dateRes.swap) detectedDateSwap = true;
+            fDate.inp.setAttribute('aria-invalid', 'true');
+          } else {
+            fDate.inp.removeAttribute('aria-invalid');
+          }
+          if (fDesc.inp.value.trim().length < 8) {
+            issues.push('Write a short, clear description of what needs repair and which room it is in.');
+            fDesc.inp.setAttribute('aria-invalid', 'true');
+          } else {
+            fDesc.inp.removeAttribute('aria-invalid');
+          }
+          lastValidation = { tab: 'rental', valid: issues.length === 0, detectedDateSwap, issues };
+          renderFeedbackBox(
+            fb,
+            issues,
+            'Your practice rental repair notice is clear, dated in U.S. MM/DD/YYYY order, and ready to share with a landlord or property manager.',
+            'Maine Tenant Tip: Always keep a photo or copy of your repair request! For urgent heat or safety issues in Portland, call your landlord right away.'
+          );
+          if (typeof h.onChange === 'function') h.onChange(getState());
+        };
+
+        const acts = mk(doc, 'div', null, 'actions');
+        acts.append(
+          mkBtn(doc, 'Check My Practice Form', checkRental, { className: 'primary pae-forms-check-btn', uiKey: 'formsCheckBtn', i18n: true, helpers: h }),
+          mkBtn(doc, 'Fill with Sample Character', () => {
+            formValues.rentalUnit = PERSONA.unit;
+            formValues.rentalCategory = 'plumbing';
+            formValues.rentalPriority = 'urgent';
+            formValues.rentalDate = PERSONA.repairDate;
+            formValues.rentalDesc = PERSONA.repairDesc;
+            renderPanel();
+          }, { className: 'pae-forms-autofill-btn' }),
+          mkBtn(doc, 'Clear', () => {
+            formValues.rentalUnit = '';
+            formValues.rentalCategory = 'plumbing';
+            formValues.rentalPriority = 'urgent';
+            formValues.rentalDate = '';
+            formValues.rentalDesc = '';
+            renderPanel();
+          }, { className: 'pae-forms-clear-btn', uiKey: 'studioClear', helpers: h })
+        );
+        panel.append(grid, tenantTip, acts, fb);
+        return;
+      }
+
+      // Tab 4: Portland 211 & Interpreter Rights Card (100% offline)
+      const commGrid = mk(doc, 'div', null, 'pae-community-grid');
+      const resources = [
+        { title: 'Portland Adult Education (PAE)', detail: '14 Locust St, Portland, ME 04101 · Free ESOL, HiSET, Citizenship, Computer Skills & Career Classes.' },
+        { title: 'Maine 211 (Free 24/7 Multilingual Help)', detail: 'Dial 2-1-1 or text your Maine ZIP code to 898-211 · Free confidential help with housing, heat, food, health & legal referrals.' },
+        { title: 'Portland Public Library', detail: '5 Monument Square, Portland, ME · Free Wi-Fi, computers, printing, English conversation groups & quiet study space.' },
+        { title: 'Greater Portland Health', detail: 'Portland community clinics · Sliding-fee medical & dental care with free medical interpreters available.' },
+        { title: 'Greater Portland METRO Bus', detail: 'Routes 1–9B, Husky Line & BREEZ · $2.00 adult fare (free transfers with Dirigo Pass).' },
+      ];
+      for (const r of resources) {
+        const card = mk(doc, 'article', null, 'pae-community-card');
+        card.append(mk(doc, 'strong', r.title), mk(doc, 'p', r.detail, 'small'));
+        commGrid.append(card);
+      }
+
+      const interpCard = mk(doc, 'section', null, 'pae-interpreter-card');
+      interpCard.append(
+        mk(doc, 'strong', 'Ask for a Free Interpreter (Show or Read Aloud)'),
+        mk(doc, 'p', '“' + INTERPRETER_SCRIPT + '”', 'pae-interpreter-quote'),
+        mk(doc, 'p', '100% offline reference card · Zero personal data stored.', 'small')
+      );
+      const interpActs = mk(doc, 'div', null, 'actions');
+      interpActs.append(
+        mkBtn(doc, '🔊 Hear Interpreter Script', () => speakScript(INTERPRETER_SCRIPT), { className: 'pae-forms-speak-script-btn' })
+      );
+      interpCard.append(interpActs);
+      panel.append(commGrid, interpCard);
+    }
+
+    function setTab(nextTab) {
+      if (TABS.some(tDef => tDef.id === nextTab)) {
+        activeTab = nextTab;
+        renderPanel();
+      }
+    }
+
+    function getState() {
+      return {
+        activeTab,
+        lastValidation: { ...lastValidation, issues: lastValidation.issues.slice() },
+        values: {
+          ...formValues,
+          jobShifts: { ...formValues.jobShifts },
+        },
+      };
+    }
+
+    function reset() {
+      activeTab = 'clinic';
+      formValues = createEmptyValues();
+      lastValidation = { tab: '', valid: false, detectedDateSwap: false, issues: [] };
+      renderPanel();
+    }
+
+    renderPanel();
+    return {
+      setTab,
+      reset,
+      cleanup() {},
+      getState,
+    };
   }
 
   return {
@@ -7563,6 +9470,9 @@
     localizeDom,
     buildDiagnosticGrowthSvg,
     mountPpsParentBridge,
+    mountTakeHomePacketBuilder,
+    createNmrcSpokenMock,
+    mountMaineFormsLab,
     buildWaitlistWelcomeHtml,
     buildSmsShareText,
     createVoiceSimulator,
@@ -7580,9 +9490,11 @@
     mountExamToolkit,
     createVoiceCompareWidget,
     mountPronunciationLab,
+    mountPronunciationGrammarStudio: mountPronunciationLab,
     mountSentenceAndGrammarStudio,
     stripLeadingCorrectPrefix,
     mountReadAlongStudio,
+    mountReadAlongStories: mountReadAlongStudio,
     encodeSlipQrPayload,
     decodeSlipQrPayload,
     mountVisualMathLab,

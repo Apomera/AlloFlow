@@ -950,6 +950,10 @@
       return false;
     }
     try {
+      // Notify a listening activity only once we have a usable local voice.
+      if (typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function') {
+        root.dispatchEvent(new root.CustomEvent('alloflow:guided-reader-speech'));
+      }
       synth.cancel();
       var utt = new root.SpeechSynthesisUtterance(clean);
       utt.voice = voice;
@@ -1143,6 +1147,8 @@
       }
       return;
     }
+    // Let an open practice dialog handle its own keys, including Escape.
+    if (ev.target && ev.target.closest && ev.target.closest('dialog[open], [role="dialog"][aria-modal="true"]')) return;
     if (ev.key === 'Escape' || ev.key === 'Esc') {
       if (state.speaking || state.paused) {
         ev.preventDefault();

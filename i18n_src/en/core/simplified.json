@@ -831,6 +831,11 @@
     "review_selected_reading": "Selected reading",
     "review_source_help": "Open the matching reading in your lesson or add the original text. Then review both versions before sharing.",
     "student_source_missing": "Original not captured.",
-    "offline_reading_downloaded": "Offline reading copy HTML downloaded."
+    "offline_reading_downloaded": "Offline reading copy HTML downloaded.",
+    "opened_offline_readalong_copied": "Opened Offline Read-Along Packet Maker (full passage also copied to clipboard).",
+    "opened_offline_readalong": "Opened Offline Read-Along Packet Maker pre-loaded with this passage (zero AI, Mailbox Lite ready).",
+    "open_offline_readalong_title": "Open zero-AI Offline Read-Along Packet Maker with Syllables, Dictionary, Heart Fast / Piper audio, and Mailbox Lite",
+    "opened_offline_maze": "Opened Offline Maze Comprehension Builder pre-loaded with this passage (zero AI).",
+    "open_offline_maze_title": "Open zero-AI Offline Maze Comprehension Packet Maker (3-choice cloze comprehension check & practice)"
   }
 }

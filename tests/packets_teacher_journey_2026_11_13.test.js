@@ -15,9 +15,12 @@ const csp = (doc) => doc.querySelector('meta[http-equiv="Content-Security-Policy
 describe('the front door says what each maker makes, at the sizes the makers state', () => {
   it('"a short check", not only "a math check": vocabulary files can be checks too', () => {
     const door = parse('packets.html');
-    // 2026-11-23 (owner, front-door review): "in a few steps". "Three" was false of a read-along, which has four.
-    expect(squash(door.querySelector('.lead').textContent)).toBe('Make a practice file or a short check for your students in a few steps. '
-      + 'A student opens it, completes it and saves a results file that you can open in a spreadsheet.');
+    // The same lead now introduces the pathways and the file-based activities.
+    const lead = squash(door.querySelector('.lead').textContent);
+    expect(lead).toContain('Guided Reading (Steps 1–16)');
+    expect(lead).toContain('Guided Math (Steps 1–20)');
+    expect(lead).toContain('single-file practice and short checks');
+    expect(lead).toContain('spreadsheet results');
     expect(squash(parse('packets-vocab.html').querySelector('#modes').textContent)).toContain('A check');
   });
 
@@ -100,6 +103,10 @@ describe('the guide for school IT and Find a picture say what is true of every p
       'packets-open.html', 'packets-read-along.html', 'packets-vocab-lookup.html', 'packets-voice.html',
       'packets-district-console.html', 'packets-pathway.html', 'packets-story-trail.html'];
     if (readdirSync('.').includes('packets-math-pathway.html')) expected.push('packets-math-pathway.html');
+    // The independent reachability list includes the ten optional STEM returns and Typing.
+    expected.push('packets-algebra.html', 'packets-calculus.html', 'packets-chemistry.html',
+      'packets-dna.html', 'packets-genetics.html', 'packets-graphcalc.html', 'packets-magnetism.html',
+      'packets-optics.html', 'packets-physics.html', 'packets-stats.html', 'packets-typing.html');
     expect(others.sort()).toEqual(expected.sort());
     const guide = squash(parse('packets-it.html').body.textContent);
     for (const f of others) expect(guide, f).toContain(f);
@@ -136,6 +143,66 @@ async function maker() {
 }
 
 describe('the vocabulary maker, run', () => {
+  it('keeps the current words on printable extras and separates the two Day 4 plans from a single check', async () => {
+    const p = await maker();
+    const { w, d, $, until } = p;
+    for (const lib of ['packets_literacy_desk_cards.js', 'packets_cognate_bridge.js', 'packets_family_note.js']) w.eval(read(lib));
+    await p.type('habitat, predator, prey, cell');
+    $('next-1').click();
+    $('next-2').click();
+    await until(() => !$('save').hidden, 'main file');
+    const blobs = new Map(), downloads = [];
+    w.URL.createObjectURL = (blob) => {
+      const key = 'blob:file' + blobs.size;
+      blobs.set(key, blob);
+      return key;
+    };
+    w.HTMLAnchorElement.prototype.click = function () { downloads.push(blobs.get(this.href)); };
+    async function contents(id) {
+      const btn = $(id);
+      expect(btn.hidden).toBe(false);
+      const before = downloads.length;
+      btn.click();
+      await until(() => !btn.disabled, id);
+      expect(downloads.length, $('vocab-extra-status').textContent + $('week-status').textContent).toBe(before + 1);
+      return new Promise((resolve, reject) => {
+        const reader = new w.FileReader();
+        reader.onload = () => resolve(new w.Uint8Array(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsArrayBuffer(downloads[before]);
+      });
+    }
+    $('vocab-practice-extras').open = true;
+    for (const id of ['btn-vocab-frayer-cards', 'btn-vocab-family-slip']) {
+      const sheet = new TextDecoder().decode(await contents(id));
+      for (const word of ['habitat', 'predator', 'prey', 'cell']) expect(sheet).toContain(word);
+      expect(sheet).not.toMatch(/<script\b/i);
+    }
+    $('week-prior-fold').open = true;
+    for (const [id, mode] of [['download-week-zip', 'practice'], ['download-deep-week-zip', 'probe']]) {
+      const files = w.AlloPacketZip.readZip(await contents(id));
+      expect(files.length).toBeGreaterThanOrEqual(5);
+      expect(files.every(f => f.crcOk)).toBe(true);
+      const day4 = files.find(f => /Day4.*\.html$/.test(f.name));
+      const lesson = w.AlloPacketVerify.readParts(new TextDecoder().decode(day4.bytes)).lesson;
+      expect(lesson.mode).toBe(mode);
+      if (mode === 'probe') {
+        expect(lesson.blocks.flatMap(b => b.items).some(i => i.hints)).toBe(false);
+        expect(files.some(f => f.name === 'Family_Vocabulary_Slip.html')).toBe(true);
+      }
+    }
+    const check = d.querySelector('input[name="mode"][value="check"]');
+    check.checked = true;
+    p.fire(check, 'change');
+    await until(() => !$('save').hidden, 'check file');
+    expect($('vocab-practice-extras').hidden).toBe(true);
+    expect($('week-prior-fold').hidden).toBe(true);
+    const before = downloads.length;
+    $('btn-vocab-frayer-cards').click();
+    await wait(10);
+    expect(downloads).toHaveLength(before);
+  }, 30000);
+
   it('step 3 says "None of the 4 words has a picture", not "Only 0 of 4"', async () => {
     const p = await maker();
     await p.type('habitat, predator, prey, cell');

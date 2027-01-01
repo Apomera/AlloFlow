@@ -1041,7 +1041,13 @@
             ],
             "correctAnswer": "It was deeply in debt from the French and Indian War and wanted help paying for colonial defense",
             "conceptLabel": "why britain taxed",
-            "studyKey": "question-8aec2d3906"
+            "studyKey": "question-8aec2d3906",
+            "optionFeedback": [
+              "Britain owed money after the war. Parliament wanted the colonies to help pay the cost of defending them.",
+              "Look for what Britain owed when the war ended. Does the reading say the new taxes were a punishment for secret trade?",
+              "Who proposed the taxes? Check whether the idea came from colonial towns or from Parliament.",
+              "Britain had just finished fighting a costly war. Which expense does the reading connect to the new taxes?"
+            ]
           },
           {
             "type": "mcq",
@@ -1054,7 +1060,13 @@
             ],
             "correctAnswer": "Colonists objected to being taxed by a body they had elected nobody to",
             "conceptLabel": "representation argument",
-            "studyKey": "question-dbc1f880a2"
+            "studyKey": "question-dbc1f880a2",
+            "optionFeedback": [
+              "Colonists already paid taxes voted on by their own assemblies. Why would a tax from Parliament feel different?",
+              "The colonists had no elected voice in Parliament. They wanted a say in decisions about their taxes.",
+              "Imagine the tax drops by half. Would the people making the decision have changed?",
+              "Who collects the money and who votes on a tax are different questions. Which one is about representation?"
+            ]
           },
           {
             "type": "mcq",
@@ -1067,7 +1079,13 @@
             ],
             "correctAnswer": "The Intolerable Acts, which closed Boston's port and suspended self-government",
             "conceptLabel": "escalation pattern",
-            "studyKey": "question-ada921b589"
+            "studyKey": "question-ada921b589",
+            "optionFeedback": [
+              "Repeal means a law was taken away. Look for a punishment that other colonies feared could happen to them.",
+              "These taxes affected many places. Which action targeted Boston and warned other colonies about their own rights?",
+              "Britain closed Boston's port and limited local control. Other colonies saw that their own freedoms might be at risk too.",
+              "Look later on the timeline. Which action against Massachusetts brought other colonies to its side?"
+            ]
           },
           {
             "type": "mcq",
@@ -1079,7 +1097,18 @@
               "He believed even people he opposed deserved a fair trial"
             ],
             "correctAnswer": "He believed even people he opposed deserved a fair trial",
-            "conceptLabel": "adams and fair trials"
+            "conceptLabel": "adams and fair trials",
+            "optionFeedback": [
+              "Could someone disagree with British policies and still want the court to hear both sides?",
+              "Check who made the decision to take the case. What value might lead Adams to do an unpopular job?",
+              "An event can be real and the facts about each person's actions still uncertain. What is a trial meant to decide?",
+              "Adams could oppose British policies and still defend the soldiers' right to have the evidence heard."
+            ],
+            "transferPrompt": "A class leader disagrees with a student but makes sure that student gets a turn to explain. How is that like John Adams's choice after the Boston Massacre?",
+            "transferCriteria": [
+              "I named something each person did to give someone a hearing.",
+              "I explained how a fair hearing can go along with disagreement."
+            ]
           },
           {
             "type": "mcq",
@@ -1092,7 +1121,13 @@
             ],
             "correctAnswer": "Refusing to buy British goods — it worked because huge numbers of ordinary people joined",
             "conceptLabel": "boycott as protest",
-            "studyKey": "question-6596ac539e"
+            "studyKey": "question-6596ac539e",
+            "optionFeedback": [
+              "A tax adds a charge. What could families choose to do when they went shopping?",
+              "When many households stopped buying British goods, merchants lost sales and had a reason to press for change.",
+              "Look for a choice people made about what to buy. Did they need a law about soldiers to do it?",
+              "Think about how a person at home could join the protest without taking part in military training."
+            ]
           },
           {
             "type": "shortAnswer",

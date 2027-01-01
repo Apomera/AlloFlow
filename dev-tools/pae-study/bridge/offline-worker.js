@@ -9,8 +9,7 @@ const currentCache = prefix + manifest.version;
 const directory = prefix + 'catalog';
 const pointer = absolute('pae-offline-sw.js');
 const languages = manifest.languages;
-const tracks = ['esol', 'hiset', 'uscis', 'workforce', 'diglit'];
-const pages = ['pae-study.html', 'pae-library.html'];
+const { tracks, pages, include, includeSharedCore, includeTrack, sizeSummary } = (__OFFLINE_PACKS__)(manifest);
 let activeJob = null;
 let clearing = null;
 let generation = 0;
@@ -36,65 +35,22 @@ function cleanPath(url) {
   }
   return name;
 }
-function include(lang, library) {
-  return Object.keys(manifest.files).filter(file => {
-    const [, , core, language] = manifest.files[file];
-    return (core || library) && (!language || language === lang);
-  });
-}
-function fileTrack(file) {
-  if (pages.includes(file)) return 'shell';
-  const entry = manifest.files[file];
-  const core = entry ? entry[2] : 0;
-  const language = entry ? entry[3] : '';
-  if (/^pae_bridge_audio\/(?:[a-z]{2}\/)?lib-guide-/.test(file)) return 'shared';
-  if (/^pae_bridge_audio\/(?:mcq-hiset-|mcq-acc-|lesson-hiset-|lesson-acc-|vocab-hiset-|hiset-lab-|hiset-passage-|hiset-write-|ch-hiset-)/.test(file)) return 'hiset';
-  if (/^pae_bridge_audio\/(?:mcq-uscis-|lesson-uscis-|vocab-uscis-|uscis-civics-|uscis-ans-|uscis-n400-)/.test(file) ||
-      /^pae_audio\/uscis-(?:read|write)-/.test(file)) return 'uscis';
-  if (/^pae_bridge_audio\/(?:mcq-cna-|mcq-cdl-|lesson-cna-|lesson-cdl-|vocab-cna-|vocab-cdl-|cna-exam-|cdl-exam-|cna-math-|bmv-sign-|ch-sign-|nmrc-ans-)/.test(file) ||
-      /^pae_audio\/nmrc-/.test(file)) return 'workforce';
-  if (/^pae_bridge_audio\/(?:diglit-(?:mod|task)-|vocab-diglit-)/.test(file)) return 'diglit';
-  if (/^pae_bridge_audio\/(?:mcq-casas-|lesson-casas-|vocab-casas-|casas-listen-|pron-pair-|esol-sent-|esol-gram-|story-|casas-prac-|casas-doc-|diag-|esol-q-|rp-model-|leslla-num-)/.test(file) ||
-      /^pae_audio\/(?:casas-|esol-|prelit-|roleplay-|shadow-)/.test(file) ||
-      /^pae_prelit_audio\//.test(file) ||
-      /^pae_bridge_audio\/[a-z]{2}\/(?:lib-|leslla-num-)/.test(file)) return 'esol';
-  if (/^pae_multilingual_audio\//.test(file)) {
-    return core && !language && !file.startsWith('pae_multilingual_audio/en/') ? 'shared' : 'esol';
+// A smaller download can be complete even when the rest of the library is
+// absent. Count what was requested, including any missing or damaged files.
+// Never infer the selection from files that happened to survive eviction.
+function savedSelection(index, lang, found) {
+  if (!index || index.version !== manifest.version || index.packs[lang]) return null;
+  const selected = normalizeTracks(index.tracks);
+  const requested = tracks.filter(id => selected[id]?.includes(lang));
+  const guided = index.packs[lang] === false;
+  if (!guided && !requested.length) return null;
+  const expected = new Set(guided ? include(lang, false) : []);
+  for (const id of requested) {
+    for (const file of includeTrack(lang, id)) expected.add(file);
   }
-  return 'shared';
-}
-function includeSharedCore(lang) {
-  return Object.keys(manifest.files).filter(file => {
-    const [, , , language] = manifest.files[file];
-    if (language && language !== lang) return false;
-    const group = fileTrack(file);
-    return group === 'shell' || group === 'shared';
-  });
-}
-function includeTrack(lang, track) {
-  return Object.keys(manifest.files).filter(file => {
-    const [, , , language] = manifest.files[file];
-    if (language && language !== lang) return false;
-    const group = fileTrack(file);
-    return group === 'shell' || group === 'shared' || group === track;
-  });
-}
-function sumBytes(files) {
-  let total = 0;
-  for (const file of files) {
-    const entry = manifest.files[file];
-    if (entry) total += entry[1];
-  }
-  return total;
-}
-function sizeSummary(lang) {
-  const trackSizes = {};
-  for (const track of tracks) trackSizes[track] = sumBytes(includeTrack(lang, track));
-  return {
-    trackSizes,
-    fullLibraryBytes: sumBytes(include(lang, true)),
-    guidedBytes: sumBytes(include(lang, false)),
-  };
+  let cached = 0;
+  for (const file of expected) if (found.has(file)) cached++;
+  return { tracks: requested, guided, cached, total: expected.size };
 }
 function normalizeTracks(raw) {
   const out = {};
@@ -284,12 +240,14 @@ async function check(event, lang, library, verify, extra = {}, track = '') {
   const requested = !!index && (Object.prototype.hasOwnProperty.call(index.packs, lang) ||
     (track ? Boolean(normalizeTracks(index.tracks)[track]?.includes(lang)) : false));
   const { savedLangs, savedTracks, cachedFiles, cachedBytes, langBytes, trackSizes, fullLibraryBytes, guidedBytes } = cacheStats(index, paths, lang);
+  const selection = library && !track ? savedSelection(index, lang, found) : null;
   if (token !== generation) return;
   respond(event, 'STATUS', { cached, total: needed.length, ready: cached === needed.length,
     available: savedLangs, savedLangs, savedTracks, trackSizes, fullLibraryBytes, guidedBytes,
     cachedFiles, cachedBytes, langBytes, requested,
     present: cachedOnDevice, stale, lang, library, verify, libraryReady,
     ...(track ? { track } : {}),
+    ...(selection ? { selection } : {}),
     incomplete: !!index?.packs[lang] && !libraryReady, ...extra });
 }
 async function save(event, lang, library, token, track = '') {
@@ -369,13 +327,16 @@ async function save(event, lang, library, token, track = '') {
     cachedBytes += entry[1];
     if (entry[3] && Object.prototype.hasOwnProperty.call(langBytes, entry[3])) langBytes[entry[3]] += entry[1];
   }
-  respond(event, 'READY', { cached, total, lang, library, ...(track ? { track } : {}),
-    available: savedLangs, savedLangs, savedTracks, trackSizes, fullLibraryBytes, guidedBytes,
-    cachedFiles: files.size, cachedBytes, langBytes,
-    libraryReady: include(lang, true).every(file => files.has(file)) });
-  for (const name of await caches.keys()) {
+  // Retiring a prior release can take time. A learner can request a full
+  // verification the moment the page reports that the download is ready.
+  for (const name of await caches.keys().catch(() => [])) {
     if (name.startsWith(prefix) && name !== directory && name !== currentCache) await purge(name).catch(() => {});
   }
+  interrupted();
+  return { cached, total, lang, library, ...(track ? { track } : {}),
+    available: savedLangs, savedLangs, savedTracks, trackSizes, fullLibraryBytes, guidedBytes,
+    cachedFiles: files.size, cachedBytes, langBytes,
+    libraryReady: include(lang, true).every(file => files.has(file)) };
 }
 async function purgeAll(event) {
   const keys = await caches.keys();
@@ -582,12 +543,13 @@ async function message(event) {
   if (!saving && !checking && !removingLang && !removingTrack) return;
   if (activeJob) return respond(event, 'ERROR', { busy: true });
   const token = generation;
+  let result;
   try {
     activeJob = checking ? check(event, targetLang, mode === 'library', true, {}, safeTrack) :
       removingTrack ? removeTrack(event, targetLang, safeTrack, token) :
       removingLang ? removeLanguage(event, targetLang, mode === 'library', token) :
       save(event, targetLang, mode === 'library', token, safeTrack);
-    await activeJob;
+    result = await activeJob;
   } catch (err) {
     if (token === generation) {
       respond(event, 'ERROR', {
@@ -600,7 +562,10 @@ async function message(event) {
   } finally { activeJob = null; }
   // A failed save may have added files. A full check may have removed a
   // damaged clip. A partial removal may have updated remaining packs.
-  if (token === generation) await notifyOtherPages(event, 'CHANGED');
+  if (token === generation) {
+    if (saving && result) respond(event, 'READY', result);
+    await notifyOtherPages(event, 'CHANGED');
+  }
 }
 self.addEventListener('message', event => {
   if (!event.source || !event.source.url || !event.data || (event.origin && event.origin !== base.origin)) return;

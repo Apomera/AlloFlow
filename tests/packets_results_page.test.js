@@ -1068,9 +1068,11 @@ describe('the page as files', () => {
     }
     const script = read('packets-results.js');
     expect(script).toContain("var HONEST = '" + HONEST + "';");
-    // Math reference points and the demo drill title are not published scores.
+    // Math reference points, the demo drill title and internal typing identifiers
+    // are not published scores. Keep checking every line of student-facing copy.
     const scoringCopy = NEW_FILES.map(read).join('\n')
       .replace(/drillId: 'benchmark', drillName: 'Connected-Prose Benchmark'/g, '')
+      .replace(/drillId === 'benchmark' \|\| drillId === 'benchmark-probe'/g, '')
       .replace(/benchmark against 1\/2|benchmark comparisons|friendly benchmarks|rational benchmarks|benchmark unit|benchmark scaling error/g, '');
     expect(scoringCopy).not.toMatch(/benchmark/i);
     // One of a unit reads as one (2026-11-12): "1 digit correct per minute", "1 item correct"; 2026-12-01: also "1 sound item".
@@ -2133,12 +2135,13 @@ describe('the page: from files to results', () => {
       ] };
       await page.drop([page.file(JSON.stringify(next), 'mixed.json')]);
       const catRow = page.table(box().querySelector('table')).find(row => row[0] === 'Cat9');
-      expect(catRow.slice(1, 5)).toEqual(['2', 'Practice only', '26', '92%']);
+      expect(catRow.slice(1, 5)).toEqual(['2', 'Practice only · 99% accuracy', '26', '92%']);
       page.$('group-typing-export-gradebook').click();
       const csv = page.downloads.at(-1).body;
       expect(csv).toContain('Cat9');
       expect(csv).not.toContain('Owl14');
       expect(csv).not.toContain('212');
+      expect(csv).not.toContain('99%');
     } finally { page.w.close(); }
   });
 
@@ -2222,6 +2225,25 @@ describe('the page: from files to results', () => {
   });
 });
 
+describe('one math return', () => {
+  it.each([12, 96])('distinguishes accuracy from the published rate after %i seconds', async (elapsedS) => {
+    const page = openPage();
+    try {
+      const work = check({ elapsedS, wrong: { 1: '999' } });
+      await page.drop([page.file(csvOf(work), nameOf(work))]);
+      if (!page.$('state-check').hidden) page.$('show-results').click();
+      const card = page.$('single-return');
+      expect(card.textContent).toContain('7 of 8 questions right');
+      const metrics = [...card.querySelectorAll('.return-number')].map((metric) => metric.textContent);
+      expect(metrics).toEqual(['88%', elapsedS < 20 ? 'No rate' : String(work.score.score), elapsedS + ' s']);
+      if (elapsedS < 20) expect(card.textContent).toContain('under 20 seconds');
+      else expect(card.textContent).toContain('digits correct per minute');
+    } finally {
+      page.w.close();
+    }
+  });
+});
+
 describe('the page: math fact practice', () => {
   const X = String.fromCharCode(0xD7);
   it('shows math fact practice under "Math facts", the new facts beside the overall line, catches the same file twice, and shows no score', async () => {
@@ -2233,6 +2255,7 @@ describe('the page: math fact practice', () => {
     expect(groups).toEqual([['The same result more than once', [[nameOf(rehearsal, 'json'), 'The same result as ' + nameOf(rehearsal) + '.']]]]);
     page.$('show-results').click();
     expect(page.$('results-line').textContent).toBe('2 results from 1 student. Nov 10 to Nov 12, 2026.');
+    expect(page.$('single-return')).toBeNull();
     const head = [...page.$('group-table').querySelectorAll('thead tr')].map((row) => [...row.children].map((cell) => cell.textContent));
     // 2026-11-13: practice only is one table, under its own heading (the heading row inside the table is gone).
     expect(head).toEqual([['Student', 'Results', 'Last date', 'Math facts']]);
@@ -2617,7 +2640,13 @@ describe('the page: files that are not what they seem', () => {
     expect([...workspace.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual([
       'packets-district-console.html', 'packets-results.html', 'packets-rti.html',
     ]);
-    expect(page.d.querySelectorAll('main img, main script, main b, main iframe, main a:not([data-educator-wayfinding] a):not(.nav-new-tab):not(#scan-more-qr):not(#results-reading-plan):not([href$="#open-followup"])').length).toBe(0);
+    const unexpected = page.d.querySelectorAll('main img, main script, main b, main iframe, main a:not([data-educator-wayfinding] a):not(.nav-new-tab):not(#scan-more-qr):not(#results-reading-plan):not([href$="#open-followup"])');
+    expect(unexpected).toHaveLength(1);
+    const [hub] = unexpected;
+    expect(hub.matches('a.followup-hub-link[data-followup-hub="literacy"]')).toBe(true);
+    expect(hub.getAttribute('href')).toBe('packets-literacy.html#role=teach&q=phonics');
+    expect(hub.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(hub.textContent).toBe('More phonics tools in Literacy Hub');
     for (const link of page.d.querySelectorAll('main a[href$="#open-followup"]')) expect(link.getAttribute('href')).toMatch(/^packets-[a-z-]+\.html#open-followup$/);
     for (const link of page.d.querySelectorAll('main a.nav-new-tab:not(#scan-more-qr)')) expect(link.getAttribute('href')).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
     expect(page.d.querySelectorAll('script')).toHaveLength(13);

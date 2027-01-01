@@ -1179,19 +1179,20 @@
       var lit = Math.min(total, (stInfo.independentIds || []).length);
       var themes = {
         number_place_value: { sky: '#e0f2fe', hill1: '#bae6fd', hill2: '#7dd3fc', label: 'Place Value Valley' },
-        operations_arrays: { sky: '#dcfce7', hill1: '#bbf7d0', hill2: '#86efac', label: 'Array Meadow' },
+        operations_fluency: { sky: '#dcfce7', hill1: '#bbf7d0', hill2: '#86efac', label: 'Array Meadow' },
         fractions_equivalence: { sky: '#ede9fe', hill1: '#ddd6fe', hill2: '#c4b5fd', label: 'Fraction Bridge' },
-        time_measurement: { sky: '#fef3c7', hill1: '#fde68a', hill2: '#fcd34d', label: 'Clockwork Harbor' },
-        algebra_integers: { sky: '#e0e7ff', hill1: '#c7d2fe', hill2: '#a5b4fc', label: 'Algebra Peak' },
+        measurement_number_line: { sky: '#fef3c7', hill1: '#fde68a', hill2: '#fcd34d', label: 'Measurement' },
+        algebraic_thinking: { sky: '#e0e7ff', hill1: '#c7d2fe', hill2: '#a5b4fc', label: 'Algebra Peak' },
       };
       var th = themes[ms.strand] || themes.number_place_value;
+      var area = ms.step >= 11 ? 'Math practice' : th.label;
       var ns = 'http://www.w3.org/2000/svg';
       var svg = document.createElementNS(ns, 'svg');
       svg.setAttribute('viewBox', '0 0 640 120');
       svg.setAttribute('class', 'mpw-world-svg');
       svg.setAttribute('role', 'img');
       svg.setAttribute('focusable', 'false');
-      svg.setAttribute('aria-label', th.label + ' — Step ' + ms.step + ': ' + lit + ' of ' + total + ' math lanterns lit');
+      svg.setAttribute('aria-label', area + ' — Step ' + ms.step + ': ' + lit + ' of ' + total + ' math lanterns lit');
       function add(tag, attrs, txt) {
         var n = document.createElementNS(ns, tag);
         Object.keys(attrs).forEach(function (k) { n.setAttribute(k, String(attrs[k])); });
@@ -1203,7 +1204,7 @@
       add('path', { d: 'M0,92 Q160,54 320,84 T640,78 L640,120 L0,120 Z', fill: th.hill1 });
       add('path', { d: 'M0,104 Q210,76 420,98 T640,94 L640,120 L0,120 Z', fill: th.hill2 });
       add('path', { d: 'M54,84 Q320,66 586,84', fill: 'none', stroke: '#475569', 'stroke-width': 2.5, 'stroke-dasharray': '6 5' });
-      add('text', { x: 18, y: 24, fill: '#0f172a', 'font-size': 13, 'font-weight': 700 }, th.label + ' · Step ' + ms.step + ': ' + ms.name);
+      add('text', { x: 18, y: 24, fill: '#0f172a', 'font-size': 13, 'font-weight': 700 }, area + ' · Step ' + ms.step);
       add('text', { x: 622, y: 24, fill: '#334155', 'font-size': 12, 'font-weight': 700, 'text-anchor': 'end' }, lit + '/' + total + ' lanterns lit');
       for (var i = 0; i < total; i++) {
         var cx = total === 1 ? 320 : Math.round(96 + (i / (total - 1)) * 448);
@@ -1394,8 +1395,8 @@
       var hintEl = $('mpw-mode-hint');
       if (hintEl) {
         hintEl.textContent = next === 'teacher'
-          ? 'Teacher RTI & Exports view active: check-in alerts, prerequisite skill tree, 24-column CSV exports, and printable sheets are visible below.'
-          : 'Calm student practice view with self-paced placement, step picker, HS Math (Steps 11–20), and Backpack save/load. Switch to Teacher RTI & Exports for check-ins, prerequisite skill tree, and CSV exports.';
+          ? 'Review progress, choose a starting step or export results below.'
+          : 'Try a problem, choose a step or take placement to find a starting point.';
       }
     }
 
@@ -1849,7 +1850,7 @@
         micro_lesson: 'Worked example',
       };
       if (pill) pill.textContent = 'Step ' + ms.step + ' · ' + (phaseLabels[bs.phase] || 'Practice');
-      if ($('mpw-stage-heading')) $('mpw-stage-heading').textContent = ms.name;
+      if ($('mpw-stage-heading')) $('mpw-stage-heading').textContent = ms.name.replace(/^HS RTI \d+: /, '');
 
       if (bs.phase === 'micro_lesson') {
         if (banner) banner.hidden = true;
@@ -1896,8 +1897,8 @@
         if (bs.phase === 'guided') {
           banner.hidden = false;
           clear(banner);
-          banner.appendChild(el('strong', '', 'Guided Clue — Visual scaffolds unlocked'));
-          banner.appendChild(el('span', '', item.hint || ms.miniLessonSteps[0]));
+          banner.appendChild(el('strong', '', 'Try again with a clue'));
+          banner.appendChild(el('span', '', bs.retryClue || 'Use the labels on the model. Choose Show hint if you need another clue.'));
         } else if (state.activeSpiralReview) {
           banner.hidden = false;
           clear(banner);
@@ -1930,6 +1931,7 @@
       else clonedItem.manipLabelMode = bs.labelMode;
 
       var answered = false;
+      var retryClue = null;
       var adapterCtx = {
         root: manipHost,
         L: {},
@@ -1972,7 +1974,19 @@
           } catch (_) {}
           return handle;
         },
-        announce: function (msg) { if (msg) setFeedback(msg, ''); },
+        announce: function (msg) {
+          if (retryClue) {
+            retryClue.remove();
+            retryClue = null;
+          }
+          if (msg) {
+            setFeedback(msg, '');
+            // Keep the live announcement without showing the same hop history twice.
+            var lineReadout = manipHost.querySelector('[data-nl-readout]');
+            var feedback = $('mpw-feedback');
+            if (feedback && lineReadout && lineReadout.textContent === msg) feedback.classList.add('sr-only');
+          }
+        },
         feedback: function (msg) { if (msg) setFeedback(msg, 'warn'); },
         support: function (tag) {
           if (tag && state.supportsUsed.indexOf(tag) < 0) state.supportsUsed.push(tag);
@@ -1985,6 +1999,8 @@
           persistIfEnabled();
           if (ok) {
             answered = true;
+            if (retryClue) retryClue.remove();
+            if (rendered && typeof rendered.reveal === 'function') rendered.reveal();
             playChime(out.stepCompleted ? 'milestone' : 'ok');
             setFeedback((feedbackObj && feedbackObj.correctText) || 'Nice work!', 'good');
             if (out.stepCompleted) {
@@ -2016,14 +2032,37 @@
               var nextRow = el('div', 'pw-alert-actions');
               nextRow.appendChild(nextBtn);
               host.appendChild(nextRow);
+              nextBtn.focus();
             }
             return 'correct';
           } else {
             var retryMsg = (feedbackObj && feedbackObj.retryText) || 'Check your visual model and try again.';
             if (out.nextPhase === 'guided') {
-              setFeedback(retryMsg + ' Visual scaffolds and labels are now unlocked to help you.', 'warn');
+              // These adapters have already revealed their labels in place.
+              // Rebuilding the stage would erase the point, hops or shaded bar.
+              if (item.activity === 'manip_number_line' || item.activity === 'manip_fraction_bars') {
+                var line = item.activity === 'manip_number_line';
+                if (line && /hop to make 10/i.test(item.prompt)) {
+                  retryMsg = 'Your point is at ' + summary + '. Look ' + (Number(summary) < 10 ? 'right' : 'left') +
+                    ' toward 10. Count the spaces and choose your next hop.';
+                }
+                bs.retryClue = retryMsg;
+                manipHost.setAttribute('data-mpw-label-mode', bs.labelMode);
+                if (pill) pill.textContent = 'Step ' + ms.step + ' · Guided clue';
+                if (banner) banner.hidden = true;
+                setFeedback('', '');
+                retryClue = el('p', 'mpw-retry', retryMsg);
+                retryClue.tabIndex = -1;
+                var before = manipHost.querySelector(line ? '.nl-hop-btns' : '.mn-actions');
+                if (before) before.parentNode.insertBefore(retryClue, before);
+                else manipHost.appendChild(retryClue);
+                retryClue.focus();
+                updateUsageStrip();
+                return 'retry';
+              }
+              setFeedback(retryMsg, 'warn');
             } else if (out.nextPhase === 'micro_lesson') {
-              setFeedback('Let’s look at a 30-second visual worked model together, then try again.', 'warn');
+              setFeedback('Follow the example, then try the problem again.', 'warn');
             }
             renderAll();
             return 'retry';
@@ -2316,10 +2355,11 @@
       activeAlerts.forEach(function (al) {
         var card = el('div', 'pw-diag-card');
         card.appendChild(el('strong', '', '5-Min Teacher Check-In: Step ' + al.step + ' (' + al.milestoneName + ')'));
-        card.appendChild(el('p', '', 'Paused after 2 visual worked-model cycles. Teach live for 5 minutes in the matched studio, then resume.'));
+        var lesson = bank.getMilestone(al.step);
+        card.appendChild(el('p', '', 'Work through one example together. Then ask the student to try a new problem and explain the first step.'));
         var row = el('div', 'pw-alert-actions');
-        var link = el('a', 'pw-btn pw-btn-primary', 'Open ' + (al.studioLabel || 'Math Teach Studio'));
-        link.href = al.studioHref || 'packets-math-studio.html';
+        var link = el('a', 'pw-btn pw-btn-primary', 'Open lesson · ' + lesson.studioLabel);
+        link.href = lesson.studioHref;
         var lbLink = el('a', 'pw-btn', 'Launch Small-Group Lesson Block');
         lbLink.setAttribute('data-mpw-alert-lesson-block', String(al.step));
         lbLink.href = 'packets-lesson-block.html#preset=math_intervention_15'
@@ -2349,7 +2389,7 @@
 
     function appendMathBuilderContent(container, ms) {
       container.appendChild(el('h2', '', '1-Page Math Skill Builder — Step ' + ms.step + ': ' + ms.name));
-      container.appendChild(el('p', 'hint', 'Learner code: ' + profile.learnerCode + ' · Live studio: ' + ms.studioLabel));
+      container.appendChild(el('p', 'hint', 'Learner code: ' + profile.learnerCode + ' · Teaching example · ' + ms.studioLabel));
       container.appendChild(el('h3', '', 'Strategy Anchor: ' + ms.miniLessonTitle));
       var ul = el('ul');
       (ms.miniLessonSteps || []).forEach(function (s) { ul.appendChild(el('li', '', s)); });
@@ -2592,14 +2632,18 @@
       var ms = bank.getMilestone(curStep);
       if (studioA) {
         studioA.href = (ms && ms.studioHref) || 'packets-math-studio.html';
-        studioA.textContent = 'Live Studio (Step ' + curStep + '): ' + ((ms && ms.studioLabel) || 'Math Intervention Studio');
+        var activityLabel = studioA.getAttribute('href').indexOf('packets-math-secondary.html') === 0 ? 'Open practice' : 'Teach';
+        studioA.textContent = activityLabel + ' · Step ' + curStep + ' · ' + ((ms && ms.studioLabel) || 'Math Intervention Studio');
       }
       var manipA = $('mpw-current-manip-link');
-      if (manipA) {
+      if (manipA && ms && ms.packetHref) {
+        manipA.href = ms.packetHref;
+        manipA.textContent = ms.packetLabel;
+      } else if (manipA) {
         var primaryAct = (ms && Array.isArray(ms.items) && ms.items[0] && ms.items[0].activity) || 'manip_number_line';
         var actMeta = (manips && manips.ADAPTERS && manips.ADAPTERS[primaryAct]) || null;
         manipA.href = 'packets-manipulatives.html#activity=' + encodeURIComponent(primaryAct);
-        manipA.textContent = 'Build Custom ' + ((actMeta && actMeta.title) || 'Visual Math') + ' Packet';
+        manipA.textContent = 'Make practice · ' + ((actMeta && actMeta.title) || 'Visual math');
       }
       renderMathStory(curStep, ms);
     }
@@ -3334,8 +3378,9 @@
 
       revealBtn.addEventListener('click', function () {
         pState.showTarget = !pState.showTarget;
+        if (pState.showTarget && !hsState.resolved) hsState.targetViewed = true;
         syncControlButtons();
-        announceReadout(pState.showTarget ? 'Showing green target overlay.' : 'Target overlay hidden.', '');
+        announceReadout(pState.showTarget ? 'The target is visible. This problem now counts as practice with help.' : 'Target overlay hidden.', '');
         drawSvgContents();
       });
 
@@ -3383,9 +3428,9 @@
       var summary = engine.getHsRtiSkillTreeSummary(profile);
       if (pill) {
         var routeSuffix = summary.routingActive && summary.activeRoute && summary.activeRoute.prereqDomainId === item.domainId
-          ? (' · Prereq Check ' + summary.activeRoute.prereqCorrect + '/' + summary.activeRoute.masteryTarget)
+          ? (' · Warm-up ' + summary.activeRoute.prereqCorrect + '/' + summary.activeRoute.masteryTarget)
           : '';
-        pill.textContent = 'Step ' + item.step + ' · HS RTI · ' + (item.standard || '') + routeSuffix;
+        pill.textContent = 'Step ' + item.step + ' · ' + (hsState.resolved ? 'Complete' : 'Practice') + routeSuffix;
       }
 
       var box = el('div', 'mpw-hs-stage');
@@ -3393,30 +3438,20 @@
       box.setAttribute('data-hs-domain-stage', item.domainId || '');
       box.setAttribute('data-hs-standard', item.standard || '');
 
-      var metaRow = el('div', 'mpw-hs-stage-meta');
-      var tags = el('div', 'mpw-warmup-metrics');
-      tags.appendChild(el('span', 'mpw-metric-chip', item.domainLabel || 'HS Math RTI'));
-      if (item.standard) tags.appendChild(el('span', 'mpw-metric-chip', 'std:' + item.standard));
-      if (item.seed) tags.appendChild(el('span', 'mpw-metric-chip', 'Seed #' + item.seed));
-      metaRow.appendChild(tags);
-
-      var freshBtn = el('button', 'pw-btn pw-btn-quiet', 'New infinite problem');
-      freshBtn.type = 'button';
-      freshBtn.setAttribute('data-mpw-hs-new', 'true');
-      freshBtn.addEventListener('click', function () {
-        markActive();
-        setFeedback('', '');
-        loadHsRtiProblem(item.domainId);
-      });
-      metaRow.appendChild(freshBtn);
-      box.appendChild(metaRow);
-
       var promptEl = el('p', 'mn-prompt', item.prompt);
+      promptEl.id = 'mpw-hs-question';
+      promptEl.tabIndex = -1;
       promptEl.setAttribute('data-mn-prompt', 'true');
       box.appendChild(promptEl);
-
-      if (item.expression) {
-        box.appendChild(el('p', 'mpw-hs-expr', item.expression));
+      if (item.expression && item.prompt.length > 115 && item.prompt.indexOf(item.expression) < 0) {
+        var recap = el('details', 'mpw-hs-recap');
+        recap.appendChild(el('summary', '', 'See the numbers together'));
+        recap.appendChild(el('p', 'mpw-hs-expr', item.expression));
+        box.appendChild(recap);
+      }
+      function focusQuestion() {
+        var question = $('mpw-hs-question');
+        if (question) question.focus();
       }
 
       var coachingBox = el('div', 'mpw-hs-coaching-box');
@@ -3424,7 +3459,7 @@
       coachingBox.setAttribute('role', 'status');
       coachingBox.setAttribute('aria-live', 'polite');
       if (hsState.lastMisconception) {
-        coachingBox.appendChild(el('strong', '', 'Misconception Check: ' + hsState.lastMisconception.label));
+        coachingBox.appendChild(el('strong', '', 'Try this move'));
         coachingBox.appendChild(el('p', '', hsState.lastMisconception.coaching));
       } else {
         coachingBox.hidden = true;
@@ -3440,92 +3475,126 @@
       var hintDrawer = el('div', 'mpw-hint-drawer');
       hintDrawer.id = 'mpw-hs-hint-drawer';
       hintDrawer.setAttribute('data-mpw-hint-drawer', 'true');
-      var drawerHead = el('div', 'mpw-hint-drawer-head');
-      drawerHead.appendChild(el('strong', '', 'Step-by-Step Progressive Hint Drawer'));
-      drawerHead.appendChild(el('span', 'hint', hsState.hintsShown + ' of ' + totalHints + ' stages revealed'));
-      hintDrawer.appendChild(drawerHead);
-
-      stages.forEach(function (stObj) {
-        var stNum = stObj.stage;
-        var isRevealed = hsState.hintsShown >= stNum;
-        var isOpen = isRevealed && hsState.hintOpenStages[stNum] !== false;
-        var stageWrap = el('div', 'mpw-hint-stage' + (isRevealed ? ' is-revealed' : ''));
-        stageWrap.setAttribute('data-hs-hint-stage-wrap', String(stNum));
-        var trig = el('button', 'mpw-hint-trigger');
-        trig.type = 'button';
-        trig.id = 'mpw-hs-hint-stage-' + stNum;
-        trig.setAttribute('data-hs-hint-stage', String(stNum));
-        trig.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        trig.setAttribute('aria-controls', 'mpw-hs-hint-panel-' + stNum);
-        trig.appendChild(el('span', '', stObj.title));
-        trig.appendChild(el('span', 'mpw-hint-badge', isOpen ? 'Shown' : (isRevealed ? 'Show' : 'Reveal')));
-        trig.addEventListener('click', function () {
-          markActive();
-          if (hsState.hintsShown < stNum) {
-            hsState.hintsShown = stNum;
-            for (var sIdx = 1; sIdx <= stNum; sIdx++) hsState.hintOpenStages[sIdx] = true;
-          } else {
-            hsState.hintOpenStages[stNum] = !isOpen;
-          }
-          renderStage();
-        });
-        var panel = el('div', 'mpw-hint-panel', stObj.text);
-        panel.id = 'mpw-hs-hint-panel-' + stNum;
-        panel.hidden = !isOpen;
-        stageWrap.appendChild(trig);
-        stageWrap.appendChild(panel);
-        hintDrawer.appendChild(stageWrap);
-      });
-      box.appendChild(hintDrawer);
-
-      var hintsBox = el('div', 'mpw-hs-hints-box');
+      var hintsBox = el('div', 'hint');
       hintsBox.id = 'mpw-hs-hints-box';
-      if (hsState.hintsShown > 0 && Array.isArray(item.hints)) {
-        hintsBox.appendChild(el('strong', '', 'Progressive Hints (' + hsState.hintsShown + ' of ' + item.hints.length + ')'));
-        var hol = el('ol');
-        for (var hi = 0; hi < Math.min(hsState.hintsShown, item.hints.length); hi++) {
-          hol.appendChild(el('li', '', stages[hi] ? (stages[hi].title + ' — ' + stages[hi].text) : item.hints[hi]));
-        }
-        hintsBox.appendChild(hol);
-      } else {
-        hintsBox.hidden = true;
+      hintDrawer.appendChild(hintsBox);
+      var hintBtn = el('button', 'pw-btn');
+      hintBtn.type = 'button';
+      hintBtn.id = 'mpw-hs-hint-btn';
+      hintBtn.setAttribute('aria-controls', hintDrawer.id);
+
+      // Keep one copy of each hint. Opening help must not replace the input,
+      // move the insertion point, or reset a student's graph.
+      var hintRows = stages.map(function (stage) {
+        var number = stage.stage;
+        var row = el('div', 'mpw-hint-stage');
+        row.setAttribute('data-hs-hint-stage-wrap', String(number));
+        var toggle = el('button', 'mpw-hint-trigger pw-btn pw-btn-quiet');
+        toggle.type = 'button';
+        toggle.id = 'mpw-hs-hint-stage-' + number;
+        toggle.setAttribute('data-hs-hint-stage', String(number));
+        var panel = el('div', 'mpw-hint-panel', stage.text);
+        panel.id = 'mpw-hs-hint-panel-' + number;
+        toggle.setAttribute('aria-controls', panel.id);
+        toggle.addEventListener('click', function () {
+          markActive();
+          if (number > hsState.hintsShown) revealHint(number);
+          else {
+            hsState.hintOpenStages[number] = !isOpen(number);
+            updateHints();
+          }
+        });
+        row.appendChild(toggle);
+        row.appendChild(panel);
+        hintDrawer.appendChild(row);
+        return { row: row, toggle: toggle, panel: panel, number: number };
+      });
+      function isOpen(number) {
+        return number <= hsState.hintsShown && hsState.hintOpenStages[number] !== false;
       }
-      box.appendChild(hintsBox);
+      function updateHints() {
+        var count = hsState.hintsShown;
+        hintsBox.hidden = !count;
+        hintsBox.textContent = 'Progressive Hints (' + count + ' of ' + totalHints + ')';
+        hintDrawer.hidden = !count;
+        hintBtn.hidden = hintBtn.disabled = count >= totalHints;
+        hintBtn.textContent = count ? 'Show next hint (' + Math.min(count + 1, totalHints) + '/' + totalHints + ')' : 'Show a hint';
+        hintRows.forEach(function (view) {
+          var open = isOpen(view.number);
+          view.row.hidden = view.number > count;
+          view.row.classList.toggle('is-revealed', !view.row.hidden);
+          view.toggle.setAttribute('aria-expanded', String(open));
+          view.toggle.textContent = (open ? 'Hide hint ' : 'Show hint ') + view.number;
+          if (open) view.toggle.setAttribute('aria-describedby', view.panel.id);
+          else view.toggle.removeAttribute('aria-describedby');
+          view.panel.hidden = !open;
+        });
+      }
+      function revealHint(number) {
+        for (var n = hsState.hintsShown + 1; n <= number; n++) hsState.hintOpenStages[n] = true;
+        hsState.hintsShown = number;
+        updateHints();
+        var revealed = hintRows[number - 1];
+        if (revealed) revealed.toggle.focus();
+      }
+      hintBtn.addEventListener('click', function () {
+        markActive();
+        if (hsState.hintsShown < totalHints) revealHint(hsState.hintsShown + 1);
+      });
+      updateHints();
 
       var workedBox = el('div', 'mpw-hs-worked-box');
       workedBox.id = 'mpw-hs-worked-box';
-      if (hsState.workedShown) {
+      var workedBtn = el('button', 'pw-btn pw-btn-quiet');
+      workedBtn.type = 'button';
+      workedBtn.id = 'mpw-hs-worked-toggle';
+      workedBtn.setAttribute('aria-controls', workedBox.id);
+      function updateWorkedModel() {
+        workedBox.hidden = !hsState.workedShown;
+        workedBtn.setAttribute('aria-expanded', String(hsState.workedShown));
+        workedBtn.textContent = hsState.workedShown ? 'Hide worked example' : 'Show steps and answer';
+        if (!hsState.workedShown || workedBox.firstChild) return;
+        // Closing the example only changes visibility. This problem stays supported.
+        hsState.workedViewed = true;
         workedBox.appendChild(el('strong', '', 'Step-by-Step Worked Example'));
         if (hsState.workedAutoExpanded) {
-          var cueEl = el('p', 'hint', 'Let\'s walk through a worked model together — review each step at your own pace, then try again when ready.');
+          var cueEl = el('p', 'hint', 'Follow one step at a time. Try the last step yourself.');
           cueEl.setAttribute('data-mpw-hs-worked-cue', '1');
           workedBox.appendChild(cueEl);
         }
-        var wol = el('ol');
-        (item.workedExampleSteps || [item.workedExample]).forEach(function (stLine) {
-          if (stLine) wol.appendChild(el('li', '', stLine));
+        var steps = el('ol');
+        (item.workedExampleSteps || [item.workedExample]).forEach(function (line) {
+          if (line) steps.appendChild(el('li', '', line));
         });
-        workedBox.appendChild(wol);
-      } else {
-        workedBox.hidden = true;
+        workedBox.appendChild(steps);
       }
-      box.appendChild(workedBox);
+      workedBtn.addEventListener('click', function () {
+        markActive();
+        hsState.workedShown = !hsState.workedShown;
+        updateWorkedModel();
+      });
+      updateWorkedModel();
 
       function submitHsAnswer(rawVal, extraOpts) {
         if (hsState.resolved) return;
         var val = String(rawVal == null ? '' : rawVal).trim();
         if (!val) {
-          setFeedback('Enter an answer or choose one of the options below.', 'warn');
+          setFeedback('Type an answer or choose one below.', 'warn');
+          inp.setAttribute('aria-invalid', 'true');
+          inp.focus();
           return;
         }
+        hsState.draft = inp.value;
+        var supports = extraOpts && Array.isArray(extraOpts.extraSupports) ? extraOpts.extraSupports.slice() : [];
+        if (hsState.targetViewed) supports.push('plot_target');
         markActive();
         hsState.attemptNo += 1;
         var out = engine.evaluateHsRtiAttempt(profile, item, val, {
           hintsUsed: hsState.hintsShown,
-          workedExampleShown: hsState.workedShown,
+          workedExampleShown: !!(hsState.workedViewed || hsState.targetViewed),
           attemptNo: hsState.attemptNo,
           firstSeq: hsState.firstSeq || undefined,
-          supports: extraOpts && Array.isArray(extraOpts.extraSupports) ? extraOpts.extraSupports : undefined,
+          supports: supports,
           ms: Math.max(0, Date.now() - (hsState.startedAtMs || Date.now())),
         });
         if (!out) return;
@@ -3534,13 +3603,15 @@
 
         if (out.correct) {
           hsState.resolved = true;
+          hsState.draft = val;
           hsState.lastMisconception = null;
           if (hsState.plot) hsState.plot.showTarget = true;
           playChime((out.prereqMastered || out.domainMastered) ? 'milestone' : 'ok');
           if (out.prereqMastered && out.returnedToDomainId) {
             var retDom = bank.getHsRtiDomain(out.returnedToDomainId);
-            setFeedback('Prerequisite mastered (3/3)! Routing back to re-test ' + retDom.label + '.', 'good');
+            setFeedback('Three in a row! Try ' + retDom.label + ' again.', 'good');
             loadHsRtiProblem(out.returnedToDomainId);
+            focusQuestion();
             return;
           }
           var msg = 'Correct! ' + item.answer;
@@ -3552,6 +3623,8 @@
           }
           setFeedback(msg, 'good');
           renderAll();
+          var nextProblem = host.querySelector('[data-mpw-next]');
+          if (nextProblem && !state.celebration) nextProblem.focus();
         } else {
           hsState.lastMisconception = out.misconception || null;
           if (out.nextHintLevel > hsState.hintsShown) {
@@ -3560,8 +3633,9 @@
           }
           if (out.autoRouted && out.routedToDomainId) {
             var preDom = bank.getHsRtiDomain(out.routedToDomainId);
-            setFeedback('2 misses in a row — auto-routing down to blocking prerequisite: ' + preDom.label + ' (get 3 correct to verify & return).', 'warn');
+            setFeedback('Let’s practice ' + preDom.label + ' first. Get three right to return to this topic.', 'warn');
             loadHsRtiProblem(out.routedToDomainId);
+            focusQuestion();
             return;
           }
           var hasWorkedSteps = (Array.isArray(item.workedExampleSteps) && item.workedExampleSteps.length > 0) || !!item.workedExample;
@@ -3571,15 +3645,21 @@
             hsState.workedAutoExpanded = true;
             autoExpandedWorked = true;
           }
-          var coachMsg = out.misconception
-            ? (out.misconception.label + ': ' + out.misconception.coaching)
-            : ('Not quite yet. Review Hint ' + hsState.hintsShown + ' and try again.');
-          if (autoExpandedWorked) {
-            coachMsg += ' Step-by-Step Worked Example opened below — walk through the model and try again when ready.';
+          var coachMsg = autoExpandedWorked ? 'Review the worked steps, then try again.'
+            : (out.misconception ? 'Use the tip below and try again.' : 'Try again. A hint is open below the answers.');
+          if (!autoExpandedWorked && !out.misconception && !hsState.hintOpenStages[hsState.hintsShown]) {
+            coachMsg = 'Try again. Reopen a hint if you need one.';
           }
-          if (out.teacherAlerted) coachMsg += ' Flagged for a 5-minute Teacher Check-In.';
+          if (out.teacherAlerted) coachMsg += ' Your teacher can help with the next step.';
           setFeedback(coachMsg, 'warn');
           renderAll();
+          var retry = extraOpts && extraOpts.choice
+            ? host.querySelector('[data-mpw-choice-idx="' + extraOpts.choice + '"]') : $('mpw-hs-answer-input');
+          if (retry) {
+            retry.setAttribute('aria-describedby', 'mpw-feedback ' + (out.misconception ? 'mpw-hs-coaching-box' : 'mpw-hs-hints-box'));
+            if (retry.id === 'mpw-hs-answer-input') retry.setAttribute('aria-invalid', 'true');
+            retry.focus();
+          }
         }
       }
 
@@ -3591,108 +3671,137 @@
             setFeedback(plotRes.feedback, 'good');
           }
         });
-        if (plotterNode) box.appendChild(plotterNode);
       }
 
-      // Free-response answer row + symbol helpers
+      var hasChoices = Array.isArray(item.choices) && item.choices.length > 0;
+      var label = el('label', 'mpw-hs-answer-label', hasChoices ? 'Type an answer or choose one below' : 'Type your answer');
+      label.setAttribute('for', 'mpw-hs-answer-input');
+      box.appendChild(label);
+      var formatHelp = {
+        ordered_pair: 'Use parentheses and a comma, like (x, y).',
+        roots: 'Separate the two roots with a comma.',
+        expression: 'Use x for the variable. You can type ^ for a power.',
+        radical: 'Use √ or type sqrt( ) around the number.',
+        scinot: 'Use × 10^ or type e before the exponent.',
+        fraction: 'Use / for a fraction. Simplify your answer.'
+      };
+      var format = formatHelp[item.inputKind];
+      if (format) {
+        var formatNote = el('p', 'hint', format);
+        formatNote.id = 'mpw-hs-format';
+        box.appendChild(formatNote);
+      }
       var inputRow = el('div', 'mpw-hs-input-row');
-      var lbl = el('label', 'pw-sr-input', 'Type your math answer');
-      lbl.setAttribute('for', 'mpw-hs-answer-input');
       var inp = el('input', 'mpw-hs-input');
       inp.type = 'text';
       inp.id = 'mpw-hs-answer-input';
       inp.autocomplete = 'off';
       inp.spellcheck = false;
       inp.disabled = hsState.resolved;
-      inp.placeholder = item.inputKind === 'ordered_pair' ? 'e.g., (2, -5)'
-        : (item.inputKind === 'roots' ? 'e.g., -3, 5'
-          : (item.inputKind === 'expression' ? 'e.g., -6x + 12'
-            : (item.inputKind === 'radical' ? 'e.g., 6√2 or 6sqrt(2)'
-              : (item.inputKind === 'scinot' ? 'e.g., 1.2 × 10^8 or 1.2e8' : 'Type simplified answer…'))));
+      inp.value = hsState.draft || '';
+      inp.setAttribute('aria-describedby', 'mpw-hs-question' + (format ? ' mpw-hs-format' : ''));
+      inp.addEventListener('input', function () {
+        hsState.draft = inp.value;
+        inp.removeAttribute('aria-invalid');
+      });
       inp.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter') { ev.preventDefault(); submitHsAnswer(inp.value); }
+        if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); submitHsAnswer(inp.value); }
       });
       var checkBtn = el('button', 'pw-btn pw-btn-primary', 'Check answer');
       checkBtn.type = 'button';
       checkBtn.id = 'mpw-hs-check-btn';
       checkBtn.disabled = hsState.resolved;
       checkBtn.addEventListener('click', function () { submitHsAnswer(inp.value); });
-      inputRow.appendChild(lbl);
       inputRow.appendChild(inp);
       inputRow.appendChild(checkBtn);
       box.appendChild(inputRow);
 
+      var symbols = el('details', 'mpw-hs-symbols');
+      symbols.open = !!hsState.symbolsOpen;
+      symbols.addEventListener('toggle', function () { hsState.symbolsOpen = symbols.open; });
+      symbols.appendChild(el('summary', '', 'Math symbols'));
       var symRow = el('div', 'mpw-symbol-row');
       symRow.setAttribute('role', 'group');
-      symRow.setAttribute('aria-label', 'Insert algebra symbols');
-      ['-', '/', '√', '^', '(', ')', '×'].forEach(function (sym) {
+      symRow.setAttribute('aria-label', 'Insert math symbols');
+      var spoken = ['minus', 'fraction slash', 'square root', 'power', 'open parenthesis', 'close parenthesis', 'times', 'comma'];
+      ['-', '/', '√', '^', '(', ')', '×', ','].forEach(function (sym, idx) {
         var sb = el('button', 'pw-btn pw-btn-quiet', sym);
         sb.type = 'button';
+        sb.setAttribute('aria-label', 'Insert ' + spoken[idx] + ' ' + sym);
         sb.disabled = hsState.resolved;
         sb.addEventListener('click', function () {
-          inp.value = String(inp.value || '') + sym;
-          try { inp.focus(); } catch (_) {}
+          inp.setRangeText(sym, inp.selectionStart, inp.selectionEnd, 'end');
+          hsState.draft = inp.value;
+          inp.removeAttribute('aria-invalid');
+          inp.focus();
         });
         symRow.appendChild(sb);
       });
-      box.appendChild(symRow);
+      symbols.appendChild(symRow);
+      box.appendChild(symbols);
 
-      // 4 accessible choices (works with mouse, touch, and keyboard 1-4)
-      if (Array.isArray(item.choices) && item.choices.length) {
+      if (hasChoices) {
         var cGrid = el('div', 'mpw-placement-choices');
+        cGrid.setAttribute('role', 'group');
+        cGrid.setAttribute('aria-label', 'Choose an answer to check it');
         item.choices.forEach(function (ch, idx) {
           var cb = el('button', '', (idx + 1) + '. ' + ch);
           cb.type = 'button';
           cb.disabled = hsState.resolved;
           cb.setAttribute('data-mpw-choice-idx', String(idx + 1));
           cb.setAttribute('data-hs-choice-val', String(ch));
-          cb.addEventListener('click', function () { submitHsAnswer(ch); });
+          cb.addEventListener('click', function () { submitHsAnswer(ch, { choice: idx + 1 }); });
           cGrid.appendChild(cb);
         });
         box.appendChild(cGrid);
       }
 
-      // Scaffold & Action bar: 3-Step Progressive Hint + Worked Example Toggle + Read Aloud + Next
       var actRow = el('div', 'pw-alert-actions');
-      var hintBtn = el('button', 'pw-btn', hsState.hintsShown >= totalHints
-        ? ('All ' + totalHints + ' hints shown')
-        : ('Show Hint (' + (hsState.hintsShown + 1) + '/' + totalHints + ')'));
-      hintBtn.type = 'button';
-      hintBtn.id = 'mpw-hs-hint-btn';
-      hintBtn.disabled = hsState.hintsShown >= totalHints;
-      hintBtn.addEventListener('click', function () {
-        markActive();
-        hsState.hintsShown = Math.min(totalHints, hsState.hintsShown + 1);
-        hsState.hintOpenStages[hsState.hintsShown] = true;
-        renderStage();
-      });
-      var workedBtn = el('button', 'pw-btn pw-btn-quiet', hsState.workedShown ? 'Hide Worked Example' : 'Show Worked Example');
-      workedBtn.type = 'button';
-      workedBtn.id = 'mpw-hs-worked-toggle';
-      workedBtn.setAttribute('aria-expanded', hsState.workedShown ? 'true' : 'false');
-      workedBtn.addEventListener('click', function () {
-        markActive();
-        hsState.workedShown = !hsState.workedShown;
-        renderStage();
-      });
       var readBtn = el('button', 'pw-btn pw-btn-quiet', 'Read aloud');
       readBtn.type = 'button';
       readBtn.addEventListener('click', function () { speakText(item.prompt); });
+      actRow.appendChild(readBtn);
       actRow.appendChild(hintBtn);
       actRow.appendChild(workedBtn);
-      actRow.appendChild(readBtn);
-
       if (hsState.resolved) {
-        var nextBtn = el('button', 'pw-btn pw-btn-primary', 'Next infinite problem');
+        var nextBtn = el('button', 'pw-btn pw-btn-primary', 'Next problem');
         nextBtn.type = 'button';
         nextBtn.setAttribute('data-mpw-next', 'true');
+        nextBtn.setAttribute('aria-describedby', 'mpw-feedback');
         nextBtn.addEventListener('click', function () {
           setFeedback('', '');
-          loadHsRtiProblem(engine.ensureHsRtiState(profile).activeDomainId || item.domainId);
+          loadHsRtiProblem(item.domainId);
+          focusQuestion();
         });
-        actRow.appendChild(nextBtn);
+        actRow.insertBefore(nextBtn, readBtn);
       }
       box.appendChild(actRow);
+      box.appendChild(hintDrawer);
+      box.appendChild(workedBox);
+
+      if (plotterNode) {
+        var graph = el('details', 'mpw-hs-graph');
+        var forPractice = item.plotSpec.kind === 'number_line_inequality';
+        graph.appendChild(el('summary', '', forPractice ? 'Try a related number line' : 'Answer with a graph'));
+        graph.open = !!hsState.graphOpen;
+        graph.addEventListener('toggle', function () { hsState.graphOpen = graph.open; });
+        graph.appendChild(plotterNode);
+        box.appendChild(graph);
+      }
+      if (!hsState.resolved) {
+        var freshBtn = el('button', 'pw-btn pw-btn-quiet', 'Try a different problem');
+        freshBtn.type = 'button';
+        freshBtn.setAttribute('data-mpw-hs-new', 'true');
+        freshBtn.addEventListener('click', function () {
+          markActive();
+          setFeedback('', '');
+          loadHsRtiProblem(item.domainId);
+          focusQuestion();
+        });
+        box.appendChild(freshBtn);
+      }
+      var info = el('p', 'hint mpw-teacher-only', [item.domainLabel, item.standard, item.seed && ('Seed ' + item.seed)].filter(Boolean).join(' · '));
+      box.appendChild(info);
       if (hsState.resolved && hsState.domainMastered) {
         var hsRef = buildUdl93ReflectionStrip('hs-domain-' + (item.domainId || 'mastered'), nextBtn);
         if (hsRef) box.appendChild(hsRef);
@@ -3742,7 +3851,7 @@
       bank.MILESTONES.forEach(function (ms) {
         var opt = document.createElement('option');
         opt.value = String(ms.step);
-        opt.textContent = 'Step ' + ms.step + ' — ' + ms.name;
+        opt.textContent = 'Step ' + ms.step + ' — ' + ms.name.replace(/^HS RTI \d+: /, '');
         sNode.appendChild(opt);
       });
       sNode.value = String(profile.currentStep);
@@ -3841,7 +3950,7 @@
         engine.setHsRtiMode(profile, nextOn, nextOn ? hs.activeDomainId : null);
         persistIfEnabled();
         if (nextOn) {
-          setFeedback('High School Math RTI Track (Steps 11–20) activated with 33 seeded infinite-practice generators.', 'good');
+          setFeedback('High school math is ready. Use the hints when you need them.', 'good');
           loadHsRtiProblem(hs.activeDomainId);
         } else {
           setFeedback('Returned to K–12 Guided Math Pathway.', '');

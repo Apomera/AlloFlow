@@ -30,11 +30,11 @@ function extractFunction(name) {
 describe('Typing Practice in-app motion accommodation', () => {
   it('offers a persistent, independently named Reduce motion switch', () => {
     expect(source).toContain('reducedMotion: false');
-    expect(source).toContain("renderToggleRow('Reduce motion'");
-    expect(source).toContain("toggle('reducedMotion', 'Reduce motion')");
-    expect(source).toContain('This works independently of the device setting.');
-    expect(source).toContain("{ key: 'reducedMotion', spoken: 'Reduce motion'");
-    expect(source).toContain("activeAccLabels.push('reduced motion')");
+    expect(source).toContain("case 'reducedMotion': return __alloT('stem.typingpractice.support_motion', 'Reduce motion')");
+    expect(source).toContain("supportSwitch('reducedMotion',");
+    expect(source).toContain("['dyslexiaFont', 'showKeyboard', 'highContrast', 'reducedMotion', 'audioCues', 'predictiveAssist'].map");
+    expect(source).toContain("var isOn = supportOn(acc, key)");
+    expect(source).toContain("Stops decorative movement and smooth scrolling in Typing Lab.");
   });
 
   it('activates a scoped root class and stops decorative motion without hiding content', () => {

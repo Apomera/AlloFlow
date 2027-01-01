@@ -1,0 +1,834 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Mesrop, Mkhedruli & Mountain Songs — Armenian & Georgian Alphabets & Silk Road Crossroads",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 4–7 Armenian & Georgian cultural and linguistic UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "4th–7th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Geography (honoring distinct Armenian and Georgian histories, languages & living communities); ACTFL World-Readiness Standards (Armenian & Georgian alphabets); UNESCO Intangible Cultural Heritage (Georgian polyphonic singing & Armenian lavash/duduk); UDL Guidelines 3.0",
+    "createdAt": "2027-01-01T01:00:55.256Z",
+    "updatedAt": "2027-01-01T01:00:55.256Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Armenian and Georgian cultural brokers or native Armenian and Georgian translators. Before classroom or community distribution, confirm Eastern/Western Armenian pronunciation notes, Georgian Mkhedruli orthography, and respectful historical framing.",
+      "requiredReviewers": [
+        "Armenian Cultural Broker & Native Armenian Translator",
+        "Georgian Cultural Broker & Native Georgian Translator"
+      ],
+      "verificationChecklist": [
+        "Confirm accurate Unicode Armenian spelling (note Eastern vs. Western Armenian transliteration distinctions where helpful) and natural Grade 4–7 definitions.",
+        "Confirm accurate Georgian Mkhedruli spelling, lowercase unicameral conventions, and pronunciation guides.",
+        "Verify clear distinction between Armenia (Indo-European family) and Georgia (Kartvelian family) as two distinct Caucasus neighbors with unique alphabets and traditions.",
+        "Review upcoming Illuminated Caucasus Manuscript & Stone-Carving artwork brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Introduces two extraordinary 1,600-year-old alphabets from the Caucasus Mountains — Armenian (created around 405 CE) and Georgian Mkhedruli (UNESCO Intangible Heritage) — alongside polyphonic mountain singing, Silk Road hospitality, and apricot-wood music!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Caucasus Crossroads Cultural, Alphabet & Musical Traditions (Armenian & Georgian)",
+    "languages": [
+      "English",
+      "Armenian",
+      "Georgian"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Illuminated Caucasus Manuscript Gouache & Botanical Stone-Relief Art (pomegranate ruby, apricot gold, deep highland indigo, warm limestone parchment, grapevine borders, zero Armenian/Georgian/English text)",
+    "publicSchoolGuidance": "100% objective cultural, linguistic, musical, and geographic study aligned with NCSS C3 World Cultures and UNESCO Heritage literacy; clearly honors Armenia and Georgia as distinct nations and separate language families."
+  },
+  "sourceTopic": "Mesrop, Mkhedruli & Mountain Songs: Armenian & Georgian Alphabets & Silk Road Crossroads",
+  "history": [
+    {
+      "id": "cau-directions",
+      "type": "directions",
+      "title": "Explore Two Ancient Caucasus Alphabets, Polyphonic Song & Hospitality",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nHigh between the Black Sea and the Caspian Sea rise the snow-capped **Caucasus Mountains**, home to two vibrant neighboring nations — **Armenia** and **Georgia** — that each created their own iconic alphabet over 1,600 years ago and still write books, street signs, and songs in them every single day!\n\n1. Read or listen to **Two Ancient Alphabets, Polyphonic Voices & Pomegranate Hospitality**.\n2. Explore **Armenian & Georgian Word Bank** — switch between **Armenian (`Հայերեն`)** and **Georgian (`ქართული`)**, toggle **Transliteration On/Off**, and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword**!\n3. Keep **Two Distinct Scripts & Language Families of the Caucasus** open as a visual decoder.\n4. Sort the cultural & linguistic examples in **Sort Alphabets, Music & Caucasus Hospitality** and click **Why?**.\n5. Practice **Caucasus Crossroads Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design an **Illuminated Caucasus Script & Song Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Armenian and Georgian cultural brokers and native translators before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "cau-goal-match",
+            "label": "Win Matching in Armenian, Georgian, or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "cau-glossary"
+          },
+          {
+            "id": "cau-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "cau-glossary"
+          },
+          {
+            "id": "cau-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "cau-goal-scripts",
+            "label": "I explained how the Armenian and Georgian alphabets differ from each other and from English",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cau-reading"
+          },
+          {
+            "resourceRef": "cau-glossary"
+          },
+          {
+            "resourceRef": "cau-anchor"
+          },
+          {
+            "resourceRef": "cau-sort"
+          },
+          {
+            "resourceRef": "cau-frames"
+          },
+          {
+            "resourceRef": "cau-memory"
+          },
+          {
+            "resourceRef": "cau-quiz"
+          },
+          {
+            "resourceRef": "cau-faq"
+          },
+          {
+            "resourceRef": "cau-challenge"
+          },
+          {
+            "resourceRef": "cau-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • Armenian & Georgian alphabets, UNESCO heritage & Silk Road"
+    },
+    {
+      "id": "cau-reading",
+      "type": "simplified",
+      "title": "Two Ancient Alphabets, Polyphonic Voices & Pomegranate Hospitality",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": "## Two Ancient Alphabets, Polyphonic Voices & Pomegranate Hospitality\n\nWhere Europe meets Western Asia along historic Silk Road valleys, the neighboring mountain nations of **Armenia** and **Georgia** share towering peaks, warm hospitality, and ancient manuscript libraries — yet speak languages from **two completely separate language families** and write with **two unmistakable alphabets**!\n\n### Two 1,600-Year-Old Alphabets Side by Side\n- **Armenian (`Հայերեն`)** forms its own unique branch of the **Indo-European** family! Around **405 CE**, scholar **Mesrop Mashtots** designed the Armenian alphabet so every sound had a crisp, clear letter — and its name **Aybuben** (`Այբուբեն`) combines its first two letters (*Ayb* + *Ben*), just like English *alphabet* comes from Greek *Alpha + Beta*!\n- **Georgian (`ქართული`)** belongs to the indigenous **Kartvelian** family of the Caucasus! Today’s graceful, curling **Mkhedruli** script is recognized by UNESCO and has **33 phonetic letters** with **no capital vs. lowercase split** in ordinary writing — every letter matches one consistent sound, and its name **Anbani** (`ანბანი`) comes from its first two letters (*Ani* + *Bani*)!\n\n### Polyphonic Voices & Apricot-Wood Flutes\nMusic echoes through Caucasus valleys. **Georgian polyphonic singing** weaves three or more independent vocal melodies together into shimmering chords without needing a single instrument! Meanwhile, **Armenian musicians** craft the velvety, expressive **duduk** woodwind from aged **apricot wood**, filling gatherings with gentle warmth.\n\n### Lavash Flatbread, Supra Tables & Guests as Gifts\nA beloved Georgian proverb says, *\"A guest is a gift from the universe\"* — celebrated at a **Supra** (`სუფრა`), a welcoming feast table led by thoughtful speeches honoring gratitude, friendship, and peace. In Armenia, bakers stretch paper-thin **Lavash** (`Լավաշ`) flatbread and bake it against warm underground clay *tonir* ovens to share with neighbors beneath crimson pomegranates and sunlit peaks.",
+      "meta": "Grades 4–7 • Armenian & Georgian alphabets, polyphonic music & hospitality"
+    },
+    {
+      "id": "cau-glossary",
+      "type": "glossary",
+      "title": "Armenian & Georgian Word Bank",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": [
+        {
+          "term": "Warm Greeting (Barev / Gamarjoba)",
+          "def": "Everyday welcoming greetings — Armenian Barev (\"with goodness/sunlight\") and Georgian Gamarjoba (literally wishing a friend victory and strength!).",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "bah-REV / gah-mar-JOH-bah",
+          "syllables": [
+            "gah",
+            "mar",
+            "joh",
+            "bah"
+          ],
+          "stressedSyllable": 2,
+          "example": "Greeting neighbors with Barev in Yerevan or Gamarjoba in Tbilisi opens conversation with warmth.",
+          "translations": {
+            "Armenian": {
+              "term": "Բարև",
+              "definition": "Ջերմ և բարյացակամ առօրյա ողջույն, որը մաղթում է բարություն և արև։",
+              "transliteration": "bah-REV"
+            },
+            "Georgian": {
+              "term": "გამარჯობა",
+              "definition": "თბილი და პატივისცემით სავსე მისალმება, რომელიც წარმატებასა და სიძლიერეს უსურვებს.",
+              "transliteration": "gah-mar-JOH-bah"
+            }
+          },
+          "etymology": "Armenian Barev connects to bari (\"good\") and arev (\"sun\"), while Georgian Gamarjoba connects to gamarjveba (\"victory/success\")!"
+        },
+        {
+          "term": "Alphabet (Aybuben / Anbani)",
+          "def": "The traditional names for the Armenian and Georgian alphabets — each named directly after its first two letters, just like Greek Alpha-Beta!",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "ay-boo-BEN / ahn-BAH-nee",
+          "syllables": [
+            "ay",
+            "boo",
+            "ben"
+          ],
+          "stressedSyllable": 2,
+          "example": "Both Aybuben (Ա+Բ) and Anbani (ა+ბ) show how alphabets around the world name themselves after their opening letters.",
+          "translations": {
+            "Armenian": {
+              "term": "Այբուբեն",
+              "definition": "Հայոց գրերի համակարգը՝ անվանված առաջին երկու տառերով (Այբ և Բեն)։",
+              "transliteration": "ay-boo-BEN"
+            },
+            "Georgian": {
+              "term": "ანბანი",
+              "definition": "ქართული დამწერლობის ასოების სისტემა, დასახელებული პირველი ორი ასოთი (ანი და ბანი).",
+              "transliteration": "ahn-BAH-nee"
+            }
+          },
+          "etymology": "Armenian Այբ + Բեն = Aybuben; Georgian ანი + ბანი = Anbani!",
+          "roots": [
+            {
+              "root": "Այբ+Բեն / ანი+ბანი",
+              "lang": "Armenian & Georgian",
+              "meaning": "first two letters (alphabet)"
+            }
+          ]
+        },
+        {
+          "term": "Gratitude (Shnorhakalutyun / Madloba)",
+          "def": "Sincere thankfulness expressed to hosts, elders, teachers, and friends across Caucasus communities.",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "shnor-ha-ka-loo-TYOON / mahd-LOH-bah",
+          "syllables": [
+            "mahd",
+            "loh",
+            "bah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Georgian Madloba comes from madli (\"grace/kindness\"), honoring the goodness behind every helpful act.",
+          "translations": {
+            "Armenian": {
+              "term": "Շնորհակալություն",
+              "definition": "Անկեղծ երախտագիտություն՝ արտահայտված օգնության կամ բարության համար։",
+              "transliteration": "shnor-ha-ka-loo-TYOON"
+            },
+            "Georgian": {
+              "term": "მადლობა",
+              "definition": "გულითადი მადლიერების გამოხატვა სიკეთისა და დახმარებისთვის.",
+              "transliteration": "mahd-LOH-bah"
+            }
+          },
+          "etymology": "Both Armenian shnorh and Georgian madli mean \"grace / kindness\" — thanking someone literally acknowledges their grace!"
+        },
+        {
+          "term": "Hospitality (Hyuraserutyun / Stumartmokvareoba)",
+          "def": "Deep Caucasus devotion to welcoming guests warmly — literally \"love of the guest\" in both Armenian and Georgian!",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "hyoo-rah-see-roo-TYOON / stoo-mart-mok-vah-reh-OH-bah",
+          "syllables": [
+            "hyoo",
+            "rah",
+            "see",
+            "roo",
+            "tyoon"
+          ],
+          "stressedSyllable": 4,
+          "example": "Just like Greek Philoxenía, both Armenian Hyuraserutyun and Georgian Stumartmokvareoba literally mean \"guest-loving\"!",
+          "translations": {
+            "Armenian": {
+              "term": "Հյուրասիրություն",
+              "definition": "Հյուրերին ջերմորեն, առատաձեռնությամբ և սիրով ընդունելու ավանդույթ։",
+              "transliteration": "hyoo-rah-see-roo-TYOON"
+            },
+            "Georgian": {
+              "term": "სტუმართმოყვარეობა",
+              "definition": "სტუმრის სიყვარულით, პატივისცემითა და გულუხვობით მიღების ტრადიცია.",
+              "transliteration": "stoo-mart-mok-vah-reh-OH-bah"
+            }
+          },
+          "etymology": "Armenian hyur (guest) + ser (love) and Georgian stumari (guest) + mokvare (loving) echo Greek Philoxenía directly!",
+          "roots": [
+            {
+              "root": "հյուր+սեր / სტუმარ+მოყვარე",
+              "lang": "Armenian & Georgian",
+              "meaning": "guest + love (hospitality)"
+            }
+          ]
+        },
+        {
+          "term": "Song & Polyphony (Yerg / Simghera)",
+          "def": "Vocal melody and traditional singing — especially Georgia’s UNESCO-recognized multi-voice polyphonic choirs and Armenian lyric songs.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "yehrg / seem-GHEH-rah",
+          "syllables": [
+            "seem",
+            "gheh",
+            "rah"
+          ],
+          "stressedSyllable": 1,
+          "example": "In Georgian polyphony, three vocal parts weave independent melodies that bloom into rich highland harmonies.",
+          "translations": {
+            "Armenian": {
+              "term": "Երգ",
+              "definition": "Երաժշտական մեղեդի և բանաստեղծական խոսք՝ հնչող ընտանիքում ու համայնքում։",
+              "transliteration": "yehrg"
+            },
+            "Georgian": {
+              "term": "სიმღერა",
+              "definition": "მუსიკალური ნაწარმოები, განსაკუთრებით ქართული მრავალხმიანი სიმღერის ტრადიციაში.",
+              "transliteration": "seem-GHEH-rah"
+            }
+          },
+          "etymology": "Georgian polyphonic singing was among the very first traditions inscribed on UNESCO’s Intangible Cultural Heritage list."
+        },
+        {
+          "term": "Mountain (Sar / Mta)",
+          "def": "High Caucasus peaks — such as Mount Ararat and Mount Kazbek — that shape climate, watersheds, architecture, and folklore.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "sahr / mtah",
+          "syllables": [
+            "sahr"
+          ],
+          "stressedSyllable": 0,
+          "example": "Notice Georgian consonant clusters like mt- in mta (\"mountain\") — a famous rhythmic feature of Kartvelian languages!",
+          "translations": {
+            "Armenian": {
+              "term": "Սար",
+              "definition": "Բարձր լեռնագագաթ, որը ձևավորում է հայկական լեռնաշխարհի բնությունն ու մշակույթը։",
+              "transliteration": "sahr"
+            },
+            "Georgian": {
+              "term": "მთა",
+              "definition": "მაღალი მთიანი მწვერვალი, რომელიც ქართულ ფოლკლორსა და ბუნებას განსაზღვრავს.",
+              "transliteration": "mtah"
+            }
+          },
+          "etymology": "Crisp 3-letter words in both scripts (Սար and მთა) make great early decoding wins!"
+        },
+        {
+          "term": "Sun & Warmth (Arev / Mze)",
+          "def": "The bright highland sun — celebrated in stone carvings, folk songs, greetings, and woven textiles across the Caucasus.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ah-REV / mzeh",
+          "syllables": [
+            "ah",
+            "rev"
+          ],
+          "stressedSyllable": 1,
+          "example": "Georgian mothers and grandmothers affectionately call children \"my sun\" (chemo mze)!",
+          "translations": {
+            "Armenian": {
+              "term": "Արև",
+              "definition": "Ջերմություն և լույս պարգևող երկնային լուսատու՝ ուրախության խորհրդանիշ։",
+              "transliteration": "ah-REV"
+            },
+            "Georgian": {
+              "term": "მზე",
+              "definition": "სითბოსა და სინათლის მომნიჭებელი მნათობი, სითბოსა და სიყვარულის სიმბოლო.",
+              "transliteration": "mzeh"
+            }
+          },
+          "etymology": "Armenian Arev (\"sun\") shines right inside the friendly greeting Barev!"
+        },
+        {
+          "term": "Lavash & Supra (Bread & Welcoming Table)",
+          "def": "Iconic culinary hospitality — paper-thin Armenian Lavash baked in underground clay tonir ovens and the generous Georgian Supra gathering table.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "lah-VAHSH / SOO-prah",
+          "syllables": [
+            "lah",
+            "vahsh"
+          ],
+          "stressedSyllable": 1,
+          "example": "Neighbors gather together to stretch and bake warm sheets of Lavash and share heartfelt toasts around a Supra table.",
+          "translations": {
+            "Armenian": {
+              "term": "Լավաշ",
+              "definition": "Թոնրում թխվող բարակ և բուրավետ հայկական ավանդական հաց։",
+              "transliteration": "lah-VAHSH"
+            },
+            "Georgian": {
+              "term": "სუფრა",
+              "definition": "ქართული ტრადიციული სტუმართმოყვარე სუფრა, სადაც მეგობრობასა და მშვიდობას ადიდებენ.",
+              "transliteration": "SOO-prah"
+            }
+          },
+          "etymology": "Armenian lavash-baking was recognized by UNESCO as an expression of community teamwork and hospitality."
+        },
+        {
+          "term": "Friendship (Enkerutyun / Megobroba)",
+          "def": "Loyal friendship and mutual trust — honored through shared journeys, songs, and community support.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "uhn-keh-roo-TYOON / meh-goh-BROH-bah",
+          "syllables": [
+            "meh",
+            "goh",
+            "broh",
+            "bah"
+          ],
+          "stressedSyllable": 2,
+          "example": "Notice how Armenian uses the suffix -utyun and Georgian uses -oba to turn a person word into an abstract value!",
+          "translations": {
+            "Armenian": {
+              "term": "Ընկերություն",
+              "definition": "Հավատարիմ բարեկամություն, վստահություն և փոխադարձ աջակցություն։",
+              "transliteration": "uhn-keh-roo-TYOON"
+            },
+            "Georgian": {
+              "term": "მეგობრობა",
+              "definition": "ერთგული მეგობრობა, ნდობა და ურთიერთდახმარება.",
+              "transliteration": "meh-goh-BROH-bah"
+            }
+          },
+          "etymology": "Armenian ընկեր (enker, literally \"one who eats bread together\"!) parallels English \"companion\" (Latin com + panis, with bread)!"
+        },
+        {
+          "term": "Pomegranate & Grapevine (Nur / Vazi)",
+          "def": "Cherished Caucasus botanical emblems — crimson pomegranates symbolizing abundance in Armenia and ancient terraced grapevines in Georgia.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "noor / VAH-zee",
+          "syllables": [
+            "vah",
+            "zee"
+          ],
+          "stressedSyllable": 0,
+          "example": "Carved pomegranates and curling grapevines frame doorways and manuscripts across Armenia and Georgia.",
+          "translations": {
+            "Armenian": {
+              "term": "Նուռ",
+              "definition": "Առատության, միասնության և կենսունակության խորհրդանիշ հանդիսացող պտուղ։",
+              "transliteration": "noor"
+            },
+            "Georgian": {
+              "term": "ვაზი",
+              "definition": "უძველესი ქართული კულტურული მცენარე, რომელიც სიცოცხლესა და სიუხვეს განასახიერებს.",
+              "transliteration": "VAH-zee"
+            }
+          },
+          "etymology": "Archaeologists found 8,000-year-old clay grape vessels (qvevri) in Georgia — among the earliest viticulture heritage in human history."
+        }
+      ],
+      "meta": "10 concepts • English, Armenian & Georgian with transliteration"
+    },
+    {
+      "id": "cau-anchor",
+      "type": "anchor-chart",
+      "title": "Two Distinct Scripts & Language Families of the Caucasus",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "title": "Two Distinct Scripts & Language Families of the Caucasus",
+        "layout": "columns",
+        "sections": [
+          {
+            "label": "1. ARMENIAN ALPHABET (Հայերեն · ~405 CE)",
+            "bullets": [
+              "Own branch of the Indo-European family; named Aybuben after first two letters Ա + Բ",
+              "Left-to-right phonetic alphabet; note cultural gems like Lavash & apricot-wood duduk"
+            ]
+          },
+          {
+            "label": "2. GEORGIAN MKHEDRULI (ქართული · UNESCO)",
+            "bullets": [
+              "Indigenous Kartvelian family; named Anbani after first two letters ა + ბ",
+              "33 graceful phonetic letters with NO uppercase/lowercase split in ordinary text!"
+            ]
+          },
+          {
+            "label": "3. SHARED CAUCASUS VALUES",
+            "bullets": [
+              "Both languages literally call hospitality \"guest-loving\" (echoing Greek Philoxenía!)",
+              "Polyphonic mountain choirs, clay-oven bread, and carved pomegranate/vine art"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Armenian, Georgian & shared Silk Road hospitality"
+    },
+    {
+      "id": "cau-sort",
+      "type": "concept-sort",
+      "title": "Sort Alphabets, Music & Caucasus Hospitality",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "categories": [
+          {
+            "id": "cau-cat-scripts",
+            "label": "Armenian & Georgian Alphabets",
+            "color": "bg-indigo-500"
+          },
+          {
+            "id": "cau-cat-music",
+            "label": "Music, Peaks & Botanical Heritage",
+            "color": "bg-emerald-500"
+          },
+          {
+            "id": "cau-cat-hosp",
+            "label": "Hospitality & Friendship",
+            "color": "bg-amber-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "cau-s1",
+            "content": "Naming the Armenian alphabet Aybuben (Այբուբեն) after its first two letters Ayb and Ben.",
+            "categoryId": "cau-cat-scripts",
+            "explanation": "Just like English \"alphabet\" (Alpha + Beta), Armenian names its script after its opening two letters."
+          },
+          {
+            "id": "cau-s2",
+            "content": "Writing Georgian Mkhedruli (ანბანი) in 33 crisp phonetic letters without an uppercase/lowercase split.",
+            "categoryId": "cau-cat-scripts",
+            "explanation": "Georgian Mkhedruli is unicameral in everyday writing and recognized by UNESCO."
+          },
+          {
+            "id": "cau-s3",
+            "content": "Noticing that Armenian is Indo-European while neighboring Georgian belongs to the Kartvelian family.",
+            "categoryId": "cau-cat-scripts",
+            "explanation": "Geographic neighbors can belong to completely distinct language families!"
+          },
+          {
+            "id": "cau-s4",
+            "content": "Weaving three independent vocal melodies into shimmering highland chords (Georgian Polyphony / სიმღერა).",
+            "categoryId": "cau-cat-music",
+            "explanation": "Georgian polyphonic singing is a celebrated UNESCO intangible cultural treasure."
+          },
+          {
+            "id": "cau-s5",
+            "content": "Playing warm, expressive melodies on a traditional Armenian woodwind carved from apricot wood (Duduk / Երգ).",
+            "categoryId": "cau-cat-music",
+            "explanation": "The apricot-wood duduk produces one of the world’s most recognizable warm melodies."
+          },
+          {
+            "id": "cau-s6",
+            "content": "Carving crimson pomegranates (Նուռ) and curling grapevines (ვაზი) beneath snow-capped peaks (Սար / მთა).",
+            "categoryId": "cau-cat-music",
+            "explanation": "Pomegranates, vines, and mountains anchor traditional Caucasus botanical art."
+          },
+          {
+            "id": "cau-s7",
+            "content": "Stretching paper-thin Lavash (Լավաշ) flatbread and baking it inside a warm underground clay tonir oven.",
+            "categoryId": "cau-cat-hosp",
+            "explanation": "Baking Lavash together builds neighborhood warmth and shared abundance."
+          },
+          {
+            "id": "cau-s8",
+            "content": "Welcoming guests around a Georgian Supra (სუფრა) table with heartfelt speeches of gratitude (მადლობა).",
+            "categoryId": "cau-cat-hosp",
+            "explanation": "The Supra turns hospitality, poetry, and gratitude into a joyful community art."
+          },
+          {
+            "id": "cau-s9",
+            "content": "Tracing Armenian Enkerutyun (\"friendship\") to eating bread together as trusted companions.",
+            "categoryId": "cau-cat-hosp",
+            "explanation": "Both Armenian enker and English \"companion\" share the warm image of breaking bread together!"
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "cau-frames",
+      "type": "sentence-frames",
+      "title": "Caucasus Crossroads Linguistics Talk Frames",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "Both Armenian (____) and Georgian (____) named their alphabets after ____, just like English uses ____.",
+            "studyKey": "alphabet-names"
+          },
+          {
+            "text": "Even though Armenia and Georgia are mountain neighbors, their languages differ because Armenian belongs to ____ while Georgian belongs to ____.",
+            "studyKey": "language-families"
+          },
+          {
+            "text": "The Georgian Mkhedruli alphabet feels unique to English readers because ____.",
+            "studyKey": "mkhedruli"
+          },
+          {
+            "text": "Caucasus hospitality shines through traditions such as ____ and ____.",
+            "studyKey": "hospitality"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Global Linguist |\n|---|---|---|---|\n| Script Distinction | Names 1 alphabet | Clearly contrasts Armenian & Georgian alphabets and families | Connects Aybuben/Anbani to Greek Alpha-Beta and unicameral design |\n| Cultural Accuracy | Mentions 1 custom | Honors Armenian and Georgian traditions distinctly | Integrates UNESCO musical/culinary heritage with etymology |"
+      },
+      "meta": "4 Grades 4–7 talk/write frames"
+    },
+    {
+      "id": "cau-memory",
+      "type": "memory-aid",
+      "title": "Remember Aybuben, Anbani & Guest-Loving Hospitality",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Aybuben, Anbani & Guest-Loving Hospitality",
+        "instructions": "Two quick memory bridges linking Armenian, Georgian, and Greek alphabet patterns!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Armenian Aybuben (Ա+Բ) and Georgian Anbani (ა+ბ) are each named after their first two letters. Both nations call hospitality \"guest-loving.\"",
+        "lessonRef": {
+          "resourceId": "cau-reading",
+          "title": "Two Ancient Alphabets, Polyphonic Voices & Pomegranate Hospitality"
+        },
+        "cards": [
+          {
+            "id": "cau-ma-abc",
+            "target": "Remembering Aybuben (Armenian) vs. Anbani (Georgian)",
+            "essentialFacts": [
+              "Aybuben = Armenian (Այբ + Բեն).",
+              "Anbani = Georgian (ანი + ბანი), unicameral with 33 curling letters."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Hear the A + B trio across three ancient scripts: Greek Alpha-Beta → Armenian Ayb-Ben → Georgian An-Bani!",
+            "mapping": "Linking three real alphabet names through their shared A-B opening makes all three effortless to recall.",
+            "scaffoldStarter": "Greek Alpha-Beta, Armenian ____, and Georgian ____ all name their writing system after ____!",
+            "scaffoldSteps": [
+              "Spot Այբուբեն and ანბანი side by side in the Word Bank.",
+              "Notice how Georgian letters curl smoothly without uppercase capitals!"
+            ],
+            "coachPrompts": [
+              "Why do you think so many alphabets start with an \"A\" sound followed by a \"B\" sound?"
+            ],
+            "studentPrompt": "Compare one visual difference between Armenian letter shapes and Georgian Mkhedruli curls.",
+            "reasoningPrompt": "How do distinct alphabets preserve community literature and identity across centuries?",
+            "hookFact": {
+              "text": "Armenian Aybuben and Georgian Anbani are both over 1,600 years old and named after their first two letters.",
+              "sourceTitle": "Two Ancient Alphabets, Polyphonic Voices & Pomegranate Hospitality"
+            }
+          },
+          {
+            "id": "cau-ma-hosp",
+            "target": "Connecting Caucasus bread, music & guest-loving hospitality",
+            "essentialFacts": [
+              "Armenian enker (\"friend\") literally means sharing bread together.",
+              "Georgian polyphony weaves 3+ independent voices into chords."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "L-S-P: Lavash (warm Armenian clay-oven flatbread), Supra (welcoming Georgian table), Polyphony (three-part vocal harmony)!",
+            "mapping": "Connecting food, song, and language turns Silk Road geography into vivid human stories.",
+            "scaffoldStarter": "Both Armenian ____ and English \"companion\" connect friendship directly to ____!",
+            "scaffoldSteps": [
+              "Say Barev (Armenian) and Gamarjoba (Georgian) aloud.",
+              "Try Matching in Georgian mode with Transliteration On first!"
+            ],
+            "coachPrompts": [
+              "How does \"guest-loving\" in Armenian and Georgian echo Greek Philoxenía?"
+            ],
+            "studentPrompt": "Write one warm welcome toast you might share at a friendship celebration.",
+            "reasoningPrompt": "Why does sharing bread appear in hospitality words across so many cultures?",
+            "hookFact": {
+              "text": "Both Armenian and Georgian literally translate hospitality as \"love of the guest.\"",
+              "sourceTitle": "Two Ancient Alphabets, Polyphonic Voices & Pomegranate Hospitality"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • 2 UDL memory cues"
+    },
+    {
+      "id": "cau-quiz",
+      "type": "quiz",
+      "title": "Armenian & Georgian Alphabets Check-In",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "How do the Armenian word Aybuben (Այբուբեն) and the Georgian word Anbani (ანბანი) resemble the English word \"alphabet\"?",
+            "options": [
+              "All three words translate literally to \"mountain river stone\"",
+              "All three names combine the first two letters of their writing system",
+              "All three scripts are written from bottom to top in vertical scrolls",
+              "All three languages belong to the exact same Kartvelian family"
+            ],
+            "correctAnswer": "All three names combine the first two letters of their writing system",
+            "conceptLabel": "Alphabet naming pattern",
+            "studyKey": "alphabet-names",
+            "optionFeedback": [
+              "Each name comes straight from the opening letters of its script!",
+              "Yes! Greek Alpha+Beta, Armenian Ayb+Ben, and Georgian Ani+Bani all follow the same pattern.",
+              "All three alphabets read horizontally from left to right.",
+              "Armenian and English are Indo-European, while Georgian is Kartvelian!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What visual feature makes everyday Georgian Mkhedruli writing (ქართული) stand out from English and Armenian?",
+            "options": [
+              "Every vowel is replaced with a numerical fraction above the line",
+              "Words are written backwards from right to left across clay bricks",
+              "Its 33 phonetic letters have no separate uppercase and lowercase forms in ordinary text",
+              "Each consonant stacks seven separate tone accents on top of a square block"
+            ],
+            "correctAnswer": "Its 33 phonetic letters have no separate uppercase and lowercase forms in ordinary text",
+            "conceptLabel": "Georgian Mkhedruli unicameral script",
+            "studyKey": "mkhedruli",
+            "optionFeedback": [
+              "Georgian uses dedicated vowel letters like ა, ე, ი, ო, უ.",
+              "Georgian reads smoothly from left to right.",
+              "Yes! Everyday Mkhedruli is unicameral — one clear phonetic letter per sound!",
+              "Stacking consonant and vowel shapes into square blocks is Korean Hangul."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which musical tradition from Georgia weaves three or more independent vocal melodies together into rich highland harmonies?",
+            "options": [
+              "Backlit leather shadow-puppet percussion theater",
+              "Twenty-one-string calabash gourd kora improvisation",
+              "Carved bamboo flute solos played strictly in silence",
+              "UNESCO-recognized Georgian polyphonic choral singing"
+            ],
+            "correctAnswer": "UNESCO-recognized Georgian polyphonic choral singing",
+            "conceptLabel": "Georgian polyphonic singing",
+            "studyKey": "hospitality",
+            "optionFeedback": [
+              "Shadow-puppet percussion belongs to Southeast Asia.",
+              "The 21-string kora harp is a West African Mandé instrument.",
+              "Georgian polyphony celebrates multiple independent human voices singing together!",
+              "Yes! Georgian polyphonic singing is celebrated worldwide for its vibrant multi-voice chords."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What shared everyday image connects the Armenian word for friend (enker) and the English word \"companion\"?",
+            "options": [
+              "Sharing bread together around a welcoming table",
+              "Sailing double-hulled canoes by rising ocean stars",
+              "Tying base-10 knots along dyed highland alpaca cords",
+              "Carving eight-pointed stars onto spring beeswax eggs"
+            ],
+            "correctAnswer": "Sharing bread together around a welcoming table",
+            "conceptLabel": "Bread & friendship etymology",
+            "studyKey": "hospitality",
+            "optionFeedback": [
+              "Yes! Both Armenian enker and Latin/English companion literally picture people breaking bread together!",
+              "Ocean star-compass voyaging is Pacific wayfinding.",
+              "Base-10 knotted cords are Andean Quipus.",
+              "Beeswax-resist spring eggs are Ukrainian Pysanky and Polish Pisanki."
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "Armenia and Georgia sit right next to each other in the Caucasus Mountains yet maintain two completely distinct alphabets and language families. Why do you think communities cherish keeping their own script alive?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • NCSS C3 & linguistics check"
+    },
+    {
+      "id": "cau-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Armenian, Georgian & the Caucasus",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": [
+        {
+          "question": "Can a person who reads Armenian automatically read Georgian, or vice versa?",
+          "answer": "No — the two scripts look completely different and represent unrelated language families! Learning even a few words of both celebrates how wonderfully diverse a single mountain region can be."
+        },
+        {
+          "question": "Are there two spoken varieties of Armenian?",
+          "answer": "Yes! Modern Armenian has two vibrant literary standards — Eastern Armenian (spoken in Armenia and Iran) and Western Armenian (widely spoken across global diaspora communities). That is why native Armenian translator review is especially valuable!"
+        },
+        {
+          "question": "Why does Georgian have three historic scripts?",
+          "answer": "Over 1,600 years, Georgian scribes developed Asomtavruli (monumental rounded stone script), Nuskhuri (manuscript script), and Mkhedruli (today’s graceful everyday alphabet) — and all three living scripts are honored together by UNESCO!"
+        }
+      ],
+      "meta": "3 Caucasus linguistic & cultural FAQs"
+    },
+    {
+      "id": "cau-challenge",
+      "type": "applied-challenge",
+      "title": "Design an \"Illuminated Caucasus Script & Song\" Exhibit Card",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design an \"Illuminated Caucasus Script & Song\" Exhibit Card",
+        "instructions": "Create a pomegranate-and-vine bordered exhibit card comparing ONE Armenian word and ONE Georgian word side by side (with accurate script + pronunciation) and explaining one linguistic or UNESCO musical insight.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Comparing two distinct scripts side by side trains sharp visual decoding and geographical precision.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your class is expanding its World Scripts gallery with a Silk Road & Caucasus Mountains panel.",
+          "role": "Silk Road Script & Music Curator",
+          "audience": "Grades 4–7 classmates and families",
+          "drivingQuestion": "How do Armenian and Georgian alphabets, music, and hospitality enrich the Silk Road crossroads?",
+          "seedDirection": "Border your card with pomegranates and grapevines, showcase one Armenian + Georgian pair (like Բարև & გამარჯობა or Սար & მთა) with pronunciation, and explain one script or musical fact.",
+          "lockedLessonFacts": [
+            "Armenian (Indo-European) and Georgian (Kartvelian) are two distinct language families with separate 1,600-year-old alphabets.",
+            "Georgian Mkhedruli uses 33 phonetic letters without uppercase/lowercase distinction in ordinary text.",
+            "UNESCO recognizes Georgian polyphonic singing, Georgian living scripts, and Armenian lavash & duduk."
+          ],
+          "openQuestions": [
+            "Which visual shapes distinguish Armenian letters from Georgian curls?",
+            "How does bread or music bring people together in your own family?"
+          ],
+          "stakeholders": [
+            "Students studying world scripts and geography",
+            "Armenian and Georgian heritage families"
+          ],
+          "criteria": [
+            "Accurate Armenian & Georgian script + pronunciation",
+            "Distinguishes both nations and language families clearly",
+            "Includes 1 script, music, or hospitality connection"
+          ],
+          "constraints": [
+            "One card, slide, or 60-second voice showcase"
+          ],
+          "deliverable": "One \"Illuminated Caucasus Script & Song\" Exhibit Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 6th grader paired Armenian Այբուբեն (Aybuben) with Georgian ანბანი (Anbani).",
+            "move": "They framed the card in ruby pomegranates and green grapevines, highlighted the shared A+B naming pattern with Greek Alpha-Beta, and noted Georgian’s unicameral curls.",
+            "whyItHelps": "Viewers immediately grasp both the shared Silk Road connection and each alphabet’s proud individuality."
+          },
+          "frameStarter": "Comparing Armenian ____ (____) with Georgian ____ (____) shows that ____.",
+          "frameChoices": [
+            "Բարև / გამარჯობა",
+            "Այբուբեն / ანბანი",
+            "Երգ / სიმღერა"
+          ],
+          "coachPrompts": [
+            "Did you distinguish Armenia and Georgia clearly?",
+            "Did you include accurate pronunciation?"
+          ]
+        },
+        "coachHint": "1 Armenian + Georgian pair + pomegranate/vine border + 1 alphabet or UNESCO music insight!",
+        "sourceExcerpt": "Armenia and Georgia are Caucasus neighbors speaking two separate language families and writing in two 1,600-year-old alphabets.",
+        "lessonRef": {
+          "resourceId": "cau-reading",
+          "title": "Two Ancient Alphabets, Polyphonic Voices & Pomegranate Hospitality"
+        }
+      },
+      "meta": "Grades 4–7 • Caucasus script & UNESCO heritage challenge"
+    },
+    {
+      "id": "cau-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 Armenian & Georgian Crossroads UDL Guide",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Armenian Cultural Broker & Native Armenian Translator; Georgian Cultural Broker & Native Georgian Translator**.\n> **Before classroom use, confirm:**\n> - Confirm Eastern/Western Armenian pronunciation notes and accurate Unicode Armenian/Georgian spelling.\n> - Confirm distinct, respectful representation of both Armenian and Georgian heritage.\n> - Review upcoming Illuminated Caucasus Manuscript artwork brief before generating illustrations.\n\n## Educator Guide — Caucasus Alphabets & Heritage (Grades 4–7)\n\n- **Visual decoding win:** Armenian and Georgian are both strictly phonetic left-to-right alphabets — pair with our Classical Greek and Slavic Cyrillic packs to trace 2,000 years of alphabet innovation across the Mediterranean and Black Sea!",
+      "meta": "NCSS C3 + Armenian/Georgian UDL teacher note"
+    }
+  ]
+}

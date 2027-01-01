@@ -954,7 +954,7 @@
             "content": "y = -5x + 100 (a draining tank)",
             "categoryId": "le-neg",
             "image": "data:image/webp;base64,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",
-            "imageAlt": "A translucent teal cylindrical tank half full of blue water drains steadily through an open brass spigot on its side.",
+            "imageAlt": "Water flows from an open tap near the bottom of a partly filled tank.",
             "imageAltHash": "img-227-5778a311",
             "imageAltSource": "vision",
             "imageDecorative": false
@@ -1051,7 +1051,13 @@
             ],
             "correctAnswer": "The slope — how fast y changes for each step in x",
             "conceptLabel": "meaning of m",
-            "studyKey": "question-2b3461313a"
+            "studyKey": "question-2b3461313a",
+            "optionFeedback": [
+              "Substitute zero for x. Which term disappears, and which one gives the starting value?",
+              "Each time x increases by one, the term mx increases by m. That change in y per unit of x is the slope.",
+              "A graph window has an edge. Would the mathematical line stop if you made the window wider?",
+              "Try choosing several x values and finding their y values. Does changing m limit how many points you can plot?"
+            ]
           },
           {
             "type": "mcq",
@@ -1064,7 +1070,13 @@
             ],
             "correctAnswer": "The y-intercept — the value of y when x is zero",
             "conceptLabel": "meaning of b",
-            "studyKey": "question-01776cd75f"
+            "studyKey": "question-01776cd75f",
+            "optionFeedback": [
+              "Choose two lines with the same m and different b values. Do they tilt differently or move up and down?",
+              "The viewing window can change how much line you see. What value stays fixed where the line crosses the vertical axis?",
+              "When x is zero, mx drops out and y equals b. The graph crosses the vertical axis at that height.",
+              "Try y = 4x + 7. When you set x to zero, what is left on the right?"
+            ]
           },
           {
             "type": "mcq",
@@ -1077,7 +1089,13 @@
             ],
             "correctAnswer": "Its slope is negative",
             "conceptLabel": "sign of slope",
-            "studyKey": "question-d6d9a777b6"
+            "studyKey": "question-d6d9a777b6",
+            "optionFeedback": [
+              "As you move to the right, x increases. Would a positive change in y make the line rise or fall?",
+              "Sketch a line with no change in height. Does it fall as you move right?",
+              "A falling line can cross the vertical axis. Which property tells the direction of its tilt?",
+              "Moving right gives a positive change in x and a negative change in y. Their ratio is negative."
+            ]
           },
           {
             "type": "mcq",
@@ -1090,7 +1108,13 @@
             ],
             "correctAnswer": "2",
             "conceptLabel": "meaning of m",
-            "studyKey": "question-1ea6426766"
+            "studyKey": "question-1ea6426766",
+            "optionFeedback": [
+              "The rise is 6 and the run is 3. Dividing rise by run gives 2 units up for each unit to the right.",
+              "You found the change in height. How far did you travel horizontally during that rise?",
+              "You found the horizontal distance. What change in height goes with that distance?",
+              "Adding the heights gives a total. Slope compares the change in height with the change in horizontal position."
+            ]
           },
           {
             "type": "mcq",
@@ -1103,7 +1127,13 @@
             ],
             "correctAnswer": "y = 2x + 3",
             "conceptLabel": "writing an equation",
-            "studyKey": "question-c9667f908d"
+            "studyKey": "question-c9667f908d",
+            "optionFeedback": [
+              "Try a trip of zero miles. Which number in your equation is the charge before any travel?",
+              "Compare the costs for one mile and two miles. Do you pay the starting charge a second time?",
+              "The per-mile charge multiplies the distance. Adding the starting fee once gives the total, even for zero miles.",
+              "Read the sign on the fixed term. Is the starting fee a charge or a discount?"
+            ]
           },
           {
             "type": "shortAnswer",

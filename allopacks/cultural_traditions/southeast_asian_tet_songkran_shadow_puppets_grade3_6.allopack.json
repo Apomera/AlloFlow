@@ -1,0 +1,852 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Tết, Songkran & Shadow Puppets — Southeast Asian Scripts, Tones & River Festivals",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 3–6 Southeast Asian cultural & linguistic UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "3rd–6th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Geography (honoring distinct Vietnamese, Thai, Indonesian, Cambodian & Lao living communities); ACTFL World-Readiness Standards (Vietnamese tone diacritics & Thai abugida); NGSS Monsoon Weather Cycles; UDL Guidelines 3.0",
+    "createdAt": "2027-01-01T00:48:57.214Z",
+    "updatedAt": "2027-01-01T00:48:57.214Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Vietnamese, Thai, or Indonesian/Southeast Asian cultural brokers and native Vietnamese & Thai translators. Before classroom or community distribution, confirm tone marks, Thai abugida orthography, pronunciation guides, and respectful cultural framing.",
+      "requiredReviewers": [
+        "Vietnamese Cultural Broker & Native Vietnamese Translator",
+        "Thai Cultural Broker & Native Thai Translator",
+        "Southeast Asian Performing Arts / Indonesian Wayang Educator"
+      ],
+      "verificationChecklist": [
+        "Verify accurate Vietnamese 6-tone diacritics (sắc, huyền, hỏi, ngã, nặng) and vowel letters (ă, â, ê, ô, ơ, ư, đ).",
+        "Verify accurate Thai abugida spelling, vowel/tone mark positioning, and natural Grade 3–6 definitions.",
+        "Confirm clear distinction among Vietnam (Tết, Rối Bóng), Thailand (Songkran, Nam Jai, Nang Talung), and Indonesia (Wayang Kulit) without flattening Southeast Asia into one culture.",
+        "Review upcoming Wayang shadow-puppet & silk-watercolor artwork brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Explores Southeast Asia’s vibrant tonal languages, Thai’s graceful space-free abugida script, seasonal river-and-monsoon festivals (Vietnamese Tết & Thai Songkran), Indonesian & Thai shadow-puppet storytelling, and the unforgettable Thai value Nam Jai (\"water of the heart\").",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Southeast Asian Cultural, Linguistic & Performing Arts Traditions (Vietnamese, Thai, Indonesian)",
+    "languages": [
+      "English",
+      "Vietnamese",
+      "Thai"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Indonesian Wayang Shadow-Puppetry Silhouette & Vietnamese Silk-Painting Watercolor (warm lantern gold, lotus rose, monsoon indigo, emerald rice-paddy green, soft silk-paper texture, zero Vietnamese/Thai/English text)",
+    "publicSchoolGuidance": "100% objective cultural, linguistic, and geographic study aligned with NCSS C3 Framework and NGSS seasonal weather patterns; explicitly honors Vietnam, Thailand, and Indonesia as distinct nations and living traditions."
+  },
+  "sourceTopic": "Tết, Songkran & Shadow Puppets: Southeast Asian Scripts, Tones & River Festivals",
+  "history": [
+    {
+      "id": "sea-directions",
+      "type": "directions",
+      "title": "Explore Vietnamese Tones, Thai Script & Southeast Asian Festivals",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nAcross mainland and island Southeast Asia — from the Mekong and Red River deltas of **Vietnam** to the Chao Phraya riverbanks of **Thailand** and the islands of **Indonesia** — music, seasonal water festivals, shadow-puppet theater, and ingenious writing systems weave language and nature together!\n\n1. Read or listen to **Musical Tones, Flowing Rivers & Lantern-Lit Puppets**.\n2. Explore **Vietnamese & Thai Word Bank** — switch between **Vietnamese** and **Thai**, toggle **Transliteration On/Off**, and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword** in either script!\n3. Keep **Two Ingenious Scripts: Vietnamese Tones & Thai Abugida** open as a visual decoder.\n4. Sort the cultural & linguistic examples in **Sort Festivals, Scripts & River Values** and click **Why?**.\n5. Practice **Southeast Asian Linguistics Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Shadow-Puppet Story & Script Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Vietnamese, Thai, and Southeast Asian cultural brokers and native translators before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "sea-goal-match",
+            "label": "Win Matching in Vietnamese, Thai, or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "sea-glossary"
+          },
+          {
+            "id": "sea-goal-scramble",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "sea-glossary"
+          },
+          {
+            "id": "sea-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "sea-goal-script",
+            "label": "I explained how Vietnamese tone marks and Thai vowel signs work differently from English",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "sea-reading"
+          },
+          {
+            "resourceRef": "sea-glossary"
+          },
+          {
+            "resourceRef": "sea-anchor"
+          },
+          {
+            "resourceRef": "sea-sort"
+          },
+          {
+            "resourceRef": "sea-frames"
+          },
+          {
+            "resourceRef": "sea-memory"
+          },
+          {
+            "resourceRef": "sea-quiz"
+          },
+          {
+            "resourceRef": "sea-faq"
+          },
+          {
+            "resourceRef": "sea-challenge"
+          },
+          {
+            "resourceRef": "sea-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • Vietnamese tones, Thai abugida & Southeast Asian river heritage"
+    },
+    {
+      "id": "sea-reading",
+      "type": "simplified",
+      "title": "Musical Tones, Flowing Rivers & Lantern-Lit Puppets",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": "## Musical Tones, Flowing Rivers & Lantern-Lit Puppets\n\nSoutheast Asia is home to eleven diverse nations, hundreds of living languages, and lush tropical landscapes shaped by seasonal **monsoon** winds and fertile river deltas. Exploring just three neighbors — **Vietnam**, **Thailand**, and **Indonesia** — reveals extraordinary creativity in writing, storytelling, and community generosity!\n\n### Two Brilliant Ways to Write Musical Tones\nBoth **Vietnamese** and **Thai** are **tonal languages**, meaning the musical pitch contour of a syllable changes its meaning! Yet they solved how to write tones in two totally different ways:\n- **Vietnamese (`Chữ Quốc Ngữ`)** uses the Latin alphabet enriched with **vowel-shape marks** (`ă, â, ê, ô, ơ, ư`), the barred letter **`đ`**, and **five visible tone marks** (six tones total!) — so a single vowel can wear both a shape mark and a pitch mark at once, like in **Tết** (Lunar New Year) or **Đồng bằng** (river delta)!\n- **Thai (`อักษรไทย`)** is a flowing **abugida** inspired centuries ago by ancient South Asian Brahmic scripts (a distant cousin of India’s Devanagari!). Consonants carry built-in vowels, extra vowel signs wrap above, below, before, or after the consonant, and traditional Thai sentences flow continuously **without spaces between words** — spaces mark pauses between phrases instead!\n\n### River Festivals & Water of the Heart\nWater brings renewal across Southeast Asian calendars. In **Vietnam**, families welcome spring at **Tết** with yellow apricot or pink peach blossoms, red lucky envelopes, square rice cakes (*bánh chưng*), and gratitude for ancestors. In **Thailand**, mid-April brings **Songkran** (`สงกรานต์`), the solar New Year celebrated by gently pouring fragrant jasmine water over elders’ hands for respect and joining joyful neighborhood water blessings. Thai speakers even call spontaneous kindness **Nam Jai (`น้ำใจ`)** — literally **\"water of the heart\"**!\n\n### Shadow Puppets Behind Glowing Screens\nAcross **Indonesia** (*Wayang Kulit*), **Thailand** (*Nang Talung*), **Cambodia**, and **Vietnam**, master puppeteers carve intricate lace-like figures from leather or wood and bring epics, humor, and local history alive behind glowing cotton screens accompanied by bronze gongs, xylophones, and drums!",
+      "meta": "Grades 3–6 • Vietnamese tones, Thai abugida & Southeast Asian traditions"
+    },
+    {
+      "id": "sea-glossary",
+      "type": "glossary",
+      "title": "Vietnamese & Thai Word Bank",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": [
+        {
+          "term": "New Year Renewal (Tết / Songkran)",
+          "def": "Seasonal New Year celebrations of family reunion, honoring elders, and fresh starts — Lunar Tết in Vietnam and April solar water-festival Songkran in Thailand.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "TET / song-KRAHN",
+          "syllables": [
+            "song",
+            "krahn"
+          ],
+          "stressedSyllable": 1,
+          "example": "Families sweep their homes clean for Tết and pour scented water over elders’ hands during Songkran.",
+          "translations": {
+            "Vietnamese": {
+              "term": "Tết",
+              "definition": "Lễ mừng năm mới mùa xuân sum họp gia đình và tri ân ông bà tổ tiên tại Việt Nam.",
+              "transliteration": "tet (high rising tone)"
+            },
+            "Thai": {
+              "term": "สงกรานต์",
+              "definition": "เทศกาลขึ้นปีใหม่ไทยในเดือนเมษายนที่แสดงความเคารพผู้ใหญ่และแบ่งปันน้ำใจ.",
+              "transliteration": "song-KRAAN"
+            }
+          },
+          "etymology": "Thai Songkran comes from Sanskrit saṅkrānti (\"astrological passage\"), showing deep historical ties between South and Southeast Asia!",
+          "roots": [
+            {
+              "root": "saṅkrānti",
+              "lang": "Sanskrit → Thai",
+              "meaning": "seasonal passage / renewal"
+            }
+          ]
+        },
+        {
+          "term": "Warm Greeting (Xin Chào / Sawasdee)",
+          "def": "Polite, welcoming everyday greetings honoring the listener — Vietnamese Xin chào and Thai Sawasdee (paired with palms pressed together in a wai).",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "seen CHOW / sah-waht-DEE",
+          "syllables": [
+            "sah",
+            "waht",
+            "dee"
+          ],
+          "stressedSyllable": 2,
+          "example": "Greeting a neighbor with a warm smile and \"Xin chào!\" or \"Sawasdee!\" opens conversation with respect.",
+          "translations": {
+            "Vietnamese": {
+              "term": "Xin chào",
+              "definition": "Lời chào lịch sự và thân thiện khi gặp gỡ mọi người.",
+              "transliteration": "seen chow"
+            },
+            "Thai": {
+              "term": "สวัสดี",
+              "definition": "คำทักทายที่สุภาพและอบอุ่นของชาวไทย มีความหมายถึงความเจริญรุ่งเรืองและความปลอดภัย.",
+              "transliteration": "sa-wat-DEE"
+            }
+          },
+          "etymology": "Thai Sawasdee (สวัสดี) derives from Sanskrit svasti (\"well-being / good fortune\") — connecting directly to South Asian traditions!",
+          "roots": [
+            {
+              "root": "svasti",
+              "lang": "Sanskrit → Thai",
+              "meaning": "well-being, blessing"
+            }
+          ]
+        },
+        {
+          "term": "Gratitude (Cảm Ơn / Khob Khun)",
+          "def": "Heartfelt \"thank you\" — honoring a person’s help, generosity, or hospitality.",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "gahm UHN / khawp KHOON",
+          "syllables": [
+            "khawp",
+            "khoon"
+          ],
+          "stressedSyllable": 1,
+          "example": "Students say \"Cảm ơn\" in Vietnamese or \"Khob khun\" in Thai when thanking a teacher or host.",
+          "translations": {
+            "Vietnamese": {
+              "term": "Cảm ơn",
+              "definition": "Lời bày tỏ lòng biết ơn chân thành khi nhận được sự giúp đỡ hoặc lòng tốt.",
+              "transliteration": "gahm uhn"
+            },
+            "Thai": {
+              "term": "ขอบคุณ",
+              "definition": "คำกล่าวแสดงความซาบซึ้งและรู้คุณเมื่อได้รับความช่วยเหลือหรือน้ำใจ.",
+              "transliteration": "khawp-KHOON"
+            }
+          },
+          "etymology": "Notice the Vietnamese hooked vowels ơ and ư — two distinct vowel letters that change word sounds completely."
+        },
+        {
+          "term": "Water of the Heart (Lòng Tốt / Nam Jai)",
+          "def": "Spontaneous generosity, empathy, and genuine kindness — expressed in Thai by the vivid compound Nam Jai (\"water of the heart\").",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "lawng TOHT / nahm JAI",
+          "syllables": [
+            "nahm",
+            "jai"
+          ],
+          "stressedSyllable": 1,
+          "example": "Sharing cool water and helping a lost traveler without expecting payment is a classic example of Nam Jai.",
+          "translations": {
+            "Vietnamese": {
+              "term": "Lòng tốt",
+              "definition": "Tấm lòng nhân hậu, sẵn sàng giúp đỡ và quan tâm đến người khác.",
+              "transliteration": "lawng toht"
+            },
+            "Thai": {
+              "term": "น้ำใจ",
+              "definition": "ความมีเมตตา เอื้อเฟื้อเผื่อแผ่ และช่วยเหลือผู้อื่นด้วยความเต็มใจโดยไม่หวังสิ่งตอบแทน.",
+              "transliteration": "naam-JAI"
+            }
+          },
+          "etymology": "Thai น้ำ (náam, water) + ใจ (jai, heart) paints kindness as a refreshing spring flowing naturally from the heart!",
+          "roots": [
+            {
+              "root": "น้ำ + ใจ",
+              "lang": "Thai",
+              "meaning": "water + heart (generous spirit)"
+            }
+          ]
+        },
+        {
+          "term": "Peace & Harmony (Hòa Bình / Santiphap)",
+          "def": "Calm, respectful peace and harmonious living among families, communities, and nations.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "hwaa BING / sahn-tee-PAHP",
+          "syllables": [
+            "sahn",
+            "tee",
+            "pahp"
+          ],
+          "stressedSyllable": 2,
+          "example": "Both Vietnamese Hòa bình and Thai Santiphap echo regional roots for calm peace.",
+          "translations": {
+            "Vietnamese": {
+              "term": "Hòa bình",
+              "definition": "Trạng thái yên bình, hòa thuận và không có xung đột.",
+              "transliteration": "hwaa bing"
+            },
+            "Thai": {
+              "term": "สันติภาพ",
+              "definition": "ความสงบสุข ความปรองดอง และการอยู่ร่วมกันอย่างสันติ.",
+              "transliteration": "san-ti-PHAAP"
+            }
+          },
+          "etymology": "Compare Thai Santiphap (สันติภาพ) with Sanskrit/Hindi Shānti (शांति) and Vietnamese Hòa with Mandarin Hé (和) — Southeast Asia bridges both regions!",
+          "roots": [
+            {
+              "root": "สันติ (santi / shānti)",
+              "lang": "Pali/Sanskrit → Thai",
+              "meaning": "peace, calm"
+            }
+          ]
+        },
+        {
+          "term": "Lotus Blossom (Hoa Sen / Dok Bua)",
+          "def": "A resilient water flower whose roots anchor in river mud while its clean petals bloom toward sunlight — symbolizing clarity, growth, and renewal.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "hwaa SEN / dawk BOO-ah",
+          "syllables": [
+            "dawk",
+            "boo",
+            "ah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Vietnamese folk poems admire how the lotus (hoa sen) grows from pond mud yet smells pure and bright.",
+          "translations": {
+            "Vietnamese": {
+              "term": "Hoa sen",
+              "definition": "Loài hoa mọc lên từ bùn nhưng vẫn thanh khiết và tỏa hương thơm ngát.",
+              "transliteration": "hwaa sen"
+            },
+            "Thai": {
+              "term": "ดอกบัว",
+              "definition": "ดอกไม้น้ำที่เป็นสัญลักษณ์ของความบริสุทธิ์ ความสงบ และการเติบโตอย่างงดงาม.",
+              "transliteration": "dawk-BUA"
+            }
+          },
+          "etymology": "Celebrated in Vietnamese poetry, Thai temple art, and water-garden architecture across Southeast Asia."
+        },
+        {
+          "term": "Shadow Puppet Theater (Rối Bóng / Nang Talung)",
+          "def": "Traditional illuminated storytelling where master artists animate intricately carved puppets behind a backlit cotton screen with live percussion music.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "zoy BAWNG / nahng tah-LOONG",
+          "syllables": [
+            "nahng",
+            "ta",
+            "loong"
+          ],
+          "stressedSyllable": 2,
+          "example": "Indonesian Wayang Kulit, Thai Nang Talung, and Vietnamese water & shadow puppetry turn local legends into glowing theater.",
+          "translations": {
+            "Vietnamese": {
+              "term": "Rối bóng",
+              "definition": "Nghệ thuật sân khấu dùng ánh sáng chiếu qua con rối tạo hình sinh động trên màn vải.",
+              "transliteration": "zoy bawng"
+            },
+            "Thai": {
+              "term": "หนังตะลุง",
+              "definition": "ศิลปะการแสดงเชิดตัวหนังแกะสลักหน้าจอผ้าขาวพร้อมดนตรีพื้นบ้านทางภาคใต้ของไทย.",
+              "transliteration": "nang-ta-LOONG"
+            }
+          },
+          "etymology": "Shadow puppetry thrives across Indonesia (Wayang Kulit), Malaysia, Thailand (Nang Talung), and Cambodia (Sbek Thom)."
+        },
+        {
+          "term": "Monsoon (Mùa Mưa / Morasum)",
+          "def": "Predictable seasonal wind shifts that bring nourishing summer rains to rice paddies, forests, and rivers across South and Southeast Asia.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "moo-ah MOO-ah / maw-rah-SOOM",
+          "syllables": [
+            "mon",
+            "soon"
+          ],
+          "stressedSyllable": 1,
+          "example": "Farmers across the Mekong and Chao Phraya basins time rice planting to the arrival of the summer monsoon.",
+          "translations": {
+            "Vietnamese": {
+              "term": "Mùa mưa",
+              "definition": "Mùa gió mang theo những cơn mưa đều đặn giúp đồng ruộng và sông ngòi tươi tốt.",
+              "transliteration": "moo-ah moo-ah"
+            },
+            "Thai": {
+              "term": "มรสุม",
+              "definition": "ลมประจำฤดูกาลที่พัดพาฝนและความชุ่มชื้นมาสู่ท้องนาและแม่น้ำในเอเชียตะวันออกเฉียงใต้.",
+              "transliteration": "maw-ra-SOOM"
+            }
+          },
+          "etymology": "English \"monsoon\" and Thai Morasum (มรสุม) both travel from Arabic mawsim (\"season\") via Indian Ocean sailors!"
+        },
+        {
+          "term": "River & Delta (Đồng Bằng / Mae Nam)",
+          "def": "Fertile lowland rivers and deltas that feed millions of households — called Mae Nam (\"Mother of Waters\") in Thai!",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "dong BAHNG / mae NAHM",
+          "syllables": [
+            "mae",
+            "nahm"
+          ],
+          "stressedSyllable": 1,
+          "example": "Thai literally calls a river Mae Nam — \"Mother of Waters\" — honoring how rivers sustain communities.",
+          "translations": {
+            "Vietnamese": {
+              "term": "Đồng bằng",
+              "definition": "Vùng đất bằng phẳng và màu mỡ ven các con sông lớn nơi trồng lúa và sinh sống.",
+              "transliteration": "dong bahng"
+            },
+            "Thai": {
+              "term": "แม่น้ำ",
+              "definition": "สายน้ำใหญ่ที่หล่อเลี้ยงชีวิตและชุมชน แปลตรงตัวว่า \"แม่ของสายน้ำ\".",
+              "transliteration": "mae-NAAM"
+            }
+          },
+          "etymology": "Thai แม่ (mâe, mother) + น้ำ (náam, water) = \"Mother of Waters\"! And note Vietnamese barred Đ in Đồng!",
+          "roots": [
+            {
+              "root": "แม่ + น้ำ",
+              "lang": "Thai",
+              "meaning": "mother + water (river)"
+            }
+          ]
+        },
+        {
+          "term": "Family & Elders (Gia Đình / Khrop Khrua)",
+          "def": "Multi-generational family circle honored through shared meals, respectful pronouns, and seasonal reunions.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "yaa DING / khrawp KHROO-ah",
+          "syllables": [
+            "khrawp",
+            "khroo",
+            "ah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Vietnamese and Thai both use warm family-like pronouns (older sister, uncle, grandmother) even when speaking kindly with neighbors.",
+          "translations": {
+            "Vietnamese": {
+              "term": "Gia đình",
+              "definition": "Mái ấm gắn kết nhiều thế hệ yêu thương và chăm sóc lẫn nhau.",
+              "transliteration": "yaa ding"
+            },
+            "Thai": {
+              "term": "ครอบครัว",
+              "definition": "กลุ่มคนที่รักใคร่ผูกพันและดูแลกันข้ามรุ่นในบ้านเดียวกัน.",
+              "transliteration": "khrawp-KHRUA"
+            }
+          },
+          "etymology": "Notice how both cultures honor community closeness by addressing elders and peers with family terms of respect."
+        }
+      ],
+      "meta": "10 concepts • English, Vietnamese (6 tones) & Thai (abugida) with transliteration"
+    },
+    {
+      "id": "sea-anchor",
+      "type": "anchor-chart",
+      "title": "Two Ingenious Scripts: Vietnamese Tones & Thai Abugida",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "title": "Two Ingenious Scripts: Vietnamese Tones & Thai Abugida",
+        "layout": "columns",
+        "sections": [
+          {
+            "label": "1. VIETNAMESE 6-TONE DIACRITICS",
+            "bullets": [
+              "Uses Latin letters plus vowel marks (ă, â, ê, ô, ơ, ư), barred đ, and 5 pitch accents",
+              "Pitch contour changes meaning — try comparing Hòa (falling) and Tết (high rising)!"
+            ]
+          },
+          {
+            "label": "2. THAI ABUGIDA SCRIPT (อักษรไทย)",
+            "bullets": [
+              "Reads left-to-right; vowel signs wrap above, below, before, or after consonants",
+              "No spaces between individual words — spaces separate full clauses instead!"
+            ]
+          },
+          {
+            "label": "3. RIVER METAPHORS & CROSSROADS ROOTS",
+            "bullets": [
+              "Thai compounds paint vivid pictures: Nam Jai (water of the heart) & Mae Nam (mother of waters)",
+              "Regional crossroads: Hòa echoes Mandarin Hé, while Santiphap echoes Sanskrit Shānti!"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Vietnamese tones, Thai abugida & river metaphors"
+    },
+    {
+      "id": "sea-sort",
+      "type": "concept-sort",
+      "title": "Sort Festivals, Scripts & River Values (Southeast Asia)",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "categories": [
+          {
+            "id": "sea-cat-scripts",
+            "label": "Tones, Scripts & Crossroads Roots",
+            "color": "bg-indigo-500"
+          },
+          {
+            "id": "sea-cat-fest",
+            "label": "Festivals & Performing Arts",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "sea-cat-river",
+            "label": "Rivers, Monsoons & Heart Values",
+            "color": "bg-emerald-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "sea-s1",
+            "content": "Stacking both a vowel shape mark and a tone accent onto one Vietnamese letter like in Tết or Đồng.",
+            "categoryId": "sea-cat-scripts",
+            "explanation": "Vietnamese writes both vowel quality and musical pitch right onto each syllable."
+          },
+          {
+            "id": "sea-s2",
+            "content": "Writing Thai vowel signs above, below, and around consonants without spaces between words (สวัสดี).",
+            "categoryId": "sea-cat-scripts",
+            "explanation": "Thai is an abugida where vowel marks surround consonants and spaces mark phrase breaks."
+          },
+          {
+            "id": "sea-s3",
+            "content": "Spotting how Thai Santiphap echoes Sanskrit Shānti while Vietnamese Hòa echoes Mandarin Hé.",
+            "categoryId": "sea-cat-scripts",
+            "explanation": "Southeast Asia sits at a historic maritime crossroads connecting South and East Asia."
+          },
+          {
+            "id": "sea-s4",
+            "content": "Welcoming spring in Vietnam with apricot blossoms, square rice cakes, and family reunions (Tết).",
+            "categoryId": "sea-cat-fest",
+            "explanation": "Tết is Vietnam’s joyful Lunar New Year festival of family gratitude and renewal."
+          },
+          {
+            "id": "sea-s5",
+            "content": "Gently pouring jasmine-scented water over elders’ hands during April New Year in Thailand (Songkran).",
+            "categoryId": "sea-cat-fest",
+            "explanation": "Songkran celebrates solar New Year with respect for elders and joyful water blessings."
+          },
+          {
+            "id": "sea-s6",
+            "content": "Animating carved leather puppets behind a glowing backlit cotton screen with live gongs (Wayang / Nang Talung).",
+            "categoryId": "sea-cat-fest",
+            "explanation": "Shadow-puppet theater brings legends and community humor alive across Indonesia and Thailand."
+          },
+          {
+            "id": "sea-s7",
+            "content": "Calling a great river Mae Nam — \"Mother of Waters\" — because its delta feeds towns and rice fields.",
+            "categoryId": "sea-cat-river",
+            "explanation": "Mae Nam honors how seasonal rivers nourish life across mainland Southeast Asia."
+          },
+          {
+            "id": "sea-s8",
+            "content": "Timing rice planting to seasonal summer monsoon winds bringing steady rain (Mùa mưa / Morasum).",
+            "categoryId": "sea-cat-river",
+            "explanation": "Predictable monsoon winds shape farming calendars and maritime trade across the region."
+          },
+          {
+            "id": "sea-s9",
+            "content": "Offering spontaneous, heartfelt generosity — literally \"water of the heart\" (Nam Jai / น้ำใจ).",
+            "categoryId": "sea-cat-river",
+            "explanation": "Nam Jai celebrates openhearted kindness given freely without expecting anything back."
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "sea-frames",
+      "type": "sentence-frames",
+      "title": "Southeast Asian Linguistics & Culture Talk Frames",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "Both Vietnamese and Thai use musical tones, yet Vietnamese writes them with ____ while Thai uses ____.",
+            "studyKey": "scripts-compare"
+          },
+          {
+            "text": "The Thai compound Nam Jai (\"____\") or Mae Nam (\"____\") shows how language reflects ____.",
+            "studyKey": "water-metaphors"
+          },
+          {
+            "text": "During Tết in Vietnam or Songkran in Thailand, families honor elders and seasonal renewal by ____.",
+            "studyKey": "festivals"
+          },
+          {
+            "text": "Comparing Vietnamese Hòa and Thai Santiphap reveals that Southeast Asia connects ____ and ____.",
+            "studyKey": "crossroads"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Global Linguist |\n|---|---|---|---|\n| Script Comparison | Names 1 script | Contrasts Vietnamese tone accents & Thai abugida accurately | Connects both scripts to tonal speech and maritime history |\n| Cultural Respect | Mentions 1 festival | Distinguishes Vietnam, Thailand & Indonesia clearly | Integrates water metaphors, performing arts, and NCSS C3 framing |"
+      },
+      "meta": "4 Grades 3–6 talk/write frames"
+    },
+    {
+      "id": "sea-memory",
+      "type": "memory-aid",
+      "title": "Remember Tones, Abugida & Water of the Heart",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Tones, Abugida & Water of the Heart",
+        "instructions": "Two memorable cues for distinguishing Vietnamese tone accents, Thai script, and Thai water compounds!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Vietnamese uses Latin letters with 5 visible tone accents (6 tones), while Thai is a space-free abugida. Thai compounds pair น้ำ (water) with ใจ (heart) for kindness and แม่ (mother) for river.",
+        "lessonRef": {
+          "resourceId": "sea-reading",
+          "title": "Musical Tones, Flowing Rivers & Lantern-Lit Puppets"
+        },
+        "cards": [
+          {
+            "id": "sea-ma-water",
+            "target": "Remembering Thai water compounds: Nam Jai & Mae Nam",
+            "essentialFacts": [
+              "น้ำ (náam) means water.",
+              "Nam Jai = water of the heart (kindness); Mae Nam = mother of waters (river)."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Spot the exact same word น้ำ (water) inside both น้ำใจ (Nam Jai = water of the heart) and แม่น้ำ (Mae Nam = mother of waters)!",
+            "mapping": "Recognizing one recurring Thai morpheme unlocks two unforgettable cultural expressions at once.",
+            "scaffoldStarter": "In Thai, the word น้ำ (náam) means ____, so Nam Jai literally means ____ and Mae Nam means ____!",
+            "scaffoldSteps": [
+              "Find น้ำ inside both cards in the Word Bank.",
+              "Click the speaker icon to hear how náam sounds in both words!"
+            ],
+            "coachPrompts": [
+              "Why does calling kindness \"water of the heart\" make so much sense in a warm tropical climate?"
+            ],
+            "studentPrompt": "Invent your own positive nature metaphor for kindness in English or your home language.",
+            "reasoningPrompt": "How do local landscapes (like rivers and monsoons) shape the metaphors inside a language?",
+            "hookFact": {
+              "text": "Thai speakers call spontaneous generosity Nam Jai (\"water of the heart\") and a river Mae Nam (\"mother of waters\").",
+              "sourceTitle": "Musical Tones, Flowing Rivers & Lantern-Lit Puppets"
+            }
+          },
+          {
+            "id": "sea-ma-scripts",
+            "target": "Distinguishing Vietnamese Chữ Quốc Ngữ vs. Thai Abugida",
+            "essentialFacts": [
+              "Vietnamese uses Latin letters + tone marks + barred đ.",
+              "Thai is a Brahmic abugida with no spaces between words."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "V-T-W: Vietnamese = Visible pitch accents on Latin vowels; Thai = Tightly flowing abugida without word spaces; Wayang = Warm backlit shadow puppets!",
+            "mapping": "Separating script mechanics across Vietnam, Thailand, and Indonesia prevents lumping cultures together.",
+            "scaffoldStarter": "Vietnamese marks tones on ____ letters, whereas Thai writes in a flowing ____ without spaces between words.",
+            "scaffoldSteps": [
+              "Compare Tết and สงกรานต์ side by side.",
+              "Play Matching in Thai mode once with Transliteration On, then try Off!"
+            ],
+            "coachPrompts": [
+              "How does Thai show where a sentence pauses if there are no spaces between individual words?"
+            ],
+            "studentPrompt": "Point out one visual clue that immediately tells you a word is written in Vietnamese vs. Thai.",
+            "reasoningPrompt": "Why is it helpful to learn how different scripts solve the same problem of writing speech?",
+            "hookFact": {
+              "text": "Vietnamese uses Latin letters with five visible tone marks, while Thai uses a flowing abugida without spaces between words.",
+              "sourceTitle": "Musical Tones, Flowing Rivers & Lantern-Lit Puppets"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • 2 UDL memory cues"
+    },
+    {
+      "id": "sea-quiz",
+      "type": "quiz",
+      "title": "Southeast Asian Scripts & Festivals Check-In",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "What does the Thai cultural expression Nam Jai (น้ำใจ) literally translate to in English?",
+            "options": [
+              "Mountain of golden stars",
+              "Water of the heart — spontaneous generosity and kindness",
+              "Lantern of autumn wind",
+              "Bridge of woven bamboo"
+            ],
+            "correctAnswer": "Water of the heart — spontaneous generosity and kindness",
+            "conceptLabel": "Thai water metaphors",
+            "studyKey": "water-metaphors",
+            "optionFeedback": [
+              "Nam (น้ำ) means water and Jai (ใจ) means heart.",
+              "Yes! Nam Jai (\"water of the heart\") captures warm, spontaneous kindness given freely.",
+              "Lanterns are popular at festivals, but Nam Jai literally joins water + heart.",
+              "Bamboo bridges are common near rivers, yet Nam Jai specifically means water of the heart."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What makes traditional written Thai (อักษรไทย) visually distinct from English when written in full sentences?",
+            "options": [
+              "Thai is written vertically from bottom to top in two columns",
+              "Thai replaces every vowel sound with a musical number from 1 to 9",
+              "Thai is an abugida where vowel marks wrap around consonants and words flow continuously without spaces between them",
+              "Thai reads strictly from right to left using Hebrew vowel dots"
+            ],
+            "correctAnswer": "Thai is an abugida where vowel marks wrap around consonants and words flow continuously without spaces between them",
+            "conceptLabel": "Thai abugida mechanics",
+            "studyKey": "scripts-compare",
+            "optionFeedback": [
+              "Thai reads horizontally from left to right.",
+              "Thai uses traditional script vowel and tone signs rather than Arabic numerals.",
+              "Yes! Thai vowel marks sit above, below, before, or after consonants, and spaces mark phrase breaks.",
+              "Thai reads left-to-right and descends from ancient Brahmic scripts."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "How does the Vietnamese writing system show the musical tones that change word meanings?",
+            "options": [
+              "By printing high-tone words in blue ink and low-tone words in green ink",
+              "By doubling the last consonant of every sentence",
+              "By omitting tones completely and guessing only from pictures",
+              "By placing visible tone diacritic marks right over or under Latin vowel letters"
+            ],
+            "correctAnswer": "By placing visible tone diacritic marks right over or under Latin vowel letters",
+            "conceptLabel": "Vietnamese tone diacritics",
+            "studyKey": "scripts-compare",
+            "optionFeedback": [
+              "Vietnamese uses diacritic marks rather than color coding.",
+              "Tone marks sit above or below vowels rather than doubling consonants.",
+              "Vietnamese explicitly marks all six tones clearly in writing!",
+              "Yes! Visible tone marks (like in Tết and Hòa bình) guide readers’ pitch accurately."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which traditional Southeast Asian art form brings epics and community stories alive behind a glowing backlit cotton screen?",
+            "options": [
+              "Carved shadow-puppet theater such as Indonesian Wayang Kulit and Thai Nang Talung",
+              "Marble mosaic tilework laid across frozen mountain lakes",
+              "Porcelain teapot glazing using volcanic ash",
+              "Knotted cotton quipu strings carried across desert cliffs"
+            ],
+            "correctAnswer": "Carved shadow-puppet theater such as Indonesian Wayang Kulit and Thai Nang Talung",
+            "conceptLabel": "Shadow puppetry heritage",
+            "studyKey": "festivals",
+            "optionFeedback": [
+              "Yes! Backlit leather shadow puppets paired with live gongs and drums are iconic across Southeast Asia.",
+              "Mosaic tilework is characteristic of Mediterranean and Persian art.",
+              "Pottery glazing is a ceramic art rather than backlit screen storytelling.",
+              "Quipu knotted records come from Andean South America."
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "Compare Thai Nam Jai (\"water of the heart\") with one hospitality or kindness word from another AlloPack (such as Hebrew Chesed, Arabic Diyāfah, or Senegalese Teranga). What do they share?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • NCSS C3 comparative check"
+    },
+    {
+      "id": "sea-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Vietnamese, Thai & Southeast Asia",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": [
+        {
+          "question": "Are Vietnamese, Thai, and Indonesian all the same language family?",
+          "answer": "No! Southeast Asia is amazingly diverse: Vietnamese belongs to the Austroasiatic family, Thai belongs to the Kra-Dai family, and Indonesian belongs to the Austronesian family (cousins of Hawaiian and Māori!)."
+        },
+        {
+          "question": "Why does English \"monsoon\" sound so much like Thai Morasum (มรสุม)?",
+          "answer": "Both words traveled along Indian Ocean sailing routes from the Arabic word mawsim (\"season\"), because sailors depended on predictable monsoon winds to cross between Arabia, India, and Southeast Asia!"
+        },
+        {
+          "question": "How do Thai readers know where one word ends if there are no spaces?",
+          "answer": "Familiar syllable patterns, initial consonant shapes, and vowel placements act like natural signposts — just like English readers can instantly read \"sunflower\" or \"waterfront\" without a space inside!"
+        }
+      ],
+      "meta": "3 Southeast Asian linguistic & cultural FAQs"
+    },
+    {
+      "id": "sea-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"River Festival & Shadow-Puppet\" Cultural Bridge Card",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"River Festival & Shadow-Puppet\" Cultural Bridge Card",
+        "instructions": "Create a shadow-puppet silhouette card highlighting ONE Vietnamese or Thai term (with accurate tone marks or Thai script + transliteration), explaining its river/nature link or how its script works.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Combining visual silhouette art with script mechanics helps students celebrate Southeast Asia’s distinct nations accurately.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school is curating a World Languages & Performing Arts hall showcase featuring Southeast Asian river cultures.",
+          "role": "Cultural & Performing Arts Exhibit Designer",
+          "audience": "Grades 3–6 classmates and families",
+          "drivingQuestion": "How can we show the beauty of Vietnamese tones, Thai script, and shadow-puppet storytelling while honoring each nation distinctly?",
+          "seedDirection": "Sketch a backlit lotus or shadow-puppet border, write 1 term accurately in Vietnamese or Thai + pronunciation, and add a 2-sentence explanation of its meaning and script feature.",
+          "lockedLessonFacts": [
+            "Vietnamese marks 6 tones with visible accents on Latin vowels; Thai is a space-free abugida.",
+            "Vietnam (Tết), Thailand (Songkran, Nam Jai), and Indonesia (Wayang Kulit) are distinct cultures and language families.",
+            "Thai Nam Jai literally means \"water of the heart\" and Mae Nam means \"mother of waters.\""
+          ],
+          "openQuestions": [
+            "Which script feature surprised you most — Vietnamese tone accents or Thai space-free vowel placement?",
+            "How does water appear in festivals and metaphors where you live?"
+          ],
+          "stakeholders": [
+            "Students exploring world geography and linguistics",
+            "Vietnamese, Thai, and Southeast Asian heritage families"
+          ],
+          "criteria": [
+            "Accurate Vietnamese diacritics or Thai script + transliteration",
+            "Names the specific country/tradition clearly",
+            "Explains 1 linguistic or cultural insight respectfully"
+          ],
+          "constraints": [
+            "One card, slide, or 60-second audio/video tour"
+          ],
+          "deliverable": "One \"River Festival & Shadow-Puppet\" Cultural Bridge Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 4th grader featured Nam Jai (น้ำใจ).",
+            "move": "They drew a lotus silhouette framed by warm lantern light, broke น้ำใจ into น้ำ (water) + ใจ (heart), and showed a classmate sharing an umbrella during monsoon rain.",
+            "whyItHelps": "Friends immediately remember both the Thai script compound and its heartfelt meaning."
+          },
+          "frameStarter": "In ____ (country/language), ____ (____) means ____ and shows how ____.",
+          "frameChoices": [
+            "Nam Jai (น้ำใจ)",
+            "Tết",
+            "Hoa sen"
+          ],
+          "coachPrompts": [
+            "Did you double-check every Vietnamese tone mark or Thai vowel sign?",
+            "Did you name the specific nation clearly?"
+          ]
+        },
+        "coachHint": "1 Vietnamese or Thai term + accurate script/tones + clear nation credit + 1 water/script insight!",
+        "sourceExcerpt": "Exploring Vietnam, Thailand, and Indonesia reveals extraordinary creativity in tonal scripts, shadow-puppet theater, and river metaphors.",
+        "lessonRef": {
+          "resourceId": "sea-reading",
+          "title": "Musical Tones, Flowing Rivers & Lantern-Lit Puppets"
+        }
+      },
+      "meta": "Grades 3–6 • Shadow-puppet & linguistics challenge"
+    },
+    {
+      "id": "sea-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 Southeast Asian Linguistics UDL Guide",
+      "timestamp": "2027-01-01T00:48:57.214Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Vietnamese Cultural Broker & Native Vietnamese Translator; Thai Cultural Broker & Native Thai Translator; Southeast Asian Performing Arts Educator**.\n> **Before classroom use, confirm:**\n> - Verify accurate Vietnamese 6-tone diacritics and Thai abugida orthography.\n> - Confirm respectful distinction among Vietnam, Thailand, Indonesia, Cambodia, and Laos.\n> - Review upcoming Wayang shadow-puppet & silk-watercolor artwork brief before generating illustrations.\n\n## Educator Guide — Southeast Asian Scripts & River Festivals (Grades 3–6)\n\n- **Keyboard-friendly UDL:** AlloFlow’s Word Scramble automatically folds Vietnamese `đ`/`Đ` and tone accents for typed answers while letting students click exact accented or Thai abugida grapheme tiles without detaching combining marks!\n- **Cross-pack linguistics:** Pair Thai *Santiphap* with our Dharmic pack (*Shānti*) and Vietnamese *Hòa* with our East Asian pack (*Hé*) to visualize Southeast Asia’s historic maritime crossroads.",
+      "meta": "NCSS C3 + Vietnamese/Thai UDL teacher note"
+    }
+  ]
+}

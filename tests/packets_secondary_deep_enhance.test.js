@@ -284,6 +284,12 @@ describe('Grades 6-12 Deep Enhancements', () => {
     const ta = ctx2.root.querySelector('.cp-textarea');
     expect(ta.value).toContain('Paragraph 1');
     expect(ctx2._supports).toContain('click_to_cite');
+    // A quote and two unfilled starters do not supply the learner's answer or reasoning.
+    expect(ctx2.root.querySelector('[data-cer-pill="claim"]').classList.contains('is-met')).toBe(false);
+    expect(ctx2.root.querySelector('[data-cer-pill="evidence"]').classList.contains('is-met')).toBe(true);
+    expect(ctx2.root.querySelector('[data-cer-pill="reasoning"]').classList.contains('is-met')).toBe(false);
+    ta.value += 'shade keeps the pavement cooler when sunlight is strong and protects people walking home in the afternoon.';
+    ta.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
     expect(ctx2.root.querySelector('[data-cer-pill="claim"]').classList.contains('is-met')).toBe(true);
     expect(ctx2.root.querySelector('[data-cer-pill="evidence"]').classList.contains('is-met')).toBe(true);
     expect(ctx2.root.querySelector('[data-cer-pill="reasoning"]').classList.contains('is-met')).toBe(true);
@@ -297,6 +303,39 @@ describe('Grades 6-12 Deep Enhancements', () => {
     const headings = docx.sections.map((s) => s.heading);
     expect(headings.some((h) => /Academic Vocabulary/i.test(h))).toBe(true);
     expect(headings.some((h) => /Claim.*Evidence.*Reasoning/i.test(h))).toBe(true);
+  });
+
+  it('counts writing separately from quotes, unfinished sentence starters and examples in each writing mode', () => {
+    const dom = new JSDOM('<!doctype html><html><body></body></html>');
+    try {
+      const quote = 'The ranger said "because it is so hot" while she explained why the burrowing owls moved underground.';
+      for (const writingMode of ['cer', 'race', 'oreo', 'retell']) {
+        const ctx = makeMockCtx(dom);
+        compBuilder.ADAPTERS.comp_reflect.render({ writingMode, paragraphs: [[quote]] }, ctx);
+        const q = (s) => ctx.root.querySelector(s);
+        const draft = q('.cp-textarea');
+        const marks = () => [...ctx.root.querySelectorAll('[data-cer-pill].is-met')].map((pill) => pill.dataset.cerPill);
+        q('[data-cp-cite-sent]').click();
+        const original = draft.value;
+        expect(original).toContain(quote);
+        expect(marks()).toEqual(['evidence']);
+        expect(q('.cp-count').textContent).toContain('0 draft words');
+        for (const btn of ctx.root.querySelectorAll('[data-cp-cer-stem]')) btn.click();
+        expect(marks()).toEqual(['evidence']);
+        expect(q('.cp-count').textContent).toContain('0 draft words');
+        draft.value = '“The owls hide because the sky is bright.”';
+        draft.dispatchEvent(new dom.window.Event('input'));
+        expect(marks()).toEqual(['evidence']);
+        draft.value = 'Owls shelter underground because it is cooler. ' + original;
+        draft.dispatchEvent(new dom.window.Event('input'));
+        expect(marks()).toEqual(['evidence', 'reasoning']);
+        expect(q('.cp-count').textContent).toContain('7 draft words');
+        q('[data-comp-reflect-save]').click();
+        expect(ctx._answers[0].val).toBe(draft.value);
+      }
+    } finally {
+      dom.window.close();
+    }
   });
 
   it('analyzes custom Tier 1 classroom passages offline and auto-generates valid starter comprehension items', () => {
@@ -775,7 +814,7 @@ describe('Grades 6-12 Deep Enhancements', () => {
     expect(mentorBtn.disabled).toBe(true);
     // Click citation only -> Coach specifically reminds student to add reasoning
     ctxRef.root.querySelector('[data-cp-cite-sent="0:0"]').click();
-    expect(ctxRef.root.querySelector('[data-cp-cer-coach]').textContent).toMatch(/HOW that (?:quote proves|detail supports)/);
+    expect(ctxRef.root.querySelector('[data-cp-cer-coach]').textContent).toMatch(/own answer.*how that detail supports/i);
     // >= 8 words unlocks mentor comparison
     expect(mentorBtn.disabled).toBe(false);
     mentorBtn.click();
@@ -1379,11 +1418,34 @@ describe('Grades 6-12 Deep Enhancements', () => {
     expect(copyCerBtn.disabled).toBe(true);
     cPRef.root.querySelector('[data-cp-cite-sent="0:0"]').click();
     expect(copyCerBtn.disabled).toBe(false);
-    expect(cPRef.root.querySelector('[data-cp-cer-coach]').textContent).toContain('Paired-Text Coach: You cited Text A');
+    expect(cPRef.root.querySelector('[data-cp-cer-coach]').textContent).toMatch(/You cited Text A.*Text B/);
     cPRef.root.querySelector(`[data-cp-cite-sent="${pRefIt.textSplitIndex}:0"]`).click();
     expect(pairedPill.classList.contains('is-met')).toBe(true);
     copyCerBtn.click();
     expect(cPRef.root.querySelector('[data-cp-copy-status]').textContent).toContain('Text A');
+    const manual = cPRef.root.querySelector('[data-cp-copy-field]');
+    expect(manual.readOnly).toBe(true);
+    expect(manual.value).toBe(cPRef.root.querySelector('textarea').value);
+    expect(manual.selectionEnd - manual.selectionStart).toBe(manual.value.length);
+
+    const textB = pRefIt.textSplitIndex;
+    const bKey = textB + ':0';
+    const saved = makeMockCtx(dom, { sessionCache: { compMarks: { '0:0': 'key', [bKey]: 'ev' } } });
+    compBuilder.ADAPTERS.comp_reflect.render(pRefIt, saved);
+    saved.root.querySelector('[data-cp-insert-ev]').click();
+    expect(saved.root.querySelector('textarea').value).toContain('In Text B, Paragraph ' + (textB + 1));
+    expect(saved._supports).toContain('insert_highlight_quote');
+
+    const many = makeMockCtx(dom, { sessionCache: { compMarks: { '0:0': 'ev', [bKey]: 'ev' } } });
+    many.sharedReadingStation = true;
+    compBuilder.ADAPTERS.comp_reflect.render(pRefIt, many);
+    many.root.querySelector('[data-cp-insert-ev]').click();
+    expect(many.root.querySelector('textarea').value).toBe('');
+    expect(dom.window.document.activeElement).toBe(many.root.querySelector('[data-cp-cite-sent="0:0"]'));
+    many.root.querySelector('[data-cp-cite-sent="0:0"]').click();
+    many.root.querySelector('[data-comp-reflect-save]').click();
+    expect(many.root.querySelector('[data-cp-copy-notes], [data-cp-copy-cer]')).toBeNull();
+    expect(many.root.querySelector('[data-cp-download-notes]')).toBeTruthy();
 
     // 3. Grammar gram_spot Live Repaired Sentence Ear Test Preview (omitted in Check mode)
     const gLesson = gramBuilder.buildLesson({ bank: gramBank, unitId: gramBank.UNITS[0].id, formats: ['gram_spot'], itemCount: 2, includeModel: false, mode: 'practice' });

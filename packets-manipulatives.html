@@ -226,7 +226,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the parts of the page, about 2.9 MB.</p>
+      <p class="count-line" role="status">Getting the parts of the page, about 3.5 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -258,7 +258,7 @@
         <div id="starter-list" class="starter-grid"></div>
       </div>
 
-      <fieldset class="block">
+      <fieldset class="block" id="model-options">
         <legend>Manipulative workspace</legend>
         <div class="choices" id="activity-radios">
           <label class="choice">
@@ -296,13 +296,12 @@
 
       <fieldset class="block" id="mode-block">
         <legend>Practice or check</legend>
-        <p class="hint">Practice mode gives instant visual feedback, hints, and a second try. Check mode allows one try with answers hidden until finished.</p>
         <div class="radios">
-          <label class="radio"><input type="radio" name="mode" value="practice"> <span>Practice (feedback, hints, and retry)</span></label>
-          <label class="radio"><input type="radio" name="mode" value="probe"> <span>Check (one try, answers scrambled until finished)</span></label>
+          <label class="radio"><input type="radio" name="mode" value="practice"> <span><strong>Practice</strong> with hints and a retry</span></label>
+          <label class="radio"><input type="radio" name="mode" value="probe"> <span><strong>Check</strong> with one try and hidden answers</span></label>
         </div>
         <div id="practice-extra" class="mode-extra">
-          <label class="radio"><input type="checkbox" id="f-adaptive"> <span>Extra help after 2 misses in a row (a hint card, then the same question again), and an optional harder one after 4 right in a row</span></label>
+          <label class="radio"><input type="checkbox" id="f-adaptive"> <span>Offer extra help after 2 misses in a row and a challenge after 4 correct in a row.</span></label>
         </div>
         <div id="check-extra" class="check-extra" hidden>
           <div class="field">
@@ -350,10 +349,28 @@
 
       <details class="more" id="more-supports">
         <summary>
-          <span class="more-name">Home language, shared devices and QR results</span>
+          <span class="more-name">Visual help, language and sharing</span>
           <span class="more-now" id="supports-now">English only</span>
         </summary>
         <div class="more-body">
+          <div class="field" id="frac-labels-field" hidden>
+            <label for="f-frac-labels">When to show fraction labels</label>
+            <select id="f-frac-labels" aria-describedby="frac-labels-hint">
+              <option value="after">Let students try first (default)</option>
+              <option value="always">Show while solving</option>
+              <option value="never">Keep hidden</option>
+            </select>
+            <span class="hint" id="frac-labels-hint"></span>
+          </div>
+          <div class="field" id="manip-labels-field" hidden>
+            <label for="f-manip-labels">When to show extra labels</label>
+            <select id="f-manip-labels" aria-describedby="manip-labels-hint">
+              <option value="after">Let students try first (default)</option>
+              <option value="always">Show while solving</option>
+              <option value="never">Keep hidden</option>
+            </select>
+            <span class="hint" id="manip-labels-hint"></span>
+          </div>
           <fieldset class="pill-group">
             <legend>Home-language directions toggle</legend>
             <span class="hint">Students can toggle ready-made directions (including right-to-left Arabic) alongside English.</span>

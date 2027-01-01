@@ -102,12 +102,15 @@ async function inspectCharts(page: Page) {
     return { data, time, expectedTime, duration: profile.summary.duration, sampleCount: profile.samples.length,
       instrumentTime: host.querySelector('[data-launch-value="time"]')!.textContent, charts,
       overflow: { width: innerWidth, scroll: document.documentElement.scrollWidth },
-      roleImages: host.querySelectorAll('[role="img"]').length,
+      // The unified panel also contains the rocket scene. Check its name separately from the charts.
+      sceneLabel: host.querySelector('[data-launch-canvas][role="img"]')?.getAttribute('aria-label'),
+      roleImages: host.querySelectorAll('[data-launch-chart] [role="img"]').length,
       sample: { altitude: sample.altitude, speed: sample.speed, stage: sample.stage, engineOn: sample.engineOn, thrust: sample.thrust } };
   });
 }
 
 function checkCharts(scene: Awaited<ReturnType<typeof inspectCharts>>) {
+  expect(scene.sceneLabel).toBeTruthy();
   expect(scene.roleImages).toBe(2); expect(scene.instrumentTime).toBe(scene.expectedTime);
   expect(scene.overflow.scroll).toBeLessThanOrEqual(scene.overflow.width + 1);
   expect(Number(scene.data.launchAltitude)).toBeCloseTo(scene.sample.altitude, 6);

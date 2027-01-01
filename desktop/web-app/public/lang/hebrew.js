@@ -20910,7 +20910,8 @@
     "language_instructions": "בחרו מילה ולאחר מכן התאימו אותה לתרגום שלה.",
     "mode_smart": "חכם (תמונות והגדרות)",
     "mode_mixed": "אתגר מעורב",
-    "mixed_instructions": "התאימו כל מילה להגדרה, לתמונה או לתרגום שלה."
+    "mixed_instructions": "התאימו כל מילה להגדרה, לתמונה או לתרגום שלה.",
+    "language_print_instructions": "כתבו את אות התרגום המתאים ליד כל מילה."
   },
   "review_game": {
     "title": "אתגר חזרה",

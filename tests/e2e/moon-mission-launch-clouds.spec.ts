@@ -29,7 +29,10 @@ async function instrument(page: Page) {
     };
     proto.fill = function (...args: any[]) {
       const p = this.__mm71Path;
-      if (this.canvas.__mm71Clouds && p?.length === 258 && p[0][0] === -2.4 && p[128][0] === 2.4) {
+      // Each boundary has 256 intervals. The return path traces the lower
+      // edge in reverse, with both endpoints present in each boundary.
+      if (this.canvas.__mm71Clouds && p?.length === 514 && p[0][0] === -2.4 &&
+          p[256][0] === 2.4 && p[257][0] === 2.4 && p[513][0] === -2.4) {
         const m = this.getTransform();
         this.canvas.__mm71Clouds.push({ matrix: { a: m.a, b: m.b, c: m.c, d: m.d, e: m.e, f: m.f }, alpha: this.globalAlpha });
       }

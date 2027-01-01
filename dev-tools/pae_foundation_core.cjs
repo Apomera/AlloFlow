@@ -583,7 +583,13 @@ function buildPaePack(spec) {
 
 function wordCount(v) { return String(v || '').trim().split(/\s+/).filter(Boolean).length; }
 function normalizeText(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' '); }
-function tokenSet(v) { return new Set((normalizeText(v).match(/[a-z0-9]+/g) || []).filter((t) => t.length > 2)); }
+function tokenSet(v) {
+  // In an equation, 2x and 5x carry the same weight as longer terms.
+  // Dropping them reduced distinct quadratics to "solve the quadratic equation".
+  const equation = /[=≤≥]/.test(v);
+  const text = equation ? String(v).replace(/(\d)\s+([a-z])\b/gi, '$1$2') : v;
+  return new Set(normalizeText(text).split(' ').filter(t => t.length > 2 || (equation && /\d/.test(t))));
+}
 function jaccardSets(x, y) {
   let hit = 0; for (const t of x) if (y.has(t)) hit += 1;
   const u = x.size + y.size - hit; return u ? hit / u : 0;
@@ -774,4 +780,4 @@ function runPaeQa(spec) {
   return report;
 }
 
-module.exports = { buildPaePack, runPaeQa };
+module.exports = { buildPaePack, runPaeQa, tokenSet, jaccardSets };

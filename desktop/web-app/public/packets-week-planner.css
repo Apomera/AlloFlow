@@ -10,6 +10,45 @@
   font-weight: 700;
   cursor: pointer;
 }
+#wk-math-plan summary {
+  min-height: 44px;
+  padding-block: .55rem;
+}
+#wk-math-days h3 {
+  margin: 1rem 0 .5rem;
+  overflow-wrap: anywhere;
+}
+#wk-math-days ul {
+  padding: 0;
+  list-style: none;
+}
+#wk-math-days li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .45rem 1rem;
+  align-items: start;
+  border-top: 1px solid var(--line, #c6d6d0);
+  padding: .8rem 0;
+  overflow-wrap: anywhere;
+}
+#wk-math-days a {
+  background: var(--paper, #fff);
+  color: var(--accent, #124e45);
+  font-size: 1rem;
+  min-height: 44px;
+  padding: .65rem;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+#wk-math-days a:hover {
+  background: var(--accent, #124e45);
+  color: var(--on-accent, #fff);
+}
+@media (min-width: 45rem) {
+  #wk-math-days li {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
 .wk-add-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));

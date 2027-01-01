@@ -1911,7 +1911,7 @@ function SentenceFramesView(props) {
       if (Array.isArray(wordBank) && wordBank.length) url += '&bank=' + encodeURIComponent(wordBank.slice(0, 20).join(', '));
       if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
     },
-    title: "Open in AlloFlow Packets to build a zero-AI offline student Tiered Writing (.html) file",
+    title: label('scaffolds.open_offline_writing_title', 'Open in AlloFlow Packets to build a zero-AI offline student Tiered Writing (.html) file'),
     className: "no-print min-h-11 flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-white border border-emerald-300 hover:bg-emerald-50 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
   }, /*#__PURE__*/React.createElement("span", null, "Offline Writing Packet"), /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"

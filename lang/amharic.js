@@ -16143,7 +16143,8 @@
     "language_instructions": "አንድ ቃል ይምረጡ እና ከትርጉሙ ጋር ያዛምዱ።",
     "mode_smart": "ብልህ (ምስሎች እና ትርጉሞች)",
     "mode_mixed": "ድብልቅ ፈተና",
-    "mixed_instructions": "እያንዳንዱን ቃል ከትርጉሙ፣ ከምስሉ ወይም ከሌላ ቋንቋ ትርጉሙ ጋር ያዛምዱ።"
+    "mixed_instructions": "እያንዳንዱን ቃል ከትርጉሙ፣ ከምስሉ ወይም ከሌላ ቋንቋ ትርጉሙ ጋር ያዛምዱ።",
+    "language_print_instructions": "ከእያንዳንዱ ቃል ጎን የሚዛመደውን ትርጉም ፊደል ይጻፉ።"
   },
   "baking": {
     "title": "Baking ላቦራቶሪ",

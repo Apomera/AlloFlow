@@ -256,6 +256,17 @@ describe('command launch narration', () => {
     expect(response).not.toMatch(/\bopened\b/i);
   });
 
+  it('ships fallback labels for the teacher commands looked up when Search opens', () => {
+    const { t, pack } = deliveredUI('en');
+    const lookup = vi.fn(t);
+    api.buildAlloCommands({ isTeacherMode: true, t: lookup });
+    const keys = new Set(lookup.mock.calls.map(([key]) => key).filter(key => key.startsWith('cmd.')));
+    expect(keys).toContain('cmd.ws_pace_next');
+    expect(keys).toContain('cmd.live_poll_toggle_projector_hint');
+    const missing = [...keys].filter(key => !key.split('.').reduce((obj, part) => obj?.[part], pack));
+    expect(missing).toEqual([]);
+  });
+
   it.each(['arabic', 'spanish_latin_america'])('uses the %s opening phrase for voice and chat', slug => {
     const { t } = deliveredUI(slug);
     const ctx = { t, openTestPrepHub: vi.fn(), isTeacherMode: true };

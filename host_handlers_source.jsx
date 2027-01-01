@@ -14376,7 +14376,7 @@ const loadProjectFromJson = async (parsed, successMessage) => {
     try {
       const jsonString = JSON.stringify(parsed);
       const fileName = (parsed && parsed.title ? parsed.title : 'community-lesson') + '.json';
-      return await loadProjectFromText(jsonString, fileName, typeof successMessage === 'string' ? { successMessage } : undefined);
+      return await loadProjectFromText(jsonString, fileName, (typeof successMessage === 'string' || successMessage === false) ? { successMessage } : undefined);
     } catch (err) {
       __d.addToast && __d.addToast(__d.t('toasts.failed_load_lesson') + (err && err.message), 'error');
       return { success: false };
@@ -16449,7 +16449,8 @@ const _selectTeacherSaveOption = (nextType, nextScope) => {
     }
   };
 const handleImportCatalogLesson = async (lesson) => {
-    const result = await __d.loadProjectFromJson(lesson);
+    // The catalog confirms the lesson by name after completion. Skip the generic project toast.
+    const result = await __d.loadProjectFromJson(lesson, false);
     if ((__d.communityCatalogLessonSlug || (typeof __d.hasSelectedMode !== 'undefined' && !__d.hasSelectedMode)) && result && result.success === true) {
       // The linked lesson is already prepared. Finish its explicit handoff in
       // Class & Materials instead of opening a new-resource setup wizard.
@@ -16460,7 +16461,7 @@ const handleImportCatalogLesson = async (lesson) => {
       __d.setHasSelectedMode(true);
       __d.setHasSelectedRole(true);
     }
-    if (result && result.success === true) {
+    if (result && result.success === true && typeof __d.addToast !== 'function') {
       _announceHostHandlerStatus('Lesson imported successfully.');
     }
     return result;

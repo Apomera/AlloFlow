@@ -45,7 +45,7 @@ describe('PAE Learning Lab 100% Instructional Suite', () => {
     expect(data.diglit.modules).toHaveLength(14);
     for (const module of data.diglit.modules) expect(module).not.toHaveProperty('tvmHours');
     expect(data.diglit.modules.reduce((s, m) => s + m.tasks.length, 0)).toBe(70);
-    expect(data.diglit.typingPracticeLink).toBe('./tool-typing-practice.html');
+    expect(data.diglit.typingPracticeLink).toBe('#diglit-typing-input');
     expect(page.includes("connect-src 'none'")).toBe(true);
     expect(/SpeechRecognition|localStorage|sessionStorage|indexedDB|<script[^>]+src=|\bfetch\(/i.test(page)).toBe(false);
   });
@@ -96,8 +96,10 @@ describe('PAE Learning Lab 100% Instructional Suite', () => {
   it('runs Digital Literacy Skills Lab tasks, links cleanly to Typing Practice, and logs module completion', () => {
     const { $, click } = openLab();
     expect($('diglit-grid').children).toHaveLength(14);
-    expect($('typing-link').getAttribute('href')).toBe('./tool-typing-practice.html');
-    expect($('typing-link').getAttribute('rel')).toContain('noopener');
+    expect($('typing-link').getAttribute('href')).toBe('#diglit-typing-input');
+    expect($('typing-link').hasAttribute('target')).toBe(false);
+    click('typing-link');
+    expect($('diglit-typing-input').ownerDocument.activeElement).toBe($('diglit-typing-input'));
     $('diglit-grid').querySelector('[data-diglit-mod="dl-scam-safety"] button').click();
     expect($('diglit-view').hidden).toBe(false);
     expect($('diglit-mod-title').textContent).toBe('Internet & Scam Safety');
@@ -239,9 +241,42 @@ describe('PAE Learning Lab 100% Instructional Suite', () => {
     expect(csv.match(/,300,"Self-reported","Independent practice only"/g)).toHaveLength(2);
     expect(csv).not.toMatch(/proxy_hours|attendance|WIOA|MaineSTARS/i);
 
-    // Save offline HTML copy and verify studyLog + learnerCode round-trip cleanly
+    // Private text requires a fresh choice for each export. Minutes are retained by default.
+    click('studio-tab-hiset');
+    const sample = "Synthetic writing sample with $5, $$, $& and $'.";
+    $('hiset-draft').value = sample;
+    $('hiset-draft').dispatchEvent(new win.Event('input'));
+    click('studio-tab-career');
+    $('nmrc-star-s').value = 'Synthetic interview sample';
+    $('nmrc-star-s').dispatchEvent(new win.Event('input'));
     click('save');
+    expect($('pae-private-file').hasAttribute('open')).toBe(true);
+    expect($('private-file-note').textContent).toContain('interview answers');
+    expect($('include-private-text').checked).toBe(false);
+    $('include-private-text').checked = true;
+    click('cancel-private-file');
+    expect(downloads).toHaveLength(1);
+    click('save');
+    expect($('include-private-text').checked).toBe(false);
+    click('confirm-private-file');
     const savedHtml = await downloads[1].text();
+    const seed = text => JSON.parse(text.match(/id="pae-start" type="application\/json">(.*?)<\/script>/)[1]);
+    const minimal = seed(savedHtml);
+    expect(minimal).not.toHaveProperty('learnerCode');
+    expect(minimal).not.toHaveProperty('nmrcNotes');
+    expect(minimal).not.toHaveProperty('hisetDraft');
+    expect(JSON.stringify(minimal)).not.toMatch(/CMD|HYPERLINK|Synthetic|SUM\(/);
+    expect(minimal.studyLog[0]).not.toHaveProperty('note');
+    expect(minimal.studyLog[0]).not.toHaveProperty('code');
+    click('save');
+    $('include-private-text').checked = true;
+    click('confirm-private-file');
+    const full = seed(await downloads[2].text());
+    expect(full.learnerCode).toContain('CMD');
+    expect(full.studyLog[0].note).toContain('SUM');
+    expect(full.hisetDraft).toBe(sample);
+    expect(JSON.stringify(full.nmrcNotes)).toContain('Synthetic interview sample');
+    expect($('include-private-text').checked).toBe(false);
     const reopened = openLab({ html: savedHtml });
     expect(reopened.$('hours-total').textContent).toContain('10.00 hrs logged (600 min)');
     expect(reopened.$('milestone-box').classList.contains('celebrate')).toBe(true);

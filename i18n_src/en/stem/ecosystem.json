@@ -625,6 +625,7 @@
     "cvd_legend_aria": "Okabe-Ito multi-species population key with line-dash and marker cues",
     "step_valuetext": "step {step}",
     "percent_intensity_valuetext": "{pct} percent intensity",
-    "output_step_time_valuetext": "Output step {step}, modeled time {time}"
+    "output_step_time_valuetext": "Output step {step}, modeled time {time}",
+    "shock_svg_aria": "Baseline dashed versus current solid deterministic predator-prey curves. Peak prey {basePrey} to {curPrey}; peak predator {basePred} to {curPred}."
   }
 }

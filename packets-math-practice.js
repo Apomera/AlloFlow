@@ -1438,7 +1438,7 @@
 
   // title (2026-11-13): the file's title, empty for the builder's own. learner: a student's code name for the file. It is
   // not kept: the next file is often for someone else.
-  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, factFamily: false, allowExtended: false, readAloud: false, includeWordProblems: false, includeStrategyHints: false, known: Object.create(null), title: '', learner: '', stationMode: false, homeLanguages: [], bilingualGlossary: {}, wsReflection: false, teachMissed: true, repeatMissed: false, deviceVoice: false }; }
+  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, factFamily: false, allowExtended: false, readAloud: false, includeWordProblems: false, includeStrategyHints: false, known: Object.create(null), title: '', learner: '', stationMode: false, homeLanguages: [], bilingualGlossary: {}, wsReflection: false, teachMissed: true, repeatMissed: false }; }
   function cleanHomeLanguages(list) {
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (c) {
@@ -1660,7 +1660,7 @@
   function remember() {
     if (drafts) return drafts.saveLocal();
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, factFamily: !!state.factFamily, allowExtended: !!state.allowExtended, readAloud: !!state.readAloud, includeWordProblems: !!state.includeWordProblems, includeStrategyHints: !!state.includeStrategyHints, known: state.known, title: state.title, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), wsReflection: !!state.wsReflection, teachMissed: state.teachMissed !== false, repeatMissed: !!state.repeatMissed, deviceVoice: !!state.deviceVoice }));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, factFamily: !!state.factFamily, allowExtended: !!state.allowExtended, readAloud: !!state.readAloud, includeWordProblems: !!state.includeWordProblems, includeStrategyHints: !!state.includeStrategyHints, known: state.known, title: state.title, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), wsReflection: !!state.wsReflection, teachMissed: state.teachMissed !== false, repeatMissed: !!state.repeatMissed }));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
@@ -1740,14 +1740,14 @@
     fresh.recallFirst = !!saved.recallFirst;
     fresh.factFamily = saved.factFamily === true;
     fresh.allowExtended = saved.allowExtended === true;
-    fresh.readAloud = saved.readAloud === true;
+    // Past drafts used either option to turn on the same device voice.
+    fresh.readAloud = saved.readAloud === true || saved.deviceVoice === true;
     fresh.includeWordProblems = saved.includeWordProblems === true;
     fresh.includeStrategyHints = saved.includeStrategyHints === true;
     fresh.stationMode = saved.stationMode === true;
     fresh.wsReflection = saved.wsReflection === true;
     if (saved.teachMissed === false) fresh.teachMissed = false;
     if (saved.repeatMissed === true) fresh.repeatMissed = true;
-    if (saved.deviceVoice === true) fresh.deviceVoice = true;
     if (Array.isArray(saved.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(saved.homeLanguages);
     if (saved.bilingualGlossary && typeof saved.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(saved.bilingualGlossary);
   function isValidKnownKey(k) {
@@ -2050,6 +2050,22 @@
     if (pick.set) input.factSet = pick.set.id; else input.facts = pick.facts;
     return builder.planMathPractice(input);
   }
+  // Rehearsal repeats the same facts. Count the facts that actually appear
+  // on the cards, including review facts added from earlier sets.
+  function rehearsalCounts(plan) {
+    var seen = Object.create(null);
+    var newCount = 0, reviewCount = 0, reviews = 0;
+    plan.cards.forEach(function (card) {
+      var key = builder.factKey(card.fact);
+      if (card.role === 'known') reviews++;
+      if (seen[key]) return;
+      seen[key] = true;
+      if (card.role === 'known') reviewCount++;
+      else newCount++;
+    });
+    return count(newCount, 'new fact') + ' and ' + count(reviewCount, 'review fact') + ' · ' +
+      count(plan.cards.length, 'card') + ' total (' + (plan.cards.length - reviews) + ' new, ' + reviews + ' review).';
+  }
   function drawKnown() {
     var pick = chosen();
     var on = state.method === 'rehearsal' && !!pick;
@@ -2106,7 +2122,7 @@
     });
     setText('rehearsal-example', sample.join(' \u2192 '));
     setText('known-line', 'New ' + (plan.newFacts.length === 1 ? 'fact' : 'facts') + ' in this file: ' + listed(plan.newFacts.map(word)) + '.');
-    var sub = [capital(count(plan.cards.length, 'card')) + '. ' + plan.cards.filter(function (c) { return c.role === 'known'; }).length + ' are facts the student knows.'];
+    var sub = [rehearsalCounts(plan)];
     // 2026-11-13: a known fact and its turnaround take turns as one; a known fact that is a new fact turned around is not used.
     var pairs = plan.pairs || [], held = plan.held || [];
     if (pairs.length) sub.push(capital(listed(pairs.map(function (p) { return word(p[0]) + ' and ' + word(p[1]); })))
@@ -2127,13 +2143,9 @@
       + (state.teachMissed === false ? ' · Extra help off' : ' · Teach after a miss')
       + (state.repeatMissed ? ' · Repeat missed at end' : '')
       + (state.factFamily ? ' · Fact families' : '')
-      + (state.readAloud ? ' · Hear problem' : '')
-      + (state.deviceVoice ? ' · Read aloud' : '')
+      + (state.readAloud ? ' · Read aloud' : '')
       + (state.includeWordProblems ? ' · Word stories' : '')
       + (state.includeStrategyHints ? ' · Strategy hints' : ''));
-    setText('size-note', (state.readAloud || state.deviceVoice)
-      ? 'About 260 KB. The file works offline and reads each problem aloud using the device voice.'
-      : 'About 260 KB. The file works offline and has no sound.');
   }
   function drawStep2() {
     var pick = chosen();
@@ -2154,7 +2166,6 @@
     if ($('f-read-aloud')) $('f-read-aloud').checked = !!state.readAloud;
     if ($('f-word-problems')) $('f-word-problems').checked = !!state.includeWordProblems;
     if ($('f-strategy-hints')) $('f-strategy-hints').checked = !!state.includeStrategyHints;
-    if ($('mp-device-voice')) $('mp-device-voice').checked = !!state.deviceVoice;
     drawKnown();
   }
   function stopAtStep2() {
@@ -2394,7 +2405,7 @@
       if (state.teachMissed === false) input.teachMissed = false;
       if (state.includeWordProblems) input.includeWordProblems = true;
       if (state.includeStrategyHints) input.includeStrategyHints = true;
-      if (state.deviceVoice === true) input.deviceVoice = true;
+      if (state.readAloud) input.deviceVoice = true;
       lesson = builder.lessonFromMathPractice(input);
       var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
       var pktOpts = { lesson: lesson, loader: activeLoader, title: state.title };
@@ -2402,7 +2413,6 @@
       if (state.readAloud) pktOpts.readAloud = true;
       if (state.includeWordProblems) pktOpts.includeWordProblems = true;
       if (state.includeStrategyHints) pktOpts.includeStrategyHints = true;
-      if (state.deviceVoice === true) pktOpts.deviceVoice = true;
       if (state.stationMode) pktOpts.stationMode = true;
       var homeLangs = cleanHomeLanguages(state.homeLanguages);
       if (homeLangs.length) pktOpts.homeLanguages = homeLangs;
@@ -2595,7 +2605,7 @@
   }
   function drawResult(result, pick, plan, lesson, edited) {
     show('making', false);
-    var cards = plan.cards.length, knownCards = plan.cards.filter(function (c) { return c.role === 'known'; }).length;
+    var cards = plan.cards.length;
     var activeFacts = edited ? plan.facts : pick.facts;
     var rows = [['Facts', pick.set ? pick.set.opName + ': ' + pick.set.name + '. ' + capital(count(activeFacts.length, 'fact')) + '.' : capital(count(activeFacts.length, 'fact')) + ': ' + activeFacts.map(word).join(', ') + '.']];
     if (plan.mode === 'ccc') {
@@ -2607,7 +2617,8 @@
         : '. Each one starts with the fact and its answer.')]);
     } else {
       rows.push(['How', plan.method + '. New ' + (plan.newFacts.length === 1 ? 'fact' : 'facts') + ': ' + listed(plan.newFacts.map(word)) + '. Known facts: ' + listed(plan.knownFacts.map(word)) + '.']);
-      rows.push(['Cards', capital(count(cards, 'card')) + '. ' + knownCards + ' are facts the student knows. ' + (plan.recallFirst
+      rows[0][0] = 'Starting set';
+      rows.push(['Cards', rehearsalCounts(plan) + ' ' + (plan.recallFirst
         ? 'Each new fact is asked 4 times, with answers hidden first on every card.'
         : 'Each new fact is asked 4 times, and shown with its answer the first time.')]);
     }
@@ -3865,7 +3876,7 @@
       recallFirst: !!raw.recallFirst,
       factFamily: !!raw.factFamily,
       allowExtended: !!raw.allowExtended,
-      readAloud: !!raw.readAloud,
+      readAloud: raw.readAloud === true || raw.deviceVoice === true,
       teachMissed: raw.teachMissed === false ? false : true,
       repeatMissed: !!raw.repeatMissed,
       stationMode: !!raw.stationMode,
@@ -4185,6 +4196,9 @@
     fresh.recallFirst = !!recallFirst;
     fresh.teachMissed = typeof got.teachMissed === 'boolean' ? got.teachMissed : state.teachMissed !== false;
     fresh.repeatMissed = !!got.repeatMissed;
+    fresh.readAloud = !!(extraReopen && extraReopen.readAloud);
+    fresh.includeWordProblems = !!(extraReopen && extraReopen.includeWordProblems);
+    fresh.includeStrategyHints = !!(extraReopen && extraReopen.includeStrategyHints);
     if (extraReopen && extraReopen.stationMode) fresh.stationMode = true;
     if (extraReopen && Array.isArray(extraReopen.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(extraReopen.homeLanguages);
     if (extraReopen && extraReopen.bilingualGlossary && typeof extraReopen.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(extraReopen.bilingualGlossary);
@@ -4229,6 +4243,11 @@
     var extraReopen = { stationMode: false, homeLanguages: [] };
     try {
       var parts = window.AlloPacketVerify && typeof window.AlloPacketVerify.readParts === 'function' ? window.AlloPacketVerify.readParts(text) : null;
+      if (parts && parts.lesson && parts.lesson.mode !== 'probe') {
+        extraReopen.readAloud = parts.lesson.deviceVoice === true || parts.lesson.readAloud === true;
+        extraReopen.includeWordProblems = parts.lesson.includeWordProblems === true;
+        extraReopen.includeStrategyHints = parts.lesson.includeStrategyHints === true;
+      }
       var block = parts && parts.lesson && Array.isArray(parts.lesson.blocks) ? parts.lesson.blocks[0] : null;
       if (block && Array.isArray(block.items) && block.items.length) {
         recallFirst = block.items.every(function (it) { return it && it.study === false; });
@@ -4492,10 +4511,10 @@
     state.title = draftTitle || 'Follow-up math fact practice';
     state.teachMissed = draft.teachMissed === false ? false : true;
     state.repeatMissed = draft.repeatMissed === false ? false : true;
-    state.deviceVoice = draft.deviceVoice === true;
+    state.readAloud = draft.deviceVoice === true || draft.readAloud === true;
     if ($('f-teach-missed')) $('f-teach-missed').checked = state.teachMissed;
     if ($('f-repeat-missed')) $('f-repeat-missed').checked = state.repeatMissed;
-    if ($('mp-device-voice')) $('mp-device-voice').checked = state.deviceVoice;
+    if ($('f-read-aloud')) $('f-read-aloud').checked = state.readAloud;
     showMathHelp();
     if (Array.isArray(draft.homeLanguages) && draft.homeLanguages.length) {
       state.homeLanguages = cleanHomeLanguages(draft.homeLanguages);
@@ -4659,7 +4678,6 @@
     if ($('f-read-aloud')) $('f-read-aloud').addEventListener('change', function () { state.readAloud = this.checked; showMathHelp(); remember(); });
     if ($('f-word-problems')) $('f-word-problems').addEventListener('change', function () { state.includeWordProblems = this.checked; showMathHelp(); remember(); if (step === 3) makeSoon(30); });
     if ($('f-strategy-hints')) $('f-strategy-hints').addEventListener('change', function () { state.includeStrategyHints = this.checked; showMathHelp(); remember(); if (step === 3) makeSoon(30); });
-    if ($('mp-device-voice')) $('mp-device-voice').addEventListener('change', function () { state.deviceVoice = this.checked; showMathHelp(); remember(); });
     if ($('f-allow-extended')) $('f-allow-extended').addEventListener('change', function () {
       state.allowExtended = this.checked;
       if (this.parentNode) this.parentNode.classList.toggle('is-on', this.checked);

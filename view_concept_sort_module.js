@@ -1648,7 +1648,7 @@ function ConceptSortView(props) {
     "data-concept-sort-open-offline": "true",
     disabled: !playableCats.length || !playableItems.length,
     onClick: handleOpenOfflineConceptSort,
-    title: "Open in AlloFlow Packets to build a zero-AI offline student Concept Sort (.html) file",
+    title: _conceptSortText(t, 'concept_sort.open_offline_packet_title', 'Open in AlloFlow Packets to build a zero-AI offline student Concept Sort (.html) file'),
     className: "no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
   }, /*#__PURE__*/React.createElement("span", null, "Offline Sort Packet"), /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"

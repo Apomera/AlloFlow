@@ -333,52 +333,150 @@
     }).join('\n');
   }
 
-  function formatMentorText(list) {
-    return (Array.isArray(list) ? list : []).map(function (m) {
-      if (!m || typeof m !== 'object' || !m.text) return '';
-      return (m.role || 'Part') + ' | ' + m.text;
-    }).filter(Boolean).join('\n');
+  // Keep the same structured fields in the editor, saved draft and student packet.
+  // Rebuilding one list never edits the source template or resets the other lists.
+  var writingGroups = {
+    combine: { key: 'combineWarmup', name: 'Sentence pair', limit: 3, fields: [
+      ['a', 'First sentence', 140], ['b', 'Second sentence', 140],
+      ['cue', 'Joining words (optional)', 40], ['model', 'Sample combined sentence (optional)', 240],
+    ] },
+    mentor: { key: 'mentorText', name: 'Model sentence', limit: 6, fields: [
+      ['role', 'Role', 32], ['text', 'Sentence', 220],
+    ] },
+    planner: { key: 'plannerFields', name: 'Planning prompt', limit: 5, fields: [
+      ['label', 'Prompt', 48], ['placeholder', 'Hint (optional)', 120],
+    ] },
+    checks: { key: 'checks', name: 'Feature', limit: 5, fields: [
+      ['label', 'Writing feature', 120], ['weakPass', 'In the first draft'], ['strongPass', 'In the revision'],
+    ] },
+  };
+
+  function drawWritingGroup(id, focus) {
+    var group = writingGroups[id];
+    var host = $('f-tw-' + id);
+    var owner = id === 'checks' ? state.write.exemplar : state.write;
+    var rows = Array.isArray(owner[group.key]) ? owner[group.key] : [];
+    host.textContent = '';
+    function changeList(list, next) {
+      owner[group.key] = list;
+      drawWritingGroup(id, next);
+      remember();
+      updateWritingStatus();
+    }
+    rows.forEach(function (row, i) {
+      var source = typeof row === 'string' ? { label: row } : row || {};
+      var card = el('fieldset');
+      var name = group.name + ' ' + (i + 1);
+      card.appendChild(el('legend', '', name));
+      group.fields.forEach(function (field) {
+        var key = field[0], limit = field[2];
+        var control = el(limit > 100 ? 'textarea' : 'input');
+        control.id = host.id + '-' + i + '-' + key;
+        var label = el('label', '', field[1]);
+        label.htmlFor = control.id;
+        if (limit) {
+          var box = el('div', 'field');
+          if (limit > 100) control.rows = 2;
+          else control.type = 'text';
+          control.maxLength = limit;
+          control.value = source[key] || '';
+          box.appendChild(label);
+          box.appendChild(control);
+          card.appendChild(box);
+        } else {
+          label.className = 'tw-include';
+          control.type = 'checkbox';
+          control.checked = !!source[key];
+          label.insertBefore(control, label.firstChild);
+          card.appendChild(label);
+        }
+        control.addEventListener(limit ? 'input' : 'change', function () {
+          // A shallow copy avoids changing the template when a teacher edits a row.
+          rows[i] = Object.assign({}, typeof rows[i] === 'string' ? source : rows[i]);
+          rows[i][key] = limit ? control.value : control.checked;
+          owner[group.key] = rows;
+          remember();
+          updateWritingStatus();
+        });
+      });
+      var remove = el('button', 'btn', 'Remove ' + name.toLowerCase());
+      remove.type = 'button';
+      remove.addEventListener('click', function () {
+        changeList(rows.filter(function (_, k) { return k !== i; }), i);
+      });
+      card.appendChild(remove);
+      host.appendChild(card);
+    });
+    var add = el('button', 'btn', 'Add ' + group.name.toLowerCase());
+    add.type = 'button';
+    add.disabled = rows.length >= group.limit;
+    add.addEventListener('click', function () {
+      if (rows.length < group.limit) changeList(rows.concat([{}]), rows.length);
+    });
+    host.appendChild(add);
+    setText('tw-total-' + id, '(' + rows.length + ')');
+    if (typeof focus === 'number') {
+      var input = $(host.id + '-' + focus + '-' + group.fields[0][0]);
+      (input || add).focus();
+    }
   }
 
-  function parseMentorText(text) {
-    return splitLines(text).slice(0, 8).map(function (line) {
-      var idx = line.indexOf('|');
-      if (idx > 0) return { role: line.slice(0, idx).trim().slice(0, 32) || 'Part', text: line.slice(idx + 1).trim().slice(0, 220) };
-      return { role: 'Model', text: line.slice(0, 220) };
-    }).filter(function (m) { return !!m.text; });
+  function writingProblem() {
+    var w = state.write;
+    if (!w || w.skipExtras) return null;
+    function issue(field, text) { return { id: 'f-tw-' + field, message: text }; }
+    var ex = w.exemplar || {};
+    var first = !!String(ex.weak || '').trim(), last = !!String(ex.strong || '').trim();
+    if (first !== last || (!first && ((ex.weakNotes || []).length || (ex.strongNotes || []).length))) {
+      return issue(first ? 'ex-strong' : 'ex-weak', 'Add both drafts for comparison, or clear both drafts and their notes.');
+    }
+    function tooLong(list, count, length) {
+      return Array.isArray(list) && (list.length > count || list.some(function (v) { return String(v).length > length; }));
+    }
+    if (tooLong(ex.weakNotes, 4, 160)) return issue('ex-weak-notes', 'Use up to four first-draft notes of 160 characters each.');
+    if (tooLong(ex.strongNotes, 4, 160)) return issue('ex-strong-notes', 'Use up to four revision notes of 160 characters each.');
+    if (tooLong(w.transitionBank, 12, 40)) return issue('transitions', 'Use up to 12 linking phrases of 40 characters each.');
+    var ids = ['combine', 'mentor', 'planner'];
+    for (var i = 0; i < ids.length; i++) {
+      var group = writingGroups[ids[i]], rows = w[group.key] || [];
+      for (var j = 0; j < rows.length; j++) {
+        var row = rows[j];
+        if (!row || typeof row === 'string' || !group.fields.some(function (f) { return String(row[f[0]] || '').trim(); })) continue;
+        for (var k = 0; k < (ids[i] === 'planner' ? 1 : 2); k++) {
+          var field = group.fields[k];
+          if (!String(row[field[0]] || '').trim()) {
+            return issue(ids[i] + '-' + j + '-' + field[0], group.name + ' ' + (j + 1) + ' needs a ' + field[1].toLowerCase() + '. Complete or remove this row.');
+          }
+        }
+      }
+    }
+    return null;
   }
 
-  function formatPlannerFields(list) {
-    return (Array.isArray(list) ? list : []).map(function (pf) {
-      if (!pf) return '';
-      if (typeof pf === 'string') return pf;
-      return pf.label ? (pf.placeholder ? (pf.label + ' | ' + pf.placeholder) : pf.label) : '';
-    }).filter(Boolean).join('\n');
-  }
-
-  function parsePlannerFields(text) {
-    return splitLines(text).slice(0, 5).map(function (line, i) {
-      var idx = line.indexOf('|');
-      if (idx > 0) return { id: 'p' + (i + 1), label: line.slice(0, idx).trim().slice(0, 48), placeholder: line.slice(idx + 1).trim().slice(0, 120) };
-      return { id: 'p' + (i + 1), label: line.slice(0, 48), placeholder: '' };
-    }).filter(function (pf) { return !!pf.label; });
-  }
-
-  function formatCombineWarmup(list) {
-    return (Array.isArray(list) ? list : []).map(function (cw) {
-      if (!cw || typeof cw !== 'object' || !cw.a || !cw.b) return '';
-      return [cw.a, cw.b, cw.cue || 'because / while', cw.model || ''].join(' | ');
-    }).filter(Boolean).join('\n');
-  }
-
-  function parseCombineWarmup(text) {
-    return splitLines(text).slice(0, 3).map(function (line) {
-      var parts = line.split('|').map(function (p) { return p.trim(); });
-      var a = (parts[0] || '').slice(0, 140);
-      var b = (parts[1] || '').slice(0, 140);
-      if (!a || !b) return null;
-      return { a: a, b: b, cue: (parts[2] || 'because / while / and').slice(0, 40), model: (parts[3] || '').slice(0, 240) };
-    }).filter(Boolean);
+  function updateWritingStatus() {
+    var edit = $('tw-extras-edit');
+    if (!edit) return;
+    edit.hidden = !!state.write.skipExtras;
+    var previous = edit.querySelector('[aria-invalid="true"]');
+    if (previous) {
+      previous.removeAttribute('aria-invalid');
+      if (previous.dataset.help) previous.setAttribute('aria-describedby', previous.dataset.help);
+      else previous.removeAttribute('aria-describedby');
+      delete previous.dataset.help;
+    }
+    var issue = writingProblem();
+    var note = $('tw-support-problem');
+    note.hidden = !issue;
+    note.textContent = issue ? issue.message : '';
+    if (issue && $(issue.id)) {
+      var target = $(issue.id);
+      target.setAttribute('aria-invalid', 'true');
+      target.dataset.help = target.getAttribute('aria-describedby') || '';
+      target.setAttribute('aria-describedby', ('tw-support-problem ' + target.dataset.help).trim());
+    }
+    var status = edit.hidden ? 'Extra supports are off. Your frames, starters and word bank stay in the packet.'
+      : 'Open a section to review or change what students will see.';
+    if ($('tw-extras-status').textContent !== status) setText('tw-extras-status', status);
   }
 
   function cloneExemplar(ex) {
@@ -390,48 +488,6 @@
       strongNotes: Array.isArray(ex.strongNotes) ? ex.strongNotes.slice(0, 4) : [],
       checks: Array.isArray(ex.checks) ? ex.checks.slice(0, 5).map(function (c) { return { label: c.label, weakPass: !!c.weakPass, strongPass: c.strongPass !== false }; }) : [],
     };
-  }
-
-  function renderExemplarPreview() {
-    var host = $('tw-exemplar-preview');
-    if (!host || !state || !state.write) return;
-    host.textContent = '';
-    var ex = state.write.exemplar;
-    if (!ex || (!ex.weak && !ex.strong)) {
-      host.appendChild(el('p', 'hint', 'Add a Weak Draft and Strong Exemplar below to show students a side-by-side annotated comparison.'));
-      return;
-    }
-    var weakCard = el('div', 'template-card');
-    weakCard.setAttribute('data-choice-ex-weak', '1');
-    weakCard.appendChild(el('span', 'template-tag', '\u2717 NEEDS REVISION (Weak Draft)'));
-    weakCard.appendChild(el('p', '', ex.weak || '(Add a weak draft)'));
-    if (Array.isArray(ex.weakNotes) && ex.weakNotes.length) {
-      var wu = el('ul', '');
-      ex.weakNotes.forEach(function (n) { wu.appendChild(el('li', '', n)); });
-      weakCard.appendChild(wu);
-    }
-    var strongCard = el('div', 'template-card');
-    strongCard.setAttribute('data-choice-ex-strong', '1');
-    strongCard.appendChild(el('span', 'template-tag', '\u2713 STRONG MODEL (Exemplar)'));
-    strongCard.appendChild(el('p', '', ex.strong || '(Add a strong exemplar)'));
-    if (Array.isArray(ex.strongNotes) && ex.strongNotes.length) {
-      var su = el('ul', '');
-      ex.strongNotes.forEach(function (n) { su.appendChild(el('li', '', n)); });
-      strongCard.appendChild(su);
-    }
-    host.appendChild(weakCard);
-    host.appendChild(strongCard);
-    if (Array.isArray(ex.checks) && ex.checks.length) {
-      var ckBox = el('div', 'template-card');
-      ckBox.setAttribute('data-choice-ex-checks', '1');
-      ckBox.appendChild(el('span', 'template-tag', 'Deterministic Structural Checklist'));
-      var cu = el('ul', '');
-      ex.checks.forEach(function (c) {
-        cu.appendChild(el('li', '', c.label + ' — Weak: ' + (c.weakPass ? '\u2713' : '\u2717') + ' | Strong: ' + (c.strongPass ? '\u2713' : '\u2717')));
-      });
-      ckBox.appendChild(cu);
-      host.appendChild(ckBox);
-    }
   }
 
   function defaultStateFromTemplates() {
@@ -779,6 +835,15 @@
         starters: splitLines(state.write.startersText),
         checklist: splitLines(state.write.checklistText),
       };
+      if (state.write.skipExtras) {
+        item.hint = '';
+        item.workedExample = '';
+        item.transitionBank = [];
+        item.mentorText = [];
+        item.plannerFields = [];
+        item.combineWarmup = [];
+        item.exemplar = null;
+      }
     } else {
       var pathways = [];
       if (state.choice.enabled.concept_sort) {
@@ -901,6 +966,8 @@
     } else if (act === 'tiered_writing') {
       if (!String(state.write.prompt || '').trim()) return 'Enter a writing prompt.';
       if (!splitLines(state.write.framesText).length) return 'Enter at least 1 Level 1 sentence frame.';
+      var problem = writingProblem();
+      if (problem) return problem.message;
     } else if (act === 'choice_board') {
       if (state.choice.enabled.concept_sort && state.choice.sort) {
         var cbCats = parseCategoriesText(state.choice.sort.catsText);
@@ -1163,16 +1230,20 @@
     $('f-tw-frames').value = state.write.framesText || '';
     $('f-tw-starters').value = state.write.startersText || '';
     $('f-tw-checklist').value = state.write.checklistText || '';
-    if ($('f-tw-transitions')) $('f-tw-transitions').value = (Array.isArray(state.write.transitionBank) ? state.write.transitionBank : []).join(', ');
-    if ($('f-tw-mentor')) $('f-tw-mentor').value = formatMentorText(state.write.mentorText);
-    if ($('f-tw-planner')) $('f-tw-planner').value = formatPlannerFields(state.write.plannerFields);
-    if ($('f-tw-combine')) $('f-tw-combine').value = formatCombineWarmup(state.write.combineWarmup);
-    var exObj = state.write.exemplar || { weak: '', weakNotes: [], strong: '', strongNotes: [], checks: [] };
-    if ($('f-tw-ex-weak')) $('f-tw-ex-weak').value = exObj.weak || '';
-    if ($('f-tw-ex-strong')) $('f-tw-ex-strong').value = exObj.strong || '';
-    if ($('f-tw-ex-weak-notes')) $('f-tw-ex-weak-notes').value = (exObj.weakNotes || []).join('\n');
-    if ($('f-tw-ex-strong-notes')) $('f-tw-ex-strong-notes').value = (exObj.strongNotes || []).join('\n');
-    renderExemplarPreview();
+    if ($('f-tw-extras') && state.activity === 'tiered_writing') {
+      var w = state.write;
+      $('f-tw-extras').checked = !w.skipExtras;
+      $('f-tw-hint').value = w.hint || '';
+      $('f-tw-example').value = w.workedExample || '';
+      $('f-tw-transitions').value = (w.transitionBank || []).join('\n');
+      var ex = w.exemplar || (w.exemplar = cloneExemplar(null));
+      $('f-tw-ex-weak').value = ex.weak || '';
+      $('f-tw-ex-strong').value = ex.strong || '';
+      $('f-tw-ex-weak-notes').value = (ex.weakNotes || []).join('\n');
+      $('f-tw-ex-strong-notes').value = (ex.strongNotes || []).join('\n');
+      Object.keys(writingGroups).forEach(function (id) { drawWritingGroup(id); });
+      updateWritingStatus();
+    }
 
     $('f-cb-topic').value = state.choice.topic || '';
     $('f-cb-goal').value = state.choice.goal || '';
@@ -3097,7 +3168,16 @@
     if (next === 3) {
       var problem = validateStep2();
       setText('step-2-problem', problem);
-      if (problem) return;
+      if (problem) {
+        if (step !== 2) gotoStep(2, false);
+        var issue = state.activity === 'tiered_writing' && writingProblem();
+        if (issue && issue.message === problem && $(issue.id)) {
+          var details = $(issue.id).closest('details');
+          if (details) details.open = true;
+          $(issue.id).focus();
+        }
+        return;
+      }
     }
     step = next;
     syncQrSwitch();
@@ -3425,15 +3505,20 @@
     bindInput('f-tw-frames', function (v) { state.write.framesText = v; });
     bindInput('f-tw-starters', function (v) { state.write.startersText = v; });
     bindInput('f-tw-checklist', function (v) { state.write.checklistText = v; });
-    if ($('f-tw-transitions')) bindInput('f-tw-transitions', function (v) { state.write.transitionBank = splitComma(v); });
-    if ($('f-tw-mentor')) bindInput('f-tw-mentor', function (v) { state.write.mentorText = parseMentorText(v); });
-    if ($('f-tw-planner')) bindInput('f-tw-planner', function (v) { state.write.plannerFields = parsePlannerFields(v); });
-    if ($('f-tw-combine')) bindInput('f-tw-combine', function (v) { state.write.combineWarmup = parseCombineWarmup(v); });
-    var ensureEx = function () { if (!state.write.exemplar) state.write.exemplar = { weak: '', weakNotes: [], strong: '', strongNotes: [], checks: [] }; return state.write.exemplar; };
-    if ($('f-tw-ex-weak')) bindInput('f-tw-ex-weak', function (v) { ensureEx().weak = v.slice(0, 600); renderExemplarPreview(); });
-    if ($('f-tw-ex-strong')) bindInput('f-tw-ex-strong', function (v) { ensureEx().strong = v.slice(0, 900); renderExemplarPreview(); });
-    if ($('f-tw-ex-weak-notes')) bindInput('f-tw-ex-weak-notes', function (v) { ensureEx().weakNotes = splitLines(v).slice(0, 4); renderExemplarPreview(); });
-    if ($('f-tw-ex-strong-notes')) bindInput('f-tw-ex-strong-notes', function (v) { ensureEx().strongNotes = splitLines(v).slice(0, 4); renderExemplarPreview(); });
+    if ($('f-tw-extras')) {
+      $('f-tw-extras').addEventListener('change', function () {
+        state.write.skipExtras = !this.checked;
+        updateWritingStatus();
+        remember();
+      });
+      bindInput('f-tw-hint', function (v) { state.write.hint = v; });
+      bindInput('f-tw-example', function (v) { state.write.workedExample = v; });
+      bindInput('f-tw-transitions', function (v) { state.write.transitionBank = splitLines(v); updateWritingStatus(); });
+      ['weak', 'strong'].forEach(function (key) {
+        bindInput('f-tw-ex-' + key, function (v) { state.write.exemplar[key] = v; updateWritingStatus(); });
+        bindInput('f-tw-ex-' + key + '-notes', function (v) { state.write.exemplar[key + 'Notes'] = splitLines(v); updateWritingStatus(); });
+      });
+    }
 
     bindInput('f-cb-topic', function (v) { state.choice.topic = v; });
     bindInput('f-cb-goal', function (v) { state.choice.goal = v; });
@@ -3873,7 +3958,7 @@
     }
     var loadedCustomSort = false;
     var loadedCustomLabel = '';
-    if (startWritingStudio && !startFrames && !startStarters && !startBank) {
+    if (startWritingStudio && !startFrames && !startStarters && !startBank && !startPrompt && !startTopic) {
       var writingTpl = builder.templateById('write_35_opinion_oreo') || builder.templateById('ela_claim_evidence_write');
       if (writingTpl) applyTemplate(writingTpl);
       else state.activity = 'tiered_writing';
@@ -3908,18 +3993,21 @@
       state.seq.stepsText = startSteps;
       loadedCustomSort = true;
       loadedCustomLabel = 'Sequence Order';
-    } else if ((startFrames || startStarters || startBank) && (!startAct || startAct === 'tiered_writing')) {
+    } else if ((startFrames || startStarters || startBank || (startAct === 'tiered_writing' && (startPrompt || startTopic))) && (!startAct || startAct === 'tiered_writing')) {
       state.activity = 'tiered_writing';
       state.templateId = '';
-      if (startTopic) {
-        state.title = startTopic;
-        state.write.topic = startTopic;
-      }
-      if (startPrompt) state.write.prompt = startPrompt;
-      else if (startTopic) state.write.prompt = 'Write your response about ' + startTopic + ' using the sentence frames and word bank.';
-      if (startFrames) state.write.framesText = startFrames;
-      if (startStarters) state.write.startersText = startStarters;
-      if (startBank) state.write.bankText = startBank;
+      // A new topic supplied by another maker must not borrow the previous topic's
+      // reading passage, hints or worked answers. Teachers can still review the extras.
+      state.title = startTopic || 'Writing response';
+      state.write.topic = state.title;
+      state.write.prompt = startPrompt || (startTopic ? 'Write about ' + startTopic + '. Give a detail to support your idea.' : 'Write a response using the words or sentence starters.');
+      state.write.passageTitle = '';
+      state.write.passage = '';
+      state.write.skipExtras = true;
+      state.write.framesText = startFrames || 'One key idea is ___.\nThis matters because ___.';
+      state.write.startersText = startStarters || 'One important detail is...\nThis shows...';
+      state.write.bankText = startBank || '';
+      state.write.checklistText = 'I answered the question.\nI included a detail.\nI reread my response.';
       loadedCustomSort = true;
       loadedCustomLabel = 'Tiered Writing';
     }

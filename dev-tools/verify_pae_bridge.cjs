@@ -60,6 +60,46 @@ const host = http.createServer((req, res) => {
   byteCount += bytes.byteLength;
   res.end(bytes);
 });
+
+// Follow a station link from the guide and reopen the actual download offline.
+// A learner may take the HTML file away from the kit, without its audio folders.
+async function checkPausedPractice(page, courseUrl) {
+  const byId = id => page.locator('#' + id);
+  await page.goto(courseUrl + '?lang=en&shared=1#tab=diagnostic', { waitUntil: 'commit' });
+  await page.waitForURL(url => url.pathname.endsWith('/pae-library.html') && url.hash === '#tab=diagnostic');
+  await byId('pae-end-visit').waitFor();
+  await byId('diag-start-a').click();
+  await byId('diag-submit').click();
+  await byId('diag-incomplete').waitFor();
+  assert.equal(await byId('diag-results').isVisible(), false);
+  for (let n = 1; n <= 5; n++) {
+    await page.locator('#diag-choices input[value="1"]').check();
+    if (n < 5) await byId('diag-next').click();
+  }
+  await byId('diag-cancel').click();
+  await byId('pae-return-guided').click();
+  await byId('private-leave').waitFor();
+  assert.equal(await byId('include-private-text').isChecked(), false);
+  const [copy] = await Promise.all([page.waitForEvent('download'), byId('confirm-private-file').click()]);
+  assert.match(copy.suggestedFilename(), /\.html$/);
+  // Playwright assigns a random filename with no extension. Give this test's
+  // copy an HTML extension so the browser can open it as a local page.
+  const raw = await copy.path();
+  const file = raw + '.html';
+  fs.copyFileSync(raw, file, fs.constants.COPYFILE_EXCL);
+  try {
+    await page.goto(pathToFileURL(file).href);
+    await page.locator('#check-resume-actions button').click();
+    assert.equal(await byId('diag-q-pos').innerText(), 'Question 6 of 15');
+    assert.equal(await byId('diag-results').isVisible(), false);
+    await byId('diag-prev').click();
+    assert.equal(await page.locator('#diag-choices input:checked').inputValue(), '1');
+  } finally {
+    fs.unlinkSync(file);
+  }
+  console.log('PASS offline private copy resumed at question six without a partial score');
+}
+
 async function run(base) {
   const browser = await agent.launch({ headless: true });
   const errors = [];
@@ -212,6 +252,15 @@ async function run(base) {
       await library.locator('#more-tools-offline > summary').click();
       const remove = library.locator('#pae-offline-clear-btn');
       assert.equal(await remove.isVisible(), false);
+      const digitalSkills = library.locator('[data-offline-track="diglit"]');
+      // A learner choosing on a metered connection needs both sizes before opting in.
+      const downloadMb = async button => {
+        const match = (await button.innerText()).match(/~(\d+) MB/);
+        assert.ok(match, 'Show an estimated download size on the first visit');
+        return Number(match[1]);
+      };
+      const trackMb = await downloadMb(digitalSkills);
+      assert.ok(trackMb > 0 && trackMb < await downloadMb(library.locator('#pae-offline-save-btn')));
       assert.equal(await library.evaluate(async () => !!await navigator.serviceWorker.getRegistration()), false);
       await page.bringToFront();
       await click('download:library');
@@ -335,6 +384,33 @@ async function run(base) {
         list => list.every(el => el.hidden)), true);
       // A loaner clears automatic return to the last user, not their work.
       assert.equal(await saved(), undefined);
+      // A learner takes only one track home. Reopening offline must verify
+      // that selection, without reporting the rest of the library as missing.
+      await digitalSkills.click();
+      await library.locator('[data-saved-track="diglit"]').waitFor();
+      await offline(true);
+      try {
+        await library.reload({ waitUntil: 'domcontentloaded' });
+        if (!await library.locator('#more-tools-offline').evaluate(el => el.open)) {
+          await library.locator('#more-tools-offline > summary').click();
+        }
+        const verify = library.locator('#pae-offline-verify-btn');
+        await verify.click();
+        const verified = library.locator('#pae-offline-status.is-ready').filter({ hasText: 'Verified' });
+        const result = await verified.innerText();
+        assert.match(result, /Digital Skills/);
+        const counts = result.match(/\((\d+) \/ (\d+)\)/);
+        assert.ok(counts && Number(counts[1]) > 0 && counts[1] === counts[2], result);
+        assert.equal(await page.locator('#library-badge').isVisible(), false);
+        let confirmation;
+        library.once('dialog', dialog => { confirmation = dialog.message(); return dialog.dismiss(); });
+        await library.locator('[data-remove-track="diglit"]').click();
+        assert.match(confirmation || '', /all languages.*Digital Skills/);
+        assert.equal(await digitalSkills.getAttribute('aria-pressed'), 'true');
+        console.log('PASS smaller download estimate, offline verification and cancelled removal', result);
+      } finally {
+        await offline(false);
+      }
       assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).progress, personalKey), original);
       await library.close();
       assert.deepEqual(errors, []);
@@ -352,7 +428,12 @@ async function run(base) {
     await click('language:en');
     await screen('goal');
     await shot('goals');
+    // The six goal previews are available before touching Listen. Quiet mode
+    // hides them without starting a profile or changing the selected goal.
+    assert.equal(await page.locator('.goal-preview:visible').count(), model.goals.length);
+    await click('quiet');
     assert.equal(await page.locator('.goal-preview:visible').count(), 0);
+    await click('quiet');
     await click('listen');
     await click('hear-goal:drive');
     await page.waitForFunction(() => window.played.some(url => url.endsWith('/pae_bridge_audio/drive.mp3')));
@@ -388,7 +469,13 @@ async function run(base) {
     assert.equal(await page.locator('#caption').isVisible(), true);
     await complete(true);
     await shot('complete');
-    if (!filePreview) assert.equal(await page.locator('.invite').innerText(), data.ui.en.offlineInvite);
+    if (!filePreview) {
+      const invite = page.locator('.invite');
+      const mb = Math.ceil(data.sizes.en.guided / 100000) / 10;
+      assert.equal((await invite.innerText()).replace(/\s+/g, ' ').trim(), data.ui.en.offlineInvite + ' ~' + mb + ' MB');
+      const bounds = await invite.boundingBox();
+      assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= compact.height, 'Offer saving before scrolling');
+    }
     assert.ok((await page.locator('main').innerText()).includes(data.ui.en.reviewLater));
     await click('record');
     await shot('record');
@@ -447,7 +534,10 @@ async function run(base) {
       await click('offline');
       assert.equal(await status(), data.ui.ar.kitHelp);
       assert.equal(await page.locator('[data-download]').count(), 0);
+      const libraryQuery = async () => new URL(await page.locator('a.library').first().getAttribute('href'), courseUrl).searchParams;
+      assert.equal((await libraryQuery()).get('quiet'), '1');
       await page.locator('#audio-test-quiet button').click();
+      assert.equal((await libraryQuery()).has('quiet'), false);
       await checkSavedSound('ar', false);
       assert.equal(await page.evaluate(() => navigator.serviceWorker?.controller || null), null);
       await page.locator('a.library').first().click();
@@ -461,6 +551,7 @@ async function run(base) {
       await page.locator('#pae-return-guided').click();
       await screen('home');
       assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+      await checkPausedPractice(page, courseUrl);
       assert.equal(byteCount, 0);
       console.log('PASS extracted file preview, audio and library, no server requests');
     }

@@ -65,7 +65,7 @@ describe('Typing Practice interaction and reflow refinements', () => {
   });
 
   it('provides stable accessible names for every routed view', () => {
-    const label = Function('return (' + extractFunction('typingPracticeViewLabel') + ')')();
+    const label = Function('__alloTPT', 'return (' + extractFunction('typingPracticeViewLabel') + ')')((key, fallback) => fallback);
     expect(label('menu')).toBe('Typing Practice home');
     expect(label('drill-intro')).toBe('Drill preparation');
     expect(label('summary')).toBe('Typing session summary');
@@ -76,9 +76,9 @@ describe('Typing Practice interaction and reflow refinements', () => {
 
   it('restores navigation focus without stealing active-drill input', () => {
     expect(source).toContain('var viewRegionRef = useRef(null)');
-    expect(source).toContain("if (state.view === 'drill' || state.view === 'battle') return;");
+    expect(source).toContain("if (state.view === 'drill' || state.view === 'battle' || (state.view === 'settings' && settingsGroup[0])) return;");
     expect(source).toContain('region.focus({ preventScroll: true })');
-    expect(source).toContain("'aria-label': typingPracticeViewLabel(state.view)");
+    expect(source).toContain("'aria-label': typingPracticeViewLabel(state.view, tpTextAiOn)");
     expect(source).toContain("className: 'tp-view-shell'");
   });
 
@@ -133,8 +133,10 @@ describe('Typing Practice interaction and reflow refinements', () => {
   });
 
   it('keeps custom-drill validation persistent and programmatically connected', () => {
-    expect(source).toContain("var customDraftStatus = atCapacity");
-    expect(source).toContain("? 'Library full. Delete a saved drill before adding another.'");
+    expect(source).toContain('var customDraftStatus = !isValidDraft');
+    expect(source).toContain('All five slots are in use. You can still practice once.');
+    expect(source).toMatch(/id: 'tp-custom-once',\s*disabled: !isValidDraft,/);
+    expect(source).toMatch(/id: 'tp-custom-save',\s*disabled: !isValidDraft \|\| atCapacity,/);
     expect(source).not.toContain('(atCapacity && !isValidDraft)');
     expect(source).toContain("'aria-describedby': 'tp-custom-text-count tp-custom-text-status'");
     expect(source).toContain("'aria-invalid': showDraftError ? 'true' : 'false'");

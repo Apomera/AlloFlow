@@ -31,7 +31,20 @@
   margin-bottom: 8px;
 }
 
-.suite-filter-btn[aria-pressed="true"] {
+.suite-filter-btn { position: relative; }
+.suite-filter-btn[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: .36rem;
+  width: .61rem;
+  height: .36rem;
+  border: solid currentColor;
+  border-width: 0 0 .15rem .15rem;
+  transform: translateY(-.08rem) rotate(-45deg);
+}
+
+/* Keep the selected label readable when the pointer stays on the filter. */
+.btn.suite-filter-btn[aria-pressed="true"] {
   background: var(--accent, #1d4ed8);
   color: var(--on-accent, #ffffff);
   border-color: var(--accent, #1d4ed8);
@@ -301,7 +314,7 @@
     background: Canvas;
     color: CanvasText;
   }
-  .suite-filter-btn[aria-pressed="true"] {
+  .btn.suite-filter-btn[aria-pressed="true"] {
     background: Highlight;
     color: HighlightText;
     border-color: Highlight;
@@ -360,7 +373,7 @@
 :root[data-udl-hc="1"] .suite-hero,
 :root[data-udl-hc="1"] .suite-card,
 :root[data-udl-hc="1"] .suite-builder,
-:root[data-udl-hc="1"] .suite-filter-btn,
+:root[data-udl-hc="1"] .suite-filter-btn:not([aria-pressed="true"]),
 :root[data-udl-hc="1"] .suite-badge {
   background: #000000;
   color: #ffffff;
@@ -370,7 +383,7 @@
 .suite-filter-btn:focus-visible,
 a:focus-visible,
 button:focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--accent, #1d4ed8);
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {

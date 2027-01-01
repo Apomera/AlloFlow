@@ -10,6 +10,7 @@ const { writeGeneratedFile } = require('./write_generated_file.cjs');
 
 const root = path.resolve(__dirname, '..');
 const { buildBridge, buildExtraLibraryAudioMap } = require('./pae-study/bridge/build.cjs');
+const { questionSupport } = require('./pae-study/question_readings.cjs');
 const source = name => fs.readFileSync(path.join(__dirname, 'pae-study', name), 'utf8').replace(/\r\n/g, '\n');
 const digest = (data, encoding = 'hex') => createHash('sha256').update(data).digest(encoding);
 
@@ -67,6 +68,7 @@ function loadVerifiedPacks(manifest, list) {
         difficulty,
         learningObjectiveLabel,
         prompt,
+        ...questionSupport(itemId, prompt),
         choices,
         answerIndex,
         rationale,
@@ -86,20 +88,15 @@ function validateCivics(civics) {
   }
   const ids = new Set();
   const questions = new Set();
-  let core6520 = 0;
   for (const row of civics) {
     if (!row || typeof row !== 'object' ||
         !Number.isInteger(row.id) || row.id < 1 || row.id > 128 ||
         ids.has(row.id) || !row.q || questions.has(row.q) || !row.a || !row.topic ||
-        typeof row.is6520 !== 'boolean') {
+        'is6520' in row) {
       throw Error('Invalid civics prompt entry ' + JSON.stringify(row && row.id));
     }
     ids.add(row.id);
     questions.add(row.q);
-    if (row.is6520) core6520 += 1;
-  }
-  if (core6520 !== 20) {
-    throw Error('Expected exactly 20 65/20 core civics prompts, got ' + core6520);
   }
   return civics;
 }
@@ -301,7 +298,7 @@ function validateEsol(esol) {
 }
 
 function validateDigLit(diglit) {
-  if (!diglit || diglit.typingPracticeLink !== './tool-typing-practice.html' ||
+  if (!diglit || diglit.typingPracticeLink !== '#diglit-typing-input' ||
       !Array.isArray(diglit.modules) || diglit.modules.length !== 14) {
     throw Error('Expected 14 Northstar Digital Literacy modules and clean Typing Practice link.');
   }
@@ -1102,12 +1099,12 @@ function validatePpsParentBridge(pb) {
       !cp.schoolInfo || typeof cp.schoolInfo.busRoute !== 'string' || !cp.schoolInfo.busRoute.trim() ||
       typeof cp.schoolInfo.nursePhone !== 'string' || !cp.schoolInfo.nursePhone.trim() ||
       typeof cp.schoolInfo.officeHours !== 'string' || !cp.schoolInfo.officeHours.trim() ||
-      !Array.isArray(cp.tasks) || cp.tasks.length !== 4) {
+      !Array.isArray(cp.tasks) || cp.tasks.length !== 6) {
     throw Error('Invalid campusPortal structure in pps_parent_bridge.json.');
   }
   const cm = pb.classroomMessaging;
-  if (!Array.isArray(cm.scenarios) || cm.scenarios.length !== 3) {
-    throw Error('Expected 3 classroomMessaging scenarios in pps_parent_bridge.json.');
+  if (!Array.isArray(cm.scenarios) || cm.scenarios.length !== 5) {
+    throw Error('Expected 5 classroomMessaging scenarios in pps_parent_bridge.json.');
   }
   const ids = new Set();
   for (const t of cp.tasks) {
@@ -1159,6 +1156,7 @@ function buildPaeStudy() {
   const bank = loadVerifiedPacks(manifest, tracks);
   const credentials = loadVerifiedPacks(manifest, credentialTracks);
   const civics = validateCivics(JSON.parse(source('civics.json')));
+  const civicsEditions = require('./pae-study/civics_editions.cjs').buildCivicsEditions(civics);
   const esol = validateEsol(JSON.parse(source('esol_workforce.json')));
   const diglit = validateDigLit(JSON.parse(source('digital_literacy.json')));
   const i18n = validateI18n(JSON.parse(source('ui_i18n.json')));
@@ -1167,7 +1165,9 @@ function buildPaeStudy() {
     Object.assign(i18n.languages[code].strings, {
       returnGuided: texts.guide, clearAll: texts.clearAll, oldVersion: texts.oldVersion, missing: texts.missing,
       offlineHomeSaveBtn: texts.download + ' · ' + texts.library,
-      offlineHomeHint: texts.audioPack, offlineHomeReady: texts.ready
+      offlineHomeHint: texts.audioPack, offlineHomeReady: texts.ready,
+      offlineGuideName: texts.guide,
+      offlineChecking: texts.checking
     });
   }
   const casasDocs = validateCasasDocs(JSON.parse(source('casas_authentic_docs.json')));
@@ -1234,7 +1234,7 @@ function buildPaeStudy() {
     throw Error('PAE minified CSS violated offline invariant (no external URLs).');
   }
   const content = {
-    bank, credentials, civics, esol, diglit,
+    bank, credentials, civics, civicsEditions, esol, diglit,
     i18n, casasDocs, uscisPrep, nmrc, hisetWriting,
     esolRoleplays, phrasebook, diglitSandboxes, workforceSpecials,
     prelitPhonics, diagnosticTvm,
@@ -1244,10 +1244,12 @@ function buildPaeStudy() {
     ppsParentBridge,
   };
   content.extraBridgeAudio = buildExtraLibraryAudioMap(content);
-  const data = JSON.stringify(content).replace(/</g, '\\u003c');
-  const library = source('study.html')
+  const libraryTemplate = source('study.html')
     .replace('__CSS_HASH__', digest(styles, 'base64')).replace('__JS_HASH__', digest(script, 'base64'))
-    .replace('__CSS__', () => styles).replace('__DATA__', () => data).replace('__JS__', () => script);
+    .replace('__CSS__', () => styles).replace('__JS__', () => script);
+  const renderLibrary = offlineSizes => libraryTemplate.replace('__DATA__', () =>
+    JSON.stringify({ ...content, offlineSizes }).replace(/</g, '\\u003c'));
+  const { html, library, worker, prompts } = buildBridge(content, renderLibrary, digest);
   if (unsafeSinkRe.test(library)) {
     throw Error('PAE does not allow inline style attributes or DOM injection sinks.');
   }
@@ -1261,7 +1263,6 @@ function buildPaeStudy() {
       !library.includes('<meta name="referrer" content="no-referrer">')) {
     throw Error('PAE offline bundle must preserve the pae-start seed tag and no-referrer meta tag.');
   }
-  const { html, worker, prompts } = buildBridge(content, library, digest);
   return {
     html,
     sha256: digest(html),

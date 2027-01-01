@@ -2325,7 +2325,30 @@ const glossaryLanguageNames = {
   'maay maay': 'ymm',
   marshallese: 'mh',
   tigrinya: 'ti',
-  yoruba: 'yo'
+  yoruba: 'yo',
+  hawaiian: 'haw',
+  'ʻōlelo hawaiʻi': 'haw',
+  'olelo hawaii': 'haw',
+  quechua: 'qu',
+  nahuatl: 'nah',
+  maori: 'mi',
+  'te reo māori': 'mi',
+  samoan: 'sm',
+  tahitian: 'ty',
+  sanskrit: 'sa',
+  ladino: 'lad',
+  gaeilge: 'ga',
+  kiswahili: 'sw',
+  tibetan: 'bo',
+  noongar: 'nys',
+  kreyol: 'ht',
+  'kreyòl ayisyen': 'ht',
+  'yorùbá': 'yo',
+  wolof: 'wo',
+  akan: 'ak',
+  twi: 'tw',
+  romani: 'rom',
+  baybayin: 'tl'
 };
 const glossaryLanguageInfo = value => {
   const original = typeof value === 'string' ? value.trim() : '';
@@ -10974,6 +10997,7 @@ function GlossaryView(props) {
     role: "grid",
     tabIndex: 0,
     dir: gameData.isRtl ? 'rtl' : 'ltr',
+    lang: glossaryLanguageInfo(wordSearchLang).tag || undefined,
     "aria-label": glossaryText('glossary.word_search_grid_label', '{title}. {found} of {total} words found.', {
       title: t('glossary.word_search_title') || 'Word search',
       found: wordSearchFoundWords.size,
@@ -11053,7 +11077,9 @@ function GlossaryView(props) {
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-sm font-bold text-slate-600 uppercase tracking-wider mb-2 text-center"
   }, t('glossary.word_search_find')), /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap justify-center gap-x-3 gap-y-2 word-list"
+    className: "flex flex-wrap justify-center gap-x-3 gap-y-2 word-list",
+    dir: gameData.isRtl ? 'rtl' : 'ltr',
+    lang: glossaryLanguageInfo(wordSearchLang).tag || undefined
   }, gameData.words.map((word, i) => {
     var isFound = wordSearchFoundWords.has(word) || foundWords && typeof foundWords.has === 'function' && foundWords.has(word);
     return /*#__PURE__*/React.createElement("span", {

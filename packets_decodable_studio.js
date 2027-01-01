@@ -239,6 +239,7 @@
     };
 
     var html = loader.buildHtml(lesson, {
+      labels: book.step === 6 ? { sound_box_dictation_prompt: 'Type one sound per box. Put a silent e with the consonant before it.' } : {},
       learner: o.learner || '',
       readAloud: true,
       core: { soundAnswerMatches: function (gVal, aVal) { return String(gVal) === String(aVal); } },

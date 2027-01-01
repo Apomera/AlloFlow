@@ -298,7 +298,7 @@
 
       <div class="pw-card">
         <h2>2. Import a Math Check or Backpack</h2>
-        <p class="hint">Resume a saved Math Backpack (.json) or auto-place from a 6–12 Math Placement Check, Manipulatives, or Math Fact results file (.json/.csv).</p>
+        <p class="hint">Open a Math Backpack to resume saved work. A single learner’s math results can open related practice. A Math Placement Check suggests a starting step.</p>
         <label class="pw-drop-label" for="mpw-import-file">Choose a saved Backpack or Results (.json/.csv)</label>
         <input class="pw-sr-input" type="file" id="mpw-import-file" accept=".json,.csv,application/json,text/csv">
         <p class="hint" id="mpw-import-status" role="status"></p>
@@ -337,7 +337,7 @@
             <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-load-backpack">Load Backpack</button>
             <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-chimes" aria-pressed="true">Soft chimes</button>
             <a class="pw-btn pw-btn-quiet" id="mpw-zen-back-packets" href="packets.html">Back to Packets</a>
-            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-zen" aria-expanded="false">Teacher Tools</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-zen" aria-expanded="false">Exit focus view</button>
           </div>
         </details>
       </div>
@@ -448,7 +448,7 @@
 
     <section id="mpw-teacher-tools" class="pw-card mpw-teacher-only pw-no-print" aria-labelledby="mpw-teacher-heading">
       <h2 id="mpw-teacher-heading">Teacher Check-Ins, Exports &amp; Mailbox Turn-In</h2>
-      <p class="hint">When a learner misses a concept twice after its 30-second visual worked model, the pathway flags a 5-minute Teacher Check-In linking straight to the matched on-screen Math Teach Studio.</p>
+      <p class="hint">For a five-minute check-in, open the lesson for the flagged step. Model one problem together, then let the student try a new one.</p>
 
       <div id="mpw-teacher-alerts" aria-live="polite"></div>
       <div id="mpw-diagnostics-host" class="pw-diagnostics-host"></div>
@@ -463,8 +463,8 @@
         <button type="button" class="pw-btn" id="mpw-print-builder">Print 1-Page Math Skill Builder</button>
         <button type="button" class="pw-btn" id="mpw-print-cert">Preview &amp; Print Certificate</button>
         <button type="button" class="pw-btn" id="mpw-print-family">Preview &amp; Print Bilingual Family Note</button>
-        <a class="pw-btn" id="mpw-current-studio-link" href="packets-math-teach.html">Open Live Teach Studio for Current Step</a>
-        <a class="pw-btn" id="mpw-current-manip-link" href="packets-manipulatives.html">Build Custom Manipulatives for Current Step</a>
+        <a class="pw-btn" id="mpw-current-studio-link" href="packets-math-teach.html">Open this step’s teaching example</a>
+        <a class="pw-btn" id="mpw-current-manip-link" href="packets-manipulatives.html">Make practice for this step</a>
         <a class="pw-btn" id="mpw-story-trail-link" target="_blank" rel="noopener noreferrer" hidden>Practice these facts in Story Trail</a>
         <button type="button" class="pw-btn" id="mpw-story-problems" hidden>Try this step’s story problems</button>
         <a class="pw-btn" href="packets-district-console.html">Class progress</a>

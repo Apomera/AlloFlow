@@ -109,7 +109,7 @@ function planUnits(filterUnitId) {
     const item = modelBlock && modelBlock.items && modelBlock.items[0];
     if (!item) throw new Error('Missing gram_model block for unit ' + u.id);
     const beforeSpoken = cleanSpokenModel(item.beforeText, 'Draft:');
-    const afterSpoken = cleanSpokenModel(item.afterText, 'Revised:');
+    const afterSpoken = cleanSpokenModel(item.afterExcerpt || item.afterText, 'Revised:');
     const clips = [
       { key: 'before', text: beforeSpoken, hash: sha256Text(beforeSpoken) },
       { key: 'after', text: afterSpoken, hash: sha256Text(afterSpoken) },
@@ -124,8 +124,10 @@ function planUnits(filterUnitId) {
       clips,
     });
 
-    const peLesson = builder.buildLesson({ bank, unitId: u.id, mode: 'practice', formats: ['gram_paragraph_edit'], includeModel: false, modelAudio: null });
-    const peBlk = peLesson.blocks.find((b) => b && b.activity === 'gram_paragraph_edit');
+    const peLesson = u.items.some(it => it.type === 'gram_paragraph_edit')
+      ? builder.buildLesson({ bank, unitId: u.id, mode: 'practice', formats: ['gram_paragraph_edit'], includeModel: false, modelAudio: null })
+      : null;
+    const peBlk = peLesson && peLesson.blocks.find((b) => b && b.activity === 'gram_paragraph_edit');
     if (peBlk && Array.isArray(peBlk.items)) {
       for (const pe of peBlk.items) {
         const segs = Array.isArray(pe.segments) ? pe.segments : [];

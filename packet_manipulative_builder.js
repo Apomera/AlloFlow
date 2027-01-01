@@ -38,6 +38,18 @@
     '.b10-trades button{min-height:44px;font-size:.92rem}',
     '.b10-trade-pulse{border:2.5px solid var(--accent)!important;box-shadow:0 0 0 2px var(--accent)}',
     /* Fraction Bars */
+    '[data-manip="fraction_bars"]{gap:10px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}',
+    '[data-manip="fraction_bars"] .mn-readout{padding:7px 10px;font-size:.98rem;line-height:1.4}',
+    '[data-manip="fraction_bars"] .fb-bar-block{padding:7px 10px;grid-template-columns:minmax(0,1fr)}',
+    '[data-manip="fraction_bars"] .fb-denoms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.2rem),1fr));gap:7px}',
+    '[data-manip="fraction_bars"] .fb-denoms .fb-bar-label{grid-column:1/-1}',
+    '[data-manip="fraction_bars"] .fb-denoms button{padding:5px 4px;font-size:.98rem;white-space:normal;line-height:1.35}',
+    '[data-manip="fraction_bars"] .fb-stepper button{flex:1 1 auto}',
+    '[data-manip="fraction_bars"] .mn-actions button{padding-inline:.6rem;flex:1 1 auto;white-space:normal}',
+    '[data-manip="fraction_bars"] .math-model-table-disclosure{padding:4px 10px;margin:0}',
+    '[data-manip="fraction_bars"] .math-model-table-disclosure summary{min-height:44px}',
+    '[data-fb-finished] .fb-denoms,[data-fb-finished] .fb-stepper,[data-fb-finished] .mn-actions,[data-fb-finished] .mn-hint-box,[data-fb-finished] .fb-cmp-row{display:none}',
+    '[data-fb-finished] .fb-part:disabled{opacity:1;cursor:default}',
     '.fb-ref-list{display:grid;gap:8px}',
     '.fb-bar-block{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}',
     '.fb-bar-block[data-fb-bar-side="left"]{border-inline-start:5px solid var(--accent)}',
@@ -58,9 +70,15 @@
     '.fb-eq-slot{display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:56px;padding:4px 10px;border:2.5px dashed var(--line);border-radius:12px;background:var(--soft);color:var(--muted);font-size:1.55rem;font-weight:700;line-height:1}',
     '.fb-eq-slot[data-filled="true"]{border-style:solid;border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}',
     '.fb-strip{position:relative;display:flex;width:100%;min-height:52px;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}',
-    '.fb-align-guide{position:absolute;top:0;bottom:0;width:0;border-inline-start:3px dashed var(--ink);pointer-events:none;z-index:2}',
+    '.fb-align-guide{position:absolute;top:0;bottom:0;width:0;pointer-events:none;z-index:2}',
+    '.fb-align-guide::before,.fb-align-guide::after{content:"";position:absolute;left:-2px;height:14%;border-left:4px solid var(--ink);box-shadow:0 0 0 1px var(--card)}',
+    '.fb-align-guide::before{top:0}.fb-align-guide::after{bottom:0}',
     '.fb-part{flex:1 1 0;min-width:0;min-height:48px;border:0;border-inline-end:1.5px solid var(--line);border-radius:0;padding:4px 1px;background:var(--card);color:var(--ink);font-size:clamp(.62rem,2vw,.86rem);font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;white-space:nowrap}',
-    '@media (max-width:480px){.fb-part{font-size:.66rem;padding:2px 0}}',
+    '.fb-strip{direction:ltr}',
+    '.fb-part{container:piece / inline-size;padding:8px 0}',
+    '.fb-unit{display:inline-grid;line-height:1.08;font-size:.85rem;font-size:min(1rem,70cqi);text-align:center;pointer-events:none}',
+    '.fb-unit-line{font-size:0;border-top:1.5px solid currentColor;margin:2px 0}',
+    '@container piece (min-width:2.7rem){.fb-unit{display:inline;font-size:.94rem}.fb-unit-line{font-size:inherit;border:0;margin:0}}',
     '.fb-part:last-child{border-inline-end:0}',
     '.fb-part[aria-pressed=true],.fb-part.fb-on{background:var(--accent);color:var(--accent-ink);outline:none}',
     '.fb-part[aria-pressed=true]:not(:last-child),.fb-part.fb-on:not(:last-child){border-inline-end-color:var(--card)}',
@@ -81,6 +99,30 @@
     /* Interactive Number Line */
     '.nl-stage{padding:14px 12px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);min-width:0;max-width:100%}',
     '.nl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;max-width:100%}',
+    '.nl-scroll{direction:ltr;overscroll-behavior-x:contain;}',
+    '.nl-stage{container:numberline / inline-size;}',
+    '.nl-window{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-block:6px;}',
+    '.nl-window[hidden]{display:none;}',
+    '.nl-window button[data-nl-pan]{width:44px;min-width:44px;height:44px;padding:0;font-size:24px;line-height:1;}',
+    '.nl-window button[aria-disabled="true"]{opacity:.48;cursor:default;}',
+    '.nl-window-ends{display:flex;justify-content:space-between;gap:4px;font-size:.9rem;font-weight:700;line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}',
+    '.nl-window-map{container-type:inline-size;}',
+    '.nl-window-caption{display:none;font-weight:500;}',
+    '@container (min-width:10em){.nl-window-caption{display:inline;}}',
+    '.nl-window-status{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%);}',
+    '@container numberline (max-width:15rem){',
+    '  .nl-window{grid-template-columns:repeat(2, minmax(0,1fr));}',
+    '  .nl-window-map{grid-row:1;grid-column:1 / -1;}',
+    '  .nl-window button[data-nl-pan]{width:100%;}',
+    '}',
+    '.nl-window-scale{position:relative;border-radius:6px;height:10px;margin-top:3px;background:var(--line);}',
+    '.nl-window-bar{position:absolute;top:0;height:100%;border-radius:6px;background:var(--accent);border:2px solid var(--accent);box-sizing:border-box;}',
+    '.nl-scroll .nl-stop{box-sizing:border-box;min-width:44px;width:max-content;max-width:none;white-space:nowrap;line-height:1.25;font-variant-numeric:tabular-nums;}',
+    '.nl-scroll .nl-stop:focus-visible, .nl-window button:focus-visible{outline:3px solid var(--focus, var(--accent));outline-offset:2px;}',
+    '.nl-scroll .nl-arcs{min-height:max(42px, 2.8rem);}',
+    '.nl-scroll .nl-arc-lbl{transform:translateY(-65%);line-height:1.35;flex:none;}',
+    '.nl-scroll .nl-arc:not(:last-child) .nl-arc-lbl{display:none;}',
+    '@media (forced-colors:active){.nl-window-scale{outline:1px solid CanvasText;}.nl-window-bar{background:Highlight;border-color:Highlight;forced-color-adjust:none;}}',
     '.nl-hops-trail{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;margin-bottom:8px;align-items:center}',
     '.nl-hop-pill{padding:2px 9px;border-radius:999px;border:1.5px solid var(--accent);background:var(--soft);font-size:.86rem;font-weight:700;font-variant-numeric:tabular-nums}',
     '.nl-track-wrap{position:relative;padding:10px 24px 8px;width:100%;box-sizing:border-box}',
@@ -622,6 +664,10 @@
     var labelMode = rawLabelMode === 'always' ? 'always' : rawLabelMode === 'never' ? 'never' : 'after';
     var labelsRevealed = labelMode === 'always';
     var showUnitLabels = function () { return labelMode === 'always' || (labelMode === 'after' && labelsRevealed); };
+    var sizeLabel = function (parts) {
+      var pieces = parts + (parts === 1 ? ' part' : ' parts');
+      return showUnitLabels() ? pieces + ' · 1/' + parts + ' each' : pieces;
+    };
 
     var denoms = Array.isArray(item.denominators) && item.denominators.length ? item.denominators.slice() : [2, 3, 4, 6, 8, 12];
     var denom = denoms.indexOf(Number(item.startDenom)) >= 0 ? Number(item.startDenom) : denoms[0];
@@ -679,6 +725,16 @@
       return ctx.el('p', { class: 'fb-bar-label fb-bar-label-row' }, kids);
     };
 
+    // Narrow pieces show a stacked fraction. The text and the button's
+    // accessible label stay independent of the amount of space on screen.
+    function unitLabel(den) {
+      return ctx.el('span', { class: 'fb-unit', 'aria-hidden': 'true' }, [
+        ctx.el('span', { text: '1' }),
+        ctx.el('span', { class: 'fb-unit-line', text: '/' }),
+        ctx.el('span', { text: String(den) }),
+      ]);
+    }
+
     var buildStaticBar = function (labelText, num, den, showLabels, sideInfo) {
       var ariaHead = sideInfo ? (sideInfo.pillText + ' ' + sideInfo.fracText) : labelText;
       var strip = ctx.el('div', {
@@ -691,8 +747,7 @@
       for (var i = 0; i < den; i++) {
         strip.appendChild(ctx.el('span', {
           class: 'fb-part fb-part-static' + (i < num ? ' fb-on' : ''),
-          text: showLabels ? ('1/' + den) : '',
-        }));
+        }, showLabels ? [unitLabel(den)] : []));
       }
       var blockAttrs = { class: 'fb-bar-block', 'data-fb-ref': '' };
       if (sideInfo) blockAttrs['data-fb-bar-side'] = sideInfo.side;
@@ -710,8 +765,8 @@
       var ariaHead = sideInfo ? (sideInfo.pillText + ' ' + sideInfo.fracText) : baseLabel;
       var strip = ctx.el('div', {
         class: 'fb-strip',
-        role: 'group',
-        'aria-label': ariaHead + ', ' + den + ' equal parts, optional test bar',
+        role: 'toolbar',
+        'aria-label': ariaHead + ', ' + den + ' equal parts, optional test bar. Use the arrows to move and Space to shade.',
         'data-fb-test-strip': String(barIdx),
       });
       var partBtns = [];
@@ -722,6 +777,7 @@
             type: 'button',
             class: 'fb-part',
             'data-fb-test-part': barIdx + '-' + idx,
+            tabindex: idx === 0 ? '0' : '-1',
             'aria-pressed': on ? 'true' : 'false',
             'aria-label': (sideInfo ? sideInfo.pillText : ('Bar ' + (barIdx + 1))) + ', part ' + (idx + 1) + ' of ' + den + (on ? ', shaded' : ', unshaded'),
             on: {
@@ -731,10 +787,8 @@
                 if (pos >= 0) barShaded.splice(pos, 1); else barShaded.push(idx);
                 paint(true, { testBar: barIdx, partIdx: idx });
               },
-              keydown: function (e) {
-                if (e.key === 'ArrowRight' && idx + 1 < partBtns.length) { e.preventDefault(); partBtns[idx + 1].focus(); }
-                else if (e.key === 'ArrowLeft' && idx > 0) { e.preventDefault(); partBtns[idx - 1].focus(); }
-              },
+              focus: function () { focusPart(partBtns, partBtns[idx]); },
+              keydown: function (e) { movePart(e, partBtns, partBtns[idx]); },
             },
             text: '',
           });
@@ -752,7 +806,7 @@
     };
 
     var refList = refSpecs.length ? ctx.el('div', { class: 'fb-ref-list' }) : null;
-    if (refList) wrap.appendChild(refList);
+    if (refList && mode === 'compare') wrap.appendChild(refList);
 
     var renderRefs = function (focusInfo) {
       if (!refList) return;
@@ -793,8 +847,23 @@
     var readout = ctx.el('p', { class: 'mn-readout', 'data-fb-readout': '' });
     wrap.appendChild(readout);
 
+    function focusPart(buttons, active) {
+      buttons.forEach(function (b) { b.tabIndex = b === active ? 0 : -1; });
+    }
+    function movePart(e, buttons, button) {
+      if (locked || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var i = buttons.indexOf(button);
+      if (e.key === 'Home') i = 0;
+      else if (e.key === 'End') i = buttons.length - 1;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') i--;
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') i++;
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (buttons[i]) buttons[i].focus();
+    }
     var denomBtns = [];
-    var workStrip = ctx.el('div', { class: 'fb-strip', role: 'group', 'aria-label': 'Interactive fraction bar', 'data-fb-strip': '' });
+    var workStrip = ctx.el('div', { class: 'fb-strip', role: 'toolbar', 'aria-label': 'Interactive fraction bar. Use the arrows to move and Space to shade or clear a part.', 'data-fb-strip': '' });
     var stepDecBtn = null;
     var stepIncBtn = null;
     var FB_UNIT_WORDS = {
@@ -856,27 +925,35 @@
       wrap.appendChild(ctx.el('div', { class: 'fb-cmp-stage' }, [cmpEqEl, cmpRow]));
     } else {
       if (denoms.length > 1) {
-        var denomRow = ctx.el('div', { class: 'fb-denoms', role: 'group', 'aria-label': 'Choose denominator bar size' }, [
+        var denomRow = ctx.el('div', { class: 'fb-denoms', role: 'toolbar', 'aria-label': 'Bar size. Use the arrows to move and Space to select.' }, [
           ctx.el('span', { class: 'fb-bar-label', text: 'Bar size:' }),
         ]);
         denoms.forEach(function (d) {
           var db = ctx.el('button', {
             type: 'button',
             'data-fb-denom': String(d),
+            tabindex: d === denom ? '0' : '-1',
             'aria-pressed': String(d === denom),
-            on: { click: function () {
-              if (locked || denom === d) return;
-              denom = d;
-              shaded = [];
-              paint(true, { denomChanged: true });
-            } },
-            text: showUnitLabels() ? ('1/' + d) : (d + ' parts'),
+            on: {
+              focus: function () { focusPart(denomBtns, db); },
+              keydown: function (e) { movePart(e, denomBtns, db); },
+              click: function () {
+                if (locked || denom === d) return;
+                focusPart(denomBtns, db);
+                denom = d;
+                shaded = [];
+                paint(true, { denomChanged: true });
+              },
+            },
+            text: sizeLabel(d),
           });
           denomBtns.push(db);
           denomRow.appendChild(db);
         });
         wrap.appendChild(denomRow);
       }
+      // The reference and working bars stay adjacent at every width.
+      if (refList) wrap.appendChild(refList);
       stepDecBtn = ctx.el('button', {
         type: 'button',
         'data-fb-step': 'dec',
@@ -901,7 +978,7 @@
       });
       var stepperRow = ctx.el('div', { class: 'fb-stepper', role: 'group', 'aria-label': 'Shade one part at a time' }, [stepDecBtn, stepIncBtn]);
       wrap.appendChild(ctx.el('div', { class: 'fb-bar-block' }, [
-        ctx.el('p', { class: 'fb-bar-label', text: 'Your bar (tap parts or step left-to-right to shade)' }),
+        ctx.el('p', { class: 'fb-bar-label', text: 'Your bar' }),
         workStrip,
         stepperRow,
       ]));
@@ -918,6 +995,8 @@
           var show = hintBox.hidden;
           hintBox.hidden = !show;
           hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+          hintBtn.textContent = show ? 'Hide hint' : 'Show hint';
+          if (show && typeof ctx.announce === 'function') ctx.announce(item.hint);
           if (show && !locked && typeof ctx.support === 'function') ctx.support('hint');
         } },
         text: 'Show hint',
@@ -1011,10 +1090,24 @@
           ok = num * targetDen === targetNum * denom;
           if (ok && item.forbidDenom && denom === Number(item.forbidDenom)) ok = false;
         }
-        var retryText = 'You shaded ' + num + '/' + denom + '. Check how it lines up with the target and try again.';
+        var retryText = 'You shaded ' + num + '/' + denom + '. ' + (num * targetDen < targetNum * denom
+          ? 'Your bar is shorter. Line up the left edges and look for the gap.'
+          : 'Your bar is longer. Line up the left edges and look for the extra length.');
+        var example = targetNum + '/' + targetDen;
+        if (item.forbidDenom && Number(item.forbidDenom) === targetDen) {
+          var alternate = denoms.find(function (d) { return d !== targetDen && (d * targetNum) % targetDen === 0; });
+          if (alternate) example = (alternate * targetNum / targetDen) + '/' + alternate;
+        }
+        var success = 'Right! ' + ansStr + ' matches the target fraction.';
+        if (ok && mode === 'build' && denom !== targetDen) {
+          success = 'Right! ' + ansStr + ' and ' + targetNum + '/' + targetDen +
+            ' cover the same length. The number of equal parts changed.';
+        }
         var shouldRepaint = false;
         if (!ok) {
-          if (item.forbidDenom && denom === Number(item.forbidDenom) && num * targetDen === targetNum * denom) {
+          if (matchMode === 'exact' && num * targetDen === targetNum * denom) {
+            retryText = 'Your bar has the right length. This time, use exactly ' + targetDen + ' equal parts.';
+          } else if (item.forbidDenom && denom === Number(item.forbidDenom) && num * targetDen === targetNum * denom) {
             retryText = 'You shaded ' + num + '/' + denom + '. Pick a different bar size to build an equivalent fraction.';
           } else if (mode === 'add' && refSpecs.length >= 2 && denom === (Number(refSpecs[0].den) + Number(refSpecs[1].den)) && num === (Number(refSpecs[0].num) + Number(refSpecs[1].num))) {
             retryText = 'Do not add denominators together. Pick a shared bar size and combine the shaded lengths.';
@@ -1034,9 +1127,9 @@
         }
         if (shouldRepaint) paint(false);
         ctx.answer(ansStr, ok, {
-          correctText: 'Right! ' + ansStr + ' matches the target fraction.',
+          correctText: success,
           retryText: retryText,
-          missedText: 'One matching fraction is ' + targetNum + '/' + targetDen + '.',
+          missedText: 'One matching fraction is ' + example + '.',
         });
       } },
       text: ctx.check ? 'Submit answer' : 'Check fraction',
@@ -1109,7 +1202,7 @@
       denomBtns.forEach(function (b) {
         var dVal = Number(b.getAttribute('data-fb-denom'));
         b.setAttribute('aria-pressed', String(dVal === denom));
-        b.textContent = unitVis ? ('1/' + dVal) : (dVal + ' parts');
+        b.textContent = sizeLabel(dVal);
         b.disabled = locked;
       });
       while (workStrip.firstChild) workStrip.removeChild(workStrip.firstChild);
@@ -1121,6 +1214,7 @@
             type: 'button',
             class: 'fb-part',
             'data-fb-part': String(idx),
+            tabindex: idx === (typeof focusInfo === 'number' ? focusInfo : 0) ? '0' : '-1',
             'aria-pressed': on ? 'true' : 'false',
             'aria-label': 'Part ' + (idx + 1) + ' of ' + denom + (on ? ', shaded' : ', unshaded'),
             on: {
@@ -1130,13 +1224,10 @@
                 if (pos >= 0) shaded.splice(pos, 1); else shaded.push(idx);
                 paint(true, idx);
               },
-              keydown: function (e) {
-                if (e.key === 'ArrowRight' && idx + 1 < partBtns.length) { e.preventDefault(); partBtns[idx + 1].focus(); }
-                else if (e.key === 'ArrowLeft' && idx > 0) { e.preventDefault(); partBtns[idx - 1].focus(); }
-              },
+              focus: function () { focusPart(partBtns, partBtns[idx]); },
+              keydown: function (e) { movePart(e, partBtns, partBtns[idx]); },
             },
-            text: unitVis ? ('1/' + denom) : '',
-          });
+          }, unitVis ? [unitLabel(denom)] : []);
           pb.disabled = locked;
           partBtns.push(pb);
           workStrip.appendChild(pb);
@@ -1171,9 +1262,9 @@
       var line = unitVis
         ? ('Shaded: ' + shaded.length + '/' + denom + ' (' + shaded.length + ' of ' + denom + ' equal parts)')
         : (shaded.length === 0 && denoms.length > 1
-          ? 'Choose a bar size, then tap parts to shade.'
+          ? 'Choose a bar size. Tap parts or use the − and + buttons to shade.'
           : ('Tap parts to shade your bar, then press ' + actionName + '.'));
-      readout.textContent = line;
+      readout.textContent = locked && !unitVis ? 'Review the finished bar.' : line;
       if (say) {
         if (unitVis) {
           ctx.announce(line);
@@ -1199,6 +1290,7 @@
         if (!ctx.check && labelMode === 'after') {
           labelsRevealed = true;
         }
+        if (!ctx.check) wrap.setAttribute('data-fb-finished', 'true');
         var keepStudentWork = wasCorrect === true && (mode === 'compare' ? !!chosenCmp : (shaded.length > 0 || targetNum === 0));
         if (!ctx.check && !keepStudentWork) {
           if (mode === 'compare') {
@@ -1294,8 +1386,9 @@
 
     var stopValues = [];
     var rawCount = Math.round((maxVal - minVal) / step);
-    var stopStride = rawCount > 20 ? Math.ceil(rawCount / 20) : 1;
+    var stopStride = rawCount > 100 ? Math.ceil(rawCount / 100) : 1;
     for (var sIdx = 0; sIdx <= rawCount; sIdx += stopStride) {
+      if (sIdx > 0 && rawCount - sIdx < stopStride && sIdx < rawCount) break;
       stopValues.push(clamp(minVal + sIdx * step));
     }
     if (Math.abs(stopValues[stopValues.length - 1] - maxVal) > 0.0001) stopValues.push(maxVal);
@@ -1329,7 +1422,7 @@
     var startDot = ctx.el('span', { class: 'nl-start-dot', 'aria-hidden': 'true' });
     var marker = ctx.el('span', { class: 'nl-marker', 'data-nl-marker': '', 'aria-hidden': 'true' });
     var rail = ctx.el('div', { class: 'nl-rail' }, [startDot, marker]);
-    var stopsWrap = ctx.el('div', { class: 'nl-stops', role: 'group', 'aria-label': 'Number line positions' });
+    var stopsWrap = ctx.el('div', { class: 'nl-stops', role: 'group', 'aria-label': 'Number line positions. Use left and right arrows to move. Home and End go to the ends.' });
     var stopBtns = [];
     stopValues.forEach(function (val, idx) {
       var stopPct = pctOf(val);
@@ -1351,9 +1444,10 @@
             }
           },
           keydown: function (e) {
-            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') {
               e.preventDefault();
-              var nextIdx = e.key === 'ArrowRight' ? Math.min(stopBtns.length - 1, idx + 1) : Math.max(0, idx - 1);
+              var nextIdx = e.key === 'Home' ? 0 : e.key === 'End' ? stopBtns.length - 1
+                : e.key === 'ArrowRight' ? Math.min(stopBtns.length - 1, idx + 1) : Math.max(0, idx - 1);
               var targetStop = stopValues[nextIdx];
               if (!locked && Math.abs(targetStop - cur) > 0.0001) {
                 hops.push(Math.round((targetStop - cur) * 100000) / 100000);
@@ -1373,12 +1467,118 @@
     var trackWrap = ctx.el('div', { class: 'nl-track-wrap' }, [arcsLayer, rail, stopsWrap]);
     trackWrap.style.minWidth = Math.max(320, stopValues.length * 46) + 'px';
     var trackScroll = ctx.el('div', { class: 'nl-scroll' }, [trackWrap]);
+    // The narrow-screen view can move independently of the student's answer.
+    // Its range and shaded window show the full span, never the target.
+    var windowBar = ctx.el('span', { class: 'nl-window-bar' });
+    var windowMap = ctx.el('div', { class: 'nl-window-map', 'aria-hidden': 'true' }, [
+      ctx.el('div', { class: 'nl-window-ends' }, [
+        ctx.el('span', { text: formatNum(minVal) }),
+        ctx.el('span', { class: 'nl-window-caption', text: 'Scroll' }),
+        ctx.el('span', { text: formatNum(maxVal) })
+      ]),
+      ctx.el('div', { class: 'nl-window-scale' }, [windowBar])
+    ]);
+    var windowStatus = ctx.el('span', { class: 'nl-window-status', role: 'status', 'aria-atomic': 'true' });
+    function panButton(left) {
+      var direction = left ? 'left' : 'right';
+      var label = 'Show more of the line to the ' + direction;
+      return ctx.el('button', {
+        type: 'button', 'data-nl-pan': direction, 'aria-label': label, title: label,
+        text: left ? '←' : '→',
+        on: { click: function () {
+          var page = trackScroll.clientWidth;
+          var edge = Math.max(0, trackScroll.scrollWidth - page);
+          var old = trackScroll.scrollLeft;
+          var distance = cellWidth * Math.max(1, Math.round(page * 0.72 / cellWidth));
+          trackScroll.scrollLeft = Math.max(0, Math.min(edge, old + (left ? -distance : distance)));
+          updateWindow();
+          if (Math.abs(old - trackScroll.scrollLeft) > 1) {
+            var atEnd = left ? trackScroll.scrollLeft <= 1 : trackScroll.scrollLeft >= edge - 1;
+            var viewMessage = atEnd ? 'At the ' + direction + ' end.' : 'Scrolled ' + direction + '.';
+            windowStatus.textContent = viewMessage + ' Your point stayed in place.';
+          }
+        } }
+      });
+    }
+    var seeLeft = panButton(true);
+    var seeRight = panButton(false);
+    var windowTools = ctx.el('div', {
+      class: 'nl-window', role: 'group', hidden: true, dir: 'ltr',
+      'aria-label': 'View the line from ' + formatNum(minVal) + ' to ' + formatNum(maxVal) + ' without moving the point'
+    }, [seeLeft, windowMap, seeRight, windowStatus]);
+    var cellWidth = 50;
+    function updateWindow() {
+      var width = trackScroll.scrollWidth;
+      var page = trackScroll.clientWidth;
+      var offset = trackScroll.scrollLeft;
+      windowTools.hidden = !page || width <= page + 1;
+      // The last arc may start off screen. The complete jump remains in the
+      // history, so never show half a sign or a fraction at the edge.
+      var label = arcsLayer.querySelector('.nl-arc:last-child .nl-arc-lbl');
+      if (label && page) {
+        var box = label.getBoundingClientRect(), viewport = trackScroll.getBoundingClientRect();
+        label.style.visibility = box.left < viewport.left || box.right > viewport.right ? 'hidden' : '';
+      }
+      if (windowTools.hidden) return;
+      windowBar.style.width = (100 * page / width) + '%';
+      windowBar.style.left = (100 * offset / width) + '%';
+      seeLeft.setAttribute('aria-disabled', offset <= 1 ? 'true' : 'false');
+      seeRight.setAttribute('aria-disabled', offset + page >= width - 1 ? 'true' : 'false');
+    }
+    trackScroll.addEventListener('scroll', updateWindow);
+    function fitLine() {
+      var page = trackScroll.clientWidth;
+      if (!page) return;
+      // Measure the actual numerals. A large font or a signed fraction may
+      // need more space than the minimum width of a touch target.
+      var width = 44, height = 48;
+      stopBtns.forEach(function (btn) {
+        width = Math.max(width, btn.offsetWidth);
+        height = Math.max(height, btn.offsetHeight);
+      });
+      // Fit a whole number of positions in view. A cropped minus sign or
+      // denominator can change the meaning of a fraction.
+      var count = Math.max(1, Math.floor(page / (width + 10)));
+      var snap = count < stopValues.length && stopStride === 1;
+      cellWidth = snap ? Math.max(width + 10, page / count) : width + 10;
+      var inset = cellWidth / 2;
+      var margins = stopBtns.map(function (b) { return (cellWidth - b.offsetWidth) / 2; });
+      trackScroll.style.scrollSnapType = snap ? 'x mandatory' : '';
+      stopBtns.forEach(function (b, idx) {
+        b.style.scrollSnapAlign = snap ? 'start' : '';
+        b.style.scrollMarginLeft = snap ? margins[idx] + 'px' : '';
+      });
+      trackWrap.style.paddingLeft = inset + 'px';
+      trackWrap.style.paddingRight = inset + 'px';
+      var intervals = (maxVal - minVal) / (step * stopStride);
+      trackWrap.style.minWidth = ((intervals + 1) * cellWidth) + 'px';
+      stopsWrap.style.height = (height + 6) + 'px';
+      var railWidth = trackWrap.clientWidth - 2 * inset;
+      var pointX = railWidth * pctOf(cur) / 100 + inset;
+      var left = pointX - page / 2;
+      // Ten is a named landmark in this prompt. Show it alongside the
+      // current position whenever both fit. Never pan to a hidden answer.
+      if (/hop to make 10/i.test(item.prompt) && targetVal === 10) {
+        var tenX = railWidth * pctOf(10) / 100 + inset;
+        var room = page - inset;
+        left = cur < 10 ? Math.min(pointX - inset, Math.max(left, tenX - room))
+          : Math.max(pointX - room, Math.min(left, tenX - inset));
+      }
+      if (snap) left = Math.round(left / cellWidth) * cellWidth;
+      trackScroll.scrollLeft = Math.max(0, left);
+      updateWindow();
+    }
     var stage = ctx.el('div', { class: 'nl-stage' }, [
       trail,
+      windowTools,
       trackScroll,
     ]);
     wrap.appendChild(stage);
 
+    // A +5 hop near the endpoint must never silently turn into a +2 hop.
+    function fullHop(delta, next) {
+      return Math.abs(next - cur) >= 0.0001 && Math.abs(next - cur - delta) < 0.0001;
+    }
     var hopBtns = [];
     var hopRow = ctx.el('div', { class: 'nl-hop-btns', role: 'group', 'aria-label': 'Hop controls' });
     hopChoices.forEach(function (delta) {
@@ -1389,7 +1589,7 @@
         on: { click: function () {
           if (locked) return;
           var next = clamp(cur + delta);
-          if (Math.abs(next - cur) < 0.0001) return;
+          if (!fullHop(delta, next)) return;
           hops.push(Math.round((next - cur) * 100000) / 100000);
           cur = next;
           paint(true);
@@ -1479,10 +1679,10 @@
             : ('Your point is at ' + ans + '. Hop left (negative) to get closer and try again.'));
         if (!ok) {
           if (Math.abs(targetVal - startVal) > 0.005 && Math.abs((cur - startVal) + (targetVal - startVal)) < 0.01) {
-            retryText = 'You hopped the right distance in the opposite direction. Positive hops move right; negative hops move left.';
+            retryText = 'You hopped the right distance in the opposite direction. Positive hops move right. Negative hops move left.';
             if (typeof ctx.support === 'function') ctx.support('diag_wrong_direction');
           } else if (Math.abs(Math.abs(cur - targetVal) - step) < 0.005) {
-            retryText = 'You are off by 1 jump. Count the spaces between marks, not the starting dot, and try again.';
+            retryText = 'You are off by 1 jump. Move one space ' + (cur < targetVal ? 'right' : 'left') + ' and check again.';
             if (typeof ctx.support === 'function') ctx.support('diag_tick_count');
           }
         }
@@ -1515,7 +1715,7 @@
         var nextPos = clamp(runPos + h);
         var p1 = pctOf(runPos), p2 = pctOf(nextPos);
         var leftP = Math.min(p1, p2);
-        var widthP = Math.max(1.5, Math.abs(p2 - p1));
+        var widthP = Math.abs(p2 - p1);
         var arcEl = ctx.el('span', {
           class: 'nl-arc ' + (h >= 0 ? 'nl-arc-pos' : 'nl-arc-neg'),
           'data-nl-arc': formatHop(h),
@@ -1531,9 +1731,14 @@
         trail.appendChild(ctx.el('span', { class: 'fb-bar-label', text: 'Hops:' }));
         hops.forEach(function (h) { trail.appendChild(ctx.el('span', { class: 'nl-hop-pill', text: formatHop(h) })); });
       } else {
-        trail.appendChild(ctx.el('span', { class: 'fb-bar-label', text: 'Started at ' + formatNum(startVal) + '. Use hop buttons or tap a position.' }));
+        trail.appendChild(ctx.el('span', { class: 'fb-bar-label', text: 'Hop, tap a position or use the arrow keys.' }));
       }
-      var activeBtn = null;
+      // A long line can omit stops between benchmarks. Keep the nearest
+      // displayed stop tabbable even when the point is between two stops.
+      var nearest = 0;
+      stopValues.forEach(function (v, i) {
+        if (Math.abs(cur - v) < Math.abs(cur - stopValues[nearest])) nearest = i;
+      });
       stopBtns.forEach(function (b, idx) {
         var stopVal = stopValues[idx];
         var isHere = Math.abs(stopVal - cur) < 0.005;
@@ -1552,15 +1757,13 @@
           b.setAttribute('aria-label', 'Place point at ' + formatNum(stopVal));
         }
         b.setAttribute('aria-pressed', isHere ? 'true' : 'false');
+        b.tabIndex = idx === nearest && !locked ? 0 : -1;
         b.disabled = locked;
-        if (isHere) activeBtn = b;
       });
-      if (activeBtn && trackScroll && trackScroll.scrollWidth > trackScroll.clientWidth + 4 && typeof activeBtn.scrollIntoView === 'function') {
-        try { activeBtn.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (_) {}
-      }
+      fitLine();
       hopBtns.forEach(function (entry) {
         var next = clamp(cur + entry.delta);
-        entry.btn.disabled = locked || Math.abs(next - cur) < 0.0001;
+        entry.btn.disabled = locked || !fullHop(entry.delta, next);
       });
       undoBtn.disabled = locked || !hops.length;
       resetBtn.disabled = locked || (Math.abs(cur - startVal) < 0.0001 && !hops.length);
@@ -1578,6 +1781,15 @@
       if (say) ctx.announce(line);
     };
     paint(false);
+    var view = trackScroll.ownerDocument && trackScroll.ownerDocument.defaultView;
+    if (view && typeof view.ResizeObserver === 'function') {
+      var lineSizer = new view.ResizeObserver(function () {
+        if (trackScroll.isConnected === false) { lineSizer.disconnect(); return; }
+        fitLine();
+      });
+      lineSizer.observe(trackScroll);
+      if (stopBtns.length) lineSizer.observe(stopBtns[0]);
+    }
 
     return {
       reveal: function () {
@@ -3283,7 +3495,9 @@
             }
           };
           syncManipTable();
-          if (readoutEl.parentNode) readoutEl.parentNode.insertBefore(det, readoutEl.nextSibling);
+          var actions = activityId === 'manip_fraction_bars' && wrapEl.querySelector('.mn-actions');
+        if (actions) wrapEl.insertBefore(det, actions.nextSibling);
+        else if (readoutEl.parentNode) readoutEl.parentNode.insertBefore(det, readoutEl.nextSibling);
           else wrapEl.appendChild(det);
           var MutObs = (wrapEl.ownerDocument && wrapEl.ownerDocument.defaultView && wrapEl.ownerDocument.defaultView.MutationObserver)
             || (typeof MutationObserver === 'function' ? MutationObserver : null);
@@ -3463,8 +3677,9 @@
         manip_number_line_practice_wrong: 'Target position: {answer}.',
       },
       prepare: function (raw) {
-        var tv = Number(raw.targetValue != null ? raw.targetValue : raw.target);
-        if (!isFinite(tv)) return { missing: ['targetValue'] };
+        var token = raw.targetValue != null ? raw.targetValue : raw.target;
+        var tv = Number(token);
+        if (token == null || !String(token).trim() || !isFinite(tv)) return { missing: ['targetValue'] };
         var clean = {
           id: str(raw.id, 40) || 'nl-1',
           word: str(raw.word || 'Number line problem', 60),
@@ -3481,7 +3696,8 @@
       },
       score: function (item, expected, given) {
         var parseVal = function (s) {
-          var t = String(s || '').trim();
+          var t = String(s == null ? '' : s).trim();
+          if (!t) return NaN;
           var fm = /^(-?\d+)\/(\d+)$/.exec(t);
           if (fm && Number(fm[2]) > 0) return Number(fm[1]) / Number(fm[2]);
           var n = Number(t);
@@ -3735,10 +3951,10 @@
         place_value: 'Parallel example (build 148): 148 = 1 hundred flat, 4 tens rods, and 8 ones cubes.',
       },
       items: [
-        { id: 'b10-1', skill: 'place_value', word: '34', prompt: 'Build 34 with base-ten blocks.', targetValue: 34, target: '34', match: 'value', hint: '34 has 3 tens and 4 ones.', workedExample: 'Parallel example (build 42): 42 = 40 + 2 -> place 4 tens rods and 2 ones cubes.' },
-        { id: 'b10-2', skill: 'place_value', word: '57', prompt: 'Build 57 with base-ten blocks.', targetValue: 57, target: '57', match: 'value', hint: 'Start with 5 tens rods (50), then add 7 ones cubes.', workedExample: 'Parallel example (build 63): 63 = 60 + 3 -> place 6 tens rods and 3 ones cubes.' },
-        { id: 'b10-3', skill: 'place_value', word: '126', prompt: 'Build 126 with base-ten blocks.', targetValue: 126, target: '126', match: 'value', hint: 'Use 1 hundred flat, 2 tens rods, and 6 ones cubes.', workedExample: 'Parallel example (build 143): 143 = 100 + 40 + 3 -> 1 hundred flat, 4 tens rods, and 3 ones cubes.' },
-        { id: 'b10-4', skill: 'place_value', word: '205', prompt: 'Build 205 with base-ten blocks.', targetValue: 205, target: '205', match: 'value', hint: 'Notice the 0 in the tens place: 2 hundreds, 0 tens, and 5 ones.', workedExample: 'Parallel example (build 308): 308 = 300 + 0 + 8 -> 3 hundreds flats, 0 tens rods, and 8 ones cubes.' },
+        { id: 'b10-1', skill: 'place_value', word: '34', prompt: 'Build 34 with base-ten blocks.', targetValue: 34, target: '34', match: 'value', hint: 'Read the number from left to right. Which digit tells how many tens to build?', workedExample: 'Parallel example (build 42): 42 = 40 + 2 -> place 4 tens rods and 2 ones cubes.' },
+        { id: 'b10-2', skill: 'place_value', word: '57', prompt: 'Build 57 with base-ten blocks.', targetValue: 57, target: '57', match: 'value', hint: 'Build the tens first. Count on by ones until your blocks match the number.', workedExample: 'Parallel example (build 63): 63 = 60 + 3 -> place 6 tens rods and 3 ones cubes.' },
+        { id: 'b10-3', skill: 'place_value', word: '126', prompt: 'Build 126 with base-ten blocks.', targetValue: 126, target: '126', match: 'value', hint: 'Start with the largest place. Check the hundreds, tens and ones against each digit.', workedExample: 'Parallel example (build 143): 143 = 100 + 40 + 3 -> 1 hundred flat, 4 tens rods, and 3 ones cubes.' },
+        { id: 'b10-4', skill: 'place_value', word: '205', prompt: 'Build 205 with base-ten blocks.', targetValue: 205, target: '205', match: 'value', hint: 'Look at the zero. Which column should stay empty?', workedExample: 'Parallel example (build 308): 308 = 300 + 0 + 8 -> 3 hundreds flats, 0 tens rods, and 8 ones cubes.' },
       ],
       stretchItems: [
         { id: 'b10-st1', word: '342', prompt: 'Stretch Challenge: Build 342 with hundreds, tens, and ones.', targetValue: 342, target: '342', match: 'value' },
@@ -3766,10 +3982,10 @@
         regroup: 'Parallel example (2T 16O): trade 10 ones for 1 ten -> 3 tens + 6 ones = 36.',
       },
       items: [
-        { id: 'reg-1', skill: 'regroup', word: 'Regroup 2T 14O', prompt: 'Regroup 2 tens and 14 ones into standard place-value blocks.', start: { hundreds: 0, tens: 2, ones: 14 }, targetValue: 34, target: '34', match: 'exact', hint: 'Trade 10 ones for 1 ten so 4 ones remain.', workedExample: 'Parallel example (2T 16O): 2 tens + 16 ones -> trade 10 ones for 1 ten -> 3 tens + 6 ones = 36.' },
-        { id: 'reg-2', skill: 'regroup', word: '18 + 15', prompt: 'Start at 18, add 15 more, and regroup into standard form.', start: { hundreds: 0, tens: 1, ones: 8 }, targetValue: 33, target: '33', match: 'exact', hint: 'Add 1 ten and 5 ones to get 13 ones, then trade 10 ones for 1 ten.', workedExample: 'Parallel example (27 + 16): 3 tens + 13 ones -> trade 10 ones for 1 ten -> 4 tens + 3 ones = 43.' },
-        { id: 'reg-3', skill: 'regroup', word: '47 + 26', prompt: 'Start at 47, add 26 more, and regroup into standard form.', start: { hundreds: 0, tens: 4, ones: 7 }, targetValue: 73, target: '73', match: 'exact', hint: '7 ones + 6 ones = 13 ones. Trade 10 ones for 1 ten.', workedExample: 'Parallel example (38 + 25): 5 tens + 13 ones -> trade 10 ones for 1 ten -> 6 tens + 3 ones = 63.' },
-        { id: 'reg-4', skill: 'regroup', word: 'Regroup 11T 5O', prompt: 'Regroup 11 tens and 5 ones into standard place-value blocks.', start: { hundreds: 0, tens: 11, ones: 5 }, targetValue: 115, target: '115', match: 'exact', hint: 'Trade 10 tens for 1 hundred.', workedExample: 'Parallel example (12T 4O): 12 tens + 4 ones -> trade 10 tens for 1 hundred -> 1 hundred + 2 tens + 4 ones = 124.' },
+        { id: 'reg-1', skill: 'regroup', word: 'Regroup 2T 14O', prompt: 'Regroup 2 tens and 14 ones into standard place-value blocks.', start: { hundreds: 0, tens: 2, ones: 14 }, targetValue: 34, target: '34', match: 'exact', hint: 'Find a group of ten ones. What can you trade them for without changing the value?', workedExample: 'Parallel example (2T 16O): 2 tens + 16 ones -> trade 10 ones for 1 ten -> 3 tens + 6 ones = 36.' },
+        { id: 'reg-2', skill: 'regroup', word: '18 + 15', prompt: 'Start at 18, add 15 more, and regroup into standard form.', start: { hundreds: 0, tens: 1, ones: 8 }, targetValue: 33, target: '33', match: 'exact', hint: 'Build the number you are adding. Join the ones first and see if you can make a new ten.', workedExample: 'Parallel example (27 + 16): 3 tens + 13 ones -> trade 10 ones for 1 ten -> 4 tens + 3 ones = 43.' },
+        { id: 'reg-3', skill: 'regroup', word: '47 + 26', prompt: 'Start at 47, add 26 more, and regroup into standard form.', start: { hundreds: 0, tens: 4, ones: 7 }, targetValue: 73, target: '73', match: 'exact', hint: 'Put the ones together. If you can make a ten, trade it before counting the tens.', workedExample: 'Parallel example (38 + 25): 5 tens + 13 ones -> trade 10 ones for 1 ten -> 6 tens + 3 ones = 63.' },
+        { id: 'reg-4', skill: 'regroup', word: 'Regroup 11T 5O', prompt: 'Regroup 11 tens and 5 ones into standard place-value blocks.', start: { hundreds: 0, tens: 11, ones: 5 }, targetValue: 115, target: '115', match: 'exact', hint: 'Count your ten rods. Can you trade a group of them for a flat?', workedExample: 'Parallel example (12T 4O): 12 tens + 4 ones -> trade 10 tens for 1 hundred -> 1 hundred + 2 tens + 4 ones = 124.' },
       ],
       stretchItems: [
         { id: 'reg-st1', word: '68 + 57', prompt: 'Stretch Challenge: Start at 68, add 57, and regroup into standard form.', start: { hundreds: 0, tens: 6, ones: 8 }, targetValue: 125, target: '125', match: 'exact' },
@@ -3797,10 +4013,10 @@
         regroup_sub: 'Parallel example (52 - 18): break 1 ten into 10 ones (4T 12O), subtract 1 ten and 8 ones -> 3T 4O = 34.',
       },
       items: [
-        { id: 'rsub-1', skill: 'regroup_sub', word: '42 - 17', prompt: 'Start at 42 and subtract 17. Break 1 ten into 10 ones first so you can take away 7 ones.', start: { hundreds: 0, tens: 4, ones: 2 }, targetValue: 25, target: '25', match: 'exact', hint: 'Break 1 ten into 10 ones (3 tens, 12 ones), then remove 1 ten and 7 ones.', workedExample: 'Parallel example (52 - 18): break 1 ten into 10 ones (4T 12O), take away 1 ten and 8 ones -> 3T 4O = 34.' },
-        { id: 'rsub-2', skill: 'regroup_sub', word: '63 - 28', prompt: 'Start at 63 and subtract 28. Break 1 ten into 10 ones before subtracting.', start: { hundreds: 0, tens: 6, ones: 3 }, targetValue: 35, target: '35', match: 'exact', hint: 'Break 1 ten into 10 ones (5 tens, 13 ones), then remove 2 tens and 8 ones.', workedExample: 'Parallel example (74 - 29): break 1 ten into 10 ones (6T 14O), take away 2 tens and 9 ones -> 4T 5O = 45.' },
-        { id: 'rsub-3', skill: 'regroup_sub', word: '103 - 28', prompt: 'Start at 103 and subtract 28. Break 1 hundred into 10 tens, then break 1 ten into 10 ones.', start: { hundreds: 1, tens: 0, ones: 3 }, targetValue: 75, target: '75', match: 'exact', hint: 'Break 1 hundred -> 10 tens (0H 10T 3O), then break 1 ten -> 10 ones (0H 9T 13O), then take away 2 tens and 8 ones.', workedExample: 'Parallel example (102 - 36): break 1 hundred -> 10 tens, then 1 ten -> 10 ones (9T 12O), remove 3T 6O -> 6T 6O = 66.' },
-        { id: 'rsub-4', skill: 'regroup_sub', word: '214 - 57', prompt: 'Start at 214 and subtract 57 using regrouping across tens and hundreds.', start: { hundreds: 2, tens: 1, ones: 4 }, targetValue: 157, target: '157', match: 'exact', hint: 'Break 1 ten -> 10 ones (14 ones - 7 = 7 ones), then break 1 hundred -> 10 tens (10 tens - 5 = 5 tens).', workedExample: 'Parallel example (212 - 46): break 1 ten -> 10 ones (12 - 6 = 6 ones), break 1 hundred -> 10 tens (10 - 4 = 6 tens) -> 166.' },
+        { id: 'rsub-1', skill: 'regroup_sub', word: '42 - 17', prompt: 'Start at 42 and subtract 17. Break 1 ten into 10 ones first so you can take away 7 ones.', start: { hundreds: 0, tens: 4, ones: 2 }, targetValue: 25, target: '25', match: 'exact', hint: 'Are there enough cubes to take away the ones? Trade a rod for cubes if you need to.', workedExample: 'Parallel example (52 - 18): break 1 ten into 10 ones (4T 12O), take away 1 ten and 8 ones -> 3T 4O = 34.' },
+        { id: 'rsub-2', skill: 'regroup_sub', word: '63 - 28', prompt: 'Start at 63 and subtract 28. Break 1 ten into 10 ones before subtracting.', start: { hundreds: 0, tens: 6, ones: 3 }, targetValue: 35, target: '35', match: 'exact', hint: 'Make more ones without changing the total. Remember to count how many tens are left.', workedExample: 'Parallel example (74 - 29): break 1 ten into 10 ones (6T 14O), take away 2 tens and 9 ones -> 4T 5O = 45.' },
+        { id: 'rsub-3', skill: 'regroup_sub', word: '103 - 28', prompt: 'Start at 103 and subtract 28. Break 1 hundred into 10 tens, then break 1 ten into 10 ones.', start: { hundreds: 1, tens: 0, ones: 3 }, targetValue: 75, target: '75', match: 'exact', hint: 'There are no ten rods yet. Which block can you break to make some?', workedExample: 'Parallel example (102 - 36): break 1 hundred -> 10 tens, then 1 ten -> 10 ones (9T 12O), remove 3T 6O -> 6T 6O = 66.' },
+        { id: 'rsub-4', skill: 'regroup_sub', word: '214 - 57', prompt: 'Start at 214 and subtract 57 using regrouping across tens and hundreds.', start: { hundreds: 2, tens: 1, ones: 4 }, targetValue: 157, target: '157', match: 'exact', hint: 'Check the ones first, then the tens. Make a trade each time there are too few blocks.', workedExample: 'Parallel example (212 - 46): break 1 ten -> 10 ones (12 - 6 = 6 ones), break 1 hundred -> 10 tens (10 - 4 = 6 tens) -> 166.' },
       ],
       stretchItems: [
         { id: 'rsub-st1', word: '305 - 68', prompt: 'Stretch Challenge: Start at 305 and subtract 68 with regrouping.', start: { hundreds: 3, tens: 0, ones: 5 }, targetValue: 237, target: '237', match: 'exact' },
@@ -3828,10 +4044,10 @@
         equiv: 'Parallel example (1/5): multiply top and bottom by 2 -> 1/5 = 2/10 covers the exact same length.',
       },
       items: [
-        { id: 'fe-1', skill: 'equiv', word: 'Equivalent to 1/2', prompt: 'Build a fraction equivalent to 1/2 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 2, targetNum: 1, targetDen: 2, target: '2/4', denominators: [2, 3, 4, 6, 8, 12], startDenom: 2, referenceBars: [{ label: 'Reference: 1/2', num: 1, den: 2 }], hint: 'Try fourths (2/4), sixths (3/6), or eighths (4/8).', workedExample: 'Parallel example (1/5): multiply top and bottom by 2 -> 1/5 = 2/10, so shade 2 parts on the tenths bar.' },
-        { id: 'fe-2', skill: 'equiv', word: 'Equivalent to 1/3', prompt: 'Build a fraction equivalent to 1/3 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 3, targetNum: 1, targetDen: 3, target: '2/6', denominators: [3, 4, 6, 8, 12], startDenom: 3, referenceBars: [{ label: 'Reference: 1/3', num: 1, den: 3 }], hint: 'Split each third in half to make sixths (2/6) or twelfths (4/12).', workedExample: 'Parallel example (1/4): multiply top and bottom by 2 -> 1/4 = 2/8, which lines up with the 1/4 bar.' },
-        { id: 'fe-3', skill: 'equiv', word: 'Equivalent to 3/4', prompt: 'Build a fraction equivalent to 3/4 using eighths or twelfths.', task: 'build', match: 'equivalent', forbidDenom: 4, targetNum: 3, targetDen: 4, target: '6/8', denominators: [4, 6, 8, 12], startDenom: 4, referenceBars: [{ label: 'Reference: 3/4', num: 3, den: 4 }], hint: 'Multiply top and bottom of 3/4 by 2 to get 6/8.', workedExample: 'Parallel example (2/5): multiply top and bottom by 2 -> 2/5 = 4/10, lining up the shaded right edges.' },
-        { id: 'fe-4', skill: 'equiv', word: 'Equivalent to 2/3', prompt: 'Build a fraction equivalent to 2/3 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 3, targetNum: 2, targetDen: 3, target: '4/6', denominators: [3, 4, 6, 9, 12], startDenom: 3, referenceBars: [{ label: 'Reference: 2/3', num: 2, den: 3 }], hint: 'Two thirds equals four sixths (4/6).', workedExample: 'Parallel example (3/5): multiply top and bottom by 2 -> 3/5 = 6/10, covering the same length.' },
+        { id: 'fe-1', skill: 'equiv', word: 'Equivalent to 1/2', prompt: 'Build a fraction equivalent to 1/2 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 2, targetNum: 1, targetDen: 2, target: '2/4', denominators: [2, 3, 4, 6, 8, 12], startDenom: 2, referenceBars: [{ label: 'Reference: 1/2', num: 1, den: 2 }], hint: 'Pick a different bar. Start at the same edge and shade until the ends line up.', workedExample: 'Parallel example (1/5): multiply top and bottom by 2 -> 1/5 = 2/10, so shade 2 parts on the tenths bar.' },
+        { id: 'fe-2', skill: 'equiv', word: 'Equivalent to 1/3', prompt: 'Build a fraction equivalent to 1/3 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 3, targetNum: 1, targetDen: 3, target: '2/6', denominators: [3, 4, 6, 8, 12], startDenom: 3, referenceBars: [{ label: 'Reference: 1/3', num: 1, den: 3 }], hint: 'Imagine splitting each third into equal smaller pieces. What happens to the number of shaded pieces?', workedExample: 'Parallel example (1/4): multiply top and bottom by 2 -> 1/4 = 2/8, which lines up with the 1/4 bar.' },
+        { id: 'fe-3', skill: 'equiv', word: 'Equivalent to 3/4', prompt: 'Build a fraction equivalent to 3/4 using eighths or twelfths.', task: 'build', match: 'equivalent', forbidDenom: 4, targetNum: 3, targetDen: 4, target: '6/8', denominators: [4, 6, 8, 12], startDenom: 4, referenceBars: [{ label: 'Reference: 3/4', num: 3, den: 4 }], hint: 'Choose a bar where each fourth breaks into the same number of smaller parts. Match the shaded length.', workedExample: 'Parallel example (2/5): multiply top and bottom by 2 -> 2/5 = 4/10, lining up the shaded right edges.' },
+        { id: 'fe-4', skill: 'equiv', word: 'Equivalent to 2/3', prompt: 'Build a fraction equivalent to 2/3 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 3, targetNum: 2, targetDen: 3, target: '4/6', denominators: [3, 4, 6, 9, 12], startDenom: 3, referenceBars: [{ label: 'Reference: 2/3', num: 2, den: 3 }], hint: 'Keep the whole the same length. Split each third equally and count the new shaded pieces.', workedExample: 'Parallel example (3/5): multiply top and bottom by 2 -> 3/5 = 6/10, covering the same length.' },
       ],
       stretchItems: [
         { id: 'fe-st1', word: 'Equivalent to 5/6', prompt: 'Stretch Challenge: Build a fraction equivalent to 5/6 using twelfths.', task: 'build', match: 'exact', targetNum: 10, targetDen: 12, target: '10/12', denominators: [6, 8, 10, 12], startDenom: 6, referenceBars: [{ label: 'Reference: 5/6', num: 5, den: 6 }] },
@@ -3859,10 +4075,10 @@
         frac_ops: 'Parallel example (1/5 + 2/5): keep the shared denominator and combine shaded parts -> 3/5.',
       },
       items: [
-        { id: 'fc-1', skill: 'frac_ops', word: '2/3 ? 3/6', prompt: 'Compare 2/3 and 3/6. Choose <, =, or >.', task: 'compare', targetSymbol: '>', target: '>', referenceBars: [{ label: 'First bar: 2/3', num: 2, den: 3 }, { label: 'Second bar: 3/6', num: 3, den: 6 }], hint: '2/3 equals 4/6, which is longer than 3/6.', workedExample: 'Parallel example (compare 1/4 and 3/4): same bar size, so compare shaded lengths edge-to-edge (1 part vs. 3 parts).' },
-        { id: 'fc-2', skill: 'frac_ops', word: '2/4 ? 4/8', prompt: 'Compare 2/4 and 4/8. Choose <, =, or >.', task: 'compare', targetSymbol: '=', target: '=', referenceBars: [{ label: 'First bar: 2/4', num: 2, den: 4 }, { label: 'Second bar: 4/8', num: 4, den: 8 }], hint: 'Both bars cover exactly half the strip.', workedExample: 'Parallel example (compare 1/3 and 2/6): convert 1/3 to 2/6 and check whether the shaded lengths line up.' },
-        { id: 'fc-3', skill: 'frac_ops', word: '1/2 + 1/4', prompt: 'Shade the sum of 1/2 + 1/4 on your fraction bar.', task: 'add', match: 'equivalent', targetNum: 3, targetDen: 4, target: '3/4', denominators: [2, 4, 6, 8], startDenom: 2, referenceBars: [{ label: 'First addend: 1/2', num: 1, den: 2 }, { label: 'Second addend: 1/4', num: 1, den: 4 }], hint: '1/2 is 2/4, so 2/4 + 1/4 = 3/4.', workedExample: 'Parallel example (1/5 + 3/10): rewrite 1/5 as 2/10, then combine 2/10 + 3/10 = 5/10.' },
-        { id: 'fc-4', skill: 'frac_ops', word: '1/3 + 1/6', prompt: 'Shade the sum of 1/3 + 1/6 on your fraction bar.', task: 'add', match: 'equivalent', targetNum: 3, targetDen: 6, target: '3/6', denominators: [2, 3, 6, 12], startDenom: 3, referenceBars: [{ label: 'First addend: 1/3', num: 1, den: 3 }, { label: 'Second addend: 1/6', num: 1, den: 6 }], hint: '1/3 equals 2/6. Combine 2/6 + 1/6 = 3/6 (or 1/2).', workedExample: 'Parallel example (1/4 + 3/8): rewrite 1/4 as 2/8, then combine 2/8 + 3/8 = 5/8.' },
+        { id: 'fc-1', skill: 'frac_ops', word: '2/3 ? 3/6', prompt: 'Compare 2/3 and 3/6. Choose <, =, or >.', task: 'compare', targetSymbol: '>', target: '>', referenceBars: [{ label: 'First bar: 2/3', num: 2, den: 3 }, { label: 'Second bar: 3/6', num: 3, den: 6 }], hint: 'Line up the left edges. Which shaded bar reaches farther, or do they end together?', workedExample: 'Parallel example (compare 1/4 and 3/4): same bar size, so compare shaded lengths edge-to-edge (1 part vs. 3 parts).' },
+        { id: 'fc-2', skill: 'frac_ops', word: '2/4 ? 4/8', prompt: 'Compare 2/4 and 4/8. Choose <, =, or >.', task: 'compare', targetSymbol: '=', target: '=', referenceBars: [{ label: 'First bar: 2/4', num: 2, den: 4 }, { label: 'Second bar: 4/8', num: 4, den: 8 }], hint: 'Try splitting each fourth into two equal pieces. Compare the shaded lengths again.', workedExample: 'Parallel example (compare 1/3 and 2/6): convert 1/3 to 2/6 and check whether the shaded lengths line up.' },
+        { id: 'fc-3', skill: 'frac_ops', word: '1/2 + 1/4', prompt: 'Shade the sum of 1/2 + 1/4 on your fraction bar.', task: 'add', match: 'equivalent', targetNum: 3, targetDen: 4, target: '3/4', denominators: [2, 4, 6, 8], startDenom: 2, referenceBars: [{ label: 'First addend: 1/2', num: 1, den: 2 }, { label: 'Second addend: 1/4', num: 1, den: 4 }], hint: 'Pick a bar that can show both amounts. Shade the first amount, then keep going for the second.', workedExample: 'Parallel example (1/5 + 3/10): rewrite 1/5 as 2/10, then combine 2/10 + 3/10 = 5/10.' },
+        { id: 'fc-4', skill: 'frac_ops', word: '1/3 + 1/6', prompt: 'Shade the sum of 1/3 + 1/6 on your fraction bar.', task: 'add', match: 'equivalent', targetNum: 3, targetDen: 6, target: '3/6', denominators: [2, 3, 6, 12], startDenom: 3, referenceBars: [{ label: 'First addend: 1/3', num: 1, den: 3 }, { label: 'Second addend: 1/6', num: 1, den: 6 }], hint: 'Imagine cutting the thirds into smaller equal parts. Which pieces could you use to count both amounts?', workedExample: 'Parallel example (1/4 + 3/8): rewrite 1/4 as 2/8, then combine 2/8 + 3/8 = 5/8.' },
       ],
       stretchItems: [
         { id: 'fc-st1', word: '1/4 + 3/8', prompt: 'Stretch Challenge: Shade the sum of 1/4 + 3/8 on your bar.', task: 'add', match: 'equivalent', targetNum: 5, targetDen: 8, target: '5/8', denominators: [4, 6, 8, 12], startDenom: 4, referenceBars: [{ label: 'First addend: 1/4', num: 1, den: 4 }, { label: 'Second addend: 3/8', num: 3, den: 8 }] },
@@ -3890,10 +4106,10 @@
         nl_ops: 'Parallel example (5 + 6): start at 5, hop +5 to 10, then hop +1 to land on 11.',
       },
       items: [
-        { id: 'nl-1', skill: 'nl_ops', word: '6 + 7', prompt: 'Start at 6 and hop +7 to model 6 + 7.', min: 0, max: 20, step: 1, denom: 1, start: 6, targetValue: 13, target: '13', hops: [-5, -1, 1, 5], hint: 'From 6, hop +5 to 11, then +1 twice to land on 13.', workedExample: 'Parallel example (5 + 6): start at 5, hop +5 to 10, then hop +1 to land on 11.' },
-        { id: 'nl-2', skill: 'nl_ops', word: '15 - 6', prompt: 'Start at 15 and hop back 6 to model 15 - 6.', min: 0, max: 20, step: 1, denom: 1, start: 15, targetValue: 9, target: '9', hops: [-5, -1, 1, 5], hint: 'From 15, hop -5 to 10, then -1 to 9.', workedExample: 'Parallel example (14 - 6): start at 14, hop -5 to 9, then hop -1 to land on 8.' },
-        { id: 'nl-3', skill: 'nl_ops', word: '8 + 11', prompt: 'Start at 8 and hop +11 to model 8 + 11.', min: 0, max: 20, step: 1, denom: 1, start: 8, targetValue: 19, target: '19', hops: [-5, -1, 1, 5, 10], hint: 'From 8, hop +10 to 18, then +1 to 19.', workedExample: 'Parallel example (4 + 12): start at 4, hop +10 to 14, then hop +1 twice to land on 16.' },
-        { id: 'nl-4', skill: 'nl_ops', word: '18 - 9', prompt: 'Start at 18 and hop back 9 to model 18 - 9.', min: 0, max: 20, step: 1, denom: 1, start: 18, targetValue: 9, target: '9', hops: [-5, -1, 1, 5], hint: 'Hop -5 to 13, then -1 four times to land on 9.', workedExample: 'Parallel example (17 - 7): start at 17, hop -5 to 12, then hop -1 twice to land on 10.' },
+        { id: 'nl-1', skill: 'nl_ops', word: '6 + 7', prompt: 'Start at 6 and hop +7 to model 6 + 7.', min: 0, max: 20, step: 1, denom: 1, start: 6, targetValue: 13, target: '13', hops: [-5, -1, 1, 5], hint: 'Hop right from your starting point to ten. How many hops are left?', workedExample: 'Parallel example (5 + 6): start at 5, hop +5 to 10, then hop +1 to land on 11.' },
+        { id: 'nl-2', skill: 'nl_ops', word: '15 - 6', prompt: 'Start at 15 and hop back 6 to model 15 - 6.', min: 0, max: 20, step: 1, denom: 1, start: 15, targetValue: 9, target: '9', hops: [-5, -1, 1, 5], hint: 'Move left for subtraction. Try a group of five hops, then count how many are left.', workedExample: 'Parallel example (14 - 6): start at 14, hop -5 to 9, then hop -1 to land on 8.' },
+        { id: 'nl-3', skill: 'nl_ops', word: '8 + 11', prompt: 'Start at 8 and hop +11 to model 8 + 11.', min: 0, max: 20, step: 1, denom: 1, start: 8, targetValue: 19, target: '19', hops: [-5, -1, 1, 5, 10], hint: 'Take one jump of ten to the right. What part of the move is still missing?', workedExample: 'Parallel example (4 + 12): start at 4, hop +10 to 14, then hop +1 twice to land on 16.' },
+        { id: 'nl-4', skill: 'nl_ops', word: '18 - 9', prompt: 'Start at 18 and hop back 9 to model 18 - 9.', min: 0, max: 20, step: 1, denom: 1, start: 18, targetValue: 9, target: '9', hops: [-5, -1, 1, 5], hint: 'Going back nine is close to going back ten. Which way would you adjust after a jump of ten?', workedExample: 'Parallel example (17 - 7): start at 17, hop -5 to 12, then hop -1 twice to land on 10.' },
       ],
       stretchItems: [
         { id: 'nl-st1', word: '7 + 12', prompt: 'Stretch Challenge: Start at 7 and model 7 + 12.', min: 0, max: 20, step: 1, denom: 1, start: 7, targetValue: 19, target: '19', hops: [-5, -1, 1, 5, 10] },
@@ -3921,10 +4137,10 @@
         signed_nl: 'Parallel example (2 + (-5)): start at 2, hop left 2 to 0, then left 3 more to land on -3.',
       },
       items: [
-        { id: 'nli-1', skill: 'signed_nl', word: '3 + (-5)', prompt: 'Start at 3 and hop -5 to model 3 + (-5).', min: -6, max: 6, step: 1, denom: 1, start: 3, targetValue: -2, target: '-2', hops: [-5, -1, 1, 5], hint: 'Move 3 steps left to 0, then 2 more steps left to -2.', workedExample: 'Parallel example (2 + (-5)): start at 2, hop left 2 to 0, then left 3 more to land on -3.' },
-        { id: 'nli-2', skill: 'signed_nl', word: '-4 + 7', prompt: 'Start at -4 and hop +7 to model -4 + 7.', min: -6, max: 6, step: 1, denom: 1, start: -4, targetValue: 3, target: '3', hops: [-5, -1, 1, 5], hint: 'From -4, move 4 right to 0 and 3 more right to 3.', workedExample: 'Parallel example (-3 + 5): start at -3, hop right 3 to 0, then right 2 more to land on 2.' },
-        { id: 'nli-3', skill: 'signed_nl', word: '1/4 + 1/2', prompt: 'Start at 1/4 and hop +1/2 on the fourths number line.', min: 0, max: 2, step: 0.25, denom: 4, start: 0.25, targetValue: 0.75, target: '3/4', hops: [-0.25, 0.25, 0.5], hint: '1/2 is two fourths (2/4). From 1/4, hop +1/2 to 3/4.', workedExample: 'Parallel example (2/4 + 1/2): 1/2 is two fourths, so from 2/4 hop +2/4 to land on 4/4 (1).' },
-        { id: 'nli-4', skill: 'signed_nl', word: 'Plot 5/4', prompt: 'Start at 0 and place the point at 5/4 (1 and 1/4).', min: 0, max: 2, step: 0.25, denom: 4, start: 0, targetValue: 1.25, target: '5/4', hops: [-0.25, 0.25, 0.5, 1], hint: '4/4 equals 1 whole, so 5/4 is one fourth past 1.', workedExample: 'Parallel example (plot 7/4): 4/4 equals 1 whole, so hop +1 to 4/4 and then three +1/4 hops to 7/4.' },
+        { id: 'nli-1', skill: 'signed_nl', word: '3 + (-5)', prompt: 'Start at 3 and hop -5 to model 3 + (-5).', min: -6, max: 6, step: 1, denom: 1, start: 3, targetValue: -2, target: '-2', hops: [-5, -1, 1, 5], hint: 'A negative hop goes left. Count how far it is to zero, then keep going for the remaining distance.', workedExample: 'Parallel example (2 + (-5)): start at 2, hop left 2 to 0, then left 3 more to land on -3.' },
+        { id: 'nli-2', skill: 'signed_nl', word: '-4 + 7', prompt: 'Start at -4 and hop +7 to model -4 + 7.', min: -6, max: 6, step: 1, denom: 1, start: -4, targetValue: 3, target: '3', hops: [-5, -1, 1, 5], hint: 'A positive hop goes right. Count the steps to zero as part of the total move.', workedExample: 'Parallel example (-3 + 5): start at -3, hop right 3 to 0, then right 2 more to land on 2.' },
+        { id: 'nli-3', skill: 'signed_nl', word: '1/4 + 1/2', prompt: 'Start at 1/4 and hop +1/2 on the fourths number line.', min: 0, max: 2, step: 0.25, denom: 4, start: 0.25, targetValue: 0.75, target: '3/4', hops: [-0.25, 0.25, 0.5], hint: 'The line is divided into fourths. Count how many spaces cover half of a whole.', workedExample: 'Parallel example (2/4 + 1/2): 1/2 is two fourths, so from 2/4 hop +2/4 to land on 4/4 (1).' },
+        { id: 'nli-4', skill: 'signed_nl', word: 'Plot 5/4', prompt: 'Start at 0 and place the point at 5/4 (1 and 1/4).', min: 0, max: 2, step: 0.25, denom: 4, start: 0, targetValue: 1.25, target: '5/4', hops: [-0.25, 0.25, 0.5, 1], hint: 'One space is one fourth. Count spaces from zero, including the ones beyond the first whole.', workedExample: 'Parallel example (plot 7/4): 4/4 equals 1 whole, so hop +1 to 4/4 and then three +1/4 hops to 7/4.' },
       ],
       stretchItems: [
         { id: 'nli-st1', word: '-5 + 9', prompt: 'Stretch Challenge: Start at -5 and model -5 + 9.', min: -6, max: 6, step: 1, denom: 1, start: -5, targetValue: 4, target: '4', hops: [-5, -1, 1, 5] },
@@ -3952,10 +4168,10 @@
         one_step: 'Parallel example (x + 4 = 9): subtract 4 from both pans so x stays balanced -> x = 5.',
       },
       items: [
-        { id: 'b1-1', skill: 'one_step', word: 'x + 3 = 7', prompt: 'Balance both pans to solve x + 3 = 7.', a: 1, b: 3, c: 7, targetX: 4, target: 'x=4', hint: 'Remove 1 from both sides three times until x is alone.', workedExample: 'Parallel example (x + 4 = 9): subtract 4 from both pans -> x + 4 - 4 = 9 - 4, so x = 5.' },
-        { id: 'b1-2', skill: 'one_step', word: 'x + 5 = 11', prompt: 'Balance both pans to solve x + 5 = 11.', a: 1, b: 5, c: 11, targetX: 6, target: 'x=6', hint: 'Remove 5 unit weights from both sides.', workedExample: 'Parallel example (x + 2 = 9): subtract 2 from both pans -> x + 2 - 2 = 9 - 2, so x = 7.' },
-        { id: 'b1-3', skill: 'one_step', word: '2x = 8', prompt: 'Split both pans into equal groups to solve 2x = 8.', a: 2, b: 0, c: 8, targetX: 4, target: 'x=4', hint: 'Use Split into 2 equal groups (divide both sides by 2).', workedExample: 'Parallel example (2x = 10): split both pans into 2 equal groups -> 2x / 2 = 10 / 2, so x = 5.' },
-        { id: 'b1-4', skill: 'one_step', word: '3x = 12', prompt: 'Split both pans into equal groups to solve 3x = 12.', a: 3, b: 0, c: 12, targetX: 4, target: 'x=4', hint: 'Divide both sides by 3 to find one x.', workedExample: 'Parallel example (3x = 15): split both pans into 3 equal groups -> 3x / 3 = 15 / 3, so x = 5.' },
+        { id: 'b1-1', skill: 'one_step', word: 'x + 3 = 7', prompt: 'Balance both pans to solve x + 3 = 7.', a: 1, b: 3, c: 7, targetX: 4, target: 'x=4', hint: 'Which weights could you take off to leave x alone? Make the same change on both pans.', workedExample: 'Parallel example (x + 4 = 9): subtract 4 from both pans -> x + 4 - 4 = 9 - 4, so x = 5.' },
+        { id: 'b1-2', skill: 'one_step', word: 'x + 5 = 11', prompt: 'Balance both pans to solve x + 5 = 11.', a: 1, b: 5, c: 11, targetX: 6, target: 'x=6', hint: 'Find the loose unit weights on the pan with x. Undo that addition on both sides.', workedExample: 'Parallel example (x + 2 = 9): subtract 2 from both pans -> x + 2 - 2 = 9 - 2, so x = 7.' },
+        { id: 'b1-3', skill: 'one_step', word: '2x = 8', prompt: 'Split both pans into equal groups to solve 2x = 8.', a: 2, b: 0, c: 8, targetX: 4, target: 'x=4', hint: 'Each x has the same value. How many equal groups should you make on both pans?', workedExample: 'Parallel example (2x = 10): split both pans into 2 equal groups -> 2x / 2 = 10 / 2, so x = 5.' },
+        { id: 'b1-4', skill: 'one_step', word: '3x = 12', prompt: 'Split both pans into equal groups to solve 3x = 12.', a: 3, b: 0, c: 12, targetX: 4, target: 'x=4', hint: 'Make one group for each x. How many units on the other pan belong in one group?', workedExample: 'Parallel example (3x = 15): split both pans into 3 equal groups -> 3x / 3 = 15 / 3, so x = 5.' },
       ],
       stretchItems: [
         { id: 'b1-st1', word: '4x = 20', prompt: 'Stretch Challenge: Solve 4x = 20 on the balance scale.', a: 4, b: 0, c: 20, targetX: 5, target: 'x=5' },
@@ -3983,10 +4199,10 @@
         two_step: 'Parallel example (2x + 3 = 15): remove 3 from both pans (2x = 12), then divide by 2 (x = 6).',
       },
       items: [
-        { id: 'b2-1', skill: 'two_step', word: '2x + 2 = 10', prompt: 'Solve 2x + 2 = 10 on the balance scale.', a: 2, b: 2, c: 10, targetX: 4, target: 'x=4', hint: 'Remove 2 ones from both pans to get 2x = 8, then divide by 2.', workedExample: 'Parallel example (2x + 3 = 15): Step 1 subtract 3 from both pans (2x = 12). Step 2 split into 2 groups -> x = 6.' },
-        { id: 'b2-2', skill: 'two_step', word: '3x + 1 = 10', prompt: 'Solve 3x + 1 = 10 on the balance scale.', a: 3, b: 1, c: 10, targetX: 3, target: 'x=3', hint: 'Remove 1 from both pans (3x = 9), then split into 3 equal groups.', workedExample: 'Parallel example (3x + 2 = 17): Step 1 subtract 2 from both pans (3x = 15). Step 2 split into 3 groups -> x = 5.' },
-        { id: 'b2-3', skill: 'two_step', word: '2x + 4 = 14', prompt: 'Solve 2x + 4 = 14 on the balance scale.', a: 2, b: 4, c: 14, targetX: 5, target: 'x=5', hint: 'Remove 4 from both pans (2x = 10), then divide by 2.', workedExample: 'Parallel example (2x + 3 = 15): Step 1 subtract 3 from both pans (2x = 12). Step 2 split into 2 groups -> x = 6.' },
-        { id: 'b2-4', skill: 'two_step', word: '4x + 2 = 14', prompt: 'Solve 4x + 2 = 14 on the balance scale.', a: 4, b: 2, c: 14, targetX: 3, target: 'x=3', hint: 'Remove 2 from both pans (4x = 12), then divide by 4.', workedExample: 'Parallel example (4x + 3 = 23): Step 1 subtract 3 from both pans (4x = 20). Step 2 split into 4 groups -> x = 5.' },
+        { id: 'b2-1', skill: 'two_step', word: '2x + 2 = 10', prompt: 'Solve 2x + 2 = 10 on the balance scale.', a: 2, b: 2, c: 10, targetX: 4, target: 'x=4', hint: 'Look for the extra units beside the x blocks. Remove matching amounts from both sides first.', workedExample: 'Parallel example (2x + 3 = 15): Step 1 subtract 3 from both pans (2x = 12). Step 2 split into 2 groups -> x = 6.' },
+        { id: 'b2-2', skill: 'two_step', word: '3x + 1 = 10', prompt: 'Solve 3x + 1 = 10 on the balance scale.', a: 3, b: 1, c: 10, targetX: 3, target: 'x=3', hint: 'Undo the addition before you split the weights. Count how many x blocks remain.', workedExample: 'Parallel example (3x + 2 = 17): Step 1 subtract 2 from both pans (3x = 15). Step 2 split into 3 groups -> x = 5.' },
+        { id: 'b2-3', skill: 'two_step', word: '2x + 4 = 14', prompt: 'Solve 2x + 4 = 14 on the balance scale.', a: 2, b: 4, c: 14, targetX: 5, target: 'x=5', hint: 'Which operation clears the loose units? Once only x blocks remain on the left, share equally.', workedExample: 'Parallel example (2x + 3 = 15): Step 1 subtract 3 from both pans (2x = 12). Step 2 split into 2 groups -> x = 6.' },
+        { id: 'b2-4', skill: 'two_step', word: '4x + 2 = 14', prompt: 'Solve 4x + 2 = 14 on the balance scale.', a: 4, b: 2, c: 14, targetX: 3, target: 'x=3', hint: 'Keep the pans balanced while you undo the addition. Then find the value of a single x.', workedExample: 'Parallel example (4x + 3 = 23): Step 1 subtract 3 from both pans (4x = 20). Step 2 split into 4 groups -> x = 5.' },
       ],
       stretchItems: [
         { id: 'b2-st1', word: '3x + 4 = 19', prompt: 'Stretch Challenge: Solve 3x + 4 = 19 on the balance scale.', a: 3, b: 4, c: 19, targetX: 5, target: 'x=5' },
@@ -4014,10 +4230,10 @@
         neg_const: 'Parallel example (2x - 3 = 9): add +3 to both pans (2x = 12), then split into 2 equal groups (x = 6).',
       },
       items: [
-        { id: 'bn-1', skill: 'neg_const', word: 'x - 5 = 7', prompt: 'Add matching weights to both pans to solve x - 5 = 7.', a: 1, b: -5, c: 7, targetX: 12, target: 'x=12', hint: 'Press +5 on both sides to clear -5 from the left pan.', workedExample: 'Parallel example (x - 4 = 9): add +4 to both pans -> x - 4 + 4 = 9 + 4, so x = 13.' },
-        { id: 'bn-2', skill: 'neg_const', word: '2x - 4 = 10', prompt: 'Solve 2x - 4 = 10 on the balance scale.', a: 2, b: -4, c: 10, targetX: 7, target: 'x=7', hint: 'Add +4 to both pans to get 2x = 14, then split into 2 equal groups.', workedExample: 'Parallel example (2x - 3 = 9): Step 1 add +3 to both pans (2x = 12). Step 2 split into 2 groups -> x = 6.' },
-        { id: 'bn-3', skill: 'neg_const', word: '3x - 2 = 13', prompt: 'Solve 3x - 2 = 13 on the balance scale.', a: 3, b: -2, c: 13, targetX: 5, target: 'x=5', hint: 'Add +2 to both pans (3x = 15), then divide both pans by 3.', workedExample: 'Parallel example (3x - 4 = 14): Step 1 add +4 to both pans (3x = 18). Step 2 split into 3 groups -> x = 6.' },
-        { id: 'bn-4', skill: 'neg_const', word: '4x - 3 = 17', prompt: 'Solve 4x - 3 = 17 on the balance scale.', a: 4, b: -3, c: 17, targetX: 5, target: 'x=5', hint: 'Add +3 to both pans (4x = 20), then split into 4 equal groups.', workedExample: 'Parallel example (4x - 2 = 22): Step 1 add +2 to both pans (4x = 24). Step 2 split into 4 groups -> x = 6.' },
+        { id: 'bn-1', skill: 'neg_const', word: 'x - 5 = 7', prompt: 'Add matching weights to both pans to solve x - 5 = 7.', a: 1, b: -5, c: 7, targetX: 12, target: 'x=12', hint: 'Find a positive weight that cancels the negative weight. Add it to both sides.', workedExample: 'Parallel example (x - 4 = 9): add +4 to both pans -> x - 4 + 4 = 9 + 4, so x = 13.' },
+        { id: 'bn-2', skill: 'neg_const', word: '2x - 4 = 10', prompt: 'Solve 2x - 4 = 10 on the balance scale.', a: 2, b: -4, c: 10, targetX: 7, target: 'x=7', hint: 'First bring the negative units back to zero. How many equal shares will the x blocks need?', workedExample: 'Parallel example (2x - 3 = 9): Step 1 add +3 to both pans (2x = 12). Step 2 split into 2 groups -> x = 6.' },
+        { id: 'bn-3', skill: 'neg_const', word: '3x - 2 = 13', prompt: 'Solve 3x - 2 = 13 on the balance scale.', a: 3, b: -2, c: 13, targetX: 5, target: 'x=5', hint: 'Undo the subtraction on both sides. Then separate the remaining units into equal groups.', workedExample: 'Parallel example (3x - 4 = 14): Step 1 add +4 to both pans (3x = 18). Step 2 split into 3 groups -> x = 6.' },
+        { id: 'bn-4', skill: 'neg_const', word: '4x - 3 = 17', prompt: 'Solve 4x - 3 = 17 on the balance scale.', a: 4, b: -3, c: 17, targetX: 5, target: 'x=5', hint: 'Find the opposite of the negative constant. Use it on both pans before you divide.', workedExample: 'Parallel example (4x - 2 = 22): Step 1 add +2 to both pans (4x = 24). Step 2 split into 4 groups -> x = 6.' },
       ],
       stretchItems: [
         { id: 'bn-st1', word: '3x - 5 = 16', prompt: 'Stretch Challenge: Solve 3x - 5 = 16 on the balance scale.', a: 3, b: -5, c: 16, targetX: 7, target: 'x=7' },
@@ -4045,10 +4261,10 @@
         set_time: 'Parallel example (set 2:30): move the hour hand past 2, then count 30 minutes by 5s so the minute hand points to 6.',
       },
       items: [
-        { id: 'clk-1', skill: 'set_time', task: 'set', word: 'Show 3:45', prompt: 'Show 3:45 on the analog clock.', startMin: 720, targetMin: 945, useAmPm: false, target: '3:45', hint: 'Add 3 hours (+60m three times) and 45 minutes (+15m three times).', workedExample: 'Parallel example (set 2:30): start at 12:00, add 2 hours to 2:00, then +30 minutes so the minute hand points to 6.' },
-        { id: 'clk-2', skill: 'set_time', task: 'set', word: 'Show 7:20', prompt: 'Show 7:20 on the analog clock.', startMin: 720, targetMin: 1160, useAmPm: false, target: '7:20', hint: '20 minutes puts the minute hand on 4 (4 x 5 = 20).', workedExample: 'Parallel example (set 5:15): move the hour hand past 5, then count by 5s (5, 10, 15) so the minute hand points to 3.' },
-        { id: 'clk-3', skill: 'set_time', task: 'set', word: 'Show 10:05', prompt: 'Show 10:05 on the analog clock.', startMin: 720, targetMin: 605, useAmPm: false, target: '10:05', hint: '05 minutes puts the minute hand on 1.', workedExample: 'Parallel example (set 8:10): move the hour hand to 8, then add +10m so the minute hand points to 2.' },
-        { id: 'clk-4', skill: 'set_time', task: 'set', word: 'Show 4:37', prompt: 'Show 4:37 on the analog clock.', startMin: 720, targetMin: 997, useAmPm: false, target: '4:37', hint: 'Reach 4:35 (minute hand on 7), then add +1m twice.', workedExample: 'Parallel example (set 6:28): reach 6:25 (minute hand on 5), then add +1m three times to reach 6:28.' },
+        { id: 'clk-1', skill: 'set_time', task: 'set', word: 'Show 3:45', prompt: 'Show 3:45 on the analog clock.', startMin: 720, targetMin: 945, useAmPm: false, target: '3:45', hint: 'Set the hour first. For the minutes, count by fives from the top of the clock.', workedExample: 'Parallel example (set 2:30): start at 12:00, add 2 hours to 2:00, then +30 minutes so the minute hand points to 6.' },
+        { id: 'clk-2', skill: 'set_time', task: 'set', word: 'Show 7:20', prompt: 'Show 7:20 on the analog clock.', startMin: 720, targetMin: 1160, useAmPm: false, target: '7:20', hint: 'The long hand shows minutes. Each big number you pass adds five minutes.', workedExample: 'Parallel example (set 5:15): move the hour hand past 5, then count by 5s (5, 10, 15) so the minute hand points to 3.' },
+        { id: 'clk-3', skill: 'set_time', task: 'set', word: 'Show 10:05', prompt: 'Show 10:05 on the analog clock.', startMin: 720, targetMin: 605, useAmPm: false, target: '10:05', hint: 'Start with the long hand at the top. How far does it move in five minutes?', workedExample: 'Parallel example (set 8:10): move the hour hand to 8, then add +10m so the minute hand points to 2.' },
+        { id: 'clk-4', skill: 'set_time', task: 'set', word: 'Show 4:37', prompt: 'Show 4:37 on the analog clock.', startMin: 720, targetMin: 997, useAmPm: false, target: '4:37', hint: 'Move in groups of five minutes until another group would go too far. Finish with single minutes.', workedExample: 'Parallel example (set 6:28): reach 6:25 (minute hand on 5), then add +1m three times to reach 6:28.' },
       ],
       stretchItems: [
         { id: 'clk-st1', task: 'set', word: 'Show 11:52', prompt: 'Stretch Challenge: Show 11:52 on the analog clock.', startMin: 720, targetMin: 712, useAmPm: false, target: '11:52' },
@@ -4076,10 +4292,10 @@
         elapsed_time: 'Parallel example (1:20 PM + 40m): +15m is 1:35 PM, +15m is 1:50 PM, +10m is 2:00 PM.',
       },
       items: [
-        { id: 'el-1', skill: 'elapsed_time', task: 'elapsed', word: '2:15 PM + 45m', prompt: 'Start at 2:15 PM. Add 45 minutes. What time is it?', startMin: 855, targetMin: 900, useAmPm: true, target: '3:00 PM', hint: '15 minutes + 45 minutes = 60 minutes (1 full hour).', workedExample: 'Parallel example (1:20 PM + 40m): +15m is 1:35 PM, +15m is 1:50 PM, +10m is 2:00 PM.' },
-        { id: 'el-2', skill: 'elapsed_time', task: 'elapsed', word: '11:30 AM + 45m', prompt: 'Start at 11:30 AM. Add 45 minutes. What time is it?', startMin: 690, targetMin: 735, useAmPm: true, target: '12:15 PM', hint: 'Add 30 minutes to reach 12:00 PM (noon), then 15 minutes more.', workedExample: 'Parallel example (11:40 AM + 30m): +20m reaches 12:00 PM (rolls to PM), then +10m is 12:10 PM.' },
-        { id: 'el-3', skill: 'elapsed_time', task: 'elapsed', word: '4:10 PM - 25m', prompt: 'Start at 4:10 PM. Subtract 25 minutes. What time was it?', startMin: 970, targetMin: 945, useAmPm: true, target: '3:45 PM', hint: 'Go back 10 minutes to 4:00 PM, then back 15 more minutes.', workedExample: 'Parallel example (5:15 PM - 35m): -15m reaches 5:00 PM, then -20m reaches 4:40 PM.' },
-        { id: 'el-4', skill: 'elapsed_time', task: 'elapsed', word: '9:40 AM + 1h 35m', prompt: 'Start at 9:40 AM. Add 1 hour and 35 minutes. What time is it?', startMin: 580, targetMin: 675, useAmPm: true, target: '11:15 AM', hint: 'Add +60m to reach 10:40 AM, then +20m to 11:00 AM, then +15m.', workedExample: 'Parallel example (8:35 AM + 1h 30m): +60m is 9:35 AM, +25m is 10:00 AM, +5m is 10:05 AM.' },
+        { id: 'el-1', skill: 'elapsed_time', task: 'elapsed', word: '2:15 PM + 45m', prompt: 'Start at 2:15 PM. Add 45 minutes. What time is it?', startMin: 855, targetMin: 900, useAmPm: true, target: '3:00 PM', hint: 'How many minutes pass between quarter past and the top of the next hour?', workedExample: 'Parallel example (1:20 PM + 40m): +15m is 1:35 PM, +15m is 1:50 PM, +10m is 2:00 PM.' },
+        { id: 'el-2', skill: 'elapsed_time', task: 'elapsed', word: '11:30 AM + 45m', prompt: 'Start at 11:30 AM. Add 45 minutes. What time is it?', startMin: 690, targetMin: 735, useAmPm: true, target: '12:15 PM', hint: 'Find how much of the move takes you to noon. Count the leftover minutes and check AM or PM.', workedExample: 'Parallel example (11:40 AM + 30m): +20m reaches 12:00 PM (rolls to PM), then +10m is 12:10 PM.' },
+        { id: 'el-3', skill: 'elapsed_time', task: 'elapsed', word: '4:10 PM - 25m', prompt: 'Start at 4:10 PM. Subtract 25 minutes. What time was it?', startMin: 970, targetMin: 945, useAmPm: true, target: '3:45 PM', hint: 'Move backward to the top of the hour first. How many minutes do you still need to take away?', workedExample: 'Parallel example (5:15 PM - 35m): -15m reaches 5:00 PM, then -20m reaches 4:40 PM.' },
+        { id: 'el-4', skill: 'elapsed_time', task: 'elapsed', word: '9:40 AM + 1h 35m', prompt: 'Start at 9:40 AM. Add 1 hour and 35 minutes. What time is it?', startMin: 580, targetMin: 675, useAmPm: true, target: '11:15 AM', hint: 'Move the hour first. Split the remaining minutes into a jump to the next hour and a smaller jump.', workedExample: 'Parallel example (8:35 AM + 1h 30m): +60m is 9:35 AM, +25m is 10:00 AM, +5m is 10:05 AM.' },
       ],
       stretchItems: [
         { id: 'el-st1', task: 'elapsed', word: '11:20 PM + 55m', prompt: 'Stretch Challenge: Start at 11:20 PM. Add 55 minutes. What time is it?', startMin: 1400, targetMin: 15, useAmPm: true, target: '12:15 AM' },
@@ -4107,10 +4323,10 @@
         read_time: 'Parallel example (reading 2:35): the short hand is between 2 and 3 (hour is 2); the long hand on 7 counts 7 x 5 = 35 minutes -> 2:35.',
       },
       items: [
-        { id: 'rclk-1', skill: 'read_time', task: 'read', word: 'Read 3:15', prompt: 'Read the analog clock and enter the digital time (H:MM).', startMin: 915, targetMin: 915, useAmPm: false, target: '3:15', hint: 'Short hand just passed 3; long hand on 3 counts 3 x 5 = 15 minutes.', workedExample: 'Parallel example (reading 5:10): short hand just passed 5; long hand on 2 counts 2 x 5 = 10 -> 5:10.' },
-        { id: 'rclk-2', skill: 'read_time', task: 'read', word: 'Read 7:40', prompt: 'Read the analog clock and enter the digital time (H:MM).', startMin: 1180, targetMin: 1180, useAmPm: false, target: '7:40', hint: 'Short hand is between 7 and 8 (still 7); long hand on 8 counts 8 x 5 = 40 minutes.', workedExample: 'Parallel example (reading 6:35): short hand is between 6 and 7 (hour is 6); long hand on 7 counts 35 -> 6:35.' },
-        { id: 'rclk-3', skill: 'read_time', task: 'read', word: 'Read 10:55', prompt: 'Read the analog clock carefully. Watch the hour hand near the top of the hour.', startMin: 655, targetMin: 655, useAmPm: false, target: '10:55', hint: 'The minute hand has not reached 12 yet (it is on 11 = :55), so the hour is still 10, not 11.', workedExample: 'Parallel example (reading 8:50): minute hand on 10 (:50) has not reached 12 yet, so the hour is still 8 -> 8:50.' },
-        { id: 'rclk-4', skill: 'read_time', task: 'read', word: 'Read 4:27', prompt: 'Read the analog clock to the nearest minute and enter the digital time.', startMin: 987, targetMin: 987, useAmPm: false, target: '4:27', hint: 'Count by 5s to 5 (:25), then count 2 single minute marks past 5.', workedExample: 'Parallel example (reading 2:18): count by 5s to 3 (:15), then count 3 single minute marks past 3 -> 2:18.' },
+        { id: 'rclk-1', skill: 'read_time', task: 'read', word: 'Read 3:15', prompt: 'Read the analog clock and enter the digital time (H:MM).', startMin: 915, targetMin: 915, useAmPm: false, target: '3:15', hint: 'Which number did the short hand just pass? Count by fives from the top to the long hand.', workedExample: 'Parallel example (reading 5:10): short hand just passed 5; long hand on 2 counts 2 x 5 = 10 -> 5:10.' },
+        { id: 'rclk-2', skill: 'read_time', task: 'read', word: 'Read 7:40', prompt: 'Read the analog clock and enter the digital time (H:MM).', startMin: 1180, targetMin: 1180, useAmPm: false, target: '7:40', hint: 'Read the hour from the number the short hand passed. The long hand counts five minutes per big mark.', workedExample: 'Parallel example (reading 6:35): short hand is between 6 and 7 (hour is 6); long hand on 7 counts 35 -> 6:35.' },
+        { id: 'rclk-3', skill: 'read_time', task: 'read', word: 'Read 10:55', prompt: 'Read the analog clock carefully. Watch the hour hand near the top of the hour.', startMin: 655, targetMin: 655, useAmPm: false, target: '10:55', hint: 'The short hand is nearly at the next hour. Has the long hand finished a full turn yet?', workedExample: 'Parallel example (reading 8:50): minute hand on 10 (:50) has not reached 12 yet, so the hour is still 8 -> 8:50.' },
+        { id: 'rclk-4', skill: 'read_time', task: 'read', word: 'Read 4:27', prompt: 'Read the analog clock to the nearest minute and enter the digital time.', startMin: 987, targetMin: 987, useAmPm: false, target: '4:27', hint: 'Count by fives up to the last big mark. Then count each small mark as one minute.', workedExample: 'Parallel example (reading 2:18): count by 5s to 3 (:15), then count 3 single minute marks past 3 -> 2:18.' },
       ],
       stretchItems: [
         { id: 'rclk-st1', task: 'read', word: 'Read 11:48', prompt: 'Stretch Challenge: Read the analog clock to the exact minute.', startMin: 708, targetMin: 708, useAmPm: false, target: '11:48' },
@@ -4140,10 +4356,10 @@
         partial_products: 'Parallel example (13 x 5): Tens (10 x 5 = 50) + Ones (3 x 5 = 15) = 65.',
       },
       items: [
-        { id: 'am-1', skill: 'array_model', task: 'array', word: '4 x 6', prompt: 'Build a 4 \u00d7 6 rectangular array to model 4 \u00d7 6.', targetRows: 4, targetCols: 6, maxRows: 8, maxCols: 8, target: '4x6=24', hint: 'Shade 4 rows with 6 columns in each row (24 total squares).', workedExample: 'Parallel example (5 x 4): shade 5 equal rows of 4 squares -> 4 + 4 + 4 + 4 + 4 = 20.' },
-        { id: 'am-2', skill: 'array_model', task: 'array', word: '3 x 7', prompt: 'Build a 3 \u00d7 7 rectangular array to model 3 \u00d7 7.', targetRows: 3, targetCols: 7, maxRows: 8, maxCols: 8, target: '3x7=21', hint: 'Shade 3 rows across 7 columns.', workedExample: 'Parallel example (2 x 8): shade 2 equal rows of 8 squares -> 8 + 8 = 16.' },
-        { id: 'am-3', skill: 'partial_products', task: 'partial', word: '14 x 6', prompt: 'Use the Tens and Ones area boxes to solve 14 \u00d7 6.', factorA: 14, factorB: 6, target: '60+24=84', hint: '10 x 6 = 60 and 4 x 6 = 24. Now add 60 + 24.', workedExample: 'Parallel example (13 x 5): Tens (10 x 5 = 50) + Ones (3 x 5 = 15) = 65.' },
-        { id: 'am-4', skill: 'partial_products', task: 'partial', word: '23 x 4', prompt: 'Use the Tens and Ones area boxes to solve 23 \u00d7 4.', factorA: 23, factorB: 4, target: '80+12=92', hint: '20 x 4 = 80 and 3 x 4 = 12. Add 80 + 12.', workedExample: 'Parallel example (22 x 3): Tens (20 x 3 = 60) + Ones (2 x 3 = 6) = 66.' },
+        { id: 'am-1', skill: 'array_model', task: 'array', word: '4 x 6', prompt: 'Build a 4 \u00d7 6 rectangular array to model 4 \u00d7 6.', targetRows: 4, targetCols: 6, maxRows: 8, maxCols: 8, target: '4x6=24', hint: 'Make one row first. Check its length before you add more rows.', workedExample: 'Parallel example (5 x 4): shade 5 equal rows of 4 squares -> 4 + 4 + 4 + 4 + 4 = 20.' },
+        { id: 'am-2', skill: 'array_model', task: 'array', word: '3 x 7', prompt: 'Build a 3 \u00d7 7 rectangular array to model 3 \u00d7 7.', targetRows: 3, targetCols: 7, maxRows: 8, maxCols: 8, target: '3x7=21', hint: 'Count the rows from top to bottom and the columns from left to right. Is each row the same length?', workedExample: 'Parallel example (2 x 8): shade 2 equal rows of 8 squares -> 8 + 8 = 16.' },
+        { id: 'am-3', skill: 'partial_products', task: 'partial', word: '14 x 6', prompt: 'Use the Tens and Ones area boxes to solve 14 \u00d7 6.', factorA: 14, factorB: 6, target: '60+24=84', hint: 'Split the larger factor into a ten and some ones. Multiply each part by the other factor.', workedExample: 'Parallel example (13 x 5): Tens (10 x 5 = 50) + Ones (3 x 5 = 15) = 65.' },
+        { id: 'am-4', skill: 'partial_products', task: 'partial', word: '23 x 4', prompt: 'Use the Tens and Ones area boxes to solve 23 \u00d7 4.', factorA: 23, factorB: 4, target: '80+12=92', hint: 'Look at the tens digit. What is its value? Multiply that value before working with the ones.', workedExample: 'Parallel example (22 x 3): Tens (20 x 3 = 60) + Ones (2 x 3 = 6) = 66.' },
       ],
       stretchItems: [
         { id: 'am-st1', task: 'partial', word: '36 x 5', prompt: 'Stretch Challenge: Split 36 \u00d7 5 into Tens and Ones partial products.', factorA: 36, factorB: 5, target: '150+30=180' },
@@ -4171,10 +4387,10 @@
         partial_products: 'Parallel example (15 x 4): Tens (10 x 4 = 40) + Ones (5 x 4 = 20) = 60.',
       },
       items: [
-        { id: 'pp-1', skill: 'partial_products', task: 'partial', word: '16 x 5', prompt: 'Use the Tens and Ones area boxes to solve 16 \u00d7 5.', factorA: 16, factorB: 5, target: '50+30=80', hint: '10 x 5 = 50 and 6 x 5 = 30.', workedExample: 'Parallel example (15 x 4): Tens (10 x 4 = 40) + Ones (5 x 4 = 20) = 60.' },
-        { id: 'pp-2', skill: 'partial_products', task: 'partial', word: '24 x 3', prompt: 'Use the Tens and Ones area boxes to solve 24 \u00d7 3.', factorA: 24, factorB: 3, target: '60+12=72', hint: '20 x 3 = 60 and 4 x 3 = 12.', workedExample: 'Parallel example (25 x 4): Tens (20 x 4 = 80) + Ones (5 x 4 = 20) = 100.' },
-        { id: 'pp-3', skill: 'partial_products', task: 'partial', word: '37 x 4', prompt: 'Use the Tens and Ones area boxes to solve 37 \u00d7 4.', factorA: 37, factorB: 4, target: '120+28=148', hint: '30 x 4 = 120 and 7 x 4 = 28.', workedExample: 'Parallel example (32 x 5): Tens (30 x 5 = 150) + Ones (2 x 5 = 10) = 160.' },
-        { id: 'pp-4', skill: 'partial_products', task: 'partial', word: '48 x 6', prompt: 'Use the Tens and Ones area boxes to solve 48 \u00d7 6.', factorA: 48, factorB: 6, target: '240+48=288', hint: '40 x 6 = 240 and 8 x 6 = 48.', workedExample: 'Parallel example (43 x 5): Tens (40 x 5 = 200) + Ones (3 x 5 = 15) = 215.' },
+        { id: 'pp-1', skill: 'partial_products', task: 'partial', word: '16 x 5', prompt: 'Use the Tens and Ones area boxes to solve 16 \u00d7 5.', factorA: 16, factorB: 5, target: '50+30=80', hint: 'Picture the long side as a ten and some ones. What stays the same in both rectangles?', workedExample: 'Parallel example (15 x 4): Tens (10 x 4 = 40) + Ones (5 x 4 = 20) = 60.' },
+        { id: 'pp-2', skill: 'partial_products', task: 'partial', word: '24 x 3', prompt: 'Use the Tens and Ones area boxes to solve 24 \u00d7 3.', factorA: 24, factorB: 3, target: '60+12=72', hint: 'The tens box needs the full value of the tens digit. What number belongs along that edge?', workedExample: 'Parallel example (25 x 4): Tens (20 x 4 = 80) + Ones (5 x 4 = 20) = 100.' },
+        { id: 'pp-3', skill: 'partial_products', task: 'partial', word: '37 x 4', prompt: 'Use the Tens and Ones area boxes to solve 37 \u00d7 4.', factorA: 37, factorB: 4, target: '120+28=148', hint: 'Use the same height for the tens and ones rectangles. Add both areas to get the total.', workedExample: 'Parallel example (32 x 5): Tens (30 x 5 = 150) + Ones (2 x 5 = 10) = 160.' },
+        { id: 'pp-4', skill: 'partial_products', task: 'partial', word: '48 x 6', prompt: 'Use the Tens and Ones area boxes to solve 48 \u00d7 6.', factorA: 48, factorB: 6, target: '240+48=288', hint: 'Multiply the whole tens first. Estimate the size of that product before adding the ones area.', workedExample: 'Parallel example (43 x 5): Tens (40 x 5 = 200) + Ones (3 x 5 = 15) = 215.' },
       ],
       stretchItems: [
         { id: 'pp-st1', task: 'partial', word: '54 x 7', prompt: 'Stretch Challenge: Split 54 \u00d7 7 into Tens and Ones partial products.', factorA: 54, factorB: 7, target: '350+28=378' },
@@ -4202,10 +4418,10 @@
         partial_2x2: 'Parallel example (13 x 22): (10x20=200) + (10x2=20) + (3x20=60) + (3x2=6) = 286.',
       },
       items: [
-        { id: 'pp2-1', skill: 'partial_2x2', task: 'partial2x2', word: '12 x 13', prompt: 'Use the 4-box area model to solve 12 \u00d7 13.', factorA: 12, factorB: 13, target: '100+30+20+6=156', hint: 'Multiply 10x10, 10x3, 2x10, and 2x3, then add all four boxes.', workedExample: 'Parallel example (11 x 14): (10x10=100) + (10x4=40) + (1x10=10) + (1x4=4) = 154.' },
-        { id: 'pp2-2', skill: 'partial_2x2', task: 'partial2x2', word: '14 x 23', prompt: 'Use the 4-box area model to solve 14 \u00d7 23.', factorA: 14, factorB: 23, target: '200+30+80+12=322', hint: '10x20=200, 10x3=30, 4x20=80, and 4x3=12. Now add all four partial products.', workedExample: 'Parallel example (13 x 22): (10x20=200) + (10x2=20) + (3x20=60) + (3x2=6) = 286.' },
-        { id: 'pp2-3', skill: 'partial_2x2', task: 'partial2x2', word: '25 x 16', prompt: 'Use the 4-box area model to solve 25 \u00d7 16.', factorA: 25, factorB: 16, target: '200+120+50+30=400', hint: 'Multiply 20x10, 20x6, 5x10, and 5x6, then combine the four sums.', workedExample: 'Parallel example (24 x 15): (20x10=200) + (20x5=100) + (4x10=40) + (4x5=20) = 360.' },
-        { id: 'pp2-4', skill: 'partial_2x2', task: 'partial2x2', word: '32 x 24', prompt: 'Use the 4-box area model to solve 32 \u00d7 24.', factorA: 32, factorB: 24, target: '600+120+40+8=768', hint: '30x20=600 (watch both zeros!), 30x4=120, 2x20=40, and 2x4=8.', workedExample: 'Parallel example (31 x 23): (30x20=600) + (30x3=90) + (1x20=20) + (1x3=3) = 713.' },
+        { id: 'pp2-1', skill: 'partial_2x2', task: 'partial2x2', word: '12 x 13', prompt: 'Use the 4-box area model to solve 12 \u00d7 13.', factorA: 12, factorB: 13, target: '100+30+20+6=156', hint: 'Split both factors into tens and ones. Use the top and side labels to fill one box at a time.', workedExample: 'Parallel example (11 x 14): (10x10=100) + (10x4=40) + (1x10=10) + (1x4=4) = 154.' },
+        { id: 'pp2-2', skill: 'partial_2x2', task: 'partial2x2', word: '14 x 23', prompt: 'Use the 4-box area model to solve 14 \u00d7 23.', factorA: 14, factorB: 23, target: '200+30+80+12=322', hint: 'Start where the two tens meet. How does multiplying two multiples of ten affect the place value?', workedExample: 'Parallel example (13 x 22): (10x20=200) + (10x2=20) + (3x20=60) + (3x2=6) = 286.' },
+        { id: 'pp2-3', skill: 'partial_2x2', task: 'partial2x2', word: '25 x 16', prompt: 'Use the 4-box area model to solve 25 \u00d7 16.', factorA: 25, factorB: 16, target: '200+120+50+30=400', hint: 'Trace each rectangle to its row and column labels. Did you count both of the mixed products?', workedExample: 'Parallel example (24 x 15): (20x10=200) + (20x5=100) + (4x10=40) + (4x5=20) = 360.' },
+        { id: 'pp2-4', skill: 'partial_2x2', task: 'partial2x2', word: '32 x 24', prompt: 'Use the 4-box area model to solve 32 \u00d7 24.', factorA: 32, factorB: 24, target: '600+120+40+8=768', hint: 'Check the tens-by-tens rectangle first. Then add each of the four areas exactly once.', workedExample: 'Parallel example (31 x 23): (30x20=600) + (30x3=90) + (1x20=20) + (1x3=3) = 713.' },
       ],
       stretchItems: [
         { id: 'pp2-st1', task: 'partial2x2', word: '43 x 26', prompt: 'Stretch Challenge: Solve 43 \u00d7 26 using the 4-box area model.', factorA: 43, factorB: 26, target: '800+240+60+18=1118' },
@@ -4260,8 +4476,17 @@
       return list.map(function (it) {
         var range = (it.min != null ? it.min : 0) + '..' + (it.max != null ? it.max : 20);
         var dStr = (Number(it.denom) || 1) > 1 ? ('/' + it.denom) : '';
-        var tStr = it.targetValue != null ? String(it.targetValue) : (it.target != null && String(it.target).trim() !== '' ? String(it.target) : '?');
-        var cols = [String(it.start != null ? it.start : 0), tStr, range + dStr, it.prompt || ''];
+        // Keep thirds and other fractional marks readable when an editor reopens.
+        var label = function (v) {
+          var den = Number(it.denom), units = Number(v) * den;
+          if (!dStr || !isFinite(units) || Math.abs(Math.round(units) - units) > 0.000001) return String(v);
+          var num = Math.round(units);
+          var a = Math.abs(num), b = den;
+          while (b) { var rem = a % b; a = b; b = rem; }
+          return den === a ? String(num / a) : (num / a) + '/' + (den / a);
+        };
+        var tStr = it.targetValue != null ? label(it.targetValue) : (it.target != null && String(it.target).trim() !== '' ? label(it.target) : '?');
+        var cols = [label(it.start != null ? it.start : 0), tStr, range + dStr, it.prompt || ''];
         if (it.hint) cols.push(it.hint);
         if (it.workedExample) cols.push('example=' + str(it.workedExample, 220).replace(/\|/g, '/'));
         return cols.join(' | ');
@@ -4327,6 +4552,55 @@
     var m = /^(\d+)\s*\/\s*(\d+)$/.exec(String(tok || '').trim());
     if (!m || !(Number(m[2]) > 0)) return null;
     return { num: Math.floor(Number(m[1])), den: Math.floor(Number(m[2])) };
+  }
+
+  // The editor and the exported activity must agree on every reachable point.
+  function numberLineSpec(parts) {
+    var point = function (token) {
+      var text = String(token == null ? '' : token).trim().replace(/^\u2212/, '-');
+      var fraction = /^([+-]?\d+)\s*\/\s*(\d+)$/.exec(text);
+      if (fraction && Number(fraction[2]) > 0) return Number(fraction[1]) / Number(fraction[2]);
+      return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : NaN;
+    };
+    var start = point(parts[0]);
+    var target = point(parts[1]);
+    if (!isFinite(start) || !isFinite(target)) {
+      return { error: 'Enter a start and a target, for example 4 and 10. A fraction needs a denominator above zero.' };
+    }
+    var range = /^(-?\d+)\s*\.\.\s*(-?\d+)(?:\s*\/\s*(\d+))?$/.exec(String(parts[2] || '0..20').replace(/\u2212/g, '-').trim());
+    if (!range || Number(range[1]) >= Number(range[2])) {
+      return { error: 'Put the smaller end first. Use 0..20 for whole numbers or 0..2/4 for fourths.' };
+    }
+    var min = Number(range[1]), max = Number(range[2]), denom = Number(range[3] || 1);
+    if (denom < 1 || denom > 8) return { error: 'Use 1 to 8 equal parts per unit. For fourths, use a range like 0..2/4.' };
+    if (!Number.isSafeInteger(min * denom) || !Number.isSafeInteger(max * denom) || !Number.isSafeInteger((max - min) * denom)) {
+      return { error: 'Choose a smaller range so each mark has a distinct value.' };
+    }
+    var onMark = function (value, divisions) {
+      var scaled = value * divisions;
+      return Math.abs(scaled - Math.round(scaled)) <= 0.000001;
+    };
+    var points = [start, target];
+    for (var i = 0; i < points.length; i++) {
+      var name = i ? 'target' : 'start';
+      if (points[i] < min || points[i] > max) {
+        return { error: 'The ' + name + ' must be between ' + min + ' and ' + max + '. Change the ' + name + ' or extend the range.' };
+      }
+      if (!onMark(points[i], denom)) {
+        var help = 'Choose points that share a denominator from 2 to 8.';
+        for (var partsPerUnit = 2; partsPerUnit <= 8; partsPerUnit++) {
+          if (onMark(start, partsPerUnit) && onMark(target, partsPerUnit)) {
+            help = 'Use ' + min + '..' + max + '/' + partsPerUnit + ' to show both points.';
+            break;
+          }
+        }
+        return { error: 'The ' + name + ' falls between marks. ' + help };
+      }
+    }
+    var step = 1 / denom;
+    var hops = denom === 1 ? (max - min >= 15 ? [-5, -1, 1, 5] : [-1, 1]) : [-step, step];
+    if (denom > 2 && denom % 2 === 0) hops.push(0.5);
+    return { start: start, target: target, min: min, max: max, denom: denom, step: step, hops: hops };
   }
 
   function parseItemsText(activity, text) {
@@ -4420,6 +4694,21 @@
             fItem.referenceBars = refBars;
             if (!isAdd && !isExact && refBars.length === 1 && refBars[0].num * targetF.den === targetF.num * refBars[0].den) {
               fItem.forbidDenom = refBars[0].den;
+              if (!fbParts[2]) fItem.prompt = 'Show the same amount as ' + refBars[0].num + '/' + refBars[0].den + ' with a different number of equal parts.';
+              // The standard bar sizes omit tenths. Make sure a problem such
+              // as "show 1/5 with other parts" actually offers a valid bar.
+              function canMatch(d) {
+                return d !== fItem.forbidDenom && (targetF.num * d) % targetF.den === 0;
+              }
+              if (!denoms.some(canMatch)) {
+                for (var more = 2; more <= 12; more++) {
+                  if (canMatch(more)) {
+                    denoms.push(more);
+                    denoms.sort(function (a, b) { return a - b; });
+                    break;
+                  }
+                }
+              }
               var altDen = denoms.find(function (d) { return d !== refBars[0].den && d % refBars[0].den !== 0 && refBars[0].den % d !== 0; })
                 || denoms.find(function (d) { return d !== refBars[0].den; })
                 || denoms[0];
@@ -4440,36 +4729,21 @@
           if (exM && exM[1].trim()) nlEx = exM[1].trim();
           else nlParts.push(seg);
         });
-        var parseNumTok = function (tok) {
-          var s = String(tok || '').trim().replace(/^\u2212/, '-');
-          var sm = /^(-?)(\d+)\s*\/\s*(\d+)$/.exec(s);
-          if (sm && Number(sm[3]) > 0) return (sm[1] ? -1 : 1) * (Number(sm[2]) / Number(sm[3]));
-          var n = Number(s);
-          return isFinite(n) ? n : NaN;
-        };
-        var sVal = parseNumTok(nlParts[0]);
-        var tVal = parseNumTok(nlParts[1]);
-        if (!isFinite(sVal) || !isFinite(tVal)) return;
-        var rm = /^(-?\d+)\.\.(-?\d+)(?:\/(\d+))?$/.exec(nlParts[2] || '0..20');
-        var minV = rm ? Number(rm[1]) : 0;
-        var maxV = rm ? Number(rm[2]) : 20;
-        var den = rm && rm[3] ? Math.max(1, Math.min(8, Math.floor(Number(rm[3])))) : 1;
-        if (!(maxV > minV)) { minV = 0; maxV = 20; }
-        var stepV = 1 / den;
-        var hops = den > 1 ? [-stepV, stepV, 0.5] : (maxV - minV >= 15 ? [-5, -1, 1, 5] : [-1, 1]);
+        var spec = numberLineSpec(nlParts);
+        if (spec.error) return;
         var nItem = {
           id: 'nl-' + (i + 1),
-          skill: minV < 0 || den > 1 ? 'signed_nl' : 'nl_ops',
+          skill: spec.min < 0 || spec.denom > 1 ? 'signed_nl' : 'nl_ops',
           word: nlParts[1],
           prompt: nlParts[3] || ('Start at ' + nlParts[0] + ' and move the point to ' + nlParts[1] + '.'),
-          min: minV,
-          max: maxV,
-          denom: den,
-          step: stepV,
-          start: Math.max(minV, Math.min(maxV, sVal)),
-          targetValue: tVal,
+          min: spec.min,
+          max: spec.max,
+          denom: spec.denom,
+          step: spec.step,
+          start: spec.start,
+          targetValue: spec.target,
           target: String(nlParts[1]),
-          hops: hops,
+          hops: spec.hops,
         };
         if (nlParts[4]) nItem.hint = nlParts[4];
         if (nlEx) nItem.workedExample = nlEx;
@@ -5044,6 +5318,7 @@
     STARTER_SETS: STARTER_SETS,
     findStarter: findStarter,
     defaultStarterFor: defaultStarterFor,
+    numberLineSpec: numberLineSpec,
     parseItemsText: parseItemsText,
     formatItemsText: formatItemsText,
     lessonFromManipulatives: lessonFromManipulatives,

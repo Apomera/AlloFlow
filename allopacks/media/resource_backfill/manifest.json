@@ -379,6 +379,22 @@
       "reviewedAt": "2026-09-08",
       "generator": "built-in image_gen",
       "reviewNote": "Illustrative context only, not a measured record or evidence of a particular date, temperature, forecast, or climate trend. Native card text carries the full claim."
+    },
+    {
+      "id": "resource-water-vapor",
+      "file": "resource-water-vapor.webp",
+      "alt": "Wisps of mist rise above a dish of water. The mist is made of tiny drops. Water vapor in the air is invisible.",
+      "source": "states_of_matter_grade4/s6",
+      "encoding": "embedded-webp",
+      "status": "educator-review-pending"
+    },
+    {
+      "id": "resource-window-air",
+      "file": "resource-window-air.webp",
+      "alt": "Light curtains blow in through an open classroom window above a desk.",
+      "source": "states_of_matter_grade4/s8",
+      "encoding": "embedded-webp",
+      "status": "educator-review-pending"
     }
   ],
   "pending": []

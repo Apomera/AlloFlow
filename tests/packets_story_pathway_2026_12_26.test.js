@@ -61,6 +61,24 @@ describe('Guided Pathway links into Story Trail', () => {
     }
   });
 
+  it('matches current Guided Math warm-ups through Step 20 and preserves old lesson titles', () => {
+    const bank = require('../packets_math_pathway_bank.js');
+    for (const m of bank.MILESTONES) {
+      const request = { subject: 'math', pathway: 'math', step: String(m.step), title: 'Step ' + m.step + ': ' + m.name };
+      if (m.step === 12) request.words = '14 × 23, 25 × 16';
+      const result = resolve(request);
+      expect(result.blocked).toBe(false);
+      expect(result.links[0][0]).toBe(m.studioHref);
+      expect(result.links.at(-1)[0]).toBe('packets-math-pathway.html#step=' + m.step);
+      expect(story.createStoryRun(result.params).words.length).toBeGreaterThanOrEqual(2);
+      expect(resolve({ ...request, words: '100 + 13, 25 - 8' }).blocked).toBe(true);
+    }
+    const older = resolve({ subject: 'math', title: 'Step 17: Data & Statistics — Dot Plots, Mean, Median & IQR' });
+    expect(older.links[0][0]).toBe('packets-data-teach.html');
+    expect(older.links.at(-1)[0]).toBe('packets-math-pathway.html#step=19');
+    expect(resolve({ subject: 'math', pathway: 'math', step: '21' }).blocked).toBe(true);
+  });
+
   it('recovers the Guided Math Step 7 title-only URL as equivalent fraction bars', () => {
     const hash = '#subject=math&title=Step%207%3A%20Unit%20Fractions%20%26%20Equivalent%20Fraction%20Bars';
     const result = resolve(params(hash));
@@ -111,7 +129,7 @@ describe('Guided Pathway links into Story Trail', () => {
       present(mount, resolve({ pathway: 'math', step: '8' }));
       expect(mount.hidden).toBe(false);
       expect(doc.querySelector('main > details').hidden).toBe(false);
-      expect(doc.querySelector('a').getAttribute('href')).toBe('packets-fraction-teach.html');
+      expect(doc.querySelector('a').getAttribute('href')).toBe('packets-fraction-teach.html#preset=unlike_den_g46');
       for (const [step, phrase] of [[3, 'big red van'], [5, 'crisp wind'], [7, 'near the shore'], [16, 'one clear principle']]) {
         const result = resolve({ pathway: 'reading', step });
         present(mount, result);

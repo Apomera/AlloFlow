@@ -3704,6 +3704,9 @@ try {
       };
       var hasHelp = rawItems.some(function(it) { return it && (it.helpMode != null || it.helpLevel != null); }) || !!_acThScalar(packet.helpMode) || !!_acThScalar(packet.phase);
       var hasDynamicParts = rawItems.some(function(it) { return it && (it.part || it.teach || it.taughtSound || it.transferType); });
+      // Match the optional columns and order used by packetCsv in saved student files.
+      var hasTeachDetail = rawItems.some(function(it) { return it.teachKind || it.taughtFrom || it.missedSound; });
+      var hasRecallMs = rawItems.some(function(it) { return it.recallMs != null && it.recallMs !== '' && Number.isFinite(Number(it.recallMs)) && Number(it.recallMs) >= 0; });
       var wholeCount = function(v) { return v == null || v === '' || !Number.isFinite(Number(v)) ? '' : Math.max(0, Math.round(Number(v))); };
       lines = rawItems.map(function(it, i) {
         var activity = _acThScalar(it.activity);
@@ -3723,6 +3726,8 @@ try {
           .concat(hasHelp ? [_acThScalar(it.helpMode || packet.helpMode), it.helpLevel == null ? '' : wholeCount(it.helpLevel),
             Array.isArray(it.stepsSeen) ? it.stepsSeen.join('>') : '', it.modeledFirst ? 1 : 0, _acThScalar(it.soundSource), _acThScalar(it.phase || packet.phase || data.phase)] : [])
           .concat(hasDynamicParts ? [_acThScalar(it.part), taughtSound, pickedSound, teachSupports, _acThScalar(it.transferType), wholeCount(it.itemsAfterTeaching)] : [])
+          .concat(hasTeachDetail ? [_acThScalar(it.teachKind), _acThScalar(it.taughtFrom), _acThScalar(it.missedSound)] : [])
+          .concat(hasRecallMs ? [wholeCount(it.recallMs)] : [])
           .map(cellOf).join(',');
       });
     }

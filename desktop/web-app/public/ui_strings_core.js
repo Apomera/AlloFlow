@@ -9523,7 +9523,8 @@
       "hint_cost_note": "Each hint reduces this word by 3 points, down to 0.",
       "correct": "Correct",
       "incorrect": "Incorrect. Try again.",
-      "restart_all": "Restart all words"
+      "restart_all": "Restart all words",
+      "language_label": "Word Language"
     },
     "crossword": {
       "title": "Crossword Challenge",
@@ -9721,7 +9722,8 @@
       "not_this_one": "(not this one)",
       "show_answer": "Show answer",
       "see_results": "See results",
-      "next": "Next sentence"
+      "next": "Next sentence",
+      "peek_language": "Translation hint"
     },
     "detective": {
       "title": "Definition Detective",
@@ -9759,7 +9761,8 @@
       "read_clue": "Read clue and choices aloud",
       "not_sure": "Not sure yet — show the meaning",
       "learn_meaning": "Let’s learn this meaning",
-      "read_feedback": "Read feedback aloud"
+      "read_feedback": "Read feedback aloud",
+      "language_label": "Term Language"
     },
     "explain_loading_aria": "Loading explanation",
     "matching": {
@@ -10862,7 +10865,8 @@
     "study_guide_html_downloaded": "Study guide HTML downloaded.",
     "summary_html_downloaded": "1-page lesson summary HTML downloaded.",
     "download_summary_html_title": "Download the 1-page lesson summary as an offline-safe HTML file.",
-    "download_study_guide_html_title": "Download a clean offline-safe HTML study guide."
+    "download_study_guide_html_title": "Download a clean offline-safe HTML study guide.",
+    "open_offline_block_title": "Open a zero-AI timed small-group intervention block in AlloFlow Packets pre-filled from this lesson plan."
   },
   "memory": {
     "title": "Memory Match",
@@ -10924,7 +10928,12 @@
     "picture_print_instructions": "Write the letter of the matching picture or definition beside each word.",
     "picture_unavailable": "Picture unavailable",
     "pictures": "Pictures",
-    "restart_all": "Restart all pairs"
+    "restart_all": "Restart all pairs",
+    "mode_smart": "Smart (Pictures & Definitions)",
+    "mode_mixed": "Mixed Challenge",
+    "mixed_instructions": "Match each word with its definition, picture, or translation clue.",
+    "language_instructions": "Choose a word, then match it with its translation.",
+    "language_print_instructions": "Write the letter of the matching translation beside each word."
   },
   "baking": {
     "title": "Baking Lab",
@@ -11153,7 +11162,9 @@
     "toggle_images_aria": "Toggle picture cards on or off",
     "show_images_title": "Show pictures on cards",
     "hide_images_title": "Hide pictures from cards",
-    "card_ready_announcement": "Bingo card ready. Select a square to mark or unmark it."
+    "card_ready_announcement": "Bingo card ready. Select a square to mark or unmark it.",
+    "caller_language": "Clue Language",
+    "card_language": "Card Language"
   },
   "audio_player": {
     "resume": "Resume Audio",
@@ -12569,7 +12580,12 @@
     "review_selected_reading": "Selected reading",
     "review_source_help": "Open the matching reading in your lesson or add the original text. Then review both versions before sharing.",
     "student_source_missing": "Original not captured.",
-    "offline_reading_downloaded": "Offline reading copy HTML downloaded."
+    "offline_reading_downloaded": "Offline reading copy HTML downloaded.",
+    "opened_offline_readalong_copied": "Opened Offline Read-Along Packet Maker (full passage also copied to clipboard).",
+    "opened_offline_readalong": "Opened Offline Read-Along Packet Maker pre-loaded with this passage (zero AI, Mailbox Lite ready).",
+    "open_offline_readalong_title": "Open zero-AI Offline Read-Along Packet Maker with Syllables, Dictionary, Heart Fast / Piper audio, and Mailbox Lite",
+    "opened_offline_maze": "Opened Offline Maze Comprehension Builder pre-loaded with this passage (zero AI).",
+    "open_offline_maze_title": "Open zero-AI Offline Maze Comprehension Packet Maker (3-choice cloze comprehension check & practice)"
   },
   "quiz": {
     "add_reflection": "Add reflection",
@@ -14892,7 +14908,7 @@
     "adapt_only_adapted": "Only in the adaptation",
     "adapt_review_more": "and {count} more",
     "edit_original_note": "Editing the original changes the source passage. To make a separate copy, choose Done and adjust the reading level.",
-    "rubric_all_match": "All three on target",
+    "rubric_all_match": "3 of 3 rubric areas on target",
     "rubric_example": "Example ratings",
     "rubric_zero": "0 matches {grade}.",
     "rubric_easier": "Easier",
@@ -15052,7 +15068,8 @@
     "prompts_progress": "{filled} / {total} prompts started",
     "blanks_progress": "{filled} / {total} blanks filled",
     "all_prompts_started": "All {total} prompts started",
-    "all_blanks_filled": "All {total} blanks filled"
+    "all_blanks_filled": "All {total} blanks filled",
+    "open_offline_writing_title": "Open in AlloFlow Packets to build a zero-AI offline student Tiered Writing (.html) file"
   },
   "brainstorm": {
     "title": "Activities",
@@ -15412,7 +15429,8 @@
       "swap_dismiss": "Keep this order",
       "swap_suggested_toast": "AI suggested {count} place(s) where two steps may be valid in either order. Nothing changes unless you accept a suggestion on the step."
     },
-    "steps": "Steps"
+    "steps": "Steps",
+    "open_offline_sequence_title": "Open in AlloFlow Packets to build a zero-AI offline student Sequence Order (.html) file"
   },
   "export_preview": {
     "accessibility": {
@@ -19653,7 +19671,8 @@
     "placement_reason_optional_hint": "Optional note — never required to sort",
     "placement_reason_saved_toggle": "Why does this fit here? (Note added)",
     "edit_placement_reason": "Edit why this fits here",
-    "your_reason_label": "Your note"
+    "your_reason_label": "Your note",
+    "open_offline_packet_title": "Open in AlloFlow Packets to build a zero-AI offline student Concept Sort (.html) file"
   },
   "dbq": {
     "links_hint": "Paste document URLs, one per line",
@@ -28735,41 +28754,13 @@
       "art_design_studio": "Art & Design Studio",
       "plugin_load_error_suffix": " load error",
       "plugin_retry_loading_prefix": "Retry loading ",
-      "plugin_back_to_all_tools": "Back to all STEAM Lab tools"
+      "plugin_back_to_all_tools": "Back to all STEAM Lab tools",
+      "shareable_cloudflare_links_aria": "Shareable Cloudflare links for matching STEAM Lab tools",
+      "close_cloudflare_links_aria": "Close Cloudflare links list",
+      "matching_cloudflare_urls_aria": "Matching STEAM tool Cloudflare URLs"
     },
     "typingpractice": {
-      "metric_net_wpm": "Net WPM",
-      "lesson_next_button": "Next lesson:",
-      "typing_practice_6": "Typing Practice",
-      "typing_practice_7": "⌨️  Typing Practice",
-      "drill_again": "Drill again",
-      "menu": "Menu",
-      "qs_lessons": "Lesson Path",
-      "qs_progress": "Progress & IEP",
-      "qs_card1_prefix": "▶ 1. Continue Lesson",
-      "qs_card1_sub": "Guided step-by-step keys & finger colors",
-      "qs_card2_title": "⏱ 2. 1-Minute Timed Test",
-      "qs_card2_sub": "Quick WPM & accuracy check with certificate",
-      "qs_card3_title": "📚 3. Offline Stories & Spanish",
-      "qs_card3_sub": "Real-world passages (EN / ES / FR / DE)",
-      "start_drill": "▶ Start drill",
-      "resume_btn": "▶ Resume",
-      "pause_btn": "⏸ Pause",
-      "restart_btn": "↻ Restart",
-      "close_display_btn": "✕ Close display",
-      "display_sound_btn": "⚙ Display & sound",
-      "capslock_warn": "⚠ Caps Lock is ON — press Search + Alt on a Chromebook (or Caps Lock) to turn it off.",
-      "dismiss_btn": "Dismiss",
-      "lesson_stage_1": "1. Meet Keys",
-      "lesson_stage_2": "2. Guided Reach",
-      "lesson_stage_3": "3. Real Words",
-      "spacebar_key": "Spacebar",
-      "next_key_label": "Next key:",
-      "metric_wpm": "WPM",
-      "metric_accuracy": "Accuracy",
-      "metric_time": "Time",
-      "metric_errors": "Errors",
-      "print_certificate": "🏅 Print certificate"
+      "typing_practice_6": "Typing Practice"
     },
     "volume_label": "Volume",
     "watercycle": {
@@ -28963,6 +28954,8 @@
     "generated": "Generated"
   },
   "splash": {
+    "canvas_start_failed": "AlloFlow could not load the start screen",
+    "canvas_copy_help": "This copy may need files that aren’t online yet. Check your connection and retry, or paste a verified export into a new Canvas.",
     "tagline": "Adaptive Levels, Layers, & Outputs ➔ Flexible Learning Options for Whole-Student Education",
     "rights": "AGPLv3 Licensed • Copyright © 2026 Aaron Pomeranz, PsyD",
     "udl_tagline": "Informed by Universal Design for Learning",
@@ -29620,7 +29613,8 @@
       "what_was_going_on_before_you_felt_this_way": "What was going on before you felt this way?",
       "who_did_you_contact": "Who did you contact?",
       "why_does_this_matter": "Why does this matter?",
-      "search_tools_plain": "Search {count} tools by name or problem (e.g., \"how often\", \"two observers\", \"break card\")…"
+      "search_tools_plain": "Search {count} tools by name or problem (e.g., \"how often\", \"two observers\", \"break card\")…",
+      "ai_scenario_topic_hint": "Optional: topic hint (e.g. \"elopement\", \"vocal stereotypy\")"
     },
     "toast": {
       "added_n_entries_to_abc_data": "Added {n} entries to ABC data!",
@@ -31338,6 +31332,26 @@
       "close_aria": "Close tool jumper",
       "matching_tools_aria": "Matching BehaviorLens tools",
       "favorite_aria": "Favorite"
+    },
+    "a11y": {
+      "student_persona_description": "Student persona description",
+      "additional_instructions": "Additional instructions",
+      "enable_ai_images": "Enable AI-generated images",
+      "self_assessment_rating": "Self-assessment rating 1 to 5",
+      "counseling_reflection_notes": "Counseling strategy reflection notes",
+      "export_transcript": "Export Transcript",
+      "new_session": "New Session",
+      "save_and_close": "Save & Close",
+      "end_session": "End Session",
+      "counselor_response": "Your counselor response",
+      "send_message": "Send message",
+      "ai_scenario_topic_hint": "AI scenario topic hint",
+      "generate_ai_scenario": "Generate Ai Scenario",
+      "start_observation": "Start Observation",
+      "interval_result_title": "Interval {index}: {result}",
+      "correct": "Correct",
+      "incorrect": "Incorrect",
+      "change_method": "Change Method"
     }
   },
   "cmd": {
@@ -32150,7 +32164,40 @@
     "word_sounds_goal_request": "Opening Word Sounds with your goals in Describe your goals. Press Suggest a lesson, then review it before using it.",
     "canvas_setup_request": "Opening AI setup. The first card explains using AlloFlow inside Gemini Canvas with no setup.",
     "block_suggestions_request": "Opening Document Builder. Look for Block suggestions in the highlighted panel near the top.",
-    "poll_review_before_broadcast": "Review it before you broadcast. Nothing has been sent."
+    "poll_review_before_broadcast": "Review it before you broadcast. Nothing has been sent.",
+    "ws_pace_next": "Next Word Sounds item",
+    "ws_pace_next_hint": "Advance Word Sounds presentation or teacher-paced class to the next item",
+    "ws_pace_next_end": "Already on the last word.",
+    "ws_pace_next_done": "Moved to the next word.",
+    "ws_pace_prev": "Previous Word Sounds item",
+    "ws_pace_prev_hint": "Return Word Sounds presentation or teacher-paced class to the previous item",
+    "ws_pace_prev_start": "Already on the first word.",
+    "ws_pace_prev_done": "Moved to the previous word.",
+    "ws_pace_reveal": "Reveal Word Sounds answer",
+    "ws_pace_reveal_hint": "Reveal the current Word Sounds answer on the board and synced student screens",
+    "ws_pace_reveal_none": "No word answer is ready to reveal.",
+    "ws_pace_reveal_done": "Revealed the word answer.",
+    "ws_pace_toggle": "Toggle teacher-paced Word Sounds",
+    "ws_pace_toggle_hint": "Turn live teacher pacing on or off for connected Word Sounds students",
+    "ws_pace_toggle_off": "Live class pacing stopped — students can work at their own pace.",
+    "ws_pace_toggle_on": "Live class pacing on — students follow your board.",
+    "ws_pace_release": "Release class to self-paced",
+    "ws_pace_release_hint": "Let connected Word Sounds students continue at their own pace",
+    "ws_pace_release_done": "Released the class to self-paced mode.",
+    "live_poll_toggle_projector": "Toggle anonymous projector view",
+    "live_poll_toggle_projector_hint": "Switch the Live Polling board between anonymous projection and full student names",
+    "live_poll_projector_on": "Anonymous projector view on.",
+    "live_poll_projector_off": "Anonymous projector view off.",
+    "live_poll_toggle_lock": "Pause or resume live poll",
+    "live_poll_toggle_lock_hint": "Pause or resume student submissions on the active live poll",
+    "live_poll_resumed": "Resumed collecting poll responses.",
+    "live_poll_paused": "Paused poll responses for review.",
+    "live_poll_share_results": "Share anonymous poll results",
+    "live_poll_share_results_hint": "Share anonymous poll results or reveal the approved word cloud to students",
+    "live_poll_share_none": "No poll responses are ready to share yet.",
+    "live_poll_share_done": "Shared anonymous poll results with the class.",
+    "preparing_tools": "Loading lesson generation tools...",
+    "cancelled_short": "Stopped"
   },
   "hub": {
     "search_label": "Search tools",
@@ -42899,6 +42946,8 @@
     "remove_favorite": "Remove from favorites",
     "remove_selected_favorite": "Remove selected command from favorites",
     "run": "run",
+    "shortcuts_aria": "Open keyboard shortcuts (Ctrl/⌘ + /)",
+    "shortcuts_btn": "shortcuts",
     "unavailable": "This command is not available in the current context.",
     "progress_left": "left"
   },
@@ -60764,7 +60813,7 @@
       "steam": "STEAM Lab is open to {tool}.",
       "preview": "Private lesson preview, step {current} of {total}, {title}. Say {choices}.",
       "draft": "Lesson Map has a draft ready to review. {summary} Say {build}, ask to change the grade or language, or say {cancel}.",
-      "map_grab": "Quick Single Tool",
+      "map_grab": "Use one tool",
       "map_packets": "Take-Home and Offline Packets",
       "map_lesson": "Connected Lesson",
       "map_choose": "Path Chooser",
@@ -60936,7 +60985,9 @@
       "unknown_error": "unknown error",
       "unknown_error_2": "Unknown error",
       "use_a_valid_png_jpeg_or": "Use a valid PNG, JPEG, or WebP image for remediation."
-    }
+    },
+    "batch_paused_missing_identity": "Batch download paused. A completed file has no unique identity or no accessible HTML. Review the queue and retry.",
+    "batch_paused_incomplete_archive": "Batch download paused. The archive does not contain every expected file. Review the queue and retry."
   },
   "error_reporter": {
     "ui": {
@@ -63923,7 +63974,7 @@
     "bot_retry": "AlloBot could not turn that into a plan yet — try naming a topic, grade, or tool.",
     "bot_thinking": "Planning…",
     "branch_grab_desc": "No passage needed — start with a word list for Glossary, a quick quiz, scaffolds, or math.",
-    "branch_grab_title": "Quick Single Tool",
+    "branch_grab_title": "Use one tool",
     "branch_lesson_desc": "Bring a reading, PDF, URL, or topic — then build linked reading, vocab, and checks.",
     "branch_lesson_title": "Build a Connected Lesson",
     "branch_packets_desc": "Word Sounds, Math Fluency, Reading Maze packets, or scan student sealed QR results.",
@@ -63934,7 +63985,7 @@
     "full_view_short": "Full view",
     "gen_failed": "Could not generate that resource yet. Please try again.",
     "grab_enter_prompt": "Enter a word list or topic first.",
-    "grab_heading": "Quick Single Tool (Grab & Go)",
+    "grab_heading": "Use one tool",
     "grab_sub": "Start straight from a word list or topic — and you can always connect more boxes afterward from the top bar.",
     "open_full": "Open Full Workspace",
     "open_map": "Open Lesson Map",
@@ -64017,7 +64068,7 @@
     "bot_grade_label": "Grade: {grade}",
     "bot_interest_label": "Interest: {interest}",
     "bot_language_label": "Language: {language}",
-    "bot_path_grab": "Quick Single Tool",
+    "bot_path_grab": "Use one tool",
     "bot_path_label": "Path: {path}",
     "bot_path_lesson": "Connected Lesson",
     "bot_path_packets": "Offline Packets",
@@ -64246,12 +64297,12 @@
     "grab_directions_title": "Assignment Directions",
     "grab_directions_desc": "Write student-facing steps, checklists, and choice boards by hand.",
     "grab_directions_hint": "Teacher-authored — works with 0 AI calls and no passage.",
-    "grab_file_loaded": "Loaded {name} into Quick Single Tool.",
+    "grab_file_loaded": "Loaded {name}.",
     "grab_filter_all": "All",
     "grab_filter_no_ai": "No AI / Blank",
     "grab_filter_word_list": "Word list",
     "grab_filter_topic_ai": "Topic AI",
-    "grab_filter_aria": "Filter Grab & Go tools",
+    "grab_filter_aria": "Filter tools",
     "grab_badge_no_ai": "No AI",
     "grab_badge_blank": "Blank · No AI",
     "grab_badge_words": "Word list",
@@ -64912,7 +64963,8 @@
   },
   "directions_result": {
     "download_offline_html_checklist_aria": "Download offline HTML checklist",
-    "goal_progress_valuetext": "{done} of {total} ({percent}%)"
+    "goal_progress_valuetext": "{done} of {total} ({percent}%)",
+    "open_offline_readalong_title": "Open in AlloFlow Packets to build an offline read-along audio file for these directions"
   },
   "haven_ui": {
     "dismiss_support_notice": "Dismiss support notice"
@@ -65002,6 +65054,48 @@
     "excerpts": "Unchanged text shortened",
     "jump_before": "See original text",
     "jump_after": "See proposed text"
+  },
+  "readinglib_country_fact_sheet_downloaded": "{country} fact sheet downloaded.",
+  "readinglib_elementary_citation_copied": "Elementary citation copied.",
+  "readinglib_legacy_imported_toast": "Older device words and bookmarks copied to this profile. The originals are preserved.",
+  "readinglib_mini_fact_sheet_saved": "Saved Mini Fact Sheet ({title}).",
+  "readinglib_words_to_know_aria": "Words to know",
+  "shortcuts": {
+    "group_reader": "Immersive Reader",
+    "play_pause": "Play or pause read-aloud",
+    "prev_next_sentence": "Move one sentence",
+    "jump_sentences": "Move three sentences",
+    "start_end": "First or last sentence",
+    "exit_reader": "Exit the reader",
+    "group_activities": "Flashcards",
+    "flip_card": "Flip a card",
+    "prev_next_card": "Previous or next card",
+    "play_card_audio": "Play card audio",
+    "mark_card": "Got it (G) or Review again (R). Use 1 or 2 in review only.",
+    "card_answer": "Choose an answer in a flashcard quiz",
+    "context_dbq": "Document analysis (DBQ)",
+    "dbq_tabs": "Open documents, corroboration, essay or rubric",
+    "tablist_arrows": "Move between section tabs",
+    "context_quiz": "Taking a quiz",
+    "quiz_nav": "Previous or next question",
+    "quiz_select": "Choose a multiple-choice answer by position",
+    "quiz_flag": "Flag a question if enabled",
+    "context_sort": "Concept Sort",
+    "select_sort_card": "Find the category menu beside a card",
+    "move_sort_card": "Choose a category in the menu",
+    "context_math": "Math practice",
+    "math_nav": "Move between answers and controls",
+    "math_check": "Activate the focused button",
+    "group_workspace": "Workspace",
+    "open_search": "Open Search",
+    "open_modal": "Show or hide shortcuts",
+    "help_mode": "Toggle Help Mode if enabled",
+    "escape": "Close a dialog",
+    "group_builder": "Document Builder",
+    "builder_toolbar": "Focus the preview toolbar",
+    "builder_close": "Close the preview or formatting menu",
+    "title": "Keyboard shortcuts",
+    "subtitle": "Tab to the list and use the arrow keys to scroll. Press Escape to close."
   },
   "teaching_workspace": {
     "title": "Teaching sequence title",

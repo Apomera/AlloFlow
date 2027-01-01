@@ -37,14 +37,16 @@ describe('Phase 1: loading cancel, flex hint, error recovery, and try-example', 
   });
 });
 
-describe('Phase 2: Full Workspace recent resource strip and teacher Quick Jump', () => {
+describe('Phase 2: Full Workspace recent resources and teacher search', () => {
   it('renders a Recent Resource Strip in Full Workspace for teachers with history', () => {
     expect(ANTI).toContain('data-workspace-resource-strip="true"');
     expect(ANTI).toContain('handleRestoreView(item)');
   });
 
-  it('exposes a Quick Jump button in the compact teacher header', () => {
-    expect(HEADER).toContain('data-help-key="header_quick_jump"');
+  it('keeps the keyboard command palette and removes the duplicate teacher shortcut', () => {
+    expect(HEADER).not.toContain('data-help-key="header_quick_jump"');
+    expect(HEADER).toContain('data-help-key="header_command_palette"');
+    expect(HEADER).toContain('aria-keyshortcuts="Control+K Meta+K"');
     expect(HEADER).toContain("alloflow:open-command-palette");
   });
 });
@@ -117,8 +119,10 @@ describe('Waves A, B, C: AlloBot modal stacking, Concept Sort focus, Keyboard Sh
     expect(MODALS).toContain('data-keyboard-shortcuts-modal="true"');
     expect(CMDS).toContain("id: 'open_keyboard_shortcuts'");
     expect(CMDS).toContain('alloflow:open-keyboard-shortcuts');
-    expect(ANTI).toContain('window.AlloModules.KeyboardShortcutsModal');
-    expect(ANTI).toContain("event.key === '/' && (event.ctrlKey || event.metaKey)");
+    expect(ANTI).toContain('React.createElement(window.AlloModules.AlloCommands.AlloCommandPalette,');
+    expect(CMDS).toContain('window.AlloModules.KeyboardShortcutsModal');
+    expect(CMDS).toContain("window.addEventListener('alloflow:open-keyboard-shortcuts', requestShortcuts)");
+    expect(CMDS).toContain("(e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && k === '/'");
   });
 
   it('promotes a direct 44px Print / Share quick button on the Lesson Map viewer rail', () => {

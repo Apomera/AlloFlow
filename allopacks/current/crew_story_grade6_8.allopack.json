@@ -731,7 +731,13 @@
             ],
             "correctAnswer": "A learner-led exchange about learning using accessible communication and invited support",
             "conceptLabel": "student-led conference",
-            "studyKey": "question-cf8937ba6f"
+            "studyKey": "question-cf8937ba6f",
+            "optionFeedback": [
+              "Who guides the exchange in this example? Look for a role beyond listening to someone else explain your learning.",
+              "A vote can shape group agreements. What does a conference show about one learner's progress?",
+              "The learner guides the exchange. They can use speech, writing, other communication tools and support they choose.",
+              "A final product can be evidence. What else would someone need to share to explain how their learning developed?"
+            ]
           },
           {
             "type": "mcq",
@@ -744,7 +750,13 @@
             ],
             "correctAnswer": "The target is the HOWL statement; the rubric is the 1 to 4 scale",
             "conceptLabel": "target and rubric",
-            "studyKey": "question-c59ae95894"
+            "studyKey": "question-c59ae95894",
+            "optionFeedback": [
+              "The HOWL statement names the habit to work toward. Descriptions on the scale help you decide what the evidence shows.",
+              "A report card shares a result. Where would you find the criteria used to reach that result?",
+              "A score names a level. Which statement describes the learning habit that the score refers to?",
+              "Audience reactions can tell you how a project went. What common criteria could you use across different projects?"
+            ]
           },
           {
             "type": "mcq",
@@ -757,7 +769,13 @@
             ],
             "correctAnswer": "Because he connects his claim to specific recorded examples",
             "conceptLabel": "evidence not adjectives",
-            "studyKey": "question-b568da93bf"
+            "studyKey": "question-b568da93bf",
+            "optionFeedback": [
+              "A confident voice may be easy to listen to. What could the listener check afterward?",
+              "Malik points to examples someone else could look at and compare with his claim. That makes his reasoning easier to follow.",
+              "Choosing a lower rating does not supply evidence. What details let someone judge whether the level fits?",
+              "Calling yourself responsible gives a description. What would let another person see a time you acted responsibly?"
+            ]
           },
           {
             "type": "mcq",
@@ -770,7 +788,13 @@
             ],
             "correctAnswer": "Say so honestly and choose an uncertainty, next check or support",
             "conceptLabel": "when no gap is found",
-            "studyKey": "question-d22c1e8812"
+            "studyKey": "question-d22c1e8812",
+            "optionFeedback": [
+              "A made-up weakness would conflict with the evidence. What could you honestly say you still wonder about?",
+              "A strength is worth sharing. How could you also show what you want to check next?",
+              "A teacher can help review the evidence. Do you need a weakness to discuss what you still want to learn?",
+              "You can name what the evidence shows and what is still unknown. A next check gives the listener a way to follow your progress."
+            ]
           },
           {
             "type": "mcq",
@@ -783,7 +807,13 @@
             ],
             "correctAnswer": "Connect criteria and relevant evidence with a gap, uncertainty or next check",
             "conceptLabel": "the shape of the story",
-            "studyKey": "question-78e5c963da"
+            "studyKey": "question-78e5c963da",
+            "optionFeedback": [
+              "A short story can link a learning goal to examples, then name a question, a gap or something to check next.",
+              "Counting levels and examples gives a format. Which choice also explains what the evidence means for the next step?",
+              "A timeline tells when things happened. What would help the listener judge how well the work meets a goal?",
+              "A strong week may provide a useful example. How will a listener know what it shows or what comes next?"
+            ]
           },
           {
             "type": "shortAnswer",

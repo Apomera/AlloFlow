@@ -32,6 +32,8 @@
     };
   });
 
+  var matchSkill = window.AlloPacketHubSearch && searchInput && window.AlloPacketHubSearch(searchInput, entries);
+
   function setPressed(buttons, attr, activeVal) {
     buttons.forEach(function (btn) {
       btn.setAttribute('aria-pressed', String(btn.getAttribute(attr) || '') === activeVal ? 'true' : 'false');
@@ -43,11 +45,12 @@
     var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
     var isFiltering = state.role !== 'all' || state.grade !== 'all' || tokens.length > 0;
     var shown = 0;
+    var syncJumps = matchSkill && matchSkill(state, tokens);
 
     entries.forEach(function (entry) {
       var roleOk = state.role === 'all' || entry.roles.indexOf(state.role) >= 0;
       var gradeOk = state.grade === 'all' || entry.grades.indexOf(state.grade) >= 0;
-      var queryOk = !tokens.length || tokens.every(function (tk) { return entry.haystack.indexOf(tk) >= 0; });
+      var queryOk = matchSkill ? entry.found : tokens.every(function (tk) { return entry.haystack.indexOf(tk) >= 0; });
       var visible = roleOk && gradeOk && queryOk;
       entry.el.hidden = !visible;
       if (visible) shown += 1;
@@ -71,6 +74,7 @@
       sec.hidden = !anyVisible;
     });
 
+    if (syncJumps) syncJumps();
     if (copyLinkBtn) copyLinkBtn.hidden = !isFiltering;
     if (clearBtn) clearBtn.hidden = !isFiltering;
     if (emptyEl) emptyEl.hidden = shown > 0;

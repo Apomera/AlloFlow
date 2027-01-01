@@ -114,7 +114,12 @@ test('only a completed successful linked import opens Class & Materials without 
   const context = vm.createContext({
     window: { React: {} },
     communityCatalogLessonSlug: slug,
-    loadProjectFromJson: value => { calls.push(['import', value]); return new Promise(resolve => { complete = resolve; }); },
+    addToast: () => assert.fail('The catalog already provides a named success notification'),
+    loadProjectFromJson: (value, message) => {
+      assert.equal(message, false, 'Catalog imports suppress the generic project confirmation');
+      calls.push(['import', value]);
+      return new Promise(resolve => { complete = resolve; });
+    },
     setHasSelectedMode: value => calls.push(['mode', value]),
     setHasSelectedRole: value => calls.push(['role', value]),
     setShowWizard: value => calls.push(['wizard', value]),
@@ -156,6 +161,8 @@ test('all host copies share routing handlers, selectedSlug wiring, and the recov
     assert.match(text, /selectedSlug: communityCatalogLessonSlug/);
     assert.match(text, /loadProjectFromJson: handleImportCatalogLesson/);
     assert.match(text, /onClose=\{closeCommunityCatalog\}.*accessibleModal=\{true\}/);
-    assert.match(text, /isAppReady && canvasRecoveryDecisionMade && !hasSelectedMode && !shellDeepLinkTool && window.AlloModules && window.AlloModules.LaunchPadView && !lessonDeepLinkActive && !lessonFileHandoffActive && !runTour && React.createElement/);
+    const landing = text.split('\n').find(line => line.includes('React.createElement(window.AlloModules.LaunchPadView,'));
+    assert.ok(landing, host + ' is missing the teacher launch pad');
+    assert.match(landing, /!isCommunityCatalogOpen && !catalogDeepLinkActive && isAppReady && canvasRecoveryDecisionMade && !hasSelectedMode && !shellDeepLinkTool && !ppsLaunchTarget && window\.AlloModules && window\.AlloModules\.LaunchPadView && !lessonDeepLinkActive && !lessonFileHandoffActive && !runTour && React\.createElement/);
   }
 });

@@ -517,7 +517,8 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       }
     };
   }
-  function renderOsmosisDynamicsPanel(h, model) {
+  function renderOsmosisDynamicsPanel(h, model, trFn) {
+    var __alloT = typeof trFn === 'function' ? trFn : function (k, fb) { return fb != null ? fb : k; };
     var dyn = simulateOsmosisDynamics({ inside: model.inside, outside: model.outside, perm: model.perm, cellType: model.cellType });
     return h('div', { 'data-osmosis-dynamics-panel': 'true', className: 'rounded-xl border border-cyan-300 bg-slate-900/5 p-3 space-y-2' },
       h('div', { className: 'flex flex-wrap items-baseline justify-between gap-2' },
@@ -529,7 +530,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           ref: makeOsmosisDynamicsCanvasRef(dyn),
           'data-osmosis-dynamics-canvas': 'true',
           role: 'img',
-          'aria-label': 'Osmosis water-potential dynamics over 60 seconds: final relative volume ' + dyn.finalRelVol + 'x, final inside solute ' + dyn.finalInsideOsm + ' mOsm/L, ' + dyn.outcomeLabel,
+          'aria-label': __alloT('stem.cell.osmosis_dynamics_canvas_aria', 'Osmosis water-potential dynamics over 60 seconds: final relative volume {vol}x, final inside solute {solute} mOsm/L, {outcome}').replace('{vol}', String(dyn.finalRelVol)).replace('{solute}', String(dyn.finalInsideOsm)).replace('{outcome}', String(dyn.outcomeLabel)),
           style: { width: '100%', height: '100%', display: 'block' }
         })
       ),
@@ -654,7 +655,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
         h('p', { className: 'text-sm mt-1' }, model.response),
         h('div', { className: 'mt-2' }, renderOsmosisFlowMeter(h, model)),
         h('p', { className: 'text-xs mt-1' }, 'Relative initial flow index: ' + Math.abs(model.flow).toFixed(1) + ' (arbitrary units; ' + flowSign + '). Permeability changes flow, not tonicity.')),
-      renderOsmosisDynamicsPanel(h, model),
+      renderOsmosisDynamicsPanel(h, model, __alloT),
       h('div', { role: 'group', 'aria-label': __alloT('stem.cell.experiment_presets','Experiment presets'), className: 'flex flex-wrap gap-2' },
         [{ label: 'Equal concentrations', inside: 100, outside: 100, perm: 50 }, { label: 'Water enters', inside: 100, outside: 50, perm: 50 }, { label: 'Water leaves', inside: 50, outside: 100, perm: 50 }, { label: 'Blocked membrane', inside: 50, outside: 100, perm: 0 }].map(function(preset) {
           return h('button', { key: preset.label, type: 'button', className: button, onClick: function() { patch({ inside: preset.inside, outside: preset.outside, perm: preset.perm }); } }, preset.label);
@@ -891,7 +892,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
         [{ key: 'claim', label: 'Claim', prompt: 'What important similarity or difference do you notice?' }, { key: 'evidence', label: 'Evidence', prompt: 'Name both organisms and cite a property from the comparison.' }, { key: 'reasoning', label: 'Reasoning', prompt: 'How does the evidence support your claim? What can these descriptions not tell you?' }].map(function(field) {
           return h('div', { key: field.key },
             h('label', { className: 'block text-sm font-bold' }, field.label,
-              h('textarea', { 'aria-label': 'Comparison ' + field.label.toLowerCase(), value: model.draft[field.key], maxLength: 3000, rows: 2, placeholder: field.prompt, className: 'mt-1 block w-full rounded-lg border border-slate-500 bg-white p-2 text-sm font-normal', onChange: function(e) { write(field.key, e.target.value); } })),
+              h('textarea', { 'aria-label': __alloT('stem.cell.comparison_field_aria', 'Comparison {field}').replace('{field}', field.label.toLowerCase()), value: model.draft[field.key], maxLength: 3000, rows: 2, placeholder: field.prompt, className: 'mt-1 block w-full rounded-lg border border-slate-500 bg-white p-2 text-sm font-normal', onChange: function(e) { write(field.key, e.target.value); } })),
             _cellScreenCrisis(model.draft[field.key]) ? _cellCrisisBanner(h) : null);
         }),
         h('button', { type: 'button', className: button, onClick: exportReport }, 'Download comparison report')),
@@ -14739,7 +14740,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                 className: 'w-full min-h-11',
                 onChange: function (e) { setAtp({ oxygenPct: Number(e.target.value) }); }
               }),
-              h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': 'Quick oxygen presets' },
+              h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': t('stem.cell.quick_oxygen_presets_aria', 'Quick oxygen presets') },
                 [{ v: 0, lbl: '0% Anoxic' }, { v: 0.5, lbl: '0.5% Km' }, { v: 2, lbl: '2%' }, { v: 10, lbl: '10%' }, { v: 21, lbl: '21% Air' }, { v: 100, lbl: '100%' }].map(function (op) {
                   var on = m.oxygenPct === op.v;
                   return h('button', {
@@ -14762,7 +14763,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                 className: 'w-full min-h-11',
                 onChange: function (e) { setAtp({ glucoseUnits: Number(e.target.value) }); }
               }),
-              h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'ETC inhibitor or uncoupler toggle' },
+              h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.cell.etc_modulator_toggle_aria', 'ETC inhibitor or uncoupler toggle') },
                 [
                   { id: 'none', lbl: 'Normal ETC' },
                   { id: 'cyanide', lbl: 'Cyanide (Complex IV block)' },
@@ -35980,7 +35981,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
               key: 'studio-pillars',
               'data-cell-studio-pillars': 'true',
               role: 'group',
-              'aria-label': 'Cell Lab five studio pillars',
+              'aria-label': __alloT('stem.cell.five_studio_pillars_aria', 'Cell Lab five studio pillars'),
               className: 'grid grid-cols-2 sm:grid-cols-5 gap-1.5 w-full mb-2'
             }, CELL_STUDIO_PILLARS.map(function (pil) {
               var on = !atHub && activePillarId === pil.id;

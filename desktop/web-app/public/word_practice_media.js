@@ -427,8 +427,16 @@ const getCore = () => root.AlloWordPracticeCore;
       if (!sequences.has(item.id)) sequences.set(item.id, Promise.all(item.phonemes.map(sound => decode(sound.audio))).then(buffers => pcmWav(buffers, 0.2)));
       return sequences.get(item.id);
     };
+    const isHighContrast = appearance.background === '000000';
+    const isDarkBg = parseInt(appearance.background.slice(0, 2), 16) * 0.299 + parseInt(appearance.background.slice(2, 4), 16) * 0.587 + parseInt(appearance.background.slice(4, 6), 16) * 0.114 < 128;
+    const mixHex = (hexA, hexB, ratio) => [0, 2, 4].map(i => Math.round(parseInt(hexA.slice(i, i + 2), 16) * (1 - ratio) + parseInt(hexB.slice(i, i + 2), 16) * ratio).toString(16).padStart(2, '0')).join('').toUpperCase();
+    const softSurface = isHighContrast ? '000000' : mixHex(appearance.background, appearance.accent, isDarkBg ? 0.16 : 0.06);
+    const ruleColor = isHighContrast ? appearance.border : mixHex(appearance.background, appearance.border, isDarkBg ? 0.55 : 0.45);
+    const cardFill = isHighContrast ? '000000' : isDarkBg ? mixHex(appearance.background, 'FFFFFF', 0.06) : 'FFFFFF';
+    const addDecorShape = (slide, type, opts) => { if (typeof slide.addShape === 'function') slide.addShape(type, opts); };
     function slideBase(label) {
       const slide = pptx.addSlide(); slide.background = { color: appearance.background };
+      addDecorShape(slide, 'rect', { x: 0, y: 0, w: 13.333, h: 0.09, fill: { color: appearance.accent }, line: { color: appearance.accent, transparency: 100 } });
       const title = pack.title === 'Word Fluency Pop-Up' ? localized('mode_popup', 'Word Fluency Pop-Up') : { text: pack.title, language: sourceLanguage };
       const heading = title.text.replace(/\s+/gu, ' ');
       const titleBox = { x: 0.55, y: 0.2, w: 12.2, h: 0.4, margin: 0 };
@@ -436,6 +444,8 @@ const getCore = () => root.AlloWordPracticeCore;
       // reliably apply automatic shrinking when a deck is opened elsewhere.
       if (readableTextLines(heading, titleBox.w * 72 / 16 / fontWidth).length > 1) { titleBox.y = 0.15; titleBox.h = 0.65; }
       slide.addText(heading, { ...titleBox, fontFace: appearance.fontFace, fontSize: fittedFont(heading, titleBox, 16, 10), color: appearance.muted, align: title.language.dir === 'rtl' ? 'right' : 'left', valign: 'top', ...textLanguage(title.language) });
+      addDecorShape(slide, 'rect', { x: 0.55, y: titleBox.y + titleBox.h + 0.06, w: 12.23, h: 0.015, fill: { color: ruleColor }, line: { color: ruleColor, transparency: 100 } });
+      addDecorShape(slide, 'rect', { x: 0.55, y: 6.84, w: 12.23, h: 0.015, fill: { color: ruleColor }, line: { color: ruleColor, transparency: 100 } });
       slide.addText(label.map((part, index) => ({ text: (index ? ' · ' : '') + part.text, options: textLanguage(part.language) })), { x: 0.55, y: 6.96, w: 12.2, h: 0.25, fontSize: 12, color: appearance.muted, margin: 0, align: label[0].language.dir === 'rtl' ? 'right' : 'left', ...textLanguage(label[0].language) });
       return slide;
     }
@@ -528,24 +538,25 @@ const getCore = () => root.AlloWordPracticeCore;
         return parts;
       };
       const entries = [];
-      const sources = [[word, 'hear_word', 'Hear word'], [sounds, 'hear_sounds', 'Hear sounds']];
+      const sources = [[word, 'hear_word', 'Hear word'], [sounds, 'hear_sounds', 'Hear sounds']].filter(([source]) => !!source);
       for (let index = 0; index < sources.length; index++) {
         const [source, name, fallback] = sources[index];
-        if (!source) continue;
-        const caption = localized(name, fallback), rtl = caption.language.dir === 'rtl', start = 0.75 + index * 6;
+        const caption = localized(name, fallback), rtl = caption.language.dir === 'rtl';
+        const start = sources.length === 1 ? 3.9 : 1.0 + index * 5.85;
         const box = { x: start + (rtl ? 0 : 0.58), y: 6.06, w: 4.9, h: 0.45, margin: 0 };
         entries.push({ source, caption, rtl, start, parts: await captionPlan(caption, box) });
       }
       const addCaption = (page, entry, part) => {
         const lines = part.lines;
         const text = lines.length === 1 ? lines[0] : lines.map((line, index) => ({ text: line, options: { breakLine: index < lines.length - 1 && !/[\r\n]$/.test(line) } }));
-        page.addText(text, { ...part.box, fontFace: appearance.fontFace, ...cardType, fontSize: part.fontSize, color: appearance.accent, align: entry.rtl ? 'right' : 'left', valign: 'top', paraSpaceAfterPt: 0, ...textLanguage(entry.caption.language) });
+        page.addText(text, { ...part.box, fontFace: appearance.fontFace, ...cardType, fontSize: part.fontSize, color: appearance.accent, align: entry.rtl ? 'right' : 'left', valign: part.box.y === 6.06 ? 'mid' : 'top', paraSpaceAfterPt: 0, ...textLanguage(entry.caption.language) });
       };
       checkAbort(context);
       for (const entry of entries) {
         const x = entry.start + (entry.rtl ? 5.15 : 0);
         // PptxGenJS expects an extension-bearing audio MIME and base64 payload.
         const data = entry.source.replace(/^data:audio\/(mpeg|mp3);/i, 'audio/mp3;').replace(/^data:audio\/(x-wav|wave|wav);/i, 'audio/wav;');
+        addDecorShape(slide, 'roundRect', { x: entry.start - 0.14, y: 5.95, w: 5.76, h: 0.64, rectRadius: 0.16, fill: { color: softSurface }, line: { color: appearance.border, pt: 1 } });
         slide.addMedia({ type: 'audio', data, x, y: 6.03, w: 0.48, h: 0.48 });
         addCaption(slide, entry, entry.parts[0]);
       }
@@ -866,7 +877,11 @@ const getCore = () => root.AlloWordPracticeCore;
       const audioSpace = withAudio ? 0.65 : 0;
       const box = { x: 1.0, y: 2.15, w: 11.3, h: (credits.length ? 3.9 - extra : 4.35) - audioSpace }, scale = Math.min(box.w / size.w, box.h / size.h);
       const w = size.w * scale, h = size.h * scale;
-      slide.addImage({ data: picture.src, x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h, altText: picture.alt || '' });
+      const imgX = box.x + (box.w - w) / 2, imgY = box.y + (box.h - h) / 2;
+      const frameX = Math.max(0.65, imgX - 0.22), frameW = Math.min(12.68 - frameX, w + 0.44);
+      const frameY = Math.max(2.03, imgY - 0.12), frameH = Math.min(box.y + box.h + 0.06 - frameY, h + 0.24);
+      addDecorShape(slide, 'roundRect', { x: frameX, y: frameY, w: frameW, h: frameH, rectRadius: 0.16, fill: { color: cardFill }, line: { color: appearance.border, pt: 1 } });
+      slide.addImage({ data: picture.src, x: imgX, y: imgY, w, h, altText: picture.alt || '' });
       if (credits.length) addPictureCredit(slide, credits[0], 6.15 - extra - audioSpace, picture.credit);
       for (let index = 1; index < credits.length; index++) {
         const detail = slideBase([...footer, localized('picture_credits', 'Picture credits'), localized('pptx_part', 'Part {n}/{total}', { n: index + 1, total: credits.length })]);
@@ -876,9 +891,9 @@ const getCore = () => root.AlloWordPracticeCore;
     }
     function vocabularyPages(item, clueWord) {
       const sections = [];
-      if (item.definition) sections.push({ text: item.definition, language: itemLanguage(item, 'definition'), textScale: meaningScale });
-      if (item.example) sections.push({ text: item.example, language: itemLanguage(item, 'example'), label: localized('pptx_example', 'Example: '), textScale: meaningScale });
-      if (item.origin) sections.push({ text: item.origin, language: itemLanguage(item, 'origin'), label: localized('pptx_origin', 'Word origin: '), textScale: meaningScale });
+      if (item.definition) sections.push({ kind: 'definition', text: item.definition, language: itemLanguage(item, 'definition'), textScale: meaningScale });
+      if (item.example) sections.push({ kind: 'example', text: item.example, language: itemLanguage(item, 'example'), label: localized('pptx_example', 'Example: '), textScale: meaningScale });
+      if (item.origin) sections.push({ kind: 'origin', text: item.origin, language: itemLanguage(item, 'origin'), label: localized('pptx_origin', 'Word origin: '), textScale: meaningScale });
       core.visibleTranslations(item, options).forEach(value => {
         const label = core.languageLabel(value.language, context.currentUiLanguage || context.uiLanguage || 'English');
         // A dedicated label line keeps opposite writing directions from
@@ -902,12 +917,20 @@ const getCore = () => root.AlloWordPracticeCore;
       return pages;
     }
     function addVocabularyPage(slide, paragraphs) {
+      addDecorShape(slide, 'rect', { x: 5.76, y: 1.97, w: 1.8, h: 0.035, fill: { color: appearance.accent }, line: { color: appearance.accent, transparency: 100 } });
+      addDecorShape(slide, 'roundRect', { x: 0.82, y: 2.08, w: 11.69, h: 3.64, rectRadius: 0.14, fill: { color: cardFill }, line: { color: ruleColor, pt: 1 } });
       const weights = paragraphs.map(part => part.weight);
       const total = weights.reduce((sum, weight) => sum + weight, 0);
       let y = 2.15;
       paragraphs.forEach((part, index) => {
         const h = 3.5 * weights[index] / total;
         const box = { x: 1.0, y, w: 11.3, h, margin: 0.08 };
+        if (part.kind === 'example') {
+          const rtl = part.language && part.language.dir === 'rtl';
+          const callY = y + 0.06, callH = Math.max(0.32, h - 0.12);
+          addDecorShape(slide, 'roundRect', { x: 0.94, y: callY, w: 11.45, h: callH, rectRadius: 0.1, fill: { color: softSurface }, line: { color: ruleColor, pt: 0.75 } });
+          addDecorShape(slide, 'rect', { x: rtl ? 12.33 : 0.94, y: callY + 0.04, w: 0.06, h: Math.max(0.24, callH - 0.08), fill: { color: appearance.accent }, line: { color: appearance.accent, transparency: 100 } });
+        }
         const text = (part.label ? part.label.text : '') + part.text;
         const scale = part.textScale || meaningScale;
         const fontSize = fittedFont(text, box, 26 * scale);

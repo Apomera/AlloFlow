@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
+const printSheets = require('./pae-study/print_sheets.cjs');
 const tutorCompanion = require('./pae-study/bridge/tutor-companion.cjs');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const name = 'PAE-Tutor-Companion';
@@ -36,7 +37,7 @@ async function build(out = path.resolve(__dirname, '../output')) {
     if (pages !== 6 || errors.length) {
       throw Error('Check tutor companion print layout (' + pages + ' pages): ' + errors.join('; '));
     }
-    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
+    const pdf = await printSheets(page);
     const singleTrackErrors = await page.evaluate(async () => {
       const problems = [];
       for (const radio of document.querySelectorAll('input[name="track"]:not([value="all"])')) {

@@ -66,7 +66,7 @@ describe('Lesson Map spoken plan formatting & deterministic voice refinement', (
       grabTool: 'glossary',
       gradeLevel: '3rd Grade',
     });
-    expect(grabSpeech).toContain('Quick Single Tool');
+    expect(grabSpeech).toContain('Use one tool');
     expect(grabSpeech).toContain('Vocabulary Glossary');
 
     const packetSpeech = LM.formatLessonMapPlanForSpeech({ branch: 'packets' });

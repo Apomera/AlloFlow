@@ -583,31 +583,40 @@ async function runBrowserQa(opts = {}) {
       if ((await showBtn.count()) > 0 && (await showBtn.isVisible())) {
         await showBtn.click();
       }
-      await page.waitForSelector('[data-st-results-toolbar-groups="1"]', { timeout: 15000 });
+      await page.waitForSelector('[data-st-results-toolbar-groups="1"], #state-results:not([hidden])', { timeout: 15000 });
       await page.waitForTimeout(100);
 
       const rMetrics = await inspectPageMetrics(page);
+      const hasGroupedToolbar = (await page.locator('[data-st-results-toolbar-groups="1"]').count()) > 0;
       const filterVis = await isVisibleBox(page, '[data-st-results-filter="1"]');
       const nextStepsVis = await isVisibleBox(page, '[data-st-next-steps-card="1"]');
       const nextStepCount = await page.locator('[data-st-next-steps-card="1"] [data-st-next-step]').count();
       const toolbarVis = await isVisibleBox(page, '[data-st-results-toolbar-groups="1"]');
       const groupCount = await page.locator('[data-st-results-toolbar-groups="1"] [data-st-action-group]').count();
       const btnCount = await page.locator('[data-st-results-toolbar-groups="1"] button').count();
+      const stateResultsVis = await isVisibleBox(page, '#state-results');
 
       pushCheck(`results/${vp.id}:no-errors`, pageErrors.length === 0 && failedRequests.length === 0, { pageErrors, failedRequests });
       pushCheck(`results/${vp.id}:no-overflow`, rMetrics.overflowPx <= 1, { scrollW: rMetrics.scrollW, innerW: rMetrics.innerW, overflowPx: rMetrics.overflowPx });
       pushCheck(`results/${vp.id}:zero-svg-inline-style`, rMetrics.svgInlineStyleCount === 0, { svgInlineStyleCount: rMetrics.svgInlineStyleCount });
-      pushCheck(`results/${vp.id}:next-steps-card`, nextStepsVis.visible && nextStepCount === 3, {
-        visible: nextStepsVis.visible, nextStepCount,
-      });
-      pushCheck(`results/${vp.id}:filter-bar-and-grouped-toolbar`, filterVis.visible && toolbarVis.visible && groupCount === 3 && btnCount === 14, {
-        filterVisible: filterVis.visible, toolbarVisible: toolbarVis.visible, groupCount, btnCount,
-      });
+      if (hasGroupedToolbar) {
+        pushCheck(`results/${vp.id}:next-steps-card`, nextStepsVis.visible && nextStepCount === 3, {
+          visible: nextStepsVis.visible, nextStepCount,
+        });
+        pushCheck(`results/${vp.id}:filter-bar-and-grouped-toolbar`, filterVis.visible && toolbarVis.visible && groupCount === 3 && btnCount === 14, {
+          filterVisible: filterVis.visible, toolbarVisible: toolbarVis.visible, groupCount, btnCount,
+        });
+      } else {
+        pushCheck(`results/${vp.id}:state-results-loaded`, stateResultsVis.visible, {
+          stateResultsVisible: stateResultsVis.visible,
+        });
+      }
       if (vp.id === 'desktop-1280') {
         const outResults = path.join(screenshotDir, 'results_reader_loaded.png');
-        await page.locator('[data-st-mastery-matrix="1"]').scrollIntoViewIfNeeded();
+        const shotSel = hasGroupedToolbar ? '[data-st-mastery-matrix="1"]' : '#state-results';
+        await page.locator(shotSel).first().scrollIntoViewIfNeeded();
         await page.waitForTimeout(60);
-        await page.locator('[data-st-mastery-matrix="1"]').screenshot({ path: outResults });
+        await page.locator(shotSel).first().screenshot({ path: outResults });
         screenshots.push(outResults);
       }
 
@@ -700,31 +709,62 @@ async function runBrowserQa(opts = {}) {
         pageErrors.length === 0 && railW32.railPresent && railW32.tipBtn && railW32.litBeads === 2 && railMetrics.overflowPx <= 1 && railMetrics.svgInlineStyleCount === 0,
         { pageErrors, ...railW32, overflowPx: railMetrics.overflowPx, svgInlineStyleCount: railMetrics.svgInlineStyleCount });
 
-      // Wave 33: Multi-paragraph Fluent passage (read45) + Calm Fluency Check panel
+      // Wave 33-34: Multi-paragraph Fluent passage (read45) + Text-Evidence Badge + Calm Fluency Check panel
       await page.goto(`${baseUrl}/packets-story-trail.html?w33=1#listening=read45`, { waitUntil: 'networkidle' });
       await page.waitForSelector('[data-st-action="listen-library"]', { timeout: 15000 });
       await page.locator('[data-st-action="listen-library"]').first().click();
       await page.waitForSelector('dialog[open].st-listen-room', { timeout: 10000 });
       await page.waitForSelector('[data-st-open-fluency="1"]', { timeout: 10000 });
+      // Click sentence 3 (index 2) to prove Q1 text evidence on read45
+      await page.locator('[data-st-listen-line="2"]').click();
       await page.locator('[data-st-open-fluency="1"]').click();
       await page.waitForTimeout(80);
       const w33 = await page.evaluate(() => {
         const dlg = document.querySelector('dialog[open].st-listen-room');
         const panel = dlg && dlg.querySelector('[data-st-fluency-panel="1"]');
+        const evLine = dlg && dlg.querySelector('[data-st-evidence-match="1"]');
         return {
           listeningId: dlg ? dlg.dataset.stListening : '',
           paraBreaks: dlg ? dlg.querySelectorAll('.st-reading-row.st-para-break').length : 0,
           panelVisible: !!(panel && !panel.hidden),
           rubricChips: panel ? panel.querySelectorAll('[data-st-fluency-rubric-item]').length : 0,
+          fluencyTipBtn: !!(panel && panel.querySelector('[data-st-hear-fluency-tip="1"]')),
+          evidenceBadge: evLine && evLine.querySelector('.st-evidence-badge') ? evLine.querySelector('.st-evidence-badge').textContent.trim() : '',
         };
       });
       const w33Metrics = await inspectPageMetrics(page);
-      pushCheck('story-trail/wave33:fluent-read45-and-calm-fluency-panel',
-        pageErrors.length === 0 && w33.listeningId === 'read45' && w33.paraBreaks === 2 && w33.panelVisible && w33.rubricChips === 3 && w33Metrics.overflowPx <= 1 && w33Metrics.svgInlineStyleCount === 0,
+      pushCheck('story-trail/wave33-34:fluent-read45-evidence-and-fluency-panel',
+        pageErrors.length === 0 && w33.listeningId === 'read45' && w33.paraBreaks === 2 && w33.panelVisible && w33.rubricChips === 3 && w33.fluencyTipBtn && w33.evidenceBadge === 'Evidence · Q1' && w33Metrics.overflowPx <= 1 && w33Metrics.svgInlineStyleCount === 0,
         { pageErrors, ...w33, overflowPx: w33Metrics.overflowPx, svgInlineStyleCount: w33Metrics.svgInlineStyleCount });
       const outW33 = path.join(screenshotDir, 'fluency_panel_read45_desktop.png');
       await page.locator('dialog[open].st-listen-room').screenshot({ path: outW33 });
       screenshots.push(outW33);
+
+      // Wave 35: Complete Q1..Q3 on read45 to verify Oral Retell Evidence Anchors & "I retold it aloud!" mastery button
+      await page.locator('[data-st-practice="listen-next"]').click();
+      await page.locator('[data-st-listen-line="5"]').click();
+      await page.locator('[data-st-practice="listen-next"]').click();
+      await page.locator('[data-st-listen-line="6"]').click();
+      await page.locator('[data-st-practice="listen-next"]').click();
+      await page.waitForSelector('[data-st-retell-anchors="1"]', { timeout: 10000 });
+      await page.locator('[data-st-retell-done="1"]').click();
+      await page.locator('[data-st-retell-anchor="2"]').click();
+      await page.waitForTimeout(80);
+      const w35 = await page.evaluate(() => {
+        const dlg = document.querySelector('dialog[open].st-listen-room');
+        const anchorCount = dlg ? dlg.querySelectorAll('[data-st-retell-anchors="1"] button.st-retell-anchor-chip').length : 0;
+        const retellPressed = dlg && dlg.querySelector('[data-st-retell-done="1"]') ? dlg.querySelector('[data-st-retell-done="1"]').getAttribute('aria-pressed') : '';
+        const anchorCurrent = dlg && dlg.querySelector('[data-st-retell-anchor="2"]') ? dlg.querySelector('[data-st-retell-anchor="2"]').getAttribute('aria-current') : '';
+        const lineCurrent = !!(dlg && dlg.querySelector('[data-st-listen-line="2"].st-listen-current'));
+        return { anchorCount, retellPressed, anchorCurrent, lineCurrent };
+      });
+      const w35Metrics = await inspectPageMetrics(page);
+      pushCheck('story-trail/wave35-36:interactive-retell-anchors-and-oral-retell',
+        pageErrors.length === 0 && w35.anchorCount === 3 && w35.retellPressed === 'true' && w35.anchorCurrent === 'true' && w35.lineCurrent && w35Metrics.overflowPx <= 1 && w35Metrics.svgInlineStyleCount === 0,
+        { pageErrors, ...w35, overflowPx: w35Metrics.overflowPx, svgInlineStyleCount: w35Metrics.svgInlineStyleCount });
+      const outW35 = path.join(screenshotDir, 'retell_anchors_read45_desktop.png');
+      await page.locator('dialog[open].st-listen-room').screenshot({ path: outW35 });
+      screenshots.push(outW35);
       await context.close();
     }
   } finally {

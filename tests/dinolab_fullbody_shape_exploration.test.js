@@ -109,9 +109,12 @@ describe('Full-body comparative exploration', () => {
 
   it('uses only existing nonproxy anatomical parts and never supplies a missing projected landmark', () => {
     const api = load();
-    const pointsLine = source.split('\n').find(line => line.includes('var points = bodyPartDefinitions.filter(function (part) { return projectedParts[part.id]'));
-    const pointBlock = pointsLine + '\n' + source.slice(source.indexOf(pointsLine) + pointsLine.length + 1).split('\n').slice(0, 4).join('\n');
-    const collect = new Function('bodyPartDefinitions', 'projectedParts', 'cameraStudy', 'pairVisible', 'relation', 'shapeLensVisible', 'shapeLensIds', 'bodyLabelMetrics', pointBlock + '\nreturn points;');
+    const pointsLine = source.split('\n').find(line => line.includes('var points = L.bodyPartDefinitions.filter(function (part) {'));
+    const pointBlock = pointsLine + '\n' + source.slice(source.indexOf(pointsLine) + pointsLine.length + 1).split('\n').slice(0, 5).join('\n');
+    const collect = (bodyPartDefinitions, projectedParts, cameraStudy, pairVisible, relation, shapeLensVisible, shapeLensIds) => {
+      const fn = new Function('L', 'byPart', 'pairVisible', 'relation', 'shapeLensVisible', 'shapeLensIds', pointBlock + '\nreturn points;');
+      return fn({ bodyPartDefinitions, activeStudy: cameraStudy }, projectedParts, pairVisible, relation, shapeLensVisible, shapeLensIds);
+    };
     for (const family of api.art.DINO_SHAPE_STUDY_FAMILIES.filter(f => f.fullBody)) for (const id of [family.reference, ...family.choices]) {
       const parts = api.parts(id), raw = { family: family.id, b: family.choices[0], active: id === family.reference ? 'a' : 'b' };
       const support = api.art.dinoShapeStudyFor({ ...raw, lens: 'limbs' }), allocation = api.art.dinoShapeStudyFor({ ...raw, lens: 'allocation' });
@@ -120,7 +123,7 @@ describe('Full-body comparative exploration', () => {
       expect(api.art.dinoShapeStudyLandmarkIds(allocation, parts.filter(part => part.id !== 'neck').map(part => part.id === 'tail' ? { ...part, inferredProxy: true } : part))).toEqual(['trunk']);
       // Only a projected trunk exists in this sparse frame. The production
       // filter must not create points for either of the other requested IDs.
-      expect(collect(parts, { trunk: { id: 'trunk' } }, 'full', false, null, true, ['neck', 'trunk', 'tail'], {})).toEqual([{ id: 'trunk' }]);
+      expect(collect(parts, { trunk: { id: 'trunk' } }, 'full', false, null, true, ['neck', 'trunk', 'tail'], {}).map(p => ({ id: p.id }))).toEqual([{ id: 'trunk' }]);
     }
   });
 

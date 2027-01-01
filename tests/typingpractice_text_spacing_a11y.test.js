@@ -14,8 +14,8 @@ function snippetAfter(marker, length = 900) {
 describe('Typing Practice text-spacing and long-label resilience', () => {
   it('allows button and settings-link labels to wrap at increased spacing', () => {
     expect(source).toContain("button:not(.tp-session-bar) { min-width: 24px; min-height: 24px; touch-action: manipulation; overflow-wrap: anywhere; white-space: normal; line-height: 1.35;");
-    expect(source).toContain(".tp-settings-nav a { min-height: 44px;");
-    expect(source).toContain('overflow-wrap: anywhere; line-height: 1.35; text-align: center;');
+    expect(source).toContain(".tp-settings-nav button { min-height: 44px;");
+    expect(source).toContain('overflow-wrap: anywhere; line-height: 1.35; text-align: start;');
     expect(source).toContain("'.tp-root .tp-theme-quick-choice { max-width: 100%; }'");
   });
 
@@ -28,8 +28,8 @@ describe('Typing Practice text-spacing and long-label resilience', () => {
   });
 
   it('lets translated coach actions grow and wrap', () => {
-    const coach = snippetAfter("title: 'Open ' + recDrill.name", 420);
-    expect(source.slice(Math.max(0, source.indexOf("title: 'Open ' + recDrill.name") - 500), source.indexOf("title: 'Open ' + recDrill.name") + 100)).toContain("overflowWrap: 'anywhere'");
+    const coach = snippetAfter("title: __alloT('stem.typingpractice.a11y_open_drill', 'Open {name}').replace('{name}', recDrill.name)", 420);
+    expect(source.slice(Math.max(0, source.indexOf("title: __alloT('stem.typingpractice.a11y_open_drill', 'Open {name}').replace('{name}', recDrill.name)") - 500), source.indexOf("title: __alloT('stem.typingpractice.a11y_open_drill', 'Open {name}').replace('{name}', recDrill.name)") + 100)).toContain("overflowWrap: 'anywhere'");
     expect(coach).not.toContain("whiteSpace: 'nowrap'");
   });
 

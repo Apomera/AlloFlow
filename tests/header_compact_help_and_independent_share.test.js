@@ -21,7 +21,12 @@ describe('Help in the compact header bar', () => {
     expect(block).toMatch(/<span className="allo-compact-help-label [^"]+">\{helpMenuTitle\}<\/span>/);
     expect(block).toContain('{helpMenu}');
     expect(block).toContain('data-compact-help-tip');
-    expect(block).toMatch(/showHelpOnboarding && !isHelpMode && !lessonMapMode && \(\s*<button[^>]*data-compact-help-tip/);
+    // The tip also gets out of the way of an open menu or settings sheet.
+    const tip = block.match(/\{(showHelpOnboarding [^\n]+) && \(\s*<button[^>]*data-compact-help-tip/);
+    expect(tip?.[1].split(' && ')).toEqual([
+      'showHelpOnboarding', '!isHelpMode', '!showHelpMenu', '!showExportMenu', '!showShareStudents',
+      '!showTextSettings', '!showVoiceSettings', '!showSetupPathMenu', '!isLiveStatusOpen', '!isJoinPopoverOpen', '!lessonMapMode'
+    ]);
     expect(block).toContain('onClick={dismissHelpOnboarding}');
     expect(block).toContain('{guidedResumeChip}');
   });

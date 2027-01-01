@@ -607,6 +607,8 @@
   function mount(doc, win) {
     if (!doc || !doc.getElementById('bs-start')) return;
     var $ = function (id) { return doc.getElementById(id); };
+    var initialPreset = CORE && CORE.initialStudioPreset
+      ? CORE.initialStudioPreset(PRESETS, win.location && win.location.hash) : PRESETS[0];
     var presetSel = $('bs-preset');
     var langSel = $('bs-home-lang');
     var firmUpStore = normalizeFirmUpStore(null);
@@ -818,7 +820,8 @@
       }, function () { $('bs-setup-status').textContent = 'Could not read that firm-up file.'; });
     });
 
-    applyPreset(PRESETS[0].id);
+    presetSel.value = initialPreset.id;
+    applyPreset(initialPreset.id);
     loadLocalFirmUp();
 
     function stopWaitTimer() {

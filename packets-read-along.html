@@ -585,6 +585,9 @@
             <label class="radio"><input type="checkbox" id="f-gist-frame"> <span>Add a gist frame at the end ("This part is mostly about...") — unscored, written by the student</span></label>
           </p>
           <p class="ra-print-opt">
+            <label class="radio" id="f-phrase-cues-wrap"><input type="checkbox" id="f-phrase-cues"> <span>Offer phrase marks (/) <small class="hint">Students can turn on “Phrase scoops” to see where to pause in English. For example, “After lunch / we went outside.”</small></span></label>
+          </p>
+          <p class="ra-print-opt">
             <label class="radio"><input type="checkbox" id="f-fluency-path" checked> <span>Show 3-step fluency ending (1. Listen once → 2. Read with the voice → 3. Read aloud to a partner or teacher)</span></label>
           </p>
         </div>
@@ -614,9 +617,12 @@
             <button type="button" class="btn btn-small" id="download-docx" hidden>Download editable Word worksheet (.docx)</button>
             <button type="button" class="btn btn-small" id="download-cornell" hidden>Cornell Notes &amp; Reading Response (.html)</button>
             <button type="button" class="btn btn-small" id="download-cornell-docx" hidden>Cornell Notes (.docx)</button>
+            <button type="button" class="btn btn-small" id="download-family-echo-slip" hidden>Family echo reading sheet (up to 4 sentences)</button>
+            <button type="button" class="btn btn-small" id="download-fluency-bookmark" hidden>Reading fluency bookmarks (3 per page)</button>
             <button type="button" class="btn btn-small" id="download-talk-sheet" hidden>Talk about it &amp; listener tally (half-page)</button>
             <button type="button" class="btn btn-small" id="worksheet-audio" hidden>Worksheet audio player</button>
           </div>
+          <p class="hint" role="status" id="ra-print-status"></p>
         </div>
       </details>
       <div id="after-save" class="next" tabindex="-1" hidden>
@@ -637,7 +643,18 @@
                 <label class="radio"><input type="checkbox" id="f-pos"> <span><strong>Parts of speech</strong><small class="hint">Highlight nouns, verbs, adjectives, and adverbs with offline dictionaries and grammar rules. Runs without AI.</small></span></label>
               </p>
               <p class="ra-print-opt ra-support-card">
-                <label class="radio"><input type="checkbox" id="f-dict"> <span><strong>Word meanings</strong><small class="hint">Tap any word for an offline definition from Simple English Wiktionary and WordNet. Runs without AI: nothing is generated. Some meanings were checked and corrected ahead of time with AI help, not by a person, so read them before you give the file to students.</small></span></label>
+                <label class="radio"><input type="checkbox" id="f-dict"> <span><strong>Word meanings</strong><small class="hint" id="ra-dict-english">Tap a matched word for an offline definition from Simple English Wiktionary or WordNet. Some entries were checked with AI only. Review the meanings before sharing.</small></span></label>
+                <span class="hint" id="ra-dict-other" hidden></span>
+                <span class="field" id="f-gloss-lang-wrap" hidden>
+                  <label for="f-gloss-lang">Words to look up</label>
+                  <select id="f-gloss-lang" aria-describedby="f-gloss-lang-hint" disabled>
+                    <option value="">Match passage language</option>
+                    <option value="es">Spanish words</option>
+                    <option value="fr">French words</option>
+                    <option value="pt">Portuguese words</option>
+                  </select>
+                  <span class="hint" id="f-gloss-lang-hint">Choose one dictionary for a mixed-language passage. Meanings appear in English.</span>
+                </span>
                 <label class="radio ra-sub-opt" id="f-narrate-glossary-wrap" hidden><input type="checkbox" id="f-narrate-glossary" disabled> <span>Also record Word meanings with this voice</span></label>
                 <span class="hint" id="dict-said" role="status"></span>
               </p>

@@ -105,13 +105,15 @@ function safeJsonParse_(raw, fallback) {
 
 function normalizeHubDomain_(rawDomain, payload) {
   var d = String(rawDomain || '').trim().toLowerCase();
-  if (d === 'math' || d === 'reading') return d;
+  if (d === 'math' || d === 'reading' || d === 'typing') return d;
   if (payload && typeof payload === 'object') {
     var pd = String(payload.domain || '').trim().toLowerCase();
-    if (pd === 'math' || pd === 'reading') return pd;
+    if (pd === 'math' || pd === 'reading' || pd === 'typing') return pd;
+    if (payload.kind === 'alloflow-typing-backpack' || payload.typingMetrics) return 'typing';
     var schema = String(payload.schema || '').trim().toLowerCase();
     if (schema.indexOf('math') >= 0) return 'math';
     var measure = String((payload.packet && payload.packet.measure) || payload.measure || '').trim().toLowerCase();
+    if (measure === 'typing_drill') return 'typing';
     if (isMathMeasure_(measure)) return 'math';
   }
   return 'reading';
@@ -557,6 +559,7 @@ function logAudit_(actor, action, target, details) {
 }
 
 function parseStepFromSession_(sessionObj) {
+  if (normalizeHubDomain_('', sessionObj) === 'typing') return 0;
   var maxStep = 0;
   var items = Array.isArray(sessionObj && sessionObj.items) ? sessionObj.items : [];
   for (var i = 0; i < items.length; i++) {
@@ -691,6 +694,7 @@ function normalizeRoute_(rawRoute, paramsObj) {
 function readSessions_() {
   var sh = getSheet_('Sessions', SHEET_TABS.sessions);
   var rows = sh.getDataRange().getValues();
+  var payloadCol = rows.length ? rows[0].indexOf('payload_json') : -1;
   var out = [];
   for (var i = 1; i < rows.length; i++) {
     var r = rows[i];
@@ -712,7 +716,7 @@ function readSessions_() {
       highest_step: Number(r[10] || 0),
       needs_teacher_json: String(r[11] || '[]'),
       received_at: String(r[12] || ''),
-      payload_json: String(r[13] || '')
+      payload_json: payloadCol < 0 ? '' : String(r[payloadCol] || '')
     });
   }
   return out;
@@ -1234,7 +1238,46 @@ function parseOneRosterBundle_(files, options) {
 
 // ==================== CONSOLIDATED ANALYTICS ====================
 
+// A typing result can be viewed beside a pathway without entering its time,
+// placement, first-try score or intervention totals. Return summary values only.
+function typingSummary_(drills) {
+  if (!drills.length) return null;
+  var out = { sessionsCount: drills.length, comparableCount: 0, bestWpm: null,
+    latestFinished: '', latestWpm: null, latestAccuracyPct: null, latestComparable: false,
+    avgAccuracyPct: null, masteryLevel: 0, activeMinutes: 0 };
+  var latest = -1, sum = 0, count = 0, active = 0;
+  drills.forEach(function (s) {
+    var payload = safeJsonParse_(s.payload_json || '{}', {}) || {};
+    var metrics = payload.typingMetrics || {};
+    var comparable = !!payload.typingMetrics && metrics.metricComparable !== false && metrics.measurementComparable !== false;
+    var speed = comparable && Number.isFinite(metrics.wpm) && metrics.wpm >= 0 ? Math.round(metrics.wpm) : null;
+    var acc = Number.isFinite(metrics.accuracyPct) && metrics.accuracyPct >= 0 && metrics.accuracyPct <= 100 ? metrics.accuracyPct : null;
+    var finished = s.finished_local || s.received_at || '';
+    var ts = Date.parse(finished) || Date.parse(s.received_at || '') || 0;
+    active += Number(s.active_ms || 0);
+    if (comparable) {
+      out.comparableCount++;
+      if (speed != null) out.bestWpm = Math.max(out.bestWpm || 0, speed);
+      if (acc != null) { sum += acc; count++; }
+    }
+    if (Number.isInteger(metrics.masteryLevel)) out.masteryLevel = Math.max(out.masteryLevel, metrics.masteryLevel);
+    if (ts >= latest) {
+      latest = ts;
+      out.latestFinished = finished;
+      out.latestComparable = comparable;
+      out.latestWpm = speed;
+      out.latestAccuracyPct = acc;
+    }
+  });
+  out.activeMinutes = Math.round(active / 60000);
+  if (count) out.avgAccuracyPct = Math.round(sum / count);
+  return out;
+}
+
 function buildStudentSummary_(st, sessions, cutoffMs, pseudo) {
+  var drills = (sessions || []).filter(function (s) { return s.measure === 'typing_drill'; });
+  var typing = typingSummary_(drills);
+  if (typing) sessions = sessions.filter(function (s) { return s.measure !== 'typing_drill'; });
   var weeklyMs = 0;
   var totalMs = 0;
   var itemsTotal = 0;
@@ -1288,6 +1331,9 @@ function buildStudentSummary_(st, sessions, cutoffMs, pseudo) {
 
   return {
     code: st.code,
+    domain: typing && !sessions.length ? 'typing' : (sessions && sessions.length && sessions.every(function (s) { return isMathMeasure_(s.measure); }) ? 'math' : 'reading'),
+    hasTyping: !!typing,
+    typingSummary: typing,
     displayAlias: pseudo ? st.code : (st.display_alias || st.code),
     schoolId: st.school_id,
     classId: st.class_id,
@@ -1576,6 +1622,7 @@ function buildStudentDetail_(studentCode) {
     .slice(0, 40);
 
   var summary = buildStudentSummary_(st, sessions, cutoffMs, isPseudonymousOnly_());
+  sessions = sessions.filter(function (s) { return s.measure !== 'typing_drill'; });
   var sixWeekMinutes = [0, 0, 0, 0, 0, 0];
   var sixWeekSteps = [null, null, null, null, null, null];
   var sixWeekWcpm = [null, null, null, null, null, null];
@@ -2233,15 +2280,16 @@ function doPost(e) {
         sh.getRange(1, evidenceCol + 1, 1, 1).setValues([['reading_evidence_json']]);
       }
 
+      var isTyping = normalizeHubDomain_('', session) === 'typing';
       var highestStep = parseStepFromSession_(session);
-      var alerts = extractNeedsTeacher_(session);
+      var alerts = isTyping ? [] : extractNeedsTeacher_(session);
       var now = new Date().toISOString();
       var coreCells = [
         sheetCell_(sid),
         sheetCell_(code),
         sheetCell_(schoolId),
         sheetCell_(classId),
-        sheetCell_((session.packet && session.packet.measure) || session.measure || ''),
+        sheetCell_(isTyping ? 'typing_drill' : ((session.packet && session.packet.measure) || session.measure || '')),
         sheetCell_(cleanText_(session.lessonTitle || session.title || 'Reading session', 140)),
         sheetCell_(cleanText_(session.finishedLocal || now, 40)),
         Math.max(0, Math.round(Number(session.activeMs || session.durationMs) || 0)),

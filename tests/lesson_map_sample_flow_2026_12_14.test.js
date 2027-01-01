@@ -168,6 +168,62 @@ describe('a sample passage with no AI', () => {
   });
 });
 
+describe('a finished catalog lesson without separate source text', () => {
+  const pack = require('../allopacks/current/place_value_grade2.allopack.json');
+  function catalog(extra = {}) {
+    const actions = {
+      history: pack.history, sourceTopic: pack.sourceTopic, teacherGuide: { firstVisit: false },
+      onReadOriginal: vi.fn(), handleRestoreView: vi.fn(), onOpenViewer: vi.fn(), addToast: vi.fn(), ...extra,
+    };
+    open({ actions });
+    return actions;
+  }
+
+  it('offers the saved reading, glossary and quiz immediately and still lets the teacher plan', () => {
+    const actions = catalog();
+    expect($('[data-lesson-map-ready]')).not.toBeNull();
+    expect($('#lesson-map-planning').hidden).toBe(true);
+    expect($('[data-lesson-map-read-original]')).toBeNull();
+    expect([...host.querySelectorAll('[data-lesson-map-shelf-open]')].map(el => el.dataset.lessonMapShelfOpen)).toEqual(['simplified', 'glossary', 'quiz']);
+    const reading = $('[data-lesson-map-shelf-open="simplified"]');
+    expect(reading.textContent).toContain('Ten Is a Bundle');
+    act(() => reading.click());
+    expect(actions.handleRestoreView).toHaveBeenCalledWith(pack.history.find(r => r.type === 'simplified'));
+    expect(actions.onReadOriginal).not.toHaveBeenCalled();
+    act(() => $('[data-lesson-map-planning-toggle]').click());
+    expect($('#lesson-map-planning').hidden).toBe(false);
+  });
+
+  it.each([
+    ['partial passage', { inputText: 'my draft' }],
+    ['pending URL', { urlToFetch: 'https://example.org/passage' }],
+    ['incomplete collection', { history: pack.history.filter(r => r.type !== 'directions') }],
+  ])('keeps the planner available for a %s', (_label, extra) => {
+    catalog(extra);
+    expect($('[data-lesson-map-ready]')).toBeNull();
+    expect($('#lesson-map-planning').hidden).toBe(false);
+  });
+
+  it('keeps the map open during restore, cancellation and failure, and shows the viewer on success', async () => {
+    let finish;
+    const handleRestoreView = vi.fn()
+      .mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
+      .mockRejectedValueOnce(new Error('decoder unavailable'))
+      .mockResolvedValueOnce(undefined);
+    const { onOpenViewer, addToast } = catalog({ handleRestoreView });
+    const openQuiz = () => $('[data-lesson-map-shelf-open="quiz"]').click();
+    act(openQuiz);
+    expect(onOpenViewer).not.toHaveBeenCalled();
+    await act(async () => { finish(false); });
+    expect(onOpenViewer).not.toHaveBeenCalled();
+    await act(async () => { openQuiz(); });
+    expect(onOpenViewer).not.toHaveBeenCalled();
+    expect(addToast).toHaveBeenCalledWith(expect.stringContaining('try again'), 'error');
+    await act(async () => { openQuiz(); });
+    expect(onOpenViewer).toHaveBeenCalledOnce();
+  });
+});
+
 describe('a ready lesson with a reading and a check', () => {
   const ready = async (extra, example = {}) => {
     const actions = { onReadOriginal: vi.fn(), handleRestoreView: vi.fn(), onOpenViewer: vi.fn(),
@@ -222,18 +278,67 @@ describe('a ready lesson with a reading and a check', () => {
     expect($('#lesson-map-planning').hidden).toBe(true);
   });
 
-  it('shows planning on request, preserves navigation, and brings sharing out of the hidden area', async () => {
+  it('filters the ready shelf without extra shortcuts, focuses matches and restores the overview', async () => {
+    const actions = await ready();
+    const search = $('[data-lesson-map-filter]');
+    const matches = () => [...host.querySelectorAll('#lesson-map-resource-results [data-lesson-map-shelf-open]')];
+    const type = value => act(() => {
+      search.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(search, value);
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const press = key => act(() => search.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
+    type('old check');
+    expect(matches()).toHaveLength(1);
+    expect(matches()[0].textContent).toContain('Old check');
+    expect($('[data-lesson-map-read-original]')).toBeNull();
+    expect($('#lesson-map-resource-results').hasAttribute('data-lm-filtered')).toBe(true);
+    press('Enter');
+    expect(document.activeElement).toBe(matches()[0]);
+    expect(actions.handleRestoreView).not.toHaveBeenCalled();
+    act(() => matches()[0].click());
+    expect(actions.handleRestoreView).toHaveBeenCalledWith(expect.objectContaining({ id: 'previous' }));
+    type('not a resource');
+    expect(matches()).toHaveLength(0);
+    expect($('[data-lesson-map-read-original]')).toBeNull();
+    expect($('[data-lesson-map-filter-reset]').textContent).toBe('Clear search');
+    press('Escape');
+    expect(document.activeElement).toBe(search);
+    expect($('#lesson-map-resource-results').hasAttribute('data-lm-filtered')).toBe(false);
+    expect(matches()).toHaveLength(3);
+    expect($('[data-lesson-map-read-original]')).not.toBeNull();
+    expect(actions.onReadOriginal).not.toHaveBeenCalled();
+  });
+
+  it('opens the tool finder with slash when there is no resource filter', async () => {
+    await ready({}, { exampleHistory: [
+      { id: 'reading', type: 'simplified', title: 'Reading', data: 'A leaf.' },
+      { id: 'check', type: 'quiz', title: 'Check', data: { questions: [{ type: 'short-answer', question: 'What enters the leaf?' }] } },
+    ] });
+    expect($('#lesson-map-planning').hidden).toBe(true);
+    expect($('[data-lesson-map-filter]')).toBeNull();
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })));
+    expect($('#lesson-map-planning').hidden).toBe(false);
+    expect($('[data-lesson-map-tool-finder-input]')).not.toBeNull();
+  });
+
+  it('shows planning on request, prioritizes the visible filter, and brings sharing out of the hidden area', async () => {
     await ready();
     const toggle = () => $('[data-lesson-map-planning-toggle]');
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
     act(() => toggle().click());
     expect(toggle().getAttribute('aria-expanded')).toBe('true');
     expect($('#lesson-map-planning').hidden).toBe(false);
+    expect(document.activeElement).toBe($('.lm-steps button'));
+    act(() => $('#lesson-map-steps [data-lesson-map-return]').click());
+    expect($('#lesson-map-steps').hidden).toBe(true);
+    expect(document.activeElement).toBe($('[data-lesson-map-read-original]'));
+    act(() => toggle().click());
     act(() => toggle().click());
     expect($('#lesson-map-steps').hidden).toBe(true);
     act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })));
-    expect($('#lesson-map-planning').hidden).toBe(false);
-    act(() => toggle().click());
+    expect(document.activeElement).toBe($('[data-lesson-map-filter]'));
+    expect($('#lesson-map-planning').hidden).toBe(true);
     act(() => $('[data-lesson-map-shelf-share]').click());
     expect($('#lesson-map-steps').hidden).toBe(false);
     expect($('[data-lesson-map-step="4"]')).not.toBeNull();

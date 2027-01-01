@@ -110,20 +110,28 @@
   {
     "id": "dpv-sort-1",
     "kind": "sort",
-    "file": "dpv-sort-1.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "Ten hundred-cell grids form one whole; 500 cells are shaded teal and 500 remain white.",
-    "altHash": "img-10kr-08fbe7a0"
+    "file": "current-sort/dpv-sort-1.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A single hundred-cell grid forms one whole; 50 cells on the left are shaded teal and 50 cells on the right remain white.",
+    "altHash": "img-2xj-14f9a1dc",
+    "itemId": "dpv-card-1",
+    "source": "embedded-webp",
+    "supersedes": "dpv-sort-1.webp",
+    "review": "educator review pending"
   },
   {
     "id": "dpv-sort-2",
     "kind": "sort",
-    "file": "dpv-sort-2.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "Ten hundred-cell grids form one whole; 500 cells are shaded teal and 500 remain white.",
-    "altHash": "img-10kr-08fbe7a0"
+    "file": "current-sort/dpv-sort-2.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "Ten hundred-cell grids form one whole; 500 cells across the top five grids are shaded teal and 500 cells across the bottom five grids remain white.",
+    "altHash": "img-4er-2e8ab58b",
+    "itemId": "dpv-card-2",
+    "source": "embedded-webp",
+    "supersedes": "dpv-sort-2.webp",
+    "review": "educator review pending"
   },
   {
     "id": "dpv-sort-3",

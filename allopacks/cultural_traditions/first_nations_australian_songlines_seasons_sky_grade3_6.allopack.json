@@ -1,0 +1,762 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Songlines, Six Seasons & Sky Stories — First Nations Australian Ecology, Calendars & Astronomy",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 3–6 First Nations Australian ecological & linguistic UDL review (draft — awaiting First Nations Australian Elder/cultural broker & language custodian review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "3rd–6th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Geography (honoring Australia’s 250+ living First Nations languages & cultures in the present tense, focusing on Noongar Six Seasons); NGSS Weather, Seasonal Cycles & Dark-Sky Astronomy; UDL Guidelines 3.0",
+    "createdAt": "2027-01-01T01:00:55.256Z",
+    "updatedAt": "2027-01-01T01:00:55.256Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Noongar Elders/language custodians or First Nations Australian cultural brokers. Before classroom or community distribution, confirm Noongar orthography, regional attributions, appropriate public knowledge protocols, and non-appropriative visual styling.",
+      "requiredReviewers": [
+        "Noongar Elder / Language Custodian & Cultural Broker (Southwest WA)",
+        "First Nations Australian Education & Cultural Protocols Advisor"
+      ],
+      "verificationChecklist": [
+        "Confirm approved Noongar spelling and pronunciation of the six seasons (Birak, Bunuru, Djeran, Makuru, Djilba, Kambarang) and everyday public terms (Kaya, Boodja, Koort, Wangkiny).",
+        "Verify that only respectful, publicly shared educational knowledge is included (no restricted/sacred ceremonial material) and that all 250+ First Nations Australian nations are honored in the present tense.",
+        "Confirm scientific and cultural accuracy of ecological season indicators (flowering plants, wildlife cycles) and Dark-Sky astronomy (such as the Emu in the Sky shared publicly by Gamilaraay and other nations).",
+        "Verify that upcoming artwork uses strictly contemporary natural botanical gouache & night-sky illustration — NEVER appropriating restricted sacred Aboriginal dot-painting or rarrk ceremonial motifs!"
+      ]
+    },
+    "audienceNote": "Introduces NGSS-aligned ecological phenology through the living Noongar Six-Season Calendar of Southwest Western Australia — showing how local plants, winds, and wildlife mark six distinct seasons far more accurately than a four-season European template — alongside publicly shared First Nations dark-sky astronomy!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "First Nations Australian Ecological Calendars, Languages & Sky Knowledge (Noongar Six Seasons & Named Living Nations)",
+    "languages": [
+      "English",
+      "Noongar"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Contemporary Australian Botanical Watercolor & Southern-Sky Indigo Gouache (eucalyptus sage, golden wattle, banksia coral, swan-feather charcoal, Southern Cross night indigo — strictly botanical/landscape art, NEVER appropriating sacred Aboriginal dot-painting or ceremonial motifs, zero text)",
+    "publicSchoolGuidance": "100% objective cultural, linguistic, ecological, and astronomical study aligned with NCSS C3 Geography and NGSS Seasonal Patterns; honors Australia’s 250+ distinct First Nations languages in the present tense and strictly observes Indigenous Cultural and Intellectual Property (ICIP) protocols."
+  },
+  "sourceTopic": "Songlines, Six Seasons & Sky Stories: First Nations Australian Ecology, Calendars & Astronomy",
+  "history": [
+    {
+      "id": "au-directions",
+      "type": "directions",
+      "title": "Explore the Noongar Six Seasons, Caring for Country & Southern Sky",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\n**Kaya!** (Hello!) Did you know the standard four-season calendar (*winter, spring, summer, autumn*) was designed for Europe and doesn’t actually fit every ecosystem on Earth? Across Australia — home to **more than 250 distinct living First Nations languages** with over 65,000 years of continuous ecological science — **Noongar** communities in Southwest Western Australia read plants, winds, rains, and wildlife across **six vibrant seasons**!\n\n1. Read or listen to **Reading Six Seasons in Flowers, Winds & Dark Skies**.\n2. Explore **Noongar & Ecological Calendar Word Bank** — learn all six living Noongar season names (`Birak`, `Bunuru`, `Djeran`, `Makuru`, `Djilba`, `Kambarang`) and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword**!\n3. Keep **The Noongar Six-Season Wheel & Caring for Country** open as a visual ecological guide.\n4. Sort the seasonal clues and stewardship habits in **Sort Six Seasons, Country & Sky Science** and click **Why?**.\n5. Practice **Ecological Calendar Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Local Ecological Season Wheel** for your own hometown!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Noongar Elders/language custodians and First Nations Australian cultural brokers before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "au-goal-match",
+            "label": "Win Matching in Noongar or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "au-glossary"
+          },
+          {
+            "id": "au-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "au-glossary"
+          },
+          {
+            "id": "au-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "au-goal-seasons",
+            "label": "I explained why ecological indicators (blooms, rains, animal migrations) reveal six Noongar seasons",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "au-reading"
+          },
+          {
+            "resourceRef": "au-glossary"
+          },
+          {
+            "resourceRef": "au-anchor"
+          },
+          {
+            "resourceRef": "au-sort"
+          },
+          {
+            "resourceRef": "au-frames"
+          },
+          {
+            "resourceRef": "au-memory"
+          },
+          {
+            "resourceRef": "au-quiz"
+          },
+          {
+            "resourceRef": "au-faq"
+          },
+          {
+            "resourceRef": "au-challenge"
+          },
+          {
+            "resourceRef": "au-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • Noongar 6-season calendar, NGSS ecology & living First Nations"
+    },
+    {
+      "id": "au-reading",
+      "type": "simplified",
+      "title": "Reading Six Seasons in Flowers, Winds & Dark Skies",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": "## Reading Six Seasons in Flowers, Winds & Dark Skies\n\nAcross the island continent of **Australia**, **Aboriginal and Torres Strait Islander peoples** — encompassing more than **250 distinct living nations and languages** including **Noongar**, **Wurundjeri**, **Gamilaraay**, and **Yolŋu** — have practiced continuous ecological science, land stewardship, and astronomy for more than **65,000 years**!\n\n### Why Six Seasons Fit Better Than Four\nInstead of flipping a paper wall calendar on fixed dates, **Noongar** people of Southwest Western Australia read living signs of **Boodja** (Country — interconnected land, water, sky, plants, and wildlife) across **six seasons**:\n- **Birak** (Dec–Jan): Warm, dry \"First Summer\" cooled by afternoon sea breezes as young birds and reptiles fledge.\n- **Bunuru** (Feb–Mar): Hottest coastal \"Second Summer\" marked by creamy-white jarrah blossoms and abundant coastal fishing.\n- **Djeran** (Apr–May): Cooling autumn winds, morning dew, flying ants, and scarlet-blossoming red flowering gums.\n- **Makuru** (Jun–Jul): Coldest, rainiest winter refilling rivers and wetlands as black swans pair up to nest.\n- **Djilba** (Aug–Sep): First Spring mixing crisp sunny mornings and passing showers as golden wattle blooms burst open.\n- **Kambarang** (Oct–Nov): Wildflower Spring bringing warm dry days, vibrant banksias, and bright golden *moodjar* (Western Australian Christmas tree) blossoms!\n\n### Reading the Dark Spaces Between the Stars\nWhile European constellations connect bright points of starlight, many First Nations Australian astronomers (including **Gamilaraay** sky-knowledge holders) ALSO read the **dark dust clouds inside the Milky Way**! In the Southern Hemisphere sky, those dark interstellar lanes trace the unmistakable silhouette of the **Celestial Emu** — whose angle above the horizon signals when emus are nesting, guiding sustainable seasonal care of Country.\n\n### Yarning Circles & Caring for Boodja\nIn respectful group dialogues called **yarning circles** (Noongar **Wangkiny** — talking and listening from the **Koort**, heart), everyone sits in an equal circle, listens without interrupting, and shares responsibility for caring for the living land that cares for us.",
+      "meta": "Grades 3–6 • Noongar six seasons, dark-sky astronomy & Caring for Country"
+    },
+    {
+      "id": "au-glossary",
+      "type": "glossary",
+      "title": "Noongar & Ecological Calendar Word Bank",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": [
+        {
+          "term": "Birak (First Summer)",
+          "def": "The first Noongar summer season (roughly December–January) of hot easterly winds, cooling afternoon sea breezes, and young wildlife growing independent.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "BEE-rahk",
+          "syllables": [
+            "bee",
+            "rahk"
+          ],
+          "stressedSyllable": 0,
+          "example": "During Birak, afternoon sea breezes cool the coast while fledglings take their first flights.",
+          "translations": {
+            "Noongar": {
+              "term": "Birak",
+              "definition": "Warm, dry First Summer season of cooling sea breezes and young wildlife (Dec–Jan).",
+              "transliteration": "BEE-rahk"
+            }
+          },
+          "etymology": "First of the six living Noongar ecological seasons of Southwest Western Australia."
+        },
+        {
+          "term": "Bunuru (Second Summer)",
+          "def": "The hottest, driest Noongar coastal season (roughly February–March) marked by white jarrah blossoms and abundant coastal fishing.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "boo-NOO-roo",
+          "syllables": [
+            "boo",
+            "noo",
+            "roo"
+          ],
+          "stressedSyllable": 1,
+          "example": "Bunuru brings warm clear evenings and blooming white eucalyptus flowers near the coast.",
+          "translations": {
+            "Noongar": {
+              "term": "Bunuru",
+              "definition": "Hottest coastal Second Summer season of blooming white jarrah trees (Feb–Mar).",
+              "transliteration": "boo-NOO-roo"
+            }
+          },
+          "etymology": "Notice how Noongar distinguishes two distinct summers (Birak and Bunuru) based on real coastal weather!"
+        },
+        {
+          "term": "Djeran (Autumn Winds)",
+          "def": "The cooling Noongar autumn season (roughly April–May) when breezes turn crisp, morning dew glistens, and red-flowering gums bloom.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "JEH-rahn",
+          "syllables": [
+            "jeh",
+            "rahn"
+          ],
+          "stressedSyllable": 0,
+          "example": "Cool southerly winds and red gum blossoms announce the arrival of Djeran.",
+          "translations": {
+            "Noongar": {
+              "term": "Djeran",
+              "definition": "Cooling autumn season of morning dew, shifting winds, and red gum blossoms (Apr–May).",
+              "transliteration": "JEH-rahn"
+            }
+          },
+          "etymology": "Shows phenology in action — reading living plant and insect indicators instead of fixed calendar numbers."
+        },
+        {
+          "term": "Makuru (Winter Rains)",
+          "def": "The coldest, wettest Noongar season (roughly June–July) bringing steady rain that refills rivers and welcomes nesting black swans.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "mah-KOO-roo",
+          "syllables": [
+            "mah",
+            "koo",
+            "roo"
+          ],
+          "stressedSyllable": 1,
+          "example": "Remember: Australia sits in the Southern Hemisphere, so Makuru winter rains fall right in June and July!",
+          "translations": {
+            "Noongar": {
+              "term": "Makuru",
+              "definition": "Coldest, rainiest winter season refilling rivers and welcoming black swans (Jun–Jul).",
+              "transliteration": "mah-KOO-roo"
+            }
+          },
+          "etymology": "A fantastic NGSS Earth-tilt bridge showing Northern vs. Southern Hemisphere opposite seasons!"
+        },
+        {
+          "term": "Djilba (First Spring)",
+          "def": "The first Noongar spring season (roughly August–September) mixing crisp cold nights, warm sunny days, and bright bursts of golden wattle blooms.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "JEEL-bah",
+          "syllables": [
+            "jeel",
+            "bah"
+          ],
+          "stressedSyllable": 0,
+          "example": "Bright yellow acacia wattle flowers light up bushland trails during Djilba.",
+          "translations": {
+            "Noongar": {
+              "term": "Djilba",
+              "definition": "Transitional First Spring of golden wattle blossoms and nesting woodland birds (Aug–Sep).",
+              "transliteration": "JEEL-bah"
+            }
+          },
+          "etymology": "One of two distinct Noongar spring seasons tracking Southwest Australia’s famous wildflower biodiversity."
+        },
+        {
+          "term": "Kambarang (Wildflower Spring)",
+          "def": "The longer, warming Noongar wildflower season (roughly October–November) celebrated for vibrant banksias, orchids, and golden moodjar blossoms.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "kahm-bah-RAHNG",
+          "syllables": [
+            "kahm",
+            "bah",
+            "rahng"
+          ],
+          "stressedSyllable": 2,
+          "example": "Kambarang signals longer dry sunny days and brilliant wildflower blooms across Southwest Australia.",
+          "translations": {
+            "Noongar": {
+              "term": "Kambarang",
+              "definition": "Warming Wildflower Spring of blooming banksias, orchids, and golden moodjar trees (Oct–Nov).",
+              "transliteration": "kahm-bah-RAHNG"
+            }
+          },
+          "etymology": "Completes the 6-part Noongar ecological cycle right before Birak returns!"
+        },
+        {
+          "term": "Boodja (Country / Living Land)",
+          "def": "In Noongar, Country — not just soil on a map, but the whole living web of land, rivers, skies, plants, animals, stories, and reciprocal care.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "BOOD-jah",
+          "syllables": [
+            "bood",
+            "jah"
+          ],
+          "stressedSyllable": 0,
+          "example": "Caring for Boodja means tending land and water with active respect so every generation thrives.",
+          "translations": {
+            "Noongar": {
+              "term": "Boodja",
+              "definition": "Living Country — interconnected earth, waters, skies, wildlife, and community stewardship.",
+              "transliteration": "BOOD-jah"
+            }
+          },
+          "etymology": "Connects directly with Hawaiian Aloha ʻĀina (\"love of the land\") and Anishinaabe stewardship!"
+        },
+        {
+          "term": "Kaya (Hello / Welcome)",
+          "def": "A warm, everyday Noongar greeting welcoming friends, classmates, and visitors onto Boodja.",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "KY-ah",
+          "syllables": [
+            "ky",
+            "ah"
+          ],
+          "stressedSyllable": 0,
+          "example": "Students across Perth and Southwest Western Australia often open assemblies with a warm \"Kaya!\"",
+          "translations": {
+            "Noongar": {
+              "term": "Kaya",
+              "definition": "Warm everyday Noongar greeting meaning hello and welcome.",
+              "transliteration": "KY-ah"
+            }
+          },
+          "etymology": "A joyful living greeting used daily by Noongar communities and partner schools."
+        },
+        {
+          "term": "Koort (Heart & Belonging)",
+          "def": "Heart — representing warm affection, honesty, courage, and caring connection to family and Country.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "koort",
+          "syllables": [
+            "koort"
+          ],
+          "stressedSyllable": 0,
+          "example": "Listening with an open Koort helps everyone feel heard and respected during a class circle.",
+          "translations": {
+            "Noongar": {
+              "term": "Koort",
+              "definition": "Heart — center of warmth, empathy, honesty, and care for others.",
+              "transliteration": "koort"
+            }
+          },
+          "etymology": "Compare heart-centered values across our global pool: Noongar Koort, Thai Nam Jai, Persian Hamdelī, and Tibetan Nying Je!"
+        },
+        {
+          "term": "Wangkiny (Talking & Yarning)",
+          "def": "Respectful conversation, storytelling, and deep listening — practiced in equal circles where every voice has time to speak.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "WAHNG-kin",
+          "syllables": [
+            "wahng",
+            "kin"
+          ],
+          "stressedSyllable": 0,
+          "example": "Sitting together in a yarning circle for Wangkiny builds trust and honors careful listening.",
+          "translations": {
+            "Noongar": {
+              "term": "Wangkiny",
+              "definition": "Respectful dialogue, story-sharing, and attentive community listening.",
+              "transliteration": "WAHNG-kin"
+            }
+          },
+          "etymology": "Notice the soft final \"-ny\" sound in Noongar Wangkiny — a signature sound across many Australian languages!"
+        }
+      ],
+      "meta": "10 concepts • English & living Noongar 6-season ecological vocabulary"
+    },
+    {
+      "id": "au-anchor",
+      "type": "anchor-chart",
+      "title": "The Noongar Six-Season Wheel & Caring for Country",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "title": "The Noongar Six-Season Wheel & Caring for Country",
+        "layout": "columns",
+        "sections": [
+          {
+            "label": "1. SIX LIVING SEASONS (SOUTHWEST AUSTRALIA)",
+            "bullets": [
+              "Birak (Dec–Jan) → Bunuru (Feb–Mar) → Djeran (Apr–May) → Makuru (Jun–Jul) → Djilba (Aug–Sep) → Kambarang (Oct–Nov)",
+              "Guided by real plant blooms, winds, rains & wildlife — not rigid European dates!"
+            ]
+          },
+          {
+            "label": "2. DARK-SKY SOUTHERN ASTRONOMY",
+            "bullets": [
+              "First Nations astronomers read BOTH bright stars AND dark dust lanes inside the Milky Way",
+              "The Celestial Emu’s angle in the sky tracks real seasonal nesting cycles on Earth!"
+            ]
+          },
+          {
+            "label": "3. LIVING NATIONS & RESPECTFUL PROTOCOLS",
+            "bullets": [
+              "Australia is home to 250+ distinct living First Nations languages (over 65,000 years of knowledge)",
+              "Caring for Boodja (Country) and Yarning Circles (Wangkiny) practice reciprocal stewardship"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Noongar 6 seasons, dark-sky astronomy & stewardship"
+    },
+    {
+      "id": "au-sort",
+      "type": "concept-sort",
+      "title": "Sort Six Seasons, Country & Sky Science (First Nations Australia)",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "categories": [
+          {
+            "id": "au-cat-warm",
+            "label": "Warm & Dry Seasons (Birak / Bunuru / Kambarang)",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "au-cat-cool",
+            "label": "Cool & Wet Seasons (Djeran / Makuru / Djilba)",
+            "color": "bg-sky-500"
+          },
+          {
+            "id": "au-cat-care",
+            "label": "Country, Sky & Yarning Protocols",
+            "color": "bg-emerald-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "au-s1",
+            "content": "Feeling afternoon coastal sea breezes cool a warm December day as young birds fledge (Birak).",
+            "categoryId": "au-cat-warm",
+            "explanation": "Birak (Dec–Jan) is First Summer — warm and dry with welcome afternoon sea breezes."
+          },
+          {
+            "id": "au-s2",
+            "content": "Spotting creamy white jarrah blossoms during February’s hottest coastal stretch (Bunuru).",
+            "categoryId": "au-cat-warm",
+            "explanation": "Bunuru (Feb–Mar) is the hottest, driest Second Summer along the coast."
+          },
+          {
+            "id": "au-s3",
+            "content": "Seeing brilliant banksias and golden moodjar wildflowers bloom as days warm in October (Kambarang).",
+            "categoryId": "au-cat-warm",
+            "explanation": "Kambarang (Oct–Nov) is Wildflower Spring heralding longer warm dry days."
+          },
+          {
+            "id": "au-s4",
+            "content": "Noticing crisp morning dew and red-flowering gums opening in April and May (Djeran).",
+            "categoryId": "au-cat-cool",
+            "explanation": "Djeran (Apr–May) marks cooling autumn winds and morning dew."
+          },
+          {
+            "id": "au-s5",
+            "content": "Watching steady June and July winter rains refill rivers while black swans pair up to nest (Makuru).",
+            "categoryId": "au-cat-cool",
+            "explanation": "Makuru (Jun–Jul) is the coldest, rainiest Southern Hemisphere winter season."
+          },
+          {
+            "id": "au-s6",
+            "content": "Seeing golden wattle flowers burst across trails during chilly-morning, sunny-day August transitions (Djilba).",
+            "categoryId": "au-cat-cool",
+            "explanation": "Djilba (Aug–Sep) is First Spring bridging wet Makuru and warm Kambarang."
+          },
+          {
+            "id": "au-s7",
+            "content": "Reading dark Milky Way dust lanes to trace the Celestial Emu and seasonal wildlife cycles.",
+            "categoryId": "au-cat-care",
+            "explanation": "First Nations Australian astronomy reads dark dust silhouettes alongside bright stars!"
+          },
+          {
+            "id": "au-s8",
+            "content": "Tending rivers, native plants, and habitats together as reciprocal Caring for Boodja (Country).",
+            "categoryId": "au-cat-care",
+            "explanation": "Boodja encompasses the whole living ecosystem and our shared duty to care for it."
+          },
+          {
+            "id": "au-s9",
+            "content": "Greeting classmates with Kaya and listening respectfully without interrupting in a Wangkiny yarning circle.",
+            "categoryId": "au-cat-care",
+            "explanation": "Yarning circles foster equal voice, open hearts (Koort), and deep listening."
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "au-frames",
+      "type": "sentence-frames",
+      "title": "Ecological Calendar & Sky Science Talk Frames",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "The Noongar six-season calendar tracks nature more precisely than a four-season template because it watches ____.",
+            "studyKey": "six-seasons"
+          },
+          {
+            "text": "Because Australia sits in the Southern Hemisphere, the coldest rainy season (____) occurs during ____.",
+            "studyKey": "hemisphere-tilt"
+          },
+          {
+            "text": "Unlike European star-dot constellations, First Nations Australian dark-sky astronomy also reads ____.",
+            "studyKey": "dark-sky"
+          },
+          {
+            "text": "Where I live, two real ecological indicators (like a plant bloom or bird migration) that signal a seasonal shift are ____ and ____.",
+            "studyKey": "local-phenology"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Global Ecology Scholar |\n|---|---|---|---|\n| Ecological Accuracy | Names 1–2 seasons | Explains how plants, rains & wildlife define Noongar’s 6 seasons | Connects Southern Hemisphere tilt, phenology & dark-sky astronomy |\n| Cultural Respect | Mentions Australia | Names specific living nations (Noongar, Gamilaraay, Yolŋu) in present tense | Honors Indigenous Cultural & Intellectual Property protocols thoughtfully |"
+      },
+      "meta": "4 Grades 3–6 ecology & sky-science talk frames"
+    },
+    {
+      "id": "au-memory",
+      "type": "memory-aid",
+      "title": "Remember the Six Noongar Seasons & Dark-Sky Astronomy",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember the Six Noongar Seasons & Dark-Sky Astronomy",
+        "instructions": "Two memorable cues for recalling all six Noongar seasons in order and the Celestial Emu!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "acronym-acrostic",
+          "chunking"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "The six Noongar seasons cycle Birak, Bunuru, Djeran, Makuru, Djilba, Kambarang. First Nations astronomers read both bright stars and dark Milky Way dust lanes.",
+        "lessonRef": {
+          "resourceId": "au-reading",
+          "title": "Reading Six Seasons in Flowers, Winds & Dark Skies"
+        },
+        "cards": [
+          {
+            "id": "au-ma-order",
+            "target": "Recalling the 6 Noongar seasons around the year in order",
+            "essentialFacts": [
+              "Birak (Dec–Jan), Bunuru (Feb–Mar), Djeran (Apr–May), Makuru (Jun–Jul), Djilba (Aug–Sep), Kambarang (Oct–Nov).",
+              "Summer falls in Dec–Mar and rainy winter falls in Jun–Jul in the Southern Hemisphere!"
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "B-B-D · M-D-K: Two warm B-summers (Birak, Bunuru) → cooling Djeran → wet Makuru → springing Djilba → colorful Kambarang!",
+            "mapping": "Pairing the two B-summers first anchors the entire 12-month Southern Hemisphere wheel cleanly.",
+            "scaffoldStarter": "The two warm Noongar summer seasons both start with B: ____ and ____, while rainy winter in June–July is ____!",
+            "scaffoldSteps": [
+              "Trace all 6 seasons clockwise around a circle starting at December.",
+              "Match each season to one living plant or animal clue!"
+            ],
+            "coachPrompts": [
+              "Why does Makuru winter happen in June–July when Northern Hemisphere students are on summer break?"
+            ],
+            "studentPrompt": "How many distinct natural seasons would YOU design if you created an ecological calendar for your own town?",
+            "reasoningPrompt": "Why is observing living plants and wildlife such a reliable scientific way to track seasonal change?",
+            "hookFact": {
+              "text": "Noongar communities track six ecological seasons: Birak, Bunuru, Djeran, Makuru, Djilba, and Kambarang.",
+              "sourceTitle": "Reading Six Seasons in Flowers, Winds & Dark Skies"
+            }
+          },
+          {
+            "id": "au-ma-emu",
+            "target": "Remembering Dark-Sky Astronomy & Caring for Boodja",
+            "essentialFacts": [
+              "Dark interstellar dust clouds in the Milky Way form the Celestial Emu.",
+              "Boodja means living Country; Wangkiny means respectful yarning/listening."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Picture looking at BOTH the white stars AND the dark velvet shapes between them — sky science and earth ecology mirror each other!",
+            "mapping": "Contrasting bright-star constellations with dark-dust silhouettes expands how students observe the night sky.",
+            "scaffoldStarter": "Instead of connecting only bright stars, First Nations Australian dark-sky astronomy also traces ____!",
+            "scaffoldSteps": [
+              "Notice how sky angles connect directly to wildlife nesting on Boodja.",
+              "Practice Wangkiny listening during your next group discussion!"
+            ],
+            "coachPrompts": [
+              "How does Boodja (\"Country\") compare with Hawaiian Aloha ʻĀina or Quechua Ayni?"
+            ],
+            "studentPrompt": "Share one way your class can practice Caring for Country in your schoolyard or neighborhood.",
+            "reasoningPrompt": "What can modern environmental scientists learn from 65,000+ years of continuous First Nations ecological observation?",
+            "hookFact": {
+              "text": "First Nations Australian astronomers read dark dust clouds inside the Milky Way to track seasonal cycles.",
+              "sourceTitle": "Reading Six Seasons in Flowers, Winds & Dark Skies"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • 2 UDL ecological & astronomy memory cues"
+    },
+    {
+      "id": "au-quiz",
+      "type": "quiz",
+      "title": "Noongar Six Seasons & Sky Knowledge Check-In",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "How do Noongar ecological calendars determine when one season transitions into the next?",
+            "options": [
+              "By using only a fixed European four-season wall calendar date",
+              "By observing living indicators such as plant blooms, shifting winds, rainfall, and wildlife cycles",
+              "By measuring snowfall depth along Arctic tundra coastlines",
+              "By counting exactly ninety days regardless of weather or habitat"
+            ],
+            "correctAnswer": "By observing living indicators such as plant blooms, shifting winds, rainfall, and wildlife cycles",
+            "conceptLabel": "Ecological phenology",
+            "studyKey": "six-seasons",
+            "optionFeedback": [
+              "Europe’s four-season calendar does not fit Southwest Australia’s six distinct ecological shifts!",
+              "Yes! Reading blooms (like golden wattle & banksia), winds, rains, and bird cycles is living ecological science.",
+              "Southwest Western Australia has a warm Mediterranean-style climate with coastal winds and winter rains.",
+              "Ecological seasons flex naturally with real rainfall, temperature, and plant cycles."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Why does Makuru — the coldest, rainiest Noongar winter season — occur during June and July?",
+            "options": [
+              "Because the sun orbits farther from the equator only in even-numbered years",
+              "Because ocean currents reverse direction every Friday evening",
+              "Because Australia is in the Southern Hemisphere, where Earth’s tilt brings winter during June–July",
+              "Because June and July have fewer daylight hours across the entire planet at once"
+            ],
+            "correctAnswer": "Because Australia is in the Southern Hemisphere, where Earth’s tilt brings winter during June–July",
+            "conceptLabel": "Southern Hemisphere seasons",
+            "studyKey": "hemisphere-tilt",
+            "optionFeedback": [
+              "Seasons are caused by Earth’s axial tilt rather than even-numbered years.",
+              "Hemisphere seasonal tilt — not weekly tides — causes June–July winter in Australia.",
+              "Yes! While the Northern Hemisphere tilts toward summer in June–July, the Southern Hemisphere experiences winter!",
+              "When one hemisphere has short winter days, the opposite hemisphere enjoys long summer days."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What makes First Nations Australian dark-sky constellations like the Celestial Emu visually unique compared to connect-the-dots European constellations?",
+            "options": [
+              "They can only be viewed through deep-space radio telescopes",
+              "They are formed strictly by shooting meteors during October mornings",
+              "They align only with the North Star above northern polar oceans",
+              "They trace the dark interstellar dust clouds silhouetted inside the glowing Milky Way"
+            ],
+            "correctAnswer": "They trace the dark interstellar dust clouds silhouetted inside the glowing Milky Way",
+            "conceptLabel": "Dark-sky Milky Way astronomy",
+            "studyKey": "dark-sky",
+            "optionFeedback": [
+              "The Celestial Emu is clearly visible to the naked eye under dark Southern Hemisphere skies!",
+              "It is a permanent dark-dust pattern across the Milky Way rather than a meteor shower.",
+              "The North Star (Polaris) is not visible from Australia in the Southern Hemisphere.",
+              "Yes! Dark interstellar dust lanes form the Celestial Emu silhouette whose angle tracks seasonal emu nesting!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Why do educators emphasize naming specific First Nations (like Noongar, Gamilaraay, or Yolŋu) in the present tense?",
+            "options": [
+              "Because Australia is home to over 250 distinct living First Nations peoples and languages thriving today",
+              "Because all First Nations Australian communities speak one identical dialect",
+              "Because ecological seasons only existed in ancient textbooks and are no longer observed",
+              "Because Australia has only one climate zone from north to south"
+            ],
+            "correctAnswer": "Because Australia is home to over 250 distinct living First Nations peoples and languages thriving today",
+            "conceptLabel": "Living First Nations respect",
+            "studyKey": "local-phenology",
+            "optionFeedback": [
+              "Yes! Naming specific living nations honors Australia’s extraordinary linguistic and cultural diversity accurately.",
+              "There are over 250 distinct First Nations languages across Australia!",
+              "Noongar six seasons and First Nations land stewardship are actively practiced and taught today.",
+              "Australia spans tropical monsoons, arid deserts, temperate forests, and alpine mountains!"
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "If you designed a custom ecological season calendar for your own hometown using local trees, weather shifts, and birds or insects, how many seasons would it have and what signs would announce each one?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • NGSS Ecology & NCSS C3 check"
+    },
+    {
+      "id": "au-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About First Nations Australian Seasons & Protocols",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": [
+        {
+          "question": "Does every First Nations community in Australia use the exact same six seasons?",
+          "answer": "No — and that is what makes ecological calendars so smart! Each nation matches its own local climate: Noongar in Southwest Australia tracks 6 seasons, Wurundjeri in Melbourne tracks 7 seasons, and some northern tropical nations track distinct monsoon seasons!"
+        },
+        {
+          "question": "Why does this AlloPack avoid using Aboriginal dot-painting art styles?",
+          "answer": "In many Central and Western Desert communities, traditional dot-painting and ceremonial patterns belong to specific family lineages and sacred stories. Respecting Indigenous Cultural and Intellectual Property (ICIP) means celebrating ecological knowledge using contemporary botanical illustration instead of imitating restricted cultural art!"
+        },
+        {
+          "question": "What is a \"Welcome to Country\" vs. an \"Acknowledgement of Country\"?",
+          "answer": "A Welcome to Country is given by a Traditional Custodian or Elder of that local land; an Acknowledgement of Country can be spoken respectfully by anyone to honor the Traditional Custodians past, present, and emerging."
+        }
+      ],
+      "meta": "3 First Nations Australian ecology & ICIP protocol FAQs"
+    },
+    {
+      "id": "au-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Local Ecological Season Wheel\" Inspired by Noongar Phenology",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Local Ecological Season Wheel\" Inspired by Noongar Phenology",
+        "instructions": "Create a circular botanical season wheel for YOUR OWN town or region (4, 5, or 6 ecological seasons) based on real local plant blooms, winds, rains, and wildlife, and compare ONE of your seasons to a Noongar season (such as Makuru or Kambarang).",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Applying ecological phenology to students’ own neighborhood builds scientific observation skills while honoring Noongar knowledge without appropriating it.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your science class is building a \"Living Calendars of Our Planet\" wall comparing local phenology with the Noongar Six Seasons.",
+          "role": "Local Field Naturalist & Ecological Calendar Designer",
+          "audience": "Grades 3–6 classmates and families",
+          "drivingQuestion": "What living plants, weather patterns, and wildlife mark the real seasons where we live?",
+          "seedDirection": "Draw a seasonal wheel for your hometown naming each local phase after real plants/weather (e.g., \"Bud-Burst Rain\" or \"Monarch Wind\"), and add one comparison callout crediting a Noongar season accurately.",
+          "lockedLessonFacts": [
+            "Noongar ecological calendars track 6 living seasons (Birak, Bunuru, Djeran, Makuru, Djilba, Kambarang) using plants, winds, rains, and wildlife.",
+            "Australia sits in the Southern Hemisphere, so Makuru winter rains fall in June–July.",
+            "Respecting First Nations protocols means naming specific living nations in the present tense and never copying restricted sacred art."
+          ],
+          "openQuestions": [
+            "What flower, tree leaf, or bird arrival tells you a season has really changed outside your school?",
+            "How does your hemisphere’s June–July weather compare with Noongar Makuru?"
+          ],
+          "stakeholders": [
+            "Students studying local ecosystems and Earth’s tilt",
+            "Community nature centers and families"
+          ],
+          "criteria": [
+            "Includes at least 4 local living ecological indicators (plants/weather/wildlife)",
+            "Accurately credits and compares 1 Noongar season in present tense",
+            "Uses original local nature drawings (never imitating sacred motifs)"
+          ],
+          "constraints": [
+            "One wheel poster, nature journal page, or short oral yarn"
+          ],
+          "deliverable": "One \"Local Ecological Season Wheel\" & Noongar Comparison.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 4th grader in New York mapped 5 local seasons and compared July heat to Noongar Makuru.",
+            "move": "They sketched cherry blossoms, firefly evenings, maple leaf-drop, first frost, and snowmelt, adding a hemisphere note: \"While July brings warm fireflies here, Noongar communities in Southwest Australia welcome cool Makuru winter rains and nesting black swans!\"",
+            "whyItHelps": "Classmates master Earth’s axial tilt and local field ecology simultaneously."
+          },
+          "frameStarter": "In my town, ____ (plant/wildlife sign) announces our ____ season — whereas in Southwest Australia that same month is Noongar ____!",
+          "frameChoices": [
+            "Makuru (Jun–Jul)",
+            "Kambarang (Oct–Nov)",
+            "Birak (Dec–Jan)"
+          ],
+          "coachPrompts": [
+            "Did you base your seasons on real living signs you can observe outdoors?",
+            "Did you credit Noongar people accurately in the present tense?"
+          ]
+        },
+        "coachHint": "Map YOUR town’s real blooms/winds/birds + add 1 Southern Hemisphere comparison to a Noongar season!",
+        "sourceExcerpt": "Noongar communities track six living seasons by reading plants, winds, rains, and wildlife across Boodja.",
+        "lessonRef": {
+          "resourceId": "au-reading",
+          "title": "Reading Six Seasons in Flowers, Winds & Dark Skies"
+        }
+      },
+      "meta": "Grades 3–6 • Phenology & ecological calendar challenge"
+    },
+    {
+      "id": "au-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 & ICIP First Nations Australian UDL Guide",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Noongar Elder / Language Custodian & Cultural Broker; First Nations Australian Education & Cultural Protocols Advisor**.\n> **Before classroom use, confirm:**\n> - Verify approved Noongar spelling, pronunciation, and publicly shared ecological framing.\n> - Confirm strict compliance with Indigenous Cultural and Intellectual Property (ICIP) protocols (zero imitation of restricted sacred dot-painting or ceremonial art).\n> - Review upcoming contemporary botanical watercolor artwork brief before generating illustrations.\n\n## Educator Guide — First Nations Australian Ecological Calendars (Grades 3–6)\n\n- **Cultural protocol highlight:** Emphasize why we apply the *scientific method of observing local phenology* to students’ own neighborhoods rather than asking students to copy sacred Aboriginal art styles — modeling ethical global citizenship alongside NGSS Earth & Life Science!",
+      "meta": "NCSS C3 + ICIP ecological UDL teacher note"
+    }
+  ]
+}

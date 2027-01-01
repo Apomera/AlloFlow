@@ -1179,7 +1179,7 @@ var _lazyIcon = function (name) {
         <summary className="min-h-11 cursor-pointer py-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">
           {analysisLabel('analysis.detailed_level', 'Detailed level check')}{' '}
           {allOnTarget && <span className="ms-2 inline-block rounded-full bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-900" data-rubric-match>
-            {analysisLabel('analysis.rubric_all_match', 'All three on target')}
+            {analysisLabel('analysis.rubric_all_match', '3 of 3 rubric areas on target')}
           </span>}
         </summary>
         <div className="pb-3">

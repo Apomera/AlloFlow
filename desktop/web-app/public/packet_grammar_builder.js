@@ -121,6 +121,21 @@
     '.gr-sentence-box{padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:1.08rem;line-height:1.7}',
     '.gr-tokens{display:flex;flex-wrap:wrap;gap:6px;align-items:center}',
     '.gr-tok{min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:1.02rem;cursor:pointer}',
+    '[data-gram-spot]{grid-template-columns:minmax(0,1fr);gap:10px;overflow-wrap:anywhere}',
+    '[data-gram-spot] .gr-tokens{padding:10px;gap:8px}',
+    '[data-gram-spot] .gr-tok{min-width:44px;max-width:100%;line-height:1.35;white-space:normal;padding:7px 9px;text-align:start}',
+    '[data-gram-spot] .gr-choices{grid-template-columns:minmax(0,1fr);gap:8px}',
+    '[data-gram-spot] .gr-short-fixes{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}',
+    '[data-gram-spot] .gr-choice{align-items:center;gap:7px;min-width:0;padding:8px}',
+    '[data-gram-spot] .gr-choice span:last-child{min-width:0;white-space:normal}',
+    '[data-gram-spot] .gr-live-preview{background:var(--bg);border-color:var(--line)}',
+    '[data-gram-spot] .gr-live-title{color:var(--ink)}',
+    '[data-gram-spot] .gr-tok.is-right{color:var(--ok,#064e3b)}',
+    '[data-gram-spot] .gr-tok.is-wrong{color:var(--warn,#7f1d1d)}',
+    '[data-gram-spot] .gr-sub:empty,[data-gram-spot] [hidden]{display:none}',
+    '[data-gram-spot] [data-gram-submit]{width:100%}',
+    '[data-gram-spot] .gr-key-help{display:none;font-size:.9rem}',
+    '[data-gram-spot]:has(.gr-tok:focus-visible,.gr-choice:focus-visible) .gr-key-help{display:block}',
     '.gr-tok:hover{border-color:var(--accent);background:var(--soft)}',
     '.gr-tok[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700}',
     '.gr-tok.is-anchor{border-color:#b45309;background:#fef3c7;color:#78350f;font-weight:800}',
@@ -130,7 +145,7 @@
     '.gr-blank{display:inline-block;padding:2px 12px;margin:0 4px;border-bottom:3px solid var(--accent);background:var(--soft);border-radius:6px 6px 0 0;font-weight:800;color:var(--accent)}',
     '.gr-choices{display:grid;gap:10px}',
     '.gr-choice{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:48px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer;line-height:1.42}',
-    '.gr-key{flex:none;width:28px;height:28px;border-radius:999px;background:var(--soft);border:1.5px solid var(--accent);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.86rem}',
+    '.gr-key{flex:none;width:28px;height:28px;border-radius:999px;background:var(--soft);color:var(--ink);border:1.5px solid var(--accent);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.86rem}',
     '.gr-choice.is-right{border-color:var(--ok,#065f46);background:var(--ok-bg,#ecfdf5);font-weight:700}',
     '.gr-choice.is-tried{opacity:.58;border-style:dashed}',
     '.gr-choice.is-wrong{border-color:var(--warn,#991b1b);background:var(--warn-bg,#fef2f2)}',
@@ -153,7 +168,12 @@
     '.gr-model-after{border-color:var(--ok,#065f46);background:var(--ok-bg,#ecfdf5);color:#064e3b}',
     '.gr-model-label{margin:0;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}',
     '.gr-model-text{margin:0;font-size:1.05rem;font-weight:700;line-height:1.5}',
-    '.gr-bridge-svg{display:block;max-width:100%;height:auto;margin-top:6px}',
+    '.gr-bridge-svg{display:block;width:24px;height:24px;color:currentColor}',
+    '.gr-model-box[hidden],.gr-model-btn[hidden]{display:none}',
+    '.gr-model-box{min-width:0;overflow-wrap:anywhere}',
+    '.gr-model-box mark{color:inherit;background:transparent;border-bottom:3px double currentColor;font-weight:900}',
+    '.gr-model-draft{margin:0;font-size:1rem;line-height:1.45;font-weight:500}',
+    '@media(max-width:480px){[data-gram-model] .gr-actions>.gr-model-btn{flex:1 1 8rem;padding:8px;white-space:normal}}',
     '.gr-model-btn{min-height:46px;padding:10px 16px;border-radius:12px;font-weight:700;cursor:pointer}',
     '.gr-model-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
     '.gr-model-btn[disabled]{opacity:.55;cursor:not-allowed}',
@@ -247,9 +267,10 @@
 
     var wrap = el('div', { class: 'gr-wrap', 'data-gram-model': '' });
     var head = el('div', { class: 'gr-head' }, [
-      el('span', { class: 'gr-badge', text: 'Grammar Rule & Worked Model \u00b7 Not Scored' }),
+      el('span', { class: 'gr-badge', text: 'Example \u00b7 No score' }),
     ]);
 
+    var hearModel;
     var modelKeys = (item.modelAudioKeys && typeof item.modelAudioKeys === 'object') ? item.modelAudioKeys : null;
     var hasRecordedModel = !!(modelKeys && (modelKeys.before || modelKeys.after) && typeof ctx.play === 'function');
     if ((hasRecordedModel || typeof ctx.deviceVoice === 'function') && !isCheck && (beforeText || afterText)) {
@@ -260,15 +281,15 @@
           v.speak((item.ruleTitle ? item.ruleTitle + '. ' : '') + (item.ruleBody || '') + (showingAfter && afterText ? (' Revised: ' + afterText) : (beforeText ? (' Draft: ' + beforeText) : '')));
         }
       };
-      head.appendChild(el('button', {
+      hearModel = el('button', {
         type: 'button',
         class: 'gr-hear gr-model-btn',
         'data-gram-model-hear': '',
-        text: '\u25B6 Hear model',
+        text: '\u25B6 Hear draft',
         on: {
           click: function () {
             if (typeof ctx.support === 'function') ctx.support('readAloud');
-            var clipKey = modelKeys && (showingAfter ? (modelKeys.after || modelKeys.before) : (modelKeys.before || modelKeys.after));
+            var clipKey = modelKeys && (showingAfter ? modelKeys.after : modelKeys.before);
             if (clipKey && typeof ctx.play === 'function') {
               Promise.resolve(ctx.play(clipKey)).then(function (ok) {
                 if (!ok) speakModelFallback();
@@ -278,67 +299,62 @@
             speakModelFallback();
           },
         },
-      }));
+      });
+      head.appendChild(hearModel);
     }
     wrap.appendChild(head);
 
     var ruleCard = el('div', { class: 'gr-rule' }, [
-      el('p', { class: 'gr-rule-title', text: 'Rule \u00b7 ' + (item.ruleTitle || item.skillLabel || 'Grammar & Syntax') }),
+      el('p', { class: 'gr-rule-title', text: item.ruleTitle || item.skillLabel || 'Grammar & Syntax' }),
       el('p', { class: 'gr-rule-body', text: item.ruleBody || item.ruleSummary || 'Apply clear sentence boundaries, agreement, and syntax conventions.' }),
     ]);
     wrap.appendChild(ruleCard);
 
-    wrap.appendChild(el('p', {
-      class: 'gr-prompt',
-      text: 'Preview the Before \u2192 After fix below before Question 1. This worked model is never scored.',
-    }));
-
+    // Compare the two texts in the reading order. Highlight only the changed
+    // phrase, including a single punctuation change. Use text nodes throughout.
+    var draft = beforeText || fullCompare || 'Read the draft.';
+    var revised = afterText || fullCompare || 'Review the change.';
+    var oldWords = draft.split(/\s+/);
+    var newWords = revised.split(/\s+/);
+    var start = 0;
+    var end = newWords.length;
+    var oldEnd = oldWords.length;
+    while (start < end && start < oldEnd && oldWords[start] === newWords[start]) start++;
+    while (end > start && oldEnd > start && oldWords[oldEnd - 1] === newWords[end - 1]) { end--; oldEnd--; }
+    var fixedLine = el('p', { class: 'gr-model-text' });
+    if (end > start) {
+      if (start) fixedLine.appendChild(el('span', { text: newWords.slice(0, start).join(' ') + ' ' }));
+      fixedLine.appendChild(el('mark', { text: newWords.slice(start, end).join(' ') }));
+      if (end < newWords.length) fixedLine.appendChild(el('span', { text: ' ' + newWords.slice(end).join(' ') }));
+    } else fixedLine.textContent = revised;
     var stage = el('div', { class: 'gr-model-stage' });
     var beforeBox = el('div', { class: 'gr-model-box gr-model-before', 'data-gram-model-before': '' }, [
-      el('p', { class: 'gr-model-label', text: 'Before (Draft)' }),
-      el('p', { class: 'gr-model-text', text: beforeText || fullCompare || 'Review the sentence draft carefully.' }),
+      el('p', { class: 'gr-model-label', text: 'Draft' }),
+      el('p', { class: 'gr-model-text', text: draft }),
     ]);
-    var afterBox = el('div', { class: 'gr-model-box gr-model-after', 'data-gram-model-after': '', role: 'status', 'aria-live': 'polite', hidden: true }, [
-      el('p', { class: 'gr-model-label', text: 'After (Fixed)' }),
-      el('p', { class: 'gr-model-text', text: afterText || fullCompare || 'Apply the rule above to revise the sentence cleanly.' }),
-      fullCompare && fullCompare !== afterText ? el('p', { class: 'gr-rule-ex', text: fullCompare }) : null,
+    var afterBox = el('div', { class: 'gr-model-box gr-model-after', 'data-gram-model-after': '', hidden: true }, [
+      el('p', { class: 'gr-model-label', text: 'Draft' }),
+      el('p', { class: 'gr-model-draft', text: draft }),
     ]);
     var gSvgDoc = ctx.root && ctx.root.ownerDocument;
     if (gSvgDoc && typeof gSvgDoc.createElementNS === 'function') {
-      var G_NS = ['ht', 'tp', ':', '/', '/', 'www.', 'w3.org', '/2000/svg'].join('');
-      var gSvg = gSvgDoc.createElementNS(G_NS, 'svg');
-      gSvg.setAttribute('class', 'gr-bridge-svg');
-      gSvg.setAttribute('data-gram-bridge-svg', '1');
-      gSvg.setAttribute('viewBox', '0 0 460 54');
-      gSvg.setAttribute('width', '460');
-      gSvg.setAttribute('height', '54');
-      gSvg.setAttribute('role', 'img');
-      gSvg.setAttribute('focusable', 'false');
-      gSvg.setAttribute('aria-label', 'Syntax structure diagram: Subject and Verb connected cleanly through ' + (item.ruleTitle || 'Syntax Rule') + ' to Clear Sentence Ending.');
-      var makeNode = function (x, w, fill, stroke, label, textCol) {
-        var r = gSvgDoc.createElementNS(G_NS, 'rect');
-        r.setAttribute('x', String(x)); r.setAttribute('y', '8'); r.setAttribute('width', String(w)); r.setAttribute('height', '36'); r.setAttribute('rx', '10');
-        r.setAttribute('fill', fill); r.setAttribute('stroke', stroke); r.setAttribute('stroke-width', '2');
-        gSvg.appendChild(r);
-        var t = gSvgDoc.createElementNS(G_NS, 'text');
-        t.setAttribute('x', String(x + w / 2)); t.setAttribute('y', '30'); t.setAttribute('text-anchor', 'middle');
-        t.setAttribute('font-size', '11.5'); t.setAttribute('font-weight', '800'); t.setAttribute('fill', textCol);
-        t.textContent = label;
-        gSvg.appendChild(t);
-      };
-      var makeArrow = function (x1, x2) {
-        var ln = gSvgDoc.createElementNS(G_NS, 'line');
-        ln.setAttribute('x1', String(x1)); ln.setAttribute('y1', '26'); ln.setAttribute('x2', String(x2)); ln.setAttribute('y2', '26');
-        ln.setAttribute('stroke', '#065f46'); ln.setAttribute('stroke-width', '2.2');
-        gSvg.appendChild(ln);
-      };
-      makeNode(4, 126, '#eff6ff', '#1d4ed8', 'Subject + Verb', '#1e3a8a');
-      makeArrow(130, 152);
-      makeNode(152, 156, '#fef3c7', '#b45309', String(item.ruleTitle || 'Syntax Rule').slice(0, 22), '#78350f');
-      makeArrow(308, 330);
-      makeNode(330, 126, '#ecfdf5', '#047857', 'Clear Meaning', '#064e3b');
-      afterBox.appendChild(gSvg);
+      var ns = ['ht', 'tp', ':', '/', '/', 'www.', 'w3.org', '/2000/svg'].join('');
+      var arrow = gSvgDoc.createElementNS(ns, 'svg');
+      arrow.setAttribute('class', 'gr-bridge-svg');
+      arrow.setAttribute('data-gram-bridge-svg', '1');
+      arrow.setAttribute('viewBox', '0 0 24 24');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.setAttribute('focusable', 'false');
+      var line = gSvgDoc.createElementNS(ns, 'path');
+      line.setAttribute('d', 'M12 3v17M5 13l7 7 7-7');
+      line.setAttribute('stroke', 'currentColor');
+      line.setAttribute('stroke-width', '2');
+      line.setAttribute('fill', 'none');
+      arrow.appendChild(line);
+      afterBox.appendChild(arrow);
     }
+    afterBox.appendChild(el('p', { class: 'gr-model-label', text: 'Revision' }));
+    afterBox.appendChild(fixedLine);
     stage.appendChild(beforeBox);
     stage.appendChild(afterBox);
     wrap.appendChild(stage);
@@ -349,7 +365,8 @@
       'data-gram-model-start': '',
       disabled: true,
       'aria-disabled': 'true',
-      text: 'Start Practice',
+      hidden: true,
+      text: 'Try a new sentence',
       on: {
         click: function () {
           if (!viewedFix || locked || (typeof ctx.isDone === 'function' && ctx.isDone())) return;
@@ -369,11 +386,17 @@
       beforeBox.hidden = showingAfter;
       afterBox.hidden = !showingAfter;
       toggleBtn.setAttribute('aria-pressed', showingAfter ? 'true' : 'false');
-      toggleBtn.textContent = showingAfter ? 'View Before Draft' : 'See Before \u2192 After Fix';
+      toggleBtn.textContent = showingAfter ? 'Show draft only' : 'Show revision';
+      if (hearModel) {
+        var excerpt = item.afterExcerpt && modelKeys && modelKeys.after;
+        hearModel.textContent = showingAfter ? (excerpt ? '\u25B6 Hear revised phrase' : '\u25B6 Hear revision') : '\u25B6 Hear draft';
+        hearModel.hidden = typeof ctx.deviceVoice !== 'function' && !(modelKeys && (showingAfter ? modelKeys.after : modelKeys.before));
+      }
       if (showingAfter && !viewedFix) {
         viewedFix = true;
         if (logSupport && typeof ctx.support === 'function') ctx.support('model_viewed');
         startBtn.disabled = false;
+        startBtn.hidden = false;
         startBtn.removeAttribute('aria-disabled');
         startBtn.className = 'primary gr-model-btn';
         toggleBtn.className = 'gr-model-btn';
@@ -385,14 +408,14 @@
       class: 'primary gr-model-btn',
       'data-gram-model-toggle': '',
       'aria-pressed': 'false',
-      text: 'See Before \u2192 After Fix',
+      text: 'Show revision',
       on: {
         click: function () {
           if (locked || (typeof ctx.isDone === 'function' && ctx.isDone())) return;
           setShowingAfter(!showingAfter, true);
           if (typeof ctx.announce === 'function') {
             ctx.announce(showingAfter
-              ? ('Showing fixed version: ' + (afterText || fullCompare) + '. Press Start Practice when ready.')
+              ? ('Showing fixed version: ' + (afterText || fullCompare) + '. Choose Try a new sentence to start.')
               : ('Showing draft version: ' + beforeText));
           }
         },
@@ -404,6 +427,7 @@
       startBtn.disabled = true;
     }
 
+    setShowingAfter(false, false);
     wrap.appendChild(el('div', { class: 'gr-actions' }, [toggleBtn, startBtn]));
     ctx.root.appendChild(wrap);
 
@@ -412,8 +436,6 @@
       reveal: function () {
         locked = true;
         setShowingAfter(true, false);
-        beforeBox.hidden = false;
-        afterBox.hidden = false;
         lockAll();
       },
     };
@@ -448,7 +470,7 @@
     var wrap = el('div', { class: 'gr-wrap', 'data-gram-spot': '' });
     var spotTransferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.gramTransferPending);
     var head = el('div', { class: 'gr-head' }, [
-      el('span', { class: 'gr-badge', text: item.skillLabel || 'Spot & Fix' }),
+      el('span', { class: 'gr-badge', text: String(item.skillLabel || 'Spot & Fix').replace(/\s*\u00b7 Spot & Fix$/, '') }),
     ]);
     if (spotTransferActive) {
       head.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '1', text: 'After help \u00b7 Try this item' }));
@@ -518,7 +540,7 @@
     if (wrap._earTestDrawer) wrap.appendChild(wrap._earTestDrawer);
     if (wrap._punctTestDrawer) wrap.appendChild(wrap._punctTestDrawer);
     if (wrap._clauseHelperDrawer) wrap.appendChild(wrap._clauseHelperDrawer);
-    wrap.appendChild(el('p', { class: 'gr-prompt', text: 'Choose the part to edit. Then pick the best replacement.' }));
+    wrap.appendChild(el('p', { class: 'gr-prompt', text: '1. Choose the part to edit.' }));
     if (item.prompt) wrap.appendChild(el('p', { class: 'gr-sub', text: item.prompt }));
 
     var spotPreview = !isCheck ? el('div', { class: 'gr-live-preview', 'data-gram-spot-preview': '', role: 'region', 'aria-label': 'Preview of sentence with your chosen fix', hidden: true }) : null;
@@ -530,12 +552,13 @@
       var fullFixed = fixedTokens.join(' ').replace(/\s+([,.;:!?])/g, '$1');
       spotPreview.textContent = '';
       var pHead = el('div', { class: 'gr-live-head' }, [
-        el('p', { class: 'gr-live-title', text: 'Live Sentence Preview (Ear Test · Practice Only)' }),
+        el('p', { class: 'gr-live-title', text: 'Your revision' }),
         el('button', {
           type: 'button',
           class: 'gr-ref-btn',
           'data-gram-spot-ear': '',
-          text: '\u25B6 Hear with my fix',
+          text: '\u25B6 Hear my edit',
+          hidden: typeof ctx.deviceVoice !== 'function',
           on: {
             click: function () {
               if (typeof ctx.support === 'function') ctx.support('ear_test');
@@ -543,7 +566,7 @@
                 var v = ctx.deviceVoice('en-US');
                 if (v && typeof v.speak === 'function') v.speak(fullFixed);
               }
-              if (typeof ctx.announce === 'function') ctx.announce('Reading repaired sentence aloud.');
+              if (typeof ctx.announce === 'function') ctx.announce('Reading your edit aloud.');
             },
           },
         }),
@@ -559,7 +582,44 @@
       spotPreview.hidden = false;
     }
 
-    var tokRow = el('div', { class: 'gr-sentence-box gr-tokens', role: 'group', 'aria-label': 'Sentence words — tap the error' });
+    // Two tab stops for the sentence and its choices. Arrow keys move focus
+    // without submitting a response or changing the learner's draft.
+    function choiceKeys(row, buttons, selected) {
+      var active = selected >= 0 && selected < buttons.length ? selected : 0;
+      function setActive(index) {
+        active = index;
+        buttons.forEach(function (b, i) { b.tabIndex = i === index ? 0 : -1; });
+      }
+      setActive(active);
+      buttons.forEach(function (button, i) {
+        button.addEventListener('focus', function () { setActive(i); });
+        button.addEventListener('click', function () { setActive(i); });
+      });
+      row.addEventListener('keydown', function (e) {
+        if (locked || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.isComposing) return;
+        var next;
+        if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = buttons.length - 1;
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (active + 1) % buttons.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (active + buttons.length - 1) % buttons.length;
+        else return;
+        if (!buttons[next]) return;
+        e.preventDefault();
+        e.stopPropagation();
+        buttons[next].focus();
+      });
+    }
+
+    var fixPrompt = el('p', { class: 'gr-prompt', 'data-gram-fix-prompt': '' });
+    function updateChoices() {
+      var selection = pickedSeg < 0 ? '' : String(segs[pickedSeg]);
+      fixPrompt.textContent = selection && selection.length < 36
+        ? '2. Replace “' + selection + '” with…'
+        : '2. Choose the best replacement.';
+      if (submitBtn) submitBtn.disabled = locked || pickedSeg < 0 || !pickedFix;
+      if (noteEl) noteEl.textContent = pickedSeg < 0 && pickedFix ? 'Now choose the part of the sentence to edit.' : '';
+    }
+    var tokRow = el('div', { class: 'gr-sentence-box gr-tokens', role: 'toolbar', 'aria-label': 'Sentence. ' + segs.join(' ') + ' Use the arrow keys to move and Space to choose.' });
     segs.forEach(function (tok, idx) {
       var b = el('button', {
         type: 'button',
@@ -571,6 +631,7 @@
           click: function () {
             if (locked || ctx.isDone()) return;
             pickedSeg = idx;
+            updateChoices();
             segBtns.forEach(function (sb, si) {
               sb.setAttribute('aria-pressed', si === idx ? 'true' : 'false');
               sb.classList.remove('is-wrong');
@@ -582,10 +643,13 @@
       segBtns.push(b);
       tokRow.appendChild(b);
     });
+    choiceKeys(tokRow, segBtns, pickedSeg);
     wrap.appendChild(tokRow);
+    wrap.appendChild(el('p', { class: 'gr-sub gr-key-help', text: 'Arrow keys move. Space selects. Tab moves to the next step.' }));
 
-    wrap.appendChild(el('p', { class: 'gr-sub', text: 'Step 2: Choose the grammatical replacement or revision:' }));
-    var fixList = el('div', { class: 'gr-choices', role: 'group', 'aria-label': 'Replacement choices' });
+    wrap.appendChild(fixPrompt);
+    var shortFixes = fixChoices.every(function (choice) { return String(choice).length <= 10; });
+    var fixList = el('div', { class: shortFixes ? 'gr-choices gr-short-fixes' : 'gr-choices', role: 'toolbar', 'aria-label': 'Replacements. Use the arrow keys to move and Space to choose.' });
     fixChoices.forEach(function (fc, idx) {
       var btn = el('button', {
         type: 'button',
@@ -597,6 +661,7 @@
             if (locked || ctx.isDone()) return;
             pickedFix = String(fc);
             pickedIndex = idx;
+            updateChoices();
             fixBtns.forEach(function (fb, fi) {
               fb.setAttribute('aria-pressed', fi === idx ? 'true' : 'false');
               fb.className = 'gr-choice';
@@ -611,8 +676,8 @@
       fixBtns.push(btn);
       fixList.appendChild(btn);
     });
+    choiceKeys(fixList, fixBtns, pickedIndex);
     wrap.appendChild(fixList);
-    if (correction && correction.value) paintSpotPreview();
     if (spotPreview) wrap.appendChild(spotPreview);
 
     var ruleSlot = el('div', { 'data-gr-rule': '', hidden: true });
@@ -736,14 +801,19 @@
       if (sc.gramMissStreak >= 2 && sc.gramMissStreak % 2 === 0) showBridgeRescue(sc);
     }
 
-    function showRuleCard(full) {
+    function showRuleCard(full, showAnswer) {
       if (isCheck) return;
       ruleSlot.textContent = '';
       ruleSlot.hidden = false;
       var card = el('div', { class: 'gr-rule', role: 'status' });
-      card.appendChild(el('p', { class: 'gr-rule-title', text: full ? ('Grammar Rule Card \u00b7 ' + (item.ruleTitle || 'Syntax Rule')) : 'Structural Clue (Try Again)' }));
+      card.appendChild(el('p', { class: 'gr-rule-title', text: full ? (item.ruleTitle || 'How the rule works') : 'Clue for your next try' }));
       card.appendChild(el('p', { class: 'gr-rule-body', text: full ? (item.ruleBody || item.anchorCue || '') : (item.anchorCue || 'Check the highlighted structural spot in the sentence.') }));
-      if (full && item.beforeAfter) card.appendChild(el('p', { class: 'gr-rule-ex', text: item.beforeAfter }));
+      if (full && showAnswer) {
+        var sentence = segs.slice();
+        sentence[errIdx] = expectedFix;
+        card.appendChild(el('p', { class: 'gr-rule-ex', text: 'Revised sentence: ' + sentence.join(' ').replace(/\s+([,.;:!?])/g, '$1') }));
+        if (spotPreview) spotPreview.hidden = true;
+      }
       ruleSlot.appendChild(card);
     }
 
@@ -770,9 +840,9 @@
           }
           var ok = pickedSeg === errIdx && pickedFix.toLowerCase() === expectedFix.toLowerCase();
           var outcome = ctx.answer(resp, ok, {
-            correctText: 'Exact catch and clean fix.',
-            retryText: 'Not quite. Look at the highlighted structural spot and try again.',
-            missedText: 'Review the Grammar Rule Card below.',
+            correctText: 'You found the part and fixed it.',
+            retryText: pickedSeg === errIdx ? 'You found the right part. Try a different replacement.' : 'Look at the highlighted part. Choose it and try a replacement.',
+            missedText: 'Read the revised sentence and the rule before moving on.',
           });
           if (outcome === 'correct') {
             locked = true;
@@ -798,7 +868,7 @@
               var val = String(fixChoices[fi] || '').toLowerCase();
               fb.className = val === expectedFix.toLowerCase() ? 'gr-choice is-right' : (val === pickedFix.toLowerCase() ? 'gr-choice is-wrong' : 'gr-choice');
             });
-            showRuleCard(true);
+            showRuleCard(true, true);
             recordGramStreak(false);
           }
         },
@@ -809,8 +879,11 @@
       segBtns.forEach(function (b) { b.disabled = true; });
       fixBtns.forEach(function (b) { b.disabled = true; });
       submitBtn.disabled = true;
+      if (!isCheck) submitBtn.hidden = true;
     }
 
+    updateChoices();
+    if (correction && correction.value) paintSpotPreview();
     wrap.appendChild(noteEl);
     wrap.appendChild(el('div', { class: 'gr-actions' }, [submitBtn]));
     wrap.appendChild(rescueSlot);
@@ -818,7 +891,7 @@
 
     return {
       stop: function (lock) { if (lock !== false) { locked = true; lockAll(); } },
-      reveal: function () { locked = true; lockAll(); if (!isCheck) showRuleCard(true); },
+      reveal: function () { locked = true; lockAll(); if (!isCheck) showRuleCard(true, true); },
     };
   }
 
@@ -3125,6 +3198,90 @@
     re_2: 'Show who reviewed the logs and found the pattern.',
   };
 
+  // The first bank sentence is narrated as a worked example. Practice the
+  // same rule on a different sentence instead of asking for the answer we
+  // just showed. Brackets identify the single editable word or phrase.
+  var SPOT_APPLICATIONS = {
+    pos_1: ['The crew packed the tools [careful] before the trip.', ['carefully', 'care', 'careless', 'carefulness'], 'Which word tells how the crew packed?'],
+    cmp_1: ['The trail was [steep,] we reached the top by noon.', ['steep, but', 'steep but,', 'steep:', 'steep because,'], 'Read each part on its own. What joins two complete thoughts that contrast?', 'Show the contrast between the steep climb and reaching the top early.'],
+    sva_1: ['The box of crayons [belong] on the art shelf.', ['belongs', 'belonging', 'have belonged', 'are belonging'], 'Say the sentence without “of crayons.” What is the subject?', 'Write about where the box goes every day.'],
+    tns_1: ['Yesterday, Kai tied his shoes and [runs] to the park.', ['ran', 'run', 'running', 'will run'], 'Which word tells when both actions happened?'],
+    prn_1: ['After Lina passed Ava the map, [she] traced the route.', ['Ava', 'Lina', 'they', 'it'], 'Who received the map? Name that person in the second part.', 'Make it clear that the person who received the map traced the route.'],
+    com_1: ['After testing the new water [filter] we filled our bottles.', ['filter,', 'filter;', 'filter:', 'filter.'], 'Where does the opening phrase end?'],
+    mod_1: ['Hiking up the hill, [the tower appeared to Jo.]', ['Jo spotted the tower.', 'the tower stood tall.', 'the hill grew steeper.', 'the view changed.'], 'Who is hiking? Put that person right after the opening phrase.'],
+    par_1: ['The volunteers sort paper, wash jars, and [stacking] boxes.', ['stack', 'stacks', 'stacked', 'to stack'], 'Read just the three actions. Which form matches the first two?'],
+    pv_1: ['Our team [packed:] maps, snacks, and water.', ['packed', 'packed;', 'packed,', 'packed.'], 'Does the list finish the action word or follow a complete introduction?'],
+    iq_1: ['By sunrise, the tide had [rose] above the pier.', ['risen', 'rise', 'rising', 'rises'], 'Say the three forms of the verb. Which form goes with “had”?'],
+    pc_1: ['The coach saved two seats for Jade and [I.]', ['me.', 'my.', 'mine.', 'we.'], 'Try saying the sentence without “Jade and.”'],
+    ah_1: ['The robot folded [it’s] arms before the show.', ['its', 'its’', 'it', 'they’re'], 'Try saying “it is” in that spot. Does the sentence describe ownership?'],
+    cf_1: ['[Under] the small wooden bridge near the lake.', ['Fish swam under', 'Just under', 'Down under', 'A fish under'], 'Find both a subject and an action that makes a complete thought.'],
+    cc_1: ['When the rain stopped, the band [played,] the crowd cheered.', ['played, and', 'played and,', 'played, then,', 'played.'], 'After the opening clause, find two complete thoughts. Join them to show both events.', 'Keep both events in one sentence.'],
+    cd_1: ['The display [features:] fossils, shells, and crystals.', ['features', 'features;', 'features,', 'features.'], 'Read the words before the list. Does the action word still need an object?'],
+    pa_1: ['Inspecting the old bridge, [a crack was found by the engineer.]', ['the engineer found a crack.', 'a crack came into view.', 'the railing looked worn.', 'the bridge needed repairs.'], 'Who did the inspecting? Begin the next part with that person.'],
+    ac_1: ['The committee [gave an explanation of] the new schedule.', ['explained', 'explanation of', 'was an explanation of', 'made clear an explanation of'], 'Which action is hidden in the noun? Use that action as the verb.', 'Use one precise verb and keep the meaning.'],
+    el_1: ['The wingspan of a hawk is greater than [a robin.]', ['that of a robin.', 'a robin is.', 'one robin.', 'those of a robin.'], 'Which two measurements are you comparing?'],
+    rt_1: ['The report found that the delay [ate up] the remaining funds.', ['depleted', 'gobbled up', 'blew through', 'took a bite out of'], 'Which phrase would fit a formal report about money?', 'Keep the meaning and use a formal tone.'],
+    ch_1: ['The river flooded the road. [However,] the bus had to turn back.', ['As a result,', 'In contrast,', 'Similarly,', 'For example,'], 'Is the second event an example, a contrast, or a result?', 'Show why the bus turned back.'],
+    re_1: ['The course teaches us to observe birds, [recording] calls, and compare habitats.', ['record', 'recorded', 'records', 'to recording'], 'Read the three actions after “to.” Which form matches the other two?'],
+    elc_1: ['The little dog by the gate [twice.]', ['barked twice.', 'twice today.', 'with a ball.', 'very loudly.'], 'What did the dog do? Look for a word that shows an action.'],
+    elp_1: ['The kitten crept [quiet] past the door.', ['quietly', 'quietness', 'quieter', 'quietest'], 'Which word tells how the kitten crept?'],
+    elco_1: ['The snow melted [but] the sun warmed it.', ['because', 'unless', 'or', 'although'], 'Which word introduces the reason?', 'Explain why the snow melted.'],
+    els_1: ['When the bell [rings] our class lines up.', ['rings,', 'rings.', 'rings;', 'rings:'], 'Where does the part that starts with “When” end?'],
+    eld_1: ['Maya [said] “I can help you.”', ['said,', 'said;', 'said.', 'said!'], 'Look just before the words Maya speaks.'],
+    elta_1: ['A small rabbit [hop] across the yard.', ['hops', 'hopping', 'are hopping', 'have hopped'], 'How many rabbits are there? Pick the action word that fits one rabbit.', 'Tell what happens each morning.'],
+    ele_1: ['The school fair starts [next april.]', ['next April.', 'Next april.', 'Next April.', 'next april,'], 'Which word names a month? Which letter starts its name?']
+  };
+
+  function applicationItem(source) {
+    var s = SPOT_APPLICATIONS[source.id];
+    var parts;
+    if (s && source.type === 'gram_spot') {
+      var match = /^([^\[]*)\[([^\]]+)\](.*)$/.exec(s[0]);
+      var prefix = match[1].trim() ? match[1].trim().split(' ') : [];
+      var suffix = match[3].trim() ? match[3].trim().split(' ') : [];
+      parts = {
+        segments: prefix.concat([match[2]], suffix),
+        errorIndex: prefix.length, fixChoices: s[1].slice(), correctFixIndex: 0,
+        prompt: s[3] || '', anchorCue: s[2],
+        beforeAfter: 'Before: ' + match[1] + match[2] + match[3] + ' -> After: ' + match[1] + s[1][0] + match[3]
+      };
+    } else if (source.id === 'bbs_1' || source.id === 'sub_1') {
+      parts = source.id === 'bbs_1' ? {
+        prompt: 'Join the two parts to explain why the game stopped.',
+        sentenceBefore: 'The game stopped ', sentenceAfter: ' lightning struck nearby.',
+        options: ['because', 'or', 'although', 'unless'],
+        anchorCue: 'Does the second part give a reason or show a contrast?'
+      } : {
+        prompt: 'Choose the word that means “except if.”',
+        sentenceBefore: 'The gate will stay locked ', sentenceAfter: ' a keeper opens it.',
+        options: ['unless', 'while', 'even though', 'because'],
+        anchorCue: 'Which word tells what must change for the gate to open?'
+      };
+      parts.validAnswers = [parts.options[0]];
+      parts.beforeAfter = 'Correct: ' + parts.sentenceBefore + parts.options[0] + parts.sentenceAfter;
+    } else if (source.id === 'cmb_1') {
+      parts = {
+        prompt: 'Combine all three ideas in one sentence. Name the animal just once.',
+        original: 'A heron is a bird. It has long legs. It hunts in shallow water.',
+        choices: ['A long-legged bird, a heron hunts in shallow water.', 'A heron is a bird that hunts in shallow water.', 'A heron has long legs, and a heron is a bird, and a heron hunts in shallow water.', 'A bird with long legs, a heron hunts.'],
+        answerIndex: 0,
+        anchorCue: 'Look for a short opening phrase that tells what a heron is and describes its legs.'
+      };
+      parts.beforeAfter = 'Combined: ' + parts.choices[0];
+    }
+    if (!parts) return null;
+    var explanations = {
+      sva_1: 'The subject is “box.” Set aside “of crayons” and choose a verb for one box.',
+      cmp_1: 'A comma and a joining word can connect two complete thoughts. Use “but” for a contrast and “so” for a result.',
+      cmb_1: 'An appositive is a phrase that renames a noun. Put the description right beside the noun it describes.',
+      mod_1: 'The person hiking belongs immediately after the opening phrase.',
+      pa_1: 'Name the person inspecting the bridge right after the comma.',
+      ch_1: 'Use a result word or phrase when the first event caused the next one.'
+    };
+    // A distinct ID keeps the demo recording and previous results off the new item.
+    return Object.assign({ id: source.id + '_apply', type: source.type, ruleTitle: source.ruleTitle, ruleBody: explanations[source.id] || source.ruleBody }, parts);
+  }
+
   function compileItem(it, unitLabel, unitId, idx, stepDownOn) {
     var rescuePayload = stepDownOn ? unitPractice(unitId, unitLabel, it, idx) : undefined;
     var compiled = null;
@@ -3137,7 +3294,7 @@
           word: unitLabel,
           skillLabel: unitLabel + ' \u00b7 Spot & Fix',
           segments: it.segments.slice(),
-          prompt: SPOT_TASKS[it.id] || '',
+          prompt: SPOT_TASKS[it.id] || it.prompt || '',
           errorIndex: it.errorIndex,
           fixChoices: seededShuffle(it.fixChoices, 'gr-spot|' + unitId + '|' + it.id),
           targetFix: ansFix,
@@ -3279,6 +3436,7 @@
       }
     }
     if (!bank) throw new Error('Grammar bank is required.');
+    if (typeof opts.customText === 'string' && opts.customText.trim()) throw new Error('Add a valid custom revision or clear the custom text to use a unit.');
     var unit = opts.unitId ? bank.getUnit(opts.unitId) : bank.UNITS[0];
     if (!unit) unit = bank.UNITS[0];
     return unit;
@@ -3292,10 +3450,12 @@
     if (rawBA.indexOf('->') >= 0) {
       var arrowAt = rawBA.indexOf('->');
       beforeText = rawBA.slice(0, arrowAt).replace(/^before\s*:\s*/i, '').trim();
-      afterText = rawBA.slice(arrowAt + 2).replace(/^after\s*:\s*/i, '').trim();
+      afterText = rawBA.slice(arrowAt + 2).trim().replace(/^after\s*:\s*/i, '').trim();
     } else if (src.type === 'gram_clause_build') {
       beforeText = ((src.sentenceBefore || '') + ' ________ ' + (src.sentenceAfter || '')).replace(/\s+/g, ' ').trim();
-      afterText = rawBA.replace(/^(?:correct|after)\s*:\s*/i, '').trim();
+      afterText = src.validAnswers && src.validAnswers[0]
+        ? [src.sentenceBefore, src.validAnswers[0], src.sentenceAfter].join(' ').replace(/\s+/g, ' ').trim()
+        : rawBA.replace(/^(?:correct|after)\s*:\s*/i, '').trim();
     } else if (src.original) {
       beforeText = String(src.original).trim();
       afterText = rawBA.replace(/^(?:combined|correct|after)\s*:\s*/i, '').trim();
@@ -3308,6 +3468,7 @@
     }
     return {
       id: 'gram-model-' + ((unit && unit.id) || 'unit'),
+      sourceId: src.id || '',
       word: (unit && (unit.skillLabel || unit.title)) || 'Grammar Rule Model',
       practice: true,
       skillLabel: (unit && (unit.skillLabel || unit.title)) || 'Grammar & Academic Syntax',
@@ -3317,33 +3478,62 @@
       beforeAfter: rawBA || ('Before: ' + beforeText + ' -> After: ' + afterText),
       beforeText: beforeText,
       afterText: afterText,
+      // The two recorded connector examples read only the revised phrase.
+      afterExcerpt: src.type === 'gram_clause_build' ? rawBA.replace(/^(?:correct|after)\s*:\s*/i, '').trim() : undefined,
+    };
+  }
+
+  // One selection drives the teacher preview, paper key and interactive file.
+  // Use the narrated unit example even when a different format comes first.
+  function questionPlan(options) {
+    var opts = options && typeof options === 'object' ? options : {};
+    var unit = resolveSource(opts);
+    var isCheck = opts.mode === 'probe' || opts.mode === 'check';
+    var custom = unit.id === 'custom';
+    var formats = custom ? ['gram_choice'] : (Array.isArray(opts.formats)
+      ? opts.formats.filter(function (f) { return ACTIVITY_IDS.indexOf(f) >= 0; })
+      : ACTIVITY_IDS.slice());
+    var available = {};
+    var filtered = unit.items.filter(function (it) {
+      available[it.type] = (available[it.type] || 0) + 1;
+      return formats.indexOf(it.type) >= 0;
+    });
+    var requested = Number(opts.itemCount) > 0 ? Math.max(1, Math.floor(Number(opts.itemCount))) : (isCheck ? 10 : 12);
+    var chosen = filtered.slice(0, requested);
+    var example = null;
+    if (!isCheck && !custom && opts.includeModel !== false && chosen.length) {
+      var first = unit.items[0];
+      var parallel = applicationItem(first);
+      if (parallel) {
+        example = first;
+        if (chosen[0] === first) chosen[0] = parallel;
+      }
+    }
+    return {
+      unit: unit, isCheck: isCheck, formats: formats, available: available, requested: requested,
+      items: chosen, example: example, custom: custom
     };
   }
 
   function buildLesson(options) {
     var opts = options && typeof options === 'object' ? options : {};
-    var unit = resolveSource(opts);
-    var isCheck = opts.mode === 'probe' || opts.mode === 'check';
-    var formats = Array.isArray(opts.formats) && opts.formats.length
-      ? opts.formats.filter(function (f) { return ACTIVITY_IDS.indexOf(f) >= 0; })
-      : ACTIVITY_IDS.slice();
-    var filtered = unit.items.filter(function (it) { return formats.indexOf(it.type) >= 0; });
-    if (!filtered.length) filtered = unit.items.slice();
-    var limit = Number(opts.itemCount) > 0 ? Math.min(filtered.length, Math.max(3, Math.floor(Number(opts.itemCount)))) : Math.min(isCheck ? 10 : 12, filtered.length);
-    var chosen = filtered.slice(0, limit);
-
-    // Group adjacent or per-activity blocks cleanly while keeping curated variety order.
+    var plan = questionPlan(opts);
+    var unit = plan.unit;
+    var isCheck = plan.isCheck;
+    var formats = plan.formats;
+    var chosen = plan.items;
+    if (!chosen.length) throw new Error('Choose a format with questions in this unit.');
     var blocks = [];
-    var wantModel = !isCheck && opts.includeModel !== false;
+    var wantModel = !!plan.example;
     var wantStepDown = !isCheck && opts.adaptiveStepDown !== false;
     var modelAudioMap = null;
     if (wantModel && chosen.length) {
-      var modelItem = buildGramModelItem(unit, chosen[0]);
+      var modelItem = buildGramModelItem(unit, plan.example);
       if (opts.readAloud !== false && opts.modelAudio !== null && opts.modelAudio !== false) {
         // The bundled narration describes only the first example in the unit.
         var rawAudio = (opts.modelAudio && typeof opts.modelAudio === 'object')
           ? opts.modelAudio
-          : ((root && root.AlloGramModelAudio && root.AlloGramModelAudio.units && unit && unit.id && !opts.customText && chosen[0] === unit.items[0])
+          : ((root && root.AlloGramModelAudio && root.AlloGramModelAudio.units && unit && unit.id && !opts.customText && plan.example === unit.items[0])
               ? root.AlloGramModelAudio.units[unit.id]
               : null);
         if (rawAudio && typeof rawAudio === 'object') {
@@ -3394,8 +3584,6 @@
     chosen.forEach(function (it, idx) {
       var builtItem = compileItem(it, unit.skillLabel || unit.title, unit.id, idx, wantStepDown);
       var q = builtItem.item;
-      // Keep the turn after the worked example, but never count a copy as new evidence.
-      if (idx === 0 && wantModel) { q.modeledInLesson = true; q.practice = true; }
       position(q.choices || q.options || q.fixChoices, q.targetFix || q.target);
       if (q.errors) q.errors.forEach(function (edit) { position(edit.choices, edit.targetFix); });
       if (rawParaAudio && builtItem.activity === 'gram_paragraph_edit' && builtItem.item && builtItem.item.id) {
@@ -3463,6 +3651,7 @@
         includeModel: wantModel,
         adaptiveStepDown: wantStepDown,
         itemCount: chosen.length,
+        requestedItemCount: plan.requested,
         customText: typeof opts.customText === 'string' ? opts.customText.slice(0, 3000) : '',
       },
     };
@@ -3512,7 +3701,9 @@
       html: html,
       lesson: lesson,
       fileName: fname,
-      itemCount: lesson.blocks.reduce(function (sum, b) { return sum + (b.items ? b.items.length : 0); }, 0),
+      itemCount: lesson.blocks.reduce(function (sum, b) {
+        return sum + (b.activity === 'gram_model' ? 0 : (b.items || []).filter(function (q) { return !q.modeledInLesson; }).length);
+      }, 0),
     };
   }
 
@@ -3532,7 +3723,7 @@
       mode: lesson.mode === 'probe' || (manifest.packet && manifest.packet.mode === 'check') ? 'probe' : 'practice',
       unitId: str(meta.unitId || '', 60),
       formats: Array.isArray(meta.formats) ? meta.formats.slice() : ACTIVITY_IDS.slice(),
-      itemCount: Number(meta.itemCount) || 12,
+      itemCount: Number(meta.requestedItemCount) || Number(meta.itemCount) || 12,
       customText: typeof meta.customText === 'string' ? meta.customText : '',
       form: str(lesson.form || 'Form A', 40),
     };
@@ -3639,9 +3830,10 @@
     var title = str(opts.title, 80) || (unit.title + ' — Grammar & Syntax Worksheet');
     // Print the selected formats, order and options from the same lesson
     // compiler. The raw bank stores correct choices before counterbalancing.
-    var compiled = buildLesson(Object.assign({}, opts, { includeModel: false, adaptiveStepDown: false, readAloud: false }));
+    var compiled = buildLesson(Object.assign({}, opts, { adaptiveStepDown: false, readAloud: false }));
     var questions = [];
     compiled.blocks.forEach(function (block) {
+      if (block.activity === 'gram_model') return;
       block.items.forEach(function (q) { questions.push(Object.assign({ type: block.activity }, q)); });
     });
     var items = questions.map(function (it, idx) {
@@ -3709,6 +3901,7 @@
     ADAPTERS: ADAPTERS,
     EXTRA_CSS: EXTRA_CSS,
     analyzeCustomGrammarText: analyzeCustomGrammarText,
+    questionPlan: questionPlan,
     buildLesson: buildLesson,
     buildHtml: buildHtml,
     reopenFromHtml: reopenFromHtml,

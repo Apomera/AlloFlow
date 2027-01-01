@@ -20,6 +20,26 @@ label{display:block;min-width:0;flex:1 1 14rem;font-weight:700}
 select,button,textarea,input{min-height:46px;padding:.5rem .8rem;font:inherit;border-radius:.6rem;max-width:100%}
 select,input,textarea{display:block;width:100%;background:white;border:1px solid #567773;color:inherit;margin-top:.25rem}
 button{cursor:pointer;font-weight:650;border:0;background:#00665e;color:white}
+button.secondary{background:white;color:#004e49;border:1.5px solid #00665e}
+button.secondary:hover{background:#e4f3ed}
+#script-notice:empty{display:none}
+#flagged-script-sheet{display:none}
+.script-eyebrow{font-size:.9rem;font-weight:700;color:#00665e;margin:0 0 .2rem}
+.script-lead{font-size:.95rem;color:#2c4957;margin:0 0 .7rem}
+.script-table{width:100%;border-collapse:collapse;text-align:start;font-size:.95rem}
+.script-table th,.script-table td{border-bottom:1px solid #879aab;padding:.45rem .5rem;text-align:start;vertical-align:top;overflow-wrap:anywhere}
+.script-table thead th{background:#e4f3ed;color:#004e49;font-weight:700}
+.script-table tr{break-inside:avoid}
+.script-check{width:3.4rem;text-align:center;white-space:nowrap}
+.check-box{display:inline-block;width:1rem;height:1rem;border:1.5px solid #142e42;border-radius:.18rem;vertical-align:middle}
+.script-meta{width:24%}
+.script-id{display:block;font:700 .86rem/1.35 monospace;color:#00534d}
+.script-section{display:block;font-size:.86rem;font-weight:650;color:#2c4957;margin-top:.12rem}
+.script-verdict{display:inline-block;font-size:.8rem;font-weight:700;color:#8a2b0d;background:#fff1e8;border:1px solid #d48d68;border-radius:.3rem;padding:.05rem .35rem;margin-top:.2rem}
+.script-audio{display:block;font:500 .78rem/1.3 monospace;color:#3d566b;margin-top:.18rem}
+.script-en,.script-local{width:36%}
+.script-text{display:block;font-size:1.05rem;line-height:1.42}
+.script-note{margin:.32rem 0 0;padding:.28rem .45rem;border-inline-start:3px solid #a4430e;background:#fff7f2;color:#5d2407;font-size:.9rem;line-height:1.38;white-space:pre-wrap;unicode-bidi:plaintext}
 :is(select,button,summary,input,textarea):focus-visible{outline:3px solid #b54d0d;outline-offset:3px}
 details{border:1px solid #89b4a9;border-radius:.8rem;margin:.9rem 0;padding:0 1rem;background:#e4f3ed}
 #device[hidden]{display:none}
@@ -50,12 +70,16 @@ li button{margin-top:.55rem;background:#d8eee8;color:#004e49}
 .extra-item.flagged{border-inline-start:.35rem solid #a4430e}
 .extra-item.checked{border-inline-start:.35rem solid #007060}
 .extra-audio{margin-top:.55rem;width:min(100%,24rem);height:42px}
-.extra-editor{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:.6rem 1rem;align-items:start;margin-top:.25rem}
+.extra-editor{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,auto);gap:.6rem 1rem;align-items:start;margin-top:.25rem}
+.extra-actions{width:100%;gap:.5rem}
+.extra-actions .extra-flag{width:100%}
+.extra-actions .extra-flag:has(:checked){background:#d8eee8;border-color:#00665e}
+.extra-actions .extra-flag:has(:disabled){background:#f3f5f5;color:#455e67;cursor:default}
 .extra-editor textarea{width:100%;resize:vertical;font-weight:400;min-height:4.2rem}
 .extra-flag{display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:.4rem .75rem;border:1px solid #567773;border-radius:.6rem;background:#f9f8f2;font-weight:650;cursor:pointer;flex:none;width:auto}
 .extra-flag input[type="checkbox"]{width:20px;height:20px;min-height:20px;margin:0;flex:none;accent-color:#00665e}
 .extra-status{grid-column:1/-1;font-size:.92rem;color:#07534e;font-weight:650}
-@media(max-width:36rem){.extra-item,.extra-editor{grid-template-columns:1fr}}
+@media(max-width:45rem){.extra-item,.extra-editor{grid-template-columns:minmax(0,1fr)}.extra-review{padding-inline:.5rem}.extra-item{padding:.75rem}}
 #review-status{color:#07534e;font-weight:700}
 #overview table{width:100%;border-collapse:collapse;text-align:start;font-variant-numeric:tabular-nums}
 #overview th,#overview td{padding:.55rem .5rem;text-align:start;border-block-end:1px solid #8ca5a3;overflow-wrap:anywhere}
@@ -85,7 +109,19 @@ li.checked{border-inline-start:.35rem solid #007060}
  @page{margin:.55in}
  body,li{background:white;color:#172f45;font-size:10pt}
  main{padding:0;border:0}
- .controls,header,#sound,button,#voice,details,#no-rows,.taking-notes .key .note-tools{display:none}
+ .controls,header,#sound,button,#voice,details,#no-rows,#script-notice,.taking-notes .key .note-tools{display:none}
+ body.printing-flagged-script #individual,body.printing-flagged-script #overview{display:none!important}
+ body.printing-flagged-script #flagged-script-sheet{display:block!important}
+ #flagged-script-sheet h2{font-size:15pt;margin:.1rem 0 .25rem}
+ #flagged-script-sheet h2 bdi{display:inline-block;unicode-bidi:isolate;margin-left:.45em;padding-left:.45em;border-left:1px solid #6b858b;font-weight:600}
+ .script-lead{font-size:9.5pt;margin-bottom:.12in}
+ .script-table{font-size:9.5pt}
+ .script-table th,.script-table td{padding:.06in .08in;border-bottom:1pt solid #879aab}
+ .script-text{font-size:10.5pt}
+ .script-note{font-size:9pt;padding:.04in .07in;background:#fff}
+ .extra-review:not([hidden]){display:block;border:0;background:white;margin:0;padding:0}
+ .extra-review summary,.extra-review p,.extra-editor,.extra-audio{display:none}
+ .extra-item{border:0;border-bottom:1pt solid #879aab;background:white;padding:.25rem 0 .55rem;gap:.25rem 1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .key .printed-note:not(:empty){display:block;font:600 11pt/1.5 system-ui,sans-serif;white-space:pre-wrap;unicode-bidi:plaintext;margin-top:.22rem}
  li.flagged{padding-inline-start:.7rem}
  li.flagged::after{content:"";grid-column:1/-1;margin-top:.32in;border-bottom:1px dotted #6b858b}
@@ -116,7 +152,7 @@ li.checked{border-inline-start:.35rem solid #007060}
 <section id="overview" aria-labelledby="progress-title" hidden>
 <h2 id="progress-title" tabindex="-1">Language review progress</h2>
 <p id="batch-notice" role="status"></p>
-<p>Only reviews open in this tab count. Start and safety is part of the total. Each item counts once per language, even if it appears in more than one section.</p>
+<p>Only reviews open in this tab count. The total includes Start and safety, eight library guides and 25 everyday math prompts. Each item counts once per language.</p>
 <p class="note">Check flagged items with a fluent speaker. These counts do not confirm translation quality, phone playback or program approval.</p>
 <div class="controls">
 <button type="button" id="back-to-review">Back to review</button>
@@ -136,9 +172,13 @@ li.checked{border-inline-start:.35rem solid #007060}
 <option value="words">Words and phrases</option>
 <option value="phrases">Everyday phrase cards</option>
 <option value="replies">Spoken answer choices</option>
+<option value="libGuide">Library audio guides</option>
+<option value="lesllaNum">Everyday math prompts</option>
 </select></label>
 <button type="button" id="print">Print this section</button>
+<button type="button" id="print-flagged-script" class="secondary">Print flagged script</button>
 </div>
+<p id="script-notice" class="note" role="status"></p>
 <h2 id="heading" aria-live="polite" tabindex="-1"></h2>
 <p id="voice" class="note"></p>
 <details id="device">
@@ -181,17 +221,18 @@ li.checked{border-inline-start:.35rem solid #007060}
 <audio controls id="player" aria-label="Selected recording" preload="none"></audio>
 </div>
 <ol id="rows" role="list"></ol>
-<details id="lib-guide-review" class="extra-review">
-<summary id="lib-guide-summary">Library Spoken Guides (8 items)</summary>
-<p>Review the 8 spoken Full Study Library tab guides for the selected language. Edit the target-language text or check <strong>Flag audio for re-recording</strong>; saved edits export in <code>PAE-language-review-&lt;lang&gt;.json</code> under <code>libGuide.*</code>.</p>
+<details id="lib-guide-review" class="extra-review" hidden>
+<summary id="lib-guide-summary">Library audio guides</summary>
+<p>Check the introduction and the directions for each area. Keep the original meaning. Leave out personal details.</p>
 <ol id="lib-guide-rows" class="extra-list" role="list"></ol>
 </details>
-<details id="leslla-num-review" class="extra-review">
-<summary id="leslla-num-summary">Bilingual Survival Math Prompts (25 items)</summary>
-<p>Review the 25 spoken LESLLA Survival Numeracy prompts for the selected language. Edit the target-language text or check <strong>Flag audio for re-recording</strong>; saved edits export in <code>PAE-language-review-&lt;lang&gt;.json</code> under <code>lesllaNum.*</code>.</p>
+<details id="leslla-num-review" class="extra-review" hidden>
+<summary id="leslla-num-summary">Everyday math prompts</summary>
+<p>Check each number, time and amount against the English example. Flag the recording if a learner could hear a different value.</p>
 <ol id="leslla-num-rows" class="extra-list" role="list"></ol>
 </details>
 </div>
+<section id="flagged-script-sheet" hidden aria-labelledby="flagged-script-title"></section>
 </main>
 <script type="application/json" id="content">__DATA__</script>
 <script>
@@ -241,7 +282,7 @@ const make = (tag, text) => {
   node.textContent = text;
   return node;
 };
-function stop() {
+function stop(except) {
   voice.stop();
   resetSample();
   if (player.hasAttribute('src')) {
@@ -250,7 +291,7 @@ function stop() {
     player.load();
   }
   for (const audioEl of document.querySelectorAll('.extra-audio')) {
-    if (!audioEl.paused) {
+    if (audioEl !== except && !audioEl.paused) {
       try { audioEl.pause(); } catch (_) {}
     }
   }
@@ -280,190 +321,151 @@ function part(label, text, lang, dir, file, key) {
   }
   return cell;
 }
+// These recordings use the same item IDs for editing, review files, and counts.
+// Create the native audio players only for the section the reviewer selected.
+const recordingSections = [
+  { key: 'libGuide', panel: 'lib-guide', items: libGuides.map(item => ({
+    ...item, id: 'libGuide.' + item.key, description: 'lib-guide-' + item.slug
+  })) },
+  { key: 'lesllaNum', panel: 'leslla-num', items: lesllaNums.map(item => ({
+    ...item, id: 'lesllaNum.' + item.id, description: item.title
+  })) }
+];
+const selectedRecordings = () => recordingSections.find(group => group.key === el('section').value);
 __NOTES__
-function extraKnownItems() {
-  return [
-    ...libGuides.map(item => 'libGuide.' + item.key),
-    ...lesllaNums.map(item => 'lesllaNum.' + item.id),
-  ];
+function recordingCell(label, text, code, dir, file, id) {
+  const cell = part(label, text, code, dir);
+  if (!file) return cell;
+  const player = make('audio', '');
+  player.className = 'extra-audio';
+  player.controls = true;
+  player.preload = 'none';
+  player.src = '../site/' + file;
+  player.setAttribute('aria-label', label + ' audio · ' + id);
+  player.onplay = () => { if (!player.paused) stop(player); };
+  player.onerror = () => {
+    if (!cell.querySelector('[role="status"]')) {
+      const note = make('small', 'Could not play this recording. Extract the whole kit and try again.');
+      note.setAttribute('role', 'status');
+      cell.append(note);
+    }
+  };
+  cell.append(player);
+  return cell;
 }
-function syncExtraDraft(code, id, originalText, textarea, checkbox, statusEl, row) {
+function renderRecordings(group, code, dir, name) {
+  const list = el(group.panel + '-rows');
+  const summary = el(group.panel + '-summary');
+  const title = el('section').selectedOptions[0].text;
+  el('heading').textContent = name + ' · ' + title;
+  el('voice').textContent = 'Listen to both recordings. Mark the item clear, suggest wording or flag the audio. Open Keep review notes to save your work.';
   const entries = draft.get(code);
-  const edited = textarea.value.trim();
-  const changed = edited !== originalText.trim() && edited.length > 0;
-  const audioFlag = checkbox.checked;
-  edits++;
-  el('note-notice').textContent = '';
-  if (changed && audioFlag) {
-    entries.set(id, { result: 'both', note: edited });
-  } else if (changed) {
-    entries.set(id, { result: 'words', note: edited });
-  } else if (audioFlag) {
-    entries.set(id, { result: 'sound', note: '' });
-  } else {
-    entries.delete(id);
+  function tally() {
+    const count = group.items.filter(item => entries.has(item.id)).length;
+    summary.textContent = title + ' · ' + count + ' of ' + group.items.length + ' marked';
   }
-  const marked = entries.get(id);
-  row.classList.toggle('flagged', Boolean(marked && marked.result !== 'clear'));
-  row.classList.toggle('checked', Boolean(marked && marked.result === 'clear'));
-  statusEl.textContent = !marked
-    ? 'Unchanged'
-    : marked.result === 'both'
-      ? 'Text edited · Audio flagged for re-recording'
-      : marked.result === 'words'
-        ? 'Text edited'
-        : marked.result === 'sound'
-          ? 'Audio flagged for re-recording'
-          : 'Clear';
-}
-function renderExtraSection(listEl, summaryEl, headingPrefix, code, dir, name, rows) {
-  listEl.replaceChildren();
-  const entries = draft.get(code);
-  let markedCount = 0;
-  for (const item of rows) {
-    const marked = entries.get(item.reviewId);
-    if (marked) markedCount++;
-    const li = make('li', '');
-    li.className = 'extra-item';
-    li.dataset.reviewId = item.reviewId;
-    if (marked && marked.result !== 'clear') li.classList.add('flagged');
-    if (marked && marked.result === 'clear') li.classList.add('checked');
-
-    const keyDiv = make('div', item.reviewId + (item.meta ? ' · ' + item.meta : ''));
-    keyDiv.className = 'key';
-
-    const enCell = make('div', '');
-    const enLabel = make('small', 'English reference');
-    const enLine = make('span', item.en);
-    enLine.lang = 'en';
-    enLine.dir = 'ltr';
-    enCell.append(enLabel, enLine);
-    if (item.enAudio) {
-      const enAudioEl = make('audio', '');
-      enAudioEl.className = 'extra-audio';
-      enAudioEl.controls = true;
-      enAudioEl.preload = 'none';
-      enAudioEl.src = '../site/' + item.enAudio;
-      enAudioEl.setAttribute('aria-label', 'English reference audio · ' + item.reviewId);
-      enCell.append(enAudioEl);
-    }
-
-    const localCell = make('div', '');
-    const localLabel = make('small', code === 'en' ? 'English script' : name + ' script');
-    const localText = make('span', item.localText);
-    localText.lang = code;
-    localText.dir = dir;
-    localCell.append(localLabel, localText);
-    if (item.localAudio) {
-      const audioEl = make('audio', '');
-      audioEl.className = 'extra-audio';
-      audioEl.controls = true;
-      audioEl.preload = 'none';
-      audioEl.src = '../site/' + item.localAudio;
-      audioEl.setAttribute('aria-label', (code === 'en' ? 'English audio' : name + ' audio') + ' · ' + item.reviewId);
-      localCell.append(audioEl);
-    }
-
+  for (const { id, description, en, enAudio, local, audio } of group.items) {
+    const original = local[code] || '';
+    const marked = entries.get(id);
+    const row = make('li', '');
+    row.className = 'extra-item';
+    row.dataset.reviewId = id;
+    const key = make('div', id + (description ? ' · ' + description : ''));
+    key.className = 'key';
+    attachReview(row, key, id, code, key.textContent, en, original);
     const editor = make('div', '');
     editor.className = 'extra-editor';
     const textLabel = make('label', 'Suggested ' + (code === 'en' ? 'English' : name) + ' wording');
-    const textarea = make('textarea', '');
-    textarea.maxLength = 400;
-    textarea.rows = 3;
-    textarea.lang = code;
-    textarea.dir = dir;
-    textarea.setAttribute('aria-label', 'Edit ' + item.reviewId + ' wording');
-    textarea.value = marked && marked.note ? marked.note : item.localText;
-    textLabel.append(textarea);
-
-    const flagLabel = make('label', '');
-    flagLabel.className = 'extra-flag';
-    const checkbox = make('input', '');
-    checkbox.type = 'checkbox';
-    checkbox.setAttribute('aria-label', 'Flag audio for re-recording · ' + item.reviewId);
-    checkbox.checked = Boolean(marked && (marked.result === 'sound' || marked.result === 'both'));
-    flagLabel.append(checkbox, document.createTextNode('Flag audio for re-recording'));
-
-    const statusEl = make('div', !marked
-      ? 'Unchanged'
-      : marked.result === 'both'
-        ? 'Text edited · Audio flagged for re-recording'
-        : marked.result === 'words'
-          ? 'Text edited'
-          : marked.result === 'sound'
-            ? 'Audio flagged for re-recording'
-            : 'Clear');
-    statusEl.className = 'extra-status';
-
-    const update = () => {
-      syncExtraDraft(code, item.reviewId, item.localText, textarea, checkbox, statusEl, li);
-      let nextCount = 0;
-      for (const r of rows) {
-        if (entries.has(r.reviewId)) nextCount++;
-      }
-      summaryEl.textContent = headingPrefix + ' (' + rows.length + ' items' + (nextCount ? ' · ' + nextCount + ' marked' : '') + ')';
+    const text = make('textarea', '');
+    text.maxLength = 400;
+    text.rows = 3;
+    text.lang = code;
+    text.dir = dir;
+    text.setAttribute('aria-label', textLabel.textContent + ' · ' + id);
+    // A reviewer can leave a note about the audio without proposing new words.
+    const audioNote = marked?.result === 'sound' ? marked.note : '';
+    text.value = marked?.result === 'words' || marked?.result === 'both' ? marked.note : original;
+    textLabel.append(text);
+    const actions = make('div', '');
+    actions.className = 'extra-actions';
+    function option(label) {
+      const wrap = make('label', '');
+      wrap.className = 'extra-flag';
+      const input = make('input', '');
+      input.type = 'checkbox';
+      input.setAttribute('aria-label', label + ' · ' + id);
+      wrap.append(input, document.createTextNode(label));
+      actions.append(wrap);
+      return input;
+    }
+    const flag = option('Flag audio for re-recording');
+    const clear = option('Wording and audio are clear');
+    const restore = make('button', 'Use original wording');
+    restore.type = 'button';
+    restore.setAttribute('aria-label', restore.textContent + ' · ' + id);
+    actions.append(restore);
+    flag.checked = marked?.result === 'sound' || marked?.result === 'both';
+    clear.checked = marked?.result === 'clear';
+    const status = make('div', '');
+    status.className = 'extra-status';
+    function reflect() {
+      const item = entries.get(id);
+      clear.disabled = !!item && item.result !== 'clear';
+      restore.hidden = item?.result !== 'words' && item?.result !== 'both';
+      status.textContent = verdicts.get(item?.result || '') +
+        (item?.result === 'sound' && item.note ? ' · ' + item.note : '');
+      updateReview(row);
+    }
+    function remember() {
+      const words = text.value.trim() !== original.trim();
+      if (words || flag.checked) clear.checked = false;
+      const result = words ? (flag.checked ? 'both' : 'words') : flag.checked ? 'sound' : clear.checked ? 'clear' : '';
+      edits++;
+      el('note-notice').textContent = '';
+      el('script-notice').textContent = '';
+      if (result) entries.set(id, { result, note: words ? text.value.trim() : flag.checked ? audioNote : '' });
+      else entries.delete(id);
+      reflect();
+      tally();
+      filterRows(row);
+    }
+    text.oninput = flag.onchange = clear.onchange = remember;
+    restore.onclick = () => {
+      text.value = original;
+      remember();
+      text.focus();
     };
-    textarea.oninput = update;
-    checkbox.onchange = update;
-
-    editor.append(textLabel, flagLabel, statusEl);
-    li.append(keyDiv, enCell, localCell, editor);
-    listEl.append(li);
+    editor.append(textLabel, actions, status);
+    row.append(key, recordingCell('English reference', en, 'en', 'ltr', enAudio, id),
+      recordingCell(code === 'en' ? 'English script' : name + ' script', original, code, dir, audio[code], id), editor);
+    reflect();
+    list.append(row);
   }
-  summaryEl.textContent = headingPrefix + ' (' + rows.length + ' items' + (markedCount ? ' · ' + markedCount + ' marked' : '') + ')';
-}
-function renderExtraSections() {
-  const { code, dir, name } = languages.find(item => item.code === el('language').value);
-  const libSection = el('lib-guide-review');
-  const lesllaSection = el('leslla-num-review');
-  libSection.hidden = libGuides.length === 0;
-  lesllaSection.hidden = lesllaNums.length === 0;
-  if (libGuides.length > 0) {
-    renderExtraSection(
-      el('lib-guide-rows'),
-      el('lib-guide-summary'),
-      'Library Spoken Guides',
-      code, dir, name,
-      libGuides.map(item => ({
-        reviewId: 'libGuide.' + item.key,
-        meta: 'lib-guide-' + item.slug,
-        en: item.en,
-        enAudio: item.enAudio,
-        localText: item.local[code] || '',
-        localAudio: item.audio[code] || '',
-      }))
-    );
-  }
-  if (lesllaNums.length > 0) {
-    renderExtraSection(
-      el('leslla-num-rows'),
-      el('leslla-num-summary'),
-      'Bilingual Survival Math Prompts',
-      code, dir, name,
-      lesllaNums.map(item => ({
-        reviewId: 'lesllaNum.' + item.id,
-        meta: item.title,
-        en: item.en,
-        enAudio: item.enAudio,
-        localText: item.local[code] || '',
-        localAudio: item.audio[code] || '',
-      }))
-    );
-  }
-}
-const extraIdsSet = new Set(extraKnownItems());
-const origKnownItems = knownItems;
-function allAllowedItems(code) {
-  const set = origKnownItems(code);
-  for (const id of extraIdsSet) set.add(id);
-  return set;
+  tally();
 }
 function render() {
+  clearFlaggedScript();
   chooseSample();
   el('find-item').value = '';
   el('note-notice').textContent = '';
+  el('script-notice').textContent = '';
   const { code, dir, name, recorded, libraryRecorded, extraAudio, voiceNote, libraryNote } = languages.find(item => item.code === el('language').value);
   const section = el('section').value;
+  const recording = selectedRecordings();
+  for (const group of recordingSections) {
+    const panel = el(group.panel + '-review');
+    panel.hidden = group !== recording;
+    panel.open = group === recording;
+    el(group.panel + '-rows').replaceChildren();
+  }
+  el('rows').replaceChildren();
+  el('rows').hidden = !!recording;
+  if (recording) {
+    el('device').hidden = true;
+    renderRecordings(recording, code, dir, name);
+    filterRows();
+    return;
+  }
   const entries = [];
   const answers = section === 'replies';
   const usesExtraAudio = typeof extraAudio === 'boolean' ? extraAudio : (typeof libraryRecorded === 'boolean' ? !libraryRecorded : !recorded);
@@ -492,7 +494,6 @@ function render() {
     ? 'Home-language speech needs a voice on the phone. Check the written fallback too.'
     : code === 'en' ? 'Check each English recording against the text and any example sentence.'
     : 'Spoken guidance and Words and phrases include draft recordings in this language. Any unrecorded text may still use a device voice or English.';
-  el('rows').replaceChildren();
   for (const [key, english, local, source, voice] of entries) {
     const row = make('li', '');
     const id = make('div', key);
@@ -509,69 +510,7 @@ function render() {
     el('rows').append(row);
   }
   filterRows();
-  renderExtraSections();
 }
-// Allow reopening review JSON files that include libGuide.* and lesllaNum.* items
-// while keeping the existing review-notes.js progress table counts 100% compatible.
-el('file-notes').onchange = async event => {
-  const files = Array.from(event.target.files);
-  event.target.value = '';
-  if (!files.length || el('load-notes').disabled) return;
-  const notice = el('note-notice');
-  if (files.length > languages.length) {
-    notice.textContent = 'Choose up to ' + languages.length + ' files at once. No notes changed.';
-    return;
-  }
-  el('load-notes').disabled = el('show-progress').disabled = true;
-  const before = edits;
-  try {
-    const batch = [];
-    for (const file of files) {
-      if (file.size > 1000000) throw Error('Large file');
-      batch.push(JSON.parse(await file.text()));
-    }
-    if (before !== edits) {
-      notice.textContent = 'The open review changed while reading files. Your edits are here. Please open the files again.';
-      return;
-    }
-    const pending = new Map();
-    for (const data of batch) {
-      if (data.format !== format || !draft.has(data.language) || !Array.isArray(data.items) || !data.items.length) throw Error('Wrong file');
-      if (data.edition !== edition) {
-        notice.textContent = 'Different wording or recordings. Open this review with its original kit. No notes changed.';
-        return;
-      }
-      const allowed = allAllowedItems(data.language);
-      const next = pending.get(data.language) || new Map(draft.get(data.language));
-      for (const item of data.items) {
-        if (!allowed.delete(item.id) || !item.result || !verdicts.has(item.result) || typeof item.note !== 'string' ||
-            item.note.length > 400 || (item.result === 'clear' && item.note)) throw Error('Invalid review');
-        const prior = next.get(item.id);
-        if (prior && (prior.result !== item.result || prior.note.trim() !== item.note.trim())) {
-          notice.textContent = 'Reviews disagree on ' + data.language + ' · ' + item.id + '. No notes changed. Use a separate tab to compare.';
-          return;
-        }
-        next.set(item.id, { result: item.result, note: item.note });
-      }
-      pending.set(data.language, next);
-    }
-    for (const [code, items] of pending) draft.set(code, items);
-    const [data] = batch;
-    if (batch.length > 1) {
-      render();
-      reviewProgress('Opened ' + batch.length + ' files. Identical marks count once.');
-    } else {
-      el('language').value = data.language;
-      el('filter').value = 'all';
-      render();
-      notice.textContent = 'Opened ' + data.items.length + ' marked items. Choose a section to continue.';
-    }
-  } catch (_) {
-    notice.textContent = 'Use a valid PAE language review file. No notes changed.';
-  } finally {
-    el('load-notes').disabled = el('show-progress').disabled = false;
-  }
-};
 for (const item of languages) {
   const label = item.englishName === item.name ? item.name : item.englishName + ' · \u2068' + item.name + '\u2069';
   el('language').add(new Option(label, item.code));
@@ -579,7 +518,14 @@ for (const item of languages) {
 el('language').value = 'pt';
 el('language').onchange = render;
 el('section').onchange = render;
-el('print').onclick = () => { stop(); filterRows(); window.print(); };
+el('print').onclick = () => {
+  stop();
+  clearFlaggedScript();
+  const recording = selectedRecordings();
+  if (recording) el(recording.panel + '-review').open = true;
+  filterRows();
+  window.print();
+};
 render();
 </script>
 </body>

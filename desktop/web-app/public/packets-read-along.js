@@ -462,10 +462,10 @@
     var sel = $('f-gloss-lang');
     var v = sel && sel.value ? String(sel.value).trim().toLowerCase() : '';
     if (v === 'es' || v === 'fr' || v === 'pt') return v;
-    return isFrench() ? 'fr' : (isPortuguese() ? 'pt' : 'es');
+    return isFrench() ? 'fr' : (isPortuguese() ? 'pt' : (isSpanish() ? 'es' : ''));
   }
   function useDict() { return (isEnglish() || isRomanceGlossLang()) && !!($('f-dict') && $('f-dict').checked); }
-  function useNarrateGlossary() { return isEnglish() && useDict() && !!($('f-narrate-glossary') && $('f-narrate-glossary').checked); }
+  function useNarrateGlossary() { return isEnglish() && !glossLang() && useDict() && !!($('f-narrate-glossary') && $('f-narrate-glossary').checked); }
   function useDictPics() { return isEnglish() && !!($('f-dict-pics') && $('f-dict-pics').checked); }
   function useSimpleBar() { return !!($('f-simple-bar') && $('f-simple-bar').checked); }
   function useEchoRead() { return !!($('f-echo-read') && $('f-echo-read').checked); }
@@ -484,7 +484,7 @@
     var pws = previewWordsPayload();
     if (pws.length) out.push(pws.length + ' preview ' + (pws.length === 1 ? 'word' : 'words'));
     if (useGistFrame()) out.push('gist frame');
-    if (usePhraseCues()) out.push('phrase scoops (/)');
+    if (usePhraseCues()) out.push('phrase marks (/)');
     if (useFluencyPath()) out.push('3-step fluency on');
     setText('fluency-comprehension-now', isReadAlongCheckMode() ? 'Off in Check mode' : (out.length ? out.join(' · ') : 'None selected'));
     if (typeof syncReadAlongPreteachLinks === 'function') syncReadAlongPreteachLinks();
@@ -877,7 +877,7 @@
       return ensureExtendedDictForPassage().then(function () { return true; });
     }
     if (dictLoading) return dictLoading;
-    setText('dict-said', 'Loading offline dictionary...');
+    if (isEnglish() && useDict() && !glossLang()) setText('dict-said', 'Loading offline dictionary...');
     var loadScript = bank ? Promise.resolve() : new Promise(function (resolve, reject) {
       var settled = false;
       var script = null;
@@ -914,11 +914,11 @@
       return ensureExtendedDictForPassage();
     }).then(function () {
       dictLoading = null;
-      setText('dict-said', 'Offline dictionary ready.');
+      if (isEnglish() && useDict() && !glossLang()) setText('dict-said', 'Offline dictionary ready.');
       return true;
     }, function () {
       dictLoading = null;
-      setText('dict-said', 'Could not load the offline dictionary right now. The file still builds without Word meanings.');
+      if (isEnglish() && useDict() && !glossLang()) setText('dict-said', 'Could not load the offline dictionary right now. The file still builds without Word meanings.');
       return false;
     });
     return dictLoading;
@@ -1039,10 +1039,21 @@
     var rtl = typeof builder.isRtlLang === 'function' && builder.isRtlLang(passageLang());
     if ($('f-text')) $('f-text').setAttribute('dir', rtl ? 'rtl' : 'ltr');
     if ($('f-pos')) $('f-pos').disabled = !en;
+    if ($('f-phrase-cues')) $('f-phrase-cues').disabled = !en;
+    show('f-phrase-cues-wrap', en);
     if ($('f-dict')) $('f-dict').disabled = !(en || romance);
-    if ($('f-gloss-lang') && romance) $('f-gloss-lang').value = fr ? 'fr' : (pt ? 'pt' : 'es');
+    var showDictionary = useDict();
+    var code = glossLang();
+    var source = { es: 'Spanish', fr: 'French', pt: 'Portuguese' }[code];
+    show('f-gloss-lang-wrap', showDictionary);
+    if ($('f-gloss-lang')) $('f-gloss-lang').disabled = !showDictionary;
+    show('ra-dict-english', en && !code);
+    show('ra-dict-other', !(en && !code));
+    setText('ra-dict-other', !en && !romance ? 'Built-in word meanings are available for English, Spanish, French and Portuguese passages.'
+      : source ? 'Tap a matched ' + source + ' word to see its English meaning offline.' : '');
+    if (!showDictionary) setText('dict-said', '');
     if ($('f-dict-pics')) $('f-dict-pics').disabled = !en;
-    var showNarrate = en && !!($('f-dict') && $('f-dict').checked);
+    var showNarrate = en && !code && showDictionary;
     show('f-narrate-glossary-wrap', showNarrate);
     if ($('f-narrate-glossary')) $('f-narrate-glossary').disabled = !showNarrate;
     syncPosCustomizerUi();
@@ -2662,7 +2673,10 @@
       defColors: ($('f-def-colors') && $('f-def-colors').value) || '',
       simpleBar: !!($('f-simple-bar') && $('f-simple-bar').checked),
       echoRead: !!($('f-echo-read') && $('f-echo-read').checked),
+      phraseCues: !!($('f-phrase-cues') && $('f-phrase-cues').checked),
+      fluencyPath: !!($('f-fluency-path') && $('f-fluency-path').checked),
       dict: !!($('f-dict') && $('f-dict').checked),
+      glossLang: ($('f-gloss-lang') && $('f-gloss-lang').value) || '',
       narrateGlossary: !!($('f-narrate-glossary') && $('f-narrate-glossary').checked),
       dictPics: !!($('f-dict-pics') && $('f-dict-pics').checked),
       deviceVoice: !!($('f-device-voice') && $('f-device-voice').checked),
@@ -2695,7 +2709,10 @@
     if ($('f-def-colors')) $('f-def-colors').value = d.defColors != null ? String(d.defColors) : '';
     if ($('f-simple-bar')) $('f-simple-bar').checked = !!d.simpleBar;
     if ($('f-echo-read')) $('f-echo-read').checked = !!d.echoRead;
+    if ($('f-phrase-cues')) $('f-phrase-cues').checked = !!d.phraseCues;
+    if ($('f-fluency-path')) $('f-fluency-path').checked = d.fluencyPath !== false;
     if ($('f-dict')) $('f-dict').checked = !!d.dict;
+    if ($('f-gloss-lang')) $('f-gloss-lang').value = /^(es|fr|pt)$/.test(d.glossLang) ? d.glossLang : '';
     if ($('f-narrate-glossary')) $('f-narrate-glossary').checked = !!d.narrateGlossary;
     if ($('f-dict-pics')) $('f-dict-pics').checked = !!d.dictPics;
     if ($('f-device-voice')) $('f-device-voice').checked = !!d.deviceVoice;
@@ -2712,7 +2729,7 @@
     state.unsaved = true;
     syncLangUi();
     syncSupportCards();
-    if (isEnglish() && (useDict() || usePos())) {
+    if (isEnglish() && ((useDict() && !glossLang()) || usePos())) {
       ensureDictionary().then(function () { if (!$('f-text')) return; draw(); refreshFile(); });
     }
     if (useDictPics()) {
@@ -5885,6 +5902,7 @@
   }
   function clearBuilt() {
     win.clearTimeout(buildTimer);
+    setText('ra-print-status', '');
     state.built = null;
     state.baseHtml = '';
     state.made = null;
@@ -5940,9 +5958,9 @@
       if (clip && clip.voice && voices.indexOf(clip.voice) < 0) voices.push(clip.voice);
     });
     var bankReady = !!(win.AlloVocabBank && typeof win.AlloVocabBank.ready === 'function' && win.AlloVocabBank.ready());
-    var activeGlossLang = glossLang();
-    var romanceDictReady = isRomanceGlossLang() && useDict() && (typeof builder.glossForLang === 'function' || typeof builder.esGlossFor === 'function');
-    var dictReady = (isEnglish() && useDict() && bankReady) || romanceDictReady;
+    var activeGlossLang = useDict() ? glossLang() : '';
+    var romanceDictReady = !!activeGlossLang && (typeof builder.glossForLang === 'function' || (activeGlossLang === 'es' && typeof builder.esGlossFor === 'function'));
+    var dictReady = (isEnglish() && !activeGlossLang && useDict() && bankReady) || romanceDictReady;
     var activeDictLookup = romanceDictReady
       ? (typeof builder.glossForLang === 'function' ? function (w) { return builder.glossForLang(w, activeGlossLang); } : builder.esGlossFor)
       : (dictReady ? dictLookup : null);
@@ -5975,7 +5993,7 @@
     }
     var made, result;
     try {
-      made = builder.lessonFromReadAlong({ loader: loader, title: $('f-title').value, sentences: state.sentences, clips: clips, clipSources: clipSources, timings: timings, customSupports: customSupportsPayload, glossaryAudio: glossaryAudioPayload, questionClips: state.questionClips, voice: voices.join(', '), lang: passageLang(), glossLang: isRomanceGlossLang() ? activeGlossLang : '', syllables: table ? syllablesOf : null, syllableSource: tableSource(), pageMode: pageMode(), partsOfSpeech: usePos(), posExtended: usePosExtended(), posScheme: posScheme(), posStyle: posStyle(), posPalette: posPalette(), defaultTools: defaultTools(), questions: (state.questions || []).slice(), helpPlan: readAlongHelpPlan(), phase: readAlongPhase(), posLookup: (usePos() && bankReady) ? posLookup : null, dictionary: activeDictLookup, pictures: picsReady ? picLookup : null, studentMic: useStudentMic(), deviceVoice: useDeviceVoice(), wordKaraoke: useWordKaraoke(), simpleBar: useSimpleBar(), echoRead: useEchoRead(), phraseCues: usePhraseCues(), fluencyPath: useFluencyPath(), gistFrame: useGistFrame(), previewWords: previewWordsPayload(), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary) });
+      made = builder.lessonFromReadAlong({ loader: loader, title: $('f-title').value, sentences: state.sentences, clips: clips, clipSources: clipSources, timings: timings, customSupports: customSupportsPayload, glossaryAudio: glossaryAudioPayload, questionClips: state.questionClips, voice: voices.join(', '), lang: passageLang(), glossLang: romanceDictReady && $('f-gloss-lang') && $('f-gloss-lang').value ? activeGlossLang : '', syllables: table ? syllablesOf : null, syllableSource: tableSource(), pageMode: pageMode(), partsOfSpeech: usePos(), posExtended: usePosExtended(), posScheme: posScheme(), posStyle: posStyle(), posPalette: posPalette(), defaultTools: defaultTools(), questions: (state.questions || []).slice(), helpPlan: readAlongHelpPlan(), phase: readAlongPhase(), posLookup: (usePos() && bankReady) ? posLookup : null, dictionary: activeDictLookup, pictures: picsReady ? picLookup : null, studentMic: useStudentMic(), deviceVoice: useDeviceVoice(), wordKaraoke: useWordKaraoke(), simpleBar: useSimpleBar(), echoRead: useEchoRead(), phraseCues: usePhraseCues(), fluencyPath: useFluencyPath(), gistFrame: useGistFrame(), previewWords: previewWordsPayload(), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary) });
       syncFluencySummary();
       var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
       var buildOpts = { made: made, loader: activeLoader };
@@ -5996,6 +6014,11 @@
     }
     state.baseHtml = result.html;
     state.made = made;
+    if (dictReady) {
+      setText('dict-said', made.dictionary && made.dictionary.words
+        ? count(made.dictionary.words, 'word meaning') + ' included in this file.'
+        : 'No words matched this dictionary. Try another language or add your own meanings.');
+    }
     if (useDictPics() && !picsLoading) {
       setText('pics-said', made.pictures && made.pictures.count
         ? count(made.pictures.count, 'word picture') + ' matched for this passage.'
@@ -6122,6 +6145,7 @@
     if (state.questions.length && $('check-questions-panel')) $('check-questions-panel').open = true;
     drawQuestions();
     if ($('f-dict')) $('f-dict').checked = !!back.dictionary;
+    if ($('f-gloss-lang')) $('f-gloss-lang').value = back.glossLang || '';
     if ($('f-dict-pics')) $('f-dict-pics').checked = !!back.pictures;
     if ($('f-simple-bar')) $('f-simple-bar').checked = !!back.simpleBar;
     if ($('f-echo-read')) $('f-echo-read').checked = !!back.echoRead;
@@ -6211,7 +6235,7 @@
     mountCopyPassageButton();
     readPassage();
     draw();
-    if (isEnglish() && (useDict() || usePos()) && !(win.AlloVocabBank && typeof win.AlloVocabBank.ready === 'function' && win.AlloVocabBank.ready())) {
+    if (isEnglish() && ((useDict() && !glossLang()) || usePos()) && !(win.AlloVocabBank && typeof win.AlloVocabBank.ready === 'function' && win.AlloVocabBank.ready())) {
       ensureDictionary().then(function () { if (!$('line-rows')) return; draw(); refreshFile(); });
     }
     if (useDictPics()) {
@@ -6230,7 +6254,7 @@
   function setupReadAlongDraft() {
     var h = win.AlloPacketTeacherDrafts;
     if (!h) return;
-    var fields = 'f-lang f-text f-title f-page-mode auto-advance-rec sup-quote sup-text chk-help-mode chk-phase chk-skill chk-prompt chk-kind chk-choices chk-answer chk-tf-answer chk-events chk-no-ai f-preview-words f-gist-frame f-fluency-path f-pos f-dict f-narrate-glossary f-dict-pics f-simple-bar f-echo-read ra-word-karaoke f-device-voice f-student-mic f-pos-scheme f-pos-style f-pos-extended f-pos-c-n f-pos-c-v f-pos-c-j f-pos-c-a f-def-focus f-def-font f-def-spacing f-def-colors print-syl print-bold print-dict print-supports f-glossary';
+    var fields = 'f-lang f-text f-title f-page-mode auto-advance-rec sup-quote sup-text chk-help-mode chk-phase chk-skill chk-prompt chk-kind chk-choices chk-answer chk-tf-answer chk-events chk-no-ai f-preview-words f-gist-frame f-phrase-cues f-fluency-path f-pos f-dict f-gloss-lang f-narrate-glossary f-dict-pics f-simple-bar f-echo-read ra-word-karaoke f-device-voice f-student-mic f-pos-scheme f-pos-style f-pos-extended f-pos-c-n f-pos-c-v f-pos-c-j f-pos-c-a f-def-focus f-def-font f-def-spacing f-def-colors print-syl print-bold print-dict print-supports f-glossary';
     var keys = 'questions draftQuestions nextQSeq nextSupSeq hiddenPics previewPage stationMode homeLanguages starterId draftSupAlt draftSupSet draftSupCredit';
     var groups = ['clips', 'supportClips', 'questionClips', 'glossaryClips'];
     h.mount({
@@ -6376,8 +6400,7 @@
       refreshSoon();
     });
     if ($('f-page-mode')) $('f-page-mode').addEventListener('change', function () { state.unsaved = true; readPassage(); draw(); refreshFile(); announce('Changed page layout to ' + pageMode() + '.'); });
-    if ($('f-lang')) $('f-lang').addEventListener('change', function () { state.unsaved = true; syncLangUi(); syncSupportCards(); updateSyllablePreview(state.sentences); updateReadability(state.sentences); draw(); refreshFile(); announce('Changed passage language to ' + passageLang() + '.'); });
-    if ($('f-gloss-lang')) $('f-gloss-lang').addEventListener('change', function () { state.unsaved = true; syncSupportCards(); refreshFile(); });
+    if ($('f-lang')) $('f-lang').addEventListener('change', function () { state.unsaved = true; if ($('f-gloss-lang')) $('f-gloss-lang').value = ''; syncLangUi(); syncSupportCards(); updateSyllablePreview(state.sentences); updateReadability(state.sentences); draw(); refreshFile(); if (isEnglish() && useDict()) ensureDictionary().then(refreshFile); announce('Changed passage language to ' + passageLang() + '.'); });
     if ($('f-pos')) $('f-pos').addEventListener('change', function () {
       state.unsaved = true;
       syncPosCustomizerUi();
@@ -6436,13 +6459,15 @@
       }
     }
     syncCheckPageAndEvidence();
-    if ($('f-dict')) $('f-dict').addEventListener('change', function () {
+    function changeDictionary() {
       state.unsaved = true;
       syncLangUi();
       syncSupportCards();
-      if (isEnglish() && useDict()) { ensureDictionary().then(function () { if (!$('line-rows')) return; draw(); refreshFile(); }); }
+      if (isEnglish() && !glossLang() && useDict()) { ensureDictionary().then(function () { if (!$('line-rows')) return; draw(); refreshFile(); }); }
       else { setText('dict-said', ''); draw(); refreshFile(); }
-    });
+    }
+    if ($('f-dict')) $('f-dict').addEventListener('change', changeDictionary);
+    if ($('f-gloss-lang')) $('f-gloss-lang').addEventListener('change', changeDictionary);
     if ($('f-narrate-glossary')) $('f-narrate-glossary').addEventListener('change', function () {
       state.unsaved = true;
       syncSupportCards();
@@ -6562,83 +6587,53 @@
     if ($('download-cornell')) $('download-cornell').addEventListener('click', function () { downloadReadAlongCornellHtml({ cvdPalette: state.cvdPalette }); });
     if ($('download-cornell-docx')) $('download-cornell-docx').addEventListener('click', function () { downloadReadAlongCornellDocx(); });
     if ($('download-talk-sheet')) $('download-talk-sheet').addEventListener('click', downloadTalkAboutItSheet);
-    if ($('download-family-echo-slip')) $('download-family-echo-slip').addEventListener('click', function () {
-      var btn = $('download-family-echo-slip');
-      btn.disabled = true;
-      var ensureFn = function () {
-        if (win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml === 'function') return Promise.resolve(win.AlloPacketFamilyNote);
-        return new Promise(function (resolve, reject) {
-          var s = doc.createElement('script');
-          s.src = 'packets_family_note.js';
-          s.async = true;
-          s.onload = function () {
-            if (win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml === 'function') resolve(win.AlloPacketFamilyNote);
-            else reject(new Error('Family note builder did not load.'));
-          };
-          s.onerror = function () { reject(new Error('Could not load packets_family_note.js')); };
-          (doc.head || doc.body || doc.documentElement).appendChild(s);
-        });
-      };
-      ensureFn().then(function (fnApi) {
-        var title = String(($('f-title') && $('f-title').value) || 'Read-Along Fluency').trim();
-        var sents = Array.isArray(state.sentences) ? state.sentences.slice(0, 4) : [];
-        var items = sents.map(function (s, idx) {
-          var raw = typeof s === 'string' ? s : String((s && s.text) || '');
-          var cued = (RA && typeof RA.phraseCueText === 'function') ? RA.phraseCueText(raw) : raw;
-          return { primary: 'Sentence ' + (idx + 1), secondary: cued };
-        });
-        var firstLang = (Array.isArray(state.homeLanguages) && state.homeLanguages[0]) || 'en';
-        var html = fnApi.buildFamilyPracticeNoteHtml({
-          title: title,
-          studioLabel: 'AlloFlow Read-Along Fluency',
-          homeLang: firstLang,
-          literacySkill: 'phrase_fluency',
-          items: items,
-          stationBilingual: win.AlloPacketStationBilingual,
-        });
-        var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'read-along';
-        var fname = slug + '__family-echo-slip.html';
-        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
-        var a = doc.createElement('a');
-        a.href = url; a.download = fname;
-        doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-        setText('file-said', 'Downloaded ' + fname + ' (2-up zero-script Family Echo-Reading Slip).');
-      }).catch(function (err) {
-        setText('file-problem', 'Could not build Family Echo-Reading Slip: ' + String((err && err.message) || err));
-      }).finally(function () { btn.disabled = false; });
+    function wireReadingPrint(id, script, apiName, buildPrint) {
+      var btn = $(id);
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var practice = state.made;
+        if (!practice || isReadAlongCheckMode() || !state.sentences.length) return;
+        btn.disabled = true;
+        setText('ra-print-status', 'Preparing the file…');
+        loadOptionalScript(script, !!win[apiName]).then(function () {
+          if (state.made !== practice || isReadAlongCheckMode()) return;
+          if (!win[apiName]) throw new Error('The print tool did not load. Reconnect and try again.');
+          var res = buildPrint(win[apiName], String($('f-title').value || '').trim());
+          var url = URL.createObjectURL(new Blob([res.html], { type: 'text/html;charset=utf-8' }));
+          try {
+            download(url, res.fileName);
+            setText('ra-print-status', 'Download started for ' + res.fileName + '.');
+          } finally {
+            win.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
+          }
+        }).catch(function (err) {
+          if (state.made === practice) setText('ra-print-status', said(err) || 'The file could not be built. Try again.');
+        }).finally(function () { btn.disabled = false; });
+      });
+    }
+    wireReadingPrint('download-family-echo-slip', 'packets_family_note.js', 'AlloPacketFamilyNote', function (notes, title) {
+      var items = [];
+      state.sentences.forEach(function (sentence) {
+        if (items.length === 4) return;
+        var raw = String(sentence.text || '').trim();
+        if (!raw || sentence.heading || raw.length > 180) return;
+        var cued = isEnglish() && typeof builder.phraseCueText === 'function' ? builder.phraseCueText(raw) : '';
+        items.push({ primary: 'Sentence ' + (items.length + 1), secondary: cued && cued.length <= 180 ? cued : raw });
+      });
+      if (!items.length) throw new Error('Add a sentence of 180 characters or fewer so it will fit on the family sheet.');
+      var html = notes.buildFamilyPracticeNoteHtml({
+        title: title || 'Read-Along Fluency',
+        studioLabel: 'AlloFlow Read-Along Fluency',
+        homeLang: cleanHomeLanguages(state.homeLanguages)[0] || 'en',
+        literacySkill: 'phrase_fluency',
+        items: items,
+        stationBilingual: win.AlloPacketStationBilingual
+      });
+      var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'read-along';
+      return { fileName: slug + '__family-echo-slip.html', html: html };
     });
-    if ($('download-fluency-bookmark')) $('download-fluency-bookmark').addEventListener('click', function () {
-      var btn = $('download-fluency-bookmark');
-      btn.disabled = true;
-      var ensureDc = function () {
-        if (win.AlloPacketLiteracyDeskCards && typeof win.AlloPacketLiteracyDeskCards.buildFluencyProsodyBookmarkHtml === 'function') return Promise.resolve(win.AlloPacketLiteracyDeskCards);
-        return new Promise(function (resolve, reject) {
-          var s = doc.createElement('script');
-          s.src = 'packets_literacy_desk_cards.js';
-          s.async = true;
-          s.onload = function () {
-            if (win.AlloPacketLiteracyDeskCards && typeof win.AlloPacketLiteracyDeskCards.buildFluencyProsodyBookmarkHtml === 'function') resolve(win.AlloPacketLiteracyDeskCards);
-            else reject(new Error('Desk card builder did not load.'));
-          };
-          s.onerror = function () { reject(new Error('Could not load packets_literacy_desk_cards.js')); };
-          (doc.head || doc.body || doc.documentElement).appendChild(s);
-        });
-      };
-      ensureDc().then(function (dcApi) {
-        var title = String(($('f-title') && $('f-title').value) || '').trim();
-        var res = dcApi.buildFluencyProsodyBookmarkHtml({ focusPassage: title });
-        var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
-        var a = doc.createElement('a');
-        a.href = url; a.download = res.fileName;
-        doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-        setText('file-said', 'Downloaded ' + res.fileName + ' (3-up printable Fluency & Prosody Bookmarks).');
-      }).catch(function (err) {
-        setText('file-problem', 'Could not build Fluency Bookmarks: ' + String((err && err.message) || err));
-      }).finally(function () { btn.disabled = false; });
+    wireReadingPrint('download-fluency-bookmark', 'packets_literacy_desk_cards.js', 'AlloPacketLiteracyDeskCards', function (cards, title) {
+      return cards.buildFluencyProsodyBookmarkHtml({ focusPassage: title });
     });
     if ($('f-preview-words')) $('f-preview-words').addEventListener('input', function () { state.unsaved = true; syncFluencySummary(); refreshSoon(); });
     if ($('f-gist-frame')) $('f-gist-frame').addEventListener('change', function () { state.unsaved = true; syncFluencySummary(); refreshFile(); });

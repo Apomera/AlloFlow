@@ -74,7 +74,7 @@ describe('Typing Practice target-size accessibility', () => {
   });
 
   it('provides 44px settings jump links for mouse, touch, and switch users', () => {
-    expect(source).toContain("'.tp-root .tp-settings-nav a { min-height: 44px;");
+    expect(source).toContain("'.tp-root .tp-settings-nav button { min-height: 44px;");
     expect(source).toContain('touch-action: manipulation;');
     expect(source).toContain("className: 'tp-settings-nav'");
   });

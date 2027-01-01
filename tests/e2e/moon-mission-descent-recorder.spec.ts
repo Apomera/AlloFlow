@@ -291,7 +291,9 @@ async function runRecorderWorkflow(page: Page, info: TestInfo, errors: string[],
   const expected = ['time_s,altitude_m,vertical_velocity_m_s,lateral_velocity_m_s,hover_fuel_s,throttle_percent,tilt_deg,displacement_m',
     ...SAMPLES.map(row => [row.t, row.alt, row.v, row.h, row.fuel, row.throttle * 100, row.tilt * 180 / Math.PI, row.x]
       .map(value => value.toFixed(3)).join(','))].join('\n');
-  expect(csv).toBe(expected);
+  // The downloaded spreadsheet adds one UTF-8 byte order mark to the
+  // recorder's plain CSV. Verify both the marker and every field.
+  expect(csv).toBe('\uFEFF' + expected);
   await preserved(); expect(errors).toEqual([]);
   await info.attach('flight-recording-csv', { path: csvPath, contentType: 'text/csv' });
 }

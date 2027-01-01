@@ -1221,20 +1221,85 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
     }, true);
   }
   site('learning tools: adult study dashboard', '/pae-study.html', async (p) => {
-    await p.click('#wl-explore-label');
+    await p.click('#foot a.library');
     await p.waitForSelector('#title');
+    await p.hover('.pae-gp-path-card.is-selected');
   }, true);
   site('learning tools: adult study in Arabic', '/pae-study.html', async (p) => {
-    await p.click('[data-wl-lang="ar"]');
-    await p.click('[data-wl-goal="esol"]');
-    await p.click('#wl-begin');
-    await p.waitForSelector('#wl-prompt .wl-gloss[lang="ar"]');
+    await p.click('[data-do="language:ar"]');
+    await p.click('[data-do="goal:english"]');
+    await p.waitForSelector('html[dir="rtl"] .learning');
+    await p.click('#gr-launch-btn');
+    await p.waitForSelector('#step-line[lang="ar"]');
   }, true);
+  site('learning tools: adult library current day', '/pae-library.html?theme=contrast', async (p) => {
+    await p.click('.pae-gp-cta-btn');
+    await p.waitForSelector('.pae-gp-runner-title:focus');
+    await p.hover('.pae-gp-day-btn.is-current');
+  });
+  site('learning tools: adult library answer feedback', '/pae-library.html?theme=night', async (p) => {
+    await p.locator('.pae-gp-step-dot').nth(2).click();
+    await p.waitForSelector('.pae-gp-step-title:focus[aria-describedby]');
+    await p.evaluate(probeLiveStart);
+    await p.locator('.pae-gp-choice-btn').first().press('Space');
+    await p.waitForSelector('.pae-gp-choice-btn:focus[aria-pressed="true"]');
+    await p.waitForSelector('.pae-gp-quiz-feedback:not(:empty)');
+  });
+  site('learning tools: adult library expanded practice', '/pae-library.html?theme=night', async (p) => {
+    await p.locator('.pae-gp-path-card').nth(1).click();
+    await p.waitForSelector('.pae-gp-path-card.is-selected:focus');
+    await p.locator('.pae-gp-details > summary').first().click();
+    await p.waitForSelector('.pae-gp-details[open]');
+  });
   site('learning tools: typing correction', '/packets-typing.html', async (p) => {
-    await p.fill('#typing-entry', 's');
-    await p.click('#typing-check');
-    await p.waitForSelector('#typing-entry[aria-invalid="true"]');
+    await p.click('#typing-app-root [data-tp-primary]');
+    const capture = p.locator('#tp-typing-capture');
+    await capture.waitFor({ state: 'attached' });
+    const target = await p.locator('#tp-target-transcript span').first().textContent();
+    await capture.press(target.charAt(0).toLowerCase() === 's' ? 'a' : 's');
+    await p.waitForSelector('#tp-typing-capture[aria-invalid="true"][aria-errormessage="tp-mistake-feedback"]', { state: 'attached' });
+    await p.waitForSelector('#tp-mistake-feedback');
   }, true);
+  site('learning tools: typing keyboard reader', '/packets-typing.html', async (p) => {
+    await p.focus('#tp-host-zen-btn');
+    // Follow actual Tab order, including options revealed by the host.
+    for (const id of ['udl-comfort-bar', 'gr-launch-btn']) {
+      const selector = id === 'udl-comfort-bar' ? '#udl-comfort-bar > summary:focus' : '#gr-launch-btn:focus';
+      for (let i = 0; i < 24 && !await p.locator(selector).count(); i++) await p.keyboard.press('Tab');
+      if (!await p.locator(selector).count()) throw new Error('Tab did not reach ' + id);
+      await p.keyboard.press('Enter');
+    }
+    await p.waitForSelector('#gr-category-select:focus');
+  }, true);
+  site('learning tools: selected STEM subject', '/packets-stem-suite.html', async (p) => {
+    await p.setViewportSize({ width: 320, height: 760 });
+    const filter = p.locator('.suite-filter-btn[data-subject="math"]');
+    await filter.click();
+    await p.waitForSelector('.suite-filter-btn[data-subject="math"][aria-pressed="true"]');
+    await filter.hover();
+  }, true);
+  site('learning tools: reduced motion contrast', '/packets-calculus.html', async (p) => {
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.waitForSelector('#stem-standalone-root > *');
+    await p.evaluate(() => {
+      const header = document.querySelector('header.top');
+      const link = header.querySelector('.top-link');
+      // Read both color pairs in the same frame as the preference change.
+      const previous = getComputedStyle(header).backgroundColor;
+      window.AlloPacketUdl.setPref('hc', true);
+      const colors = [getComputedStyle(header).backgroundColor, getComputedStyle(link).color];
+      if ([header, link].some(el => el.getAnimations().some(a => /^(background-)?color$/.test(a.transitionProperty)))) {
+        throw new Error('Color transition during reduced motion from ' + previous + ' to ' + colors.join(', '));
+      }
+    });
+  });
+  site('learning tools: selected pilot role', '/packets-pilot-kit.html', async (p) => {
+    await p.hover('.pilot-role-btn[aria-pressed="true"]');
+  });
+  site('learning tools: selected pilot comparison in high contrast', '/packets-pilot-kit.html', async (p) => {
+    await p.evaluate(() => window.AlloPacketUdl.setPref('hc', true));
+    await p.hover('.pilot-tab-btn[aria-pressed="true"]');
+  });
   site('learning tools: AlloPedia in Arabic', '/allopedia-k3.html', async (p) => {
     await p.waitForSelector('select[data-setting="lang"]', { timeout: 15000 });
     await p.selectOption('select[data-setting="lang"]', 'ar');

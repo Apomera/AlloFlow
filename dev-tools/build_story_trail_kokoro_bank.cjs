@@ -29,6 +29,8 @@ const WAVE7_CUES_FILE = path.join(__dirname, 'story_trail_wave7_cues_en.json');
 const BADGES_GOALS_FILE = path.join(__dirname, 'story_trail_badges_goals_en.json');
 const READ4_9_FILE = path.join(__dirname, 'story_trail_read4_9_en.json');
 const PASSAGES_EXT_FILE = path.join(__dirname, 'story_trail_passages_ext_en.json');
+const PASSAGES_Q_EXT_FILE = path.join(__dirname, 'story_trail_passages_q_ext_en.json');
+const GLOSSARY_EXT_FILE = path.join(__dirname, 'story_trail_glossary_ext_en.json');
 const LISTENING_EXT_MATH_SENT_FILE = path.join(__dirname, 'story_trail_listening_ext_math_sent_en.json');
 const LISTENING_EXT_QUESTIONS_FILE = path.join(__dirname, 'story_trail_listening_ext_questions_en.json');
 const READING_TIPS_FILE = path.join(__dirname, 'story_trail_reading_tips_en.json');
@@ -578,23 +580,42 @@ function verifyPassageFrames(id, clip) {
 // https://content.ces.ncsu.edu/honey-bee-dance-language
 function listeningLibrary(raw) {
   const clips = {}, scripts = {};
+  const existingPackPath = path.join(ROOT, 'packets_story_trail_listening.js');
+  let existingListening = {};
+  if (fs.existsSync(existingPackPath)) {
+    try {
+      const loaded = require(existingPackPath);
+      if (loaded && loaded.listening && typeof loaded.listening === 'object') existingListening = loaded.listening;
+    } catch (_) {}
+  }
   function add(id, key) {
     const source = raw.directions[key], meta = raw.metadata[key];
-    if (!isAudioUri(source) || !meta || !meta.text || meta.voice !== 'Aoede') throw new Error('Check narration ' + key);
-    let text = meta.text.trim(), clip = source;
+    if (!meta || !meta.text) throw new Error('Check narration ' + key);
+    let text = meta.text.trim();
     if (id === 'read2') {
-      const bytes = Buffer.from(source.split(',')[1], 'base64');
-      const hash = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
-      if (hash !== 'cae3ce59839931c226d49add81f45beae1653db11ac7222fc3ddccce44b825a6') {
-        throw new Error('Review the honeybee excerpt and its audio boundary');
-      }
-      // 24 kHz mono CBR. Drop the ID3 and Info duration header. Copy whole
-      // 144-byte frames into the silence between 24.28 and 25.05 seconds.
-      const end = 237 + 1029 * 144;
-      if (bytes[237] !== 255 || bytes[end] !== 255) throw new Error('Honeybee frame boundary changed');
-      clip = 'data:audio/mpeg;base64,' + bytes.subarray(237, end).toString('base64');
       text = text.split(' The angle of her dance')[0];
       if (!text.endsWith('repeat the line.')) throw new Error('Honeybee transcript changed');
+    }
+    let clip = '';
+    if (isAudioUri(source) && meta.voice === 'Aoede') {
+      clip = source;
+      if (id === 'read2') {
+        const bytes = Buffer.from(source.split(',')[1], 'base64');
+        const hash = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+        if (hash !== 'cae3ce59839931c226d49add81f45beae1653db11ac7222fc3ddccce44b825a6') {
+          throw new Error('Review the honeybee excerpt and its audio boundary');
+        }
+        // 24 kHz mono CBR. Drop the ID3 and Info duration header. Copy whole
+        // 144-byte frames into the silence between 24.28 and 25.05 seconds.
+        const end = 237 + 1029 * 144;
+        if (bytes[237] !== 255 || bytes[end] !== 255) throw new Error('Honeybee frame boundary changed');
+        clip = 'data:audio/mpeg;base64,' + bytes.subarray(237, end).toString('base64');
+      }
+    } else if (isAudioUri(existingListening[id])) {
+      // Preserve reviewed Story Trail Aoede clips when audio_bank_di_teach.json upgrades DI Studio clips to another voice (e.g. Kore).
+      clip = existingListening[id];
+    } else {
+      throw new Error('Check narration ' + key);
     }
     if (/^read[1-3]$/.test(id)) verifyPassageFrames(id, clip);
     clips[id] = clip;
@@ -858,6 +879,34 @@ function buildPayload() {
       durationsMs: Array.isArray(entry.durationsMs) ? entry.durationsMs : [],
     };
   }
+  const rawPassagesQExt = readJson(PASSAGES_Q_EXT_FILE);
+  const rawPassQClips = rawPassagesQExt && rawPassagesQExt.clips && typeof rawPassagesQExt.clips === 'object' ? rawPassagesQExt.clips : {};
+  const rawPassQMarks = rawPassagesQExt && rawPassagesQExt.marks && typeof rawPassagesQExt.marks === 'object' ? rawPassagesQExt.marks : {};
+  const passagesQuestionsExt = {};
+  const passagesQuestionsExtAt = {};
+  const missingPassagesQExt = [];
+  Object.keys(rawPassQClips).forEach((sent) => {
+    if (isAudioUri(rawPassQClips[sent])) {
+      passagesQuestionsExt[sent] = rawPassQClips[sent].trim();
+      if (Array.isArray(rawPassQMarks[sent])) passagesQuestionsExtAt[sent] = rawPassQMarks[sent];
+    } else {
+      missingPassagesQExt.push(sent);
+    }
+  });
+  if (!Object.keys(passagesQuestionsExt).length) missingPassagesQExt.push('empty');
+
+  const rawGlossaryExt = readJson(GLOSSARY_EXT_FILE);
+  const rawGlossaryExtClips = rawGlossaryExt && rawGlossaryExt.clips && typeof rawGlossaryExt.clips === 'object' ? rawGlossaryExt.clips : {};
+  const glossaryExt = {};
+  const missingGlossaryExt = [];
+  Object.keys(rawGlossaryExtClips).sort().forEach((k) => {
+    if (isAudioUri(rawGlossaryExtClips[k])) {
+      glossaryExt[k] = rawGlossaryExtClips[k].trim();
+    } else {
+      missingGlossaryExt.push(k);
+    }
+  });
+  if (!Object.keys(glossaryExt).length) missingGlossaryExt.push('empty');
   const rawMathSentExt = readJson(LISTENING_EXT_MATH_SENT_FILE);
   const rawMathSentPassages = rawMathSentExt && rawMathSentExt.passages && typeof rawMathSentExt.passages === 'object' ? rawMathSentExt.passages : {};
   const expectedMathSentIds = [
@@ -1172,6 +1221,12 @@ function buildPayload() {
   if (missingPassagesExt.length) {
     throw new Error('Missing pre-recorded passagesExt clips: ' + missingPassagesExt.join(', '));
   }
+  if (missingPassagesQExt.length) {
+    throw new Error('Missing pre-recorded passagesQuestionsExt clips: ' + missingPassagesQExt.join(', '));
+  }
+  if (missingGlossaryExt.length) {
+    throw new Error('Missing pre-recorded glossaryExt clips: ' + missingGlossaryExt.join(', '));
+  }
 
   const sentences = Object.fromEntries(Object.entries(PHONICS_SENTENCE_CLIPS).map(([w, clip]) => [w, rawDi.metadata[clip].text]));
   return {
@@ -1203,6 +1258,9 @@ function buildPayload() {
       listening: library.clips,
       listeningExt,
       passagesExt,
+      passagesQuestionsExt,
+      passagesQuestionsExtAt,
+      glossaryExt,
       listeningQuestionsExt,
       listeningQuestionsExtAt,
       readingTips,
@@ -1245,12 +1303,12 @@ function makeBundles(payload, primary, support) {
   // supporting words from every reading together so one sentence cannot
   // require a download of the whole alphabet.
   const initial = { ...payload, version: 3, wordPacks: {}, words: {} };
-  // Revise the setting stories and companion lines independently of each
-  // other and the larger collection of village and word recordings.
-  const companion = { companion: readCompanionNarration() };
-  const worlds = { worlds: payload.worlds, worldsAt: payload.worldsAt };
-  delete initial.worlds;
-  delete initial.worldsAt;
+  const hasWorlds = !!(payload.worlds && typeof payload.worlds === 'object' && Object.keys(payload.worlds).length);
+  const worlds = hasWorlds ? { worlds: payload.worlds, worldsAt: payload.worldsAt } : null;
+  if (hasWorlds) {
+    delete initial.worlds;
+    delete initial.worldsAt;
+  }
   const extra = {
     listening: { listening: payload.listening,
       listeningQuestions: payload.listeningQuestions, listeningQuestionsAt: payload.listeningQuestionsAt },
@@ -1261,7 +1319,12 @@ function makeBundles(payload, primary, support) {
       bookBlurbs: payload.bookBlurbs,
       cottageGuides: payload.cottageGuides,
       gardenAudio: payload.gardenAudio },
-    passages_ext: { passagesExt: payload.passagesExt },
+    passages_ext: {
+      passagesExt: payload.passagesExt,
+      passagesQuestionsExt: payload.passagesQuestionsExt,
+      passagesQuestionsExtAt: payload.passagesQuestionsExtAt,
+      glossaryExt: payload.glossaryExt,
+    },
     books: { books: payload.books, booksAt: payload.booksAt,
       questions: payload.questions, questionsAt: payload.questionsAt },
     harbor: { harbor: payload.harbor, harborAt: payload.harborAt },
@@ -1334,8 +1397,7 @@ function makeBundles(payload, primary, support) {
   const imports = [];
   const revision = require('node:crypto').createHash('sha256').update(JSON.stringify([packs, extra])).digest('hex').slice(0, 14);
   initial.packRevision = revision;
-  initial.worldsRevision = require('node:crypto').createHash('sha256').update(JSON.stringify(worlds)).digest('hex').slice(0, 14);
-  initial.companionRevision = require('node:crypto').createHash('sha256').update(JSON.stringify(companion)).digest('hex').slice(0, 14);
+  if (worlds) initial.worldsRevision = require('node:crypto').createHash('sha256').update(JSON.stringify(worlds)).digest('hex').slice(0, 14);
   function addFile(id, pack, destination, revisionKey = 'packRevision') {
     const file = 'packets_story_trail_' + id + '.js';
     imports.push("    Object.assign(" + destination + ", require('./" + file + "'));");
@@ -1355,8 +1417,21 @@ function makeBundles(payload, primary, support) {
   }
   packs.forEach((pack, i) => addFile('words_' + (i + 1), pack, 'bank.words'));
   for (const [id, pack] of Object.entries(extra)) addFile(id, pack, 'bank');
-  addFile('worlds', worlds, 'bank', 'worldsRevision');
-  addFile('companion', companion, 'bank', 'companionRevision');
+  if (worlds) addFile('worlds', worlds, 'bank', 'worldsRevision');
+  // These optional readings have a separate revision so a revised prompt
+  // does not invalidate every existing narration and sound pack.
+  const { buildPacketAudio } = require('./build_story_trail_packet_words.cjs');
+  const packetAudio = buildPacketAudio(trail, payload.words, primary);
+  initial.packetRevision = require('node:crypto').createHash('sha256').update(JSON.stringify(packetAudio)).digest('hex').slice(0, 14);
+  for (const [id, entries] of Object.entries(packetAudio)) {
+    if (!entries || !Object.keys(entries).length) throw new Error('Missing packet recordings for ' + id);
+    for (const [key, url] of Object.entries(entries)) {
+      if (!/^(line|word|meaning):\S/.test(key) || !/^data:audio\/mpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(url)) {
+        throw new Error('Check packet audio in ' + id + ' for ' + key);
+      }
+    }
+    addFile(id, { [id]: entries }, 'bank', 'packetRevision');
+  }
   files.set(OUT_FILE, [
     header,
     '// Kokoro words and local sound clips. Gemini Aoede teaching, syllables, directions and replaying.',

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE__'">
-<title>Start here · AlloFlow Waitlist Bridge</title>
+<title>Portland Adult Education · Waitlist Bridge pilot kit</title>
 <style>
 *{box-sizing:border-box}
 :root{color:#153249;background:#faf9f3;font:16px/1.53 "Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere;--green:#00645a;--line:#b1cac4}
@@ -28,16 +28,26 @@ a:focus-visible,summary:focus-visible{outline:3px solid #1556ae;outline-offset:3
 .preview a:first-child{color:white;background:var(--green);border-color:var(--green)}
 .preview svg{height:1.5rem;width:1.5rem;flex:none}
 .small{font-size:.95rem;color:#39566a}
-#materials{margin:1.6rem 0 1.9rem}
-#materials h2{font-size:1.3rem}
-.links{grid-template-columns:repeat(3,minmax(0,1fr))}
-.links a{color:#314e62;font-size:.94rem}
+.loaner{display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;padding:.4rem 1rem;border-radius:.8rem;background:#e0f1ea}
+.loaner a,.materials-heading a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.loaner span{flex:1 1 18rem}
+.loaner,.materials-heading a{font-size:.96rem}
+#materials{margin:1.4rem 0 1.9rem}
+.materials-heading{display:flex;justify-content:space-between;align-items:center;gap:0 .9rem;flex-wrap:wrap;margin-bottom:.7rem}
+.materials-heading h2{font-size:1.35rem;margin-bottom:0}
+#materials details{border:1px solid var(--line);border-radius:.8rem;background:#fff;margin:0 0 .65rem}
+#materials summary{border-radius:.8rem;padding:.85rem 1rem;line-height:1.35;font-size:1.08rem}
+#materials summary:hover,#materials details[open] summary{background:#e8f4ef}
+#materials summary span{display:block;font-weight:400;margin:.18rem 0 0 1.18rem;font-size:.94rem;color:#39566a}
+#materials .links{padding:.8rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+#materials .small{margin:.9rem .15rem 0}
+.links a{color:#314e62;font-size:.94rem;background:#f6faf8}
 .links strong{display:block;color:var(--green);margin-bottom:.2rem;font-size:1.08rem}
 #guide{border-top:4px solid var(--green);padding-top:1.3rem}
 details{margin:.4rem 0 1rem;border-bottom:1px solid var(--line)}
 summary{color:var(--green);padding:.7rem 0;font-weight:750;cursor:pointer;min-height:48px}
-details nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.1rem 1rem;margin-bottom:.75rem}
-details nav a{display:flex;align-items:center;min-height:48px}
+#guide details nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.1rem 1rem;margin-bottom:.75rem}
+#guide details nav a{display:flex;align-items:center;min-height:48px}
 h2,h3{scroll-margin-top:1rem}
 article>p,li{max-width:80ch}
 article p,li{margin-bottom:.85rem}
@@ -52,9 +62,13 @@ td:first-child,th:first-child{width:27%}
 tr{break-inside:avoid}
 footer{margin:2rem 0 0}
 footer a{display:inline-flex;min-height:48px;align-items:center;font-weight:700}
-@media(max-width:740px){.links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){#materials .links{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){
- .preview,.links,details nav{grid-template-columns:minmax(0,1fr)}
+ .preview,#materials .links,#guide details nav{grid-template-columns:minmax(0,1fr)}
+ .loaner{display:block;padding:.35rem .9rem .8rem}
+ .loaner span{display:block}
+ #materials summary{padding:.75rem}
+ #materials .links{padding:.55rem;gap:.55rem}
  th,td{padding:.45rem .32rem;font-size:.91rem}
  ul,ol{padding-inline-start:1.35rem}
 }
@@ -62,7 +76,7 @@ footer a{display:inline-flex;min-height:48px;align-items:center;font-weight:700}
  @page{size:letter;margin:.62in}
  :root{font-size:11pt;background:white}
  body{max-width:none;padding:0}
- header,#materials,.preview,.small,details,footer{display:none}
+ header,#materials,.preview,.loaner,.small,details,footer{display:none}
  #guide{border:none;padding:0}
  h2,h3{break-after:avoid}
  p{orphans:3;widows:3}
@@ -72,43 +86,66 @@ footer a{display:inline-flex;min-height:48px;align-items:center;font-weight:700}
 </head>
 <body>
 <header id="top">
-<strong>AlloFlow · Learning Lab · Staff copy</strong>
+<strong>Portland Adult Education · Learning Lab · Staff copy</strong>
 <h1>Waitlist Bridge pilot kit</h1>
-<p>Start with the guided lesson on a phone in any of 16 languages, then choose <b>Learn English</b> or another goal. Learners can try it without joining the pilot or sharing a record.</p>
+<p>Start with a language and one goal. Learners can try AlloFlow without joining the pilot or sharing a record.</p>
 </header>
 <main>
 <nav class="preview" aria-label="Preview learner pages">
 <a href="site/pae-study.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3v18l15-9z"/></svg>Try a guided lesson (16 languages)</a>
 <a href="site/pae-library.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6C9 4 6 4 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Full study library (16 languages)</a>
 </nav>
-<p class="small">Keep the extracted folders together for local practice with audio (4,719 site recordings across four audio banks incl. 128 spoken 16-language tab guides &amp; 375 bilingual LESLLA prompts; 984 audited MCQs across 20 banks; 7 printable PDFs; ~134 MB pilot ZIP; ~8–9 MB Guided, ~9–39 MB selective track, and ~87 MB Full Library offline downloads). Use a program-approved HTTPS site to test browser downloads. Only the contents of the <b>site</b> folder belong on the public host.</p>
+<div class="loaner"><a href="site/pae-study.html?shared=1">Start a guest visit</a><span>On a shared device, use a clean browser profile and choose <b>Practice without saving</b>.</span></div>
 <section id="materials" aria-labelledby="materials-title">
+<div class="materials-heading">
 <h2 id="materials-title">Tools for the Learning Lab</h2>
-<nav class="links" aria-label="Staff materials">
-<a href="site/pae-library.html#tour=1"><strong>2-Minute Director &amp; Staff Tour</strong>Walk through 6 live highlights inside the Full Study Library (Read-Along Stories, Voice Lab, Visual Math, Exam Toolkit, Offline Packs, and Slip QR).</a>
-<a href="staff/pae-director-brief.html"><strong>PAE Director Executive Brief</strong>One-page leadership overview, at-a-glance proof box, 3-minute live demo script, and zero-risk 6-week pilot checklist.</a>
-__DIRECTOR_BRIEF__
-<a href="staff/pae-language-review.html"><strong>Review language and sound</strong>Compare words across 16 languages, play recorded prompts and glosses, and save or reopen review JSON files.</a>
-<a href="staff/pae-welcome-cards.html"><strong>Make a welcome card</strong>Play the 16-language recorded sound board, play or print 16-language recorded invitations, or print single cards and a 2-up QR Starter Pack.</a>
+<a href="#guide">Six-week pilot guide</a>
+</div>
+<details>
+<summary id="welcome-tools">Welcome a learner<span>Languages, invitations, QR cards and posters</span></summary>
+<nav class="links" aria-labelledby="welcome-tools">
+<a href="staff/pae-welcome-cards.html"><strong>Make a welcome card</strong>Try the 16-language recorded sound board. Play an invitation, make one card or print a two-up QR Starter Pack.</a>
 __LANGUAGES__
-<a href="staff/pae-device-check.html"><strong>Test a phone offline</strong>Follow prompts in any of 16 languages, save or restore zero-PII JSON checks, or open 2–12 files for a printable Multi-Device Pilot Readiness Matrix.</a>
+<a href="staff/pae-language-review.html"><strong>Review language and sound</strong>Compare 16 languages with a fluent speaker. Play each recording and save suggested corrections.</a>
+<a href="staff/pae-desk-tents.html"><strong>Print Lab QR table tents</strong>Make codes for six practice stations. Test the printed links on a second phone.</a>
+<a href="staff/pae-lobby-poster.html"><strong>Make a lobby poster</strong>Enter the approved web address and test the QR code before posting at 14 Locust St.</a>
+__POSTER__
+</nav>
+</details>
+<details>
+<summary id="practice-tools">Choose a practice activity<span>Listening, phrases, a tutor session or a 15-question check</span></summary>
+<nav class="links" aria-labelledby="practice-tools">
+<a href="staff/pae-listening-cards.html"><strong>Listen and point</strong>Play a bus number or appointment time at normal speed or 0.75× Slow. Offer three pictures.</a>
+<a href="staff/pae-everyday-phrases.html"><strong>Show a phrase</strong>Choose from six printable packs in each of 16 languages. Each pack has eight illustrated cards.</a>
+__PHRASES__
+<a href="staff/pae-tutor-companion.html"><strong>1-on-1 Tutor Companion</strong>Pick one of six 15-minute sessions. Each has a teaching routine and practice task.</a>
+__TUTOR__
+<a href="site/pae-library.html#tab=diagnostic"><strong>Try a practice check</strong>Start with Practice A. Pause at any time. Finish to see a suggested activity. Use the results only to plan practice.</a>
+</nav>
+</details>
+<details>
+<summary id="device-tools">Prepare a device<span>Loaner visits, offline sound, privacy and accessibility</span></summary>
+<nav class="links" aria-labelledby="device-tools">
 <a href="site/pae-study.html?shared=1"><strong>Preview a loaner phone</strong>Use a clean test browser. This opens the profile picker and turns off automatic return to the last learner.</a>
+<a href="staff/pae-device-check.html"><strong>Test a phone offline</strong>Check saved audio, progress and privacy. Compare 2 to 12 summaries in the Multi-Device Pilot Readiness Matrix.</a>
+<a href="staff/pae-it-privacy-brief.html"><strong>IT &amp; privacy brief</strong>Check storage, hosting and loaner setup. Includes WCAG 2.1 AA testing guidance.</a>
+__IT_BRIEF__
+</nav>
+</details>
+<details>
+<summary id="pilot-tools">Run the pilot<span>Staff tour, proposal, observation sheet and group results</span></summary>
+<nav class="links" aria-labelledby="pilot-tools">
+<a href="site/pae-library.html#tour=1"><strong>2-Minute Director &amp; Staff Tour</strong>Use a fresh copy for a group demo. The last step shows this visit’s practice totals.</a>
+<a href="staff/pae-director-brief.html"><strong>PAE Director Executive Brief</strong>Review the proposed six-week pilot and try the three-minute demonstration.</a>
+__DIRECTOR_BRIEF__
 __PACKET__
 <a href="staff/pae-waitlist-bridge-observation.html"><strong>Observe a first visit</strong>Print a blank form. Ask permission before taking notes.</a>
-<a href="staff/pae-listening-cards.html"><strong>Listen and point</strong>Play a bus number or appointment time at normal or 0.75× Slow speed and show three pictures.</a>
-<a href="staff/pae-everyday-phrases.html"><strong>Show a phrase</strong>Choose any of 16 languages and six printable packs (Starter 8 plus five topic packs) to see or print eight illustrated cards.</a>
-__PHRASES__
-<a href="staff/pae-tutor-companion.html"><strong>1-on-1 Tutor Companion</strong>Six printable 15-minute volunteer session sheets across all tracks (LESLLA through Maine CNA/CDL &amp; Digital Skills).</a>
-__TUTOR__
-<a href="staff/pae-desk-tents.html"><strong>Print Lab QR table tents</strong>Print 2-up foldable QR table tents for six Learning Lab study stations (Read-Along, Numeracy, HiSET Math, USCIS, CNA, Digital Skills).</a>
-<a href="staff/pae-lobby-poster.html"><strong>Waiting-room lobby QR poster</strong>Generate and print a 1-page 16-language US Letter wall poster with a custom QR code for 14 Locust St.</a>
-__POSTER__
-<a href="staff/pae-it-privacy-brief.html"><strong>IT &amp; privacy brief</strong>One-page PPS ClassLink / AppTrack &amp; NDPA/FERPA readiness checklist, zero-PII architecture, strict CSP &amp; WCAG 2.1 AA summary for district IT.</a>
-__IT_BRIEF__
-<a href="staff/pae-waitlist-bridge-totals.html"><strong>Calculate pilot results</strong>Enter group totals and timings, save or reopen working totals (.json), or roll up learner-shared Zero-PII Study Summary Slips via JSON or QR code (PAE1|) with SHA-256 verification.</a>
+<a href="staff/pae-waitlist-bridge-totals.html"><strong>Calculate pilot results</strong>Save or reopen working totals (.json). Import a slip by file or QR code (PAE1|) and export a practice summary CSV.</a>
 </nav>
+</details>
+<p class="small">Keep the extracted folders together for local practice with audio. Browser downloads need an approved HTTPS site. Publish only the contents of <b>site/</b>. Keep <b>staff/</b> private.</p>
 </section>
-<section id="guide" aria-label="Six-week pilot guide">
+<section id="guide" tabindex="-1" aria-label="Six-week pilot guide">
 <details>
 <summary>Jump to a section of the pilot guide</summary>
 <nav aria-label="Pilot guide sections">__NAV__</nav>

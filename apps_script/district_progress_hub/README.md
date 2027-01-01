@@ -1,4 +1,4 @@
-# AlloFlow District Progress Hub (Reading & Math) — Google Workspace Edition ($0/year)
+# AlloFlow District Progress Hub (Reading, Math & Typing) — Google Workspace Edition ($0/year)
 
 Run consolidated **Guided Reading (Steps 1–16)** and **Guided Math (Steps 1–20)** progress monitoring completely inside your school or district's own Google Workspace domain using Google Apps Script and a district-owned Google Sheet — zero external servers, zero per-seat cost, with full contract parity to the self-hosted `district-hub/server.cjs` edition.
 
@@ -10,6 +10,8 @@ Run consolidated **Guided Reading (Steps 1–16)** and **Guided Math (Steps 1–
 ## Domain separation & payload safety guards
 - **Domain-keyed `Backpacks` sheet:** Reading and Math learner backpacks are stored under separate composite keys (`student_code:reading` vs. `student_code:math`) so Guided Reading (Steps 1–16) and Guided Math (Steps 1–20) sync independently without overwriting each other.
 - **Separated dashboard metrics:** Teacher and district dashboard responses expose domain-specific progress fields (`readingStep` / `mathStep` and `readingMinutes` / `mathMinutes`) alongside combined session history.
+- **Typing practice** uses `student_code:typing` for its Backpack. Each student's `typingSummary` keeps the latest drill separate from the comparable drills used to calculate best speed and average accuracy. Practice-only drills count toward the number of drills. Typing time and scores stay out of reading and math progress.
+- This Apps Script endpoint does not support `delete_student`. An unsupported request leaves the student's saved records intact.
 - **Request & cell-size caps:** `doPost` enforces a **`512 KB`** incoming payload cap and guards Google Sheets writes at **`49,000` characters per cell** (below the 50,000-character Sheets cell ceiling) to prevent oversized-payload failures or silent cell truncation.
 
 ## 5-minute setup
@@ -54,7 +56,7 @@ Google Apps Script Web Apps do not answer browser CORS `OPTIONS` preflight reque
 | `GET` | `backpack` (`&code=`) | Student (self) / Educator | Saved Guided Reading Pathway backpack + `pendingOverrides` from `Overrides` tab |
 | `GET` | `audit` (`&limit=`) | Admin | Recent `AuditLog` entries |
 | `POST` | `sessions` | Student (self) / Educator | Idempotent ingestion of `alloflow-take-home-result` sessions + optional backpack sync |
-| `POST` | `backpack` | Student (self) / Educator | Save student Guided Reading Pathway backpack |
+| `POST` | `backpack` | Student (self) / Educator | Save a reading, math or typing Backpack |
 | `POST` | `override` | Educator | Apply `set_step` (1–16), `set_weekly_goal`, `mark_retaught`, or `set_accommodations` (`untimedMode` / `homeLanguage`) |
 | `POST` | `sync_token` | Educator | Issue a time-limited (`1–30` days, default `7`) student QR sync token (`st_<hex>`) stored only as a SHA-256 hash in `SyncTokens` |
 | `POST` | `revoke_sync_tokens` | Educator | Immediately mark all active QR sync tokens for a student as revoked in `SyncTokens` |

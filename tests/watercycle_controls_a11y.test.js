@@ -111,7 +111,7 @@ expect(source).toContain('"data-tooltip": t(\'stem.watercycle.reset_climate_sett
       expect(source).toContain('ask_the_ai_hydrologist_tutor');
       expect(source).toContain('"aria-describedby": "wcHydrologistTutorHint"');
       expect(source).toContain('type: "button",');
-      expect(source).toContain('"aria-label": d.hydrologistLoading ? "Waiting for Hydrologist Tutor response" : "Ask Hydrologist Tutor"');
+      expect(source).toContain('"aria-label": d.hydrologistLoading ? t(\'stem.watercycle.hydrologist_waiting_aria\', "Waiting for Hydrologist Tutor response") : t(\'stem.watercycle.hydrologist_ask_aria\', "Ask Hydrologist Tutor")');
       expect(source).toContain('role: "status", "aria-live": "polite", "aria-atomic": "true", id: "wcHydrologistReply"');
       expect(source).toContain('role: "alert", "aria-live": "assertive", id: "wcHydrologistError"');
     });

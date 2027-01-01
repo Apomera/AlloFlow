@@ -1062,7 +1062,13 @@
             ],
             "correctAnswer": "They push each other apart",
             "conceptLabel": "pole interaction",
-            "studyKey": "question-9c21582aaa"
+            "studyKey": "question-9c21582aaa",
+            "optionFeedback": [
+              "Check the letters on the facing ends. Are they alike or different?",
+              "Two bar magnets can exert a force before they touch. What does the pole label help predict?",
+              "Both facing ends are north poles. Like poles repel, so each magnet pushes on the other.",
+              "A magnet can turn around. Does turning change the label on either end?"
+            ]
           },
           {
             "type": "mcq",
@@ -1075,7 +1081,13 @@
             ],
             "correctAnswer": "Two complete magnets, each with a north and a south pole",
             "conceptLabel": "no monopoles",
-            "studyKey": "question-7e31998a62"
+            "studyKey": "question-7e31998a62",
+            "optionFeedback": [
+              "Sketch the poles on the ends of each smaller piece. What happens at the two new ends?",
+              "Imagine the tiny magnetic regions inside the bar. Would making a cut erase how they line up?",
+              "Both halves came from the same magnet. What reason is there for just one half to keep its magnetism?",
+              "The cut creates new ends. Each piece still has a pair of opposite poles."
+            ]
           },
           {
             "type": "mcq",
@@ -1087,7 +1099,18 @@
               "The difference in temperature alone makes the door attract it"
             ],
             "correctAnswer": "Carbon steel is strongly attracted; aluminum is not in this test",
-            "conceptLabel": "magnetic materials"
+            "conceptLabel": "magnetic materials",
+            "optionFeedback": [
+              "The material matters. The iron in carbon steel responds strongly to a magnet, while an aluminum can shows little attraction here.",
+              "A steel refrigerator can be very smooth. Think about what the surface is made of.",
+              "Failing to stick tells you about the pull on the can. Does it tell you what happens on the other side?",
+              "Imagine the can and the door at the same room temperature. What difference remains?"
+            ],
+            "transferPrompt": "Two painted clips look alike. A magnet picks up one but leaves the other on the desk. What could explain the result? What would you keep the same in another comparison?",
+            "transferCriteria": [
+              "I made a claim about a possible difference between the clips.",
+              "I named one condition to keep the same while comparing them."
+            ]
           },
           {
             "type": "mcq",
@@ -1099,7 +1122,18 @@
               "No polarity; Earth’s gravity alone controls the needle"
             ],
             "correctAnswer": "South-like polarity; the compass follows the local field",
-            "conceptLabel": "earth magnetism naming"
+            "conceptLabel": "earth magnetism naming",
+            "optionFeedback": [
+              "A place name and a magnetic pole label serve different purposes. Which end of a bar magnet do field lines enter?",
+              "Outside a bar magnet, field lines enter the south pole. That makes the northern region south-like in this model.",
+              "A compass still works under a roof. What can the needle respond to without seeing the sky?",
+              "Gravity pulls downward. What could turn a freely moving needle toward one direction along the ground?"
+            ],
+            "transferPrompt": "A drawing shows field lines going into end X of a model magnet and coming out of end Y. Which end models Earth's northern magnetic region? Explain your choice.",
+            "transferCriteria": [
+              "I identified an end using the arrow directions.",
+              "I explained what the field does near Earth's northern magnetic region."
+            ]
           },
           {
             "type": "mcq",
@@ -1112,7 +1146,13 @@
             ],
             "correctAnswer": "It can be switched off and on",
             "conceptLabel": "electromagnet advantage",
-            "studyKey": "question-cb400128ae"
+            "studyKey": "question-cb400128ae",
+            "optionFeedback": [
+              "Think about what happens when the electric current changes. Is the strength guaranteed to stay fixed?",
+              "A permanent magnet also has a field in empty space. What can a user control on an electromagnet?",
+              "Would a scrap-yard magnet lift a wooden block as easily as a steel bolt?",
+              "A crane can pick up steel when current flows and release it when the current stops."
+            ]
           },
           {
             "type": "shortAnswer",

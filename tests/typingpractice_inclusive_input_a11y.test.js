@@ -84,7 +84,8 @@ describe('Typing Practice inclusive and multilingual input', () => {
 
   it('keeps the visual character stream hidden behind equivalent text and cues', () => {
     expect(source).toContain("className: 'tp-capture-shell'");
-    expect(source).toContain("h('div', { 'aria-hidden': 'true', style: { pointerEvents: 'none' } }, chars)");
+    const shell = source.slice(source.indexOf("className: 'tp-capture-shell'"), source.indexOf("id: 'tp-typing-capture'"));
+    expect(shell).toMatch(/'aria-hidden': 'true', style: \{ pointerEvents: 'none'[^}]*\} \},[\s\S]*?: chars/);
     expect(source).toContain("'aria-details': 'tp-target-transcript'");
     expect(source).toContain("'aria-describedby': 'tp-capture-help tp-input-method-help tp-capture-progress-text tp-current-key-cue'");
   });
@@ -92,7 +93,7 @@ describe('Typing Practice inclusive and multilingual input', () => {
   it('adds finger ownership to nonvisual next-key guidance when available', () => {
     const cue = extractFunction('typingPracticeTargetCue');
     expect(cue).toContain('typingPracticeGraphemes(target)');
-    expect(cue).toContain("cue += ' Use your ' + fingerLabel(meta.f) + '.'");
+    expect(cue).toContain("__alloTPT('stem.typingpractice.spoken_finger', 'Use your {finger}.').replace('{finger}', fingerLabel(meta.f))");
   });
 
   it('generates non-English passages using their correct writing systems', () => {

@@ -2526,6 +2526,11 @@
     "replay_focus_aria": "Replay focus: {stage}",
     "focused_stage_aria": "Focused stage: {stage}",
     "modeled_driver_aria": "Current modeled driver: {label}. Teaching comparison {val} out of 100. {detail}",
-    "cvd_legend_aria": "Okabe-Ito water cycle flux arrows and reservoir states key with dash and symbol cues"
+    "cvd_legend_aria": "Okabe-Ito water cycle flux arrows and reservoir states key with dash and symbol cues",
+    "precip_anim_static_aria": "Animation is static because reduced motion is enabled",
+    "precip_anim_resume_aria": "Resume precipitation animation",
+    "precip_anim_pause_aria": "Pause precipitation animation",
+    "hydrologist_waiting_aria": "Waiting for Hydrologist Tutor response",
+    "hydrologist_ask_aria": "Ask Hydrologist Tutor"
   }
 }

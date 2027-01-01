@@ -609,8 +609,9 @@
       return null;
     }
     var src = (raw.fact && typeof raw.fact === 'object') ? raw.fact : raw;
-    if (src && !src.allowExtended && Number.isSafeInteger(src.a) && Number.isSafeInteger(src.b) && (src.op === 'add' || src.op === 'sub' || src.op === 'mul' || src.op === 'div')) {
-      return { a: src.a, b: src.b, op: src.op };
+    if (!src || src.allowExtended) return null;
+    if (Number.isSafeInteger(src.a) && Number.isSafeInteger(src.b)) {
+      try { return checkFact(src, 1); } catch (_) { return null; }
     }
     var expr = text(raw.word || src.word || raw.expr || src.expr || '');
     if (expr) {
@@ -630,6 +631,11 @@
     var f = coerceBinaryFact(factInput);
     if (!f) return '';
     var a = f.a, b = f.b, op = f.op;
+    // Use a literal empty set instead of a story about someone collecting zero more objects.
+    if (op === 'add' && (!a || !b)) return 'A box holds ' + a + ' red ' + pluralize(a, 'tile') + ' and ' + b + ' blue ' + pluralize(b, 'tile') + '. How many tiles are in the box?';
+    if (op === 'sub' && !b) return 'A shelf holds ' + a + ' ' + pluralize(a, 'book') + '. Students take 0 books. How many books are still on the shelf?';
+    if (op === 'mul' && (!a || !b)) return 'A game has ' + a + ' bonus ' + pluralize(a, 'round') + '. Each bonus round is worth ' + b + ' ' + pluralize(b, 'point') + '. How many bonus points can you earn?';
+    if (op === 'div' && !a) return 'There are 0 apples to share equally among ' + b + ' ' + pluralize(b, 'table') + '. How many apples can each table get?';
     var h = parseInt(fnv(keyOf(f) + ':' + text(seed)), 16) || 0;
     if (op === 'add') {
       var addTemplates = [
@@ -643,8 +649,8 @@
     if (op === 'sub') {
       var subTemplates = [
         'Lina baked ' + a + ' ' + pluralize(a, 'muffin') + ' and shared ' + b + ' ' + pluralize(b, 'muffin') + ' with neighbors. How many muffins are left?',
-        'There were ' + a + ' ' + pluralize(a, 'book') + ' on a library cart. Students checked out ' + b + ' ' + pluralize(b, 'book') + '. How many books remain on the cart?',
-        'Noah scored ' + a + ' ' + pluralize(a, 'point') + ' and Kai scored ' + b + ' ' + pluralize(b, 'point') + ' in a beanbag game. How many more points did Noah score than Kai?',
+        'A library cart held ' + a + ' ' + pluralize(a, 'book') + '. Students checked out ' + b + ' ' + pluralize(b, 'book') + '. How many books remain on the cart?',
+        'Noah scored ' + a + ' ' + pluralize(a, 'point') + ' and Kai scored ' + b + ' ' + pluralize(b, 'point') + '. What is the difference between their scores?',
         'A bus started with ' + a + ' ' + pluralize(a, 'rider') + ', and ' + b + ' ' + pluralize(b, 'rider') + ' got off at the park stop. How many riders stayed on the bus?',
       ];
       return subTemplates[h % subTemplates.length];
@@ -675,157 +681,124 @@
     if (!f) return [];
     var a = f.a, b = f.b, op = f.op;
     if (op === 'add') {
-      if (a === 0 || b === 0) {
+      if (a === 0 || b === 0) return [
+        'Picture a box of counters. What changes if you add none?',
+        'Start at the first number. Move forward by the second. Where do you land?',
+      ];
+      if (a === b) return [
+        'Try a double. Picture two equal rows of ' + a + '.',
+        'Match the rows in pairs. Count by twos to find how many in all.',
+      ];
+      var hi = Math.max(a, b), lo = Math.min(a, b);
+      if (hi - lo === 1) return [
+        'Try a near double. Double the smaller number first.',
+        'Start with ' + lo + ' + ' + lo + ' = ' + (lo * 2) + '. Add one more.',
+      ];
+      if (hi < 10 && a + b > 10) {
+        var need = 10 - hi, left = lo - need;
         return [
-          'Zero rule: adding 0 keeps the starting number the same.',
-          'Look at the nonzero number in ' + a + ' + ' + b + '.',
+          'Make 10. How much of ' + lo + ' do you need to add to ' + hi + '?',
+          'Use ' + hi + ' + ' + need + ' = 10. Now add the leftover ' + left + '.',
         ];
       }
-      if (a === b) {
+      if (hi >= 10) {
+        var tens = (Math.floor(a / 10) + Math.floor(b / 10)) * 10;
+        var ones = a % 10 + b % 10;
+        if (!ones) return [
+          'Both numbers are groups of ten. Count the groups first.',
+          'Add ' + (a / 10) + ' + ' + (b / 10) + '. How much are that many tens worth?',
+        ];
         return [
-          'Doubles strategy: picture two equal groups of ' + a + '.',
-          'Combine the two equal groups: ' + a + ' + ' + a + '.',
+          'Add the tens first. Then add the ones.',
+          'Combine the two amounts. What is ' + tens + ' + ' + ones + '?',
         ];
       }
-      if (Math.abs(a - b) === 1) {
-        var loNd = Math.min(a, b);
-        return [
-          'Near double: start with ' + loNd + ' + ' + loNd + ' = ' + (loNd * 2) + '.',
-          'Add 1 more: ' + (loNd * 2) + ' + 1.',
-        ];
-      }
-      if (a < 10 && b < 10 && a + b > 10) {
-        var hiM10 = Math.max(a, b), loM10 = Math.min(a, b), need10 = 10 - hiM10, rem10 = loM10 - need10;
-        return [
-          'Make 10: take ' + need10 + ' from ' + loM10 + ' to turn ' + hiM10 + ' into 10 (' + hiM10 + ' + ' + need10 + ' = 10).',
-          'Add the leftover ' + rem10 + ': 10 + ' + rem10 + '.',
-        ];
-      }
-      if (a + b === 10) {
-        return [
-          'Make-10 pair: place ' + a + ' counters on a ten-frame and fill the rest with ' + b + '.',
-          'Count the full ten-frame for ' + a + ' + ' + b + '.',
-        ];
-      }
-      if (a >= 10 || b >= 10) {
-        var tA = Math.floor(a / 10) * 10, oA = a % 10;
-        var tB = Math.floor(b / 10) * 10, oB = b % 10;
-        return [
-          'Break apart by place value: (' + tA + ' + ' + tB + ') and (' + oA + ' + ' + oB + ').',
-          'Combine the tens and ones: ' + (tA + tB) + ' + ' + (oA + oB) + '.',
-        ];
-      }
-      var hiS = Math.max(a, b), loS = Math.min(a, b);
       return [
-        'Count on from the larger number: start at ' + hiS + '.',
-        'Hop up ' + loS + ' on a number line from ' + hiS + '.',
+        'Count on from the larger number. Start at ' + hi + '.',
+        'Move ' + lo + ' ' + pluralize(lo, 'step') + ' to the right on a number line. Where do you land?',
       ];
     }
     if (op === 'sub') {
-      if (b === 0) {
+      if (b === 0) return [
+        'Picture a group of counters. Take none away.',
+        'Start on the number line and take no steps back. Where are you?',
+      ];
+      if (a === b) return [
+        'Look at the two numbers. How are they alike?',
+        'Build the first amount. Take away the entire group. What is left?',
+      ];
+      if (a > 10 && a < 20 && a - b < 10) {
+        var to10 = a - 10, rest = b - to10;
         return [
-          'Zero rule: taking away 0 leaves the starting number unchanged.',
-          'Keep the starting value ' + a + '.',
+          'Friendly ten. How far back is it from ' + a + ' to 10?',
+          'First take away ' + to10 + ' to reach 10. Now solve 10 \u2212 ' + rest + '.',
         ];
       }
-      if (a > 10 && a < 20 && (a - b) < 10 && b > (a - 10)) {
-        var to10 = a - 10, remSub = b - to10;
-        return [
-          'Friendly ten: subtract ' + to10 + ' first to land on 10 (' + a + ' \u2212 ' + to10 + ' = 10).',
-          'Subtract the remaining ' + remSub + ' from 10: 10 \u2212 ' + remSub + '.',
-        ];
-      }
-      if (a >= 20 && b > 0 && b < a) {
-        var nextTen = Math.ceil(b / 10) * 10;
-        if (b % 10 !== 0 && nextTen < a) {
-          return [
-            'Count up to a friendly ten: from ' + b + ' to ' + nextTen + ' is +' + (nextTen - b) + '.',
-            'Jump from ' + nextTen + ' to ' + a + ' (+' + (a - nextTen) + '), then add ' + (nextTen - b) + ' + ' + (a - nextTen) + '.',
-          ];
-        }
-      }
+      var nextTen = Math.ceil(b / 10) * 10;
+      if (a >= 20 && b % 10 && nextTen < a) return [
+        'Count up from ' + b + ' to ' + nextTen + '. Then count up to ' + a + '.',
+        'Add the lengths of the two jumps. What is ' + (nextTen - b) + ' + ' + (a - nextTen) + '?',
+      ];
       return [
-        'Count up (think addition): start at ' + b + ' and ask ' + b + ' + ? = ' + a + '.',
-        'Count the hops from ' + b + ' up to ' + a + ' on a number line.',
+        'Think addition. What can you add to ' + b + ' to make ' + a + '?',
+        'Count the jumps from ' + b + ' up to ' + a + ' on a number line.',
       ];
     }
     if (op === 'mul') {
-      if (a === 0 || b === 0) {
+      if (a === 0 || b === 0) return [
+        'Think of equal groups. Picture empty boxes.',
+        'Count the objects inside the boxes. Do the boxes themselves count?',
+      ];
+      if (b === 1) return [
+        'Picture one counter in each group.',
+        'Draw one dot for each group. Count the dots.',
+      ];
+      if (a === 1) return [
+        'There is one group. Which number tells you how much is in it?',
+        'Draw that group and count its objects once.',
+      ];
+      if (a === 9 || b === 9) {
+        var other = a === 9 ? b : a;
         return [
-          'Zero property: ' + a + ' groups of ' + b + ' has nothing inside.',
-          'Any number multiplied by 0 equals 0.',
+          'Try ten groups of ' + other + '. How could you get back to nine groups?',
+          'Remove one group. Solve ' + (10 * other) + ' \u2212 ' + other + '.',
         ];
       }
-      if (a === 1 || b === 1) {
+      if (a >= 6 || b >= 6) {
+        var splitA = a >= 6;
+        var whole = splitA ? a : b, factor = splitA ? b : a;
+        var part = whole > 10 ? Math.floor((whole - 1) / 10) * 10 : 5;
+        var each = function (n) { return '(' + n + ' \u00d7 ' + factor + ')'; };
         return [
-          'Identity rule: 1 group keeps the other factor the same.',
-          'Look at the factor paired with 1 in ' + a + ' \u00d7 ' + b + '.',
-        ];
-      }
-      if ((a === 9 || b === 9) && a >= 2 && b >= 2) {
-        var o9 = a === 9 ? b : a;
-        return [
-          'Friendly 10 minus 1 group: 9 \u00d7 ' + o9 + ' = (10 \u00d7 ' + o9 + ') \u2212 (1 \u00d7 ' + o9 + ').',
-          'Subtract one group: ' + (10 * o9) + ' \u2212 ' + o9 + '.',
-        ];
-      }
-      if (a > 10) {
-        var tM = Math.floor(a / 10) * 10, oM = a - tM;
-        return [
-          'Break apart: ' + a + ' \u00d7 ' + b + ' = (' + tM + ' \u00d7 ' + b + ') + (' + oM + ' \u00d7 ' + b + ').',
-          'Add the partial products: ' + (tM * b) + ' + ' + (oM * b) + '.',
-        ];
-      }
-      if (a >= 6) {
-        var rA = a - 5;
-        return [
-          'Break apart: ' + a + ' \u00d7 ' + b + ' = (5 \u00d7 ' + b + ') + (' + rA + ' \u00d7 ' + b + ').',
-          'Add the partial products: ' + (5 * b) + ' + ' + (rA * b) + '.',
-        ];
-      }
-      if (b >= 6) {
-        var rB = b - 5;
-        return [
-          'Break apart: ' + a + ' \u00d7 ' + b + ' = (' + a + ' \u00d7 5) + (' + a + ' \u00d7 ' + rB + ').',
-          'Add the partial products: ' + (a * 5) + ' + ' + (a * rB) + '.',
+          'Split ' + whole + ' groups into two sets. Try ' + each(part) + ' + ' + each(whole - part) + '.',
+          'Now add the two products. What is ' + (part * factor) + ' + ' + ((whole - part) * factor) + '?',
         ];
       }
       if (a === 4 || b === 4) {
-        var o4 = a === 4 ? b : a;
-        return [
-          'Double-double: double ' + o4 + ' once to get ' + (o4 * 2) + '.',
-          'Double again: ' + (o4 * 2) + ' + ' + (o4 * 2) + '.',
-        ];
-      }
-      if (a === 3 || b === 3) {
-        var o3 = a === 3 ? b : a;
-        return [
-          'Double plus 1 group: 3 \u00d7 ' + o3 + ' = (2 \u00d7 ' + o3 + ') + (1 \u00d7 ' + o3 + ').',
-          'Add the parts: ' + (2 * o3) + ' + ' + o3 + '.',
-        ];
+        var half = 2 * (a === 4 ? b : a);
+        return ['To multiply by four, double the other number twice.', 'Double ' + half + ' again. What is ' + half + ' + ' + half + '?'];
       }
       return [
-        'Equal groups: build ' + a + ' groups with ' + b + ' in each group.',
-        'Skip-count by ' + b + 's ' + a + ' times.',
+        'Draw ' + a + ' equal groups with ' + b + ' in each.',
+        'Count by ' + b + 's. Stop after ' + a + ' counts.',
       ];
     }
-    if (op === 'div' && b > 0) {
-      if (a === 0) {
+    if (op === 'div') {
+      if (a === 0) return [
+        'Picture empty plates. Are there any objects to share?',
+        'Think about how many objects each plate gets.',
+      ];
+      if (b === 1) return ['Picture making groups of one.', 'How many groups would use up every object?'];
+      if (a >= b * 6) {
+        var chunk = 5 * b;
         return [
-          'Zero rule: sharing 0 equally among ' + b + ' groups leaves 0 in each group.',
-          '0 divided by any nonzero number is 0.',
-        ];
-      }
-      if (a >= b * 6 && a % b === 0) {
-        var chunk5 = 5 * b, leftDiv = a - chunk5;
-        return [
-          'Inverse multiplication & chunk by 5s: ' + b + ' \u00d7 5 = ' + chunk5 + ', leaving ' + a + ' \u2212 ' + chunk5 + ' = ' + leftDiv + '.',
-          'Find how many more groups of ' + b + ' make ' + leftDiv + ', then add 5 + that number.',
+          'Start with five groups. Use ' + b + ' \u00d7 5 = ' + chunk + '.',
+          'There are ' + (a - chunk) + ' left. How many more groups of ' + b + ' can you make? Add those groups to five.',
         ];
       }
       return [
-        'Think multiplication (inverse fact): ' + b + ' \u00d7 ? = ' + a + '.',
-        'Skip-count by ' + b + 's until you reach ' + a + ' and count the jumps.',
+        'Think multiplication. What number times ' + b + ' makes ' + a + '?',
+        'Count by ' + b + 's up to ' + a + '. How many jumps did you take?',
       ];
     }
     return [];
@@ -1046,6 +1019,7 @@
             var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
             if (t && parts.indexOf(t) < 0) parts.push(t);
           };
+          if (item && item.wordStory) add(item.wordStory);
           var slotEl = root && root.querySelector('[data-slot]');
           var factRaw = String((item && item.word) || '').trim();
           var slotVal = slotEl ? String(slotEl.textContent || '').trim() : '';
@@ -1057,6 +1031,8 @@
           if (sayEl && !sayEl.hidden && sayEl.textContent) add(speakMath(sayEl.textContent));
           var fixEl = root && root.querySelector('[data-math-correction]');
           if (fixEl && !fixEl.hidden && fixEl.textContent) add(speakMath(fixEl.textContent));
+          var visibleHints = root && root.querySelectorAll && root.querySelectorAll('.mp-strategy-hint[open]:not([hidden]) li:not([hidden])');
+          if (visibleHints) for (var i = 0; i < visibleHints.length; i++) add(speakMath(visibleHints[i].textContent));
           return parts;
         },
         getText: function () {
@@ -1074,6 +1050,70 @@
     wrapped.toString = function () { return src; };
     return wrapped;
   }
+
+  // Serialized with the card only for files that request stories or hints.
+  // Keep the first hint separate so a learner can try a strategy before
+  // seeing the next calculation. An open/close cycle counts as one support.
+  function mathPracticeHelpWrapper(render) {
+    return function (item, ctx) {
+      var handle = render(item, ctx) || {};
+      if (!item || !ctx || !ctx.root || !ctx.el || ctx.check || (ctx.lesson && ctx.lesson.mode === 'probe')) return handle;
+      var el = ctx.el;
+      if (item.wordStory) {
+        var story = el('div', { class: 'mp-word-story', 'data-mp-word-story': '1', role: 'note' }, [
+          el('span', { class: 'mp-word-story-kicker', text: 'Word problem' }),
+          el('p', { class: 'mp-word-story-text', text: String(item.wordStory) })
+        ]);
+        ctx.root.insertBefore(story, ctx.root.firstChild);
+      }
+      if (!Array.isArray(item.strategyHints) || !item.strategyHints.length) return handle;
+      var panel = el('details', { class: 'mp-strategy-hint', 'data-mp-strategy-hint': '1' });
+      var toggle = el('summary', { text: 'Show a strategy hint' });
+      var list = el('ol', { class: 'mp-strategy-steps' });
+      var steps = item.strategyHints.map(function (text, i) {
+        var node = el('li', { text: String(text), tabindex: '-1' });
+        node.hidden = i > 0;
+        list.appendChild(node);
+        return node;
+      });
+      panel.appendChild(toggle);
+      panel.appendChild(list);
+      var logged = false;
+      var logHint = function () {
+        if (logged || (typeof ctx.isDone === 'function' && ctx.isDone())) return;
+        logged = true;
+        if (typeof ctx.support === 'function') ctx.support('math_hint');
+      };
+      // The toggle event may run after a quick answer. Capture a real
+      // activation immediately and keep the native details behavior.
+      toggle.addEventListener('click', function () { if (!panel.open) logHint(); });
+      panel.addEventListener('toggle', function () {
+        if (panel.open) logHint();
+        toggle.textContent = panel.open ? 'Hide strategy hint' : 'Show a strategy hint';
+      });
+      if (steps.length > 1) {
+        var at = 1;
+        var more = el('button', { type: 'button', 'data-mp-hint-more': '', text: 'Show the next step' });
+        more.addEventListener('click', function () {
+          if (at >= steps.length) return;
+          logHint();
+          var next = steps[at++];
+          next.hidden = false;
+          more.hidden = at === steps.length;
+          next.focus();
+        });
+        panel.appendChild(more);
+      }
+      ctx.root.appendChild(panel);
+      var reveal = handle.reveal;
+      handle.reveal = function () {
+        panel.hidden = true;
+        if (typeof reveal === 'function') return reveal.apply(handle, arguments);
+      };
+      return handle;
+    };
+  }
+
 
   // The file. buildMathPracticePacket({ lesson, loader, title, labels, learner }) -> { html, manifest, sha256 }
   // labels: the file's words in another language (the loader's keys); the start screen's line is the
@@ -1094,6 +1134,8 @@
     } catch (_) {
       throw new Error('buildMathPracticePacket needs a plain JSON-serializable lesson');
     }
+    // Options supplied when exporting belong to this file, not the teacher's reusable lesson.
+    firstBlock = lesson.blocks[0];
     var title = text(o.title).replace(/\s+/g, ' ').trim().slice(0, 120);
     if (title) { lesson.title = title; lesson.revision = 'r' + fnv(JSON.stringify([lesson.title, lesson.blocks])); }
     if (o.repeatMissed === true && lesson.mode !== 'probe') lesson.repeatMissed = true;
@@ -1129,7 +1171,7 @@
       || (Array.isArray(firstBlock.items) && firstBlock.items.some(function (it) { return !!(it && Array.isArray(it.strategyHints) && it.strategyHints.length); })));
     if ((wantStories || wantHints) && Array.isArray(firstBlock.items)) {
       firstBlock.items.forEach(function (it, idx) {
-        if (!it || typeof it !== 'object') return;
+        if (!it || typeof it !== 'object' || it.allowExtended) return;
         if (wantStories && !it.wordStory) {
           var genStory = buildContextualWordProblem(it.word, (o.seed || 'mp') + ':' + idx);
           if (genStory) it.wordStory = genStory;
@@ -1139,6 +1181,14 @@
           if (genHints.length) it.strategyHints = genHints;
         }
       });
+    }
+    if (wantHints) {
+      if (!labels.done_summary) {
+        labels.done_summary = 'You solved {first} of {total} on your first try without a hint.';
+        if (labels.done_count == null) labels.done_count = 'You got {right} right!';
+      }
+      if (!labels.done_first_count) labels.done_first_count = '{first} right on your first try without a hint.';
+      if (!labels.done_retry) labels.done_retry = 'You got {retry} right with help or another try.';
     }
     var hasExtended = Array.isArray(firstBlock.items) && firstBlock.items.some(function (it) { return !!(it && it.allowExtended); });
     var wantVoice = o.deviceVoice === true || o.readAloud === true || lesson.deviceVoice === true || lesson.readAloud === true;
@@ -1159,33 +1209,16 @@
         '.mp-word-story-text{margin:0;font-size:1rem;font-weight:600}',
         '.mp-strategy-hint{margin:12px 0 0;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:start}',
         '.mp-strategy-hint summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}',
-        '.mp-strategy-steps{margin:6px 0 4px;padding-left:22px;display:grid;gap:6px;font-size:.96rem;line-height:1.45}',
+        '.mp-strategy-hint[hidden],.mp-strategy-hint [hidden]{display:none}',
+        '.mp-strategy-steps{margin:6px 0 10px;padding-inline-start:1.5em;display:grid;gap:10px;font-size:1rem;line-height:1.5;overflow-wrap:anywhere}',
+        '.mp-strategy-steps li:focus{outline:2px solid currentColor;outline-offset:3px}',
+        '.mp-strategy-hint button{min-height:44px;max-width:100%;white-space:normal}',
         '@media (forced-colors:active){.mp-word-story,.mp-strategy-hint{forced-color-adjust:none;border:2px solid Highlight}}',
       ].join('\n');
       if (currentRender) {
         var origRender = currentRender;
-        var wrappedRender = function (item, ctx) { return origRender(item, ctx); };
-        var wrappedSrc = 'function(item,ctx){'
-          + 'var ret=(' + origRender.toString() + ')(item,ctx);'
-          + 'if(ctx&&ctx.root&&ctx.el&&!(ctx.lesson&&ctx.lesson.mode==="probe")){'
-          + 'if(item&&item.wordStory){'
-          + 'var sc=ctx.el("div",{class:"mp-word-story","data-mp-word-story":"1",role:"note"},['
-          + 'ctx.el("span",{class:"mp-word-story-kicker",text:"Word problem"}), '
-          + 'ctx.el("p",{class:"mp-word-story-text",text:String(item.wordStory)})]);'
-          + 'if(ctx.root.firstChild){ctx.root.insertBefore(sc,ctx.root.firstChild);}else{ctx.root.appendChild(sc);}'
-          + '}'
-          + 'if(item&&Array.isArray(item.strategyHints)&&item.strategyHints.length){'
-          + 'var det=ctx.el("details",{class:"mp-strategy-hint","data-mp-strategy-hint":"1"});'
-          + 'det.appendChild(ctx.el("summary",{text:"Strategy hint (2 steps)"}));'
-          + 'var ol=ctx.el("ol",{class:"mp-strategy-steps"});'
-          + 'for(var si=0;si<item.strategyHints.length;si++){ol.appendChild(ctx.el("li",{text:String(item.strategyHints[si])}));}'
-          + 'det.appendChild(ol);'
-          + 'var logged=false;'
-          + 'det.addEventListener("toggle",function(){if(det.open&&!logged){logged=true;if(typeof ctx.support==="function")ctx.support("strategy_hint");}});'
-          + 'ctx.root.appendChild(det);'
-          + '}'
-          + '}'
-          + 'return ret;}';
+        var wrappedRender = mathPracticeHelpWrapper(origRender);
+        var wrappedSrc = '(' + mathPracticeHelpWrapper.toString() + ')(' + origRender.toString() + ')';
         wrappedRender.toString = function () { return wrappedSrc; };
         currentRender = wrappedRender;
       }

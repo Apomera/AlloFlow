@@ -1,0 +1,766 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Krik? Krak! — Haitian Creole & Caribbean Proverbs, Storytelling & Island Ecology",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 3–6 Haitian Creole & Caribbean cultural and linguistic UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "3rd–6th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Geography (honoring Haiti & Caribbean living languages, resilience & community teamwork); ACTFL World-Readiness Standards (100% phonetic Kreyòl Ayisyen orthography); CCSS ELA Proverbs & Oral Literature; NGSS Island & Coastal Ecosystems; UDL Guidelines 3.0",
+    "createdAt": "2027-01-01T01:32:08.004Z",
+    "updatedAt": "2027-01-01T01:32:08.004Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by a Haitian / Caribbean cultural broker or native Kreyòl Ayisyen translator. Before classroom or community distribution, confirm official IPN Kreyòl Ayisyen orthography (è, ò, nasal vowels), natural Grade 3–6 definitions, and respectful strengths-based framing.",
+      "requiredReviewers": [
+        "Haitian / Caribbean Cultural Broker & Community Educator",
+        "Native Haitian Creole (Kreyòl Ayisyen) Translator & Linguist"
+      ],
+      "verificationChecklist": [
+        "Confirm official Haitian Creole (Kreyòl Ayisyen) phonetic orthography (è, ò, an/en/on/oun, w/y) and natural Grade 3–6 definitions.",
+        "Verify joyful, strengths-based representation honoring Haiti’s history, Konbit cooperation, Krik? Krak! storytelling, art, and resilience (never deficit framing!).",
+        "Confirm accuracy of celebrated Kreyòl proverbs (\"Men anpil, chay pa lou\" and \"Dèyè mòn gen mòn\").",
+        "Review upcoming Haitian Folk-Art Gouache & Botanical Island artwork brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Celebrates Kreyòl Ayisyen (spoken by 12+ million people, including vibrant NYC/Brooklyn, Boston & Miami school communities!) — one of the world’s cleanest 100% phonetic spelling systems — alongside Krik? Krak! storytelling, Konbit teamwork, and Caribbean mountain-to-reef ecology!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Haitian Creole (Kreyòl Ayisyen) & Caribbean Oral Literature, Art & Ecology",
+    "languages": [
+      "English",
+      "Haitian Creole"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Vibrant Haitian Folk-Art Gouache & Cut-Metal Botanical Relief (tropical turquoise, hibiscus coral, mango gold, emerald palm, sunlit mountain violet, zero Creole or English text)",
+    "publicSchoolGuidance": "100% objective cultural, literary, linguistic, and ecological study aligned with NCSS C3 World Cultures, CCSS ELA Proverbs & Folklore, and NGSS Island Ecosystems — affirming a major living heritage language spoken across U.S. K–12 classrooms."
+  },
+  "sourceTopic": "Krik? Krak!: Haitian Creole & Caribbean Proverbs, Storytelling & Island Ecology",
+  "history": [
+    {
+      "id": "ht-directions",
+      "type": "directions",
+      "title": "Explore Kreyòl Phonetic Spelling, Krik? Krak! Stories & Konbit Teamwork",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\n**Krik?** — **Krak!** Across **Haiti** and Haitian diaspora communities from Brooklyn to Miami to Montreal, that joyful call-and-response opens an evening of witty proverbs, riddles, and stories in **Kreyòl Ayisyen (Haitian Creole)** — a proud, expressive national language spoken by more than **12 million people** with one of the cleanest **100% phonetic** spelling systems on Earth!\n\n1. Read or listen to **Krik? Krak! Phonetic Magic, Konbit Teamwork & Mountain Islands**.\n2. Explore **Haitian Creole (Kreyòl) Word Bank** — notice how every single letter sounds exactly as it is spelled (no silent letters!), and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword in Haitian Creole**!\n3. Keep **Three Kreyòl Treasures: Phonetic Spelling, Proverbs & Konbit** open as a visual decoder.\n4. Sort the proverbs, language clues, and ecology cards in **Sort Kreyòl Language, Storytelling & Community** and click **Why?**.\n5. Practice **Kreyòl Proverbs & Community Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Krik? Krak! Proverb & Island Ecology Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by a Haitian/Caribbean cultural broker and native Kreyòl Ayisyen translator before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "ht-goal-match",
+            "label": "Win Matching in Haitian Creole or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "ht-glossary"
+          },
+          {
+            "id": "ht-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "ht-glossary"
+          },
+          {
+            "id": "ht-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "ht-goal-proverb",
+            "label": "I explained how Kreyòl phonetic spelling works and unpacked one Haitian proverb",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ht-reading"
+          },
+          {
+            "resourceRef": "ht-glossary"
+          },
+          {
+            "resourceRef": "ht-anchor"
+          },
+          {
+            "resourceRef": "ht-sort"
+          },
+          {
+            "resourceRef": "ht-frames"
+          },
+          {
+            "resourceRef": "ht-memory"
+          },
+          {
+            "resourceRef": "ht-quiz"
+          },
+          {
+            "resourceRef": "ht-faq"
+          },
+          {
+            "resourceRef": "ht-challenge"
+          },
+          {
+            "resourceRef": "ht-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • Phonetic Kreyòl Ayisyen, proverbs & Konbit teamwork"
+    },
+    {
+      "id": "ht-reading",
+      "type": "simplified",
+      "title": "Krik? Krak! Phonetic Magic, Konbit Teamwork & Mountain Islands",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": "## Krik? Krak! Phonetic Magic, Konbit Teamwork & Mountain Islands\n\nWhen dusk settles over sunlit mountains (**Mòn**) and turquoise Caribbean bays (**Lanmè**), a Haitian storyteller calls out **\"Krik?\"** (*\"Are you ready for a story?\"*) and listeners shout back **\"Krak!\"** (*\"Yes — tell us!\"*) — echoing West African call-and-response storytelling (like Swahili *Hadithi, hadithi!* and Akan Ananse tales) reborn into a proud Caribbean literary tradition!\n\n### A Real, Complete, 100% Phonetic Language\n**Haitian Creole (*Kreyòl Ayisyen*)** is a full, rich official language spoken by over **12 million people** that grew out of creative contact between **West African languages** (including Fon, Ewe, Yoruba, and Kikongo), **French**, and Indigenous **Taíno** words — in fact, the very name **Ayiti (Haiti)** comes from the Indigenous Taíno word meaning **\"Land of High Mountains\"**! Unlike French or English, modern Kreyòl spelling is **100% phonetic**: every single letter you see is pronounced cleanly, with zero silent letters! Compare French *bonjour / merci / histoire* with crystal-clear Kreyòl **Bonjou**, **Mèsi**, and **Istwa**!\n\n### Konbit & Unforgettable Proverbs (Pwovèb)\nHaitian **Pwovèb** pack deep wisdom into rhythmic, unforgettable poetry:\n- **\"Men anpil, chay pa lou\"** — *\"Many hands make the load light\"* — captures the spirit of **Konbit**, traditional cooperative neighborhood teamwork where farmers, builders, and musicians pool energy together with drums and songs (just like East African *Harambee* and Irish *Meitheal*!).\n- **\"Dèyè mòn gen mòn\"** — *\"Beyond mountains, there are mountains\"* — celebrates perseverance, courage, and taking life’s big climbs step by steady step alongside trusted friends (**Zanmi**) and mutual **Respè**!",
+      "meta": "Grades 3–6 • Kreyòl phonetic spelling, proverbs & Caribbean ecology"
+    },
+    {
+      "id": "ht-glossary",
+      "type": "glossary",
+      "title": "Haitian Creole (Kreyòl Ayisyen) Word Bank",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": [
+        {
+          "term": "Bonjou (Good Morning / Welcome)",
+          "def": "A warm, polite daytime greeting honoring neighbors, elders, and classmates with friendliness and respect.",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "bohn-ZHOO",
+          "syllables": [
+            "bohn",
+            "zhoo"
+          ],
+          "stressedSyllable": 1,
+          "example": "Notice how Kreyòl spells Bonjou phonetically — dropping French’s silent \"r\" so every letter sounds clearly!",
+          "translations": {
+            "Haitian Creole": {
+              "term": "Bonjou",
+              "definition": "Yon bèl salitasyon lajounen ki montre respè, kè kontan ak bon akey.",
+              "transliteration": "bohn-ZHOO"
+            }
+          },
+          "etymology": "Clean phonetic Kreyòl counterpart of French bonjour — zero silent letters!"
+        },
+        {
+          "term": "Konbit (Cooperative Teamwork)",
+          "def": "Traditional Haitian neighborhood teamwork where families gather with drums, songs, and shared meals to plant fields, harvest crops, or build community projects together.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "kohn-BEET",
+          "syllables": [
+            "kohn",
+            "beet"
+          ],
+          "stressedSyllable": 1,
+          "example": "A lively Konbit puts the famous proverb \"Men anpil, chay pa lou\" (many hands make the load light) into joyful action!",
+          "translations": {
+            "Haitian Creole": {
+              "term": "Konbit",
+              "definition": "Travay kolektif kote vwazen ak fanmi mete tèt ansanm ak mizik pou reyalize yon gwo pwojè.",
+              "transliteration": "kohn-BEET"
+            }
+          },
+          "etymology": "Connects directly with East African Harambee, Irish Meitheal, and Andean Quechua Ayni!"
+        },
+        {
+          "term": "Pwovèb (Proverb)",
+          "def": "A brief, rhythmic Haitian folk saying packed with imagery, humor, and life wisdom — central to everyday speech and storytelling.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "pwoh-VEHB",
+          "syllables": [
+            "pwoh",
+            "vehb"
+          ],
+          "stressedSyllable": 1,
+          "example": "The grave accent on è in Pwovèb always tells the reader to say an open \"eh\" sound!",
+          "translations": {
+            "Haitian Creole": {
+              "term": "Pwovèb",
+              "definition": "Yon ti fraz kout ki chaje ak sajès, imaj ak leson lavi nan kilti ayisyen.",
+              "transliteration": "pwoh-VEHB"
+            }
+          },
+          "etymology": "Spot how Kreyòl writes exact spoken sounds (p-w-o-v-è-b) with complete clarity!"
+        },
+        {
+          "term": "Mèsi (Thank You)",
+          "def": "Warm everyday gratitude spoken to neighbors, teachers, elders, and friends (\"Mèsi anpil!\" = Thank you very much!).",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "meh-SEE",
+          "syllables": [
+            "meh",
+            "see"
+          ],
+          "stressedSyllable": 1,
+          "example": "Saying \"Mèsi anpil!\" warmly thanks a friend who lent a hand during a class project.",
+          "translations": {
+            "Haitian Creole": {
+              "term": "Mèsi",
+              "definition": "Mo rekonesans nou di ak tout kè nou lè yon moun ede nou oswa fè nou plezi.",
+              "transliteration": "meh-SEE"
+            }
+          },
+          "etymology": "Shows Kreyòl’s crisp phonetic spelling of è (\"eh\") and s (\"s\")!"
+        },
+        {
+          "term": "Lapè (Peace)",
+          "def": "Peace, calm harmony, and safe community well-being among neighbors and nations.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "lah-PEH",
+          "syllables": [
+            "lah",
+            "peh"
+          ],
+          "stressedSyllable": 1,
+          "example": "Compare Kreyòl Lapè with Spanish Paz, French Paix, and Ukrainian Myr across our global library!",
+          "translations": {
+            "Haitian Creole": {
+              "term": "Lapè",
+              "definition": "Trankilite, amoni ak bon antant ant moun, fanmi ak nasyon.",
+              "transliteration": "lah-PEH"
+            }
+          },
+          "etymology": "Just 4 phonetic letters — L-a-p-è — zero silent letters to guess!"
+        },
+        {
+          "term": "Lanmè (Ocean & Coral Sea)",
+          "def": "The shimmering Caribbean Sea surrounding Haiti’s coastlines, mangrove nurseries, fishing boats, and vibrant coral reefs.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "lahn-MEH",
+          "syllables": [
+            "lahn",
+            "meh"
+          ],
+          "stressedSyllable": 1,
+          "example": "Healthy coastal mangroves protect Haiti’s Lanmè coral reefs and young fish from storm runoff.",
+          "translations": {
+            "Haitian Creole": {
+              "term": "Lanmè",
+              "definition": "Gwo dlo ble Karayib la ki antoure zile a epi ki abrite pwason ak resif koray.",
+              "transliteration": "lahn-MEH"
+            }
+          },
+          "etymology": "Notice how Kreyòl fuses the historic article smoothly into one natural root word (Lanmè)!"
+        },
+        {
+          "term": "Zanmi (Friend)",
+          "def": "A trusted friend, buddy, or supportive community partner who walks beside you in good times and tough climbs.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "zahn-MEE",
+          "syllables": [
+            "zahn",
+            "mee"
+          ],
+          "stressedSyllable": 1,
+          "example": "Having a loyal Zanmi turns hard work into laughter and song.",
+          "translations": {
+            "Haitian Creole": {
+              "term": "Zanmi",
+              "definition": "Yon moun ou gen konfyans nan li, ki ede w epi pataje lajwa avèk ou.",
+              "transliteration": "zahn-MEE"
+            }
+          },
+          "etymology": "Born from spoken liaison in French les amis (\"the friends\") — capturing the living Z-sound right at the front!"
+        },
+        {
+          "term": "Istwa (Story / History)",
+          "def": "A vivid oral story, Krik? Krak! folktale, or community history passed down through voices, music, and books.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ee-STWAH",
+          "syllables": [
+            "ee",
+            "stwah"
+          ],
+          "stressedSyllable": 1,
+          "example": "When the storyteller asks \"Krik?\", everyone shouts \"Krak!\" to welcome a brand-new Istwa!",
+          "translations": {
+            "Haitian Creole": {
+              "term": "Istwa",
+              "definition": "Yon kont, yon lejann oswa memwa istorik moun rakonte ak pasyon nan kominote a.",
+              "transliteration": "ee-STWAH"
+            }
+          },
+          "etymology": "Compare silent-H French histoire (8 letters!) with 100% phonetic Kreyòl Istwa (5 crystal-clear letters)!"
+        },
+        {
+          "term": "Mòn (Mountain)",
+          "def": "The lush green mountains that gave Haiti its Indigenous Taíno name Ayiti (\"Land of High Mountains\") — inspiring the famous proverb \"Dèyè mòn gen mòn.\"",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "mohn",
+          "syllables": [
+            "mohn"
+          ],
+          "stressedSyllable": 0,
+          "example": "The proverb \"Dèyè mòn gen mòn\" (\"Beyond mountains, there are mountains\") honors steady courage and perseverance.",
+          "translations": {
+            "Haitian Creole": {
+              "term": "Mòn",
+              "definition": "Gwo mòn vèt ki bay Ayiti non orijinal li epi ki enspire pwovèb sou kouraj ak pèseverans.",
+              "transliteration": "mohn"
+            }
+          },
+          "etymology": "Ayiti comes from Indigenous Taíno (\"Land of High Mountains\"), honoring Caribbean roots!",
+          "roots": [
+            {
+              "root": "Ayiti (Taíno)",
+              "lang": "Taíno → Kreyòl",
+              "meaning": "Land of High Mountains"
+            }
+          ]
+        },
+        {
+          "term": "Respè (Respect & Dignity)",
+          "def": "Deep respect, courtesy, and honoring the dignity of elders, classmates, and neighbors.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "rehs-PEH",
+          "syllables": [
+            "rehs",
+            "peh"
+          ],
+          "stressedSyllable": 1,
+          "example": "Listening closely with Respè makes every classroom feel welcoming and fair.",
+          "translations": {
+            "Haitian Creole": {
+              "term": "Respè",
+              "definition": "Konsiderasyon, politès ak valè nou bay chak moun nan fanmi an ak lekòl la.",
+              "transliteration": "rehs-PEH"
+            }
+          },
+          "etymology": "Just like Swahili Heshima and Hebrew Kavod, Respè anchors community dignity!"
+        }
+      ],
+      "meta": "10 concepts • English & 100% phonetic Haitian Creole (Kreyòl Ayisyen)"
+    },
+    {
+      "id": "ht-anchor",
+      "type": "anchor-chart",
+      "title": "Three Kreyòl Treasures: Phonetic Spelling, Proverbs & Konbit",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "title": "Three Kreyòl Treasures: Phonetic Spelling, Proverbs & Konbit",
+        "layout": "columns",
+        "sections": [
+          {
+            "label": "1. 100% PHONETIC SPELLING",
+            "bullets": [
+              "Zero silent letters! Every letter matches one steady sound (Bonjou, Mèsi, Istwa, Lapè)",
+              "Grave accents mark open vowels clearly: è = \"eh\" (Pwovèb, Mèsi), ò = \"aw/oh\" (Mòn, Kreyòl)"
+            ]
+          },
+          {
+            "label": "2. KRIK? KRAK! & PROVERBS (PWOVÈB)",
+            "bullets": [
+              "\"Men anpil, chay pa lou\" = Many hands make the load light (Konbit teamwork!)",
+              "\"Dèyè mòn gen mòn\" = Beyond mountains, there are mountains (steady perseverance!)"
+            ]
+          },
+          {
+            "label": "3. CARIBBEAN & AFRICAN ROOTS",
+            "bullets": [
+              "Blends West African grammar/storytelling, French vocabulary & Indigenous Taíno (Ayiti = High Mountains!)",
+              "Spoken by 12+ million people in Haiti and vibrant U.S. & global diaspora communities"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Kreyòl phonetics, proverbs & island heritage"
+    },
+    {
+      "id": "ht-sort",
+      "type": "concept-sort",
+      "title": "Sort Kreyòl Language, Storytelling & Community (Haiti & Caribbean)",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "categories": [
+          {
+            "id": "ht-cat-lang",
+            "label": "100% Phonetic Kreyòl Linguistics",
+            "color": "bg-indigo-500"
+          },
+          {
+            "id": "ht-cat-story",
+            "label": "Krik? Krak! Stories & Proverbs",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "ht-cat-comm",
+            "label": "Konbit Teamwork & Island Ecology",
+            "color": "bg-emerald-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "ht-s1",
+            "content": "Spelling Istwa (\"story\") and Mèsi (\"thank you\") with zero silent letters so every sound matches.",
+            "categoryId": "ht-cat-lang",
+            "explanation": "Kreyòl Ayisyen uses an official 100% phonetic orthography where every letter is pronounced."
+          },
+          {
+            "id": "ht-s2",
+            "content": "Using grave accents è (Pwovèb, Lapè) and ò (Mòn) to mark crisp open vowel sounds.",
+            "categoryId": "ht-cat-lang",
+            "explanation": "Accents in Kreyòl remove guesswork so learners read smoothly right away."
+          },
+          {
+            "id": "ht-s3",
+            "content": "Spotting how spoken liaison turned \"les amis\" into the crisp Kreyòl word Zanmi (\"friend\").",
+            "categoryId": "ht-cat-lang",
+            "explanation": "Zanmi preserves the natural spoken Z-sound right at the start of the word!"
+          },
+          {
+            "id": "ht-s4",
+            "content": "Calling out \"Krik?\" so everyone answers \"Krak!\" to welcome an evening folktale (Istwa).",
+            "categoryId": "ht-cat-story",
+            "explanation": "Krik? Krak! invites listeners into active call-and-response storytelling."
+          },
+          {
+            "id": "ht-s5",
+            "content": "Sharing the proverb \"Dèyè mòn gen mòn\" (\"Beyond mountains, there are mountains\") to encourage perseverance.",
+            "categoryId": "ht-cat-story",
+            "explanation": "Haitian pwovèb turn island geography into poetic courage and wisdom."
+          },
+          {
+            "id": "ht-s6",
+            "content": "Honoring Haiti’s Indigenous Taíno name Ayiti (\"Land of High Mountains\") in stories and greetings.",
+            "categoryId": "ht-cat-story",
+            "explanation": "Ayiti preserves Taíno linguistic heritage right inside the country’s name."
+          },
+          {
+            "id": "ht-s7",
+            "content": "Neighbors teaming up with drums, songs, and shared food to harvest a field together (Konbit).",
+            "categoryId": "ht-cat-comm",
+            "explanation": "Konbit brings \"Men anpil, chay pa lou\" (many hands make the load light) to life!"
+          },
+          {
+            "id": "ht-s8",
+            "content": "Protecting green mountain trees (Mòn) and coastal mangroves so coral reefs thrive in the Lanmè.",
+            "categoryId": "ht-cat-comm",
+            "explanation": "Mountain forests prevent erosion and keep Caribbean coral seas clear and healthy."
+          },
+          {
+            "id": "ht-s9",
+            "content": "Greeting neighbors warmly with Bonjou and practicing Respè and Lapè at school and home.",
+            "categoryId": "ht-cat-comm",
+            "explanation": "Warm greetings, respect, and peace sustain joyful Haitian communities."
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "ht-frames",
+      "type": "sentence-frames",
+      "title": "Kreyòl Proverbs & Community Talk Frames",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "Reading Kreyòl Ayisyen feels super clear because ____ — for example, compare ____ with ____.",
+            "studyKey": "kreyol-phonetic"
+          },
+          {
+            "text": "The Haitian proverb \"Men anpil, chay pa lou\" connects directly to a ____ because ____.",
+            "studyKey": "konbit-proverb"
+          },
+          {
+            "text": "Haitian Konbit reminds me of ____ from another culture because both ____.",
+            "studyKey": "global-teamwork"
+          },
+          {
+            "text": "Protecting trees on Haiti’s mountains (Mòn) helps the Caribbean Sea (Lanmè) stay healthy by ____.",
+            "studyKey": "island-ecology"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Global Literacy Scholar |\n|---|---|---|---|\n| Linguistic Respect | Names Kreyòl | Explains 100% phonetic Kreyòl spelling accurately | Connects West African, French & Taíno roots accurately |\n| Proverb & Teamwork | Repeats 1 proverb | Explains proverb meaning & Konbit teamwork clearly | Bridges Konbit to global traditions (Harambee/Meitheal) and island ecology |"
+      },
+      "meta": "4 Grades 3–6 Kreyòl literacy talk frames"
+    },
+    {
+      "id": "ht-memory",
+      "type": "memory-aid",
+      "title": "Remember Krik? Krak!, Konbit & Phonetic Kreyòl",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Krik? Krak!, Konbit & Phonetic Kreyòl",
+        "instructions": "Two joyful hooks for remembering Haitian proverbs and 100% phonetic spelling!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Kreyòl Ayisyen is 100% phonetic with zero silent letters. \"Men anpil, chay pa lou\" celebrates Konbit teamwork, and \"Dèyè mòn gen mòn\" honors perseverance.",
+        "lessonRef": {
+          "resourceId": "ht-reading",
+          "title": "Krik? Krak! Phonetic Magic, Konbit Teamwork & Mountain Islands"
+        },
+        "cards": [
+          {
+            "id": "ht-ma-sound",
+            "target": "Reading Kreyòl effortlessly: zero silent letters!",
+            "essentialFacts": [
+              "Every letter in Kreyòl is pronounced cleanly.",
+              "è = \"eh\" (Mèsi, Lapè); ò = \"oh/aw\" (Mòn)."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Look at French histoire (3 silent/tricky spots!) vs. Kreyòl Istwa — what you SEE is 100% what you SAY!",
+            "mapping": "Knowing that Kreyòl never hides silent letters builds instant decoding confidence.",
+            "scaffoldStarter": "In Kreyòl Ayisyen, the word ____ is super easy to decode because ____!",
+            "scaffoldSteps": [
+              "Say Bonjou, Mèsi, Lapè, and Istwa aloud.",
+              "Try Word Scramble in Haitian Creole mode!"
+            ],
+            "coachPrompts": [
+              "Why do learners and linguists admire 100% phonetic writing systems?"
+            ],
+            "studentPrompt": "Compare one Kreyòl word with its French or English cousin to spot the phonetic shortcut.",
+            "reasoningPrompt": "Why is recognizing Haitian Creole as a full, official language so important in multilingual schools?",
+            "hookFact": {
+              "text": "Modern Haitian Creole (Kreyòl Ayisyen) spelling is 100% phonetic with zero silent letters.",
+              "sourceTitle": "Krik? Krak! Phonetic Magic, Konbit Teamwork & Mountain Islands"
+            }
+          },
+          {
+            "id": "ht-ma-konbit",
+            "target": "Connecting Konbit teamwork & the two iconic Haitian proverbs",
+            "essentialFacts": [
+              "\"Men anpil, chay pa lou\" = Many hands make the load light (Konbit!).",
+              "\"Dèyè mòn gen mòn\" = Beyond mountains, there are mountains."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "K-M-L: Konbit (many hands together!), Mòn (high mountains of Ayiti!), Lanmè (bright Caribbean sea)!",
+            "mapping": "Linking proverbs to concrete island geography and teamwork makes every term vivid.",
+            "scaffoldStarter": "The proverb \"Men anpil, chay pa lou\" celebrates ____, while \"Dèyè mòn gen mòn\" reminds us of ____!",
+            "scaffoldSteps": [
+              "Act out \"Krik?\" → \"Krak!\" with a partner before sharing a proverb.",
+              "Connect Konbit to Harambee (Swahili) or Meitheal (Irish)!"
+            ],
+            "coachPrompts": [
+              "When have \"many hands\" made a big classroom or family job feel light and fun?"
+            ],
+            "studentPrompt": "Write your own encouraging proverb inspired by nature where you live!",
+            "reasoningPrompt": "Why do cultures on different continents invent almost identical cooperative-teamwork traditions (Konbit, Harambee, Meitheal, Ayni)?",
+            "hookFact": {
+              "text": "Konbit puts the Haitian proverb \"Men anpil, chay pa lou\" (many hands make the load light) into community action.",
+              "sourceTitle": "Krik? Krak! Phonetic Magic, Konbit Teamwork & Mountain Islands"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • 2 UDL Kreyòl memory cues"
+    },
+    {
+      "id": "ht-quiz",
+      "type": "quiz",
+      "title": "Haitian Creole & Caribbean Heritage Check-In",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "What makes modern official Haitian Creole (Kreyòl Ayisyen) spelling especially friendly for young readers?",
+            "options": [
+              "Every word must be spelled backward from right to left",
+              "It is 100% phonetic with zero silent letters, so every letter matches one consistent sound",
+              "It omits all vowels completely and expects readers to guess them",
+              "It uses four different silent endings on every single verb"
+            ],
+            "correctAnswer": "It is 100% phonetic with zero silent letters, so every letter matches one consistent sound",
+            "conceptLabel": "Phonetic Kreyòl orthography",
+            "studyKey": "kreyol-phonetic",
+            "optionFeedback": [
+              "Kreyòl Ayisyen reads left-to-right in the Latin alphabet with clear grave accents (è, ò).",
+              "Yes! Words like Bonjou, Mèsi, Lapè, and Istwa spell every spoken sound cleanly!",
+              "Kreyòl spells every vowel explicitly.",
+              "Kreyòl eliminates silent letters completely for crystal-clear reading!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which traditional Haitian community practice brings the proverb \"Men anpil, chay pa lou\" (\"Many hands make the load light\") to life?",
+            "options": [
+              "Painting floating mineral pigments onto a tray of thickened water",
+              "Tracking winter solstice sunrise inside a stone chamber",
+              "A Konbit — neighbors gathering with drums, songs, and teamwork to farm or build together",
+              "Folding square sheets of paper into delicate cranes without glue"
+            ],
+            "correctAnswer": "A Konbit — neighbors gathering with drums, songs, and teamwork to farm or build together",
+            "conceptLabel": "Konbit cooperative teamwork",
+            "studyKey": "konbit-proverb",
+            "optionFeedback": [
+              "Painting on thickened water is Turkish Ebru marbling.",
+              "Winter solstice chambers come from Celtic Newgrange.",
+              "Yes! A Konbit turns big neighborhood projects into joyful musical teamwork!",
+              "Folding paper cranes without glue is Japanese Origami."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What does Haiti’s Indigenous Taíno name Ayiti literally mean?",
+            "options": [
+              "Valley of Seven Golden Rivers",
+              "Island of Endless Winter Snow",
+              "Harbor of Painted Wooden Lanterns",
+              "Land of High Mountains"
+            ],
+            "correctAnswer": "Land of High Mountains",
+            "conceptLabel": "Taíno origin of Ayiti",
+            "studyKey": "island-ecology",
+            "optionFeedback": [
+              "Ayiti honors Haiti’s dramatic lush mountain ridges (Mòn)!",
+              "Haiti has a warm tropical Caribbean climate.",
+              "Lantern harbors connect to East Asian festivals.",
+              "Yes! Ayiti is the Indigenous Taíno name meaning \"Land of High Mountains\"!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "How does a traditional Haitian storyteller invite listeners to participate at the start of an Istwa (story)?",
+            "options": [
+              "By calling out \"Krik?\" so the audience joyfully answers back \"Krak!\"",
+              "By blowing a quiet brass whistle three times in total silence",
+              "By handing out written multiple-choice sheets before speaking",
+              "By turning their back to the circle and whispering into a clay jar"
+            ],
+            "correctAnswer": "By calling out \"Krik?\" so the audience joyfully answers back \"Krak!\"",
+            "conceptLabel": "Krik? Krak! call-and-response",
+            "studyKey": "konbit-proverb",
+            "optionFeedback": [
+              "Yes! \"Krik?\" → \"Krak!\" turns storytelling into an interactive community celebration!",
+              "Krik? Krak! is a lively spoken call-and-response.",
+              "Storytelling thrives on joyful live voices and listening together.",
+              "Haitian storytellers engage their circle warmly face-to-face!"
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "How do Haiti’s Konbit, East Africa’s Harambee, Ireland’s Meitheal, and the Andes’ Ayni all celebrate the exact same human superpower? How could you run a mini \"Konbit\" in your class or neighborhood?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • CCSS ELA & NCSS C3 check"
+    },
+    {
+      "id": "ht-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Haitian Creole & Caribbean Heritage",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": [
+        {
+          "question": "Is Haitian Creole just \"broken French\"?",
+          "answer": "Absolutely NOT! Linguists recognize Kreyòl Ayisyen as a complete, rule-governed, expressive official language with its own grammar (deeply shaped by West African languages), rich literature, poetry, and 100% phonetic orthography spoken by over 12 million people!"
+        },
+        {
+          "question": "Why does Kreyòl Ayisyen connect so closely to West African traditions?",
+          "answer": "Haitian ancestors carried West African grammatical patterns, rhythmic drumming, Konbit community solidarity, and call-and-response storytelling across the Atlantic — weaving them into a proud new Caribbean nation and language."
+        },
+        {
+          "question": "Where in the United States is Haitian Creole widely spoken?",
+          "answer": "Kreyòl Ayisyen is one of the top community and school languages in New York City (especially Brooklyn!), South Florida, Boston, New Jersey, and beyond — making Kreyòl UDL tools a wonderful bridge for families!"
+        }
+      ],
+      "meta": "3 Haitian Creole linguistics & heritage FAQs"
+    },
+    {
+      "id": "ht-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Krik? Krak! Proverb & Island Ecology\" Folk-Art Card",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Krik? Krak! Proverb & Island Ecology\" Folk-Art Card",
+        "instructions": "Create a bright tropical folk-art card illustrating ONE Haitian proverb (\"Men anpil, chay pa lou\" OR \"Dèyè mòn gen mòn\") alongside 2 accurately spelled phonetic Kreyòl terms and a mountain-to-reef stewardship connection.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Pairing phonetic Kreyòl spelling, proverb interpretation, and island ecology celebrates Haiti’s language and landscape with strengths-based joy.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school is adding a Caribbean Languages & Oral Literature display to its library wall.",
+          "role": "Caribbean Literature & Ecology Illustrator",
+          "audience": "Grades 3–6 classmates and families",
+          "drivingQuestion": "How do Haitian proverbs, phonetic Kreyòl spelling, and Konbit teamwork inspire courage and care for island ecosystems?",
+          "seedDirection": "Paint bright hibiscus, mountain ridges (Mòn), and coral sea (Lanmè), feature 1 Kreyòl proverb + translation, include 2 phonetic Kreyòl words, and add a 1-sentence teamwork or reef-care takeaway.",
+          "lockedLessonFacts": [
+            "Haitian Creole (Kreyòl Ayisyen) is a full official language with 100% phonetic spelling and zero silent letters.",
+            "\"Men anpil, chay pa lou\" celebrates Konbit cooperative teamwork; \"Dèyè mòn gen mòn\" celebrates perseverance.",
+            "Ayiti comes from the Indigenous Taíno word meaning \"Land of High Mountains.\""
+          ],
+          "openQuestions": [
+            "Which Kreyòl word’s phonetic spelling made you smile?",
+            "How does caring for mountain trees protect the coral sea below?"
+          ],
+          "stakeholders": [
+            "Students exploring world literature and island ecosystems",
+            "Haitian and Caribbean heritage families"
+          ],
+          "criteria": [
+            "Accurate phonetic Kreyòl spelling (including è / ò)",
+            "Explains 1 Haitian proverb accurately",
+            "Uses vibrant, joyful strengths-based framing"
+          ],
+          "constraints": [
+            "One card, comic strip, or 60-second Krik? Krak! audio recording"
+          ],
+          "deliverable": "One \"Krik? Krak! Proverb & Island Ecology\" Folk-Art Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 4th grader featured \"Men anpil, chay pa lou\" alongside Konbit and Mòn.",
+            "move": "They illustrated neighbors planting mango saplings up a sunlit hillside together while drums played, labeling Konbit (teamwork) and Mòn (mountain) and explaining how tree roots protect the Lanmè reef below.",
+            "whyItHelps": "Classmates experience Haitian joy, ecology, and phonetic language pride together."
+          },
+          "frameStarter": "Krik? Krak! The Haitian proverb ____ teaches ____ and connects to the Kreyòl word ____.",
+          "frameChoices": [
+            "Konbit",
+            "Mòn",
+            "Zanmi"
+          ],
+          "coachPrompts": [
+            "Did you check the grave accent on è or ò?",
+            "Did you celebrate Haiti’s language and community with strengths-based respect?"
+          ]
+        },
+        "coachHint": "1 Kreyòl proverb + 2 phonetic Kreyòl words (check è/ò!) + bright island mountain-to-sea art!",
+        "sourceExcerpt": "Kreyòl Ayisyen is a vibrant, 100% phonetic language celebrating Konbit teamwork, Krik? Krak! storytelling, and mountain-to-sea resilience.",
+        "lessonRef": {
+          "resourceId": "ht-reading",
+          "title": "Krik? Krak! Phonetic Magic, Konbit Teamwork & Mountain Islands"
+        }
+      },
+      "meta": "Grades 3–6 • Kreyòl proverb & ecology challenge"
+    },
+    {
+      "id": "ht-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 Haitian Creole & Caribbean UDL Guide",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Haitian / Caribbean Cultural Broker; Native Haitian Creole (Kreyòl Ayisyen) Translator**.\n> **Before classroom use, confirm:**\n> - Verify official IPN Kreyòl Ayisyen orthography (è, ò, nasal vowels) and natural definitions.\n> - Confirm joyful, strengths-based cultural framing and proverb accuracy.\n> - Review upcoming Haitian Folk-Art Gouache artwork brief before generating illustrations.\n\n## Educator Guide — Haitian Creole & Caribbean Heritage (Grades 3–6)\n\n- **Home-language affirmation:** In cities with large Haitian communities (including Brooklyn/NYC, Boston, and Miami), showcasing Kreyòl Ayisyen’s 100% phonetic brilliance affirms students’ home language as rigorous, joyful literature!",
+      "meta": "NCSS C3 + Haitian Creole UDL teacher note"
+    }
+  ]
+}

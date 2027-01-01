@@ -75,8 +75,8 @@
     },
     "brf": {
       "file": "06_BRAILLE_GRADE1.brf",
-      "bytes": 17060,
-      "sha256": "5921243764af0ac69a9748c7f54491f330c4cfec9d809f98d6616445d369c969",
+      "bytes": 16270,
+      "sha256": "9d7b7c1010677364f518b6f226279d14bc558d707bb923684ab55d6c505b297a",
       "standard": "UEB-Grade-1",
       "engine": "fallback-nabcc",
       "droppedCharacters": 4,

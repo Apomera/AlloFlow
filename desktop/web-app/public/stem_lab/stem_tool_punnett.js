@@ -3047,7 +3047,8 @@ window.StemLab = window.StemLab || {
   }
 
   // Rendered Biological SVG Phenotype Cards (Peas, Snapdragon Petals, Labrador Coats, Blood Agglutination Wells)
-  function punBioPhenotypeCards(h, hc) {
+  function punBioPhenotypeCards(h, hc, trFn) {
+    var __alloT = typeof trFn === 'function' ? trFn : function (k, fb) { return fb != null ? fb : k; };
     var bg = hc ? '#000000' : '#ffffff';
     var bd = hc ? '#ffff00' : '#e2e8f0';
     var ink = hc ? '#ffffff' : '#1e293b';
@@ -3055,7 +3056,7 @@ window.StemLab = window.StemLab || {
     var cardStyle = { background: bg, border: '1px solid ' + bd, borderRadius: 10, padding: 8, textAlign: 'center' };
     return h('div', { 'data-pn-bio-cards': 'true', className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3' },
       h('div', { style: cardStyle },
-        h('svg', { viewBox: '0 0 96 54', width: '100%', height: 54, role: 'img', 'aria-label': 'Mendelian peas: round yellow dominant versus wrinkled green recessive' },
+        h('svg', { viewBox: '0 0 96 54', width: '100%', height: 54, role: 'img', 'aria-label': __alloT('stem.punnett.bio_peas_aria', 'Mendelian peas: round yellow dominant versus wrinkled green recessive') },
           h('path', { d: 'M8 34 Q48 12 88 30 Q68 48 22 44 Z', fill: '#15803d', stroke: '#14532d', strokeWidth: 1.5 }),
           h('circle', { cx: 30, cy: 31, r: 9, fill: '#facc15', stroke: '#a16207', strokeWidth: 1.4 }),
           h('circle', { cx: 27, cy: 28, r: 2.3, fill: '#fef9c3' }),
@@ -3065,7 +3066,7 @@ window.StemLab = window.StemLab || {
         h('div', { style: { fontSize: 10, color: sub } }, 'R_Y_ vs rryy')
       ),
       h('div', { style: cardStyle },
-        h('svg', { viewBox: '0 0 96 54', width: '100%', height: 54, role: 'img', 'aria-label': 'Snapdragon incomplete dominance petals: red RR, pink Rr, white rr' },
+        h('svg', { viewBox: '0 0 96 54', width: '100%', height: 54, role: 'img', 'aria-label': __alloT('stem.punnett.bio_snapdragon_aria', 'Snapdragon incomplete dominance petals: red RR, pink Rr, white rr') },
           [{ cx: 22, c: '#dc2626' }, { cx: 48, c: '#f472b6' }, { cx: 74, c: '#f8fafc' }].map(function(fl, i) {
             return h('g', { key: i },
               h('ellipse', { cx: fl.cx - 5, cy: 24, rx: 6, ry: 10, fill: fl.c, stroke: '#9f1239', strokeWidth: 1 }),
@@ -3079,7 +3080,7 @@ window.StemLab = window.StemLab || {
         h('div', { style: { fontSize: 10, color: sub } }, 'RR \u00B7 Rr \u00B7 rr')
       ),
       h('div', { style: cardStyle },
-        h('svg', { viewBox: '0 0 96 54', width: '100%', height: 54, role: 'img', 'aria-label': 'Labrador coat epistasis: black B_E_, chocolate bbE_, golden __ee' },
+        h('svg', { viewBox: '0 0 96 54', width: '100%', height: 54, role: 'img', 'aria-label': __alloT('stem.punnett.bio_labrador_aria', 'Labrador coat epistasis: black B_E_, chocolate bbE_, golden __ee') },
           [{ cx: 22, c: '#1e293b' }, { cx: 48, c: '#78350f' }, { cx: 74, c: '#eab308' }].map(function(dog, i) {
             return h('g', { key: i },
               h('ellipse', { cx: dog.cx - 8, cy: 27, rx: 4, ry: 9, fill: dog.c }),
@@ -3095,7 +3096,7 @@ window.StemLab = window.StemLab || {
         h('div', { style: { fontSize: 10, color: sub } }, 'B_E_ \u00B7 bbE_ \u00B7 ee')
       ),
       h('div', { style: cardStyle },
-        h('svg', { viewBox: '0 0 96 54', width: '100%', height: 54, role: 'img', 'aria-label': 'Blood type agglutination assay wells showing clumped anti-A and smooth anti-B wells' },
+        h('svg', { viewBox: '0 0 96 54', width: '100%', height: 54, role: 'img', 'aria-label': __alloT('stem.punnett.bio_blood_wells_aria', 'Blood type agglutination assay wells showing clumped anti-A and smooth anti-B wells') },
           h('circle', { cx: 30, cy: 27, r: 16, fill: '#fee2e2', stroke: '#991b1b', strokeWidth: 1.5 }),
           h('circle', { cx: 25, cy: 23, r: 3.2, fill: '#b91c1c' }),
           h('circle', { cx: 34, cy: 25, r: 3.6, fill: '#991b1b' }),
@@ -5944,7 +5945,7 @@ window.StemLab = window.StemLab || {
               ),
 
               // Biological SVG Phenotype Reference Cards (Peas, Snapdragons, Labradors, Blood Wells)
-              punBioPhenotypeCards(h, isContrastNow),
+              punBioPhenotypeCards(h, isContrastNow, __alloT),
 
               // Chance: offspring drawn from the square above (replaces the old static segregation strip)
               punSimPanel(h, crossSim),
@@ -6005,7 +6006,7 @@ window.StemLab = window.StemLab || {
                       h('input', { id: 'pun-poly-loci', type: 'range', min: 3, max: 6, step: 1, value: polyLoci, onChange: function(e) { upd('_polyLoci', parseInt(e.target.value, 10)); }, className: 'w-full' }),
                       h('label', { htmlFor: 'pun-poly-env', className: 'block text-[0.6875rem] font-bold text-slate-700 mt-1' }, 'Environment Noise \u03C3_E = ' + polyEnv.toFixed(2) + ' \u2022 H\u00B2 = ' + Math.round(polyRes.heritabilityH2 * 100) + '%'),
                       h('input', { id: 'pun-poly-env', type: 'range', min: 0, max: 2.0, step: 0.1, value: polyEnv, onChange: function(e) { upd('_polyEnv', parseFloat(e.target.value)); }, className: 'w-full' }),
-                      h('svg', { viewBox: '0 0 180 62', width: '100%', height: 62, role: 'img', 'aria-label': 'Polygenic trait binomial to Gaussian histogram for ' + polyLoci + ' loci with heritability ' + Math.round(polyRes.heritabilityH2 * 100) + ' percent', className: 'mt-1 bg-white rounded border border-emerald-200' },
+                      h('svg', { viewBox: '0 0 180 62', width: '100%', height: 62, role: 'img', 'aria-label': __alloT('stem.punnett.polygenic_histogram_aria', 'Polygenic trait binomial to Gaussian histogram for {loci} loci with heritability {heritability} percent').replace('{loci}', String(polyLoci)).replace('{heritability}', String(Math.round(polyRes.heritabilityH2 * 100))), className: 'mt-1 bg-white rounded border border-emerald-200' },
                         polyRes.bins.map(function(bn, bi) {
                           var bh = Math.max(2, (bn.prob / maxBinProb) * 48);
                           return h('rect', { key: bi, x: 4 + bi * 11.4, y: 56 - bh, width: 9.5, height: bh, rx: 1.5, fill: '#059669' });

@@ -19,12 +19,13 @@ header p{max-width:71ch}
 #setup{min-width:0}
 label{display:block;font-weight:700;margin:1rem 0 .35rem}
 label:first-child{margin-top:0}
-input,select,button{display:block;width:100%;min-height:48px;padding:.7rem .8rem;font:inherit;color:inherit;border:1px solid #537773;border-radius:.65rem;background:white}
+input,select,textarea,button{display:block;width:100%;min-height:48px;padding:.7rem .8rem;font:inherit;color:inherit;border:1px solid #537773;border-radius:.65rem;background:white}
+textarea{resize:vertical;min-height:4.2rem;line-height:1.4}
 select,button{cursor:pointer}
 button{margin:.8rem 0 .6rem;background:var(--green);color:white;border:none;font-weight:700;display:flex;justify-content:center;align-items:center;gap:.7rem}
 button svg{width:1.5rem;height:1.5rem}
 button:disabled{color:#3b535b;background:#dce4e1;cursor:default}
-:is(input,select,button):focus-visible{outline:3px solid #145bc2;outline-offset:3px}
+:is(input,select,textarea,button,summary):focus-visible{outline:3px solid #145bc2;outline-offset:3px}
 [aria-invalid=true]{border:2px solid #982a0b}
 #status{color:#006159;font-size:.94rem;margin:.4rem 0}
 #status.warning{color:#8a2b0d;font-weight:650}
@@ -48,6 +49,52 @@ button:disabled{color:#3b535b;background:#dce4e1;cursor:default}
 }
 @media(forced-colors:active){#starter-langs label:has(:checked){outline:2px solid Highlight}}
 #sheet{min-width:0;align-self:start}
+#preview-pane{min-width:0;display:grid;gap:1.1rem;align-content:start}
+.goal-pill{display:inline-flex;align-items:center;gap:.3rem;padding:.2em .58em;border-radius:.4rem;background:#f9f2de;color:#58380d;border:1px solid #c9a66b;font-weight:700;font-size:.9rem}
+.goal-pill svg{width:1.05rem;height:1.05rem;flex:none}
+#handout-extras{margin:.9rem 0 .5rem;padding:.75rem;border:1px solid #8bb3aa;border-radius:.75rem;background:white}
+#handout-extras legend{font-weight:700;color:var(--green);padding:0 .35rem}
+.toggle-row{display:flex;align-items:center;gap:.55rem;min-height:48px;margin:.35rem 0;padding:.45rem .65rem;border:1px solid #aac9bf;border-radius:.6rem;background:#f8fbf9;font-weight:600;font-size:.95rem;cursor:pointer}
+.toggle-row:has(:checked){border:2px solid var(--green);background:#e5f4ea;color:#004f48}
+.toggle-row input[type=checkbox]{width:1.25rem;height:1.25rem;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--green);cursor:pointer}
+.sub-field{margin:.55rem 0 .25rem}
+.sub-field label{margin:.4rem 0 .25rem;font-size:.92rem}
+#waitlist-customize{margin:.6rem 0 .25rem;border:1px solid #aac9bf;border-radius:.65rem;background:#f8fbf9;padding:0 .75rem}
+#waitlist-customize summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:#004f48;cursor:pointer;font-size:.95rem}
+#waitlist-customize .pii-note{font-size:.88rem;color:#2c4957;margin:.15rem 0 .65rem;line-height:1.38}
+#waitlist-customize label{margin:.65rem 0 .25rem;font-size:.9rem}
+#waitlist-pii-warning{margin:.6rem 0;padding:.6rem .75rem;border:2px solid #982a0b;border-radius:.55rem;background:#fff4ef;color:#8a2b0d;font-weight:650;font-size:.92rem}
+#waitlist-reset{margin:.7rem 0 .75rem;background:white;border:1px solid #337569;color:#005c53;font-size:.94rem}
+#companions{display:grid;gap:1rem;min-width:0}
+.companion-card{min-width:0;overflow-wrap:anywhere;background:white;border:1px solid #b1c7c0;border-top:4px solid var(--green);border-radius:1rem;padding:clamp(.95rem,2.3vw,1.4rem)}
+.companion-head{display:flex;align-items:baseline;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin-bottom:.75rem}
+.companion-eyebrow{font-size:.86rem;font-weight:750;color:var(--green);letter-spacing:.01em}
+.companion-card h2{font-size:clamp(1.25rem,2.2vw,1.5rem);margin:.12rem 0 0;line-height:1.22}
+.companion-lang-tag{font-size:.9rem;font-weight:700;color:#004f48;background:#e2f3ec;padding:.18rem .55rem;border-radius:.4rem}
+.companion-sub{font-size:.95rem;color:#2c4957;margin:0 0 .85rem;line-height:1.42}
+.platform-group+.platform-group{margin-top:.95rem;padding-top:.9rem;border-top:1px solid #cfe0da}
+.platform-label{display:flex;align-items:center;gap:.45rem;font-weight:750;font-size:1rem;color:#143248;margin:0 0 .55rem}
+.platform-badge{display:inline-block;padding:.12rem .5rem;border-radius:.4rem;background:#e2f3ec;color:#004f48;font-size:.86rem;font-weight:750}
+.home-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.home-steps li{display:flex;flex-direction:column;gap:.45rem;padding:.6rem;border:1px solid #aac9bf;border-radius:.75rem;background:#f9fcfa;min-width:0}
+.home-step-art{direction:ltr;background:white;border:1px solid #d2e2dc;border-radius:.55rem;padding:.35rem;display:grid;place-items:center}
+.companion-card bdi{unicode-bidi:isolate}
+.home-step-art svg{display:block;width:100%;max-width:8.2rem;height:auto}
+.home-step-num{display:inline-grid;place-items:center;width:1.55rem;height:1.55rem;border-radius:50%;background:var(--green);color:white;font-weight:780;font-size:.88rem;flex:none}
+.home-step-cap{display:flex;align-items:flex-start;gap:.45rem;font-size:.9rem;line-height:1.34;color:#143248}
+.home-step-cap strong{display:block;font-size:.92rem;color:#0f2b3d}
+.waitlist-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.waitlist-grid li{display:flex;align-items:flex-start;gap:.65rem;padding:.7rem .75rem;border:1px solid #aac9bf;border-radius:.75rem;background:#f8fbf9;min-width:0}
+.waitlist-grid li svg{width:1.55rem;height:1.55rem;flex:none;color:var(--green);margin-top:.1rem}
+.waitlist-grid h3{margin:0 0 .2rem;font-size:.96rem;line-height:1.25;color:#004f48}
+.waitlist-grid p{margin:0;font-size:.92rem;line-height:1.4;color:#143248}
+.waitlist-voluntary{margin-top:.75rem;padding:.65rem .8rem;border-radius:.65rem;background:#e6f3ed;border:1px solid #96bfb4;color:#004f48;font-size:.93rem;font-weight:650;display:flex;align-items:flex-start;gap:.55rem;line-height:1.4}
+.waitlist-voluntary svg{width:1.35rem;height:1.35rem;flex:none;margin-top:.1rem}
+.waitlist-local-note{margin-top:.55rem;padding:.55rem .75rem;border-radius:.55rem;background:#faf8ee;border:1px solid #d5caa3;color:#2c3f4c;font-size:.94rem;line-height:1.45}
+.waitlist-custom-note{margin-top:.55rem;padding:.5rem .75rem;border-inline-start:4px solid var(--green);background:#f3f8f6;font-size:.92rem;line-height:1.4;color:#143248}
+@media screen and (max-width:640px){
+ .home-steps,.waitlist-grid{grid-template-columns:minmax(0,1fr)}
+}
 #sheet article{min-width:0;overflow-wrap:anywhere;background:white;border:1px solid #b1c7c0;border-radius:1.1rem;padding:clamp(1rem,2.6vw,1.65rem)}
 #sheet article+article,#no-print{display:none}
 .top,.brand,.tip,.tools,.option{display:flex;align-items:center}
@@ -129,8 +176,31 @@ ul{padding:0;list-style:none;display:grid;gap:.55rem}
  :root{background:white;font-size:13pt}
  header,#setup{display:none}
  main,#work{display:block;width:100%;padding:0}
- body:not(.ready) #sheet{display:none}
+ body:not(.ready) #sheet,body:not(.ready) #companions{display:none}
  body:not(.ready) #no-print{display:block}
+ #preview-pane{display:block}
+ #companions:not([hidden]){display:grid;gap:.16in;break-before:page;page-break-before:always}
+ .companion-card{border:1pt solid #7d9e95;border-top:3.5pt solid var(--green);border-radius:.08in;padding:.15in .18in;break-inside:avoid}
+ .companion-head{margin-bottom:.08in}
+ .companion-eyebrow{font-size:9.5pt}
+ .companion-card h2{font-size:15pt}
+ .companion-sub{font-size:10pt;margin-bottom:.09in}
+ .platform-group+.platform-group{margin-top:.1in;padding-top:.09in}
+ .platform-label{font-size:10.5pt;margin-bottom:.06in}
+ .home-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:.1in}
+ .home-steps li{padding:.08in;gap:.05in;border-color:#7d9e95}
+ .home-step-art{padding:.04in}
+ .home-step-art svg{max-width:1.45in}
+ .home-step-cap{font-size:9.2pt;line-height:1.25}
+ .home-step-cap strong{font-size:9.5pt}
+ .waitlist-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.1in}
+ .waitlist-grid li{padding:.08in .1in;border-color:#7d9e95}
+ .waitlist-grid h3{font-size:10pt}
+ .waitlist-grid p{font-size:9.4pt;line-height:1.3}
+ .waitlist-voluntary{margin-top:.08in;padding:.07in .1in;font-size:9.5pt}
+ .waitlist-local-note,.waitlist-custom-note{margin-top:.06in;padding:.06in .1in;font-size:9.4pt}
+ .goal-pill{font-size:10.5pt}
+ .pair .goal-pill{font-size:9pt}
  #sheet article{display:flex;flex-direction:column;justify-content:space-between;min-height:9.45in;border:0;border-top:4px solid var(--green);border-radius:0;padding:.22in .06in;break-inside:avoid}
  .coast{width:2.12in}
  .brand{font-size:14pt}
@@ -208,7 +278,7 @@ ul{padding:0;list-style:none;display:grid;gap:.55rem}
 #offer-notice{color:#893411;font-size:1.08rem}
 #offer-notice:not(:empty){margin-top:.9rem}
 .staff-help{color:#345264;margin:1rem .5rem 0}
-@media(hover:hover){.language .pick-language:hover,#find:hover,#offer:hover,.board-controls button:hover,.starter-quick button:hover{background:#e2f3ec}}
+@media(hover:hover){.language .pick-language:hover,#find:hover,#offer:hover,.board-controls button:hover,.starter-quick button:hover,#waitlist-reset:hover{background:#e2f3ec}}
 @media print{
  #invitation .board-controls,#offer-play,#offer-notice,.staff-help{display:none}
  .offer-copy{margin:.17in 0;padding:.24in;border-width:1pt;border-top-width:4pt}
@@ -258,6 +328,10 @@ ul{padding:0;list-style:none;display:grid;gap:.55rem}
 <select id="language">
 <option value="">Choose a language · English card</option>
 </select>
+<label for="goal">Starting goal (optional)</label>
+<select id="goal">
+<option value="">Let learner choose</option>
+</select>
 <button type="button" id="find" aria-controls="board">Find a language together</button>
 <button type="button" id="offer" aria-controls="invitation">Show the invitation</button>
 <label for="format">Print layout</label>
@@ -277,6 +351,33 @@ ul{padding:0;list-style:none;display:grid;gap:.55rem}
 <div id="starter-grid"></div>
 </fieldset>
 <p id="steps-note" hidden>Use after the first activity. Follow the pictures together on Wi-Fi. If quiet mode is on, let the learner decide whether to turn on audio for the sound check. Reopen the same address in the same browser.</p>
+<fieldset id="handout-extras">
+<legend>Optional back-of-card guides</legend>
+<label class="toggle-row"><input type="checkbox" id="show-home-guide" checked><span>Include “Save to Home Screen” picture card</span></label>
+<div id="home-guide-options" class="sub-field">
+<label for="home-guide-platform">Phone pictures to show</label>
+<select id="home-guide-platform">
+<option value="both">Both phones (iPhone + Android)</option>
+<option value="iphone">iPhone (Safari) only</option>
+<option value="android">Android (Chrome) only</option>
+</select>
+</div>
+<label class="toggle-row"><input type="checkbox" id="show-waitlist-card" checked><span>Include “While You Wait for PAE” intake card</span></label>
+<details id="waitlist-customize">
+<summary>Customize PAE program details</summary>
+<p class="pii-note">Program details only (location, hours, room, what to bring). Never enter a learner’s name, phone number, email, date of birth, or ID number.</p>
+<label for="waitlist-hours">Location &amp; hours</label>
+<textarea id="waitlist-hours" maxlength="220" rows="2"></textarea>
+<label for="waitlist-bring">What to bring when PAE calls</label>
+<textarea id="waitlist-bring" maxlength="220" rows="2"></textarea>
+<label for="waitlist-contact">Keep phone &amp; address updated</label>
+<textarea id="waitlist-contact" maxlength="220" rows="2"></textarea>
+<label for="waitlist-note">Extra program note (optional)</label>
+<textarea id="waitlist-note" maxlength="200" rows="2" placeholder="Optional program info only (e.g., METRO Bus 2, Room 2). No learner details."></textarea>
+<p id="waitlist-pii-warning" role="alert" hidden></p>
+<button type="button" id="waitlist-reset">Reset default PAE text</button>
+</details>
+</fieldset>
 <button type="button" id="print" disabled>Print or save PDF</button>
 <div id="note">
 <p>Use the public HTTPS address approved by the program. Paste the page address without extra settings, learner details or assignment codes.</p>
@@ -284,7 +385,31 @@ ul{padding:0;list-style:none;display:grid;gap:.55rem}
 <p>This tool makes the code on this device. It does not open, check, publish or save the web address.</p>
 </div>
 </section>
+<div id="preview-pane">
 <div id="sheet"></div>
+<div id="companions">
+<section id="home-screen-card" class="companion-card" aria-labelledby="home-screen-heading">
+<div class="companion-head">
+<div><p id="home-screen-eyebrow" class="companion-eyebrow">AlloFlow · Learning Lab · Phone Shortcut</p>
+<h2 id="home-screen-heading">Save to Home Screen (3 steps)</h2></div>
+<span id="home-screen-lang" class="companion-lang-tag" hidden></span>
+</div>
+<p id="home-screen-sub" class="companion-sub" lang="en" dir="ltr">Keep English practice one tap away on your phone. Works with no app store and no login.</p>
+<div id="home-screen-panels" dir="ltr" lang="en"></div>
+</section>
+<section id="waitlist-card" class="companion-card" aria-labelledby="waitlist-heading">
+<div class="companion-head">
+<div><p id="waitlist-eyebrow" class="companion-eyebrow">Portland Adult Education · Intake Information</p>
+<h2 id="waitlist-heading">While You Wait for PAE</h2></div>
+<span id="waitlist-lang" class="companion-lang-tag" hidden></span>
+</div>
+<ul id="waitlist-grid" class="waitlist-grid" lang="en" dir="ltr"></ul>
+<div id="waitlist-voluntary" class="waitlist-voluntary" lang="en" dir="ltr"></div>
+<p id="waitlist-local-note" class="waitlist-local-note" hidden></p>
+<p id="waitlist-custom-note" class="waitlist-custom-note" lang="en" dir="ltr" hidden></p>
+</section>
+</div>
+</div>
 <p id="no-print">Enter the approved guided learning address before printing.</p>
 </div>
 <section id="board" hidden aria-labelledby="board-heading">
@@ -329,15 +454,18 @@ __ART__
 __SOUND__
 const $ = id => document.getElementById(id);
 const data = JSON.parse($('content').textContent);
+const goals = __GOALS__;
+const allowedGoals = new Set(goals);
 const input = $('address');
 const lang = $('language');
+const goal = $('goal');
 const tag = (name, css, text) => {
   const node = document.createElement(name);
   node.className = css;
   if (text) node.textContent = text;
   return node;
 };
-function pageLink(raw, code = lang.value) {
+function pageLink(raw, code = lang.value, goalCode = goal.value) {
   // Invitations are for a learner's own phone. Do not propagate an old
   // assignment, staff view, query tag, shared-device mode or sign-in URL.
   if (!/^https:\/\/[^/]+\/(?:[^/?#]+\/)*pae-study\.html$/i.test(raw) || /[\s\\@?#]/.test(raw)) return null;
@@ -348,6 +476,7 @@ function pageLink(raw, code = lang.value) {
     /(^|\.)(localhost|local)$|^(0|127|10)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^169\.254\.|^\[(:{2}1?|f[cd][\da-f]{2}:.*|fe[89ab][\da-f]:.*)\]$/i.test(host) ||
     (!host.includes('.') && !host.startsWith('['))) return null;
   if (code) url.searchParams.set('lang', code);
+  if (goalCode && allowedGoals.has(goalCode)) url.searchParams.set('goal', goalCode);
   return url.href;
 }
 function qrImage(url) {
@@ -414,11 +543,335 @@ function offlinePath(card, box, link, tools, text, code) {
   home.append(box, actions);
   card.append(tag('p', 'path-intro', text.offlineInvite), path, help, home);
 }
+const homeGuideArt = {
+  iphone1: '<svg aria-hidden="true" focusable="false" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="26" y="8" width="88" height="144" rx="14" fill="#fff" stroke="#143248" stroke-width="3"/>' +
+    '<rect x="33" y="20" width="74" height="104" rx="4" fill="#f6f6ef" stroke="#b1c7c0" stroke-width="1.5"/>' +
+    '<rect x="33" y="20" width="74" height="16" rx="2" fill="#00645b"/>' +
+    '<text x="70" y="31" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="8.5" font-weight="700">AlloFlow</text>' +
+    '<rect x="42" y="45" width="56" height="10" rx="3" fill="#cde5dc"/>' +
+    '<rect x="42" y="61" width="44" height="8" rx="3" fill="#dcebe5"/>' +
+    '<rect x="42" y="75" width="50" height="8" rx="3" fill="#dcebe5"/>' +
+    '<rect x="33" y="106" width="74" height="18" fill="#e8f1ee"/>' +
+    '<circle cx="70" cy="115" r="14" fill="#ffd278" stroke="#8c5800" stroke-width="2.5"/>' +
+    '<rect x="64" y="113" width="12" height="9" rx="1.5" stroke="#143248" stroke-width="2" fill="#fff"/>' +
+    '<path d="M70 116v-10m-3.5 3.5L70 106l3.5 3.5" stroke="#143248" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<rect x="56" y="138" width="28" height="4" rx="2" fill="#9bb4ad"/>' +
+    '</svg>',
+  iphone2: '<svg aria-hidden="true" focusable="false" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="26" y="8" width="88" height="144" rx="14" fill="#fff" stroke="#143248" stroke-width="3"/>' +
+    '<rect x="33" y="20" width="74" height="104" rx="4" fill="#e5ecea" stroke="#b1c7c0" stroke-width="1.5"/>' +
+    '<rect x="36" y="46" width="68" height="75" rx="6" fill="#fff" stroke="#8bb3aa" stroke-width="1.5"/>' +
+    '<rect x="60" y="51" width="20" height="3" rx="1.5" fill="#9bb4ad"/>' +
+    '<rect x="42" y="60" width="56" height="10" rx="3" fill="#edf4f2"/>' +
+    '<rect x="40" y="75" width="60" height="24" rx="5" fill="#e0f2eb" stroke="#00645b" stroke-width="2"/>' +
+    '<rect x="45" y="81" width="12" height="12" rx="2.5" stroke="#00645b" stroke-width="2" fill="#fff"/>' +
+    '<path d="M51 84v6m-3-3h6" stroke="#00645b" stroke-width="2" stroke-linecap="round"/>' +
+    '<text x="61" y="86" fill="#143248" font-family="sans-serif" font-size="6.8" font-weight="700">Add to Home</text>' +
+    '<text x="61" y="94" fill="#143248" font-family="sans-serif" font-size="6.8" font-weight="700">Screen</text>' +
+    '<rect x="42" y="104" width="56" height="10" rx="3" fill="#edf4f2"/>' +
+    '<rect x="56" y="138" width="28" height="4" rx="2" fill="#9bb4ad"/>' +
+    '</svg>',
+  iphone3: '<svg aria-hidden="true" focusable="false" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="26" y="8" width="88" height="144" rx="14" fill="#fff" stroke="#143248" stroke-width="3"/>' +
+    '<rect x="33" y="20" width="74" height="104" rx="4" fill="#f6f6ef" stroke="#b1c7c0" stroke-width="1.5"/>' +
+    '<rect x="78" y="24" width="24" height="12" rx="4" fill="#00645b"/>' +
+    '<text x="90" y="32.5" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="7.5" font-weight="700">Add</text>' +
+    '<rect x="42" y="46" width="16" height="16" rx="4" fill="#d8e6e2"/>' +
+    '<rect x="62" y="46" width="16" height="16" rx="4" fill="#d8e6e2"/>' +
+    '<rect x="82" y="46" width="16" height="16" rx="4" fill="#d8e6e2"/>' +
+    '<rect x="40" y="72" width="28" height="28" rx="7" fill="#00645b" stroke="#ffd278" stroke-width="3"/>' +
+    '<text x="54" y="90" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="11" font-weight="700">AF</text>' +
+    '<circle cx="71" cy="74" r="9" fill="#00645b" stroke="#fff" stroke-width="2"/>' +
+    '<path d="M67.5 74l2.3 2.5 4.7-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<text x="54" y="111" text-anchor="middle" fill="#143248" font-family="sans-serif" font-size="7.5" font-weight="700">AlloFlow</text>' +
+    '<rect x="56" y="138" width="28" height="4" rx="2" fill="#9bb4ad"/>' +
+    '</svg>',
+  android1: '<svg aria-hidden="true" focusable="false" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="26" y="8" width="88" height="144" rx="12" fill="#fff" stroke="#143248" stroke-width="3"/>' +
+    '<rect x="33" y="20" width="74" height="108" rx="3" fill="#f6f6ef" stroke="#b1c7c0" stroke-width="1.5"/>' +
+    '<rect x="33" y="20" width="74" height="20" fill="#e8f1ee"/>' +
+    '<rect x="38" y="25" width="50" height="10" rx="5" fill="#fff" stroke="#9bb4ad" stroke-width="1.2"/>' +
+    '<text x="63" y="32.5" text-anchor="middle" fill="#2c4957" font-family="sans-serif" font-size="6.5" font-weight="700">pae-study</text>' +
+    '<circle cx="98" cy="30" r="12" fill="#ffd278" stroke="#8c5800" stroke-width="2.5"/>' +
+    '<circle cx="98" cy="24.5" r="1.9" fill="#143248"/>' +
+    '<circle cx="98" cy="30" r="1.9" fill="#143248"/>' +
+    '<circle cx="98" cy="35.5" r="1.9" fill="#143248"/>' +
+    '<rect x="42" y="50" width="56" height="12" rx="3" fill="#00645b"/>' +
+    '<rect x="42" y="69" width="46" height="8" rx="3" fill="#cde5dc"/>' +
+    '<rect x="42" y="83" width="52" height="8" rx="3" fill="#dcebe5"/>' +
+    '<circle cx="70" cy="140" r="4" fill="#9bb4ad"/>' +
+    '</svg>',
+  android2: '<svg aria-hidden="true" focusable="false" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="26" y="8" width="88" height="144" rx="12" fill="#fff" stroke="#143248" stroke-width="3"/>' +
+    '<rect x="33" y="20" width="74" height="108" rx="3" fill="#e5ecea" stroke="#b1c7c0" stroke-width="1.5"/>' +
+    '<rect x="42" y="26" width="63" height="82" rx="5" fill="#fff" stroke="#8bb3aa" stroke-width="1.5"/>' +
+    '<rect x="48" y="34" width="48" height="8" rx="2.5" fill="#edf4f2"/>' +
+    '<rect x="48" y="47" width="42" height="8" rx="2.5" fill="#edf4f2"/>' +
+    '<rect x="45" y="61" width="57" height="25" rx="5" fill="#e0f2eb" stroke="#00645b" stroke-width="2"/>' +
+    '<rect x="50" y="66" width="10" height="15" rx="2" stroke="#00645b" stroke-width="1.8" fill="#fff"/>' +
+    '<path d="M55 70v6m-3-3h6" stroke="#00645b" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<text x="64" y="72" fill="#143248" font-family="sans-serif" font-size="6.6" font-weight="700">Add to Home</text>' +
+    '<text x="64" y="81" fill="#143248" font-family="sans-serif" font-size="6.6" font-weight="700">screen</text>' +
+    '<rect x="48" y="92" width="45" height="8" rx="2.5" fill="#edf4f2"/>' +
+    '<circle cx="70" cy="140" r="4" fill="#9bb4ad"/>' +
+    '</svg>',
+  android3: '<svg aria-hidden="true" focusable="false" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="26" y="8" width="88" height="144" rx="12" fill="#fff" stroke="#143248" stroke-width="3"/>' +
+    '<rect x="33" y="20" width="74" height="108" rx="3" fill="#f6f6ef" stroke="#b1c7c0" stroke-width="1.5"/>' +
+    '<rect x="42" y="32" width="16" height="16" rx="4" fill="#d8e6e2"/>' +
+    '<rect x="62" y="32" width="16" height="16" rx="4" fill="#d8e6e2"/>' +
+    '<rect x="82" y="32" width="16" height="16" rx="4" fill="#d8e6e2"/>' +
+    '<rect x="54" y="64" width="32" height="32" rx="8" fill="#00645b" stroke="#ffd278" stroke-width="3"/>' +
+    '<text x="70" y="84" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="12" font-weight="700">AF</text>' +
+    '<circle cx="88" cy="66" r="9" fill="#00645b" stroke="#fff" stroke-width="2"/>' +
+    '<path d="M84.5 66l2.3 2.5 4.7-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<text x="70" y="108" text-anchor="middle" fill="#143248" font-family="sans-serif" font-size="7.8" font-weight="700">AlloFlow</text>' +
+    '<circle cx="70" cy="140" r="4" fill="#9bb4ad"/>' +
+    '</svg>'
+};
+const homeGuidePlatforms = [
+  { id: 'iphone', badge: 'iPhone', browser: 'Safari', stepKey: 'iphoneSteps', arts: ['iphone1', 'iphone2', 'iphone3'] },
+  { id: 'android', badge: 'Android', browser: 'Chrome', stepKey: 'androidSteps', arts: ['android1', 'android2', 'android3'] }
+];
+const englishCompanions = data.find(x => x.code === 'en').companions;
+const waitlistDefaults = {
+  hours: englishCompanions.waitlist.hours,
+  bring: englishCompanions.waitlist.bring,
+  contact: englishCompanions.waitlist.contact,
+  note: ''
+};
+const waitlistPiiPatterns = [
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
+  /\b\d{3}-\d{2}-\d{4}\b/,
+  /\b(?:student\s*name|learner\s*name|first\s*name|last\s*name|date\s*of\s*birth|dob|ssn|social\s*security|a-?number|alien\s*#|case\s*#|passport\s*#)\b/i,
+  /\b(?:learner|student|personal|cell|mobile)\s*(?:phone|number|cell)\b/i
+];
+function hasWaitlistPii(text) {
+  return Boolean(text && waitlistPiiPatterns.some(pattern => pattern.test(text)));
+}
+function appendBidiText(parent, raw) {
+  const parts = String(raw).split(/(\{\{[^}]+\}\})/);
+  for (const part of parts) {
+    if (!part) continue;
+    if (part.startsWith('{{') && part.endsWith('}}')) {
+      const bdi = document.createElement('bdi');
+      bdi.dir = 'ltr';
+      bdi.lang = 'en';
+      bdi.textContent = part.slice(2, -2);
+      parent.append(bdi);
+    } else {
+      parent.append(document.createTextNode(part));
+    }
+  }
+}
+function setBidiContent(el, raw) {
+  el.replaceChildren();
+  appendBidiText(el, raw);
+}
+function resetWaitlistFields() {
+  $('waitlist-hours').value = waitlistDefaults.hours;
+  $('waitlist-bring').value = waitlistDefaults.bring;
+  $('waitlist-contact').value = waitlistDefaults.contact;
+  $('waitlist-note').value = waitlistDefaults.note;
+}
+function renderCompanions() {
+  const showHome = $('show-home-guide').checked;
+  const showWaitlist = $('show-waitlist-card').checked;
+  $('home-guide-options').hidden = !showHome;
+  $('waitlist-customize').hidden = !showWaitlist;
+  const homeCard = $('home-screen-card');
+  const waitlistCard = $('waitlist-card');
+  homeCard.hidden = !showHome;
+  waitlistCard.hidden = !showWaitlist;
+  $('companions').hidden = !showHome && !showWaitlist;
+
+  const activeItem = lang.value ? data.find(x => x.code === lang.value) : null;
+  const companionItem = activeItem || data.find(x => x.code === 'en');
+  const activeCode = companionItem.code;
+  const activeDir = companionItem.dir;
+  const hLoc = companionItem.companions.home;
+  const wLoc = companionItem.companions.waitlist;
+
+  for (const tagId of ['home-screen-lang', 'waitlist-lang']) {
+    const badge = $(tagId);
+    if (activeItem) {
+      badge.hidden = false;
+      badge.lang = activeItem.code;
+      badge.dir = activeItem.dir;
+      badge.textContent = activeItem.name;
+    } else {
+      badge.hidden = true;
+      badge.textContent = '';
+    }
+  }
+
+  homeCard.lang = activeCode;
+  homeCard.dir = activeDir;
+  setBidiContent($('home-screen-eyebrow'), hLoc.eyebrow);
+  setBidiContent($('home-screen-heading'), hLoc.heading);
+  const homeSub = $('home-screen-sub');
+  homeSub.lang = activeCode;
+  homeSub.dir = activeDir;
+  setBidiContent(homeSub, hLoc.subtitle);
+
+  const panelsHost = $('home-screen-panels');
+  panelsHost.lang = activeCode;
+  panelsHost.dir = activeDir;
+  panelsHost.replaceChildren();
+  if (showHome) {
+    const selectedPlatform = $('home-guide-platform').value;
+    const shownPlatforms = homeGuidePlatforms.filter(p => selectedPlatform === 'both' || p.id === selectedPlatform);
+    for (const platform of shownPlatforms) {
+      const group = tag('div', 'platform-group');
+      group.dataset.platform = platform.id;
+      const heading = tag('p', 'platform-label');
+      const badge = tag('span', 'platform-badge', platform.badge);
+      badge.dir = 'ltr';
+      badge.lang = 'en';
+      const browser = document.createElement('bdi');
+      browser.dir = 'ltr';
+      browser.lang = 'en';
+      browser.textContent = platform.browser;
+      heading.append(badge, browser);
+      const list = tag('ol', 'home-steps');
+      const stepsCopy = hLoc[platform.stepKey];
+      platform.arts.forEach((artKey, idx) => {
+        const step = stepsCopy[idx];
+        const li = tag('li', '');
+        const artWrap = tag('div', 'home-step-art');
+        artWrap.dir = 'ltr';
+        artWrap.innerHTML = homeGuideArt[artKey];
+        const cap = tag('div', 'home-step-cap');
+        const num = tag('span', 'home-step-num', (idx + 1).toLocaleString(activeCode));
+        num.setAttribute('aria-hidden', 'true');
+        const textWrap = tag('div', '');
+        const stepTitle = tag('strong', '');
+        appendBidiText(stepTitle, step.title);
+        textWrap.append(stepTitle);
+        appendBidiText(textWrap, step.detail);
+        cap.append(num, textWrap);
+        li.append(artWrap, cap);
+        list.append(li);
+      });
+      group.append(heading, list);
+      panelsHost.append(group);
+    }
+  }
+
+  let waitlistBlocked = false;
+  const fieldSpecs = [
+    { id: 'waitlist-hours', key: 'hours', title: wLoc.hoursTitle, defaultText: wLoc.hours, symbol: 'home' },
+    { id: 'waitlist-bring', key: 'bring', title: wLoc.bringTitle, defaultText: wLoc.bring, symbol: 'record' },
+    { id: 'waitlist-contact', key: 'contact', title: wLoc.contactTitle, defaultText: wLoc.contact, symbol: 'people' }
+  ];
+  const badFields = [];
+  for (const fieldId of ['waitlist-hours', 'waitlist-bring', 'waitlist-contact', 'waitlist-note']) {
+    const fieldEl = $(fieldId);
+    const unsafe = showWaitlist && hasWaitlistPii(fieldEl.value);
+    fieldEl.setAttribute('aria-invalid', String(unsafe));
+    if (unsafe) {
+      waitlistBlocked = true;
+      badFields.push(fieldId);
+    }
+  }
+  const piiWarn = $('waitlist-pii-warning');
+  piiWarn.hidden = !waitlistBlocked;
+  piiWarn.textContent = waitlistBlocked
+    ? 'Possible personal or learner information detected. Remove names, emails, birthdates, or ID numbers before printing.'
+    : '';
+
+  waitlistCard.lang = activeCode;
+  waitlistCard.dir = activeDir;
+  setBidiContent($('waitlist-eyebrow'), wLoc.eyebrow);
+  setBidiContent($('waitlist-heading'), wLoc.heading);
+
+  const grid = $('waitlist-grid');
+  grid.lang = activeCode;
+  grid.dir = activeDir;
+  grid.replaceChildren();
+  const voluntary = $('waitlist-voluntary');
+  voluntary.lang = activeCode;
+  voluntary.dir = activeDir;
+  voluntary.replaceChildren();
+  const localNote = $('waitlist-local-note');
+  const customNote = $('waitlist-custom-note');
+  if (showWaitlist) {
+    for (const spec of fieldSpecs) {
+      const rawText = $(spec.id).value.trim();
+      const isCustom = Boolean(rawText && rawText !== waitlistDefaults[spec.key] && !badFields.includes(spec.id));
+      const li = tag('li', '');
+      li.dataset.waitlistField = spec.key;
+      li.innerHTML = icon(spec.symbol);
+      const body = tag('div', '');
+      const heading = tag('h3', '');
+      appendBidiText(heading, spec.title);
+      const para = tag('p', '');
+      if (isCustom) {
+        para.dir = 'auto';
+        para.textContent = rawText;
+      } else {
+        appendBidiText(para, spec.defaultText);
+      }
+      body.append(heading, para);
+      li.append(body);
+      grid.append(li);
+    }
+    const extraLi = tag('li', '');
+    extraLi.dataset.waitlistField = 'practice';
+    extraLi.innerHTML = icon('book');
+    const extraBody = tag('div', '');
+    const extraTitle = tag('h3', '');
+    appendBidiText(extraTitle, wLoc.practiceTitle);
+    const extraPara = tag('p', '');
+    appendBidiText(extraPara, wLoc.practice);
+    extraBody.append(extraTitle, extraPara);
+    extraLi.append(extraBody);
+    grid.append(extraLi);
+
+    voluntary.innerHTML = icon('lock');
+    const volText = tag('span', '');
+    appendBidiText(volText, wLoc.voluntary);
+    voluntary.append(volText);
+
+    if (activeItem && activeItem.code !== 'en') {
+      localNote.hidden = false;
+      localNote.lang = activeItem.code;
+      localNote.dir = activeItem.dir;
+      localNote.textContent = activeItem.text.lab;
+    } else {
+      localNote.hidden = true;
+      localNote.textContent = '';
+    }
+
+    const noteRaw = $('waitlist-note').value.trim();
+    if (noteRaw && !badFields.includes('waitlist-note')) {
+      customNote.hidden = false;
+      customNote.lang = activeCode;
+      customNote.dir = activeDir;
+      customNote.replaceChildren();
+      appendBidiText(customNote, wLoc.customNoteLabel + ': ');
+      const noteVal = document.createElement('bdi');
+      noteVal.dir = 'auto';
+      noteVal.textContent = noteRaw;
+      customNote.append(noteVal);
+    } else {
+      customNote.hidden = true;
+      customNote.replaceChildren();
+    }
+  } else {
+    localNote.hidden = true;
+    localNote.textContent = '';
+    customNote.hidden = true;
+    customNote.replaceChildren();
+  }
+  return waitlistBlocked;
+}
 const starterTop4 = new Set(['pt', 'fr', 'ar', 'so']);
 function starterCodes() {
   return [...$('starter-grid').querySelectorAll('input[type=checkbox]:checked')].map(el => el.value);
 }
-function card(item, address, picture, { showLanguage, steps }) {
+function card(item, address, picture, { showLanguage, steps, goalCode = '' }) {
   const { code, dir, name, text } = item;
   const el = tag('article', steps ? 'card offline-sheet' : 'card');
   el.lang = code;
@@ -431,6 +884,12 @@ function card(item, address, picture, { showLanguage, steps }) {
   mark.dir = 'ltr';
   brand.append(mark);
   if (showLanguage) brand.append(tag('bdi', '', name));
+  if (goalCode && allowedGoals.has(goalCode) && text[goalCode]) {
+    const pill = tag('span', 'goal-pill');
+    pill.innerHTML = icon('target');
+    pill.append(tag('span', '', text[goalCode]));
+    brand.append(pill);
+  }
   title.append(brand, tag('h2', '', steps ? text.offline : text.intro));
   top.innerHTML = coast;
   top.prepend(title);
@@ -469,9 +928,12 @@ function draw() {
   sheet.replaceChildren();
   $('print').disabled = true;
   document.body.classList.remove('ready');
+  const waitlistBlocked = renderCompanions();
   const mode = $('format').value;
   const starter = mode === 'starter';
   const steps = mode === 'offline';
+  const selectedGoal = allowedGoals.has(goal.value) ? goal.value : '';
+  const goalLabel = selectedGoal ? goal.selectedOptions[0].text : '';
   $('steps-note').hidden = !steps;
   $('starter-langs').hidden = !starter;
   document.body.classList.toggle('pair', mode === 'pair' || starter);
@@ -479,12 +941,12 @@ function draw() {
   const value = input.value.trim();
   if (starter) {
     const chosen = starterCodes().map(code => data.find(x => x.code === code)).filter(Boolean);
-    const validBase = pageLink(value, '');
+    const validBase = pageLink(value, '', '');
     let allReady = Boolean(chosen.length && validBase);
     let tooLong = false;
     const built = [];
     for (const item of chosen) {
-      const address = validBase ? pageLink(value, item.code) : null;
+      const address = validBase ? pageLink(value, item.code, selectedGoal) : null;
       let picture = null;
       if (address) {
         try { picture = qrImage(address); }
@@ -506,45 +968,55 @@ function draw() {
     } else if (allReady) {
       const pages = Math.ceil(chosen.length / 2);
       message = 'Starter pack: ' + chosen.length + (chosen.length === 1 ? ' language (' : ' languages (') +
-        pages + (pages === 1 ? ' sheet, 2 per page).' : ' sheets, 2 per page).') + ' Scan a code to check the link.';
+        pages + (pages === 1 ? ' sheet, 2 per page)' : ' sheets, 2 per page)') +
+        (goalLabel ? ' · Goal: ' + goalLabel + '.' : '.') + ' Scan a code to check the link.';
     } else {
       message = 'Paste the approved address to show QR codes for ' + chosen.length +
         (chosen.length === 1 ? ' selected language.' : ' selected languages.');
     }
     input.setAttribute('aria-invalid', String(badUrl));
-    $('status').classList.toggle('warning', badUrl || (!chosen.length && Boolean(value)));
-    $('status').textContent = message;
+    $('status').classList.toggle('warning', badUrl || (!chosen.length && Boolean(value)) || waitlistBlocked);
+    $('status').textContent = waitlistBlocked
+      ? 'Remove personal or learner information from the PAE intake card before printing.'
+      : message;
     if (!chosen.length) {
       sheet.append(tag('p', 'blank', 'Select one or more languages to build the starter pack.'));
     } else {
       for (const { item, address, picture } of built) {
-        sheet.append(card(item, address, picture, { showLanguage: true, steps: false }));
+        sheet.append(card(item, address, picture, { showLanguage: true, steps: false, goalCode: selectedGoal }));
       }
     }
-    if (allReady) {
+    if (allReady && !waitlistBlocked) {
       document.body.classList.add('ready');
       $('print').disabled = false;
     }
     return;
   }
   const item = data.find(x => x.code === (lang.value || 'en'));
-  const address = pageLink(value);
+  const address = pageLink(value, lang.value, selectedGoal);
   let picture, message = value
     ? 'Use the public HTTPS link ending in /pae-study.html. Remove any extra settings, question mark or #.'
     : 'Paste the approved address to show a QR code.';
   if (address) {
     try {
       picture = qrImage(address);
-      message = (lang.value ? 'A new learner starts at goal choice.' : 'A new learner starts at language choice.') +
-        ' Scan the code to check the link.';
+      if (selectedGoal) {
+        message = (lang.value ? 'A new learner starts with ' : 'A new learner picks a language, then starts with ') +
+          goalLabel + '. Scan the code to check the link.';
+      } else {
+        message = (lang.value ? 'A new learner starts at goal choice.' : 'A new learner starts at language choice.') +
+          ' Scan the code to check the link.';
+      }
     } catch (_) { message = 'This address is too long for a QR code. Ask the program for a shorter address.'; }
   }
   input.setAttribute('aria-invalid', String(!!value && !picture));
-  $('status').classList.toggle('warning', !!value && !picture);
-  $('status').textContent = message;
-  const sheetCard = card(item, address, picture, { showLanguage: Boolean(lang.value), steps });
+  $('status').classList.toggle('warning', (!!value && !picture) || waitlistBlocked);
+  $('status').textContent = waitlistBlocked
+    ? 'Remove personal or learner information from the PAE intake card before printing.'
+    : message;
+  const sheetCard = card(item, address, picture, { showLanguage: Boolean(lang.value), steps, goalCode: selectedGoal });
   sheet.append(sheetCard);
-  if (picture) {
+  if (picture && !waitlistBlocked) {
     if (mode === 'pair') sheet.append(sheetCard.cloneNode(true));
     document.body.classList.add('ready');
     $('print').disabled = false;
@@ -799,8 +1271,18 @@ document.addEventListener('keydown', event => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopSound(); });
 window.addEventListener('pagehide', stopSound);
+const englishText = data.find(x => x.code === 'en').text;
+for (const key of goals) {
+  goal.add(new Option(englishText[key] || key, key));
+}
+resetWaitlistFields();
 input.addEventListener('input', draw);
-lang.onchange = $('format').onchange = draw;
+lang.onchange = goal.onchange = $('format').onchange = $('show-home-guide').onchange =
+  $('home-guide-platform').onchange = $('show-waitlist-card').onchange = draw;
+for (const fieldId of ['waitlist-hours', 'waitlist-bring', 'waitlist-contact', 'waitlist-note']) {
+  $(fieldId).addEventListener('input', draw);
+}
+$('waitlist-reset').onclick = () => { resetWaitlistFields(); draw(); };
 function setStarter(match) {
   for (const box of $('starter-grid').querySelectorAll('input[type=checkbox]')) {
     const item = data.find(x => x.code === box.value);

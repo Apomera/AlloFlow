@@ -6,7 +6,7 @@
   'use strict';
 
   var CACHE_PREFIX = 'alloflow-packets-offline-';
-  var CACHE_NAME = CACHE_PREFIX + 'v4';
+  var CACHE_NAME = CACHE_PREFIX + 'v8';
   var NAV_TIMEOUT_MS = 2500;
 
   var CORE_ASSETS = [
@@ -35,6 +35,8 @@
   var TYPING_ASSETS = CORE_ASSETS.concat([
     'packets-typing.html',
     'packets-typing.css',
+    'packets-guided-reader.css',
+    'packets_guided_reader.js',
     'packets-typing.js',
     'packets-typing-vpat.html',
     'packets-vpat.html',
@@ -278,7 +280,7 @@
     if (packName === 'open') {
       dropList = ['packets-open.html', 'packets-open.css', 'packets-open.js', 'packets_studio_helpers.js', 'packets_verify_core.js', 'packets_handoff.js'];
     } else if (packName === 'typing') {
-      dropList = ['packets-typing.html', 'packets-typing.css', 'packets-typing.js', 'packets-typing-vpat.html', 'packets_runtime/stem_lab/stem_tool_typingpractice.js'];
+      dropList = ['packets-typing.html', 'packets-typing.css', 'packets-guided-reader.css', 'packets_guided_reader.js', 'packets-typing.js', 'packets-typing-vpat.html', 'packets_runtime/stem_lab/stem_tool_typingpractice.js'];
     } else if (packName === 'stem') {
       dropList = ALL_STEM_TOOL_FILES.concat([
         'packets-stem-suite.html', 'packets-stem-suite.css', 'packets-stem-suite.js',
@@ -332,16 +334,49 @@
     } catch (_) {}
   }
 
+  // A version change must keep the other packs already saved on this device.
+  // Only carry over exact, query-free static paths from the last installed cache.
+  function upgradeSavedPacks(cache) {
+    return sw.caches.keys().then(function (names) {
+      var prior = names.filter(function (name) {
+        return name.indexOf(CACHE_PREFIX) === 0 && name !== CACHE_NAME;
+      }).pop();
+      if (!prior) return;
+      return sw.caches.open(prior).then(function (previous) {
+        return previous.keys().then(function (requests) {
+          var savedTyping = false;
+          var copies = requests.map(function (request) {
+            var rel = allowedPathOf(request.url);
+            if (!rel || request.url !== new URL('./' + rel, sw.location.href).href) return null;
+            if (rel === 'packets-typing.html') savedTyping = true;
+            return previous.match(request).then(function (response) {
+              if (isCacheableResponse(response)) return cache.put('./' + rel, response);
+            });
+          });
+          return Promise.all(copies).then(function () {
+            if (!savedTyping) return;
+            // A partial refresh must leave the old worker and its working pack active.
+            return cachePackAssets('typing').then(function (result) {
+              if (result.failed) throw new Error('Could not refresh saved typing practice.');
+            });
+          });
+        });
+      });
+    });
+  }
+
   sw.addEventListener('install', function (event) {
     event.waitUntil(
       sw.caches.open(CACHE_NAME).then(function (cache) {
-        return Promise.all(CORE_ASSETS.map(function (rel) {
-          var key = './' + rel;
-          return sw.fetch(key, { cache: 'no-cache' }).then(function (resp) {
-            if (isCacheableResponse(resp)) return cache.put(key, resp);
-            return null;
-          }).catch(function () { return null; });
-        }));
+        return upgradeSavedPacks(cache).then(function () {
+          return Promise.all(CORE_ASSETS.map(function (rel) {
+            var key = './' + rel;
+            return sw.fetch(key, { cache: 'no-cache' }).then(function (resp) {
+              if (isCacheableResponse(resp)) return cache.put(key, resp);
+              return null;
+            }).catch(function () { return null; });
+          }));
+        });
       }).then(function () {
         return sw.skipWaiting();
       })

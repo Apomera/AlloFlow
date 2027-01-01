@@ -322,7 +322,7 @@ describe('1. DOCX, Offline Quiz Export & Main-App Compiler math upgrades (@docx-
     const startBtn = [...doc.querySelectorAll('button')].find((b) => /start|begin/i.test(b.textContent) && !b.hidden);
     if (startBtn) startBtn.click();
 
-    const inputs = [...doc.querySelectorAll('input.q-num, input.q-text, input[data-q-num]')];
+    const inputs = [...doc.querySelectorAll('input.q-num, textarea.q-text, input[data-q-num]')];
     expect(inputs.length).toBeGreaterThanOrEqual(4);
     const testAnswers = ['15', '0.5', 'x²', '−3'];
     inputs.slice(0, 4).forEach((el, idx) => {

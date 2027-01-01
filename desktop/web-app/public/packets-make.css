@@ -229,6 +229,33 @@
 .more-now { color: var(--muted); font-size: 0.9375rem; text-wrap: pretty; }
 .more-body { padding: 0 1rem 1rem; }
 .more-body > .block:first-child, .more-body > .field:first-child { margin-top: 0.25rem; }
+.practice-downloads > summary {
+  display: list-item;
+  padding-inline: min(1rem, 3.5vw);
+  color: var(--accent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.practice-downloads .more-body {
+  padding-inline: min(1rem, 3.5vw);
+  overflow-wrap: anywhere;
+}
+.practice-downloads .actions {
+  margin-block: .7rem;
+  padding: 0;
+  border: 0;
+}
+.practice-downloads :is(.btn, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: min(1rem, 3vw);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+@media (max-width: 34rem) {
+  .practice-downloads .actions .btn { width: 100%; }
+}
+
 
 details.strand { margin-top: 0.75rem; border: 1px solid var(--line); border-radius: 8px; }
 details.strand > summary.strand-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.15rem 1rem; min-height: 3rem; padding: 0.6rem 1rem; border-bottom: 0; cursor: pointer; }
@@ -746,3 +773,15 @@ body:has(#mp-run:not([hidden])) { display: flex; flex-direction: column; min-hei
   body { background: #fff !important; color: #000 !important; }
   .sheet, .card, .paper { background: #fff !important; color: #000 !important; border-color: #000 !important; box-shadow: none !important; }
 }
+
+/* The additional files use one set of controls at a time. */
+#sor-tools-fold { margin-block-start: 1.25rem; }
+#sor-tools-body { padding: .4rem 1rem 1rem; overflow-wrap: anywhere; }
+#sor-tools-body label[for] { display: block; font-weight: 650; margin-bottom: .35rem; }
+#sor-tools-body select { display: block; width: 100%; max-width: 100%; min-width: 0; min-height: 44px; text-overflow: ellipsis; padding-inline-start: .35rem; }
+#sor-tools-body .hint { margin-block: .55rem; }
+#sor-tools-body .sor-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+#sor-tools-body .sor-controls > * { min-width: 0; }
+#sor-tools-body #sor-add-story { margin-block-start: .85rem; }
+#sor-tools-body .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+#sor-tools-body [hidden], #sor-tools-status:empty, main.make-simple-view #sor-tools-fold { display: none; }

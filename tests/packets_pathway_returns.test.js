@@ -1487,6 +1487,88 @@ describe('Reading supports with the full student page', () => {
   });
 });
 
+describe('Student Backpack and progress snapshot imports', () => {
+  const readers = [reader, require('../packets_runtime/packets_results_reader.js')];
+  it('retains native Guided Math steps 18–20, teacher notes and the difference between a hint and reading aloud', async () => {
+    const payload = JSON.stringify({
+      kind: 'alloflow-math-pathway-backpack', learnerCode: 'Cedar15', currentStep: 20,
+      updatedAt: '2027-01-01T11:00:00Z',
+      needsTeacherQueue: [{ step: 18, skillName: 'Right triangles' }],
+      teacherChecks: [{ step: 19, skillName: 'Median', date: '2027-01-01' }],
+      attemptHistory: [
+        { step: 18, correct: true, itemId: 'a', supports: ['hint_1'] },
+        { step: 19, correct: true, itemId: 'b', supports: ['listen_requested'] },
+        { step: 20, correct: true, itemId: 'c', firstTry: true, supports: ['plot_target'] },
+        { step: 20, itemId: 'skip', attempted: false, correct: false },
+        { step: 20, itemId: 'practice', scored: false, correct: true },
+      ],
+    });
+    for (const api of readers) {
+      const imported = await api.read(payload, { name: 'math-backpack.json' });
+      expect(imported.ok).toBe(true);
+      const session = imported.sessions[0];
+      for (const result of [session, api.cleanSession(session)]) {
+        expect(result.pathwayStep).toBe(20);
+        expect(result.needsTeacherAlerts[0].step).toBe(18);
+        expect(result.teacherChecks[0].step).toBe(19);
+        expect(result.items.slice(0, 3).map(x => x.target)).toEqual(['step_18', 'step_19', 'step_20']);
+        expect(result.items.slice(0, 3).map(x => x.firstTry)).toEqual([false, true, false]);
+        expect(result.items.filter(x => !x.practice && x.attempted).map(x => x.itemId)).toEqual(['a', 'b', 'c']);
+        expect(result.items[3]).toMatchObject({ attempted: false, tries: 0, practice: true });
+        expect(result.items[4]).toMatchObject({ attempted: true, practice: true });
+      }
+    }
+  });
+
+  const formats = [{ kind: 'alloflow-student-backpack/2' }, { schema: 'alloflow-packets-progress-snapshot/1' }];
+  function readSessions(api, format, sessions) {
+    return api.read(JSON.stringify({
+      ...format,
+      learner: 'Cedar15',
+      sessions: sessions.map((s, i) => ({ sessionId: 'visit-' + i, date: '2027-01-01T10:0' + i + ':00Z', ...s })),
+    }), { name: 'progress.json' });
+  }
+
+  it('retains the last three math steps without extending reading beyond Step 16', async () => {
+    const visits = [
+      { pathwayStep: 18, measure: 'guided_math_pathway' },
+      { pathwayStep: 19, pathwayDomain: 'math' },
+      { pathwayStep: 20, domain: 'math' },
+      { pathwayStep: 20, packetId: 'guided-math-pathway-step-20' },
+      { pathwayStep: 19, activity: 'guided_math_pathway' },
+      { pathwayStep: 20, domain: 'reading' },
+      { pathwayStep: 12, measure: 'guided_pathway' },
+    ].map(s => ({ ...s, items: [{ correct: true, firstTry: true, tries: 1 }] }));
+    for (const api of readers) for (const format of formats) {
+      const got = await readSessions(api, format, visits);
+      expect(got.sessions.map(s => s.pathwayStep)).toEqual([18, 19, 20, 20, 19, 16, 12]);
+      for (const row of got.sessions.slice(0, 5)) {
+        expect(row.domain).toBe('math');
+        expect(row.items[0].activity).toBe('guided_math_pathway');
+      }
+      expect(got.sessions.at(-1).items[0].activity).toBe('pathway_step');
+    }
+  });
+
+  it('separates time spent, skipped questions and unscored work from evidence of accuracy', async () => {
+    for (const api of readers) for (const format of formats) {
+      const got = await readSessions(api, format, [
+        { pathwayStep: 18, domain: 'math', activeS: 33, items: [] },
+        { pathwayStep: 10, items: [{ attempted: true, scored: false }] },
+        { pathwayStep: 9, items: [{ attempted: false, tries: 0 }, { attempted: true, correct: true, firstTry: true }] },
+        { pathwayStep: 6, items: [] },
+      ]);
+      expect(got.sessions).toHaveLength(3);
+      expect(got.sessions[0].items[0]).toMatchObject({ practice: true, firstTry: false, correct: false, timeMs: 33000 });
+      for (const session of got.sessions.slice(0, 2)) {
+        expect(session.summary).toMatchObject({ attempted: 0, firstTry: 0, correct: 0 });
+      }
+      expect(got.sessions[2].items[0]).toMatchObject({ attempted: false, tries: 0 });
+      expect(got.sessions[2].summary).toMatchObject({ attempted: 1, firstTry: 1, correct: 1 });
+    }
+  });
+});
+
 describe('student file imports through the real page scripts', () => {
   it('shows task-specific feedback and reopens a lesson without sharing its observation as a score', async () => {
     const p = await page('packets-pathway.html', '');

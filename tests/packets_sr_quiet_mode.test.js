@@ -357,6 +357,15 @@ describe('Main-platform FabStack alignment (allo_sr_quiet_mode)', () => {
         if (hooks.length <= idx) hooks[idx] = { current: init };
         return hooks[idx];
       },
+      createContext(value) { return { value }; },
+      useContext(context) { return context.value; },
+      useMemo(factory, deps) {
+        const idx = cursor++;
+        if (!hooks[idx] || depsChanged(hooks[idx].deps, deps)) {
+          hooks[idx] = { value: factory(), deps };
+        }
+        return hooks[idx].value;
+      },
       useCallback(fn) {
         const idx = cursor++;
         hooks[idx] = fn;

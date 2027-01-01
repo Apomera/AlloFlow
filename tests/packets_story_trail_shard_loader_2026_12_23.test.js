@@ -27,8 +27,8 @@ describe('Story Trail shard loader & R2 dry-run tooling', () => {
         return {
           ok: true,
           text: async () => JSON.stringify({
-            words: { ship: 's1', bad: 'evil' },
-            shards: { s1: { file: 's-01.json' }, evil: { file: '../secret.json' } },
+            words: { ship: 's1', bad: 'evil', words: 'w20', woody: 'w20' },
+            shards: { s1: { file: 's-01.json' }, evil: { file: '../secret.json' }, w20: { file: 'w-20.json' } },
           }),
         };
       }
@@ -37,6 +37,9 @@ describe('Story Trail shard loader & R2 dry-run tooling', () => {
           ok: true,
           text: async () => '{"words":{"ship":"' + validUri + '","__proto__":{"polluted":true}}}',
         };
+      }
+      if (String(url).endsWith('word_audio_shards/w-20.json')) {
+        return { ok: true, text: async () => JSON.stringify({ words: validUri, woody: validUri, woods: validUri }) };
       }
       return { ok: false, text: async () => '' };
     });
@@ -63,6 +66,14 @@ describe('Story Trail shard loader & R2 dry-run tooling', () => {
     expect(bank.words.bad).toBeUndefined();
     expect(({}).polluted).toBeUndefined();
     expect(fetchedUrls).toEqual(['word_audio_shards/index.json', 'word_audio_shards/s-01.json']);
+    // The production flat shard also contains a clip keyed by "words".
+    expect(await window.__stLoadWordClips(['woody'], bank, window.document, window)).toBe(true);
+    expect(bank.words.woody).toBe(validUri);
+    expect(bank.words.words).toBeUndefined();
+    expect(await window.__stLoadWordClips(['words'], bank, window.document, window)).toBe(true);
+    expect(bank.words.words).toBe(validUri);
+    expect(bank.words.woods).toBeUndefined();
+    expect(fetchedUrls.slice(2)).toEqual(['word_audio_shards/w-20.json']);
   });
 
   it('keeps sync_media_to_r2.cjs safe by default with valid CORS policy output', () => {
@@ -182,7 +193,7 @@ describe('Story Trail shard loader & R2 dry-run tooling', () => {
     expect(host.querySelector('[data-st-play-swap-pair="1"]')).toBeTruthy();
   });
 
-  it('Wave 1 hotfixes: playPhonemeTile args & foil fallback, buildMathStrategyTip strings, Storybook karaoke timeline, practiceRoom onLeave/silence, workshop single-H, roving arrows, and M96/M152 SVG hooks', () => {
+  it('Wave 1 hotfixes: playPhonemeTile args & foil fallback, buildMathStrategyTip strings, Storybook karaoke timeline, practiceRoom onLeave/silence, workshop single-H, roving arrows, and M96/M152 SVG hooks', async () => {
     const engine = require(resolve(ROOT, 'packets_story_trail.js'));
     const dom = new JSDOM('<!doctype html><html><body><div id="host"></div></body></html>', {
       url: 'https://packets.test/packets-story-trail.html',
@@ -249,6 +260,10 @@ describe('Story Trail shard loader & R2 dry-run tooling', () => {
     if (foilBtn) {
       playedTags.length = 0;
       foilBtn.click();
+      // Fast taps queue the next sound until the current one ends.
+      expect(playedTags).toEqual([]);
+      activeClips.at(-1).emit('ended');
+      await vi.waitFor(() => expect(playedTags).toHaveLength(1));
       expect(playedTags[playedTags.length - 1]).toMatch(/^ph:/);
       expect(foilBtn.classList.contains('st-audio-playing')).toBe(true);
     }

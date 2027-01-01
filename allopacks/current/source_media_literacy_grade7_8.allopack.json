@@ -1444,7 +1444,18 @@
               "Use the log's official publisher as enough support for the post's full claim."
             ],
             "correctAnswer": "Trace its evidence link to the original count log and inspect the method and scope.",
-            "conceptLabel": "tracing to original source"
+            "conceptLabel": "tracing to original source",
+            "optionFeedback": [
+              "The original log tells you what the team counted and where. You can compare those limits with the words “whole school.”",
+              "Who wrote both descriptions? Which record would let you check what someone actually counted?",
+              "Follow the credit line in the roundup. Could two posts repeat one count without either publisher collecting new data?",
+              "An official log can cover a small area. Which line in the log tells you how far the claim can reach?"
+            ],
+            "transferPrompt": "A newsletter says the whole town reads more. It links to one library’s checkout log. Name a detail you would check in that log and explain why.",
+            "transferCriteria": [
+              "I named a detail in the original record.",
+              "I connected that detail to the reach of the claim."
+            ]
           },
           {
             "type": "mcq",
@@ -1456,7 +1467,18 @@
               "Because its later publication date alone establishes that its reporting is dependent."
             ],
             "correctAnswer": "It states that it summarizes Card A and collected no counts of its own.",
-            "conceptLabel": "corroboration vs repetition"
+            "conceptLabel": "corroboration vs repetition",
+            "optionFeedback": [
+              "Could a community reporter collect original measurements? Look at the reporting note to find out what this reporter did.",
+              "Card C credits the supplier and says the roundup gathered no counts. Its figures come from the same evidence trail.",
+              "Two teams could get the same total. What does the credit line tell you that the numbers alone cannot?",
+              "A later article can include fresh research. Find the sentence about how the roundup obtained its figures."
+            ],
+            "transferPrompt": "Three sports blogs quote the same scoreboard. What new record could you look for to check the result independently?",
+            "transferCriteria": [
+              "I explained why the three reports share one source.",
+              "I suggested a check based on a separate observation."
+            ]
           },
           {
             "type": "mcq",
@@ -1468,7 +1490,18 @@
               "Disposable bottles used during lunch changed from 120 to 60 across the two listed weeks."
             ],
             "correctAnswer": "The recorded disposable-bottle count in one cafeteria bin changed from 120 to 60 across the two listed weeks.",
-            "conceptLabel": "scope of evidence and causal limits"
+            "conceptLabel": "scope of evidence and causal limits",
+            "optionFeedback": [
+              "Look for the location in the first line of Card B. How many collection points did the facilities team monitor?",
+              "Card D describes a schedule change. Could something besides the station have affected how many bottles reached the bin?",
+              "The log counts bottles in one bin over two weeks. Both the location and the totals match the record.",
+              "Imagine someone brings a bottle and takes it home. Would a count of discarded bottles capture every bottle used at lunch?"
+            ],
+            "transferPrompt": "A counter at one park entrance records 80 visits on Saturday and 50 on Sunday. Write a claim the data support and a question they leave open.",
+            "transferCriteria": [
+              "I kept the location and time in my claim.",
+              "I named one question the entrance count cannot answer."
+            ]
           },
           {
             "type": "mcq",
@@ -1480,7 +1513,18 @@
               "The supplier has a relevant interest to examine alongside the evidence."
             ],
             "correctAnswer": "The supplier has a relevant interest to examine alongside the evidence.",
-            "conceptLabel": "conflict of interest"
+            "conceptLabel": "conflict of interest",
+            "optionFeedback": [
+              "An interested seller can quote a number accurately. Which original record lets you check the number yourself?",
+              "Experience may help someone install a station. What comparison would help you test why bottle counts changed?",
+              "Check what the purchase entry actually records. Does it include a measurement of bottles before and after installation?",
+              "The supplier could benefit from a favorable story. That gives you a reason to inspect the claim and the original evidence carefully."
+            ],
+            "transferPrompt": "A company sells a reading app and reports that scores improved. What might it gain from the claim, and what evidence would you request?",
+            "transferCriteria": [
+              "I described the company’s interest.",
+              "I identified evidence that could help check the claim."
+            ]
           },
           {
             "type": "shortAnswer",

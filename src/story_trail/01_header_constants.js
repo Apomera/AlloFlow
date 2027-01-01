@@ -78,6 +78,8 @@ function storyTrailModule(root) {
     return key.split('-').map(function (id) { return SCENE_SHORT_LABELS[id] || id; }).join(' \u2192 ');
   }
   function stop3Noun(runOrStopId) {
+    var world = runOrStopId && runOrStopId.adventure && trailWorld(runOrStopId.adventure.world);
+    if (world) return world.jobs[2];
     var s3 = '';
     if (typeof runOrStopId === 'string') s3 = runOrStopId;
     else if (runOrStopId && Array.isArray(runOrStopId.route)) s3 = runOrStopId.route[2] || '';
@@ -85,7 +87,19 @@ function storyTrailModule(root) {
     return s3 === 'lighthouse' ? 'lighthouse' : 'campfire';
   }
   function stop3Copy(runOrStopId) {
-    var isLight = stop3Noun(runOrStopId) === 'lighthouse';
+    var place = stop3Noun(runOrStopId);
+    if (place !== 'campfire' && place !== 'lighthouse') {
+      // Leave the original question intact for trailPrompt. Its directions
+      // depend on the activity, including when a saved review is resumed.
+      return {
+        noun: place, locationPhrase: 'at ' + place, firmUpPrefix: '',
+        rematchRibbon: place + ' explorer',
+        satchelHint: 'At ' + place + ', you can try saved questions again. These extra tries do not count toward your score.',
+        retrySavedSuffix: ' We saved this for another try at ' + place + '.',
+        firmUpButtonLabel: runOrStopId.subject === 'math' ? 'Practice these problems again' : 'Practice these words again'
+      };
+    }
+    var isLight = place === 'lighthouse';
     return {
       noun: isLight ? 'lighthouse' : 'campfire',
       locationPhrase: isLight ? 'at the lighthouse' : 'at the campfire',
@@ -373,6 +387,32 @@ function storyTrailModule(root) {
     tl: { label: 'Tagalog', dir: 'ltr', greet: 'Magandang umaga! Handa ka na ba sa paglalakbay?', retry: 'Magandang subok — tingnan nating sabay ang mga letra.', retryMath: 'Magandang subok — tingnan nating sabay ang mga numero.', praise: 'Mahusay! Magpatuloy tayo.', actions: { listen: 'Makinig', check: 'Suriin', next: 'Susunod', back: 'Bumalik', home: 'Tahanan' } }
   };
 
+  // Two fixed actions on a packet cover. The readings, questions and audio stay in English.
+  var PACKET_DIRECTIONS = {
+    es: 'Lee o escucha. Para cada pregunta, elige una línea del texto que te ayude a responder.',
+    pt: 'Leia ou escute. Para cada pergunta, escolha uma linha do texto que ajude você a responder.',
+    fr: 'Lis ou écoute. Pour chaque question, choisis une ligne du texte qui t’aide à répondre.',
+    ar: 'اقرأ أو استمع. لكل سؤال، اختر سطرًا من النص يساعدك على الإجابة.',
+    vi: 'Đọc hoặc nghe. Với mỗi câu hỏi, hãy chọn một dòng trong bài giúp em trả lời.',
+    zh: '读一读，或者听一听。每道题都从文中选出能帮你回答问题的一行。',
+    so: 'Akhri ama dhegayso. Su’aal kasta, dooro sadar qoraalka ka mid ah oo kaa caawinaya inaad ka jawaabto.',
+    ht: 'Li oswa koute. Pou chak kesyon, chwazi yon liy nan tèks la ki ede w reponn.',
+    sw: 'Soma au sikiliza. Kwa kila swali, chagua mstari wa maandishi unaokusaidia kujibu.',
+    fa: 'بخوان یا گوش بده. برای هر پرسش، سطری از متن را انتخاب کن که به تو کمک کند پاسخ بدهی.',
+    ln: 'Tángá to yoká. Mpo na motuna mokomoko, poná molɔngɔ moko na makomi oyo ekosalisa yo oyánola.',
+    rw: 'Soma cyangwa utege amatwi. Kuri buri kibazo, hitamo umurongo wo mu mwandiko ugufasha gusubiza.',
+    rn: 'Soma canke wumvirize. Ku kibazo cose, hitamwo umurongo wo mu gisomwa ugufasha kwishura.',
+    ps: 'ولوله یا یې واوره. د هرې پوښتنې لپاره په متن کې داسې یوه کرښه غوره کړه چې له تا سره په ځواب ورکولو کې مرسته وکړي.',
+    uk: 'Прочитай або послухай. Для кожного запитання вибери рядок тексту, який допоможе тобі відповісти.',
+    ru: 'Прочитай или послушай. Для каждого вопроса выбери строчку текста, которая поможет тебе ответить.',
+    hi: 'पढ़ो या सुनो। हर सवाल के लिए पाठ की एक ऐसी पंक्ति चुनो जो जवाब देने में तुम्हारी मदद करे।',
+    bn: 'পড়ো বা শোনো। প্রতিটি প্রশ্নের জন্য লেখা থেকে এমন একটি লাইন বেছে নাও যা তোমাকে উত্তর দিতে সাহায্য করবে।',
+    ur: 'پڑھو یا سنو۔ ہر سوال کے لیے عبارت میں سے ایک ایسی سطر چنو جو جواب دینے میں تمہاری مدد کرے۔',
+    ne: 'पढ वा सुन। हरेक प्रश्नका लागि पाठबाट उत्तर दिन मद्दत गर्ने एउटा हरफ छान।',
+    ko: '읽거나 들어 보세요. 질문마다 답을 찾는 데 도움이 되는 줄을 글에서 하나 고르세요.',
+    tl: 'Magbasa o makinig. Sa bawat tanong, pumili ng isang linya sa teksto na makatutulong sa iyo na sumagot.'
+  };
+
   var WEATHER_MOODS = [
     { id: 'sunny-meadow', label: 'Sunny Meadow', skyTop: '#CFE8F3', skyBot: '#F7F1DC', hillFar: '#B8CFA4', hillNear: '#8FB37C', sunColor: '#F3CF7A', accent: '#3F6E54' },
     { id: 'golden-hour', label: 'Golden Hour', skyTop: '#EED3B3', skyBot: '#FBF0D9', hillFar: '#C8B08A', hillNear: '#9B9F70', sunColor: '#E99F54', accent: '#9B5630' },
@@ -563,7 +603,8 @@ function storyTrailModule(root) {
   var VALID_PASSAGE_SCENES = ['pond', 'bee', 'ice', 'seed', 'firefly', 'tidepool', 'beaver', 'watercycle', 'owl',
     'redhen', 'pinetrail', 'kite', 'rainbay', 'lighthouse', 'observatory', 'trailcrew', 'cityblocks', 'alewife', 'treerings', 'oysterreef',
     'sunnymat', 'treasuremap', 'shipshop', 'quietroom', 'library',
-    'skatepark', 'foodtruck', 'goalkeeper', 'gamelevel', 'firstrun'];
+    'skatepark', 'foodtruck', 'goalkeeper', 'gamelevel', 'firstrun',
+    'starbarn', 'lostcoins', 'citystage', 'rainkitchen', 'waterfall', 'nightgarden', 'canyon', 'harborbridge', 'pocketgarden', 'monarch', 'whales', 'seaclock', 'spongepark', 'forestroots', 'curbcut'];
   var SCENE_LABELS = {
     pond: 'Pond & frog',
     bee: 'Meadow & bee',
@@ -594,7 +635,22 @@ function storyTrailModule(root) {
     foodtruck: 'Busy food truck',
     goalkeeper: 'Keeper on the field',
     gamelevel: 'Making a game level',
-    firstrun: 'First race training'
+    firstrun: 'First race training',
+    starbarn: 'Star barn at dusk',
+    lostcoins: 'Pouch & three coins',
+    citystage: 'Giraffe puppet show',
+    rainkitchen: 'Rainy kitchen',
+    waterfall: 'Waterfall & rainbow',
+    nightgarden: 'Moth & bat garden',
+    canyon: 'Layered canyon',
+    harborbridge: 'Bridge across the harbor',
+    pocketgarden: 'Neighborhood garden',
+    monarch: 'Monarch migration',
+    whales: 'Whales & sound waves',
+    seaclock: 'Stars & sea clocks',
+    spongepark: 'Rain gardens & paths',
+    forestroots: 'Forest root networks',
+    curbcut: 'Sidewalk ramps'
   };
   var READ_BAND_BY_ID = {
     read1: 'early', read2: 'growing', read3: 'growing',
@@ -668,21 +724,21 @@ function storyTrailModule(root) {
     read28: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Eyes, feet, and hands \u00b7 6 sentences', sceneLabel: 'Keeper on the field', picture: 'goalkeeper', animLabel: 'Keeper on the field animation \u00b7 6 sentences' },
     read29: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Plan it, play it, fix it \u00b7 6 sentences', sceneLabel: 'Making a game level', picture: 'gamelevel', animLabel: 'Making a game level animation \u00b7 6 sentences' },
     read30: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'A little more each week \u00b7 6 sentences', sceneLabel: 'First race training', picture: 'firstrun', animLabel: 'First race training animation \u00b7 6 sentences' },
-    read31: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'R-controlled vowels decodable \u00b7 6 sentences', sceneLabel: 'Farm pond & red hen', picture: 'redhen', animLabel: 'Star barn animation \u00b7 6 sentences' },
-    read32: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'Diphthongs ou / oi / oy / ow \u00b7 6 sentences', sceneLabel: 'Treasure map & pond', picture: 'treasuremap', animLabel: 'Coins in the soil animation \u00b7 6 sentences' },
-    read33: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'Soft c and soft g decodable \u00b7 6 sentences', sceneLabel: 'Town libraries', picture: 'library', animLabel: 'City stage animation \u00b7 6 sentences' },
-    read34: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'Inflections -ed and -ing \u00b7 6 sentences', sceneLabel: 'Busy food truck', picture: 'foodtruck', animLabel: 'Rainy kitchen animation \u00b7 6 sentences' },
-    read35: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'Compound & two-syllable words \u00b7 6 sentences', sceneLabel: 'Mountain trail crew', picture: 'trailcrew', animLabel: 'Waterfall hike animation \u00b7 6 sentences' },
-    read36: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Night pollinators \u00b7 2 paragraphs', sceneLabel: 'Firefly night', picture: 'firefly', animLabel: 'Night garden animation \u00b7 8 sentences' },
-    read37: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Weathering & canyons \u00b7 2 paragraphs', sceneLabel: 'Mountain glacier', picture: 'ice', animLabel: 'Canyon river animation \u00b7 8 sentences' },
-    read38: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Bridge engineering \u00b7 2 paragraphs', sceneLabel: 'Harbor lighthouse', picture: 'lighthouse', animLabel: 'Harbor bridge animation \u00b7 8 sentences' },
-    read39: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Community pocket garden \u00b7 2 paragraphs', sceneLabel: 'City street trees', picture: 'cityblocks', animLabel: 'Pocket garden animation \u00b7 8 sentences' },
-    read40: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Monarch migration \u00b7 2 paragraphs', sceneLabel: 'Meadow & bee', picture: 'bee', animLabel: 'Monarch meadow animation \u00b7 8 sentences' },
-    read41: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Whale acoustics & ocean corridors \u00b7 3 paragraphs', sceneLabel: 'Oyster reef shoreline', picture: 'oysterreef', animLabel: 'Ocean acoustics animation \u00b7 9 sentences' },
-    read42: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Stars, longitude & sea clocks \u00b7 3 paragraphs', sceneLabel: 'Observatory at sunset', picture: 'observatory', animLabel: 'Sea navigation animation \u00b7 9 sentences' },
-    read43: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Urban sponge parks & storms \u00b7 3 paragraphs', sceneLabel: 'Boat bay in the rain', picture: 'rainbay', animLabel: 'Sponge park animation \u00b7 9 sentences' },
-    read44: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Forest root networks \u00b7 3 paragraphs', sceneLabel: 'Tree ring archive', picture: 'treerings', animLabel: 'Forest roots animation \u00b7 9 sentences' },
-    read45: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Curb cuts & universal design \u00b7 3 paragraphs', sceneLabel: 'Building a skate park', picture: 'skatepark', animLabel: 'Universal sidewalks animation \u00b7 9 sentences' }
+    read31: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'R-controlled vowels decodable \u00b7 6 sentences', sceneLabel: 'Star barn at dusk', picture: 'starbarn', animLabel: 'Star barn animation \u00b7 6 sentences' },
+    read32: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'Diphthongs ou / oi / oy / ow \u00b7 6 sentences', sceneLabel: 'Pouch & three coins', picture: 'lostcoins', animLabel: 'Coins in the soil animation \u00b7 6 sentences' },
+    read33: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'Soft c and soft g decodable \u00b7 6 sentences', sceneLabel: 'Giraffe puppet show', picture: 'citystage', animLabel: 'City stage animation \u00b7 6 sentences' },
+    read34: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'Inflections -ed and -ing \u00b7 6 sentences', sceneLabel: 'Rainy kitchen', picture: 'rainkitchen', animLabel: 'Rainy kitchen animation \u00b7 6 sentences' },
+    read35: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'Compound & two-syllable words \u00b7 6 sentences', sceneLabel: 'Waterfall & rainbow', picture: 'waterfall', animLabel: 'Waterfall hike animation \u00b7 6 sentences' },
+    read36: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Night pollinators \u00b7 2 paragraphs', sceneLabel: 'Moth & bat garden', picture: 'nightgarden', animLabel: 'Night garden animation \u00b7 8 sentences' },
+    read37: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Weathering & canyons \u00b7 2 paragraphs', sceneLabel: 'Layered canyon', picture: 'canyon', animLabel: 'Canyon river animation \u00b7 8 sentences' },
+    read38: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Bridge engineering \u00b7 2 paragraphs', sceneLabel: 'Bridge across the harbor', picture: 'harborbridge', animLabel: 'Harbor bridge animation \u00b7 8 sentences' },
+    read39: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Community pocket garden \u00b7 2 paragraphs', sceneLabel: 'Neighborhood garden', picture: 'pocketgarden', animLabel: 'Pocket garden animation \u00b7 8 sentences' },
+    read40: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Monarch migration \u00b7 2 paragraphs', sceneLabel: 'Monarch migration', picture: 'monarch', animLabel: 'Monarch meadow animation \u00b7 8 sentences' },
+    read41: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Whale acoustics & ocean corridors \u00b7 3 paragraphs', sceneLabel: 'Whales & sound waves', picture: 'whales', animLabel: 'Ocean acoustics animation \u00b7 9 sentences' },
+    read42: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Stars, longitude & sea clocks \u00b7 3 paragraphs', sceneLabel: 'Stars & sea clocks', picture: 'seaclock', animLabel: 'Sea navigation animation \u00b7 9 sentences' },
+    read43: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Urban sponge parks & storms \u00b7 3 paragraphs', sceneLabel: 'Rain gardens & paths', picture: 'spongepark', animLabel: 'Sponge park animation \u00b7 9 sentences' },
+    read44: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Forest root networks \u00b7 3 paragraphs', sceneLabel: 'Forest root networks', picture: 'forestroots', animLabel: 'Forest roots animation \u00b7 9 sentences' },
+    read45: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Curb cuts & universal design \u00b7 3 paragraphs', sceneLabel: 'Sidewalk ramps', picture: 'curbcut', animLabel: 'Universal sidewalks animation \u00b7 9 sentences' }
   };
   var SCENE_BEAT_LABELS = {
     read1: ['Narrow path', 'Green grass', 'Quiet frog', 'Big splash', 'Water rings', 'Under the leaf'],
@@ -715,21 +771,21 @@ function storyTrailModule(root) {
     read28: ['Watch the field', 'Step toward the ball', 'Hands up high', 'Hold it tight', 'Dive or jump', 'Keep getting better'],
     read29: ['Start with a goal', 'Check the path', 'Other people play', 'Find the bugs', 'Write it down', 'Color, light, and sound'],
     read30: ['Jog, then walk', 'A little longer', 'Run with a friend', 'Race morning', 'Cups of water', 'Cheer for every runner'],
-    read31: ['Dirt path', 'Bird on fork', 'North storm', 'Thirsty horse', 'Market carrots', 'Barn star'],
-    read32: ['Brown pouch', 'Moist soil', 'Loud owl', 'Count coins', 'Lost boy', 'Porch chowder'],
-    read33: ['City bike', 'Paper giraffe', 'Silver pencil', 'Ginger mice', 'Thank-you card', 'Cedar ride'],
-    read34: ['Rainy kitchen', 'Mixing batter', 'Slicing apples', 'Warm steam', 'Tasting crust', 'Bright afternoon'],
-    read35: ['Blue backpack', 'Sunflowers', 'Mist rainbow', 'Sketchbook', 'Wooden signpost', 'Bedroom wall'],
-    read36: ['Pale petals', 'Night scents', 'Long tongues', 'Bat pollen', 'Seed pods', 'Silent workers', 'Porch lights', 'Dark skies'],
-    read37: ['Trickle of water', 'Pebbles scrape', 'Deep trench', 'Rock layers', 'Ancient fossils', 'Wind & frost', 'Slow patience', 'Living map'],
-    read38: ['Gusty narrows', 'Rigid steel', 'Triangle trusses', 'Flexible cables', 'Wind tunnel', 'Scale models', 'Bridge sensors', 'Built to sway'],
-    read39: ['Weedy corner', 'Soil check', 'Neighbor list', 'Cedar beds', 'Rain barrels', 'First sprouts', 'Bench & shade', 'Shared harvest'],
-    read40: ['Milkweed leaves', 'Golden chrysalis', 'Autumn chill', 'Sun compass', 'Mountain ridges', 'Pine groves', 'Spring relay', 'Milkweed corridor'],
-    read41: ['Deep waters', 'Low notes', 'Hydrophones', 'Shipping noise', 'Quiet lanes', 'Listening buoys', 'Slowed engines', 'Shared ocean', 'Clear songs'],
-    read42: ['North Star', 'East or west', 'Drifting clocks', 'Marine timepiece', 'Noon sun', 'Exact degrees', 'Safer routes', 'Careful craft', 'Modern time'],
-    read43: ['Heavy asphalt', 'Storm runoff', 'Porous pavers', 'Bioswale bowls', 'Deep roots', 'Clean groundwater', 'Dry basements', 'Park paths', 'Working with rain'],
-    read44: ['Shaded floor', 'Fungal threads', 'Root exchange', 'Mineral water', 'Canopy sugars', 'Young saplings', 'Warning signals', 'Connected woods', 'Mutual care'],
-    read45: ['High curbs', 'Student voices', 'Concrete ramps', 'Wheelchair access', 'Strollers & carts', 'City laws', 'Curb-cut effect', 'Shared benefit', 'Design for all']
+    read31: ['Dirt path', 'Bird on fork', 'North storm', 'Thirsty horse', 'Market crops', 'Barn star'],
+    read32: ['Brown pouch', 'Coins in soil', 'Loud owl', 'Count coins', 'Return the pouch', 'Porch chowder'],
+    read33: ['City ride', 'Giraffe puppet', 'Silver pencil', 'Dancing mice', 'Thank-you card', 'Cedar ride'],
+    read34: ['Rainy kitchen', 'Mixing batter', 'Sliced apples', 'Warm steam', 'Tasting crust', 'Bright afternoon'],
+    read35: ['Blue backpack', 'Brook trail', 'Mist rainbow', 'Sketchbook', 'Signpost rabbit', 'Bedroom wall'],
+    read36: ['Afternoon bees', 'Night shift', 'Pale petals', 'Hovering moths', 'Nectar bats', 'Fruit & seeds', 'Porch lights', 'Shielded lamps'],
+    read37: ['Winding river', 'Melting snow', 'Sand & pebbles', 'Deep canyon', 'Rock layers', 'Ancient fossils', 'Winter frost', 'Slow change'],
+    read38: ['Harbor strait', 'Coastal gusts', 'Rigid deck', 'Flexible cables', 'Scale models', 'Wind tunnel', 'Deck edge', 'Built to bend'],
+    read39: ['Weedy corner', 'Garden sketch', 'Soil check', 'Cedar beds', 'Rain barrels', 'Bean vines', 'Shady bench', 'Shared harvest'],
+    read40: ['Autumn flight', 'Long journey', 'Sun compass', 'Changing sky', 'Flower stops', 'Milkweed eggs', 'Spring relay', 'Growing a route'],
+    read41: ['Deep waters', 'Low notes', 'Mother & calf', 'Ship engines', 'Hydrophones', 'Masked calls', 'Slower routes', 'Quieter waters', 'Shared ocean'],
+    read42: ['Latitude', 'Longitude', 'Lost at sea', 'Solar noon', 'Pendulum swings', 'Marine timepiece', 'Trial voyage', 'Safer routes', 'Satellites'],
+    read43: ['Forest soil', 'Paved streets', 'Cloudburst', 'Sponge parks', 'Permeable paths', 'Garden bowls', 'Filtering roots', 'Stored moisture', 'Working park'],
+    read44: ['Tall trees', 'Fungal threads', 'Partnership', 'Water & minerals', 'Leaf sugars', 'Carbon transfer', 'Shaded sapling', 'Warning signals', 'Resilient woods'],
+    read45: ['High curbs', 'Blocked route', 'Student advocates', 'Skeptics', 'Smooth ramps', 'Wheels & carts', 'Curb-cut effect', 'More examples', 'Design for all']
   };
   var SENTENCE_TOPIC_MAP = ['pond', 'pond', 'pond', 'cave', 'cheer', 'seed', 'bee', 'watercycle', 'ice', 'quietroom', 'library', 'skatepark', 'oysterreef', 'foodtruck', 'firstrun'];
   // The painted moment that fits each sentence, such as a frog on dry land.
@@ -749,122 +805,359 @@ function storyTrailModule(root) {
     if (!isMinibookReadId(id)) return '';
     return typeof MINIBOOK_READS[id] === 'string' ? 'comp_reads' : 'pathway_' + (Math.floor((MINIBOOK_READS[id] - 1) / 4) * 4 + 1);
   }
-  // Optional Grade 4-5 plain-language parallel sentences for dense Growing & Fluent passages
-  // so learners can toggle simpler wording without mutating recorded text.
+  // One alternate per numbered line. Keep question references, previews,
+  // narration and paper editions aligned with the original text.
   var SIMPLE_READ_SENTENCES = {
+    read1: [
+      "Sam walked down a path to the pond.",
+      "Grass grew in the muddy marsh.",
+      "A green frog sat on a flat stone by the water.",
+      "Sam came closer and heard a splash.",
+      "Little rings spread across the water.",
+      "Two ducks saw the frog swim under a leaf."
+    ],
+    read2: [
+      "At the flowers, a scout bee drinks nectar and gets yellow pollen on her legs.",
+      "She flies home to tell the other bees where to go.",
+      "She uses a waggle dance to share the news.",
+      "She moves forward, shakes her body and loops back to start again."
+    ],
+    read3: [
+      "High in the mountains, some snow stays all summer.",
+      "Over many years, new snow presses old snow into a thick mass of ice called a glacier.",
+      "Gravity pulls the ice slowly downhill.",
+      "Rocks in the ice scrape the ground and cut deep, U-shaped valleys.",
+      "In warm months, streams run from the melting ice.",
+      "This water feeds rivers, fills lakes used for drinking water and helps animals far away."
+    ],
+    read4: [
+      "Rain falls on dark soil by a seed.",
+      "The seed sips water and grows bigger.",
+      "A root grows down to hold it in place.",
+      "A green sprout grows up to the sun.",
+      "Two leaves open in the light.",
+      "A tall sunflower bud opens its gold petals."
+    ],
+    read5: [
+      "The sun sinks behind the grass.",
+      "Small brown beetles climb green stems at dusk.",
+      "One firefly flashes a gold light.",
+      "A second beetle flashes back across the field.",
+      "Lights dance like floating lanterns over the grass.",
+      "The flashes help fireflies find each other in the dark."
+    ],
+    read6: [
+      "When the sea pulls back, water stays in a pool in the rocks.",
+      "Orange sea stars hold on to wet rocks.",
+      "A small crab hides in an empty shell to stay safe.",
+      "Green plants sway as little fish swim by.",
+      "Soon waves fill the pool again.",
+      "A fresh wave of salty water brings food and shelter to the animals."
+    ],
+    read7: [
+      "A fast creek runs past tall trees.",
+      "A beaver bites through a branch and pulls it into the water.",
+      "It piles branches, stones and mud across the creek to make a dam.",
+      "The dam holds back the water, making a calm pond.",
+      "The beaver builds a home with a hidden door under water.",
+      "Ducks, frogs and fish find food and shelter in the new pond."
+    ],
+    read8: [
+      "The sun warms the top of a lake.",
+      "Water rises into the sky as vapor we cannot see.",
+      "High in the cool air, tiny drops form a fluffy silver cloud.",
+      "Wind pushes the cloud over the mountains.",
+      "Rain falls on hills, moss and trees.",
+      "Creeks carry the water back down to the lake."
+    ],
+    read9: [
+      "Long shadows stretch across the woods at dusk.",
+      "An owl opens its eyes inside a hollow oak.",
+      "Soft feathers help its wings move without a sound.",
+      "The owl hears a rustle in the tall grass and turns its head.",
+      "It flies over the field and lands on a wooden fence post.",
+      "A bright moon shines over the woods."
+    ],
+    read10: [
+      "A red hen sat on a wet log by the pond.",
+      "A big bug fell in a cup in the mud.",
+      "The hen let the bug hop away without a peck.",
+      "She ran back to her hut."
+    ],
+    read11: [
+      "A green frog hopped on the pine trail.",
+      "It slid off a slick rock with a splash.",
+      "Trent saw ten stars past a stump.",
+      "The frog slept on soft grass."
+    ],
+    read12: [
+      "Kate rode her bike to the lake.",
+      "Dave gave Kate a wide kite with a long white rope.",
+      "At noon, it flew high over the waves.",
+      "At home, Kate and Dave ate cake and smiled."
+    ],
+    read13: [
+      "Rain clouds drifted over the bay.",
+      "Dean waited by the pier to see a sailboat.",
+      "Each team member wore a yellow coat and waved from the bow.",
+      "They ate peach toast as rain tapped the window."
+    ],
     read14: [
-      'A tall lighthouse stood past the harbor near the dark rocks.',
-      'Roy heard the loud foghorn warn boats during the storm.',
-      'The keeper shone a bright light south across the waves.',
-      'In the morning, happy gulls flew over the calm harbor.'
+      "A tall lighthouse stood by dark rocks past the harbor.",
+      "In the storm, Roy heard a loud horn warn boats.",
+      "The keeper aimed her lantern beam south.",
+      "By morning, happy gulls circled a calm port."
     ],
     read15: [
-      'Before sunset, Maya put a notebook into her cloth basket.',
-      'A soft breeze shook the maple leaves by the hill garden.',
-      'Inside the round silver dome, planets shone like tiny lanterns.',
-      'Maya drew a picture of Saturn and smiled at the calm fall sky.'
+      "Before sunset, Maya packed a notebook in her basket.",
+      "Wind stirred the maple leaves on the hill.",
+      "Inside the silver dome, planets looked like tiny lanterns.",
+      "Maya sketched Saturn and smiled at the fall sky."
     ],
     read16: [
-      'A helpful crew of volunteers checked the steep rocky path before sunrise.',
-      'Heavy spring water had made the wooden bridges wobbly and uneven.',
-      'Working with care, the team built sturdy stone steps across the brook.',
-      'Hikers felt thankful for a clear, safe trail up to the overlook.'
+      "Before sunrise, a crew checked a steep, rocky path.",
+      "Rushing spring water had left the wooden bridges shaky and uneven.",
+      "The crew rebuilt stone steps across the brook.",
+      "Hikers were thankful for a safe trail to the lookout."
     ],
     read17: [
-      'Summer satellite maps show that city blocks with no trees stay hot long after sunset.',
-      'When crews turn bare curbs into planted tree beds, shaded sidewalks cool by ten degrees.',
-      'Because young trees need steady water, student teams track the rain each week.',
-      'Simple city tree plans save energy and make neighborhood walks much cooler.'
+      "Maps show that city blocks with no trees stay hot long after sunset.",
+      "In this example, new trees shade the sidewalk and cool it by ten degrees.",
+      "Students check the rain each week because new trees need water.",
+      "Trees help save energy and make walks cooler."
     ],
     read18: [
-      'Each spring, silver river fish called alewives swim from the ocean into freshwater ponds to lay eggs.',
-      'Old concrete dams once blocked the rivers and cut the big fish runs way down.',
-      'Engineers removed broken pipes and built gently sloped rock paths for the fish to swim up.',
-      'Within five seasons, volunteer counters saw hundreds of thousands of fish return.'
+      "In spring, fish called alewives swim from the sea to ponds to lay eggs.",
+      "Old concrete dams blocked rivers, so fewer fish got through.",
+      "Engineers removed broken pipes and built gently sloping rock paths for fish.",
+      "In five seasons, volunteers counted hundreds of thousands of returning fish."
     ],
     read19: [
-      'Every growing season leaves a clear ring inside a tree trunk, like pages in a nature diary.',
-      'Wide rings show years with plenty of rain, while narrow rings show long dry years.',
-      'By matching ring patterns across old wood beams, scientists build exact timelines.',
-      'Because wooden rafters last for hundreds of years, tree rings tell weather stories older than weather stations.'
+      "A tree trunk is a nature diary with a ring for each growing season.",
+      "Wide rings can mean rain and narrow rings can mean long dry spells.",
+      "Scientists match rings to work out dates.",
+      "Roof beams can last for centuries, so their rings give weather clues from before weather stations."
     ],
     read20: [
-      'Coastal engineers wanted real-world proof showing whether rebuilt oyster reefs soften storm waves.',
-      'Research teams placed wave sensors behind natural reefs and beside bare muddy banks.',
-      'Wave-height readings matched computer models: thick oyster beds took in nearly forty percent of the wave energy.',
-      'Even though reefs need calm salt levels to start growing, living shorelines get stronger after each tide.'
+      "Engineers asked if rebuilt oyster reefs could weaken storm waves.",
+      "Teams put sensors behind reefs and by muddy banks with no reef.",
+      "In this test, oyster beds took in nearly forty percent of the wave energy.",
+      "Reefs need the right salt levels to grow and help protect the shore."
+    ],
+    read21: [
+      "Sam sits in the warm sun.",
+      "Sam sees a small map on a mat.",
+      "A cat naps by Sam.",
+      "They sit in the sun."
+    ],
+    read22: [
+      "Pip had a big tan map.",
+      "Ben ran to the pond with Pip.",
+      "Ben dug in the mud and found a tin pin.",
+      "They did a jig!"
+    ],
+    read23: [
+      "Chip ran down the dock to the ship shop.",
+      "Beth held a shell with a shiny spot.",
+      "Can a red ship get past the rock?",
+      "Chip and Beth ate fish snacks on a bench."
     ],
     read24: [
-      'Clear speech matters most when students are reading new school words.',
-      'Hard tile floors and bare walls bounce echoes around the room, so soft consonant sounds blur.',
-      'Small fixes like felt ceiling panels and tennis balls on chair legs cut down the echo a lot.',
-      'Teachers notice that a calmer, quieter room helps multilingual learners and early readers focus longer.'
+      "Clear speech matters most at school, especially when students read new words.",
+      "Sound bounces off hard floors and bare walls, so soft sounds blur.",
+      "Felt on the ceiling cuts echoes, and tennis balls on chair legs soften scrapes.",
+      "A quiet room can help new readers and children who speak several languages focus longer."
     ],
     read25: [
-      'Study A tracked school-age borrowing in twelve towns after libraries stopped charging late book fines.',
-      'In one year, family library card renewals grew twenty-two percent, and long-overdue books came back steadily.',
-      'Study B found that small library branches still needed clear rules for replacing books that were truly lost.',
-      'Putting both studies together shows that no-fine rules help more families read while clear replacement rules protect the collection.'
+      "Source A studied twelve towns where libraries stopped charging fines for late books.",
+      "Family card renewals rose twenty-two percent in a year, and late books kept coming back.",
+      "Source B said small branches needed clear rules for replacing lost books.",
+      "More families can borrow books, and the rules protect the collection."
     ],
     read26: [
-      'Many skate parks begin when young people ask their town for a safe place to ride.',
-      'A good park is easy to reach on foot or by bike.',
-      'Next, builders dig the ground, pour smooth concrete ramps, and add metal rails.',
-      'Before opening day, skaters test the ramps to make sure every turn feels safe.'
+      "Young people ask their town for a safe place to ride.",
+      "It should be easy to walk or bike there.",
+      "A crew digs and shapes the dirt.",
+      "The crew adds steel bars to make the concrete strong.",
+      "Near the end, workers add lights, benches, trash cans and water fountains.",
+      "Many towns open the park with music and food."
     ],
     read27: [
-      'Before a food truck opens, the owner plans a short, tasty menu.',
-      'Because the tiny kitchen has little space, most trucks cook just a few fresh meals.',
-      'Every pan and spoon has its own spot so the crew can move fast without bumping.',
-      'When lunch rush begins, good teamwork keeps the line moving smoothly.'
+      "The owner plans a menu before the truck opens.",
+      "The kitchen is tiny, so the truck sells just a few meals.",
+      "Space is tight, so each tool has a set place.",
+      "The lunch line grows fast.",
+      "One person takes orders and money while others cook.",
+      "At the end, they count the money and write down which meals sold best."
     ],
     read28: [
-      'A soccer goalkeeper watches the whole field from the goal line.',
-      'When the other team runs closer, the keeper steps out to leave less open space in the net.',
-      'For a high kick, the keeper jumps up and reaches with both strong hands.',
-      'Even after a tough play, a calm keeper encourages teammates and gets ready for the next shot.'
+      "The keeper watches the whole field.",
+      "Stepping toward the ball leaves less open space in the goal.",
+      "The keeper spreads both hands for a high ball.",
+      "The keeper holds it tight so it will not bounce away.",
+      "The keeper may dive at a runner’s feet or jump into a crowd of players.",
+      "Each game helps the keeper learn."
     ],
     read29: [
-      'Every video game level starts with one clear goal for the player.',
-      'The designer plays the path first to check whether the jumps feel fair and fun.',
-      'Next, friends test the level while the designer watches where they get stuck.',
-      'After fixing tricky spots and adding sound and art, the level is ready to share.'
+      "A game level starts with a goal.",
+      "The designer tries the path and the jumps.",
+      "As other people play, the designer watches.",
+      "Players might fall through the floor or get stuck.",
+      "The team lists each bug so they can fix it.",
+      "Artists add color, light and sound when the level works."
     ],
     read30: [
-      'In week one of training, a new runner jogs for one minute and walks for two minutes.',
-      'Each week, the runner jogs a little longer and takes shorter walking breaks.',
-      'Running with a partner makes practice feel easier and helps keep a steady pace.',
-      'On race morning, tying tight laces and pacing calmly helps every runner cross the finish line smiling.'
+      "In week one, a runner might jog for one minute and walk for two minutes.",
+      "Each week, the runner jogs more and walks less.",
+      "A friend makes it easier to stick to the plan.",
+      "On race day, the runner eats a light breakfast they have tried before.",
+      "Volunteers hand out water along the way.",
+      "Fans cheer for all the runners."
+    ],
+    read31: [
+      "Bart walked to the red star barn.",
+      "A smart bird sat on a fork by the corn cart.",
+      "Ferns grew by the porch as the storm moved north.",
+      "Fern gave cool water to a thirsty horse.",
+      "Bart and Fern sorted crisp carrots and sweet corn for the market.",
+      "A star shone over the barn."
+    ],
+    read32: [
+      "Joy and Roy found a brown pouch by the south fence.",
+      "Three shiny coins stuck out of damp soil by a sprout.",
+      "An owl called from a branch.",
+      "Joy counted the coins quietly.",
+      "They gave the pouch back to the boy who lost it.",
+      "Everyone cheered and ate warm chowder on the porch."
+    ],
+    read33: [
+      "Grace rode her bike to a puppet show.",
+      "A huge cardboard giraffe stood in the center of the stage.",
+      "A magician drew a circle in the air with a pencil.",
+      "People cheered as mice danced by a cage.",
+      "After the show, Grace left a thank-you card by the stage.",
+      "She pictured the show again on her way home."
+    ],
+    read34: [
+      "Rain fell as Sam hopped on the kitchen rug.",
+      "Sam washed his hands, mixed the batter and started baking.",
+      "His sister cut apples and set them out on the table.",
+      "The timer buzzed and steam filled the room.",
+      "They tasted the bread, clapped and thanked each other for helping.",
+      "Baking made the rainy day feel bright."
+    ],
+    read35: [
+      "At sunrise, Maya put a notebook, raincoat and snack in her blue backpack.",
+      "She took a footpath past sunflowers and a turtle.",
+      "A rainbow curved over the mist of a waterfall.",
+      "Maya sat on a rock and drew the drops of water.",
+      "She saw a rabbit by a signpost on her way back.",
+      "She hung the drawing by her bedroom window."
+    ],
+    read36: [
+      "People see bees and butterflies visit flowers by day.",
+      "After sunset, other pollinators visit the garden.",
+      "Pale petals reflect moonlight, and sweet smells help visitors find the flowers.",
+      "Hawk moths hover and sip nectar as pollen sticks to their wings.",
+      "Some bats carry pollen between cactus flowers.",
+      "Without these night visitors, many desert plants could not make seeds.",
+      "Bright porch lights can lead moths away from flowers.",
+      "Families can shield yard lights and plant pale flowers that open at night."
+    ],
+    read37: [
+      "A river can look calm and still shape rock.",
+      "Melting snow sends sand and pebbles rolling along the bottom.",
+      "Like liquid sandpaper, the grains scrape off bits of rock.",
+      "Over millions of years, the river cuts a deep canyon.",
+      "Layers of rock show on the canyon walls.",
+      "Geologists find ancient seashells and fern fossils in the layers.",
+      "In winter, water freezes and expands, pushing cracks wider.",
+      "Water and grit slowly uncover the story of the land."
+    ],
+    read38: [
+      "A bridge across a harbor needs more than strong posts.",
+      "Wind pushes it sideways while trucks push down.",
+      "Strong storm winds could snap stiff bridge beams like a dry twig.",
+      "Steel cables and triangle frames let the road bend a little.",
+      "Before building, engineers test a small model in a wind tunnel.",
+      "Fans blow air across it, and sensors measure how it moves.",
+      "If it wobbles, engineers change the edge of the deck so air flows past.",
+      "The right shape and a little bend can help keep the bridge safe."
+    ],
+    read39: [
+      "An empty lot on Oak Street had cracked concrete and weeds.",
+      "Students and neighbors drew a plan for a small garden.",
+      "They tested the soil and got forty people to sign the plan.",
+      "Volunteers filled raised beds with clean compost so they could grow food safely.",
+      "With no outdoor faucet, two carpenters linked rain barrels to the roof gutter next door.",
+      "By June, beans climbed poles and flowers lined the paths.",
+      "Families put a bench in the shade for neighbors to rest and read together.",
+      "Neighbors turned an empty lot into a garden where they meet each week and share herbs."
+    ],
+    read40: [
+      "In fall, monarch butterflies leave northern fields.",
+      "One tiny butterfly can fly over two thousand miles to mountain forests.",
+      "Monarchs use a sun compass and tiny clocks in their antennae.",
+      "The clocks help them fly southwest even as the sun moves.",
+      "They stop to drink nectar from flowers along the way.",
+      "In spring, monarchs fly north and lay eggs on milkweed, the only food their caterpillars eat.",
+      "The trip takes several generations, so great-grandchildren can finish the flight north.",
+      "Native milkweed and late flowers give monarchs places to stop and feed."
     ],
     read41: [
-      'Far beneath the ocean waves, whales stay in touch by sending low calls across miles of water.',
-      'Scientists lower underwater microphones called hydrophones to listen and map where whales travel.',
-      'Loud ship engines can drown out whale songs, making it harder for families to stay together.',
-      'When ships slow down near whale paths, the sea becomes quieter and whales can hear each other again.'
+      "Deep water gets dark, so many whales count on sound.",
+      "Blue and fin whales make low calls that resonate through cold water for hundreds of miles.",
+      "Calls help whales find their young, warn of danger and find food.",
+      "Big ships fill busy sea routes with a steady hum.",
+      "Scientists use underwater microphones called hydrophones to measure the noise.",
+      "Ship noise makes it hard for whales to hear distant calls, like trying to whisper beside a highway.",
+      "Scientists asked ships to slow down when whales passed through.",
+      "In this example, slower ships made nearly half as much noise and used less fuel.",
+      "A small change in ship speed can make the sea quieter for whales."
     ],
     read42: [
-      'Long ago, sailors used stars to find how far north or south they were, but east and west were much harder.',
-      'Regular clocks lost time on rocking wooden ships, so crews could drift far off course.',
-      'Clockmaker John Harrison built a steady sea clock that kept accurate time even during rough storms.',
-      'By comparing noon sun time to their home clock, sailors could map safe routes across every ocean.'
+      "Sailors used the sun or stars to find latitude, their distance north or south of the equator.",
+      "Finding longitude, or how far east or west they were, was harder.",
+      "Ships could hit reefs or drift far off course.",
+      "To find longitude, sailors compared noon at sea with the exact time at their home port.",
+      "Rocking decks upset the swing of pendulum clocks, and damp air bent their springs.",
+      "John Harrison built a sea clock called a chronometer that kept time in rough weather.",
+      "On a trip in 1761, his small clock lost just five seconds in two months.",
+      "The clock helped sailors find their position and draw better maps.",
+      "Like Harrison’s clock, satellite systems use exact time to find a place on Earth."
     ],
     read43: [
-      'When heavy rain falls on solid concrete streets, water rushes quickly into drains and can flood nearby homes.',
-      'Some cities build sponge parks with porous stone paths and sunken garden bowls that soak up rainwater.',
-      'Deep-rooted native grasses filter dirt from the water while guiding it slowly back into the ground.',
-      'On sunny days the park is a playground, and during storms it protects the whole neighborhood.'
+      "In a forest, leaves and soil soak up rain and slowly let it flow to streams.",
+      "City roofs and roads keep rain out of the soil.",
+      "In a sudden storm, too much water can fill the pipes and flood homes.",
+      "Some cities build sponge parks to catch the rain.",
+      "Paths are permeable, so rain slips through small gaps in the gravel into stone beds below.",
+      "Low gardens called bioswales guide water through plants with deep roots.",
+      "Roots, sand and tiny living things called microbes help trap oil and grit before water reaches the river.",
+      "On dry days, stored water helps trees grow and keeps streets cool.",
+      "Like forests, sponge parks soak up rain during storms and give people green space on sunny days."
     ],
     read44: [
-      'Underneath a quiet forest floor, tree roots connect with tiny thread-like fungi in the soil.',
-      'The fungi gather water and minerals for the trees, while the trees share sweet food made from sunlight.',
-      'Tall sunlit trees can even send extra food through these root links to young shaded sprouts nearby.',
-      'Instead of growing alone, the whole woodland shares resources like one connected community.'
+      "Each tree looks as if it grows on its own.",
+      "Below the ground, thin threads of fungi wrap around tree roots.",
+      "The link is symbiotic because the trees and the fungi both get something they need.",
+      "Fungi reach tiny spaces in the soil to get water and minerals for trees.",
+      "Leaves use sunlight to make sugar, and trees feed some of it to the fungi.",
+      "In some tests, young trees in shade seemed to get sugar from taller trees through these threads.",
+      "Scientists are studying how much this helps young trees survive.",
+      "When beetles attack a pine, signals near its roots may warn nearby trees to defend themselves.",
+      "Keeping old trees can help a forest stay strong."
     ],
     read45: [
-      'Years ago, tall concrete street curbs made it hard or impossible for wheelchair users to cross roads safely.',
-      'Students and disability advocates spoke up until cities cut smooth sloped ramps into sidewalk corners.',
-      'Soon people noticed that parents with strollers, travelers with rolling bags, and delivery workers loved the ramps too.',
-      'Designing sidewalks for people with disabilities ended up making the whole city easier for everyone.'
+      "Many sidewalks used to end in a high drop to the street.",
+      "High curbs could block a wheelchair user’s way to school, a shop or the library.",
+      "In the early 1970s, student disability rights groups in Berkeley, California, called for sloped ramps at corners.",
+      "Some people thought the ramps would help very few people.",
+      "City planners were surprised by how popular the ramps became.",
+      "Parents with strollers, travelers with rolling bags, delivery workers and cyclists all used them.",
+      "The curb-cut effect means that removing a barrier for people with disabilities can help many others too.",
+      "Other examples are video captions, crosswalk sounds and letters you can make bigger.",
+      "Listening to people left out of a plan can make a place work better for everyone."
     ]
   };
   var MORPH_BENCH_ITEMS = [
@@ -1905,15 +2198,15 @@ function storyTrailModule(root) {
     });
     return Array.from(new Set(result));
   }
-  function questionScripts(soundBook,study,listeningId) {
-    var result=RETELL_CUES.slice();
+  function questionScripts(soundBook,study,listeningId,directionsOnly) {
+    var result=directionsOnly ? [] : RETELL_CUES.slice();
     function add(text) {
       var clean = String(text || '').trim();
       if (!clean) return;
       if (!/[.?!][”"']?$/.test(clean)) clean += '.';
       result=result.concat(sentencesIn(clean));
     }
-    RECORDED_BOOK_IDS.forEach(function (id) {
+    if (!directionsOnly) RECORDED_BOOK_IDS.forEach(function (id) {
       if (TRAIL_BOOKS[id]) TRAIL_BOOKS[id].forEach(function (p) { [p.ask,p.hint,p.why,p.event].forEach(add); });
     });
     soundBookIds(soundBook).forEach(function (id) {
@@ -1987,7 +2280,8 @@ function storyTrailModule(root) {
       questions: questionScripts('all','all',''),
       listeningQuestions: listeningQuestionScripts('all'),
       moments: momentScripts('all'),
-      harbor: harborScripts()
+      harbor: harborScripts(),
+      worlds: worldScripts()
     };
     VILLAGE_VOICES.forEach(function (id) { scripts[id] = villageScripts(id); });
     return scripts;
@@ -2022,6 +2316,323 @@ function storyTrailModule(root) {
     return words;
   }
 
+  // A setting changes the story, never the lesson RNG, route or answer key.
+  // Keep this inside storyTrailModule so the same worlds travel in one file.
+  var TRAIL_WORLDS = {
+    beach: {
+      label: 'Beach', place: 'the beach', title: 'The wobbly kite', guide: 'Dot the crab',
+      jobs: ['Sandy shore', 'Kite shop', 'Windy dunes'],
+      setup: 'Dot the crab has made a kite. Up it goes, then down it spins! Can you help it fly?',
+      notice: 'Look at the kite. What might be missing?',
+      search: 'Dot finds a loose string where the tail should be.',
+      turn: 'A tail could help the kite balance. Dot has two kinds of cloth.',
+      question: 'Which tail will you make for Dot?',
+      choices: [['bows', 'Tie ribbon bows', 'Knot the ribbons along the string.'],
+        ['flags', 'Sew little flags', 'Join the scraps with a stitch.']],
+      tryIt: ['Look at the loops on each side of the knot.', 'Look at the points along the string.'],
+      evidence: ['The kite tail', 'Pairs of loops', 'Little triangles'],
+      clue: ['Two loops make each bow.', 'Each flag has three sides.'],
+      effects: ['The row of bows keeps the kite steady.', 'The little flags stretch out behind the kite and steady it.'],
+      carry: 'The wind lifts the tail. Dot lets out more string.',
+      lastStep: 'A gust blows over the dunes. Will the kite stay up?',
+      finale: 'The kite sails over the dunes without a wobble. Dot dances sideways on the sand!',
+      retell: 'Why did the kite spin at first? Show or tell how you helped Dot.',
+      scenes: ['A red crab holds the string of a striped kite with no tail by the surf.',
+        'The crab tries a new kite tail on the beach.', 'The kite rises above the dunes.', 'The crab flies the kite high above a beach full of kites.']
+    },
+    ocean: {
+      label: 'Ocean', place: 'the ocean', title: 'The reef reunion', guide: 'Nori the turtle',
+      jobs: ['Kelp forest', 'Coral arch', 'Turtle cove'],
+      setup: 'Nori the sea turtle is meeting friends at the reef. A swirl of sand has hidden the path. Can you find a way through?',
+      notice: 'Where could a small turtle slip through the kelp?',
+      search: 'Nori spots a coral arch. Something moves on the other side.',
+      turn: 'Two trails lead through the arch. Both point toward the cove.',
+      question: 'Which trail will you follow?',
+      choices: [['bubbles', 'Follow the bubbles', 'Swim up along the bright trail.'],
+        ['fish', 'Follow the fish', 'Swim beside the little school.']],
+      tryIt: ['Watch what floats up from the arch.', 'Watch what moves past the coral.'],
+      evidence: ['The trail', 'Shiny circles', 'Striped tails'],
+      clue: ['The bubbles look like shiny circles.', 'The little fish have striped tails.'],
+      effects: ['The bubbles lead Nori up through a gap in the coral.', 'The striped fish lead Nori around the coral.'],
+      carry: 'A pair of flippers waves from the far side of the arch.',
+      lastStep: 'Nori swims closer. More flippers wave back!',
+      finale: 'Nori and the other turtles glide into the sunny cove together.',
+      retell: 'What hid the path? Which clue helped Nori find the other turtles?',
+      scenes: ['A small green sea turtle swims past tall kelp and fan coral.',
+        'The turtle reaches a coral arch.', 'Another turtle peeks out beyond the arch.', 'Three turtles swim together in the sunlit cove.']
+    },
+    space: {
+      label: 'Space', place: 'outer space', title: 'A light for Luma', guide: 'Orbit the rover',
+      jobs: ['Moon ridge', 'Signal tower', 'Landing pad'],
+      setup: 'Luma is ready to land on the moon. From space, every crater looks the same. Can you help Orbit guide the ship home?',
+      notice: 'Which part of the rover could send a signal?',
+      search: 'Orbit points its antenna at the ship. The pad is still dark.',
+      turn: 'Orbit can send a bright shape above the landing pad.',
+      question: 'Which signal will you send to Luma?',
+      choices: [['star', 'Send a star', 'Light up the star lamp.'],
+        ['rings', 'Send rings', 'Turn on the round lights.']],
+      tryIt: ['Look at the edges of the light.', 'Look at the shape around the antenna.'],
+      evidence: ['The signal', 'Five bright points', 'Circles inside circles'],
+      clue: ['Five points shine above Orbit.', 'A small ring glows inside a bigger ring.'],
+      effects: ['Luma steers toward the five points of light.', 'Luma steers toward the glowing rings.'],
+      carry: 'Luma turns toward the pad and slows down.',
+      lastStep: 'Moon dust swirls under the ship.',
+      finale: 'The ship touches down beside Orbit. A tiny flag pops up. Welcome home, Luma!',
+      retell: 'Why was the pad hard to find? Draw or describe the signal that helped the ship land.',
+      scenes: ['A wheeled rover waits on a cratered moon. A tiny ship passes a ringed planet.',
+        'The rover aims its antenna up from the moon.', 'The ship turns toward the landing pad.', 'The ship rests on the pad beside the rover and a flag.']
+    },
+    cave: {
+      label: 'Cave', place: 'the cave', title: 'The crystal song', guide: 'Echo the bat',
+      jobs: ['Cave mouth', 'Crystal hall', 'Music pool'],
+      setup: 'Plink, plonk, plink! Echo the bat hears a tune deep in a cave. Come spelunking and find out what makes the music.',
+      notice: 'Which way could the sound be coming from?',
+      search: 'Echo flies deeper. The tune grows louder near a fork.',
+      turn: 'One tunnel sparkles. A stream flows through the other. The tune echoes in both.',
+      question: 'Which tunnel will you explore with Echo?',
+      choices: [['crystals', 'Take the crystal tunnel', 'Fly past the purple crystals.'],
+        ['stream', 'Trace the stream', 'Follow the blue water.']],
+      tryIt: ['Look at the tips of the purple crystals.', 'Look at the bends in the blue stream.'],
+      evidence: ['The passage', 'Pointed peaks', 'A winding ribbon'],
+      clue: ['The crystals stick up like pointed peaks.', 'The stream curves like a ribbon.'],
+      effects: ['Past the crystals, Echo finds a quiet pool.', 'The winding stream leads Echo to a quiet pool.'],
+      carry: 'A drop hangs from the cave roof. Echo waits.',
+      lastStep: 'A drop falls. A ring spreads across the pool. Plink!',
+      finale: 'Drops of water play the tune as they hit the pool. Echo flaps along to the beat!',
+      retell: 'What made the music? Tap the beat or tell how you found out.',
+      scenes: ['A little bat flies under a rocky arch at the mouth of a cave.',
+        'The bat explores a tunnel deep underground.', 'A drop hangs over a still pool.', 'Drops fall from the roof into the pool and make ripples beside the bat.']
+    },
+    dino: {
+      label: 'Dinosaurs', place: 'Dino Valley', title: 'The shrinking tracks', guide: 'Moss the dinosaur',
+      jobs: ['Fern bank', 'Muddy bend', 'Lake shore'],
+      setup: 'Moss the dinosaur finds huge tracks in the mud. Then the tracks get tiny. Did a dinosaur shrink?',
+      notice: 'How are the big prints and the little prints different?',
+      search: 'Moss clears away a fern. Two sets of prints cross in the mud.',
+      turn: 'One trail curves around a rock. The other goes under a low branch.',
+      question: 'Which tracks will you follow with Moss?',
+      choices: [['big', 'Follow the big prints', 'Walk around the rock.'],
+        ['small', 'Follow the tiny prints', 'Duck under the branch.']],
+      tryIt: ['Trace the edge of one big print.', 'Count the toes on a tiny print.'],
+      evidence: ['The footprints', 'Round edges', 'Three long toes'],
+      clue: ['The big prints are round like bowls.', 'Each tiny print has three long toes.'],
+      effects: ['The round prints lead Moss to a wide lake.', 'The tiny toes point to a path down to the lake.'],
+      carry: 'Reeds hide the edge of the lake. Moss hears a splash.',
+      lastStep: 'Two heads pop up. One is high above the reeds!',
+      finale: 'A big dinosaur and a little one step out side by side. Two sets of feet made the tracks. Nobody shrank!',
+      retell: 'Why did the tracks seem to shrink? Show the two walks with your hands.',
+      scenes: ['A green dinosaur with three horns studies big and small tracks by a fern.',
+        'A trail of footprints curves through the valley.', 'Tall reeds grow by a lake.', 'A long neck rises above a much smaller dinosaur at the lake.']
+    },
+    forest: {
+      label: 'Rainforest', place: 'the rainforest', title: 'The hidden drummer', guide: 'Sunny the toucan',
+      jobs: ['Tree tops', 'Vine bridge', 'Hollow tree'],
+      setup: 'Tap, tap, tap! Sunny the toucan feels a branch shake. Who is drumming in the rainforest?',
+      notice: 'What else might move when the branch shakes?',
+      search: 'Sunny spots a shaking vine and a row of bouncing leaves.',
+      turn: 'Each time the tapping stops, the vine and leaves are still.',
+      question: 'Where will you look for the drummer?',
+      choices: [['vine', 'Swing on the vine', 'Follow the vine around the tree.'],
+        ['leaves', 'Hop along the leaves', 'Follow the leaves up the branch.']],
+      tryIt: ['Trace the shape of the hanging vine.', 'Check the edges of the bouncing leaves.'],
+      evidence: ['Moving plants', 'A curly loop', 'Pointed tips'],
+      clue: ['The vine curls into a loop.', 'Each leaf ends in a sharp point.'],
+      effects: ['The loop swings Sunny toward a hollow tree.', 'The leaves bounce all the way to a hollow tree.'],
+      carry: 'Tap, tap! The hollow tree shakes.',
+      lastStep: 'A red crest peeks around the trunk.',
+      finale: 'A woodpecker drums on the tree with its beak! Sunny taps back. Now two drummers play together.',
+      retell: 'How did Sunny find the drummer? Show the branch moving or tap out the beat.',
+      scenes: ['A toucan with a bright striped bill perches near a vine in a green forest.',
+        'The toucan follows the shaking plants.', 'A round hole opens in a tall tree.', 'A woodpecker with a red crest taps the tree beside the toucan.']
+    },
+    arctic: {
+      label: 'Arctic', place: 'the Arctic', title: 'The lights below', guide: 'Frost the fox',
+      jobs: ['Snow bank', 'Ice arch', 'Still bay'],
+      setup: 'Frost the fox spots a green glow in the dark water. Is there a light under the sea?',
+      notice: 'Where else could the green light be coming from?',
+      search: 'Frost looks up. Clouds hide most of the sky.',
+      turn: 'Two gaps open in the clouds. The light shines through both.',
+      question: 'Where will you watch the sky with Frost?',
+      choices: [['arch', 'Peek through the arch', 'Look through a window in the ice.'],
+        ['ridge', 'Climb the ridge', 'Look over the snowy peaks.']],
+      tryIt: ['Trace the top of the ice window.', 'Trace the top of the ridge.'],
+      evidence: ['The skyline', 'One smooth curve', 'A zigzag line'],
+      clue: ['The arch makes one smooth curve.', 'The snowy peaks make a zigzag line.'],
+      effects: ['Frost sees green light dance through the arch.', 'Frost sees green light dance over the peaks.'],
+      carry: 'The clouds drift away. Green ribbons stretch across the sky and the water.',
+      lastStep: 'A breeze ruffles the water. Only the lower lights wobble.',
+      finale: 'The northern lights dance in the sky. The sea reflects them like a mirror. Frost waves at a fox in the water!',
+      retell: 'Why did Frost see two sets of lights? Show how a mirror works with your hands.',
+      scenes: ['A white fox watches a ribbon of green light in the water below snowy mountains.',
+        'The fox looks up at a gap in the clouds.', 'Green ribbons cross the sky above the bay.', 'The northern lights and the white fox both appear again in the water.']
+    },
+    castle: {
+      label: 'Castle', place: 'the castle', title: 'A giant at the party', guide: 'Ruby the dragon',
+      jobs: ['Castle gate', 'Party hall', 'Lantern tower'],
+      setup: 'Ruby the dragon sees a giant shadow on the castle wall. Who came early to the party?',
+      notice: 'Which parts of the shadow might help you guess?',
+      search: 'Near the wall, Ruby finds crumbs and a loose ribbon.',
+      turn: 'A cake is missing a bite. A gift is missing its bow.',
+      question: 'Which clue will you follow with Ruby?',
+      choices: [['crumbs', 'Follow the crumbs', 'Look beside the cake.'],
+        ['bow', 'Follow the ribbon', 'Look behind the gift.']],
+      tryIt: ['Check the shapes on the floor near the cake.', 'Follow the ribbon from the gift.'],
+      evidence: ['The trail', 'A row of dots', 'A row of loops'],
+      clue: ['The crumbs make a row of dots.', 'The ribbon makes a row of loops.'],
+      effects: ['The last crumb sits by a bright lantern.', 'The last loop curls around a bright lantern.'],
+      carry: 'The shadow waves. Ruby hears a tiny squeak near the lantern.',
+      lastStep: 'Something steps away from the light. The shadow gets smaller.',
+      finale: 'A little mouse steps out with a gift! The lantern made a giant shadow. Ruby welcomes the first guest.',
+      retell: 'Who made the giant shadow? Which clue helped you guess?',
+      scenes: ['A red dragon looks at a huge shadow with round ears on a castle wall.',
+        'The dragon searches the party hall.', 'A lantern shines toward the wall.', 'A small mouse with a gift stands between the lantern and a much larger shadow.']
+    }
+  };
+  function trailWorld(id) {
+    return typeof id === 'string' && Object.prototype.hasOwnProperty.call(TRAIL_WORLDS, id) ? TRAIL_WORLDS[id] : null;
+  }
+  function worldPlan(vid, number, custom) {
+    var id = custom.world, world = trailWorld(id);
+    var authored = !!(custom.setup || custom.question || custom.options || custom.finale);
+    var options = world.choices.map(function (option, i) {
+      var edit = custom.options && custom.options[i] || {};
+      var effect = edit.effect || (edit.label ? 'We chose “' + edit.label + '.”' : world.effects[i]);
+      return { id: id + '-' + option[0], label: edit.label || option[1], detail: edit.label ? '' : option[2],
+        effect: effect, endingEcho: effect, stop3Echo: effect, journalTag: edit.label || option[1], custom: authored };
+    });
+    return { world: id, visitorId: vid, episode: number, title: world.title, jobs: world.jobs.slice(),
+      setup: custom.setup || world.setup, question: custom.question || world.question, options: options,
+      finale: custom.finale || world.finale, retell: custom.retell || world.retell, custom: authored };
+  }
+  function worldLine(plan, stop, n, count, choice) {
+    var world = trailWorld(plan.world), slot = villageSlot(plan, choice);
+    if (plan.custom) return stop === 0 ? plan.setup : stop === 1 && choice ? (n ? choice.effect : choice.label) : plan.finale;
+    if (stop === 0) return n >= count ? world.turn : n ? world.search : world.notice;
+    if (stop === 1 && slot >= 0) return n >= count ? choice.effect : n ? world.clue[slot] : world.tryIt[slot];
+    return n >= count ? plan.finale : n && n === count - 1 ? world.lastStep : world.carry;
+  }
+  // Only change fixed directions. Preserve the spelling, punctuation and
+  // meaning of lesson words, passages, math problems and quoted examples.
+  function trailPrompt(trial, worldId) {
+    var prompt = trial.prompt || '';
+    if (!trailWorld(worldId) || trial.village || trial.harborLabel || trial.harborMeaning || trial.fraction) return prompt;
+    switch (trial.activity) {
+      case 'decoding':
+        return prompt.replace(/(which |matching |tap the )(stone|apple|plank|blossom)\b(?= do you get\?|[.?]$)/i,'$1word');
+      case 'plank_build': return prompt.replace(/^Lay the planks in order:/, 'Build the word in order.');
+      case 'sound_sort': return prompt.replace(/into the matching crate bin\.$/,'by its sound.');
+      case 'blending': return prompt.replace(/matching word car\.$/,'matching word.');
+      case 'missing_letter':
+        return prompt.replace(/^(Light the lantern|Shine the beacon): /,'Complete the word. Clue — ')
+          .replace(/^Complete the (beacon )?sign\. /,'Complete the word. ')
+          .replace(/^Listen and choose the missing letters to (shine the beacon|light the lantern) /,'Listen and choose the missing letters ')
+          .replace(/ to shine the beacon\?$/,'?');
+      case 'star_spell': return prompt.replace('spot the true star spelling to shine the beacon.','choose the correct spelling.')
+        .replace(/^Spot the true star spelling to shine the beacon\.$/,'Choose the correct spelling.')
+        .replace(/^Spot the true star spelling: /,'Choose the correct spelling. Clue — ');
+      case 'pattern_match': return prompt.replace(/^Which meadow blossom /,'Which word ');
+      case 'vocab_build': return prompt.replace(/^Build the word plank by plank for:/,'Build the word that means');
+      case 'vocab_meaning': return prompt.replace(/^(Harvest the meaning|Gather the meaning blossom) for /,'Choose the meaning of ');
+      case 'vocab_word': return prompt.replace(/^Which rail car /,'Which word ');
+      case 'vocab_context': return prompt.replace(/^Which meadow blossom word /,'Which word ');
+      case 'vocab_blank': return prompt.replace(/^Which word fits the (signpost|lighthouse) blank/,'Which word fits the blank');
+      case 'math_missing': return prompt.replace(/^Shine the beacon: what number fits /,'What number fits ');
+      case 'math_family': return prompt.replace(/^Which blossom /,'Which equation ');
+      case 'math_rehearsal':
+        return prompt.replace(/^(Tap the stone|Tap the plank|Pick the harvest apple|Pick the meadow blossom) that /,'Choose the answer that ')
+          .replace(/^Which rail car /,'Which expression ').replace(/^Light the (lantern|beacon): /,'')
+          .replace(/^Sort crate "(.*)" into the matching bin\.$/,/^a-/.test(trial.target) ?
+            'Choose the group for the first number in $1.' : 'Which group does the answer to $1 belong in?');
+      default: return prompt;
+    }
+  }
+  // Crop the very same illustration, so the spoken clues and the details
+  // remain in agreement at high zoom. Coordinates use the 800 by 254 view.
+  var WORLD_DETAILS = {
+    beach:[
+      ['Dot',97,118,256,'Dot has two big claws. Which one holds the string?','On the right side of the picture, a thin string comes out of a red claw.'],
+      ['Kite',225,15,348,'Two sticks cross in the kite. Trace the string down to Dot.','The string curves down and left from the red and yellow kite to a claw.'],
+      ['On the sand',498,152,202,'A shell lies beside a sea star. Which one has five points?','The shell is round on top, and the orange sea star has five long points.']
+    ],
+    ocean:[
+      ['Nori',36,62,334,'Nori has a hard shell and long flippers. Which way is Nori swimming?','The green turtle faces right, with its flippers stretched out under its shell.'],
+      ['Bubbles',196,68,176,'Two bubbles float near the turtle. Which one is higher?','The small bubble floats above the big bubble beside the nose of the turtle.'],
+      ['Coral',548,104,252,'Pink coral grows in branches. What does it remind you of?','Curved pink branches spread out like fingers on a hand.']
+    ],
+    space:[
+      ['Orbit',53,64,350,'Orbit has wheels and an antenna. What might each part do?','Three wheels touch the ground and a small dish points up at the sky.'],
+      ['Planet',0,17,288,'A bright ring wraps around the planet. Can you trace its curve?','The ring makes a long oval that tilts up to the right.'],
+      ['Luma',570,0,196,'A flame glows behind the ship. Which way does the nose point?','The red tip points up and right, away from the yellow flame.']
+    ],
+    cave:[
+      ['Echo',65,55,312,'Echo spreads two wings. What shape can you trace along the edges?','The purple wings curve up and down in a row of little arches.'],
+      ['Opening',377,50,280,'Light shines through the opening. What can you see outside the cave?','The round sun peeks over green mountain peaks.'],
+      ['Crystals',0,78,346,'Blue crystals rise from the floor. Can you find the tallest one?','The middle crystal is taller than the ones on either side.']
+    ],
+    dino:[
+      ['Moss',56,41,300,'Moss has a crown of horns. How many can you find?','Two long horns point up. A short horn sticks up from the nose.'],
+      ['Tracks',313,74,350,'Look at the marks in the mud. Which are smaller?','The prints with long toes are smaller than the round prints.'],
+      ['Volcano',426,0,301,'What floats above the flat top of the volcano?','A little cloud of steam curls up into the sky.']
+    ],
+    forest:[
+      ['Sunny',57,27,299,'Follow the stripes across the bill. What color is the tip?','The bill ends in a dark tip beyond the bright stripes.'],
+      ['Vine',332,0,259,'What shape does the vine make as it hangs from the tree?','The vine curls around to make an open loop.'],
+      ['Butterfly',526,69,239,'A blue butterfly rests by the tree. Look at its wings.','One big wing and one small wing spread out on each side.']
+    ],
+    arctic:[
+      ['Frost',65,34,278,'Look for dark tips on the white fox. Where are they?','Both pointed ears have dark tips.'],
+      ['Peaks',347,0,317,'How many high points can you trace along the snowy ridge?','Three peaks rise above the water. The middle peak is highest.'],
+      ['Glow',377,136,324,'Follow the green light from side to side. Where does it bend?','A green ribbon dips down in the middle of the dark water.']
+    ],
+    castle:[
+      ['Ruby',57,35,312,'Find the little wing on the back of the dragon. What shape does it make?','The golden wing spreads out like a fan.'],
+      ['Shadow',413,35,299,'Look along the top of the shadow. What sticks out?','Two round ears rise above a round head.'],
+      ['Tower',0,0,230,'Look at the very top of the tower. What moves in the wind?','A red flag flies from the point of the roof.']
+    ]
+  };
+  // Use the same invitation on the choice board, in the narrated browser
+  // and in the teacher preview. These are story hooks, never lesson text.
+  var WORLD_INVITATIONS = {
+    village: 'Meet a neighbor and help with a job near the cottage.',
+    beach: 'Dot the crab has a wobbly kite. Can you help it fly?',
+    ocean: 'Swim with Nori the turtle to find friends beyond the reef.',
+    space: 'Help Orbit the rover guide a spaceship to the moon.',
+    cave: 'Explore a cave with Echo the bat and discover a mysterious tune.',
+    dino: 'Follow dinosaur tracks with Moss. Why do the prints get smaller?',
+    forest: 'Help Sunny the toucan find a hidden drummer in the trees.',
+    arctic: 'Find out why Frost the fox sees green lights in the water.',
+    castle: 'Join Ruby the dragon to find out who cast a giant shadow.'
+  };
+  function storySettings() {
+    return Object.keys(WORLD_INVITATIONS).map(function (id) {
+      var world = trailWorld(id);
+      return {id:id, label:world ? world.label : 'Village', invitation:WORLD_INVITATIONS[id]};
+    });
+  }
+  function worldScripts(onlySetting) {
+    if (typeof onlySetting !== 'string') onlySetting = '';
+    var lines = new Set();
+    function add(text) { harborSentences(text).forEach(function (line) { lines.add(line); }); }
+    ['What do you think you will notice?', 'Which clue did you find?', 'One more look at a question from the trail.'].forEach(add);
+    Object.keys(TRAIL_WORLDS).forEach(function (id) {
+      if (onlySetting && onlySetting !== id) return;
+      var world = TRAIL_WORLDS[id];
+      [world.setup, world.notice, world.search, world.turn, world.question, world.carry,
+        world.lastStep, world.finale, world.retell].forEach(add);
+      world.choices.forEach(function (choice) { add(choice[1] + '.'); add(choice[2]); });
+      world.tryIt.concat(world.clue,world.effects).forEach(add);
+      add(world.evidence.slice(1).join('. ') + '.');
+      WORLD_DETAILS[id].forEach(function (part) { add(part[4]); add(part[5]); });
+      world.scenes.forEach(add);
+      var studio=WORLD_STUDIOS[id];
+      add(studio.task); add(studio.example); add(studio.items.join('. ')+'.');
+      add(studio.action+'.');
+    });
+    storySettings().forEach(function (setting) {
+      if (!onlySetting || setting.id === onlySetting) { add(setting.label+'.'); add(setting.invitation); }
+    });
+    return Array.from(lines);
+  }
   function normalizeAdventure(value) {
     var raw = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
     var result = {}, limits = { goal: 140, setup: 180, question: 120, finale: 160, retell: 140 };
@@ -2029,6 +2640,7 @@ function storyTrailModule(root) {
       var text = typeof raw[field] === 'string' && cleanStr(raw[field], limits[field]);
       if (text) result[field] = text;
     });
+    if (trailWorld(raw.world)) result.world = raw.world;
     if (raw.routePolicy === 'choice' || raw.routePolicy === 'fixed') result.routePolicy = raw.routePolicy;
     if (raw.style === 'field' || raw.style === 'classic') result.style = raw.style;
     if (Array.isArray(raw.options)) {
@@ -2596,7 +3208,7 @@ function storyTrailModule(root) {
     ]
   };
   function villageChapter(plan) {
-    var chapters = plan && !plan.custom && VILLAGE_CHAPTERS[plan.visitorId];
+    var chapters = plan && !plan.world && !plan.custom && VILLAGE_CHAPTERS[plan.visitorId];
     return chapters && chapters[plan.episode - 1] || null;
   }
   function villageSlot(plan, selected) {
@@ -2629,6 +3241,7 @@ function storyTrailModule(root) {
   function resolveStoryPlan(visitorId, episode, value) {
     var vid = storyChoice(visitorId) || 'oren', number = trailCount(episode, 3) || 1;
     var arc = episodeAt(vid, number), spec = STORY_BRANCH_CHOICES[vid], custom = normalizeAdventure(value);
+    if (custom.world) return worldPlan(vid, number, custom);
     var chapter = VILLAGE_CHAPTERS[vid] && VILLAGE_CHAPTERS[vid][number - 1];
     var m = vid === 'mina' ? MINA_VOYAGES[number - 1] :
       number > 1 && VILLAGE_RETURNS[vid] ? VILLAGE_RETURNS[vid][number - 2] : null;
@@ -2889,10 +3502,11 @@ function storyTrailModule(root) {
   var recordingTextSets = Object.create(null);
   function recordedStorySection(lines,preferred) {
     if (!lines.length) return '';
-    var order = ['harbor'].concat(VILLAGE_VOICES);
+    var order = ['harbor'].concat(VILLAGE_VOICES, 'worlds');
     if (order.indexOf(preferred) > 0) order.unshift(order.splice(order.indexOf(preferred),1)[0]);
     return order.find(function (id) {
-      if (!recordingTextSets[id]) recordingTextSets[id] = new Set(id === 'harbor' ? harborScripts() : Object.keys(villageVoiceMap(id)));
+      if (!recordingTextSets[id]) recordingTextSets[id] = new Set(id === 'worlds' ? worldScripts() :
+        id === 'harbor' ? harborScripts() : Object.keys(villageVoiceMap(id)));
       return lines.every(function (line) { return recordingTextSets[id].has(line); });
     }) || '';
   }
@@ -3546,9 +4160,28 @@ function storyTrailModule(root) {
 
   // The passage marks are at sentence boundaries in the local narration.
   // They let a child track the line while listening at normal or slower speed.
+  // First cues model how to look for evidence. The recorded hints in questions stay available on request.
+  var READING_SKILLS = {
+    detail: 'Key details', sequence: 'Time and sequence', cause: 'Cause and effect',
+    infer: 'Inference', meaning: 'Meaning in context', main: 'Main idea', evidence: 'Supporting evidence'
+  };
   var READING_TASKS = [
     {
       title: 'A splash at the pond', picture: 'pond', marks: [0,3.77,7.12,11.55,14.92,18.32],
+      packetWords: ['narrow', 'marsh', 'ripple', 'glide', 'shady'],
+      shorterWords: ['marsh', 'rings', 'spread'],
+      teacherPrompts: ['Imagine a quiet pond. What could make the water move?', 'Retell the splash from a duck’s point of view. Which part did the duck actually see?'],
+      wordMeanings: { glide: 'To move smoothly through the water.', spread: 'Moved out from the splash in wider and wider circles.', rings: 'Circles on the surface of the pond.' },
+      bigIdea: 'What do you think made the splash? Show what changed before and after it.',
+      ideaModel: [3, 6, 'The frog may have jumped. It was sitting still on a stone. Later the ducks saw it glide under a leaf.'],
+      packetClues: {
+        3: { also: [3] }
+      },
+      coaching: [
+        ['detail', 'Find the frog while it is still sitting. What is under it?'],
+        ['cause', 'Picture the top of the water just after the splash. What changes?'],
+        ['infer', 'Compare where the frog sat with where the ducks saw it next.']
+      ],
       questions: [
         [2, 'Where was the frog before the splash?', 'Look for a place to sit near the shore.', 'The frog sat on a flat stone before Sam stepped closer.'],
         [4, 'Which sentence describes what the splash did to the surface of the pond?', 'Look for the change in the water.', 'Rings spread across the water. The writer shows the splash through its effects.'],
@@ -3558,6 +4191,19 @@ function storyTrailModule(root) {
     },
     {
       title: 'The dancing scout', picture: 'bee', marks: [0,7.3,12.05,19.58],
+      packetWords: ['scout', 'nectar', 'hive', 'waggle'],
+      shorterWords: ['scout', 'nectar', 'pollen', 'waggle'],
+      teacherPrompts: ['How could you give directions without speaking or pointing?', 'Trace the scout’s trip, then trace the dance. How do those movements differ?'],
+      bigIdea: 'How does one bee help the whole hive after a trip?',
+      ideaModel: [2, 3, 'The scout returns to tell the other bees where to go. She uses a dance to show them the way.'],
+      packetClues: {
+        3: { answer: 'Move forward, shake your body and loop back to start again. Those action words show the dance.' }
+      },
+      coaching: [
+        ['detail', 'The bee drinks one thing and carries another. What stays on her legs?'],
+        ['cause', 'Think about the bees waiting at home. What do they need to learn?'],
+        ['detail', 'Find the words that tell you how to move your body like the bee.']
+      ],
       questions: [
         [0, 'What does the scout collect on her legs?', 'Find the yellow material at the flowers.', 'The scout collects pollen on her legs. She drinks the nectar.'],
         [1, 'Which sentence gives the reason for the flight home?', 'Look for someone who needs information.', 'She returns to tell the other bees where to go.'],
@@ -3567,6 +4213,20 @@ function storyTrailModule(root) {
     },
     {
       title: 'A river of ice', picture: 'ice', marks: [0,6.18,14.16,22.25,31.02,36.25],
+      packetWords: ['glacier', 'gravity', 'boulders', 'carve', 'reservoirs'],
+      shorterWords: ['glacier', 'gravity', 'valleys'],
+      teacherPrompts: ['What could a block of ice leave behind as it slides over dirt?', 'Sketch the valley before and after the ice passes. Label one change you can explain.'],
+      wordMeanings: { solid: 'Hard and firm all the way through.' },
+      bigIdea: 'How can something that looks still change a whole valley?',
+      ideaModel: [3, 4, 'Gravity moves the ice slowly. Rocks in the moving ice scrape a path through the valley.'],
+      packetClues: {
+        3: { answer: 'Rocks in the moving ice scrape the ground. The shape of the valley is a clue to what the ice did.' }
+      },
+      coaching: [
+        ['cause', 'Follow the snow at the bottom as more layers pile on top.'],
+        ['cause', 'What could pull something as heavy as ice down a slope?'],
+        ['evidence', 'Imagine looking at the ground after the ice has passed. What marks remain?']
+      ],
       questions: [
         [1, 'Which sentence explains how layers of snow become a glacier?', 'Look for pressure on old snow.', 'Fresh snow presses down over many years. The older layers turn into heavy ice.'],
         [2, 'What makes a glacier move even though it looks still?', 'Find the force that pulls the ice downhill.', 'Gravity pulls the ice downhill. Its movement can be hard to see.'],
@@ -3576,6 +4236,20 @@ function storyTrailModule(root) {
     },
     {
       title: 'A seed wakes up', picture: 'seed', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Sprouting seed animation \u00b7 6 sentences',
+      packetWords: ['soil', 'root', 'sprout', 'petals'],
+      teacherPrompts: ['What could be happening under the soil before you see a leaf?', 'Draw the seed growing in two directions. What would you miss if you looked only above the ground?'],
+      bigIdea: 'How does a tiny seed grow both up and down?',
+      ideaModel: [3, 4, 'A root grows down to hold the plant. A sprout grows up toward the light.'],
+      packetClues: {
+        1: { also: [1], answer: 'Rain brings water to the seed. The seed takes it in and gets bigger.' },
+        2: { answer: 'The root grows down into the soil and holds the plant in place.' },
+        3: { answer: 'A sunflower opens its gold petals.' }
+      },
+      coaching: [
+        ['cause', 'Think about what a seed can take in while it is still in the dirt.'],
+        ['cause', 'Which part of the plant grows down like an anchor?'],
+        ['detail', 'Picture the open petals. Find the name of that plant.']
+      ],
       marks: [0, 3.6, 7.2, 10.8, 14.4, 18.0], duration: 21.8,
       sentences: [
         'Soft rain falls on dark soil around a tiny seed.',
@@ -3594,6 +4268,20 @@ function storyTrailModule(root) {
     },
     {
       title: 'Lanterns in the night', picture: 'firefly', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Firefly meadow animation \u00b7 6 sentences',
+      packetWords: ['meadow', 'dusk', 'firefly', 'lanterns'],
+      shorterWords: ['beetles', 'dusk', 'lanterns'],
+      teacherPrompts: ['Imagine you can only send a flash of light. How could someone answer?', 'Read “bright sparks” and “floating lanterns” again. Why might the writer use both pictures?'],
+      wordMeanings: { lanterns: 'Lamps that give off light. The fireflies look like tiny lamps.' },
+      bigIdea: 'What message might one firefly send to another? Show how you know.',
+      ideaModel: [4, 6, 'One might be saying “Here I am.” Another beetle flashes back, and the light helps them meet.'],
+      packetClues: {
+        2: { answer: 'A second beetle flashes back. The word “back” shows that it is a reply.' }
+      },
+      coaching: [
+        ['sequence', 'Think about how light the sky is as the beetles start to climb.'],
+        ['evidence', 'A reply takes two. Find the flash that comes back.'],
+        ['cause', 'Imagine one beetle trying to spot another in the dark. How can a flash help?']
+      ],
       marks: [0, 3.6, 7.2, 10.8, 14.4, 18.0], duration: 21.8,
       sentences: [
         'The warm sun sinks low behind the tall meadow grass.',
@@ -3612,6 +4300,21 @@ function storyTrailModule(root) {
     },
     {
       title: 'Tide pool neighbors', picture: 'tidepool', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Tide pool animation \u00b7 6 sentences',
+      packetWords: ['cling', 'spiral', 'dart', 'shelter'],
+      shorterWords: ['shell', 'sway', 'shelter'],
+      teacherPrompts: ['If you were as small as a snail, where might you hide near the ocean?', 'Choose one tide pool neighbor. Describe a change to the pool that might make life harder for it.'],
+      sourceNote: 'Here “fresh” means more water from the sea. It is still salty.',
+      bigIdea: 'What makes this little pool a good home? Show two things its neighbors need.',
+      ideaModel: [3, 6, 'A shell gives the crab a safe hiding place. The water brings food to the pool.'],
+      packetClues: {
+        2: { related: { 2: 'The sea stars hold on to the rocks. Which animal finds a place to hide?' } },
+        3: { also: [5], hint: 'Read the last two sentences. What comes in with the waves?', answer: 'Waves fill the pool with seawater again. The text says the animals get food and shelter.' }
+      },
+      coaching: [
+        ['cause', 'Picture the shore as the waves move away. What stays behind?'],
+        ['evidence', 'Look for a small animal using something as a hiding place.'],
+        ['cause', 'Follow the water back to the pool. What do the animals gain?']
+      ],
       marks: [0, 3.8, 7.6, 11.4, 15.2, 19.0], duration: 23.0,
       sentences: [
         'Ocean waves pull far back and leave a clear rocky pool behind.',
@@ -3630,6 +4333,22 @@ function storyTrailModule(root) {
     },
     {
       title: 'Beavers build a dam', picture: 'beaver', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Forest stream & beaver animation \u00b7 6 sentences',
+      packetWords: ['creek', 'dam', 'lodge', 'wetland'],
+      shorterWords: ['creek', 'dam', 'shelter'],
+      teacherPrompts: ['What might happen if something blocked a fast stream?', 'Trace the creek before and after the dam. Where might a duck settle? Why?'],
+      wordMeanings: { branch: 'A woody part that grows out from the trunk of a tree.', branches: 'Woody parts that grow out from the trunk of a tree.', solid: 'Strong enough to hold back the water.' },
+      bigIdea: 'How could one builder change the lives of other animals?',
+      ideaModel: [4, 6, 'The dam slows the creek into a pond where other animals find food and shelter.'],
+      packetClues: {
+        1: { answer: 'The beaver piles up branches, stones and mud.' },
+        2: { hint: 'Look for what happens to the water behind the dam.', answer: 'The dam slows the creek. Water gathers behind it and makes a calm pond.' },
+        3: { answer: 'The new pond gives ducks, frogs and fish food and shelter.' }
+      },
+      coaching: [
+        ['detail', 'Find a list of things the beaver could move and pile up.'],
+        ['cause', 'Picture the water on the upstream side of the wall. How has its speed changed?'],
+        ['evidence', 'Look for other animals arriving. What can they get in their new home?']
+      ],
       marks: [0, 3.9, 7.8, 11.7, 15.6, 19.5], duration: 23.6,
       sentences: [
         'A swift mountain creek flows past tall maple and pine trees along rocky banks.',
@@ -3648,6 +4367,20 @@ function storyTrailModule(root) {
     },
     {
       title: 'Journey of a raindrop', picture: 'watercycle', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Cloud & water cycle animation \u00b7 6 sentences',
+      packetWords: ['vapor', 'peaks', 'breeze', 'creeks'],
+      shorterWords: ['vapor', 'moss', 'creeks'],
+      teacherPrompts: ['If a puddle dries up, where could its water go?', 'Start at a different point in the journey. Can you still get back to where you started?'],
+      bigIdea: 'Why could you tell this story in a circle? Show where two parts of the journey meet.',
+      ideaModel: [2, 6, 'Water rises from the lake and later flows back into it. The trip can begin again.'],
+      packetClues: {
+        1: { answer: 'Some water rises as vapor. It is still water even though you cannot see it.' },
+        3: { answer: 'Creeks carry the water back to the lake where the trip began.' }
+      },
+      coaching: [
+        ['sequence', 'Follow a drop as it leaves the warm surface. Which way does it go?'],
+        ['detail', 'Picture the air where the drops meet. How does it feel?'],
+        ['sequence', 'Remember where the water started. Find the words that bring it back.']
+      ],
       marks: [0, 3.9, 7.8, 11.7, 15.6, 19.5], duration: 23.6,
       sentences: [
         'The bright summer sun shines down, warming the blue surface of a wide lake.',
@@ -3666,6 +4399,21 @@ function storyTrailModule(root) {
     },
     {
       title: 'The owl at twilight', picture: 'owl', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Pine woods & owl animation \u00b7 6 sentences',
+      packetWords: ['twilight', 'hollow', 'rustle', 'feathers'],
+      shorterWords: ['dusk', 'hollow', 'rustle'],
+      teacherPrompts: ['What could help an animal find its way when the light fades?', 'Tell the flight as a series of sounds. Where would you leave a pause for silence?'],
+      sourceNote: 'This is a story owl. The tufts on some owls are feathers.',
+      bigIdea: 'How do two parts of the body help an owl fly at night?',
+      ideaModel: [3, 4, 'Soft feathers help the owl fly quietly. Its ears can pick up a faint rustle in the grass.'],
+      packetClues: {
+        2: { answer: 'The owl hears a rustle in the grass. The sound is the clue.' },
+        3: { answer: 'The flight ends on a wooden fence post.' }
+      },
+      coaching: [
+        ['cause', 'Which part of the owl changes the sound its wings make?'],
+        ['infer', 'Imagine being the owl. What tiny sign of movement could you sense in the dark?'],
+        ['detail', 'Follow the flight. What do the feet of the owl touch at the end?']
+      ],
       marks: [0, 3.9, 7.8, 11.7, 15.6, 19.5], duration: 23.6,
       sentences: [
         'Long purple shadows stretch slowly across the quiet pine woods at twilight.',
@@ -3684,6 +4432,20 @@ function storyTrailModule(root) {
     },
     {
       title: 'The red hen at the pond', picture: 'redhen', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Farm pond & red hen animation \u00b7 4 sentences',
+      packetWords: ['hen', 'peck', 'hut'],
+      teacherPrompts: ['What might a hen find on a trip to a pond?', 'Use one word for how the bug might feel. Show which part of the story gave you that idea.'],
+      wordMeanings: { hen: 'A female chicken.' },
+      bigIdea: 'What would the bug tell a friend about the hen?',
+      ideaModel: [2, 3, '“I fell in a cup. The hen let me hop away!”'],
+      packetClues: {
+        2: { also: [3], answer: 'The bug falls into a cup in the mud. Then the hen lets it hop away.' },
+        3: { answer: 'The hen lets the bug hop away without a peck.' }
+      },
+      coaching: [
+        ['detail', 'Find the hen sitting still. What is under her?'],
+        ['sequence', 'Find the bug in the mud. How did it get there?'],
+        ['infer', 'Look at what the hen does. Can the bug still hop away?']
+      ],
       marks: [0, 3.814, 7.393, 11.703], duration: 14.838,
       wordMarks: [
         [0, 294, 607, 909, 1339, 1536, 1652, 1919, 2465, 2697, 2813],
@@ -3706,6 +4468,22 @@ function storyTrailModule(root) {
     },
     {
       title: 'Frog on the pine trail', picture: 'pinetrail', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Pine trail & frog animation \u00b7 4 sentences',
+      packetWords: ['slick', 'stump', 'clump'],
+      shorterWords: ['trail', 'slick', 'stump'],
+      wordMeanings: { trail: 'A path across the land.' },
+      teacherPrompts: ['Show two different ways a frog might move.', 'Read the busiest part and the quietest part aloud or point to each. Which words set the pace?'],
+      bigIdea: 'How does a busy trip turn into a quiet one for the frog?',
+      ideaModel: [2, 4, 'The frog slips with a splash, then rests on the grass.'],
+      packetClues: {
+        1: { answer: 'The frog hops on the pine trail.' },
+        2: { answer: 'The rock is slick, so the frog slips off it.' },
+        3: { answer: 'The frog sleeps on soft grass.' }
+      },
+      coaching: [
+        ['detail', 'Follow the first hop. Where does the frog land?'],
+        ['cause', 'What was under the frog when it slipped?'],
+        ['detail', 'Where does the frog stop moving and rest?']
+      ],
       marks: [0, 4.023, 9.822, 15.282], duration: 19.252,
       wordMarks: [
         [0, 268, 767, 1255, 1766, 2184, 2555, 2683, 3043],
@@ -3728,6 +4506,21 @@ function storyTrailModule(root) {
     },
     {
       title: 'Kate and the kite', picture: 'kite', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Lake & kite animation \u00b7 4 sentences',
+      packetWords: ['lane', 'kite'],
+      shorterWords: ['kite', 'rope', 'waves'],
+      wordMeanings: { rope: 'Thick cord made of strands twisted together.', waves: 'Moving ridges of water on the lake.' },
+      teacherPrompts: ['What do you need to fly a kite?', 'Find a word that rhymes with “lake.” How does it help you tell the end of the story?'],
+      bigIdea: 'What would you draw to show the friends had a good day?',
+      ideaModel: [2, 4, 'Dave gives Kate a kite. They share cake and smile back home.'],
+      packetClues: {
+        2: { answer: 'The kite flies high at noon.' },
+        3: { answer: 'At home they eat cake and smile. Their smiles are a clue to how they feel.' }
+      },
+      coaching: [
+        ['detail', 'Two people are there. Which one hands something to the other?'],
+        ['sequence', 'Find the kite up in the sky. Which word tells the time?'],
+        ['infer', 'How do their faces show how they feel back home?']
+      ],
       marks: [0, 4.023, 8.202, 12.016], duration: 16.144,
       wordMarks: [
         [0, 456, 793, 967, 1350, 1734, 2001, 2128, 2488, 2953, 3092, 3220],
@@ -3750,6 +4543,21 @@ function storyTrailModule(root) {
     },
     {
       title: 'Rain day at the boat bay', picture: 'rainbay', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Boat bay in the rain animation \u00b7 4 sentences',
+      packetWords: ['bay', 'pier', 'pane'],
+      shorterWords: ['bay', 'pier', 'bow'],
+      wordMeanings: { bow: 'The front of a boat.' },
+      teacherPrompts: ['Where might you watch the rain and stay dry?', 'Which sounds or sights would you notice from each spot? Act out the change of place.'],
+      bigIdea: 'What would you draw in two pictures of this rainy day, one by the bay and one indoors?',
+      ideaModel: [2, 4, 'Dean waits at the pier. Later the group eats toast as rain taps the window.'],
+      packetClues: {
+        1: { answer: 'Dean waits by the pier to see a sailboat.' },
+        3: { answer: 'They eat peach toast while the rain taps on the window.' }
+      },
+      coaching: [
+        ['cause', 'What does Dean hope will come into view?'],
+        ['detail', 'Picture the people waving. What color can you see on them?'],
+        ['detail', 'Listen for rain on the window. What food goes with that sound?']
+      ],
       marks: [0, 4.206, 8.411, 12.852], duration: 17.189,
       wordMarks: [
         [0, 467, 839, 1384, 1942, 2534, 2859, 2986, 3358],
@@ -3772,6 +4580,21 @@ function storyTrailModule(root) {
     },
     {
       title: 'The star lighthouse', picture: 'lighthouse', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Harbor lighthouse animation \u00b7 4 sentences',
+      packetWords: ['harbor', 'beam', 'keeper'],
+      shorterWords: ['harbor', 'keeper', 'beam'],
+      teacherPrompts: ['What could help a boat come home when the coast is hard to see?', 'Give the keeper two jobs for the night. Explain which line makes each job important.'],
+      wordMeanings: { beam: 'A line of light from the lantern.', keeper: 'The person who looks after the lighthouse.' },
+      bigIdea: 'How could a boat find its way in the storm? Use what someone could hear and see.',
+      ideaModel: [2, 3, 'The horn warns the boats. The keeper points the lantern beam south.'],
+      packetClues: {
+        2: { answer: 'The keeper points the beam south.' },
+        3: { answer: 'The port is calm by morning. That is a change from the storm.' }
+      },
+      coaching: [
+        ['detail', 'Imagine closing your eyes in the storm. What warning can you hear?'],
+        ['detail', 'Trace the light from the lantern. Which way does it go?'],
+        ['infer', 'Compare the port at night and in the morning. What has changed?']
+      ],
       marks: [0, 4.859, 8.829, 12.957], duration: 17.058,
       wordMarks: [
         [0, 422, 932, 1060, 1676, 1815, 2152, 2895, 3301, 3533, 3847],
@@ -3794,6 +4617,20 @@ function storyTrailModule(root) {
     },
     {
       title: 'Sunset at the observatory', picture: 'observatory', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Observatory at sunset animation \u00b7 4 sentences',
+      packetWords: ['dome', 'planets', 'sketched'],
+      teacherPrompts: ['What would you pack for a trip to look at the night sky?', 'Add a caption to Maya’s sketch. Which details come from the text and which did you imagine?'],
+      wordMeanings: { rustled: 'Made a soft sound as the leaves moved.' },
+      bigIdea: 'How could an object in the basket help someone remember the night sky?',
+      ideaModel: [1, 4, 'Maya packed a notebook and drew Saturn. She could look at her sketch to remember the night.'],
+      packetClues: {
+        1: { answer: 'Maya packs a notebook in her basket.' },
+        3: { answer: 'Maya draws Saturn. To sketch is to draw.' }
+      },
+      coaching: [
+        ['sequence', 'Picture the moment before sunset. What goes into the basket?'],
+        ['meaning', 'Find the comparison. What does the word “like” help you picture?'],
+        ['detail', 'Look for a word that means “drew.” What went on the paper?']
+      ],
       marks: [0, 4.859, 9.561, 14.629], duration: 18.704,
       wordMarks: [
         [0, 584, 1316, 1652, 2082, 2152, 2674, 3138, 3301, 3777],
@@ -3816,6 +4653,22 @@ function storyTrailModule(root) {
     },
     {
       title: 'The trail builders', picture: 'trailcrew', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Mountain trail crew animation \u00b7 4 sentences',
+      packetWords: ['runoff', 'unsteady', 'reconstructed', 'dependable'],
+      shorterWords: ['steep', 'uneven', 'brook'],
+      teacherPrompts: ['Picture a trail after heavy rain. What would you check before a hike?', 'Give a new volunteer a reason for each change. Which problem might return after another storm?'],
+      wordMeanings: { solid: 'Strong and steady under your feet.', uneven: 'Higher in some places and lower in others.', steep: 'Going up or down sharply.' },
+      bigIdea: 'What made the new crossing a better choice for people on foot?',
+      ideaModel: [2, 3, 'Water had left the wooden bridges unsteady. Stone steps gave people a solid place to put their feet.'],
+      packetClues: {
+        1: { answer: 'Water made the wooden bridges shaky and uneven.' },
+        2: { answer: 'The crew built stone steps across the brook.' },
+        3: { answer: 'The hikers feel thankful because they can walk safely.' }
+      },
+      coaching: [
+        ['cause', 'Find what the rushing water changed. Would the bridges feel safe to walk on?'],
+        ['detail', 'Picture the new way across the water. What would your feet touch?'],
+        ['infer', 'Imagine walking on the new trail. Which words show a feeling?']
+      ],
       marks: [0, 5.381, 10.083, 15.595], duration: 20.584,
       wordMarks: [
         [0, 213, 712, 1385, 1734, 2233, 2372, 2686, 3092, 3742, 4183],
@@ -3838,6 +4691,24 @@ function storyTrailModule(root) {
     },
     {
       title: 'Cooler city blocks', picture: 'cityblocks', band: 'fluent', bandLabel: 'Fluent \u00b7 Challenge', animLabel: 'City street trees animation \u00b7 4 sentences',
+      packetWords: ['asphalt', 'saplings', 'moisture', 'urban'],
+      shorterWords: ['shade', 'degrees', 'energy'],
+      teacherPrompts: ['Compare two places on a hot day, one in shade and one in sun. What would you measure?', 'The passage says “ten degrees.” What would you need to know before comparing it with a thermometer reading?'],
+      sourceNote: 'Practice example. The text does not give a temperature scale.',
+      wordMeanings: { dependable: 'Available when it is needed.', shade: 'To block sunlight from reaching a place.', degrees: 'Units that tell how hot or cold something is.', energy: 'What makes things run, like electricity for fans.' },
+      bigIdea: 'Why does the plan for a cooler block need people as well as trees?',
+      ideaModel: [2, 3, 'Tree shade cools the sidewalk. Students monitor rainfall to help the new trees survive.'],
+      packetRetell: 'In this example, how do trees change a city block? Use two details. What would you ask about the temperature measurement?',
+      packetClues: {
+        1: { answer: 'The maps show that blocks with no trees stay hot after sunset.' },
+        2: { also: [4], answer: 'In this example, shade cools the sidewalk by ten degrees. The trees also help save energy.' },
+        3: { answer: 'New trees need water. Knowing how much rain fell can help the team decide when to water them.' }
+      },
+      coaching: [
+        ['evidence', 'Picture the street once the sun goes down. What do the maps reveal?'],
+        ['cause', 'Look for a measurement that changes once a sidewalk has shade.'],
+        ['cause', 'Think like the watering team. What do new trees need, and how can rain help?']
+      ],
       marks: [0, 6.322, 13.584, 20.767], duration: 26.984,
       wordMarks: [
         [0, 549, 1176, 1559, 2070, 2268, 2755, 3359, 3812, 4206, 4485, 4845, 5228],
@@ -3860,6 +4731,22 @@ function storyTrailModule(root) {
     },
     {
       title: 'Bringing back the river fish', picture: 'alewife', band: 'fluent', bandLabel: 'Fluent \u00b7 Challenge', animLabel: 'River fish run animation \u00b7 4 sentences',
+      packetWords: ['alewives', 'migrate', 'obstructed', 'fishways'],
+      shorterWords: ['alewives', 'dams', 'volunteers'],
+      wordMeanings: { dams: 'Walls built across rivers to hold back water.' },
+      teacherPrompts: ['Trace a path from the ocean to a pond. What could interrupt a fish’s trip?', 'What would you ask the fish counters about the years before the project? Why would that help?'],
+      sourceNote: 'Practice example. The text does not name a river or give the original count.',
+      bigIdea: 'What makes a convincing case that the river project worked?',
+      ideaModel: [3, 4, 'Volunteers counted many fish returning after the new route opened. I would also ask how many came back before the work.'],
+      packetClues: {
+        2: { answer: 'The engineers built a gently sloping path of rocks for fish.' },
+        3: { answer: 'In this example, volunteers counted hundreds of thousands of returning fish. What earlier count would help you compare?' }
+      },
+      coaching: [
+        ['cause', 'Imagine a fish trying to swim up the river. What stood in its way?'],
+        ['detail', 'Look for what the crew put in place to give fish a way through.'],
+        ['evidence', 'How could volunteers tell whether more fish were making the trip?']
+      ],
       marks: [0, 6.374, 13.087, 19.252], duration: 25.13,
       wordMarks: [
         [0, 422, 1072, 1571, 2314, 2883, 3127, 3545, 3881, 4137, 4799, 5240, 5367],
@@ -3882,6 +4769,23 @@ function storyTrailModule(root) {
     },
     {
       title: 'Stories inside tree rings', picture: 'treerings', band: 'fluent', bandLabel: 'Fluent \u00b7 Challenge', animLabel: 'Tree ring archive animation \u00b7 4 sentences',
+      packetWords: ['archive', 'drought', 'beams', 'dendrochronology'],
+      shorterWords: ['rings', 'beams', 'centuries'],
+      teacherPrompts: ['Think of something old that might hold a record of the weather. What could you look for?', 'The text links narrow rings to dry years. What else would a scientist check before drawing that conclusion?'],
+      sourceNote: 'Cold can also slow the growth of a tree. What was the weather like?',
+      wordMeanings: { beams: 'Long pieces of wood that hold up part of a building.', survive: 'To last for a long time without falling apart.', centuries: 'Periods of a hundred years each.', rings: 'Circles of wood that show how a tree grew over time.' },
+      bigIdea: 'How can a piece of an old building tell a weather story?',
+      ideaModel: [2, 4, 'In this example, dry years can leave narrow rings. Old rafters preserve these clues long after the tree was cut.'],
+      packetRetell: 'What might wide and narrow tree rings tell us? What else could help us check the weather long ago?',
+      packetClues: {
+        2: { hint: 'Look in the second sentence for the kind of ring the author links to dry weather.', answer: 'A narrow ring can be a clue to a dry year. Cold can slow growth too.' },
+        3: { answer: 'The wood can last for centuries. Its rings give clues about weather before people had weather stations.' }
+      },
+      coaching: [
+        ['detail', 'Picture a cut across the trunk. Which mark comes back each growing season?'],
+        ['meaning', 'Compare wide and narrow rings. What change in rainfall goes with each?'],
+        ['cause', 'Compare the age of the wood with the time people have kept weather records.']
+      ],
       marks: [0, 6.949, 13.244, 20.506], duration: 28.317,
       wordMarks: [
         [0, 526, 967, 1420, 1861, 1954, 2511, 2813, 3382, 3463, 3754, 4346, 4880, 4984, 5820],
@@ -3904,6 +4808,22 @@ function storyTrailModule(root) {
     },
     {
       title: 'Testing an oyster reef', picture: 'oysterreef', band: 'fluent', bandLabel: 'Fluent \u00b7 Challenge', animLabel: 'Oyster reef shoreline animation \u00b7 4 sentences',
+      packetWords: ['empirical', 'sensors', 'corroborated', 'salinity'],
+      shorterWords: ['reefs', 'sensors', 'levels'],
+      teacherPrompts: ['How could you tell whether a barrier changes the size of a wave?', 'Which two places would you compare? What would you need to know before applying the percentage to a different coast?'],
+      sourceNote: 'Practice example. Wave height and wave energy are different measures.',
+      wordMeanings: { evidence: 'Measurements that help answer a question.', corroborated: 'Gave more support to an idea.', levels: 'Here, how much salt is in the water.' },
+      bigIdea: 'Why did the team need readings from two different places?',
+      ideaModel: [2, 3, 'The team compared banks with and without shelter. The wave readings helped them judge the effect of the reef.'],
+      packetClues: {
+        2: { answer: 'The teams compared two places. They put sensors behind reefs and by muddy banks with no reef.' },
+        3: { answer: 'In this test, the oyster beds took in nearly forty percent of the incoming wave energy.' }
+      },
+      coaching: [
+        ['detail', 'What question did the team need to answer before it could draw a conclusion?'],
+        ['detail', 'Find the two places the team would need to compare.'],
+        ['evidence', 'Look for a measurement of how much energy the reef took out of a wave.']
+      ],
       marks: [0, 7.027, 13.819, 21.891], duration: 29.257,
       wordMarks: [
         [0, 607, 1269, 1803, 2453, 3022, 3394, 3672, 4206, 4682, 5124, 5588, 6006],
@@ -3926,6 +4846,18 @@ function storyTrailModule(root) {
     },
     {
       title: 'Sam and the cat in the sun', picture: 'sunnymat', band: 'early', bandLabel: 'Early \u00b7 Easy start', animLabel: 'Sunny mat & cat animation \u00b7 4 sentences',
+      packetWords: ['map', 'mat', 'naps'],
+      teacherPrompts: ['Imagine a warm spot to sit. Who might come and join you?', 'Point to “map” and “mat.” Change one sound. Which word names something you could sit on?'],
+      bigIdea: 'How does a quiet spot for one become a spot for two?',
+      ideaModel: [1, 4, 'Sam sits in the sun. By the end the cat is there too.'],
+      packetClues: {
+        1: { also: [4], answer: 'Sam sits in the sun. The cat joins Sam there.' }
+      },
+      coaching: [
+        ['detail', 'Look for the word “sits.” What makes that spot warm?'],
+        ['detail', 'Look for a small thing on top of the mat. The last sound can help.'],
+        ['detail', 'Look for a nap. Who takes it?']
+      ],
       marks: [0, 2.717, 5.851, 10.24], duration: 12.852,
       wordMarks: [
         [0, 607, 991, 1118, 1281, 1792],
@@ -3948,6 +4880,15 @@ function storyTrailModule(root) {
     },
     {
       title: 'Pip and the big tan map', picture: 'treasuremap', band: 'early', bandLabel: 'Early \u00b7 Easy start', animLabel: 'Treasure map & pond animation \u00b7 4 sentences',
+      packetWords: ['tan', 'map', 'jig'],
+      teacherPrompts: ['What could two friends do with a map?', 'Change “tin” to “pin.” Point to the letter you changed, then tell how both words fit the story.'],
+      bigIdea: 'What would make a good new title for this trip? Show how two things fit your title.',
+      ideaModel: [2, 3, '“A Find at the Pond” fits because the friends run there and Ben finds a pin.'],
+      coaching: [
+        ['detail', 'Look for the big tan thing. Can you name it?'],
+        ['detail', 'Follow the run to the pond. Who goes along?'],
+        ['detail', 'What does Ben have after he digs?']
+      ],
       marks: [0, 2.638, 5.486, 9.169], duration: 11.494,
       wordMarks: [
         [0, 433, 677, 793, 1176, 1641],
@@ -3970,6 +4911,19 @@ function storyTrailModule(root) {
     },
     {
       title: 'Chip and Beth at the ship shop', picture: 'shipshop', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Ship shop & dock animation \u00b7 4 sentences',
+      packetWords: ['dock', 'shell', 'bench'],
+      teacherPrompts: ['What might you see or hear as you walk along a dock?', 'Find “ship,” “shop” and “shell.” What sound starts all three? Find the same sound at the end of a word.'],
+      bigIdea: 'What two things could you draw to show where the friends spent their day?',
+      ideaModel: [1, 2, 'I would draw the dock and a shell with a shiny spot. Both make me think of a place near water.'],
+      packetClues: {
+        2: { answer: 'Beth holds a shell with a shiny spot.' },
+        3: { answer: 'Chip and Beth eat fish snacks.' }
+      },
+      coaching: [
+        ['detail', 'Follow Chip down the dock. Where does he go?'],
+        ['detail', 'Look for the shiny spot. What is it on?'],
+        ['detail', 'Find the two friends sitting down. Which words name their food?']
+      ],
       marks: [0, 3.866, 7.784, 11.468], duration: 15.412,
       wordMarks: [
         [0, 480, 909, 1292, 1385, 1826, 1966, 2082, 2500, 2825],
@@ -3992,6 +4946,22 @@ function storyTrailModule(root) {
     },
     {
       title: 'A quieter classroom', picture: 'quietroom', band: 'fluent', bandLabel: 'Fluent \u00b7 Challenge', animLabel: 'Quiet classroom animation \u00b7 4 sentences',
+      packetWords: ['decoding', 'consonant', 'glides', 'reverberation'],
+      shorterWords: ['bounces', 'blur', 'echoes'],
+      teacherPrompts: ['Picture a voice in a room with bare walls. What might make quiet sounds hard to hear?', 'Use the word “nevertheless” to find a turning point. What changes after it?'],
+      sourceNote: 'A scrape and an echo are different. Think about what makes each sound.',
+      wordMeanings: { glides: 'Pads on chair legs that help the chairs slide quietly.', echoes: 'Sounds that bounce back from a wall or floor.' },
+      bigIdea: 'Why might a change to the room help a reader learn a new word?',
+      ideaModel: [1, 2, 'Echoes can blur quiet sounds. With less echo, a listener might hear the sounds of an unfamiliar word more clearly.'],
+      packetClues: {
+        1: { answer: 'Clear speech helps when readers need to hear the sounds in a new word.' },
+        3: { answer: 'Felt on the ceiling cuts echoes. Tennis balls on chair legs soften the sound of chairs moving.' }
+      },
+      coaching: [
+        ['cause', 'Think of a time when hearing every sound of a new word would matter.'],
+        ['cause', 'Follow a sound after it hits the hard surfaces of the room.'],
+        ['detail', 'Find two changes. One goes up high and one goes near the floor.']
+      ],
       marks: [0, 7.184, 14.916, 23.536], duration: 30.459,
       wordMarks: [
         [0, 561, 1014, 1617, 2082, 2860, 3092, 3672, 3835, 4404, 5112, 5727],
@@ -4014,6 +4984,23 @@ function storyTrailModule(root) {
     },
     {
       title: 'Libraries without late fines', picture: 'library', band: 'fluent', bandLabel: 'Fluent \u00b7 Challenge', animLabel: 'Town libraries animation \u00b7 4 sentences',
+      packetWords: ['overdue', 'renewals', 'branch', 'synthesizing'],
+      shorterWords: ['fines', 'renewals', 'branches'],
+      teacherPrompts: ['What should a library do when a book comes back late? What if it never comes back?', 'Which question can Source A answer? Which needs Source B? What is still missing from the two accounts?'],
+      sourceNote: 'Practice example. The text gives labels for the sources but no names.',
+      wordMeanings: { branch: 'One library that is part of a larger library system.', observed: 'Found by looking closely at what happened.', branches: 'Local libraries that belong to a larger library system.' },
+      bigIdea: 'In this example, how could one library rule help readers and another protect the books?',
+      ideaModel: [2, 3, 'More family cards were renewed after fines ended. A separate rule could help replace books that never came back.'],
+      packetClues: {
+        1: { hint: 'Look for what families used to pay when they brought a book back late.' },
+        2: { hint: 'Find the change in renewals. The number of towns answers a different question.', answer: 'The example reports a rise of twenty-two percent in family card renewals.' },
+        3: { answer: 'Source B says the small libraries needed rules for replacing lost books.' }
+      },
+      coaching: [
+        ['detail', 'What happened to a library rule before the study began?'],
+        ['evidence', 'Find the words “family card.” Look for a number and its unit.'],
+        ['detail', 'What decision still had to be made when a book never came back?']
+      ],
       marks: [0, 7.654, 15.308, 23.144], duration: 31.765,
       wordMarks: [
         [0, 631, 1176, 1676, 2384, 2813, 3301, 3672, 4125, 4474, 5135, 5774, 6285, 6552],
@@ -4036,6 +5023,18 @@ function storyTrailModule(root) {
     },
     {
       title: 'How a skate park gets built', picture: 'skatepark', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Building a skate park animation \u00b7 6 sentences',
+      packetWords: ['steel', 'concrete', 'fountains'],
+      teacherPrompts: ['Who might use a skate park on opening day?', 'Choose one feature to keep if the budget is tight. Defend the choice with a detail about who will use it.'],
+      bigIdea: 'What makes a skate park work for people who ride and people who come to watch?',
+      ideaModel: [2, 5, 'A place people can reach by bike or on foot helps visitors arrive. Benches give people a place to watch or rest.'],
+      packetClues: {
+        2: { answer: 'The steel bars make the concrete strong.' }
+      },
+      coaching: [
+        ['detail', 'Find the people who speak up before the plans are drawn.'],
+        ['cause', 'What job do the bars do once the concrete is poured?'],
+        ['sequence', 'Look for finishing touches that make the park useful for visitors.']
+      ],
       marks: [0, 5.856, 9.792, 13.704, 18.24, 24.504], duration: 29.592,
       wordMarks: [
         [0, 686, 1056, 1396, 1656, 1816, 1866, 2126, 2276, 2536, 3186, 3286, 3506, 3656, 4026, 4196, 4276, 4646, 4886, 4986],
@@ -4062,6 +5061,21 @@ function storyTrailModule(root) {
     },
     {
       title: 'Inside a food truck', picture: 'foodtruck', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Busy food truck animation \u00b7 6 sentences',
+      packetWords: ['menu', 'orders', 'owner'],
+      shorterWords: ['menu', 'tight', 'orders'],
+      wordMeanings: { tight: 'Here, there is very little room to move or work.' },
+      teacherPrompts: ['Imagine three people preparing lunch in a tiny kitchen. What could get in their way?', 'Plan a menu for the next day. What information from the end of the shift would you use?'],
+      bigIdea: 'How does planning ahead help the team get through a rush?',
+      ideaModel: [2, 5, 'A short menu keeps the cooking manageable. Splitting the jobs lets people cook and take orders at the same time.'],
+      packetClues: {
+        1: { also: [3], answer: 'There is too little room in the kitchen to make many different meals.' },
+        2: { also: [2], hint: 'Think about how much room the cooks have for tools.', answer: 'There is little room to work. A spot for each tool helps the cooks find it.' }
+      },
+      coaching: [
+        ['cause', 'Picture the cooking space. How could its size shape the menu?'],
+        ['cause', 'Imagine looking for a tool during a rush. How much space is available?'],
+        ['detail', 'Follow the team as they count the money. What do they want to remember?']
+      ],
       marks: [0, 4.536, 10.392, 15.216, 19.608, 23.712], duration: 27.72,
       wordMarks: [
         [0, 556, 726, 1196, 1596, 2276, 2476, 2886, 3436, 3516],
@@ -4088,6 +5102,22 @@ function storyTrailModule(root) {
     },
     {
       title: 'How a keeper guards the goal', picture: 'goalkeeper', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Keeper on the field animation \u00b7 6 sentences',
+      packetWords: ['keeper', 'spread', 'dive'],
+      shorterWords: ['keeper', 'spreads', 'dive'],
+      teacherPrompts: ['From a goal, where would you look before the ball comes close?', 'Freeze the action just before a save. Show where the keeper stands and explain that choice.'],
+      wordMeanings: { keeper: 'The player who guards the goal.' },
+      bigIdea: 'What does a good save take besides catching the ball?',
+      ideaModel: [1, 2, 'A keeper watches the field and steps toward the ball to leave less room for a shot.'],
+      packetClues: {
+        1: { answer: 'Moving closer to the ball leaves less of the goal open for a shot.' },
+        2: { answer: 'Holding the ball tight keeps it from bouncing away.' },
+        3: { answer: 'The keeper may dive at the feet of a runner or jump into a crowd of players.' }
+      },
+      coaching: [
+        ['cause', 'Imagine taking a shot. What happens to your view as the keeper comes closer?'],
+        ['cause', 'If the keeper let go too soon, what might the ball do?'],
+        ['detail', 'Look for two moves joined by “or.” You could act them out.']
+      ],
       marks: [0, 3.552, 11.448, 15.504, 19.608, 25.08], duration: 28.344,
       wordMarks: [
         [0, 396, 856, 1386, 1566, 1876, 2306, 2516],
@@ -4114,6 +5144,19 @@ function storyTrailModule(root) {
     },
     {
       title: 'How a game level is made', picture: 'gamelevel', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Making a game level animation \u00b7 6 sentences',
+      packetWords: ['level', 'designer', 'artists'],
+      teacherPrompts: ['Imagine a game where the next move is hard to find. What would you tell its designer?', 'Write or dictate a short report about one problem in the level. What should a tester try after the fix?'],
+      bigIdea: 'Why would a designer invite players to try an unfinished game?',
+      ideaModel: [3, 5, 'Watching other people play can reveal problems. Writing them down helps the team fix them.'],
+      packetClues: {
+        2: { answer: 'The designer watches other people play the level.' },
+        3: { answer: 'The list helps the team remember which problems to fix.' }
+      },
+      coaching: [
+        ['sequence', 'Look for what has to be decided before the level takes shape.'],
+        ['detail', 'Keep the players and the designer in mind. Which action belongs to the designer?'],
+        ['cause', 'Once the team knows about a problem, what can they do about it?']
+      ],
       marks: [0, 3.144, 8.4, 13.272, 17.544, 21.216], duration: 26.4,
       wordMarks: [
         [0, 906, 1256, 1876, 2076, 2136],
@@ -4140,6 +5183,19 @@ function storyTrailModule(root) {
     },
     {
       title: 'Getting ready for a first race', picture: 'firstrun', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'First race training animation \u00b7 6 sentences',
+      packetWords: ['jog', 'training', 'route'],
+      shorterWords: ['jog', 'volunteers', 'cheer'],
+      teacherPrompts: ['What could help someone keep working toward a goal for several weeks?', 'Sort the support into two groups, training days and race day. Where might a friend fit in both groups?'],
+      bigIdea: 'How could you explain this training plan to a new runner?',
+      ideaModel: [1, 2, 'The plan starts with a short jog and a longer walk. The jogging time grows a little each week.'],
+      packetClues: {
+        1: { answer: 'In the first week a runner might jog for one minute and walk for two.' }
+      },
+      coaching: [
+        ['sequence', 'Find the starter plan. Which two activities does the runner take turns doing?'],
+        ['cause', 'Think about a day when training feels hard. How might a partner help?'],
+        ['sequence', 'Find the meal just before the race. Has the runner eaten it before?']
+      ],
       marks: [0, 6.336, 11.448, 15.624, 20.28, 24.912], duration: 28.848,
       wordMarks: [
         [0, 536, 616, 996, 1446, 1526, 1926, 2266, 2596, 2756, 2826, 3976, 4086, 4216, 4786, 5026, 5196],
@@ -4165,7 +5221,22 @@ function storyTrailModule(root) {
       retell: 'Tell how a runner gets ready for a first race. Then tell what happens on race morning.'
     },
     {
-      title: 'Star barn on the farm', picture: 'redhen', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Star barn animation \u00b7 6 sentences',
+      title: 'Star barn on the farm', picture: 'starbarn', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Star barn animation \u00b7 6 sentences',
+      packetWords: ['perched', 'ferns'],
+      shorterWords: ['ferns', 'porch', 'sorted'],
+      teacherPrompts: ['A farm is waking up. What jobs might need doing?', 'Find “ferns” and “Fern.” How do the capital letter and the nearby words change what you picture?'],
+      wordMeanings: { fern: null, sorted: 'Put things into groups.', porch: 'A covered area just outside a door.' },
+      bigIdea: 'What two jobs show that the farm needs care?',
+      ideaModel: [4, 5, 'Fern gives a thirsty horse water. Then the friends get vegetables ready for market.'],
+      packetClues: {
+        1: { answer: 'The bird sits on a fork by the corn cart.' },
+        2: { answer: 'Fern gives a thirsty horse a drink.' }
+      },
+      coaching: [
+        ['detail', 'Picture the bird at rest. What are its feet on?'],
+        ['detail', 'Look for a thirsty animal. Who gets a drink?'],
+        ['detail', 'Find two foods together. One is crisp and one is sweet.']
+      ],
       marks: [0, 4.0, 8.0, 12.0, 16.0, 20.0], duration: 24.0,
       sentences: [
         'Bart walked down the dark dirt path toward the red star barn.',
@@ -4183,7 +5254,22 @@ function storyTrailModule(root) {
       retell: 'Retell Bart and Fern\u2019s visit to the star barn. Name three r-controlled words you read.'
     },
     {
-      title: 'Coins in the soil', picture: 'treasuremap', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Coins in the soil animation \u00b7 6 sentences',
+      title: 'Coins in the soil', picture: 'lostcoins', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Coins in the soil animation \u00b7 6 sentences',
+      packetWords: ['pouch', 'sprout', 'bough'],
+      shorterWords: ['pouch', 'sprout', 'branch'],
+      wordMeanings: { branch: 'A woody part that grows out from the trunk of a tree.' },
+      teacherPrompts: ['Imagine finding a pouch by a fence. What would you want to know?', 'The story says “proudly.” Which action fits that word? What could the boy say in reply?'],
+      bigIdea: 'How does the choice about the pouch change the ending?',
+      ideaModel: [5, 6, 'They return the pouch, and everyone celebrates together on the porch.'],
+      packetClues: {
+        1: { answer: 'They found the pouch by the south fence.' },
+        3: { answer: 'They gave the pouch back to the boy who lost it.' }
+      },
+      coaching: [
+        ['detail', 'Which words tell where the pouch was lying when the children found it?'],
+        ['detail', 'Think about what would shine against dark dirt.'],
+        ['infer', 'Who would be glad to see the lost pouch again? Look for what the children did.']
+      ],
       marks: [0, 4.0, 8.0, 12.0, 16.0, 20.0], duration: 24.0,
       sentences: [
         'Joy and Roy found a round brown pouch beside the south fence.',
@@ -4201,7 +5287,23 @@ function storyTrailModule(root) {
       retell: 'Retell what Joy and Roy discovered by the fence and how the story ended on the porch.'
     },
     {
-      title: 'A gentle giant at the city stage', picture: 'library', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'City stage animation \u00b7 6 sentences',
+      title: 'A gentle giant at the city stage', picture: 'citystage', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'City stage animation \u00b7 6 sentences',
+      packetWords: ['magician', 'finale', 'cedar'],
+      shorterWords: ['puppet', 'stage', 'magician'],
+      wordMeanings: { stage: 'The place where people put on a show.', puppet: 'A figure that someone moves to tell a story.' },
+      teacherPrompts: ['How might an audience let performers know that something surprised them?', 'Write or sign one line for Grace’s thank-you card. Name a moment from the stage.'],
+      bigIdea: 'How can you tell that Grace still thinks about the show on her way home?',
+      ideaModel: [3, 6, 'The magician drew a shape in the air. On her way home Grace traced scenes in her mind.'],
+      packetClues: {
+        1: { answer: 'A big cardboard giraffe stood in the center of the stage.' },
+        2: { answer: 'The magician drew a circle in the air.' },
+        3: { answer: 'Grace left a thank-you card by the stage.' }
+      },
+      coaching: [
+        ['detail', 'Imagine looking right at the middle of the stage. What big shape do you see?'],
+        ['detail', 'Trace the path of the pencil with your finger. What shape does it make?'],
+        ['sequence', 'Follow Grace after the show ends. What does she leave behind?']
+      ],
       marks: [0, 4.0, 8.0, 12.0, 16.0, 20.0], duration: 24.0,
       sentences: [
         'Grace cycled past the city fence to see a gentle giant puppet show.',
@@ -4219,7 +5321,22 @@ function storyTrailModule(root) {
       retell: 'Tell what Grace saw at the city stage and what she left behind after the finale.'
     },
     {
-      title: 'Baking and hopping on rain day', picture: 'foodtruck', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Rainy kitchen animation \u00b7 6 sentences',
+      title: 'Baking and hopping on rain day', picture: 'rainkitchen', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Rainy kitchen animation \u00b7 6 sentences',
+      packetWords: ['batter', 'crust'],
+      shorterWords: ['batter', 'timer', 'steam'],
+      wordMeanings: { steam: 'A mist of tiny drops that forms when hot water vapor cools.', timer: 'A tool that tells you when a set amount of time has passed.' },
+      teacherPrompts: ['What can two people do together when rain keeps them indoors?', 'Find one word about the weather and one about how the day felt. Why can both be true?'],
+      bigIdea: 'What turns this rainy day into a good day for the children?',
+      ideaModel: [2, 5, 'The children share the work, taste what they made and thank each other.'],
+      packetClues: {
+        2: { answer: 'She cut apples and set them out on the table.' },
+        3: { answer: 'The children clapped and thanked each other. Those actions show how they felt about working together.', related: { 6: 'The day felt brighter. Find what the children did to show they were happy to help each other.' } }
+      },
+      coaching: [
+        ['sequence', 'Find the actions in the kitchen. Act them out in order, stopping just before the mixing.'],
+        ['detail', 'Watch the hands at the table. How does the sister get food ready?'],
+        ['infer', 'What do the children do that shows how they feel about helping each other?']
+      ],
       marks: [0, 4.0, 8.0, 12.0, 16.0, 20.0], duration: 24.0,
       sentences: [
         'Rain tapped the roof while Sam was hopping along the warm kitchen rug.',
@@ -4237,7 +5354,21 @@ function storyTrailModule(root) {
       retell: 'Retell the steps Sam and his sister followed to bake on a rainy afternoon.'
     },
     {
-      title: 'Backpack hike to the waterfall', picture: 'trailcrew', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Waterfall hike animation \u00b7 6 sentences',
+      title: 'Backpack hike to the waterfall', picture: 'waterfall', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Waterfall hike animation \u00b7 6 sentences',
+      packetWords: ['footpath', 'boulder', 'sketched'],
+      shorterWords: ['footpath', 'sunflowers', 'signpost'],
+      teacherPrompts: ['What could help you remember a place long after you leave?', 'Describe what Maya passes on the way to the falls. Which detail would help someone recognize the path?'],
+      bigIdea: 'How does a piece of the hike end up in the bedroom?',
+      ideaModel: [4, 6, 'Maya sketches the waterfall outdoors. Her drawing by the window brings the memory into her room.'],
+      packetRetell: 'Retell the hike from sunrise to the picture by the window. Name two compound words from the story.',
+      packetClues: {
+        3: { answer: 'Maya hung her picture by her bedroom window.' }
+      },
+      coaching: [
+        ['detail', 'Find the list of things in the pack. Count them on your fingers.'],
+        ['detail', 'Imagine looking up through the spray. What shape stretches across it?'],
+        ['sequence', 'Follow the trip back indoors. What is the picture hanging next to?']
+      ],
       marks: [0, 4.0, 8.0, 12.0, 16.0, 20.0], duration: 24.0,
       sentences: [
         'At sunrise, Maya packed her blue backpack with a notebook, raincoat, and snack.',
@@ -4255,7 +5386,22 @@ function storyTrailModule(root) {
       retell: 'Retell Maya\u2019s hike from sunrise to her bedroom wall. Name two compound words from the story.'
     },
     {
-      title: 'How moths and bats help night gardens', picture: 'firefly', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Night garden animation \u00b7 8 sentences',
+      title: 'How moths and bats help night gardens', picture: 'nightgarden', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Night garden animation \u00b7 8 sentences',
+      packetWords: ['pollinators', 'nectar', 'pollen', 'nocturnal'],
+      shorterWords: ['pollinators', 'nectar', 'pollen'],
+      teacherPrompts: ['What might visit a garden while people are asleep?', 'Design a sign for a night garden. Which detail about light or scent explains your advice?'],
+      bigIdea: 'Why might a gardener pay attention to what happens after dark?',
+      ideaModel: [4, 6, 'A moth can pick up pollen on its wings. Night visits like this help some plants make seeds.'],
+      packetClues: {
+        1: { answer: 'Pale petals reflect moonlight. The light and the sweet smell help night visitors find the flowers.' },
+        2: { answer: 'Many desert plants could not make seeds without those night visitors.' },
+        3: { related: { 7: 'That light can pull moths off course. Find a change a family could make in the yard.' }, answer: 'A family can shield yard lights or plant pale flowers that open at night.' }
+      },
+      coaching: [
+        ['cause', 'Imagine finding a flower in low light. Which two senses could help?'],
+        ['cause', 'Think about what comes after a flower is visited. What would the plant be unable to make?'],
+        ['detail', 'Look for changes a family could make in its own yard after sunset.']
+      ],
       paraBreaks: [4],
       marks: [0, 4.2, 8.4, 12.6, 16.8, 21.0, 25.2, 29.4], duration: 33.8,
       sentences: [
@@ -4276,7 +5422,23 @@ function storyTrailModule(root) {
       retell: 'Explain how moths and bats pollinate flowers at night and one way people can help protect them.'
     },
     {
-      title: 'How slow rivers shape canyon stone', picture: 'ice', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Canyon river animation \u00b7 8 sentences',
+      title: 'How slow rivers shape canyon stone', picture: 'canyon', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Canyon river animation \u00b7 8 sentences',
+      packetWords: ['erosion', 'fossils', 'plateau', 'carves'],
+      shorterWords: ['grains', 'canyon', 'fossils'],
+      teacherPrompts: ['Imagine rubbing one small stone against another every day. What might change?', 'Why does the writer call moving grains “liquid sandpaper”? Find where that comparison stops working.'],
+      wordMeanings: { map: 'Here the rock layers show what the land was like long ago.', canyon: 'A deep valley with steep sides.', grains: 'Tiny pieces of rock or sand.' },
+      bigIdea: 'Why might a scientist call a canyon both a sculpture and a history book?',
+      ideaModel: [3, 6, 'Moving grains carve away rock. The exposed layers hold signs of ancient plants and animals.'],
+      packetClues: {
+        1: { answer: 'Sandpaper scrapes a surface. The moving grains scrape tiny bits off the rock.' },
+        2: { answer: 'Fossils in the rock layers show what once lived there. Shells and ferns are two clues.' },
+        3: { answer: 'Water expands as it freezes. The ice pushes the cracks wider.' }
+      },
+      coaching: [
+        ['meaning', 'Picture a rough surface rubbed smooth. How could moving grains do that?'],
+        ['evidence', 'What could be trapped in the rock that once belonged to a living thing?'],
+        ['cause', 'Follow a drop into a crack on a very cold day. How might its size change?']
+      ],
       paraBreaks: [4],
       marks: [0, 4.2, 8.4, 12.6, 16.8, 21.0, 25.2, 29.4], duration: 33.8,
       sentences: [
@@ -4297,7 +5459,24 @@ function storyTrailModule(root) {
       retell: 'Explain how a river carves a canyon over time and what scientists can learn by studying the cliff layers.'
     },
     {
-      title: 'Bridges that bend with the wind', picture: 'lighthouse', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Harbor bridge animation \u00b7 8 sentences',
+      title: 'Bridges that bend with the wind', picture: 'harborbridge', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Harbor bridge animation \u00b7 8 sentences',
+      packetWords: ['truss', 'beams', 'sensors', 'vibration'],
+      shorterWords: ['beams', 'tunnel', 'sensors'],
+      teacherPrompts: ['Think about a tall tree in a strong wind. What might a bridge designer notice?', 'Show the two directions of force with arrows. What do the tests tell engineers about the wind?'],
+      sourceNote: 'For a real bridge, the shape of the deck and the way air moves also matter.',
+      wordMeanings: { beams: 'Long pieces that hold up part of the bridge.', tunnel: 'Here, a passage where fans blow air past a model.' },
+      bigIdea: 'What could engineers learn from a bridge that shakes during a test?',
+      ideaModel: [6, 7, 'Sensors reveal movement caused by the wind. The team can use that evidence to change the shape of the deck.'],
+      packetClues: {
+        1: { answer: 'Strong winds could snap a stiff beam. Picture a dry twig breaking.' },
+        2: { also: [6], answer: 'Engineers test a small model in a wind tunnel. Fans blow air across it while sensors measure how it moves.' },
+        3: { answer: 'They change the edge of the deck so air flows past it.' }
+      },
+      coaching: [
+        ['cause', 'Picture a dry twig in a gust. Why would the writer compare it to a rigid beam?'],
+        ['sequence', 'Find a way to test the wind on a smaller version of the bridge.'],
+        ['cause', 'Follow the air around the model. What part could be shaped differently?']
+      ],
       paraBreaks: [4],
       marks: [0, 4.2, 8.4, 12.6, 16.8, 21.0, 25.2, 29.4], duration: 33.8,
       sentences: [
@@ -4318,7 +5497,22 @@ function storyTrailModule(root) {
       retell: 'Explain why bridges are designed to flex and how engineers use wind tunnels to make them safer.'
     },
     {
-      title: 'Turning an empty lot into a pocket garden', picture: 'cityblocks', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Pocket garden animation \u00b7 8 sentences',
+      title: 'Turning an empty lot into a pocket garden', picture: 'pocketgarden', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Pocket garden animation \u00b7 8 sentences',
+      packetWords: ['soil', 'compost', 'marigolds', 'volunteers'],
+      shorterWords: ['soil', 'compost', 'volunteers'],
+      teacherPrompts: ['If your neighborhood had an empty lot, whose ideas would you want to hear?', 'Make a two-step plan for a new lot. Which step needs the community, and which needs information about the soil?'],
+      wordMeanings: { oak: null, sketch: 'A quick drawing of a plan.' },
+      bigIdea: 'How did the garden give neighbors more than fresh food?',
+      ideaModel: [7, 8, 'The bench gives different generations a place to read together. Neighbors now meet there each week.'],
+      packetClues: {
+        1: { answer: 'The volunteers wanted clean soil so they could grow food safely.' },
+        3: { answer: 'Students and neighbors turned an empty lot into a garden where people grow food and spend time together.' }
+      },
+      coaching: [
+        ['cause', 'Find the reason for using clean soil. How might it affect the food?'],
+        ['cause', 'Trace a raindrop from the roof. How could it reach the garden?'],
+        ['main', 'Picture the lot before and after. Which line brings both pictures together?']
+      ],
       paraBreaks: [4],
       marks: [0, 4.2, 8.4, 12.6, 16.8, 21.0, 25.2, 29.4], duration: 33.8,
       sentences: [
@@ -4339,7 +5533,22 @@ function storyTrailModule(root) {
       retell: 'Summarize the steps the neighbors took to plan, build, and water their pocket garden.'
     },
     {
-      title: 'How monarch butterflies navigate south', picture: 'bee', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Monarch meadow animation \u00b7 8 sentences',
+      title: 'How monarch butterflies navigate south', picture: 'monarch', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Monarch meadow animation \u00b7 8 sentences',
+      packetWords: ['monarch', 'compass', 'antennae', 'milkweed'],
+      shorterWords: ['compass', 'antennae', 'milkweed'],
+      teacherPrompts: ['What would a traveler need on a long trip without a map?', 'A class wants to help butterflies at one stop. Which plants would you choose, and how would each help?'],
+      sourceNote: 'Follow one route. Some other monarchs spend the winter in a different place.',
+      bigIdea: 'Why would a garden along the migration route need more than one kind of plant?',
+      ideaModel: [5, 6, 'Traveling adults use flowers for nectar. Caterpillars need milkweed as they grow.'],
+      packetClues: {
+        2: { related: { 8: 'A rest stop helps a butterfly on its way. What do the young need after they hatch?' } },
+        3: { answer: 'Several generations make the trip. A butterfly that reaches the north may be the great-grandchild of one that set out.' }
+      },
+      coaching: [
+        ['detail', 'Look for a pair of built-in tools. One tells direction and one tracks time.'],
+        ['cause', 'Think about the eggs after they hatch. What will the young need?'],
+        ['infer', 'Compare the butterflies that leave with the ones that arrive. How are they related?']
+      ],
       paraBreaks: [4],
       marks: [0, 4.2, 8.4, 12.6, 16.8, 21.0, 25.2, 29.4], duration: 33.8,
       sentences: [
@@ -4360,7 +5569,24 @@ function storyTrailModule(root) {
       retell: 'Explain how monarch butterflies navigate south and why milkweed and wildflowers matter along their route.'
     },
     {
-      title: 'Listening to whales across an ocean basin', picture: 'oysterreef', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Ocean acoustics animation \u00b7 9 sentences',
+      title: 'Listening to whales across an ocean basin', picture: 'whales', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Ocean acoustics animation \u00b7 9 sentences',
+      packetWords: ['resonate', 'hydrophones', 'lanes', 'peak'],
+      shorterWords: ['resonate', 'routes', 'hydrophones'],
+      teacherPrompts: ['What could you learn about a busy place just by listening?', 'Name one sign that slower ships helped. What else could have changed the recordings?'],
+      sourceNote: 'Practice example. Which measure of sound did the team use?',
+      wordMeanings: { map: 'To work out where to find food.', lanes: 'Routes that ships follow.', peak: 'The time when the most whales travel.', routes: 'Paths that ships follow through the sea.' },
+      bigIdea: 'How does listening help both the whales and the people studying them?',
+      ideaModel: [3, 5, 'Whales use calls to find one another. Researchers listen underwater to measure noise along shipping lanes.'],
+      packetClues: {
+        1: { answer: 'Here, resonate means to make a deep sound that carries. The calls travel a long way through water.' },
+        2: { related: { 4: 'You found the sound of the ships. What happens to the calls the whales are trying to hear?' }, answer: 'Traffic makes a whisper hard to hear. In the same way, ship noise can cover up a faraway call.' },
+        3: { answer: 'In this example, slower ships saved fuel and made less noise. A quieter sea can help whales hear calls.' }
+      },
+      coaching: [
+        ['meaning', 'Follow the sound through the water. How far does the note travel?'],
+        ['meaning', 'Imagine a quiet voice beside loud traffic. Which sound would be harder to hear?'],
+        ['evidence', 'Look for a measured change in sound and a saving for the ships in the same result.']
+      ],
       paraBreaks: [3, 6],
       marks: [0, 4.4, 8.8, 13.2, 17.6, 22.0, 26.4, 30.8, 35.2], duration: 39.8,
       sentences: [
@@ -4382,7 +5608,23 @@ function storyTrailModule(root) {
       retell: 'Summarize why whales depend on low-frequency sound, how shipping noise interferes, and how slowdown zones help.'
     },
     {
-      title: 'Maps drawn from stars and pocket clocks', picture: 'observatory', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Sea navigation animation \u00b7 9 sentences',
+      title: 'Maps drawn from stars and pocket clocks', picture: 'seaclock', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Sea navigation animation \u00b7 9 sentences',
+      packetWords: ['latitude', 'longitude', 'chronometer', 'nautical'],
+      shorterWords: ['latitude', 'longitude', 'chronometer'],
+      teacherPrompts: ['Would a clock set to the time back home be useful on a ship? Explain your first guess.', 'Draw two clocks at local noon. What could the navigator learn from a difference between them?'],
+      sourceNote: 'Lines of longitude are closer together near the poles.',
+      bigIdea: 'Why did keeping a clock steady matter to someone steering a ship?',
+      ideaModel: [4, 8, 'Sailors compared noon on the ship with the time back home. A reliable clock helped them find their longitude and chart a course.'],
+      packetClues: {
+        1: { answer: 'Sailors compared noon at sea with the time at their home port. A wrong time would give them the wrong longitude.', related: { 8: 'Finding a position was the result. Which two times did sailors have to compare?' } },
+        2: { answer: 'The moving ship upset the swing of the pendulum. Damp air could also bend the springs.' },
+        3: { answer: 'Both the sea clock and satellite systems use accurate time to work out a position.' }
+      },
+      coaching: [
+        ['cause', 'Picture two clocks showing different times. What places are being compared?'],
+        ['cause', 'Imagine taking a clock from a steady room onto a moving, damp deck. What changes?'],
+        ['main', 'Look for one idea that both the old clock and a modern navigation system use.']
+      ],
       paraBreaks: [3, 6],
       marks: [0, 4.4, 8.8, 13.2, 17.6, 22.0, 26.4, 30.8, 35.2], duration: 39.8,
       sentences: [
@@ -4404,7 +5646,24 @@ function storyTrailModule(root) {
       retell: 'Explain the difference between latitude and longitude, why sea clocks were hard to build, and how Harrison solved the problem.'
     },
     {
-      title: 'Sponge parks that soak up cloudbursts', picture: 'rainbay', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Sponge park animation \u00b7 9 sentences',
+      title: 'Sponge parks that soak up cloudbursts', picture: 'spongepark', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Sponge park animation \u00b7 9 sentences',
+      packetWords: ['absorb', 'permeable', 'bioswales', 'watershed'],
+      shorterWords: ['permeable', 'bioswales', 'microbes'],
+      wordMeanings: { microbes: 'Living things too small to see without a microscope.' },
+      teacherPrompts: ['Imagine rain landing on pavement and on a garden bed. Where could it go next?', 'Follow one drop through the park. Where does it slow down? When could stored water matter again?'],
+      sourceNote: 'How much a park can help depends on the soil and the storm.',
+      bigIdea: 'How can the same park help a neighborhood during a storm and weeks later?',
+      ideaModel: [5, 8, 'Water can drain through paths into storage. In dry weather that water helps trees stay green.'],
+      packetClues: {
+        1: { answer: 'A permeable path lets water pass through. The gaps in the gravel show how.' },
+        2: { answer: 'The soil, roots and microbes trap oil and grit. Less of it reaches the river.' },
+        3: { also: [4], answer: 'Sponge parks give rain a place to soak in during a storm. On dry days people can enjoy the green space.' }
+      },
+      coaching: [
+        ['meaning', 'Trace a raindrop as it hits a gap in the path. Where can it go?'],
+        ['cause', 'Follow runoff through the soil. What gets left behind before it reaches the river?'],
+        ['main', 'Which sentence connects what people see on a sunny day with what the park does in a storm?']
+      ],
       paraBreaks: [3, 6],
       marks: [0, 4.4, 8.8, 13.2, 17.6, 22.0, 26.4, 30.8, 35.2], duration: 39.8,
       sentences: [
@@ -4426,7 +5685,25 @@ function storyTrailModule(root) {
       retell: 'Compare what happens to rain in a paved city versus a sponge park, and explain two benefits of bioswales.'
     },
     {
-      title: 'How forest roots trade nutrients underground', picture: 'treerings', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Forest roots animation \u00b7 9 sentences',
+      title: 'How forest roots trade nutrients underground', picture: 'forestroots', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Forest roots animation \u00b7 9 sentences',
+      packetWords: ['filaments', 'symbiotic', 'saplings', 'resilient'],
+      shorterWords: ['threads', 'fungi', 'symbiotic'],
+      teacherPrompts: ['Two trees look separate above ground. What might you find if you could look under the moss?', 'What would show that a sapling benefited from a link? Distinguish finding carbon from showing that a tree survived.'],
+      sourceNote: 'Scientists still debate how often these links help young trees survive.',
+      wordMeanings: { neighboring: 'Growing close by.', spreading: 'Reaching out in many directions.', fungi: 'Living things such as mushrooms and molds.', threads: 'Thin strands of fungi that grow near the roots.' },
+      bigIdea: 'What details support the idea that one tree depends on other living things?',
+      ideaModel: [4, 5, 'Fungi gather materials that roots have trouble reaching. In return, leaves produce sugars that feed the fungi.'],
+      packetRetell: 'Explain what trees and fungi exchange. Which other claims about connected trees would you want to check?',
+      packetClues: {
+        1: { answer: 'The word “because” introduces the clue. Each partner gets something it needs.' },
+        2: { related: { 7: 'You found the part about survival. Look for what might reach a young tree in the shade.' }, answer: 'Sugar from taller trees might help a young tree in the shade. Finding sugar alone cannot prove the tree will survive.' },
+        3: { also: [6, 9], answer: 'In the text, a link might carry sugar or a warning. The author thinks such links could help a forest stay strong.' }
+      },
+      coaching: [
+        ['meaning', 'Look for an explanation of how each partner benefits.'],
+        ['cause', 'Trace what travels from a sunlit tree to a smaller tree in the shade.'],
+        ['infer', 'Think about what one tree can warn its neighbors about. How could that help the whole forest?']
+      ],
       paraBreaks: [3, 6],
       marks: [0, 4.4, 8.8, 13.2, 17.6, 22.0, 26.4, 30.8, 35.2], duration: 39.8,
       sentences: [
@@ -4448,7 +5725,24 @@ function storyTrailModule(root) {
       retell: 'Explain the underground exchange between tree roots and fungi and two ways connected trees support one another.'
     },
     {
-      title: 'How curb cuts redesigned sidewalks for everyone', picture: 'skatepark', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Universal sidewalks animation \u00b7 9 sentences',
+      title: 'How curb cuts redesigned sidewalks for everyone', picture: 'curbcut', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Universal sidewalks animation \u00b7 9 sentences',
+      packetWords: ['curbs', 'advocates', 'skeptics', 'signals'],
+      shorterWords: ['ramps', 'barrier', 'captions'],
+      teacherPrompts: ['Picture a street corner. Whose route might be interrupted by the way it is built?', 'Pick another barrier in a shared place. Who should help design a change? How does the reading support that choice?'],
+      sourceNote: 'This is one part of a longer history. Work on access began years earlier.',
+      wordMeanings: { pattern: 'Something that happens in a similar way again and again.', ramps: 'Sloping paths between higher and lower places.', barrier: 'Something that makes it hard to get through or take part.', captions: 'Words on a screen that tell what people say and what sounds you hear.' },
+      bigIdea: 'How might a change designed for one group improve life for other people?',
+      ideaModel: [3, 6, 'Students called for sloped ramps at street corners. The ramps also helped people pushing strollers or moving goods.'],
+      packetClues: {
+        1: { answer: 'Student disability rights groups in Berkeley called for ramps at street corners.' },
+        2: { related: { 5: 'The ramps became popular. Which line names the different people who used them?' }, answer: 'Parents with strollers, travelers with rolling bags, delivery workers and cyclists all used the ramps. The list shows how many groups benefited.' },
+        3: { related: { 9: 'You found a lesson about listening. Look for the line that explains what happens when a barrier is removed.' }, answer: 'A change that removes a barrier for people with disabilities can help many other people too.' }
+      },
+      coaching: [
+        ['detail', 'Find the people taking action. Who did the work of campaigning?'],
+        ['evidence', 'Which line shows many different people using the very same change?'],
+        ['meaning', 'Look for the idea that ties all the examples together. Who else gains when a barrier is removed?']
+      ],
       paraBreaks: [3, 6],
       marks: [0, 4.4, 8.8, 13.2, 17.6, 22.0, 26.4, 30.8, 35.2], duration: 39.8,
       sentences: [
@@ -4528,43 +5822,31 @@ function storyTrailModule(root) {
     }
     return LISTENING_TASKS.find(function (task) { return id === task.id; });
   }
-  function splitCustomSentences(rawText) {
-    var bounded = String(rawText == null ? '' : rawText).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ');
-    var clean = cleanStr(bounded, 700);
-    if (!clean) return [];
-    var lines = bounded.replace(/\r/g, '\n').split('\n').map(function (ln) { return cleanStr(ln, 240); }).filter(Boolean);
-    var out = [], totalLen = 0;
-    function pushSentence(s) {
-      if (!s || out.length >= 6) return;
-      var sep = out.length ? 1 : 0;
-      if (totalLen + sep + s.length > 700) {
-        var avail = 700 - totalLen - sep;
-        if (avail < 4) return;
-        s = s.slice(0, avail - 1).replace(/\s+\S*$/, '').trim() || s.slice(0, avail - 1).trim();
-        if (!s) return;
-        if (!/[.!?]$/.test(s)) s += '.';
+  function inspectCustomPassageText(rawText) {
+    var raw = String(rawText == null ? '' : rawText).replace(/<[^>]*>/g, ' ');
+    var sentences = [], error = '';
+    if (raw.length > 1400) return { sentences: [], error: 'Shorten the passage to 700 characters.' };
+    raw.split(/[\r\n]+/).forEach(function (line) {
+      // Split before applying limits. Saved passages join all sentences onto one line.
+      var text = cleanStr(line), start = 0, end = /[.!?]+["'\u201d\u2019)]*(?=\s|$)/g, match;
+      while ((match = end.exec(text))) {
+        var sentence = text.slice(start, end.lastIndex).trim();
+        if (end.lastIndex < text.length && /\b(?:Mr|Ms|Mrs|Dr|Prof|St)\.$/i.test(sentence)) continue;
+        sentences.push(sentence);
+        start = end.lastIndex;
       }
-      out.push(s);
-      totalLen += sep + s.length;
-    }
-    lines.forEach(function (ln) {
-      if (out.length >= 6 || totalLen >= 696) return;
-      var matches = ln.match(/[^.!?]+[.!?]+/g);
-      if (matches && matches.length) {
-        matches.forEach(function (m) { pushSentence(cleanStr(m, 220)); });
-        var tail = cleanStr(ln.slice(matches.join('').length), 220);
-        if (tail) pushSentence(tail + '.');
-      } else {
-        pushSentence(/[.!?]$/.test(ln) ? ln : (ln + '.'));
-      }
+      var tail = text.slice(start).trim();
+      if (tail) sentences.push(tail + '.');
     });
-    return out;
+    var longLine = sentences.findIndex(function (s) { return s.length > 220; });
+    if (sentences.length > 6) error = 'There are ' + sentences.length + ' sentences. Use up to 6 per passage.';
+    else if (longLine >= 0) error = 'Shorten sentence ' + (longLine + 1) + ' to 220 characters or split it on a new line.';
+    else if (sentences.join(' ').length > 700) error = 'Shorten the passage to 700 characters including punctuation.';
+    return { sentences: error ? [] : sentences, error: error };
   }
   function sanitizeCustomPassage(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-    var text = cleanStr(String(raw.text == null ? '' : raw.text).replace(/<[^>]*>/g, ' '), 700);
-    if (!text) return null;
-    var sentences = splitCustomSentences(String(raw.text == null ? '' : raw.text).replace(/<[^>]*>/g, ' '));
+    var sentences = inspectCustomPassageText(raw.text).sentences;
     if (!sentences.length) return null;
     var title = cleanStr(String(raw.title == null ? '' : raw.title).replace(/<[^>]*>/g, ' ') || 'Class Reading Passage', 60) || 'Class Reading Passage';
     var scene = VALID_PASSAGE_SCENES.indexOf(raw.scene) >= 0 ? raw.scene : 'pond';
@@ -4616,9 +5898,6 @@ function storyTrailModule(root) {
       if (count >= 2) {
         var cands = (count >= 3 && midIdx !== firstIdx && midIdx !== lastIdx) ? [startCheck, midCheck, endCheck] : [startCheck, endCheck];
         var extras = cands.filter(function (c) { return c[0] !== clean.answerLine; }).slice(0, 2);
-        if (extras.length < 2) {
-          cands.forEach(function (c) { if (extras.length < 2 && extras.indexOf(c) < 0) extras.push(c); });
-        }
         questions = questions.concat(extras.slice(0, 2));
       }
     } else {
@@ -4655,7 +5934,215 @@ function storyTrailModule(root) {
     if (!parts || !parts.length) return [raw.trim()].filter(Boolean);
     return parts.map(function (p) { return p.trim(); }).filter(Boolean);
   }
+  // The same short, ordered selection travels in station links, drafts and offline files.
+  var MAX_PACKET_READS = 5;
+  // Stable print references survive an edited title or a change to the word count.
+  // Keep these numbers with the metadata in a pruned offline file too.
+  [
+    [22, 21, 23, 11, 12, 10, 13, 4, 1, 5, 31, 32, 34, 33, 35],
+    [14, 15, 27, 29, 2, 6, 30, 28, 26, 3, 36, 38, 37, 39, 40],
+    [16, 18, 17, 19, 20, 24, 25, 9, 8, 7, 41, 42, 43, 45, 44]
+  ].forEach(function (order, book) {
+    order.forEach(function (n, i) {
+      var meta = READ_PASSAGE_META['read' + n];
+      meta.bookNumber = book + 1;
+      meta.readingNumber = i + 1;
+    });
+  });
+  function packetBookPart(ids) {
+    if (ids.length !== MAX_PACKET_READS) return null;
+    var first = READ_PASSAGE_META[ids[0]], start = first.readingNumber;
+    if (!start || (start - 1) % MAX_PACKET_READS) return null;
+    if (!ids.every(function (id, i) {
+      var meta = READ_PASSAGE_META[id];
+      return meta.bookNumber === first.bookNumber && meta.readingNumber === start + i;
+    })) return null;
+    return { book: first.bookNumber, part: 1 + (start - 1) / MAX_PACKET_READS, start: start };
+  }
+  var STORY_PACKET_STARTERS = [
+    { key: 'read-set-10-1-11', title: 'Pond adventures', prompt: 'Pick two animals. Where do they go? Show how they move.' },
+    { key: 'read-set-26-39-38', title: 'From plan to place', prompt: 'Choose two projects. How did the builders solve a problem in each one?' },
+    { key: 'read-set-24-43-45', title: 'Design for everyone', prompt: 'Compare two places. What changed, and who benefited from the change?' },
+    { key: 'read-set-5-36-9', title: 'After dark', prompt: 'How do animals use the night in different ways? Find a clue in two readings.' }
+  ];
+  // Every reading has a companion text. Both reading orders share the same question.
+  var READING_PAIRS = [
+    { key: 'read-set-1-11', title: 'Two frogs on the move', prompt: 'What happens just before and after each splash? Look for places where the frogs come to rest.' },
+    { key: 'read-set-2-5', title: 'Messages without words', prompt: 'How do a bee and a firefly send a message without words? Show what each animal does.' },
+    { key: 'read-set-2-36', title: 'Visitors to flowers', prompt: 'What do a bee and a moth pick up when they visit flowers? Look at how each one carries it.' },
+    { key: 'read-set-3-37', title: 'Ice and water carve rock', prompt: 'How can ice and water each use smaller rocks to change the shape of a valley?' },
+    { key: 'read-set-4-39', title: 'A place to grow', prompt: 'What helps the seed grow? How do the neighbors make sure their plants get what they need?' },
+    { key: 'read-set-6-7', title: 'Homes by the water', prompt: 'How does water create a home for different animals in these two places?' },
+    { key: 'read-set-8-43', title: 'Where the rain goes', prompt: 'Trace the water after it rains. Where does it go in the mountains and in the park?' },
+    { key: 'read-set-9-28', title: 'Ready to move', prompt: 'What does an owl notice? What does the keeper notice on the field? How does that help each one move?' },
+    { key: 'read-set-10-32', title: 'A choice to help', prompt: 'How do the hen and the two friends help someone else?' },
+    { key: 'read-set-12-34', title: 'A day to share', prompt: 'What do the people share? Show how you can tell they enjoyed their day together.' },
+    { key: 'read-set-13-14', title: 'Boats in bad weather', prompt: 'Imagine standing by the water in each story. What could you see or hear near the boats?' },
+    { key: 'read-set-15-35', title: 'Maya’s sketchbook', prompt: 'What does the artist draw on each trip? What might those two drawings help her remember?' },
+    { key: 'read-set-16-38', title: 'A safer crossing', prompt: 'How does each team build a crossing that can stand up to the weather?' },
+    { key: 'read-set-17-39', title: 'Greener city spaces', prompt: 'How do people bring plants to a city block? Show how they help those plants get enough water.' },
+    { key: 'read-set-18-40', title: 'Helping travelers', prompt: 'What could people do to help fish and butterflies along the way?' },
+    { key: 'read-set-19-44', title: 'What a tree can tell us', prompt: 'What can the rings of a tree tell us about water? How do roots get water with help from other living things?' },
+    { key: 'read-set-20-41', title: 'Measuring the sea', prompt: 'What tools do the teams put in the water? Explain what each team hopes to learn.' },
+    { key: 'read-set-21-22', title: 'A mat and a map', prompt: 'A map appears in each story. What do the friends do at the end of each one?' },
+    { key: 'read-set-23-42', title: 'By the dock and out at sea', prompt: 'What can you see from the dock? Far from land, what could help you find your way?' },
+    { key: 'read-set-24-45', title: 'Removing barriers', prompt: 'What can get in the way of learning or getting around? Show how a design change can help in each place.' },
+    { key: 'read-set-25-26', title: 'Places for more people', prompt: 'How could a library rule and a park design help more people use those places?' },
+    { key: 'read-set-27-31', title: 'Getting food ready', prompt: 'What jobs do people share to get food ready at the farm and in the truck?' },
+    { key: 'read-set-29-33', title: 'Making a show or a game', prompt: 'How do people react to a game or a show? What might the creators learn by watching them?' },
+    { key: 'read-set-28-30', title: 'Learning from practice', prompt: 'What can a keeper and a runner do over time to get better at their sport?' }
+  ];
+  function readingPacketIds(key) {
+    if (typeof key !== 'string' || key.length > 8 + MAX_PACKET_READS * 3 || !/^read-set-[1-9]\d?(?:-[1-9]\d?)*$/.test(key)) return [];
+    var ids = key.slice(9).split('-').map(function (n) { return 'read' + n; });
+    if (ids.length > MAX_PACKET_READS || !ids.every(function (id, i) {
+      return ALL_READ_IDS.indexOf(id) >= 0 && ids.indexOf(id) === i;
+    })) return [];
+    return ids;
+  }
+  function readingPacketChoice(ids) {
+    if (!Array.isArray(ids) || !ids.length || ids.length > MAX_PACKET_READS ||
+        !ids.every(function (id) { return ALL_READ_IDS.indexOf(id) >= 0; })) return '';
+    var key = 'read-set-' + ids.map(function (id) { return id.slice(4); }).join('-');
+    return readingPacketIds(key).length === ids.length ? key : '';
+  }
+  // Keep hyphenated terms and dates together. A dash separating two
+  // clauses can also separate words without any intervening spaces.
+  function passageWordCount(lines) {
+    var text = Array.isArray(lines) ? lines.join(' ') : String(lines || '');
+    return text.split(/[\s\u2013\u2014]+/).filter(Boolean).length;
+  }
+  function readingPacketPlan(key, shorter) {
+    var ids = readingPacketIds(key);
+    if (!ids.length) return null;
+    // Moving a story changes the reading order, but the discussion still fits.
+    var match = (ids.length === 2 ? READING_PAIRS : STORY_PACKET_STARTERS).find(function (s) {
+      var included = readingPacketIds(s.key);
+      return included.length === ids.length && included.every(function (id) { return ids.indexOf(id) >= 0; });
+    });
+    var words = 0, questions = 0;
+    var readings = ids.map(function (id) {
+      var task = listeningTask(id);
+      var sentences = shorter === true && SIMPLE_READ_SENTENCES[id] || passageSentencesOf(task);
+      var count = passageWordCount(sentences);
+      words += count;
+      questions += task.data.questions.length;
+      return { id: id, title: task.title, words: count, band: READ_PASSAGE_META[id].band, questions: task.data.questions.length };
+    });
+    var bookPart = packetBookPart(ids);
+    return { key: key, starterKey: match && ids.length !== 2 ? match.key : '', pairKey: match && ids.length === 2 ? match.key : '',
+      bookPart: bookPart,
+      readings: readings, words: words, questions: questions,
+      title: match ? match.title : bookPart ? 'Book ' + bookPart.book + ' · Part ' + bookPart.part :
+        (ids.length === 1 ? readings[0].title : 'My story packet'),
+      prompt: match ? match.prompt : (ids.length === 1 ? listeningTask(ids[0]).data.bigIdea || 'Which detail would you share with a friend? Why?' :
+        'What is alike or different in two readings? Use one detail from each.') };
+  }
+  // The teacher download and the offline player need the same set of clips.
+  // Only count words from prompts visible to a learner in this packet.
+  // A punctuation clue from the full text does not transfer to both editions.
+  function readingHint(question) {
+    return question[2] === 'Read the seventh sentence right after the colon.'
+      ? 'Read the seventh sentence carefully.' : question[2];
+  }
+  // The original question and audio stay available in the full library.
+  // Packet notes use the printed numbers for both questions and lines.
+  function packetClue(data, index, unit) {
+    var q = data.questions[index], note = data.packetClues && data.packetClues[index + 1] || {};
+    var also = note.also || [];
+    return {
+      lines: [q[0] + 1].concat(also),
+      other: also.length ? 'Also accept ' + (unit || 'sentence').toLowerCase() + ' ' + also.join(' or ') + '.' : '',
+      answer: note.answer || q[3], hint: note.hint || readingHint(q), related: note.related
+    };
+  }
+  // Validate and ship the same sentence boundaries the audio buttons use.
+  function packetResponseLines(data) {
+    var lines = [];
+    function add(text) {
+      if (text) Array.prototype.push.apply(lines, sentencesIn(text));
+    }
+    add(data.packetRetell);
+    Object.keys(data.packetClues || {}).forEach(function (n) {
+      var note = data.packetClues[n];
+      add(note.hint);
+      add(note.answer);
+      Object.keys(note.related || {}).forEach(function (line) { add(note.related[line]); });
+    });
+    return lines;
+  }
+  function packetPrompts(key) {
+    var plan = readingPacketPlan(key);
+    if (!plan) return [];
+    var prompts = [plan.prompt];
+    plan.readings.forEach(function (item) {
+      var data = listeningTask(item.id).data;
+      (data.coaching || []).forEach(function (cue) { prompts.push(cue[1]); });
+      if (data.bigIdea) prompts.push(data.bigIdea);
+      if (data.sourceNote) prompts.push(data.sourceNote);
+      Array.prototype.push.apply(prompts, packetResponseLines(data));
+    });
+    return prompts;
+  }
+  function packetPromptWords(key) {
+    return Array.from(new Set(tokenizeSpokenWords(packetPrompts(key).join(' '))));
+  }
+  // Save only the position and which clues needed another look. Never store responses.
+  function normalizeReadingPackets(raw) {
+    var packets = [], byKey = Object.create(null);
+    if (!Array.isArray(raw)) return packets;
+    raw.slice(0, 40).forEach(function (p) {
+      var ids = readingPacketIds(p && p.key);
+      if (!ids.length || !Array.isArray(p.steps)) return;
+      var saved = byKey[p.key];
+      if (!saved) {
+        if (packets.length >= 20) return;
+        saved = { key: p.key, steps: ids.map(function () { return { found: 0, review: [], finished: false }; }) };
+        packets.push(saved);
+        byKey[p.key] = saved;
+      }
+      saved.steps.forEach(function (step, i) {
+        var row = p.steps[i];
+        if (!row || typeof row !== 'object') return;
+        // A pruned offline file may not contain other packets' passage text.
+        var count = listeningTask(ids[i]).data.questions.length || 3;
+        var found = Number.isInteger(row.found) && row.found >= 0 && row.found <= count ? row.found : 0;
+        step.found = Math.max(step.found, found);
+        if (row.finished === true && found === count) step.finished = true;
+        if (Array.isArray(row.review)) {
+          for (var q = 0; q < count && q <= found; q++) {
+            if (row.review.indexOf(q) >= 0 && step.review.indexOf(q) < 0) step.review.push(q);
+          }
+        }
+      });
+    });
+    return packets;
+  }
+  function readingPacketProgress(cottage, key) {
+    var packets = normalizeReadingPackets(cottage && cottage.readingPackets);
+    return packets.find(function (p) { return p.key === key; }) || normalizeReadingPackets([{ key: key, steps: [] }])[0];
+  }
+  // A reading log can travel on a USB drive. Read only the small, versioned
+  // bookmark as text. Never open the submitted document or parse its markup.
+  var MAX_READING_LOG_BYTES = 32768;
+  function readPacketBookmark(text, key) {
+    if (typeof text !== 'string' || text.length > MAX_READING_LOG_BYTES) return null;
+    var marker = '<meta name="story-packet-bookmark-v1" content="';
+    var pos = text.indexOf(marker);
+    if (pos < 0 || pos !== text.lastIndexOf(marker)) return null;
+    pos += marker.length;
+    var end = text.indexOf('">', pos);
+    if (end <= pos || end - pos > 2048) return null;
+    try {
+      var raw = decodeURIComponent(text.slice(pos, end));
+      var packet = normalizeReadingPackets([JSON.parse(raw)])[0];
+      // Reject truncated steps, unexpected fields and out-of-range questions.
+      if (!packet || JSON.stringify(packet) !== raw) return null;
+      return packet.key === key ? packet : { mismatch: true };
+    } catch (_) { return null; }
+  }
   function listeningChoice(val, customPassage, customPassages) {
+    if (readingPacketIds(val).length) return val;
     var customTasks = buildCustomPassageTasks(customPassages, customPassage);
     if (val === 'read-all' || val === 'read-early' || val === 'read-growing' || val === 'read-fluent' ||
         val === 'math-all' || val === 'math-combine' || val === 'math-change' || val === 'math-compare' || val === 'math-equal' || val === 'math-multistep' ||
@@ -4668,6 +6155,8 @@ function storyTrailModule(root) {
     return listeningTask(val) ? val : '';
   }
   function listeningIds(val, customPassage, customPassages) {
+    var packet = readingPacketIds(val);
+    if (packet.length) return packet;
     var customTasks = buildCustomPassageTasks(customPassages, customPassage);
     var customIds = customTasks.map(function (t) { return t.id; });
     if (val === 'read-all') return ALL_READ_IDS.concat(customIds);
@@ -4687,7 +6176,7 @@ function storyTrailModule(root) {
     return listeningTask(val) ? [val] : [];
   }
   function isMultiPassageBundle(val) {
-    return val === 'read-all' || val === 'read-early' || val === 'read-growing' || val === 'read-fluent' || val === 'custom-all' ||
+    return readingPacketIds(val).length > 0 || val === 'read-all' || val === 'read-early' || val === 'read-growing' || val === 'read-fluent' || val === 'custom-all' ||
       val === 'math-all' || val === 'math-combine' || val === 'math-change' || val === 'math-compare' || val === 'math-equal' || val === 'math-multistep' ||
       val === 'sentence-all' || val === 'sentence-evidence';
   }
@@ -4698,6 +6187,8 @@ function storyTrailModule(root) {
     return 'read';
   }
   function listeningBundleLabel(val, customPassage, customPassages) {
+    var packet = readingPacketPlan(val);
+    if (packet) return packet.title + ' (' + packet.readings.length + (packet.readings.length === 1 ? ' passage)' : ' passages)');
     var customTasks = buildCustomPassageTasks(customPassages, customPassage);
     var cCount = customTasks.length;
     if (val === 'read-all') {
@@ -4831,19 +6322,19 @@ function storyTrailModule(root) {
     }
     return { words: Object.keys(wordSet), letters: Object.keys(letterSet) };
   }
-  function collectStandalonePassageTokens(listenBundleIds, customPassage, customPassages) {
+  function collectStandalonePassageTokens(listenBundleIds, customPassage, customPassages, includeRecorded) {
     var wordSet = Object.create(null), letterSet = Object.create(null);
     var customTasks = buildCustomPassageTasks(customPassages, customPassage);
     var customById = Object.create(null);
     customTasks.forEach(function (ct) { customById[ct.id] = ct; });
     (Array.isArray(listenBundleIds) ? listenBundleIds : []).forEach(function (lid) {
-      if (isRecordedReadId(lid)) return;
+      if (!includeRecorded && isRecordedReadId(lid)) return;
       var t = customById[lid] || listeningTask(lid);
       if (!t || t.kind !== 'read') return;
       var toks = passageWordTokens(t);
       toks.words.forEach(function (w) {
         wordSet[w] = true;
-        var gl = lookupStoryGlossaryEntry(w);
+        var gl = lookupStoryGlossaryEntry(w, includeRecorded ? lid : '');
         if (gl && gl.def) {
           tokenizeSpokenWords(gl.def).forEach(function (dw) {
             if (dw === 'a' || dw === 'i') letterSet[dw] = true;
@@ -5258,6 +6749,20 @@ function storyTrailModule(root) {
       'snowy-evening': 'Fresh snow blankets the harbor stones tonight while the hearth keeps our paws toasty.'
     }
   };
+  // Key the complete printed line, including punctuation. A greeting can
+  // contain two sentences recorded as a single clip.
+  var COMPANION_LINE_KEYS = Object.create(null);
+  function indexCompanionLines(kind, table) {
+    Object.keys(table).forEach(function (who) {
+      Object.keys(table[who]).forEach(function (part) {
+        COMPANION_LINE_KEYS[table[who][part]] = kind + ':' + who + ':' + part;
+      });
+    });
+  }
+  indexCompanionLines('quip', COMPANION_QUIPS);
+  indexCompanionLines('weather', COMPANION_WEATHER_QUIPS);
+  indexCompanionLines('tip', VISITOR_TIPS);
+  Object.freeze(COMPANION_LINE_KEYS);
   function getCompanionWeatherQuip(companionId, weatherId) {
     var comp = COMPANION_WEATHER_QUIPS[companionId] || COMPANION_WEATHER_QUIPS.pip;
     return comp[weatherId] || comp['sunny-meadow'];
@@ -5309,6 +6814,16 @@ function storyTrailModule(root) {
     }
   };
 
+  // Match the printed buttons. A compound or a date is one selection, even
+  // when the narration tracker splits it into smaller parts.
+  var PACKET_WORD_SPLIT = /(\d+s?\b|[A-Za-z]+(?:['\u2019-][A-Za-z]+)*)/gi;
+  function packetPrintedWords(text) {
+    return String(text || '').split(PACKET_WORD_SPLIT).filter(function (_, i) { return i % 2; })
+      .map(packetWordKey).filter(Boolean);
+  }
+  function packetWordKey(raw) {
+    return /^\d+s?$/i.test(raw) ? String(raw).toLowerCase() : normalizeWordToken(raw);
+  }
   function normalizeWordToken(raw) {
     var w = String(raw == null ? '' : raw)
       .toLowerCase()
@@ -5514,12 +7029,74 @@ function storyTrailModule(root) {
     training: { pos: 'noun', charm: 'travel', def: 'Practice that helps you get better at something.' },
     route: { pos: 'noun', charm: 'travel', def: 'The way you go to get to a place.' },
     cheer: { pos: 'verb', charm: 'star', def: 'To shout because you are happy for someone.' },
-    tight: { pos: 'adj', charm: 'star', def: 'Held very close.' }
+    tight: { pos: 'adj', charm: 'star', def: 'Held very close.' },
+    fern: { pos: 'noun', charm: 'leaf', def: 'A green leafy plant with feathery fronds that grows in shady, damp places.' },
+    pouch: { pos: 'noun', charm: 'bag', def: 'A small soft bag or pocket used to carry coins or tiny treasures.' },
+    bough: { pos: 'noun', charm: 'leaf', def: 'A large, sturdy main branch of a tree.' },
+    chowder: { pos: 'noun', charm: 'home', def: 'A thick, warm, creamy soup made with vegetables or seafood.' },
+    magician: { pos: 'noun', charm: 'star', def: 'A performer who entertains people with clever tricks and illusions.' },
+    finale: { pos: 'noun', charm: 'star', def: 'The exciting last part of a show, concert, or story.' },
+    cedar: { pos: 'noun', charm: 'leaf', def: 'A tall evergreen tree with sweet-smelling wood that resists rot.' },
+    batter: { pos: 'noun', charm: 'home', def: 'A smooth, pourable mix of flour, liquid, and other ingredients before baking.' },
+    crust: { pos: 'noun', charm: 'home', def: 'The crisp, golden outer layer baked around bread or pie.' },
+    footpath: { pos: 'noun', charm: 'travel', def: 'A narrow walking trail made for people on foot.' },
+    signpost: { pos: 'noun', charm: 'travel', def: 'A post with signs that point travelers in the right direction.' },
+    pollinator: { pos: 'noun', charm: 'flower', def: 'An animal, such as a bee, moth, or bat, that carries pollen between flowers.' },
+    nocturnal: { pos: 'adj', charm: 'star', def: 'Active mainly at night and resting during the day.' },
+    erosion: { pos: 'noun', charm: 'nature', def: 'The slow wearing away of rock or soil by water, wind, or ice.' },
+    fossil: { pos: 'noun', charm: 'nature', def: 'The hardened shape or trace of an ancient plant or animal preserved in rock.' },
+    plateau: { pos: 'noun', charm: 'nature', def: 'A wide, mostly flat area of high land raised above the ground around it.' },
+    truss: { pos: 'noun', charm: 'home', def: 'A strong framework of connected triangles that helps support a bridge or roof.' },
+    vibration: { pos: 'noun', charm: 'nature', def: 'A fast, tiny back-and-forth shaking motion.' },
+    compost: { pos: 'noun', charm: 'leaf', def: 'Rich dark soil made from decayed leaves and food scraps that feeds plants.' },
+    marigold: { pos: 'noun', charm: 'flower', def: 'A bright yellow or orange garden flower that often helps protect nearby crops.' },
+    monarch: { pos: 'noun', charm: 'animal', def: 'An orange-and-black butterfly famous for migrating thousands of miles each autumn.' },
+    antennae: { pos: 'noun', charm: 'animal', def: 'A pair of thin feelers on an insect head used to sense smells, motion, and time.' },
+    milkweed: { pos: 'noun', charm: 'flower', def: 'A native wildflower whose leaves are the only food monarch caterpillars eat.' },
+    hydrophone: { pos: 'noun', charm: 'nature', def: 'An underwater microphone that listens to sounds beneath the ocean surface.' },
+    corridor: { pos: 'noun', charm: 'travel', def: 'A connected path or lane that animals or ships travel through safely.' },
+    resonate: { pos: 'verb', charm: 'nature', def: 'To carry and echo with a deep, steady sound through air or water.' },
+    latitude: { pos: 'noun', charm: 'travel', def: 'A map measurement showing how far north or south a place is from the equator.' },
+    longitude: { pos: 'noun', charm: 'travel', def: 'A map measurement showing how far east or west a place is around Earth.' },
+    chronometer: { pos: 'noun', charm: 'star', def: 'A very accurate clock built to keep steady time even on rolling ocean ships.' },
+    nautical: { pos: 'adj', charm: 'travel', def: 'Having to do with ships, sailors, or measuring distance at sea.' },
+    permeable: { pos: 'adj', charm: 'nature', def: 'Allowing rainwater or air to soak straight through tiny spaces.' },
+    bioswale: { pos: 'noun', charm: 'leaf', def: 'A planted, sunken garden channel that catches and cleans street rainwater.' },
+    watershed: { pos: 'noun', charm: 'nature', def: 'All the land whose rain and streams drain into the same river, lake, or bay.' },
+    symbiotic: { pos: 'adj', charm: 'leaf', def: 'Describing a close partnership in nature where two living things help each other.' },
+    filament: { pos: 'noun', charm: 'leaf', def: 'A very thin, thread-like strand, such as a microscopic fungal root thread.' },
+    resilient: { pos: 'adj', charm: 'star', def: 'Able to recover, stay strong, and keep thriving after hard changes or stress.' },
+    advocate: { pos: 'noun', charm: 'star', def: 'A person who speaks up and works to make things fairer for others.' },
+    skeptic: { pos: 'noun', charm: 'book', def: 'Someone who questions a new idea until they see clear proof that it works.' },
+    universal: { pos: 'adj', charm: 'star', def: 'Designed so that everyone can use and benefit from it comfortably.' }
   };
+  var PASSAGES_EXT_GLOSSARY_KEYS = [
+    'fern', 'pouch', 'bough', 'chowder', 'magician', 'finale', 'cedar', 'batter', 'crust',
+    'footpath', 'signpost', 'pollinator', 'nocturnal', 'erosion', 'fossil', 'plateau', 'truss',
+    'vibration', 'compost', 'marigold', 'monarch', 'antennae', 'milkweed', 'hydrophone',
+    'corridor', 'resonate', 'latitude', 'longitude', 'chronometer', 'nautical', 'permeable',
+    'bioswale', 'watershed', 'symbiotic', 'filament', 'resilient', 'advocate', 'skeptic', 'universal'
+  ];
 
-  function lookupStoryGlossaryEntry(rawWord) {
+  function packetReadingData(id) {
+    return typeof id === 'string' && /^read[1-9]\d?$/.test(id) ? READING_TASKS[Number(id.slice(4)) - 1] : null;
+  }
+  // Some narrated lines group a short exclamation with another sentence.
+  // Keep the same selectable unit, number and audio timing in every format.
+  function readingUnit(id) {
+    var data = packetReadingData(id);
+    return data && Array.isArray(data.sentences) && data.sentences.some(function (s) {
+      return /[.!?][”"]?\s+[A-Z]/.test(s);
+    }) ? 'line' : 'sentence';
+  }
+  function lookupStoryGlossaryEntry(rawWord, passageId) {
     var clean = normalizeWordToken(rawWord);
     if (!clean) return null;
+    var data = packetReadingData(passageId), meanings = data && data.wordMeanings;
+    if (meanings && Object.prototype.hasOwnProperty.call(meanings, clean)) {
+      // A name such as Fern should not open an unrelated definition of the plant.
+      return meanings[clean] ? { word: clean, def: meanings[clean], charm: 'book', context: true } : null;
+    }
     function resolveKey(k) {
       if (!k || PROTO_BLOCK[k]) return null;
       if (Object.prototype.hasOwnProperty.call(STORY_GLOSSARY, k)) {
@@ -5581,9 +7158,24 @@ function storyTrailModule(root) {
     return '';
   }
 
-  function collectPassageGlossaryEntries(sentences, maxCount) {
+  function readingWordList(data, shorter) {
+    return (shorter && data.shorterWords) || data.packetWords || [];
+  }
+  function collectPassageGlossaryEntries(sentences, maxCount, passageId) {
     var limit = (typeof maxCount === 'number' && maxCount > 0) ? Math.min(10, Math.floor(maxCount)) : 5;
     var list = Array.isArray(sentences) ? sentences : (typeof sentences === 'string' ? [sentences] : []);
+    var data = packetReadingData(passageId);
+    if (data && data.packetWords) {
+      var words = tokenizeSpokenWords(list.join(' '));
+      var same = SIMPLE_READ_SENTENCES[passageId];
+      var shorter = same && same.join(' ') === list.join(' ');
+      return readingWordList(data, shorter).filter(function (w) { return words.indexOf(w) >= 0; }).map(function (w) {
+        var item = lookupStoryGlossaryEntry(w, passageId);
+        // Keep the lookup key for audio and the form readers can find in print.
+        if (item && item.word !== w) item.printedWord = w;
+        return item;
+      }).filter(Boolean).slice(0, limit);
+    }
     var seen = Object.create(null);
     var out = [];
     for (var i = 0; i < list.length && out.length < limit; i++) {
@@ -5606,13 +7198,13 @@ function storyTrailModule(root) {
     '.vocab-item{margin:0;line-height:1.35;}.vocab-word{font-weight:700;color:#14493d;}' +
     '@media (forced-colors:active){.vocab-bank{border-color:CanvasText;}}';
 
-  function buildPrintableGlossaryBoxHtml(sentences, escHtmlFn, maxCount) {
+  function buildPrintableGlossaryBoxHtml(sentences, escHtmlFn, maxCount, passageId) {
     // A four-sentence sheet has room for more words.
-    var entries = collectPassageGlossaryEntries(sentences, maxCount || (sentences && sentences.length <= 4 ? 8 : 5));
+    var entries = collectPassageGlossaryEntries(sentences, maxCount || (sentences && sentences.length <= 4 ? 8 : 5), passageId);
     if (!entries.length) return '';
     var esc = typeof escHtmlFn === 'function' ? escHtmlFn : escHtml;
     var items = entries.map(function (e) {
-      return '<li class="vocab-item"><span class="vocab-word">' + esc(e.word) + ':</span> ' + esc(e.def) + '</li>';
+      return '<li class="vocab-item"><span class="vocab-word">' + esc(e.printedWord || e.word) + ':</span> ' + esc(e.def) + '</li>';
     }).join('');
     return '<section class="vocab-bank" data-st-print-glossary="1" aria-label="Story word bank">' +
       '<h3>Story Word Bank</h3><ul class="vocab-list">' + items + '</ul></section>';
@@ -5620,7 +7212,7 @@ function storyTrailModule(root) {
 
   function appendWordGlossaryCard(doc, hostEl, cleanWord, opts) {
     if (!doc || !hostEl || !cleanWord) return null;
-    var entry = lookupStoryGlossaryEntry(cleanWord);
+    var entry = lookupStoryGlossaryEntry(cleanWord, opts && opts.passageId);
     if (!entry || !entry.def) return null;
     var o = opts || {};
     var card = htmlEl(doc, 'div', 'st-word-helper-meaning');
@@ -5634,7 +7226,7 @@ function storyTrailModule(root) {
     }
     var copyWrap = htmlEl(doc, 'div', 'st-word-meaning-copy');
     var defP = htmlEl(doc, 'p', 'st-word-meaning-text');
-    var lbl = htmlEl(doc, 'strong', '', 'Meaning: ');
+    var lbl = htmlEl(doc, 'strong', '', entry.context ? 'In this reading · ' : 'Meaning: ');
     defP.appendChild(lbl);
     defP.appendChild(doc.createTextNode(entry.def));
     copyWrap.appendChild(defP);
@@ -5710,7 +7302,7 @@ function storyTrailModule(root) {
       clearNode(bodyEl);
     }
     function inspectWord(rawWord, displayWord, triggerBtn) {
-      var cleanWord = normalizeWordToken(rawWord);
+      var cleanWord = o.packetHelp ? packetWordKey(rawWord) : normalizeWordToken(rawWord);
       var shown = cleanStr(displayWord || rawWord || cleanWord, 48) || cleanWord;
       if (!cleanWord) return false;
       if (lastWordBtn && lastWordBtn !== triggerBtn && lastWordBtn.setAttribute) {
@@ -5720,13 +7312,6 @@ function storyTrailModule(root) {
       if (lastWordBtn && lastWordBtn.setAttribute) lastWordBtn.setAttribute('aria-pressed', 'true');
       currentWord = cleanWord;
       if (!active) setOn(true);
-
-      var played = true;
-      if (typeof o.playWord === 'function') {
-        var res = o.playWord(cleanWord, triggerBtn || null);
-        if (res === false) played = false;
-      }
-      var hasAudio = typeof o.hasWordAudio === 'function' ? !!o.hasWordAudio(cleanWord) : played;
 
       clearNode(bodyEl);
       var head = htmlEl(doc, 'div', 'st-word-helper-head');
@@ -5738,12 +7323,25 @@ function storyTrailModule(root) {
       hearBtn.type = 'button';
       hearBtn.setAttribute('data-st-practice', 'word-help-hear');
       hearBtn.setAttribute('aria-label', 'Hear word ' + shown);
-      hearBtn.addEventListener('click', function () {
-        if (typeof o.playWord === 'function') o.playWord(cleanWord, hearBtn);
-      });
       head.appendChild(hearBtn);
       bodyEl.appendChild(head);
+      var hasAudio = true;
+      var inContext = typeof o.contextAudio === 'function' &&
+        o.contextAudio(cleanWord, shown, triggerBtn, trayEl, head, hearBtn);
+      if (!inContext) {
+        var played = typeof o.playWord !== 'function' || o.playWord(cleanWord, triggerBtn || null) !== false;
+        hasAudio = typeof o.hasWordAudio === 'function' ? !!o.hasWordAudio(cleanWord) : played;
+        hearBtn.addEventListener('click', function () {
+          if (typeof o.playWord === 'function') o.playWord(cleanWord, hearBtn);
+        });
+      }
 
+      if (o.packetHelp && /^\d/.test(cleanWord)) {
+        if (typeof o.announce === 'function') o.announce('Word help for ' + shown + '.');
+        return true;
+      }
+      var meaningOptions = { passageId: o.passageId, playPhrase: o.playPhrase, playGlossary: o.playGlossary };
+      if (o.packetHelp) appendWordGlossaryCard(doc, bodyEl, cleanWord, meaningOptions);
       var tiles = typeof o.soundTiles === 'function' ? o.soundTiles(cleanWord) : [];
       if (Array.isArray(tiles) && tiles.length > 0 && typeof o.buildSoundBoxesEl === 'function') {
         var boxes = o.buildSoundBoxesEl(doc, cleanWord, 'solved', -1, o.onPhonemeClick, o.onBlendAll);
@@ -5756,10 +7354,11 @@ function storyTrailModule(root) {
       var deepMorph = getMorphParts(cleanWord);
       var deepLang = typeof o.getHomeLang === 'function' ? cleanStr(o.getHomeLang(), 12).toLowerCase() : cleanStr(o.homeLang || '', 12).toLowerCase();
       var deepCog = deepLang ? lookupVocabCognate(cleanWord, deepLang) : null;
-      var deepMouth = lookupArticulationCue(cleanWord);
-      var deepRhymes = getWordFamilyFriends(cleanWord, 4);
+      var mapped = o.packetHelp ? packetWordSupport(cleanWord) : null;
+      var deepMouth = mapped ? mapped.mouth : lookupArticulationCue(cleanWord);
+      var deepRhymes = mapped ? mapped.family : getWordFamilyFriends(cleanWord, 4);
       var deepWeb = getVocabWordWeb(cleanWord);
-      var deepSylTypes = getWordSyllableAnalysis(cleanWord);
+      var deepSylTypes = mapped ? mapped.types : getWordSyllableAnalysis(cleanWord);
       if ((deepMorph && deepMorph.length >= 2) || deepCog || deepMouth || deepRhymes || deepWeb || (deepSylTypes && deepSylTypes.length > 0)) {
         var deepPanel = htmlEl(doc, 'div', 'st-word-deep-panel');
         deepPanel.setAttribute('data-st-word-deep', '1');
@@ -5785,7 +7384,7 @@ function storyTrailModule(root) {
           cogChip.setAttribute('lang', deepCog.lang);
           deepPanel.appendChild(cogChip);
           var deepCogBtn = buildCognateHearBtn(doc, cleanWord, o.playCognate);
-          if (deepCogBtn) deepPanel.appendChild(deepCogBtn);
+          if (deepCogBtn && (!o.canHear || o.canHear('vocabApply', getCognateAudioKey(cleanWord)))) deepPanel.appendChild(deepCogBtn);
         }
         if (deepMouth) {
           var mCard = htmlEl(doc, 'div', 'st-mouth-cue');
@@ -5802,11 +7401,13 @@ function storyTrailModule(root) {
             if (typeof o.playMouthCue === 'function') o.playMouthCue(deepMouth, mBtn);
             else if (typeof o.playPhrase === 'function') o.playPhrase(deepMouth.text, mBtn);
           });
-          mCard.appendChild(mBtn);
+          if (!o.canHear || o.canHear('companion', 'mouth:' + deepMouth.audioKey) ||
+              o.canHear('glossary', 'mouth:' + deepMouth.audioKey)) mCard.appendChild(mBtn);
           deepPanel.appendChild(mCard);
         }
         if (deepRhymes) {
           var deepRhymeEl = buildWordFamilyStripEl(doc, deepRhymes, {
+            canHear: o.canHear,
             playWord: o.playWord,
             announce: o.announce,
             onFamHook: o.onFamHook
@@ -5815,6 +7416,7 @@ function storyTrailModule(root) {
         }
         if (deepWeb) {
           var deepWebEl = buildVocabWordWebEl(doc, deepWeb, {
+            canHear: o.canHear,
             playWord: o.playWord,
             announce: o.announce
           });
@@ -5822,7 +7424,7 @@ function storyTrailModule(root) {
         }
         bodyEl.appendChild(deepPanel);
       }
-      appendWordGlossaryCard(doc, bodyEl, cleanWord, { playPhrase: o.playPhrase, playGlossary: o.playGlossary });
+      if (!o.packetHelp) appendWordGlossaryCard(doc, bodyEl, cleanWord, meaningOptions);
       if (!hasAudio) {
         var note = htmlEl(doc, 'p', 'st-word-helper-note st-word-fallback', UDL_STUDIO_COPY.wordHelp.fallbackPrefix + shown + UDL_STUDIO_COPY.wordHelp.fallbackSuffix);
         note.setAttribute('data-st-word-fallback', '1');
@@ -5830,6 +7432,40 @@ function storyTrailModule(root) {
       }
       if (typeof o.announce === 'function') o.announce('Word help for ' + shown + '.');
       return true;
+    }
+    // Keep one Tab stop per line. The arrows move through words, and Tab
+    // still reaches the sentence audio and the controls for the chosen word.
+    function wirePacketWords(wrap, rowIndex) {
+      var words = queryList(wrap, '[data-st-word-token]');
+      if (!words.length) return;
+      wrap.setAttribute('role', 'toolbar');
+      var label = readingUnit(o.passageId) === 'line' ? 'Line' : 'Sentence';
+      wrap.setAttribute('aria-label', label + ' ' + (rowIndex + 1) + '. Use the arrow keys to choose a word.');
+      function setStop(target) {
+        words.forEach(function (word) { word.tabIndex = word === target ? 0 : -1; });
+      }
+      setStop(words[0]);
+      wrap.addEventListener('focusin', function (event) {
+        if (words.indexOf(event.target) >= 0) setStop(event.target);
+      });
+      wrap.addEventListener('keydown', function (event) {
+        if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || event.defaultPrevented) return;
+        var n = words.indexOf(event.target), key = event.key, target;
+        if (n < 0) return;
+        if (key === 'ArrowLeft') target = words[(n + words.length - 1) % words.length];
+        else if (key === 'ArrowRight') target = words[(n + 1) % words.length];
+        else if (key === 'Home') target = words[0];
+        else if (key === 'End') target = words[words.length - 1];
+        else if (key === 'ArrowUp' || key === 'ArrowDown') {
+          var lines = queryList(boundRowsContainer, '[data-st-word-help-line]');
+          var next = (rowIndex + (key === 'ArrowUp' ? -1 : 1) + lines.length) % lines.length;
+          var adjacent = queryList(lines[next], '[data-st-word-token]');
+          target = adjacent[Math.min(n, adjacent.length - 1)];
+        }
+        if (!target) return;
+        event.preventDefault();
+        target.focus();
+      });
     }
     function renderWordRows(rowsContainer, sentences) {
       if (!rowsContainer) return 0;
@@ -5852,13 +7488,13 @@ function storyTrailModule(root) {
         numBadge.setAttribute('aria-hidden', 'true');
         lineBox.appendChild(numBadge);
         var wordsWrap = htmlEl(doc, 'span', 'st-word-help-words');
-        var parts = String(lineText || '').split(/([A-Za-z]+(?:['\u2019-][A-Za-z]+)*)/g);
-        parts.forEach(function (part) {
+        var parts = String(lineText || '').split(o.packetHelp ? PACKET_WORD_SPLIT : /([A-Za-z]+(?:['\u2019-][A-Za-z]+)*)/g);
+        parts.forEach(function (part, index) {
           if (!part) return;
-          if (/^[A-Za-z]+(?:['\u2019-][A-Za-z]+)*$/.test(part)) {
-            var clean = normalizeWordToken(part);
+          if (index % 2) {
+            var clean = o.packetHelp ? packetWordKey(part) : normalizeWordToken(part);
             if (clean) {
-              var hasGloss = !!lookupStoryGlossaryEntry(clean);
+              var hasGloss = !!lookupStoryGlossaryEntry(clean, o.passageId);
               var wBtn = htmlEl(doc, 'button', 'st-read-word-btn' + (hasGloss ? ' st-word-has-def' : ''), part);
               wBtn.type = 'button';
               wBtn.setAttribute('data-st-word-token', clean);
@@ -5872,12 +7508,13 @@ function storyTrailModule(root) {
           }
           wordsWrap.appendChild(doc.createTextNode(part));
         });
+        if (o.packetHelp) wirePacketWords(wordsWrap, idx);
         lineBox.appendChild(wordsWrap);
         var speakerBtn = rowWrap.querySelector ? rowWrap.querySelector('.st-listen-sent-btn') : null;
         if (speakerBtn && speakerBtn.parentNode === rowWrap) rowWrap.insertBefore(lineBox, speakerBtn);
         else rowWrap.appendChild(lineBox);
       });
-      if (typeof o.wireRovingArrowKeys === 'function') o.wireRovingArrowKeys(rowsContainer, '.st-read-word-btn');
+      if (!o.packetHelp && typeof o.wireRovingArrowKeys === 'function') o.wireRovingArrowKeys(rowsContainer, '.st-read-word-btn');
       syncRowVisibility(rowsContainer);
       return tokenCount;
     }
@@ -5899,7 +7536,7 @@ function storyTrailModule(root) {
       syncRowVisibility();
       if (typeof o.onToggle === 'function') o.onToggle(active);
       if (typeof o.announce === 'function') {
-        o.announce(active ? UDL_STUDIO_COPY.wordHelp.banner : UDL_STUDIO_COPY.wordHelp.statusOff);
+        o.announce(active ? bannerText : UDL_STUDIO_COPY.wordHelp.statusOff);
       }
       return active;
     }
@@ -6064,7 +7701,7 @@ function storyTrailModule(root) {
 
   var PRINTABLE_BILINGUAL_CSS = '.bilingual-bar{margin:8px 0 10px;padding:7px 11px;border:1.5px solid #96bbb0;border-inline-start:4px solid #146153;border-radius:8px;background:#eef7f3;color:#143d33;font-family:system-ui,-apple-system,sans-serif;font-size:0.86rem;line-height:1.4;break-inside:avoid;}.bilingual-tag{display:inline-block;padding:1px 7px;border-radius:999px;background:#146153;color:#fffdf6;font-size:0.74rem;font-weight:700;margin-inline-end:6px;}.bilingual-greet{font-weight:600;}.bilingual-praise{color:#1e4d41;}@media (forced-colors:active){.bilingual-bar,.bilingual-tag{border-color:CanvasText;}}';
 
-  function buildPrintableBilingualHtml(homeLang, homePack, escHtmlFn) {
+  function buildPrintableBilingualHtml(homeLang, homePack, escHtmlFn, packet) {
     var esc = typeof escHtmlFn === 'function' ? escHtmlFn : escHtml;
     var code = cleanStr(homeLang, 12).toLowerCase();
     if (!code || PROTO_BLOCK[code]) return '';
@@ -6080,6 +7717,8 @@ function storyTrailModule(root) {
       '<span class="bilingual-tag">' + esc(label) + '</span> ' +
       '<span class="bilingual-greet">' + esc(greet) + '</span>' +
       (praise ? (' <span class="bilingual-sep" aria-hidden="true">\u00b7</span> <span class="bilingual-praise">' + esc(praise) + '</span>') : '') +
+      (packet && typeof PACKET_DIRECTIONS[code] === 'string' ?
+        '<p data-st-packet-directions="1">' + esc(PACKET_DIRECTIONS[code]) + '</p>' : '') +
       '</div>';
   }
 
@@ -6606,8 +8245,9 @@ function storyTrailModule(root) {
     if (Array.isArray(st.completedStories)) {
       st.completedStories.forEach(function (key) {
         if (typeof key !== 'string') return;
-        if (/^listen:math(?:1[0-2]|[1-9])$/.test(key)) mathDoneCount += 1;
-        else if (/^listen:sentence[1-9]$/.test(key)) sentenceDoneCount += 1;
+        if (key.indexOf('listen:') !== 0) return;
+        if (ALL_MATH_IDS.indexOf(key.slice(7)) >= 0) mathDoneCount += 1;
+        else if (ALL_SENTENCE_IDS.indexOf(key.slice(7)) >= 0) sentenceDoneCount += 1;
       });
     }
     var litConstellations = Array.isArray(st.completedRoutes) ? st.completedRoutes.length : 0;
@@ -6720,6 +8360,8 @@ function storyTrailModule(root) {
   }
 
   function getAnthologyPackTitle(bundleKey, customCount) {
+    var packet = readingPacketPlan(bundleKey);
+    if (packet) return packet.title;
     var titles = P11_STUDIO_COPY.anthology.packTitles;
     if (bundleKey === 'read-all' && Number(customCount) > 0) {
       return titles['read-all'] + ' + Class Passages';
@@ -6737,7 +8379,7 @@ function storyTrailModule(root) {
   }
 
   var MAX_ANTHOLOGY_PASSAGES = ALL_READ_IDS.length + MAX_CUSTOM_PASSAGES;
-  var SMOOTH_STAR_KEY_RE = /^(?:read(?:[1-9]|[12]\d|30)|custom-read(?:-[2-5])?|book:(?:oren|mina|bram|tessa|linden|cora)|sound:(?:pup|kite|chick|stage|train|bay|camp|parade))$/;
+  var SMOOTH_STAR_KEY_RE = /^(?:book:(?:oren|mina|bram|tessa|linden|cora)|sound:(?:pup|kite|chick|stage|train|bay|camp|parade))$/;
 
   var P12_STUDIO_COPY = {
     shortcutsGuide: {
@@ -7258,11 +8900,164 @@ function storyTrailModule(root) {
     var renderDoc = optDoc || (root && root.document) || null;
     var customCount = list.filter(function (t) { return !!(t.data && t.data.isCustom) || isCustomReadId(t.id); }).length;
     var packTitle = cleanStr(o.packTitle || (bundleKey ? getAnthologyPackTitle(bundleKey, customCount) : 'Classroom Reading Pack'), 80);
+    var packet = readingPacketPlan(bundleKey, !!o.simpleWording);
+    var teacherOnly = o.audience === 'teacher', studentOnly = o.audience === 'student';
+    if (packet && (list.length !== packet.readings.length || list.some(function (task, i) {
+      return task.id !== packet.readings[i].id;
+    }))) return '';
+    // BEGIN teacher exports
+    function modelConnection(plan) {
+      var order = readingPacketIds(plan.key);
+      function cite(id, lines) {
+        return ' (reading ' + (order.indexOf(id) + 1) + ', ' + lines.replace('sentence', readingUnit(id)) + '). ';
+      }
+      if (plan.pairKey) {
+        var examples = {
+          'read-set-1-11': [6, 4, 'One frog glides under a leaf and the other falls asleep on the grass. Both trips end in a quiet spot.'],
+          'read-set-2-5': [3, 4, 'A bee dances to share directions. A second firefly answers a flash with light of its own.'],
+          'read-set-2-36': [1, 4, 'The bee carries pollen on her legs. The moth gets it on its wings while sipping nectar.'],
+          'read-set-3-37': [4, 3, 'Boulders in ice and grains in a river both scrape away solid rock as they move.'],
+          'read-set-4-39': [2, 5, 'The seed needs water to grow. Rain barrels catch water so the neighbors can keep their plants growing.'],
+          'read-set-6-7': [3, 6, 'A crab can hide in the tide pool. A beaver pond offers other animals food and shelter.'],
+          'read-set-8-43': [6, 5, 'Mountain creeks carry water back to a lake. The park lets water seep into a basin under the path.'],
+          'read-set-9-28': [4, 1, 'The owl listens for a rustle. The keeper watches the whole field. Both gather information before moving.'],
+          'read-set-10-32': [3, 5, 'The hen lets the bug hop away. The friends give a lost pouch back to its owner.'],
+          'read-set-12-34': [4, 5, 'Kate and Dave smile over cake. The children who bake together clap and thank one another.'],
+          'read-set-13-14': [3, 2, 'A team in yellow waves from a boat in the bay. In the storm, a horn warns boats near the lighthouse.'],
+          'read-set-15-35': [4, 4, 'Maya draws Saturn on one trip and water droplets on the other. Her sketches could remind her of a sky and a waterfall.'],
+          'read-set-16-38': [3, 4, 'One crew makes solid steps across a brook. The bridge team uses cables so the deck can move in the wind.'],
+          'read-set-17-39': [3, 5, 'Students track rainfall on the block. The garden team catches rain in barrels. Both help plants get water.'],
+          'read-set-18-40': [3, 8, 'A sloping fishway helps fish get past an obstacle. Milkweed and wildflowers give butterflies places to stop and feed.'],
+          'read-set-19-44': [2, 4, 'Tree rings can show when water was scarce. Fungi help roots collect water from tiny spaces in the soil.'],
+          'read-set-20-41': [2, 5, 'Pressure sensors help compare waves near a reef. Underwater listening devices measure noise near ships.'],
+          'read-set-21-22': [4, 4, 'Sam and the cat sit in the sun. Pip and Ben dance a jig. One ending is quiet and one is lively.'],
+          'read-set-23-42': [1, 4, 'A person on the dock can spot the ship shop. At sea, a navigator can compare two times to work out longitude.'],
+          'read-set-24-45': [3, 3, 'Soft materials cut down on echoes that blur sounds. A ramp removes a drop that can block a wheelchair.'],
+          'read-set-25-26': [2, 2, 'More families renewed cards after fines ended. A park people can reach on foot or by bike may attract more visitors.'],
+          'read-set-27-31': [2, 5, 'The friends sort vegetables on the farm. The truck crew shares the work of cooking and taking orders.'],
+          'read-set-29-33': [4, 4, 'A player getting stuck suggests a problem to fix. The audience cheering suggests a part of the show that worked well.'],
+          'read-set-28-30': [6, 2, 'The keeper learns from each game. The runner gradually adds time to each jog. Both use repeated practice.']
+        };
+        var pair = readingPacketIds(plan.pairKey), example = examples[plan.pairKey];
+        if (example) return example[2] + ' See reading ' + (order.indexOf(pair[0]) + 1) + ', ' + readingUnit(pair[0]) + ' ' + example[0] +
+          ' and reading ' + (order.indexOf(pair[1]) + 1) + ', ' + readingUnit(pair[1]) + ' ' + example[1] + '.';
+      }
+      if (plan.starterKey === 'read-set-10-1-11') {
+        return 'The hen runs back to her hut' + cite('read10', 'sentence 4') + 'The frog glides under a leaf' +
+          cite('read1', 'sentence 6') + 'Both head for shelter, but one runs and one swims.';
+      }
+      if (plan.starterKey === 'read-set-26-39-38') {
+        return 'Steel bars strengthen the skate park' + cite('read26', 'sentence 4') + 'Cables let the bridge bend a little' +
+          cite('read38', 'sentence 4') + 'The builders use steel in different ways to keep people safe.';
+      }
+      if (plan.starterKey === 'read-set-24-43-45') {
+        return 'A quieter room helps readers concentrate' + cite('read24', 'sentences 3–4') + 'Sidewalk ramps let more people cross streets' +
+          cite('read45', 'sentences 2–6') + 'A small change can remove a barrier for many people.';
+      }
+      if (plan.starterKey === 'read-set-5-36-9') {
+        return 'Fireflies use light to find one another' + cite('read5', 'sentence 6') + 'An owl listens for movement and flies quietly' +
+          cite('read9', 'sentences 3–4') + 'In the dark, one animal sends a signal and the other listens for one.';
+      }
+      return '';
+    }
+    function packetGuide(plan) {
+      var multi = list.length > 1;
+      var connection = modelConnection(plan);
+      function pageTitle(label, title, tag) {
+        return '<header><div class="eyebrow"><span>Story Trail · Teacher guide' + (o.simpleWording ? ' · Simpler wording' : '') + '</span><span>' + escHtml(label) + '</span></div>' +
+          '<' + tag + '>' + escHtml(title) + '</' + tag + '></header>';
+      }
+      function overview() {
+        if (!multi) return '';
+        var rows = list.map(function (task, idx) {
+          var skills = [];
+          (task.data.coaching || []).forEach(function (cue) {
+            var name = READING_SKILLS[cue[0]];
+            if (name && skills.indexOf(name) < 0) skills.push(name);
+          });
+          return '<tr><th scope="row">' + (idx + 1) + '. ' + escHtml(task.title) +
+            '<small>' + plan.readings[idx].words + ' words</small></th><td>' + escHtml(skills.join(' · ')) + '</td>' +
+            '<td>' + escHtml(readingWordList(task.data, o.simpleWording).join(', ')) + '</td></tr>';
+        }).join('');
+        return '<section class="sheet overview" data-st-guide-plan="1">' +
+          pageTitle(list.length + ' readings · ' + plan.words + ' words', packTitle, 'h1') +
+          '<p class="ask">' + escHtml(plan.prompt) + '</p>' +
+          '<table><caption>Choose where to begin</caption><thead><tr><th scope="col">Reading</th><th scope="col">Question focus</th>' +
+          '<th scope="col">Words to preview</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+          '<h2>Read together</h2>' +
+          '<p><b>Before</b> · Choose one word to introduce. Use the opening question on the reading page. Invite a guess and come back to it after reading.</p>' +
+          '<p><b>During</b> · Read or listen once. Model finding one clue. Ask “Which words helped you decide?” Wait for a response before offering the first cue.</p>' +
+          '<p><b>After</b> · Choose two texts. Let readers point, sign, speak, draw or write. Accept a different connection when they show evidence from both readings.</p>' +
+          (connection ? '<p class="model"><b>One possible connection</b> · ' + escHtml(connection) + '</p>' :
+            '<p class="model"><b>Try this frame</b> · “In one reading I noticed ___. In the other I noticed ___. This makes me think ___.”</p>') +
+          '<h2>Listen for the reasoning</h2><p>If the reader repeats a line, try “I think ___ because the text says ___.” ' +
+          'If they explain the link, ask what another reader might notice. Note which support helped before choosing the next question.</p>' +
+          '<p class="note">Keep this guide separate from student pages. A timer or a completion mark alone cannot show understanding.</p></section>';
+      }
+      function teachingPage(task, index) {
+        var d = task.data, prompts = d.teacherPrompts || [], lines = o.simpleWording && SIMPLE_READ_SENTENCES[task.id] || passageSentencesOf(task);
+        var unit = readingUnit(task.id) === 'line' ? 'Line' : 'Sentence';
+        var length = 0;
+        var cards = d.questions.map(function (q, qi) {
+          var cue = d.coaching && d.coaching[qi], evidence = lines[q[0]] || '';
+          var support = packetClue(d, qi, unit);
+          var reason = support.answer !== evidence ? support.answer : '';
+          length += [q[1], cue && cue[1], support.hint, evidence, support.other, reason].join(' ').length;
+          return '<li><h3>Q' + (qi + 1) + ' · ' + escHtml(q[1]) + '</h3>' +
+            (cue ? '<p><b>' + escHtml(READING_SKILLS[cue[0]]) + '</b> · ' + escHtml(cue[1]) + '</p>' : '') +
+            (support.hint ? '<p><b>If needed</b> · ' + escHtml(support.hint) + '</p>' : '') +
+            '<p class="quote"><b>' + unit + ' ' + (q[0] + 1) + '</b> · “' + escHtml(evidence) + '”' +
+            (support.other ? ' <b>' + escHtml(support.other) + '</b>' : '') + '</p>' +
+            (reason ? '<p><b>Answer</b> · ' + escHtml(reason) + '</p>' : '') + '</li>';
+        }).join('');
+        var idea = d.ideaModel;
+        length += [d.packetRetell || d.retell, d.bigIdea, idea && idea[2], d.sourceNote, prompts.join(' ')].join(' ').length;
+        var size = length > 1590 ? 'long' : (length < 1230 ? 'short' : 'regular');
+        var label = (multi ? (index + 1) + ' of ' + list.length + ' · ' : '') + plan.readings[index].words +
+          ' words · ' + READ_PASSAGE_META[task.id].bandLabel;
+        return '<article class="sheet lesson ' + size + '" data-st-anthology-key-item="' + escHtml(task.id) + '">' +
+          pageTitle(label, (multi ? (index + 1) + '. ' : '') + task.title, multi ? 'h2' : 'h1') +
+          (prompts[0] ? '<p class="ask"><b>Before reading</b> · ' + escHtml(prompts[0]) + '</p>' : '') +
+          (d.sourceNote ? '<p class="note">' + escHtml(d.sourceNote) + '</p>' : '') +
+          (!multi ? '<p class="note">Preview ' + escHtml(readingWordList(d, o.simpleWording).join(', ')) + '. Try the first cue before giving more help.</p>' : '') +
+          '<ol>' + cards + '</ol><section class="model"><p><b>Retell</b> · ' + escHtml(d.packetRetell || d.retell) + '</p>' +
+          (d.bigIdea && idea ? '<p><b>Big idea</b> · ' + escHtml(d.bigIdea) + '</p>' +
+            '<p><b>One possibility</b> · ' + unit + 's ' + idea[0] + ' and ' + idea[1] + ' · ' + escHtml(idea[2]) + '</p>' : '') + '</section>' +
+          (prompts[1] ? '<p class="follow"><b>Try next</b> · ' + escHtml(prompts[1]) + '</p>' : '') +
+          '<div class="record">Words the reader used or pointed to · Support that helped</div></article>';
+      }
+      return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+        '<meta http-equiv="Content-Security-Policy" content="' + STRICT_PRINT_CSP + '"><meta name="referrer" content="no-referrer">' +
+        '<title>' + escHtml(packTitle) + ' · Teacher guide</title><style>' +
+        '@page{margin:0.45in}*{box-sizing:border-box}body{margin:0 auto;padding:16px;max-width:820px;color:#233d38;background:#f8f6f0;' +
+        'font:16px/1.45 system-ui,-apple-system,sans-serif;overflow-wrap:anywhere}.sheet{background:white;padding:24px;margin:0 0 22px;border:1px solid #cbc4af;border-top:5px solid #146153}' +
+        'h1,h2,h3,p,ol{margin:0}header{padding-top:10px}h1,header h2{font:700 1.55em/1.15 Georgia,serif;margin:8px 0;color:#103e34}' +
+        '.eyebrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px;font-size:.88em;color:#165846;font-weight:650}' +
+        'p+p{margin-top:.32em}.ask{margin:.5em 0;padding:7px 10px;border-left:4px solid #b17320;background:#fbf5e8}' +
+        'ol{list-style:none;padding:0}li{padding:.58em 0;border-bottom:1px solid #c7d2c9;break-inside:avoid}li:last-child{border:0}' +
+        'h3{font-size:1.03em;color:#142b26;margin-bottom:.18em}.quote{color:#105846}.model{padding:9px 12px;background:#f2f8f4;border:1px solid #80a79d;break-inside:avoid}' +
+        '.follow{margin:.64em 0}.record,.note,small{font-size:.88em;color:#50483a}.record{padding-bottom:2.3em;border-bottom:1px solid #71867b;break-inside:avoid}' +
+        'table{width:100%;border-collapse:collapse;font-size:.94em;table-layout:fixed}caption,.overview h2{text-align:left;font-size:1.12em;font-weight:bold;color:#124e40;margin:.9em 0 .35em}' +
+        'td,th{padding:.45em;text-align:left;vertical-align:top;border-bottom:1px solid #c7d2c9}thead{background:#e9f4ee}th:first-child{width:36%}small{display:block;font-weight:400}' +
+        '.overview .note{margin-top:1em}.overview .model{margin-top:.6em}' +
+        '@media print{body{padding:0;max-width:none;background:white;line-height:1.32;font-size:11pt}.sheet{padding:0;margin:0;border-width:4px 0 0}' +
+        '.sheet+.sheet{break-before:page}.short{font-size:12pt}.long{font-size:10.5pt;line-height:1.27}.long li{padding:.42em 0}' +
+        '.long p+p{margin-top:.18em}.long .record{padding-bottom:1.6em}.short .record{padding-bottom:3em}.short li{padding:.8em 0}}' +
+        '</style></head><body><main data-st-printable-anthology="1" data-st-anthology-key="1" data-st-anthology-count="' + list.length + '">' +
+        overview() + list.map(teachingPage).join('') + '</main></body></html>';
+    }
+    if (packet && teacherOnly) return packetGuide(packet);
+    // END teacher exports
     var defaultBandSummary = (bundleKey && listeningBundleLabel(bundleKey, o.customPassage, o.customPassages))
       || (list.length + ' animated reading passage' + (list.length === 1 ? '' : 's'));
     var bandSummary = cleanStr(o.bandSummary || defaultBandSummary, 80);
     var coverSubtitle = cleanStr(o.coverSubtitle || P11_STUDIO_COPY.anthology.coverSubtitle, 180);
-    var bilingualHtml = buildPrintableBilingualHtml(o.homeLang, o.homePack, escHtml);
+    if (packet) {
+      bandSummary = list.length + (list.length === 1 ? ' reading' : ' readings') + ' · ' + packet.words + ' words';
+      if (o.simpleWording) bandSummary += ' · Simpler wording';
+      coverSubtitle = 'Read or listen. Mark a numbered line that helps you answer each question. Retell the reading in your own way.';
+    }
+    var bilingualHtml = buildPrintableBilingualHtml(o.homeLang, o.homePack, escHtml, packet);
 
     function getSceneMarkup(task, sentencesCount, sceneKey) {
       if (typeof o.renderSceneSvg === 'function') {
@@ -7271,7 +9066,7 @@ function storyTrailModule(root) {
         if (out && out.nodeType === 1) return sanitizeSvgMarkup(serializeSvgNode(out));
       }
       if (renderDoc && typeof readingFrame === 'function') {
-        var frame = readingFrame(renderDoc, task, Math.max(0, sentencesCount - 1));
+        var frame = readingFrame(renderDoc, task, packet ? coverLine(task.data.picture) : Math.max(0, sentencesCount - 1));
         if (frame && typeof frame.still === 'function') frame.still();
         if (frame && frame.svg) return sanitizeSvgMarkup(serializeSvgNode(frame.svg));
       }
@@ -7283,6 +9078,7 @@ function storyTrailModule(root) {
     }
 
     var tocRows = [], pageSections = [], keyBlocks = [];
+    var large = packet && studentOnly && o.largePrint === true;
     list.forEach(function (task, idx) {
       var data = task.data || {};
       var meta = (task.id && READ_PASSAGE_META[task.id]) ? READ_PASSAGE_META[task.id] : null;
@@ -7293,16 +9089,17 @@ function storyTrailModule(root) {
       var useSimplePassage = !!(o.simpleWording && task.id && SIMPLE_READ_SENTENCES[task.id]);
       var sentences = useSimplePassage ? SIMPLE_READ_SENTENCES[task.id].slice() : passageSentencesOf(task);
       var questions = Array.isArray(data.questions) ? data.questions : [];
-      var retellPrompt = cleanStr(data.retell || 'Retell this passage in your own words. Share one detail you pictured.', 240);
-      var svgMarkup = getSceneMarkup(task, sentences.length, sceneKey);
+      var retellPrompt = cleanStr((packet && data.packetRetell) || data.retell || 'Retell this passage in your own words. Share one detail you pictured.', 240);
+      var svgMarkup = teacherOnly ? '' : getSceneMarkup(task, sentences.length, sceneKey);
+      var showLevel = !(packet && studentOnly);
+      var unit = packet && readingUnit(task.id) === 'line' ? 'Line' : 'Sentence';
 
       tocRows.push(
         '<li class="toc-row" data-st-anthology-toc-item="' + escHtml(task.id || ('p' + idx)) + '">' +
           '<span class="toc-chk" aria-hidden="true">&#9744;</span>' +
           '<span class="toc-main"><strong>' + (idx + 1) + '. ' + escHtml(title) + '</strong>' +
-          ' <span class="toc-band">' + escHtml(bandLabel) + '</span></span>' +
+          (showLevel ? ' <span class="toc-band">' + escHtml(bandLabel) + '</span>' : '') + '</span>' +
           '<span class="toc-stars" aria-label="Smooth reading stars checklist">&#9734; &#9734; &#9734;</span>' +
-          '<span class="toc-pg">Page ' + (idx + 2) + '</span>' +
         '</li>'
       );
 
@@ -7312,51 +9109,102 @@ function storyTrailModule(root) {
         var bLbl = (beatList && typeof beatList[bi] === 'string' && beatList[bi].trim()) ? cleanStr(beatList[bi], 36) : ('Scene ' + (bi + 1));
         beatItems.push('<li class="beat-pill"><span class="beat-num">' + (bi + 1) + '</span> ' + escHtml(bLbl) + '</li>');
       }
+      var anthParaBreaks = Object.create(null);
+      if (Array.isArray(data.paraBreaks)) data.paraBreaks.forEach(function (pb) { anthParaBreaks[pb] = true; });
+      var anthWordsCount = passageWordCount(sentences);
+      var splitPages = packet && (large || anthWordsCount > 80 || sentences.length > 6);
+      // Break only between numbered lines. Keep the original numbering and
+      // reserve room for the word bank on the last page of the reading.
+      var splitAt = large && (sentences.join(' ').length > 440 || sentences.length > 6)
+        ? Math.ceil(sentences.length * 0.58) : sentences.length;
       var linesHtml = sentences.map(function (s, si) {
-        return '<li class="passage-line"><span class="line-num">' + (si + 1) + '</span><span class="line-text">' + escHtml(s) + '</span></li>';
-      }).join('');
+        var pbCls = anthParaBreaks[si] ? ' para-break' : '';
+        var pbAttr = anthParaBreaks[si] ? ' data-st-anthology-para-break="1"' : '';
+        return '<li class="passage-line' + pbCls + '"' + pbAttr + '><span class="line-num">' + (si + 1) + '</span><span class="line-text">' + escHtml(s) + '</span></li>';
+      });
+      var glossary = buildPrintableGlossaryBoxHtml(sentences, escHtml, null, packet && task.id);
+      var reread = '<div class="anthology-fluency" data-st-anthology-fluency="1"><strong>Optional reread</strong> &middot; Read 1 ____s &middot; Read 2 ____s' +
+        (large ? '<br>' : ' &middot; ') + '&#9744; Accurate &middot; &#9744; Smooth &middot; &#9744; Expressive</div>';
       var qsHtml = questions.map(function (q, qi) {
         return '<li class="q-item"><p class="q-prompt"><strong>' + (qi + 1) + '.</strong> ' + escHtml(cleanStr(q && q[1], 200)) + '</p>' +
-          '<p class="q-blank">Sentence #: ______ &nbsp;&nbsp; Clue: ____________________________________________________</p></li>';
+          '<p class="q-blank">' + unit + ' no. ____ &nbsp; My clue <span class="answer-line"></span></p></li>';
       }).join('');
 
       pageSections.push(
-        '<section class="sheet anthology-page" data-st-anthology-page="' + idx + '" data-st-passage-id="' + escHtml(task.id || ('p' + idx)) + '">' +
+        '<section class="sheet anthology-page' + (splitPages ? ' packet-text' : '') + '" data-st-anthology-page="' + idx + '" data-st-passage-id="' + escHtml(task.id || ('p' + idx)) + '">' +
           '<header class="sheet-head">' +
             '<div class="head-top"><h2>' + (idx + 1) + '. ' + escHtml(title) + '</h2>' +
-            '<div class="badges"><span class="band-badge">' + escHtml(bandLabel) + '</span>' + (useSimplePassage ? '<span class="scene-badge" data-st-print-simple="1">Simpler wording</span>' : '') + '<span class="scene-badge">' + escHtml(sceneLabel) + '</span></div></div>' +
-            '<p class="page-sub">Passage ' + (idx + 1) + ' of ' + list.length + ' &middot; ' + escHtml(packTitle) + '</p>' +
+            '<div class="badges">' + (showLevel ? '<span class="band-badge">' + escHtml(bandLabel) + '</span>' : '') + (anthWordsCount ? '<span class="scene-badge" data-st-anthology-word-count="1">' + anthWordsCount + ' words</span>' : '') + (useSimplePassage ? '<span class="scene-badge" data-st-print-simple="1">Simpler wording</span>' : '') + '<span class="scene-badge">' + escHtml(sceneLabel) + '</span></div></div>' +
+            (packet && list.length === 1 ?
+              (data.sourceNote ? '<p class="page-sub">' + escHtml(data.sourceNote) + '</p>' : '') :
+              '<p class="page-sub">Passage ' + (idx + 1) + ' of ' + list.length + ' &middot; ' + escHtml(packTitle) +
+              (packet && data.sourceNote ? ' · ' + escHtml(data.sourceNote) : '') + '</p>') +
           '</header>' +
           (svgMarkup ? ('<div class="sheet-art" data-st-anthology-art="' + idx + '">' + svgMarkup + '</div>') : '') +
           (beatItems.length ? ('<ol class="sheet-beats" aria-label="Storyboard scene beats">' + beatItems.join('') + '</ol>') : '') +
-          '<h3 class="sec-h">Read Together</h3><ol class="sheet-passage">' + linesHtml + '</ol>' +
-          buildPrintableGlossaryBoxHtml(sentences, escHtml) +
+          '<h3 class="sec-h">Read Together' + (large && useSimplePassage ? ' · Simpler wording' : '') + '</h3><ol class="sheet-passage">' + linesHtml.slice(0, splitAt).join('') + '</ol>' +
+          (splitAt < sentences.length ? '<p class="next-page">Continue on the next page.</p></section>' +
+            '<section class="sheet packet-text"><header class="sheet-head"><h2>' + (idx + 1) + '. ' + escHtml(title) +
+            ' · continued</h2></header><ol class="sheet-passage" start="' + (splitAt + 1) + '">' + linesHtml.slice(splitAt).join('') + '</ol>' : '') +
+          (large ? glossary : reread) +
+          (splitPages ? '</section><section class="sheet packet-response"><header class="sheet-head"><h2>' + (idx + 1) + '. ' + escHtml(title) + '</h2><p>Point to a line, mark a clue or write a few words.</p></header>' : '') +
+          (large ? '' : glossary) +
           (qsHtml ? ('<h3 class="sec-h">Check Understanding</h3><ol class="q-list">' + qsHtml + '</ol>') : '') +
-          '<div class="retell-box"><h3 class="sec-h">Partner Retell</h3><p class="retell-prompt">' + escHtml(retellPrompt) + '</p><div class="retell-line" aria-hidden="true"></div></div>' +
+          '<div class="retell-box"><h3 class="sec-h">Partner Retell</h3><p class="retell-prompt">' + escHtml(retellPrompt) + '</p>' +
+          (packet && data.bigIdea ? '<p class="retell-prompt" data-st-idea-prompt><strong>Big idea</strong> · ' + escHtml(data.bigIdea) + ' &nbsp; My clues are ' + unit.toLowerCase() + 's ___ and ___.</p>' : '') +
+          '<div class="retell-line" aria-hidden="true"></div></div>' +
+          (large ? reread : '') +
         '</section>'
       );
 
       var keyRows = questions.map(function (q, qi) {
         var sNum = (typeof q[0] === 'number' && isFinite(q[0])) ? (Math.floor(q[0]) + 1) : 1;
-        var why = cleanStr(q && q[3], 220);
-        return '<li><strong>Q' + (qi + 1) + ':</strong> Sentence ' + sNum + (why ? (' \u2014 ' + escHtml(why)) : '') + '</li>';
+        var answerInfo = packet && packetClue(data, qi, readingUnit(task.id));
+        var why = cleanStr(answerInfo ? answerInfo.answer : q && q[3], 220);
+        if (teacherOnly) {
+          var evidence = sentences[sNum - 1] || '';
+          var coaching = data.coaching && data.coaching[qi];
+          return '<li><strong>Q' + (qi + 1) + ' · ' + escHtml(q[1]) + '</strong>' +
+            (coaching ? '<br><b>' + escHtml(READING_SKILLS[coaching[0]]) + '</b> · ' + escHtml(coaching[1]) : '') +
+            '<br>Sentence ' + sNum + ' · <span class="key-evidence">“' + escHtml(evidence) + '”</span>' +
+            (why && why !== evidence ? '<br><b>Why it fits</b> · ' + escHtml(why) : '') +
+            (q[2] ? '<br><b>If needed</b> · ' + escHtml(readingHint(q)) : '') + '</li>';
+        }
+        return '<li><strong>Q' + (qi + 1) + ':</strong> Sentence ' + sNum + (answerInfo && answerInfo.other ? '. ' + escHtml(answerInfo.other) : '') + (why ? (' \u2014 ' + escHtml(why)) : '') + '</li>';
       }).join('');
       keyBlocks.push(
         '<article class="key-card" data-st-anthology-key-item="' + escHtml(task.id || ('p' + idx)) + '">' +
           '<h3>' + (idx + 1) + '. ' + escHtml(title) + ' <small>(' + escHtml(bandLabel) + ')</small></h3>' +
           (keyRows ? ('<ul class="key-list">' + keyRows + '</ul>') : '<p class="key-empty">Discussion &amp; retell passage.</p>') +
+          (teacherOnly ? '<p><strong>Retell</strong> · ' + escHtml(retellPrompt) + '</p>' : '') +
         '</article>'
       );
     });
 
+    var separateResponse = large && (list.length > 1 || !!bilingualHtml);
+    var connectionSheet = packet ? '<section class="' + (separateResponse ? 'sheet ' : '') +
+      'packet-connection" data-st-print-connection="1"><div class="label">' + (separateResponse ? 'After reading' : 'Think as you read') + '</div>' +
+      '<h2 class="sec-h">' + escHtml(packet.prompt) + '</h2>' +
+      '<p>Point, sign, speak, draw or write. ' + (list.length > 1 ? 'Choose two readings and use one clue from each.' : 'Find two clues in the reading.') + '</p>' +
+      '<p>' + (list.length > 1 ? 'In reading ___, line ___,' : 'In line ___,') + ' I noticed</p><span class="answer-line"></span>' +
+      '<p>' + (list.length > 1 ? 'In reading ___, line ___,' : 'In line ___,') + ' I also noticed</p><span class="answer-line"></span>' +
+      '<p>Together these clues show</p><span class="answer-line"></span><span class="answer-line"></span>' +
+      (separateResponse ? '<p>Show your idea in a drawing or a few words.</p><div class="sketch"></div>' : '') + '</section>' : '';
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<meta http-equiv="Content-Security-Policy" content="' + STRICT_PRINT_CSP + '">' +
       '<meta name="referrer" content="no-referrer">' +
-      '<title>' + escHtml(packTitle) + ' \u2014 Printable Classroom Reading Pack</title><style>' +
-      '@page{size:letter;margin:0.42in;}*{box-sizing:border-box;}' +
+      '<title>' + escHtml(packTitle) + (teacherOnly ? ' · Teacher guide' : ' · Printable Classroom Reading Pack') + '</title><style>' +
+      '@page{margin:0.42in;}*{box-sizing:border-box;}' +
       'body{font-family:Georgia,"Palatino Linotype",serif;color:#1e2f28;background:#fbf7ed;max-width:780px;margin:0 auto;padding:18px;line-height:1.42;}' +
       '.sheet{background:#fffdf9;border:2px solid #594633;border-radius:12px;padding:18px 20px;margin-bottom:18px;}' +
-      '.anthology-page,.anthology-key{page-break-before:always;break-before:page;}' +
+      '.anthology-page,.packet-response,.anthology-key:not(:first-child){page-break-before:always;break-before:page;}' +
+      '.q-blank{display:flex;align-items:end;gap:6px}.answer-line{flex:1;border-bottom:1px solid #8aa69c;height:1.65em}' +
+      '.packet-response .q-item{padding:12px 0}.packet-response .answer-line{height:3em}.packet-response .retell-line{height:7em}' +
+      '.packet-connection{margin-top:18px;padding:12px;border:1.5px solid #146153;border-radius:10px;break-inside:avoid}' +
+      '.packet-connection p{margin:6px 0}.packet-connection .answer-line{display:block;height:2.1em}' +
+      '.packet-connection .sec-h{font-size:1.1rem}.packet-connection .label{font:600 .84rem system-ui,sans-serif;color:#634724;letter-spacing:.03em}' +
+      '.guide .key-list{font-size:0.9rem}.guide .key-list li{margin:8px 0}.guide .key-card{padding:12px}.guide .key-card p{margin:6px 0;font-size:0.9rem}' +
+      '.guide .sheet-head p{margin:7px 0}.guide .key-evidence{color:#14493d}.guide .key-grid{margin-top:10px}.guide .key-list{list-style:none;padding-left:0}' +
       '.cover-head{border-bottom:2px solid #d9cab0;padding-bottom:10px;margin-bottom:12px;}' +
       'h1{margin:0 0 6px;font-size:1.65rem;color:#14493d;}h2{margin:0;font-size:1.35rem;color:#14493d;}' +
       '.cover-sub{margin:4px 0 8px;font-family:system-ui,-apple-system,sans-serif;font-size:0.92rem;color:#3d2f22;}' +
@@ -7379,7 +9227,10 @@ function storyTrailModule(root) {
       '.sheet-beats{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:0 0 10px;padding:0;font-family:system-ui,-apple-system,sans-serif;}' +
       '.beat-pill{font-size:0.74rem;color:#273b32;background:#f5efe0;border:1px solid #bca686;border-radius:999px;padding:2px 8px;}.beat-num{font-weight:700;color:#146153;}' +
       '.sec-h{margin:10px 0 5px;font-size:0.98rem;color:#14493d;border-bottom:1px solid #dfd2ba;padding-bottom:2px;font-family:system-ui,-apple-system,sans-serif;}' +
-      '.sheet-passage{list-style:none;margin:0 0 8px;padding:0;}.passage-line{display:flex;align-items:flex-start;gap:8px;padding:4px 5px;border-bottom:1px dotted #e3d7c1;font-size:1rem;break-inside:avoid;}' +
+      '.sheet-passage{list-style:none;margin:0 0 8px;padding:0;}' +
+      '.passage-line.para-break{margin-top:9px;padding-top:7px;border-top:1px dashed #c8b698;}' +
+      '.anthology-fluency{margin:6px 0 8px;padding:5px 9px;border:1px solid #96bbb0;border-radius:7px;background:#f4faf7;font-family:system-ui,-apple-system,sans-serif;font-size:0.78rem;color:#14493d;break-inside:avoid;}' +
+      '.passage-line{display:flex;align-items:flex-start;gap:8px;padding:4px 5px;border-bottom:1px dotted #e3d7c1;font-size:1rem;break-inside:avoid;}' +
       '.line-num{flex:0 0 1.4rem;height:1.4rem;line-height:1.4rem;text-align:center;border-radius:999px;background:#e6f2ed;color:#14493d;font-family:system-ui,-apple-system,sans-serif;font-size:0.78rem;font-weight:700;border:1px solid #96bbb0;}.line-text{flex:1;}' +
       '.q-list{list-style:none;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;}.q-item{margin:0 0 8px;break-inside:avoid;}.q-prompt{margin:0 0 2px;font-size:0.88rem;}.q-blank{margin:0;font-size:0.82rem;color:#4a3c2e;}' +
       '.retell-box{margin-top:8px;padding:8px 10px;border:1.5px solid #96bbb0;border-radius:9px;background:#f4faf7;font-family:system-ui,-apple-system,sans-serif;break-inside:avoid;}' +
@@ -7390,12 +9241,29 @@ function storyTrailModule(root) {
       '.key-card h3{margin:0 0 4px;font-size:0.92rem;color:#14493d;}.key-card small{font-weight:500;color:#5a4636;}' +
       '.key-list{margin:0;padding-left:18px;font-size:0.8rem;}.key-list li{margin-bottom:2px;}.key-empty{margin:0;font-size:0.8rem;color:#5a4636;}' +
       '.foot{margin:10px 0 0;font-family:system-ui,-apple-system,sans-serif;font-size:0.74rem;color:#5a4636;}' +
-      '@media print{body{background:#fff;padding:0;max-width:none;}.sheet{border-width:1.5px;margin-bottom:0;padding:12px 14px;}.sheet-art svg{max-width:340px;}}' +
+      '.packet-text .passage-line{font-size:1.07rem;line-height:1.5}.packet-response .q-prompt{font-size:1rem}' +
+      '@media print{body{background:#fff;padding:0;max-width:none;}.sheet{border-width:1.5px;margin-bottom:0;padding:9px 12px;}.sheet-art svg{max-width:230px}' +
+        '.packet-text .sheet-art svg{max-width:300px}.sheet-beats{display:none}.passage-line{padding:3px 0}.sec-h{break-after:avoid}.key-grid{display:block}.key-card{margin:10px 0}.band-badge{background:white;color:#14493d;border:1px solid #146153}}' +
       '@media (forced-colors:active){.sheet,.band-badge,.scene-badge,.bilingual-bar,.beat-pill,.line-num,.retell-box,.key-card{border-color:CanvasText;}}' +
-      '</style></head><body><main data-st-printable-anthology="1" data-st-anthology-count="' + list.length + '">' +
-      '<section class="sheet anthology-cover" data-st-anthology-cover="1">' +
+      (large ? '.large{font:16pt/1.38 Arial,sans-serif;color:#142b26;overflow-wrap:anywhere}.large .sheet{background:#fff}' +
+        '.large :is(.cover-sub,.toc-row,.toc-tip,.student-fields,.page-sub,.line-num,.vocab-list,.q-blank,.retell-prompt,.anthology-fluency,.label,.band-badge,.scene-badge,.bilingual-bar,.bilingual-bar p){font:inherit}' +
+        '.large :is(.sec-h,.vocab-bank h3,.q-prompt,.packet-text .passage-line){font:700 17pt/1.36 Arial,sans-serif}' +
+        '.large .packet-text .passage-line{font-weight:400;font-size:18pt;padding:5px 0;border-bottom:1px solid #799689}' +
+        '.large :is(h1,h2){font:700 20pt/1.2 Arial,sans-serif}.large .line-num{font-size:16pt;flex-basis:1.5em;height:1.5em;text-align:center;border-color:#21594f}' +
+        '.large .sheet-head p{margin:6px 0}.large .sheet-head .badges,.large .sheet-beats,.large .toc-stars{display:none}' +
+        '.large .sheet-art svg{max-width:238px}.large .vocab-list{display:block}.large .vocab-item+.vocab-item{margin-top:4px}' +
+        '.large .sheet-passage{margin:8px 0}.large .passage-line.para-break{margin-top:6px}.large .packet-response .q-item{padding:8px 0}' +
+        '.large .packet-response .q-blank{display:block}.large .packet-response .answer-line{display:block;height:1.45em}' +
+        '.large .packet-response .retell-line{height:2.6em}.large .packet-connection .answer-line{height:3.2em}' +
+        '.large .packet-connection p{margin-top:.8em}.large .packet-connection .label{font-weight:bold}.large .packet-connection{margin-top:0}' +
+        '.large .anthology-cover .answer-line{height:2em}.large .sketch{height:2.35in;border:1px solid #376654}.large .prediction{height:1.55in;border:1px solid #376654}' +
+        '.large .next-page{font-weight:bold;margin:.45em 0}.large .sheet+.sheet{break-before:page}.large .answer-line{border-color:#376654}' +
+        '@media print{.large .sheet{border-width:3px 0 0;border-radius:0;padding:12px 0 0;border-color:#12584d}}' : '') +
+      '</style></head><body><main data-st-printable-anthology="1" data-st-anthology-count="' + list.length + '"' +
+      (large ? ' class="large" data-st-large-print="1"' : '') + '>' +
+      (teacherOnly ? '' : '<section class="sheet anthology-cover" data-st-anthology-cover="1">' +
         '<header class="cover-head">' +
-          '<div class="badges"><span class="band-badge">' + escHtml(bandSummary) + '</span><span class="scene-badge">Classroom Reading Pack</span></div>' +
+          '<div class="badges"><span class="band-badge">' + escHtml(bandSummary) + '</span><span class="scene-badge">' + (large ? 'Large print' : 'Classroom Reading Pack') + '</span></div>' +
           '<h1>' + escHtml(packTitle) + '</h1>' +
           '<p class="cover-sub">' + escHtml(coverSubtitle) + '</p>' +
           bilingualHtml +
@@ -7406,15 +9274,17 @@ function storyTrailModule(root) {
           '<p class="toc-tip">' + escHtml(P11_STUDIO_COPY.anthology.tocTip) + '</p>' +
           '<ol class="toc-list">' + tocRows.join('') + '</ol>' +
         '</div>' +
-        '<p class="foot">' + escHtml(P11_STUDIO_COPY.anthology.footerNote) + '</p>' +
+        (separateResponse ? '<h2 class="sec-h">Think as you read</h2><p>' + escHtml(packet.prompt) + '</p>' +
+          (!bilingualHtml && list.length <= 3 ? '<p>What do you think you will find? Draw or tell your first idea.</p><div class="prediction"></div>' : '') : connectionSheet) +
+        (packet ? '' : '<p class="foot">' + escHtml(P11_STUDIO_COPY.anthology.footerNote) + '</p>') +
       '</section>' +
-      pageSections.join('') +
-      '<section class="sheet anthology-key" data-st-anthology-key="1">' +
-        '<header class="sheet-head"><h2>' + escHtml(P11_STUDIO_COPY.anthology.teacherKeyTitle) + '</h2>' +
-        '<p class="key-note">Print pages 1 through ' + (list.length + 1) + ' for students; keep this back page for quick clue checks.</p></header>' +
+      pageSections.join('') + (separateResponse ? connectionSheet : '')) +
+      (studentOnly ? '' : '<section class="sheet anthology-key' + (teacherOnly ? ' guide' : '') + '" data-st-anthology-key="1">' +
+        '<header class="sheet-head">' + (teacherOnly ? '<h1>' + escHtml(packTitle) + ' · Teacher guide</h1>' : '<h2>Teacher answer key</h2>') +
+          '<p class="key-note">Keep the answer key separate from the student pages.</p></header>' +
         '<div class="key-grid">' + keyBlocks.join('') + '</div>' +
         '<p class="foot">' + escHtml(P11_STUDIO_COPY.anthology.footerNote) + '</p>' +
-      '</section>' +
+      '</section>') +
       '</main></body></html>';
   }
 
@@ -7553,9 +9423,14 @@ function storyTrailModule(root) {
     }
 
     var useSyllableDots = !!o.syllableDots;
+    var printParaBreakSet = Object.create(null);
+    if (Array.isArray(data.paraBreaks)) data.paraBreaks.forEach(function (pb) { printParaBreakSet[pb] = true; });
+    var wordCountPrint = passageWordCount(sentences);
     var passageItems = sentences.map(function (s, idx) {
       var rendered = useSyllableDots ? formatSentenceWithSyllableDots(s) : s;
-      return '<li class="passage-line"><span class="line-num">' + (idx + 1) + '</span><span class="line-text">' + escHtml(rendered) + '</span></li>';
+      var pbAttr = printParaBreakSet[idx] ? ' data-st-print-para-break="1"' : '';
+      var pbCls = printParaBreakSet[idx] ? ' para-break' : '';
+      return '<li class="passage-line' + pbCls + '"' + pbAttr + '><span class="line-num">' + (idx + 1) + '</span><span class="line-text">' + escHtml(rendered) + '</span></li>';
     }).join('');
 
     var questions = Array.isArray(data.questions) ? data.questions : [];
@@ -7606,6 +9481,11 @@ function storyTrailModule(root) {
       'h2{margin:12px 0 6px;font-size:1.05rem;color:#14493d;border-bottom:1px solid #dfd2ba;padding-bottom:2px;font-family:system-ui,-apple-system,sans-serif;}' +
       '.sheet-passage{list-style:none;margin:0 0 10px;padding:0;}' +
       '.passage-line{display:flex;align-items:flex-start;gap:8px;padding:5px 6px;border-bottom:1px dotted #e3d7c1;font-size:1.04rem;break-inside:avoid;}' +
+      '.passage-line.para-break{margin-top:10px;padding-top:8px;border-top:1px dashed #c8b698;}' +
+      '.fluency-box{margin:8px 0 10px;padding:8px 11px;border:1.5px solid #96bbb0;border-radius:9px;background:#f4faf7;font-family:system-ui,-apple-system,sans-serif;break-inside:avoid;}' +
+      '.fluency-box h2{margin:0 0 4px;border:none;padding:0;font-size:0.9rem;}' +
+      '.fluency-reads{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 5px;font-size:0.8rem;color:#273b32;}' +
+      '.fluency-checks{display:flex;flex-wrap:wrap;gap:12px;margin:0;font-size:0.8rem;color:#14493d;font-weight:600;}' +
       '.line-num{flex:0 0 1.45rem;height:1.45rem;line-height:1.45rem;text-align:center;border-radius:999px;background:#e6f2ed;color:#14493d;font-family:system-ui,-apple-system,sans-serif;font-size:0.8rem;font-weight:700;border:1px solid #96bbb0;}' +
       '.line-text{flex:1;}' +
       '.q-list{list-style:none;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;}' +
@@ -7622,16 +9502,17 @@ function storyTrailModule(root) {
       '.key-list li{margin-bottom:3px;}' +
       '.sheet-foot{margin:10px 0 0;font-family:system-ui,-apple-system,sans-serif;font-size:0.74rem;color:#5a4636;}' +
       '@media print{body{background:#fff;padding:0;max-width:none;line-height:1.38;}.sheet{border-width:1.5px;padding:8px 14px;}.sheet-art svg{max-width:360px;}.sheet-head{padding-bottom:5px;margin-bottom:6px;}.sheet-top{margin:6px 0;}.sheet-beats{margin-bottom:4px;}h2{margin:6px 0 3px;}.passage-line{padding:3px 6px;}.sheet-passage{margin-bottom:4px;}.q-item{margin-bottom:5px;}.retell-box{margin-top:6px;padding:6px 11px;}.key-fold{margin-top:8px;padding-top:6px;}.sheet-foot{margin-top:4px;}}' +
-      '@media (forced-colors:active){.sheet,.band-badge,.scene-badge,.beat-pill,.line-num,.retell-box,.key-fold{border-color:CanvasText;}}' +
+      '@media (forced-colors:active){.sheet,.band-badge,.scene-badge,.beat-pill,.line-num,.fluency-box,.retell-box,.key-fold{border-color:CanvasText;}}' +
       '</style></head><body><main><article class="sheet" data-st-printable-passage="1" data-st-passage-id="' + escHtml(t.id || 'passage') + '">' +
       '<header class="sheet-head"><div class="head-top"><h1>' + escHtml(title) + '</h1>' +
-      '<div class="badges"><span class="band-badge">' + escHtml(bandLabel) + '</span>' + (useSimplePassage ? '<span class="scene-badge" data-st-print-simple="1">Simpler wording</span>' : '') + '<span class="scene-badge">' + escHtml(sceneLabel) + '</span></div></div>' +
+      '<div class="badges"><span class="band-badge">' + escHtml(bandLabel) + '</span>' + (wordCountPrint ? '<span class="scene-badge" data-st-print-word-count="1">' + wordCountPrint + ' words</span>' : '') + (useSimplePassage ? '<span class="scene-badge" data-st-print-simple="1">Simpler wording</span>' : '') + '<span class="scene-badge">' + escHtml(sceneLabel) + '</span></div></div>' +
       '<p class="student-fields">Name: ________________________ &nbsp;&nbsp; Date: ______________</p></header>' +
       bilingualHtml + topBlock + beatsHtml +
       '<section aria-label="Reading passage"><h2>' + escHtml(UDL_STUDIO_COPY.printPassage.passageHeading) + '</h2><ol class="sheet-passage" data-st-print-passage="1">' + passageItems + '</ol></section>' +
+      '<section class="fluency-box" data-st-print-fluency-box="1" aria-label="Calm repeated reading check"><h2>Calm Repeated-Reading &amp; Smoothness Check (' + wordCountPrint + ' words)</h2><p>Read again if you like. Timing is optional.</p><p class="fluency-reads"><span>Read 1: _____s</span><span>Read 2: _____s</span><span>Read 3: _____s</span></p><p class="fluency-checks"><span>&#9744; Accurate words</span><span>&#9744; Smooth phrasing</span><span>&#9744; Warm expression</span></p></section>' +
       (questions.length ? ('<section aria-label="Check understanding"><h2>' + escHtml(UDL_STUDIO_COPY.printPassage.questionsHeading) + '</h2><ol class="q-list" data-st-print-questions="1">' + questionsHtml + '</ol></section>') : '') +
       '<section class="retell-box" data-st-print-retell="1"><h2>' + escHtml(UDL_STUDIO_COPY.printPassage.retellHeading) + '</h2><p class="retell-prompt">' + escHtml(retellPrompt) + '</p><div class="retell-line" aria-hidden="true"></div></section>' +
-      (questions.length ? ('<section class="key-fold" data-st-print-answer-key="1"><p class="key-note">' + escHtml(UDL_STUDIO_COPY.printPassage.answerKeyHeading) + '</p><ul class="key-list">' + answerKeyItems + '</ul></section>') : '') +
+      (o.audience !== 'student' && questions.length ? ('<section class="key-fold" data-st-print-answer-key="1"><p class="key-note">' + escHtml(UDL_STUDIO_COPY.printPassage.answerKeyHeading) + '</p><ul class="key-list">' + answerKeyItems + '</ul></section>') : '') +
       '<p class="sheet-foot">' + escHtml(UDL_STUDIO_COPY.printPassage.footerNote) + '</p>' +
       '</article></main></body></html>';
   }
@@ -7725,23 +9606,43 @@ function storyTrailModule(root) {
   }
 
   // Printable zero-PII student "Postcard from the Trail" keepsake HTML.
+  function postcardPicture(doc, scene) {
+    // Small student files may contain no listening passages at all. Reuse the
+    // frog from the camp book instead of a blank frame in the default card.
+    if (!READING_STAGE.has(scene)) {
+      if (scene === 'pond') return buildSoundScene(doc,'camp',2,1,true,'postcard');
+      // A backup may come from a different file. Keep the named scene and
+      // caption, using its small illustration when the full one is absent.
+      var badge = buildListenActivityIconV3(doc,{id:scene,kind:'read',data:{picture:scene}}).querySelector('svg');
+      if (!badge) return null;
+      var border=svgEl(doc,'svg',{viewBox:'0 0 60 32',focusable:'false','aria-hidden':'true'});
+      badge.setAttribute('x','16'); badge.setAttribute('y','2');
+      border.appendChild(badge);
+      return border;
+    }
+    var picture = buildReadingScene(doc,scene,coverLine(scene));
+    picture.removeAttribute('aria-hidden');
+    picture.setAttribute('role','img');
+    picture.setAttribute('aria-label',P9_STUDIO_COPY.scenePreview.sceneDescriptions[scene] || SCENE_LABELS[scene]);
+    return picture;
+  }
+  function postcardMarkup(doc,scene) {
+    if (!doc || !doc.createElementNS) return '';
+    var picture=postcardPicture(doc,scene);
+    return picture ? sanitizeSvgMarkup(serializeSvgNode(picture)) : '';
+  }
+
   function buildPrintableTrailPostcardHtml(postcard, optDoc, opts) {
     var p = postcard && typeof postcard === 'object' ? postcard : {};
     var o = opts || {};
     var sceneKey = VALID_PASSAGE_SCENES.indexOf(p.scene) >= 0 ? p.scene : 'pond';
-    var sceneLabel = cleanStr(SCENE_LABELS[sceneKey] || 'Story Trail Scene', 60);
-    var caption = cleanStr(p.caption || 'Greetings from Wordwright\'s Cottage! I explored the trail today.', 240);
+    var design = savedDesign(p.design), studio = design && WORLD_STUDIOS[design.world];
+    var sceneLabel = studio ? studio.title : cleanStr(SCENE_LABELS[sceneKey] || 'Story Trail Scene', 60);
+    if (design) sceneKey = design.world;
+    var caption = cleanStr(p.caption || (studio ? studio.caption : 'Greetings from Wordwright\'s Cottage! I explored the trail today.'), 240);
     var seasonObj = getActiveSeason(o.seasonPref || p.season || 'auto');
     var renderDoc = optDoc || (root && root.document) || null;
-    var svgMarkup = '';
-    if (renderDoc && typeof readingFrame === 'function') {
-      try {
-        var fakeTask = { id: 'postcard-' + sceneKey, kind: 'read', data: { picture: sceneKey, marks: [0], duration: 4 } };
-        var fr = readingFrame(renderDoc, fakeTask, coverLine(sceneKey));
-        if (fr && typeof fr.still === 'function') fr.still();
-        if (fr && fr.svg) svgMarkup = sanitizeSvgMarkup(serializeSvgNode(fr.svg));
-      } catch (_) {}
-    }
+    var svgMarkup = design && renderDoc ? designMarkup(renderDoc,design) : postcardMarkup(renderDoc,sceneKey);
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'; object-src \'none\'; form-action \'none\'; base-uri \'none\'">' +
       '<meta name="referrer" content="no-referrer">' +
@@ -7750,16 +9651,20 @@ function storyTrailModule(root) {
       'body{margin:0;padding:20px;background:#f7f2e4;color:#1e2f28;font-family:Georgia,"Palatino Linotype",serif;}' +
       '.card{max-width:680px;margin:0 auto;background:#fffdf8;border:2.5px solid #6b543c;border-radius:14px;padding:18px;box-shadow:0 6px 20px rgba(45,32,18,0.12);}' +
       '.card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-family:system-ui,-apple-system,sans-serif;}' +
+      '.card{overflow-wrap:anywhere}.card h1{font-size:1.32rem;margin:0}.pattern{font:600 1rem/1.55 system-ui,sans-serif;margin:12px 0 0}' +
+      '@media(max-width:32rem){body{padding:6px}.card{padding:10px}}@media print{body{padding:0}.card{box-shadow:none;break-inside:avoid}}' +
+      '@media(forced-colors:active){.art svg{forced-color-adjust:none}}' +
       '.stamp{border:2px dashed #146153;border-radius:8px;padding:4px 10px;font-size:0.8rem;font-weight:700;color:#146153;background:#eaf5f0;}' +
       '.art svg{display:block;width:100%;height:auto;border:2px solid #8a7357;border-radius:10px;}' +
       '.art svg *{animation:none !important;transition:none !important;}' +
       '.note{margin:14px 0 10px;padding:12px 14px;border-left:4px solid #146153;background:#fbf8ef;font-size:1.12rem;line-height:1.55;}' +
       '.foot{margin:0;font-family:system-ui,-apple-system,sans-serif;font-size:0.78rem;color:#5a4636;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;}' +
       '</style></head><body><main class="card" data-st-printable-trail-postcard="1" data-st-postcard-scene="' + escHtml(sceneKey) + '">' +
-      '<header class="card-head"><strong>Postcard from the Trail · ' + escHtml(sceneLabel) + '</strong><span class="stamp">' + escHtml(seasonObj.label) + ' · ' + escHtml(seasonObj.keepsake) + '</span></header>' +
+      '<header class="card-head"><h1>Postcard from the Trail · ' + escHtml(sceneLabel) + '</h1><span class="stamp">' + escHtml(seasonObj.label) + ' · ' + escHtml(seasonObj.keepsake) + '</span></header>' +
       '<div class="art">' + svgMarkup + '</div>' +
-      '<blockquote class="note">' + escHtml(caption) + '</blockquote>' +
-      '<p class="foot"><span>Wordwright\'s Cottage Keepsake</span><span>Offline · Zero AI · Zero student personal data</span></p>' +
+      (design ? '<p class="pattern">' + escHtml(describeDesign(design.world,design.marks)) + '</p>' : '') +
+      '<blockquote dir="auto" class="note">' + escHtml(caption) + '</blockquote>' +
+      '<p class="foot"><span>Wordwright\'s Cottage Keepsake</span><span>Offline · Zero student personal data required. Check your message before sharing.</span></p>' +
       '</main></body></html>';
   }
 
@@ -7781,20 +9686,15 @@ function storyTrailModule(root) {
     }
     var pagesHtml = cards.map(function (pc, idx) {
       var sc = VALID_PASSAGE_SCENES.indexOf(pc.scene) >= 0 ? pc.scene : 'pond';
-      var lbl = cleanStr(SCENE_LABELS[sc] || 'Story Trail Scene', 60);
+      var design = savedDesign(pc.design);
+      var lbl = design ? WORLD_STUDIOS[design.world].title : cleanStr(SCENE_LABELS[sc] || 'Story Trail Scene', 60);
       var cap = cleanStr(pc.caption || 'Greetings from Wordwright\'s Valley!', 240);
-      var svgMarkup = '';
-      if (renderDoc && typeof readingFrame === 'function') {
-        try {
-          var fr = readingFrame(renderDoc, { id: 'mybook-' + sc + '-' + idx, kind: 'read', data: { picture: sc, marks: [0], duration: 4 } }, coverLine(sc));
-          if (fr && typeof fr.still === 'function') fr.still();
-          if (fr && fr.svg) svgMarkup = sanitizeSvgMarkup(serializeSvgNode(fr.svg));
-        } catch (_) {}
-      }
+      var svgMarkup = design && renderDoc ? designMarkup(renderDoc,design) : postcardMarkup(renderDoc,sc);
       return '<section class="book-page" data-st-mybook-page="' + (idx + 1) + '">' +
         '<header class="pg-head"><span class="pg-num">Page ' + (idx + 1) + ' of ' + cards.length + '</span><span class="pg-scene">' + escHtml(lbl) + '</span></header>' +
         '<div class="pg-art">' + svgMarkup + '</div>' +
-        '<p class="pg-cap">' + escHtml(cap) + '</p>' +
+        (design ? '<p class="pattern">' + escHtml(describeDesign(design.world,design.marks)) + '</p>' : '') +
+        '<p dir="auto" class="pg-cap">' + escHtml(cap) + '</p>' +
         '</section>';
     }).join('');
     var stamps = (st.crossovers || []).map(function (cid) { return CROSSOVER_BY_ID[cid] ? CROSSOVER_BY_ID[cid].stamp : ''; }).filter(Boolean);
@@ -7817,6 +9717,8 @@ function storyTrailModule(root) {
       '.stamps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font-family:system-ui,-apple-system,sans-serif;}' +
       '.stamp-pill{border:1.5px solid #8c5c19;border-radius:999px;padding:2px 10px;background:#fce8b2;color:#38240c;font-size:0.8rem;font-weight:700;}' +
       '.foot{margin:10px 0 0;font-family:system-ui,-apple-system,sans-serif;font-size:0.76rem;color:#5a4636;}' +
+      '.wrap{overflow-wrap:anywhere}.pattern{font:600 1rem/1.5 system-ui,sans-serif;margin-bottom:0}.pg-head{flex-wrap:wrap;gap:.5rem}' +
+      '@media(forced-colors:active){.pg-art svg{forced-color-adjust:none}}' +
       '@media print{body{background:#fff;padding:0;}.cover,.book-page,.back{margin-bottom:10px;}}' +
       '</style></head><body><main class="wrap" data-st-printable-mybook="1">' +
       '<section class="cover" data-st-mybook-cover="1"><span class="badge">' + escHtml(seasonObj.label) + ' · ' + escHtml(chapter.title) + '</span>' +
@@ -7826,7 +9728,7 @@ function storyTrailModule(root) {
       '<section class="back" data-st-mybook-back="1"><h2>My Trail Reflection</h2>' +
       (stamps.length ? ('<div class="stamps">' + stamps.map(function (s) { return '<span class="stamp-pill">★ ' + escHtml(s) + '</span>'; }).join('') + '</div>') : '') +
       '<p>One thing I am proud of from this adventure: __________________________________________________</p>' +
-      '<p class="foot">Made offline with Wordwright\'s Cottage · Zero AI · Zero accounts · Zero student personal data.</p></section>' +
+      '<p class="foot">Made offline with Wordwright\'s Cottage · Zero accounts · Zero student personal data required. Check your messages before sharing.</p></section>' +
       '</main></body></html>';
   }
 
@@ -8729,7 +10631,7 @@ function storyTrailModule(root) {
     var out = Object.create(null);
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
     Object.keys(raw).forEach(function (k) {
-      if (PROTO_BLOCK[k] || !SMOOTH_STAR_KEY_RE.test(k)) return;
+      if (PROTO_BLOCK[k] || !(ALL_READ_IDS.indexOf(k) >= 0 || isCustomReadId(k) || SMOOTH_STAR_KEY_RE.test(k))) return;
       var val = raw[k];
       if (Array.isArray(val)) out[k] = [!!val[0], !!val[1], !!val[2]];
       else if (typeof val === 'number' && isFinite(val)) {
@@ -8778,8 +10680,8 @@ function storyTrailModule(root) {
         subjBuckets[e.subject].count += 1;
       }
       if (e.kind === 'read' && ALL_READ_IDS.indexOf(e.id) >= 0) readDone[e.id] = true;
-      else if (e.kind === 'math' && /^math(?:1[0-2]|[1-9])$/.test(e.id)) mathDone[e.id] = true;
-      else if (e.kind === 'sentence' && /^sentence[1-9]$/.test(e.id)) sentDone[e.id] = true;
+      else if (e.kind === 'math' && ALL_MATH_IDS.indexOf(e.id) >= 0) mathDone[e.id] = true;
+      else if (e.kind === 'sentence' && ALL_SENTENCE_IDS.indexOf(e.id) >= 0) sentDone[e.id] = true;
       else if (e.kind === 'book') bookDone[e.id] = true;
       else if (e.kind === 'sound') soundDone[e.id] = true;
     });
@@ -8818,8 +10720,8 @@ function storyTrailModule(root) {
     };
     var booksDone = Math.min(6, Object.keys(bookDone).length);
     var soundDoneCount = Math.min(8, Object.keys(soundDone).length);
-    var mathDoneCount = Math.min(12, Object.keys(mathDone).length);
-    var sentDoneCount = Math.min(9, Object.keys(sentDone).length);
+    var mathDoneCount = countIn(ALL_MATH_IDS, mathDone);
+    var sentDoneCount = countIn(ALL_SENTENCE_IDS, sentDone);
     var pathwaysDone = Math.min(18, routes.length);
     var totalSessions = entries.length || log.length;
     var distinctDays = Object.keys(daySet).length;
@@ -8829,7 +10731,7 @@ function storyTrailModule(root) {
     else if (growingDone < 3) nextStep = 'Explore a Growing animated passage (Gr 3\u20135) with Word help or Focus guide.';
     else if (fluentDone < 3) nextStep = 'Stretch into a Fluent animated passage (Gr 4\u20136) and watch all scene beats.';
     else if (booksDone < 6) nextStep = 'Visit the Storybook shelf to read a new village neighbor story together.';
-    else if (mathDoneCount < 12) nextStep = 'Solve another visual Math Story and explore how each bar matches the picture.';
+    else if (mathDoneCount < ALL_MATH_IDS.length) nextStep = 'Solve another visual Math Story and explore how each bar matches the picture.';
     else if (pathwaysDone < 18) nextStep = 'Take a new fork in the valley path to add another pathway to your Explorer Passport.';
     else nextStep = 'Wonderful progress across the valley! Try a custom teacher passage or re-read favorites for smooth reading stars.';
 
@@ -8840,8 +10742,8 @@ function storyTrailModule(root) {
       bands: { early: { done: earlyDone, total: EARLY_READ_IDS.length }, growing: { done: growingDone, total: GROWING_READ_IDS.length }, fluent: { done: fluentDone, total: FLUENT_READ_IDS.length } },
       books: { done: booksDone, total: 6 },
       soundStories: { done: soundDoneCount, total: 8 },
-      mathStories: { done: mathDoneCount, total: 12 },
-      sentences: { done: sentDoneCount, total: 9 },
+      mathStories: { done: mathDoneCount, total: ALL_MATH_IDS.length },
+      sentences: { done: sentDoneCount, total: ALL_SENTENCE_IDS.length },
       pathways: { done: pathwaysDone, total: 18 },
       smoothStarsTotal: smoothStarsTotal,
       smoothStarsMax: smoothStarsMax,
@@ -9083,6 +10985,54 @@ function storyTrailModule(root) {
     return svg;
   }
 
+  function printablePacketProgress(cottageState) {
+    var packets = normalizeReadingPackets(cottageState && cottageState.readingPackets);
+    var packet = packets.find(function (p) {
+      // A standalone file only carries its assigned readings.
+      return readingPacketIds(p.key).every(function (id) { return listeningTask(id).data.questions.length; });
+    });
+    if (!packet) return '';
+    var plan = readingPacketPlan(packet.key);
+    var finished = packet.steps.filter(function (s) { return s.finished; }).length;
+    var rows = plan.readings.map(function (r, i) {
+      var step = packet.steps[i], questions = listeningTask(r.id).data.questions;
+      var note = step.finished ? 'Complete' : step.found + ' of ' + questions.length + ' clues found';
+      var revisit = step.review.map(function (index) { return index + 1; });
+      if (revisit.length) {
+        var coaching = listeningTask(r.id).data.coaching;
+        var cue = coaching && coaching[step.review[0]];
+        note += '. Revisit ' + (revisit.length === 1 ? 'question ' : 'questions ') + revisit.join(', ') +
+          '. Ask again, “' + questions[step.review[0]][1] + '”' + (cue ? ' ' + cue[1] : '');
+      }
+      return '<li><strong>' + escHtml(r.title) + '</strong> &middot; ' + escHtml(note) + '</li>';
+    });
+    return '<section class="card" data-st-print-packet="1"><strong>Recent story packet &middot; ' +
+      escHtml(plan.title) + ' (' + finished + ' of ' + plan.readings.length + ' complete)</strong><ol>' + rows.join('') +
+      '</ol><p>Discuss together. ' + escHtml(plan.prompt) + '</p></section>';
+  }
+
+  function buildReadingLogHtml(key, cottageState) {
+    var plan = readingPacketPlan(key);
+    if (!plan) return '';
+    // This file may travel between home and school. Include only this assignment.
+    var packet = readingPacketProgress(cottageState, key);
+    var details = printablePacketProgress({ readingPackets: [packet] });
+    if (!details) return '';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;">' +
+      '<meta name="story-packet-bookmark-v1" content="' + encodeURIComponent(JSON.stringify(packet)) + '">' +
+      '<title>Reading log &middot; ' + escHtml(plan.title) + '</title><style>' +
+      'body{max-width:43rem;margin:2rem auto;padding:0 1rem;color:#183e35;font:1.05rem/1.5 system-ui,sans-serif}' +
+      'h1,h2{font-family:Georgia,serif;margin:0 0 .4em}h2{margin-top:1em;font-size:1.3em}.card{border-top:3px solid #35735d;padding-top:1rem}' +
+      'ol{padding-left:1.6em}li{margin:.65em 0;break-inside:avoid}.lines{height:2.2em;border-bottom:1px solid #879990}' +
+      '@page{margin:.6in}@media print{body{margin:0;padding:0;font-size:12pt}}</style></head>' +
+      '<body><main><h1>My reading log</h1><p>Name _________________________ &nbsp; Date _____________</p>' + details +
+      '<h2>What I noticed</h2><p>Tell a partner, draw, or write. Point out the words that helped you.</p>' +
+      '<div class="lines"></div><div class="lines"></div><div class="lines"></div>' +
+      '<p>Clues show practice progress. A question marked for review took another try.</p>' +
+      '<p>To continue on another device, open the same offline packet and choose <strong>Resume from a log</strong>. Select this saved HTML file.</p></main></body></html>';
+  }
+
   function buildPrintableProgressReportHtml(summary, cottageState, opts) {
     var o = opts || {};
     var sum = summary || summarizeLongitudinalProgress(cottageState);
@@ -9135,7 +11085,7 @@ function storyTrailModule(root) {
       normalizeGarden(cottageState && cottageState.reviewGarden).map(function (c) {
         return '<section class="card"><strong>Ungraded follow-up · ' + escHtml(reviewLabel(c)) + '</strong><p>' + escHtml(reviewNote(c)) + ' ' + escHtml(reviewWhen(c)) + '</p></section>';
       }).join('') +
-      '<section><h2>Subject First-Try Accuracy</h2><table><thead><tr><th>Subject</th><th>Sessions</th><th>Average First-Try</th></tr></thead><tbody>' + subjRows + '</tbody></table></section>' +
+      '<section><h2>Subject First-Try Accuracy</h2><table aria-label="Subject first-try accuracy"><thead><tr><th scope="col">Subject</th><th scope="col">Sessions</th><th scope="col">Average First-Try</th></tr></thead><tbody>' + subjRows + '</tbody></table></section>' +
       '<section class="grid-2">' +
         '<div class="card"><strong>Reading Passages by Band</strong><ul>' +
           '<li>Early (Gr 1\u20132): ' + sum.bands.early.done + ' / ' + sum.bands.early.total + '</li>' +
@@ -9151,15 +11101,22 @@ function storyTrailModule(root) {
         '</ul></div>' +
       '</section>' +
       '<section class="next-box" data-st-print-next-step="1"><strong>Recommended Next Practice:</strong> ' + escHtml(sum.nextStep) + '</section>' +
+      printablePacketProgress(cottageState) +
       (function () {
         var fList = normalizeFluencyChecks(cottageState && cottageState.fluencyChecks);
-        if (!fList.length) return '';
+        var rList = normalizeRetoldPassages(cottageState && cottageState.retoldPassages);
+        if (!fList.length && !rList.length) return '';
         var latest = fList[0];
         var rubMap = { accuracy: 'Accuracy', phrasing: 'Phrasing', expression: 'Expression' };
-        var rubTxt = (latest.rubric || []).map(function (rk) { return rubMap[rk] || rk; }).join(', ') || 'Self-reflection recorded';
-        return '<section class="card" data-st-print-fluency="1"><strong>Reading Fluency Practice (' + fList.length + ' check' + (fList.length === 1 ? '' : 's') + ')</strong><p>Latest: ' +
-          escHtml(latest.title || latest.passageId) + ' \u00b7 ' + escHtml(latest.paceBand || 'Steady') +
-          (latest.wcpm ? (' (' + latest.wcpm + ' WCPM)') : '') + ' \u00b7 Self-check: ' + escHtml(rubTxt) + '</p></section>';
+        var rubTxt = latest ? ((latest.rubric || []).map(function (rk) { return rubMap[rk] || rk; }).join(', ') || 'Self-reflection recorded') : '';
+        var summaryLine = latest
+          ? ('Latest reading \u00b7 ' + escHtml(latest.title || latest.passageId) + (latest.simpler ? ' (simpler wording)' : '') +
+            (latest.wpm ? (' \u00b7 Estimated pace ' + latest.wpm + ' WPM (' + latest.wordsRead + ' words in ' + latest.elapsedSec + 's). Accuracy was not measured.') : ' \u00b7 No pace estimate') +
+            ' \u00b7 Self-check \u00b7 ' + escHtml(rubTxt))
+          : 'Oral reading & retell practice recorded.';
+        var retellLine = rList.length ? (' \u00b7 Oral retells practiced: ' + rList.length) : '';
+        return '<section class="card" data-st-print-fluency="1"><strong>Reading Fluency &amp; Retell Practice (' + fList.length + ' check' + (fList.length === 1 ? '' : 's') + retellLine + ')</strong><p>' +
+          summaryLine + '</p></section>';
       })() +
       '<p class="foot">' + escHtml(PORTFOLIO_COPY.report.footerNote) + '</p>' +
       '</article></main></body></html>';
@@ -10465,7 +12422,7 @@ function storyTrailModule(root) {
     if (existingIdx >= 0) cur.splice(existingIdx, 1);
     cur.unshift(entry);
     if (cur.length > MAX_SAVED_CUSTOM_PASSAGES) cur = cur.slice(0, MAX_SAVED_CUSTOM_PASSAGES);
-    persistCustomLibraryP8(win, cur);
+    if (!persistCustomLibraryP8(win, cur)) return { ok: false, error: 'This browser could not save the passage. Keep the editor open and download a copy.', list: loadSavedCustomPassages(win) };
     return { ok: true, entry: entry, list: cur };
   }
   function deleteSavedCustomPassage(win, id) {
@@ -10929,7 +12886,7 @@ function storyTrailModule(root) {
   }
 
   var COMPLETED_STORY_RE = /^(?:listen:(?:read(?:[1-9]|[1-3]\d|4[0-5])|custom-read(?:-[2-5])?|sentence(?:1[0-5]|[1-9])|math(?:1[0-8]|[1-9]))|sound:[a-z0-9_-]{1,24}|book:(?:oren|mina|bram|tessa|linden|cora))$/;
-  var MAX_COMPLETED_STORIES = 96;
+  var MAX_COMPLETED_STORIES = ALL_READ_IDS.length + MAX_CUSTOM_PASSAGES + ALL_MATH_IDS.length + ALL_SENTENCE_IDS.length + 14;
 
   function countCompletedByPrefix(st, prefix) {
     var list = (st && Array.isArray(st.completedStories)) ? st.completedStories : [];
@@ -11121,12 +13078,23 @@ function storyTrailModule(root) {
     var ep = runObj.episodeInfo || (visitorId ? getVisitorEpisode(visitorId, st) : null);
     var epTag = (ep && ep.episode > 1) ? (' (Episode ' + ep.episode + ': ' + ep.title + ')') : '';
     var stopNames = (Array.isArray(runObj.route) ? runObj.route : []).map(function (id) { return SCENE_SHORT_LABELS[id] || id; });
+    var world = trailWorld(runObj.adventure && runObj.adventure.world);
+    if (world) { stopNames = world.jobs; visitorName = world.guide; epTag = ''; }
     var routePhrase = stopNames.length >= 3 ? (stopNames[0] + ', ' + stopNames[1] + ', and ' + stopNames[2]) : stopNames.join(' and ');
     var rewardName = runObj.reward && runObj.reward.name ? runObj.reward.name : 'a keepsake piece';
     var line1 = 'You and ' + compName + ' helped ' + visitorName + epTag + ' at ' + routePhrase + ' and earned the ' + rewardName + '.';
     var line2 = 'You solved ' + sum.firstTryCount + ' of ' + sum.totalCount + ' on the first try.';
+    // A correct first response can follow a model. Count it once and
+    // distinguish it from an independent first response in the same recap.
+    if (sum.firstTryCount > 0 && Number.isInteger(sum.independentCount) &&
+        sum.independentCount >= 0 && sum.independentCount <= sum.firstTryCount) {
+      var withHelp = sum.firstTryCount - sum.independentCount;
+      if (!withHelp) line2 = line2.slice(0,-1) + ', all on your own.';
+      else if (!sum.independentCount) line2 += ' You used a hint or example for each of those.';
+      else line2 += ' You got ' + sum.independentCount + ' on your own and ' + withHelp + ' with a hint or example.';
+    }
     var review = sum.reviewWords || sum.missedWords || [];
-    return line1 + ' ' + line2 + (review.length ? ' Revisit ' + review.join(', ') + '.' : '');
+    return line1 + ' ' + line2 + (review.length ? ' Next time, practice ' + review.join(', ') + '.' : '');
   }
 
   function dispatchFocusPart(word, villageId) {
@@ -11310,6 +13278,9 @@ function storyTrailModule(root) {
         bird: [[880, 0.08], [1174.66, 0.13]],
         wood: [[293.66, 0.12], [369.99, 0.13], [440, 0.22]]
       };
+      // A tap on Hear word can arrive during a reward melody. Keep the
+      // scheduled notes separate from the music activities and scene effects.
+      var tones = win.__stChimeTones || (win.__stChimeTones = []);
       var notes = patterns[kind] || patterns.step, now = ctx.currentTime || 0;
       var stepSpacing = kind === 'foghorn' ? .74 : kind === 'bronze' ? .36 : kind === 'lowHigh' || kind === 'highLow' ? .51 : kind === 'reply' ? 0.31 : kind === 'sparkle' ? 0.075 : (kind === 'bell' ? 0.11 : 0.09);
       var waveType = (/^(bronze|brass|lowHigh|highLow|foghorn)$/.test(kind) || kind === 'wobble' || kind === 'bell' || kind === 'bird' || kind === 'kettle') ? 'sine' : 'triangle';
@@ -11323,7 +13294,12 @@ function storyTrailModule(root) {
         gain.gain.exponentialRampToValueAtTime(peakGain, at + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.0001, at + pair[1]);
         osc.connect(gain); gain.connect(ctx.destination);
+        osc.onended = function () {
+          var at = tones.indexOf(osc);
+          if (at >= 0) tones.splice(at, 1);
+        };
         osc.start(at); osc.stop(at + pair[1] + 0.03);
+        tones.push(osc);
       });
       return true;
     } catch (_) { return false; }

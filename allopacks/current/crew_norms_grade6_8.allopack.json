@@ -632,7 +632,13 @@
             ],
             "correctAnswer": "Because you cannot see whether it happened or not",
             "conceptLabel": "norms are specific",
-            "studyKey": "question-1b026d4302"
+            "studyKey": "question-1b026d4302",
+            "optionFeedback": [
+              "Respect matters. What action would show a visitor how your Crew practices it?",
+              "“Be respectful” names a value. A shared action, such as taking turns, lets everyone tell whether they followed the agreement.",
+              "Changing the display leaves the words the same. What would make those words easier to act on?",
+              "Students can help create agreements. What information is still missing from the phrase they chose?"
+            ]
           },
           {
             "type": "mcq",
@@ -645,7 +651,13 @@
             ],
             "correctAnswer": "He asked the group what should happen when someone shares",
             "conceptLabel": "norms are shared",
-            "studyKey": "question-381237ebf0"
+            "studyKey": "question-381237ebf0",
+            "optionFeedback": [
+              "Mr. Okafor invited everyone to describe what listening should look like. That helped the group shape its own agreement.",
+              "Look at who took part in the next conversation. Did anyone have to leave the group?",
+              "Think about who supplied the ideas. Did the group get a chance to answer a question?",
+              "The interruption came from listeners. Which action would help them think about their role?"
+            ]
           },
           {
             "type": "mcq",
@@ -658,7 +670,13 @@
             ],
             "correctAnswer": "The student is still part of the circle, just not speaking this turn",
             "conceptLabel": "pass protects participation",
-            "studyKey": "question-3aef1a5982"
+            "studyKey": "question-3aef1a5982",
+            "optionFeedback": [
+              "Listening is one way to take part. What choice did the student make for this particular turn?",
+              "A pass is an agreed choice. Does using that choice break an agreement?",
+              "Passing lets a person stay in the group and listen without speaking on this turn.",
+              "A pass gives someone a real choice. Would owing extra turns later respect that choice?"
+            ]
           },
           {
             "type": "mcq",
@@ -671,7 +689,13 @@
             ],
             "correctAnswer": "Cooperating means you can disagree and still keep the norms",
             "conceptLabel": "cooperation is not agreement",
-            "studyKey": "question-2a704466cd"
+            "studyKey": "question-2a704466cd",
+            "optionFeedback": [
+              "Imagine two people offering different plans while taking turns. Could both still help the group?",
+              "Speaking loudly is different from listening. Which choice would leave room for other ideas?",
+              "Going quiet can hide a difference. What could someone do to share another view respectfully?",
+              "Group members can question an idea, listen to each other and follow the same agreements."
+            ]
           },
           {
             "type": "mcq",
@@ -684,7 +708,13 @@
             ],
             "correctAnswer": "Revisit it as a group and change it if it stopped working",
             "conceptLabel": "norms are revisited",
-            "studyKey": "question-ab3f9f6656"
+            "studyKey": "question-ab3f9f6656",
+            "optionFeedback": [
+              "A printed rule can also be forgotten. How could the people using the norm make it useful again?",
+              "A group can check what the norm means now and agree on a change if it no longer helps.",
+              "A norm is meant to guide daily actions. How much can it help if no one remembers it?",
+              "Who needs to understand and use the agreement? Think about whose voices would help in a review."
+            ]
           },
           {
             "type": "shortAnswer",

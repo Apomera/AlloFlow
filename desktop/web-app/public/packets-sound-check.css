@@ -8,7 +8,11 @@
 .sc-run-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 1rem; }
 .sc-prompt-card { padding: 1.25rem; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); margin-bottom: 1rem; }
 .sc-prompt { font-size: 1.35rem; font-weight: 700; margin: 0 0 0.5rem; color: var(--ink); }
-.sc-expected { font-size: 1rem; font-weight: 600; color: var(--accent); margin: 0 0 0.75rem; }
+.sc-file-role { margin: 0.8rem 0; padding: 0.65rem 0.85rem; border-inline-start: 4px solid var(--accent); background: var(--surface); color: var(--ink); font-weight: 600; }
+.sc-prompt-label { margin: 0 0 0.35rem; font-size: 0.95rem; color: var(--muted); font-weight: 600; }
+.sc-expected { margin: 0.8rem 0; padding-block-start: 0.65rem; border-block-start: 2px dashed var(--line-strong); font-size: 1rem; font-weight: 600; color: var(--ink); }
+.sc-prompt, .sc-expected, .sc-file-role, #sc-setup-said, #sc-batch-status { overflow-wrap: anywhere; }
+.sc-prompt-tools .btn, #sc-setup .actions .btn, #sc-batch-zip { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
 .sc-prompt-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0; }
 .sc-prompt-tools .btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 /* 2026-11-29: shown when a recorded word did not play (Adaptive Word Reading Check). */
@@ -26,8 +30,10 @@
 .sc-shortcuts-box { margin: 0.65rem 0 0; font-size: 0.9rem; }
 .sc-shortcuts-box summary { cursor: pointer; font-weight: 600; color: var(--muted); }
 .sc-shortcuts-box p { margin: 0.35rem 0 0; }
-.sc-adult-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
-.sc-adult-row .btn { flex: 1 1 9rem; min-height: 3.25rem; font-weight: 700; }
+.sc-adult-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin: .6rem 0 1rem; }
+.sc-adult-row .btn { min-width: 0; min-height: 3.25rem; padding: .55rem .25rem; font-weight: 700; overflow-wrap: anywhere; white-space: normal; line-height: 1.4; }
+.sc-prompt-card { container-type: inline-size; }
+@container (max-width: 14.5em) { .sc-adult-row { grid-template-columns: 1fr; } }
 .sc-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
 .sc-choice-btn { min-height: 3.5rem; font-size: 1.15rem; font-weight: 700; }
 /* 2026-11-30: a Hear button before each answer choice (at least 48 px square). */

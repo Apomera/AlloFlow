@@ -2284,7 +2284,7 @@ Respond only with the student's words:`;
                         value: customPersona,
                         onChange: (e) => setCustomPersona(e.target.value),
                         placeholder: tt('behavior_lens.ph.describe_the_student_persona_eg_you_are_a_3rd_grad', 'Describe the student persona... e.g., "You are a 3rd grader who becomes anxious during math and tends to cry and shut down..."'),
-                        'aria-label': 'Student persona description',
+                        'aria-label': tt('behavior_lens.a11y.student_persona_description', 'Student persona description'),
                         rows: 4,
                         className: 'w-full border border-slate-400 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-400 outline-none resize-none'
                     })
@@ -2296,7 +2296,7 @@ Respond only with the student's words:`;
                         value: additionalInstructions,
                         onChange: (e) => setAdditionalInstructions(e.target.value),
                         placeholder: tt('behavior_lens.ph.add_context_constraints_or_specific_challenges_eg', 'Add context, constraints, or specific challenges... e.g., "The student also has a speech delay" or "This is a middle school student"'),
-                        'aria-label': 'Additional instructions',
+                        'aria-label': tt('behavior_lens.a11y.additional_instructions', 'Additional instructions'),
                         rows: 2,
                         className: 'w-full border border-slate-400 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-400 outline-none resize-none'
                     })
@@ -2308,7 +2308,7 @@ Respond only with the student's words:`;
                             type: 'checkbox',
                             checked: enableImages,
                             onChange: (e) => setEnableImages(e.target.checked),
-                            'aria-label': 'Enable AI-generated images',
+                            'aria-label': tt('behavior_lens.a11y.enable_ai_images', 'Enable AI-generated images'),
                             className: 'w-4 h-4 accent-teal-600'
                         }),
                         h('div', null,
@@ -2406,7 +2406,7 @@ Respond only with the student's words:`;
                 h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm space-y-4' },
                     h('div', null,
                         h('label', { className: 'block text-xs font-bold text-slate-600 uppercase mb-2' }, '🌟 Self-Assessment: How effective was my counseling?'),
-                        h('input', { type: 'range', min: 1, max: 5, value: selfRating, onChange: (e) => setSelfRating(parseInt(e.target.value)), 'aria-label': 'Self-assessment rating 1 to 5', 'aria-valuetext': selfRating + ' / 5', className: 'w-full accent-teal-600' }),
+                        h('input', { type: 'range', min: 1, max: 5, value: selfRating, onChange: (e) => setSelfRating(parseInt(e.target.value)), 'aria-label': tt('behavior_lens.a11y.self_assessment_rating', 'Self-assessment rating 1 to 5'), 'aria-valuetext': selfRating + ' / 5', className: 'w-full accent-teal-600' }),
                         h('div', { className: 'flex justify-between text-xs text-slate-600 mt-0.5' },
                             h('span', null, tt('behavior_lens.needs_practice', 'Needs practice')),
                             h('span', null, tt('behavior_lens.getting_there', 'Getting there')),
@@ -2418,7 +2418,7 @@ Respond only with the student's words:`;
                         h('textarea', {
                             value: strategyNotes,
                             onChange: (e) => setStrategyNotes(e.target.value),
-                            'aria-label': 'Counseling strategy reflection notes',
+                            'aria-label': tt('behavior_lens.a11y.counseling_reflection_notes', 'Counseling strategy reflection notes'),
                             rows: 4,
                             placeholder: tt('behavior_lens.ph.reflect_on_your_approachn_what_worked_welln_what_w', 'Reflect on your approach...\n• What worked well?\n• What would you do differently?\n• What strategies do you want to practice next?'),
                             className: 'w-full border border-slate-400 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-400 outline-none resize-none'
@@ -2438,7 +2438,7 @@ Respond only with the student's words:`;
                     )
                 ),
                 // Export transcript
-                h('button', { type: 'button', "aria-label": "Export Transcript",
+                h('button', { type: 'button', "aria-label": tt('behavior_lens.a11y.export_transcript', 'Export Transcript'),
                     onClick: () => {
                         const header = `Counseling Simulation Transcript\nScenario: ${scenario?.label || 'Unknown'}\nExchanges: ${messages.filter(m => m.role === 'counselor').length}\nSelf-Rating: ${selfRating}/5\nNotes: ${strategyNotes || '(none)'}\n${'─'.repeat(40)}`;
                         const lines = messages.filter(m => m.role !== 'system').map(m => `${m.role === 'counselor' ? 'Counselor' : 'Student'}: ${m.content}`);
@@ -2447,11 +2447,11 @@ Respond only with the student's words:`;
                     className: 'w-full py-2 bg-slate-50 text-slate-700 border border-slate-400 rounded-xl text-xs font-bold hover:bg-slate-100 transition-all'
                 }, '📋 Export Transcript'),
                 h('div', { className: 'flex gap-3' },
-                    h('button', { type: 'button', "aria-label": "New Session",
+                    h('button', { type: 'button', "aria-label": tt('behavior_lens.a11y.new_session', 'New Session'),
                         onClick: handleReset,
                         className: 'flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-200 transition-all'
                     }, '🔄 New Session'),
-                    h('button', { type: 'button', "aria-label": "Save & Close",
+                    h('button', { type: 'button', "aria-label": tt('behavior_lens.a11y.save_and_close', 'Save & Close'),
                         onClick: () => { if (addToast) addToast(tt('behavior_lens.toast.reflection_saved', 'Reflection saved ✨'), 'success'); handleReset(); },
                         className: 'flex-1 py-3 bg-gradient-to-r from-teal-700 to-cyan-700 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-xl transition-all'
                     }, '✅ Save & Close')
@@ -2468,7 +2468,7 @@ Respond only with the student's words:`;
                         h('h3', { className: 'font-black text-sm' }, '🎭 Counseling Simulation'),
                         h('p', { className: 'text-xs opacity-80' }, scenario.label + ' • ' + (studentName || 'Student') + ' • ' + messages.filter(function(m) { return m.role === 'counselor'; }).length + ' exchanges')
                     ),
-                    h('button', { type: 'button', "aria-label": "End Session",
+                    h('button', { type: 'button', "aria-label": tt('behavior_lens.a11y.end_session', 'End Session'),
                         onClick: handleEndSession,
                         className: 'px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-xs font-bold transition-all'
                     }, '⏹ End Session')
@@ -2559,7 +2559,7 @@ Respond only with the student's words:`;
                         onChange: (e) => setInput(e.target.value),
                         onKeyDown: (e) => { if (!e || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } },
                         placeholder: tt('behavior_lens.ph.respond_as_the_counselor', 'Respond as the counselor...'),
-                        'aria-label': 'Your counselor response',
+                        'aria-label': tt('behavior_lens.a11y.counselor_response', 'Your counselor response'),
                         disabled: sending,
                         className: 'flex-1 border border-slate-400 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-teal-400 outline-none disabled:opacity-50'
                     }),
@@ -2567,7 +2567,7 @@ Respond only with the student's words:`;
                         onClick: handleSend,
                         disabled: !input.trim() || sending,
                         className: 'px-5 py-2.5 bg-gradient-to-r from-teal-700 to-cyan-700 text-white rounded-xl font-bold text-sm shadow hover:shadow-lg disabled:opacity-40 transition-all'
-                    , 'aria-label': 'Send message' }, sending ? '⏳' : '📨')
+                    , 'aria-label': tt('behavior_lens.a11y.send_message', 'Send message') }, sending ? '⏳' : '📨')
                 ),
                 h('div', { className: 'flex items-center justify-between mt-2' },
                     h('div', { className: 'text-xs text-slate-600' }, '💡 Tip: Try validation, active listening, and offering choices'),
@@ -2881,12 +2881,12 @@ IMPORTANT rules for expert keys:
                             value: aiTopicInput,
                             onChange: e => setAiTopicInput(e.target.value),
                             onKeyDown: e => { if (!e || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !generatingAi) generateAiScenario(); },
-                            placeholder: 'Optional: topic hint (e.g. "elopement", "vocal stereotypy")',
-                            'aria-label': 'AI scenario topic hint',
+                            placeholder: tt('behavior_lens.ph.ai_scenario_topic_hint', 'Optional: topic hint (e.g. "elopement", "vocal stereotypy")'),
+                            'aria-label': tt('behavior_lens.a11y.ai_scenario_topic_hint', 'AI scenario topic hint'),
                             disabled: generatingAi,
                             className: 'flex-1 text-xs border border-purple-600 rounded-lg px-3 py-2 bg-white/80 placeholder:text-purple-300 disabled:opacity-50'
                         }),
-                        h('button', { type: 'button', "aria-label": "Generate Ai Scenario",
+                        h('button', { type: 'button', "aria-label": tt('behavior_lens.a11y.generate_ai_scenario', 'Generate Ai Scenario'),
                             onClick: generateAiScenario,
                             disabled: generatingAi,
                             className: 'px-4 py-2 bg-purple-600 text-white rounded-lg text-xs font-bold hover:bg-purple-700 disabled:opacity-50 transition-all whitespace-nowrap flex items-center gap-1'
@@ -2927,7 +2927,7 @@ IMPORTANT rules for expert keys:
                         h('p', { className: 'text-xs text-slate-600 mt-2' }, METHODS.find(m => m.id === mode)?.desc)
                     ),
                     h('div', { className: 'text-center pt-2' },
-                        h('button', { type: 'button', "aria-label": "Start Observation",
+                        h('button', { type: 'button', "aria-label": tt('behavior_lens.a11y.start_observation', 'Start Observation'),
                             onClick: startObservation,
                             className: 'px-8 py-3 bg-gradient-to-r from-indigo-700 to-purple-700 text-white font-black rounded-xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 text-sm'
                         }, '▶️ Start Observation')
@@ -3023,7 +3023,7 @@ IMPORTANT rules for expert keys:
                             return h('div', {
                                 key: i,
                                 className: `w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold border ${correct ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-red-50 border-red-300 text-red-700'}`,
-                                title: `Interval ${i + 1}: ${correct ? 'Correct' : 'Incorrect'}`
+                                title: tt('behavior_lens.a11y.interval_result_title', 'Interval {index}: {result}', { index: i + 1, result: correct ? tt('behavior_lens.a11y.correct', 'Correct') : tt('behavior_lens.a11y.incorrect', 'Incorrect') })
                             }, correct ? '✓' : '✗');
                         })
                     ),
@@ -3050,7 +3050,7 @@ IMPORTANT rules for expert keys:
                 h('div', { className: 'flex gap-3' },
                     h('button', { type: 'button', onClick: resetPracticum, className: 'flex-1 px-4 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-200 transition-colors' }, '🔄 Retry Same Scenario'),
                     h('button', { type: 'button', onClick: nextScenario, className: 'flex-1 px-4 py-3 bg-gradient-to-r from-indigo-700 to-purple-700 text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all' }, '➡️ Next Scenario'),
-                    h('button', { type: 'button', "aria-label": "Change Method", onClick: () => { setMode(null); resetPracticum(); }, className: 'px-4 py-3 bg-amber-50 text-amber-700 border border-amber-600 rounded-xl font-bold text-sm hover:bg-amber-100 transition-colors' }, '📏 Change Method')
+                    h('button', { type: 'button', "aria-label": tt('behavior_lens.a11y.change_method', 'Change Method'), onClick: () => { setMode(null); resetPracticum(); }, className: 'px-4 py-3 bg-amber-50 text-amber-700 border border-amber-600 rounded-xl font-bold text-sm hover:bg-amber-100 transition-colors' }, '📏 Change Method')
                 )
             );
         }

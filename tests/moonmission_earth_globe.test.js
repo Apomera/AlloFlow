@@ -6,7 +6,6 @@
  * pin the properties that make it read as a globe rather than any coordinate.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
 // Overridable so a mutation can run against a COPY; other sessions edit this file.
@@ -105,16 +104,8 @@ describe('Moon Mission Earth globe', () => {
       createRadialGradient: () => grad, createLinearGradient: () => grad,
       set fillStyle(v) {}, set strokeStyle(v) {}, set lineWidth(v) {}, set globalAlpha(v) {},
     };
-    // drawDetailedEarth is module-private: slice the tool's own Earth block and run
-    // it, rather than re-implementing it here.
-    const src = readFileSync(FILE, 'utf8');
-    const a = src.indexOf('  var MM_EARTH_LAND = [');
-    const z = src.indexOf('Detailed Moon with procedural craters and mare');
-    expect(a, 'Earth block not found').toBeGreaterThan(-1);
-    expect(z, 'Earth block end not found').toBeGreaterThan(a);
-    const block = src.slice(a, src.lastIndexOf('\n', z));
-    const drawDetailedEarth = new Function(block + '\nreturn drawDetailedEarth;')();
-    for (const tick of [0, 500, 2000, 4000]) drawDetailedEarth(ctx, 128, 128, 86, tick);
+    // Use the exported renderer with its real asset resolver and atmosphere helpers.
+    for (const tick of [0, 500, 2000, 4000]) P.drawEarth(ctx, 128, 128, 86, tick);
     expect(maxReach, 'furthest drawn extent from the centre').toBeGreaterThan(86);
     expect(maxReach, 'furthest drawn extent from the centre').toBeLessThanOrEqual(86 * 1.45 + 1e-9);
   });

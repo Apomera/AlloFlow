@@ -186,14 +186,20 @@ describe('Wave 67 — Universal AlloPack (.allopack.json) & Test Prep (test_prep
 });
 
 describe('Wave 67 — Read-Along Starters, Grade 6-8 ORF, Social Studies Filter & Single-Source Quick Boards', () => {
-  it('offers 8 built-in K-12 starter passages on packets-read-along.html without pre-filling #f-text on boot', () => {
+  it('offers 13 built-in K-12 starter passages on packets-read-along.html without pre-filling #f-text on boot', () => {
     const { dom, win, doc } = mountPage('packets-read-along.html');
     try {
       expect(doc.getElementById('f-text').value).toBe('');
       expect(doc.getElementById('make-said').textContent).toBe('Type a passage in step 1 first.');
       const sel = doc.getElementById('f-starter-passage');
       expect(sel).toBeTruthy();
-      expect(sel.options.length).toBe(9); // placeholder + 8 passages
+      // Original eight plus two decodable passages and three content-area passages.
+      expect([...sel.options].map((opt) => opt.value)).toEqual([
+        '', 'ra_g12_garden_seed', 'ra_g23_rain_clouds', 'ra_g35_signals_sea', 'ra_g45_library_lantern',
+        'ra_g68_ocean_vents', 'ra_g68_town_budget', 'ra_g912_hilo_bike_shop', 'ra_es_jardin_escuela',
+        'ra_k1_decodable_ship_shop', 'ra_g23_vowel_teams_rain', 'ra_g23_science_bees',
+        'ra_g45_science_volcanoes', 'ra_g45_civics_bridges',
+      ]);
 
       // Pick Spanish starter -> populates title, passage, and sets #f-lang to es
       sel.value = 'ra_es_jardin_escuela';
@@ -359,21 +365,28 @@ describe('Wave 67 — Shared Visual Pipe-Row Card Editors & Calm Vocab/Maze Expo
     }
   });
 
-  it('keeps packets-vocab.html primary export strip calm (3 primary + #paper-more fold) and folds legacy Maze QR key', () => {
+  it('separates vocabulary print exports and week plans, and folds the legacy Maze QR key', () => {
     const vDoc = new JSDOM(read('packets-vocab.html')).window.document;
     const primaryRow = vDoc.querySelector('#paper > .paper-row');
-    // 2026-12-14: five, not three. The 12-12/13 releases put two Practice-only buttons in this row on purpose:
-    // "Teacher script" (fa4ff5a8f9; pinned by packets_di_flow_upgrades_2026_12_12.test.js) and "Make a 4-day week (.zip)"
-    // (311a3ff572; pinned by packets_sprint4_instructional_depth.test.js). The other formats still sit in the fold.
+    // Digital plans must be reachable even when the On paper section is hidden.
     expect([...primaryRow.querySelectorAll('button,a')].map((n) => n.id)).toEqual([
       'print-worksheet',
       'print-cards',
       'print-vocab-di-script',
-      'download-week-zip',
       'download-bundle',
     ]);
     expect(vDoc.getElementById('print-vocab-di-script').textContent).toBe('Teacher script');
-    expect(vDoc.getElementById('download-week-zip').textContent).toBe('Make a 4-day week (.zip)');
+    const plan = vDoc.getElementById('week-prior-fold');
+    expect(plan.tagName).toBe('DETAILS');
+    expect(plan.closest('#paper')).toBeNull();
+    expect(plan.open).toBe(false);
+    expect(vDoc.getElementById('vocab-practice-extras').closest('#paper')).toBeNull();
+    for (const [id, wording] of [['download-week-zip', 'mixed review'], ['download-deep-week-zip', 'final check']]) {
+      const button = plan.querySelector('#' + id);
+      expect(button.textContent).toContain(wording);
+      expect(button.hidden).toBe(true);
+      expect(plan.querySelector('#' + button.getAttribute('aria-describedby')).textContent).toContain('Day 4');
+    }
     for (const node of primaryRow.querySelectorAll('button,a')) expect(node.hidden, node.id).toBe(true);
     const moreFold = vDoc.getElementById('paper-more');
     expect(moreFold && moreFold.tagName).toBe('DETAILS');

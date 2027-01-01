@@ -8,7 +8,7 @@ import { GlHarness } from './helpers/stem_gl_harness';
 // MM_SOURCE_E2E: a repo-relative copy to load instead, for mutation checks.
 const harness = new GlHarness({ toolFile: process.env.MM_SOURCE_E2E || 'stem_lab/stem_tool_moonmission.js', toolId: 'moonMission', width: 1180, height: 900, appStyles: true });
 const AT_EVA = { moonMission: { missionPhase: 6, evaStarted: true } };
-const EVA_READY = 'document.querySelector(\'canvas[data-eva-canvas="true"]\')';
+const EVA_READY = 'document.querySelector(\'canvas[data-eva-canvas="true"]:not([aria-busy="true"])\')';
 
 test.beforeAll(async () => { await harness.start(); });
 test.afterAll(async () => { await harness.stop(); });
@@ -33,6 +33,123 @@ async function surface(page: Page) {
 
 test.describe('Moon Mission moonwalk realism (real WebGL)', () => {
   test.afterEach(async ({ page }) => { await harness.destroy(page); });
+
+  // Hold just the library download. The 3D scene that starts when the
+  // promise settles is the same Three renderer used by the other tests.
+  async function delayedWalk(page: Page) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await harness.mount(page, { moonMission: { missionPhase: 6, soundOff: true } }, undefined, { expectCanvas: false });
+    await page.locator('#wrap').evaluate(el => { el.style.width = '100%'; });
+    await page.evaluate(() => {
+      const w = window as any;
+      const three = w.THREE;
+      w.THREE = undefined;
+      w.StemLab.ensureThree = () => new Promise(resolve => {
+        w.__finishWalkDownload = () => { w.THREE = three; resolve(three); };
+      });
+    });
+    await page.locator('[data-mm-step]').press('Enter');
+    await page.waitForFunction(() => !!(window as any).__finishWalkDownload);
+    const cv = page.locator('canvas[data-eva-canvas]');
+    await expect(cv).toHaveAttribute('aria-busy', 'true');
+    const status = page.locator('.mm-walk-wait [role="status"]');
+    await expect(status).toBeFocused();
+    await expect(status).toContainText('Loading');
+    await expect(page.locator('.mm-walk-wait canvas')).toBeVisible();
+    await expect(page.locator('#eva-o2')).toHaveCount(0);
+    return cv;
+  }
+
+  test('a student can switch to the field guide while the surface is loading', async ({ page }) => {
+    const cv = await delayedWalk(page);
+    await page.keyboard.press('Tab');
+    const guide = page.locator('[data-mm-wait-study]');
+    await expect(guide).toBeFocused();
+    await expect(guide).toBeInViewport();
+    await page.keyboard.press('Enter');
+    const heading = page.locator('[data-mm-study-title]');
+    await expect(heading).toBeFocused();
+    await page.evaluate(() => (window as any).__finishWalkDownload());
+    await page.locator('#mm-rock-note').fill('Basalt looks darker.');
+    await expect(cv).toHaveCount(0);
+    await expect(page.locator('#eva-target')).toHaveCount(0);
+    await expect(page.locator('#mm-rock-note')).toHaveValue('Basalt looks darker.');
+    await expect(page.locator('#mm-rock-note')).toBeFocused();
+  });
+
+  test('resuming during a download returns to the visible loading status', async ({ page }) => {
+    const cv = await delayedWalk(page);
+    const pause = page.locator('[data-mm-walk-pause]');
+    const status = page.locator('.mm-walk-wait [role="status"]');
+    for (const resume of [page.locator('.mm-walk-hold button'), pause]) {
+      await pause.press('Enter');
+      await expect(status).toBeHidden();
+      await resume.press('Enter');
+      await expect(status).toBeVisible();
+      await expect(status).toBeFocused();
+      await expect(cv).toHaveAttribute('tabindex', '-1');
+    }
+  });
+
+  test('a late surface does not pull focus away from the flight plan', async ({ page }) => {
+    const cv = await delayedWalk(page);
+    const plan = page.locator('[data-mm-plan-toggle]');
+    await plan.focus();
+    await page.evaluate(() => (window as any).__finishWalkDownload());
+    await expect(page.locator('#eva-target')).toBeVisible({ timeout: 40000 });
+    await expect(page.locator('.mm-walk-wait')).toBeHidden({ timeout: 40000 });
+    await expect(cv).toHaveAttribute('tabindex', '0');
+    await expect(plan).toBeFocused();
+    await expect(cv).toBeVisible();
+  });
+
+  test('rotating the surface fits the camera and repaints even when the walk is paused', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(String(e)));
+    const cv = await surface(page);
+    // Observe the projection actually passed to Three. Matching the CSS box
+    // alone would let a stretched or empty frame pass after rotation.
+    await cv.evaluate(el => {
+      const rec = (window as any).__glRecord(el);
+      const previous = rec.scene.onBeforeRender;
+      rec.scene.onBeforeRender = function (...args: any[]) {
+        previous.apply(this, args);
+        const camera = args[2];
+        if (!camera?.isPerspectiveCamera) return;
+        const m = camera.projectionMatrix.elements;
+        rec.paintedAspect = m[5] / m[0];
+      };
+    });
+    const rotate = async (width: number, height: number) => {
+      await cv.evaluate(el => { (window as any).__glRecord(el).paintedAspect = null; });
+      await page.setViewportSize({ width, height });
+      await page.locator('#wrap').evaluate(el => { el.style.width = '100%'; });
+      await expect.poll(() => cv.evaluate(el => {
+        const canvas = el as HTMLCanvasElement;
+        const frame = canvas.parentElement!;
+        const w = frame.clientWidth, h = frame.clientHeight;
+        const ratio = Math.min(window.devicePixelRatio, 2);
+        const aspect = (window as any).__glRecord(canvas).paintedAspect;
+        return w > 200 && h > 200 && w <= window.innerWidth &&
+          canvas.clientWidth === w && canvas.clientHeight === h &&
+          canvas.width === Math.floor(w * ratio) && canvas.height === Math.floor(h * ratio) &&
+          Math.abs(aspect - w / h) < 0.0001;
+      }), { timeout: 30000 }).toBe(true);
+    };
+    await rotate(360, 766);
+    const pause = page.locator('[data-mm-walk-pause]');
+    await pause.press('Enter');
+    await expect(page.locator('.mm-walk-hold')).toBeVisible();
+    const suit = () => page.locator('#eva-o2, #eva-steps').allTextContents();
+    const held = await suit();
+    expect(held).toHaveLength(2);
+    await rotate(820, 600);
+    expect(await suit()).toEqual(held);
+    await pause.press('Enter');
+    await expect(cv).toBeFocused();
+    await expect(page.locator('#eva-target')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 
   test('stars come out only once the sunlit ground leaves the view', async ({ page }) => {
     const cv = await surface(page);

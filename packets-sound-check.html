@@ -220,17 +220,18 @@
         <legend>How will you run this check?</legend>
         <label class="sc-radio">
           <input type="radio" name="sc-mode" value="adult" checked>
-          <span><strong>Adult-led (2.5-second rule)</strong> — Play the recorded prompt (or read it aloud yourself) and tap <em>Quick (&lt; 2.5 s)</em>, <em>Slow (2.5+ s)</em>, or <em>Missed</em>. The timer starts when the voice stops or when you press <em>Start timer</em>.</span>
+          <span><strong>Adult-led</strong> · Keep the screen with you. Play or read each prompt. Mark the spoken answer as Quick (under 2.5 seconds), Slow (2.5 seconds or more) or Missed.</span>
         </label>
         <label class="qr-check-opt sc-autoplay-setup" id="sc-autoplay-setup-wrap">
           <input type="checkbox" id="sc-autoplay-setup" checked>
-          <span>Play prompt voice automatically in Adult-led mode (standardized speech sounds; starts the 2.5-second timer right when the voice finishes)</span>
+          <span>Play each prompt automatically. The timer starts when the recording ends. If you read it yourself, press Start timer when you finish.</span>
         </label>
         <label class="sc-radio">
           <input type="radio" name="sc-mode" value="student">
-          <span><strong>Student 4-choice mode</strong> — The student hears the prompt (recorded ahead of time: the words in a machine voice, the speech sounds as recorded sounds; if a recording cannot play, a voice built into the device says it, and with none an adult reads it aloud) and taps one of four large choices, each with a button to hear it. A tap within 2.5 seconds of the end of the spoken prompt counts as quick (2.5 seconds from when the question appears, if the device could not say it).</span>
+          <span><strong>Student 4-choice mode</strong> · The student listens, then taps one of four choices. Each choice has its own audio button when recordings are available.</span>
         </label>
       </fieldset>
+      <p class="hint" id="sc-student-timing" hidden>A correct tap within 2.5 seconds of the prompt ending counts as quick. If no sound plays, read the prompt aloud. Timing then starts when the question appears.</p>
       <div class="field sc-lang-field">
         <label for="sc-lang">Home-language directions (optional)</label>
         <select id="sc-lang">
@@ -271,9 +272,10 @@
           <span>Include "Made free with AlloFlow &middot; alloflow.dev" footer</span>
         </label>
       </div>
+      <p class="sc-file-role" id="sc-file-role">Adult-led check. Keep this screen and file with you. They show the expected answers.</p>
       <p class="actions">
-        <button type="button" class="btn btn-primary" id="sc-begin">Start check</button>
-        <button type="button" class="btn" id="sc-save-offline">Save offline check file (.html)</button>
+        <button type="button" class="btn btn-primary" id="sc-begin" aria-describedby="sc-file-role">Start adult-led check</button>
+        <button type="button" class="btn" id="sc-save-offline" aria-describedby="sc-file-role">Save adult-led file (.html)</button>
         <button type="button" class="btn btn-text" id="sc-open-btn">Open a file I made</button>
         <input type="file" id="sc-open-file" accept=".html,text/html" aria-label="Reopen a saved Sound Skills Check HTML file" hidden>
       </p>
@@ -282,7 +284,7 @@
       <details class="batch" id="sc-batch-box">
         <summary>Make a class batch (.zip) — auto-rotate Forms A, B, and C</summary>
         <div class="batch-body">
-          <p class="hint">Create one ready-to-open offline .html check per student with their code name pre-filled, plus a <code>Teacher-Form-Key.csv</code> roster showing which form each student received.</p>
+          <p class="hint">Each file includes one student's code name. Keep the ZIP and the <code>Teacher-Form-Key.csv</code> roster with you.</p>
           <div class="field">
             <label for="sc-batch-names">Student code names (one per line, up to 40)</label>
             <textarea id="sc-batch-names" rows="5" placeholder="Amber Fox&#10;Cobalt Otter&#10;Dawn Heron"></textarea>
@@ -291,8 +293,9 @@
             <input type="checkbox" id="sc-batch-rotate" checked>
             <span>Auto-rotate Forms A, B, and C across students so neighboring desks get different items</span>
           </label>
+          <p class="sc-file-role" id="sc-batch-role">Use these files yourself. They include the expected answers.</p>
           <div class="batch-row">
-            <button type="button" class="btn btn-primary" id="sc-batch-zip">Download class batch (.zip)</button>
+            <button type="button" class="btn btn-primary" id="sc-batch-zip" aria-describedby="sc-batch-role">Download adult-led checks (.zip)</button>
             <span id="sc-batch-status" class="hint" role="status"></span>
           </div>
         </div>
@@ -307,22 +310,23 @@
       </div>
       <p id="sc-bi-run" class="sc-bi-note" hidden></p>
       <div class="sc-prompt-card">
+        <p id="sc-prompt-label" class="sc-prompt-label" hidden>Adult only · Play or read this prompt</p>
         <p id="sc-prompt-text" class="sc-prompt"></p>
         <p id="sc-answer-hint" class="sc-expected" hidden></p>
         <p id="sc-run-note" class="hint" role="status" hidden></p>
+        <span id="sc-timer" class="sc-timer" aria-live="off">0.0 s</span>
+        <div id="sc-adult-controls" class="sc-adult-row">
+          <button type="button" class="btn btn-primary" id="sc-btn-quick">Quick (&lt; 2.5 s) [1]</button>
+          <button type="button" class="btn" id="sc-btn-slow">Slow (2.5+ s) [2]</button>
+          <button type="button" class="btn" id="sc-btn-missed">Missed [3]</button>
+        </div>
         <p class="sc-prompt-tools">
           <button type="button" class="btn btn-small" id="sc-speak">Read prompt aloud (R)</button>
           <button type="button" class="btn btn-small" id="sc-slow" aria-pressed="false">0.75× Slower</button>
           <button type="button" class="btn btn-small" id="sc-autoplay" aria-pressed="true">Auto-play voice: On</button>
           <button type="button" class="btn btn-small" id="sc-timer-toggle" aria-pressed="false">Start timer (T)</button>
           <button type="button" class="btn btn-small" id="sc-timer-reset">Restart timer</button>
-          <span id="sc-timer" class="sc-timer" aria-live="off">0.0 s</span>
         </p>
-      </div>
-      <div id="sc-adult-controls" class="sc-adult-row">
-        <button type="button" class="btn btn-primary" id="sc-btn-quick">Quick (&lt; 2.5 s) [1]</button>
-        <button type="button" class="btn" id="sc-btn-slow">Slow (2.5+ s) [2]</button>
-        <button type="button" class="btn" id="sc-btn-missed">Missed [3]</button>
       </div>
       <div id="sc-student-choices" class="sc-choices" role="group" aria-label="Answer choices" hidden></div>
       <p class="sc-run-foot">

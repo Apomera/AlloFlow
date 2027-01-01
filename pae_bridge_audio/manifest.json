@@ -1266,7 +1266,7 @@
       "file": "ch-hiset-032.mp3",
       "lang": "en",
       "category": "challenge",
-      "core": 1,
+      "core": 0,
       "text": "Choose the sentence that demonstrates correct subject-verb agreement.",
       "bytes": 18048,
       "sha256": "146b838d7ed9dea7da49f42139c48cb93e1413530eb86f9117203ad2cbb66cab"
@@ -1275,7 +1275,7 @@
       "file": "ch-hiset-028.mp3",
       "lang": "en",
       "category": "challenge",
-      "core": 1,
+      "core": 0,
       "text": "Which sentence maintains strict parallel structure in an apprentice technician job description?",
       "bytes": 23136,
       "sha256": "54647ea02cc22c386ed98eb7c08f47b928b9df298ad5a17e903404d19ef0b364"
@@ -1284,7 +1284,7 @@
       "file": "ch-hiset-035.mp3",
       "lang": "en",
       "category": "challenge",
-      "core": 1,
+      "core": 0,
       "text": "Which sentence uses commas correctly around a nonrestrictive appositive phrase?",
       "bytes": 19968,
       "sha256": "88b98fda0d8926917ee5642611c0471ea73169e3b54d1e9598f13af25541f276"
@@ -1293,7 +1293,7 @@
       "file": "ch-hiset-047.mp3",
       "lang": "en",
       "category": "challenge",
-      "core": 1,
+      "core": 0,
       "text": "Solve the linear equation for x: 3(2x - 5) + 4 = 2x + 9.",
       "bytes": 30336,
       "sha256": "d6520bf7288a6242beeacc8e43f50f30b9c646ae1f343fe11261c6cdd5d8684d"
@@ -1302,7 +1302,7 @@
       "file": "ch-hiset-018.mp3",
       "lang": "en",
       "category": "challenge",
-      "core": 1,
+      "core": 0,
       "text": "Read the employer tuition-reimbursement memo: \"Employees who have completed at least six months of regular employment may receive up to $1,500 per calendar year for job-related adult education or college courses if they submit a pre-approval form at least 14 days before class starts and earn a final grade of C or higher.\" Which employee qualifies for reimbursement?",
       "bytes": 98016,
       "sha256": "83dec72293b7c266f1ef3e07255e334a5777c5e70764c5e5ce2dfde67cb1e5d7"
@@ -1311,7 +1311,7 @@
       "file": "ch-hiset-043.mp3",
       "lang": "en",
       "category": "challenge",
-      "core": 1,
+      "core": 0,
       "text": "A masonry crew mixes gravel, sand, and cement in a 4:2:1 ratio by weight. How many pounds of sand are needed to prepare 210 pounds of total dry mix?",
       "bytes": 47328,
       "sha256": "f039d12c2263584b3fe4f4cd49eeb707475f373f93bee551094c30b105f0247e"
@@ -1320,7 +1320,7 @@
       "file": "ch-hiset-068.mp3",
       "lang": "en",
       "category": "challenge",
-      "core": 1,
+      "core": 0,
       "text": "After a healthy adult eats a bowl of oatmeal and fruit, blood glucose rises above normal baseline. How does the endocrine system restore blood-glucose homeostasis?",
       "bytes": 41856,
       "sha256": "7ccd61a5b30784e44e1f01d1a298b3502917656f43c21c835478d9cdf7d620b4"
@@ -1329,7 +1329,7 @@
       "file": "ch-hiset-087.mp3",
       "lang": "en",
       "category": "challenge",
-      "core": 1,
+      "core": 0,
       "text": "Under the U.S. Constitution, which pair correctly matches a power reserved to the states with a power expressly granted to Congress?",
       "bytes": 32448,
       "sha256": "ff7ce54f5300ee307a4a1fdb8dad0ab1c5973b0b95c1d04363016fcd4b8910a9"
@@ -1338,7 +1338,7 @@
       "file": "ch-hiset-091.mp3",
       "lang": "en",
       "category": "challenge",
-      "core": 1,
+      "core": 0,
       "text": "Ratified in 1868 during Reconstruction, how did the Fourteenth Amendment fundamentally reshape constitutional rights in the United States?",
       "bytes": 35328,
       "sha256": "abdbe1ce014c64a227467620a0d6ca63de3ffb9c542ee867497a7d29eb93cd27"
@@ -1347,7 +1347,7 @@
       "file": "ch-hiset-086.mp3",
       "lang": "en",
       "category": "challenge",
-      "core": 1,
+      "core": 0,
       "text": "Suppose both chambers of the U.S. Congress pass a federal bridge-repair bill, and the President vetoes it due to spending concerns. Under the U.S. Constitution, how can Congress enact the bill into law despite the veto?",
       "bytes": 52608,
       "sha256": "7b19ee8c3f4617ef3438463ead23fa3f0be3cbb4836332666cdd25495381f8cf"
@@ -1356,10 +1356,37 @@
       "file": "ch-hiset-088.mp3",
       "lang": "en",
       "category": "challenge",
-      "core": 1,
+      "core": 0,
       "text": "Which U.S. constitutional amendment specifically protects residents from unreasonable government searches and seizures by generally requiring warrants supported by probable cause?",
       "bytes": 40128,
       "sha256": "3e57f3676cd07c66c6c3e0b3347190ca433c866fb78683a4e5807092baf891c2"
+    },
+    "ch-sign-school": {
+      "file": "ch-sign-school.mp3",
+      "lang": "en",
+      "category": "challenge",
+      "core": 0,
+      "text": "What is Maine's standard school zone speed limit when children are present or school zone lights are flashing?",
+      "bytes": 26304,
+      "sha256": "eff6c0591e481b9b8ab6c82ae1c8e48ac024f67c0a6ab2e3b18aa68282eca500"
+    },
+    "ch-sign-yield": {
+      "file": "ch-sign-yield.mp3",
+      "lang": "en",
+      "category": "challenge",
+      "core": 0,
+      "text": "What is the unique shape and required driver action for a YIELD sign?",
+      "bytes": 19968,
+      "sha256": "e4ea81bc1f3208e30cd1c020d6ebb4feefd29964e4ac1a173a305d13c618fb32"
+    },
+    "ch-sign-speed-35": {
+      "file": "ch-sign-speed-35.mp3",
+      "lang": "en",
+      "category": "challenge",
+      "core": 0,
+      "text": "It is snowing heavily on a Portland road posted SPEED LIMIT 35. What does Maine's Basic Speed Law require?",
+      "bytes": 27936,
+      "sha256": "1435d1ce2982b18f269f056cd05bb6d4f593433db9432af614d4d8435fbd5223"
     },
     "ch-sign-stop": {
       "file": "ch-sign-stop.mp3",
@@ -1378,33 +1405,6 @@
       "text": "A vehicle in the lane next to you stops at a marked pedestrian crosswalk ahead. What must you do under Maine law?",
       "bytes": 29184,
       "sha256": "234c558342c3bc74633fb89e218bc14fa12f2c6babc88279e71ff69068e1e2e3"
-    },
-    "ch-sign-school": {
-      "file": "ch-sign-school.mp3",
-      "lang": "en",
-      "category": "challenge",
-      "core": 1,
-      "text": "What is Maine's standard school zone speed limit when children are present or school zone lights are flashing?",
-      "bytes": 26304,
-      "sha256": "eff6c0591e481b9b8ab6c82ae1c8e48ac024f67c0a6ab2e3b18aa68282eca500"
-    },
-    "ch-sign-yield": {
-      "file": "ch-sign-yield.mp3",
-      "lang": "en",
-      "category": "challenge",
-      "core": 1,
-      "text": "What is the unique shape and required driver action for a YIELD sign?",
-      "bytes": 19968,
-      "sha256": "e4ea81bc1f3208e30cd1c020d6ebb4feefd29964e4ac1a173a305d13c618fb32"
-    },
-    "ch-sign-speed-35": {
-      "file": "ch-sign-speed-35.mp3",
-      "lang": "en",
-      "category": "challenge",
-      "core": 1,
-      "text": "It is snowing heavily on a Portland road posted SPEED LIMIT 35. What does Maine's Basic Speed Law require?",
-      "bytes": 27936,
-      "sha256": "1435d1ce2982b18f269f056cd05bb6d4f593433db9432af614d4d8435fbd5223"
     },
     "ch-sign-one-way": {
       "file": "ch-sign-one-way.mp3",
@@ -21554,8 +21554,8 @@
       "category": "library-mcq-acc",
       "core": 0,
       "text": "Which expression is equivalent to (18a^5 b^2) / (6a^2 b^5) for nonzero a and b?",
-      "bytes": 41376,
-      "sha256": "45fde90faac21cd41c7994c4c2e13606cb258869cce3024f74f987cbb1c7fe05"
+      "bytes": 41133,
+      "sha256": "ca651a9bc6d828e01661eeb4b8cc25c95acfeb91a69182c23ee807551f954818"
     },
     "mcq-acc-073": {
       "file": "mcq-acc-073.mp3",
@@ -29125,6 +29125,4200 @@
       "text": "کپسول صبح را ساعت هفت می‌خورید. برچسب می‌گوید هشت ساعت تا نوبت بعدی صبر کنید. کپسول بعدی را چه ساعتی باید بخورید؟",
       "bytes": 35808,
       "sha256": "71da5926af929d46add39a0804889dcde068f23ab06b7897ec8e533aa797c235"
+    },
+    "story-efl1-metro-s1": {
+      "file": "story-efl1-metro-s1.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Amina wakes up early for her morning English class at Portland Adult Education.",
+      "bytes": 21696,
+      "sha256": "55d97b79e28e9a014f13855319269750842a9bc081bf05602d1315ca3a7359cd"
+    },
+    "story-efl1-metro-s2": {
+      "file": "story-efl1-metro-s2.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "She puts two one-dollar bills in her pocket for the exact bus fare.",
+      "bytes": 18144,
+      "sha256": "46aabb96c4b3b1afb467f0c493b791c7f0d6119dc1700c21006f9b95d28057f4"
+    },
+    "story-efl1-metro-s3": {
+      "file": "story-efl1-metro-s3.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "At eight o clock, she walks to the METRO stop on Congress Street.",
+      "bytes": 17376,
+      "sha256": "b0c2125c36b8dea5fbc9cea2571c3fb7a7d615dc897d7b3ad50692c70740ac41"
+    },
+    "story-efl1-metro-s4": {
+      "file": "story-efl1-metro-s4.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Route One arrives on time, and Amina pays at the front farebox.",
+      "bytes": 17664,
+      "sha256": "f51f85e5fe2b4e593aa691c8de24645a35d21b69299e005eb2236bbe28b07aa8"
+    },
+    "story-efl1-metro-s5": {
+      "file": "story-efl1-metro-s5.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "She pulls the yellow cord one block before India Street to signal the driver.",
+      "bytes": 21888,
+      "sha256": "eb387ad6cc862bce18bae2b1f572dc7bae2d521936c94af8613053a86ca34899"
+    },
+    "story-efl1-metro-s6": {
+      "file": "story-efl1-metro-s6.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "After a short two-minute walk to Locust Street, Amina arrives with a smile.",
+      "bytes": 21408,
+      "sha256": "8908d00e02d5aa76c1e0594269f70bf30462f8757bdbd0ab4be896725c7b1dc5"
+    },
+    "story-efl1-clinic-s1": {
+      "file": "story-efl1-clinic-s1.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "David has a doctor appointment at two o clock on Tuesday afternoon.",
+      "bytes": 18624,
+      "sha256": "57890f051d26fbfa11ed2d3c4d7044341382fbe12d675dae373f597a89b71f7b"
+    },
+    "story-efl1-clinic-s2": {
+      "file": "story-efl1-clinic-s2.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "His reminder card asks him to arrive fifteen minutes early for check-in.",
+      "bytes": 17088,
+      "sha256": "7cf323b66fa963a9c06ba6d7f85e24068f8aff6d159c999263df394fd159fc27"
+    },
+    "story-efl1-clinic-s3": {
+      "file": "story-efl1-clinic-s3.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "David brings his photo ID, his MaineCare card, and his medicine bottles.",
+      "bytes": 19968,
+      "sha256": "91252801cc601263179fbe68e61c47854645ab6fc4f9c675cb3932f577e1aa9e"
+    },
+    "story-efl1-clinic-s4": {
+      "file": "story-efl1-clinic-s4.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "At the front desk, he gives his full name and date of birth.",
+      "bytes": 15168,
+      "sha256": "8b39cd98e8574d9b3d504cafef84183e9ba300c258cb0fb2be0ea665a0b48894"
+    },
+    "story-efl1-clinic-s5": {
+      "file": "story-efl1-clinic-s5.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "He politely asks the receptionist if his free Portuguese interpreter is ready.",
+      "bytes": 20256,
+      "sha256": "74cb3b4ac9bf6d8b180957146a08a68ae3624b35f081a95f1142e0650783d7cf"
+    },
+    "story-efl1-clinic-s6": {
+      "file": "story-efl1-clinic-s6.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Five minutes later, the nurse calls David and the interpreter into the exam room.",
+      "bytes": 19776,
+      "sha256": "b9e77083c66bd32e98d41af51de585b3e81b3ddef1ece8c93142e7129396c37d"
+    },
+    "story-efl1-grocery-s1": {
+      "file": "story-efl1-grocery-s1.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Nadia walks to the neighborhood grocery store with two reusable bags.",
+      "bytes": 19104,
+      "sha256": "ed7ba4d2b0bec9278730d865f776f970edae8c8f68e70114703106953d644ed9"
+    },
+    "story-efl1-grocery-s2": {
+      "file": "story-efl1-grocery-s2.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "She checks the shelf tags to compare the price per pound of rice.",
+      "bytes": 15936,
+      "sha256": "c96fcc03b0b0901d97f3218f77322bd270a8ad3b9467d06940e29c95eaa43bf6"
+    },
+    "story-efl1-grocery-s3": {
+      "file": "story-efl1-grocery-s3.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "A five-pound bag costs seven dollars, and a ten-pound bag costs twelve dollars.",
+      "bytes": 24096,
+      "sha256": "d146775f469cf0c27f25f7f83a788e70a29fce791bfc16bedf15c19f10cbb873"
+    },
+    "story-efl1-grocery-s4": {
+      "file": "story-efl1-grocery-s4.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Nadia picks the larger bag because each pound costs less money.",
+      "bytes": 20256,
+      "sha256": "cf2cffa907a81074eabe897c5ce96e956f1e33d0d1cc9c553ebf16f0f2085796"
+    },
+    "story-efl1-grocery-s5": {
+      "file": "story-efl1-grocery-s5.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "At checkout, she pays with a twenty-dollar bill and counts her eight dollars in change.",
+      "bytes": 22176,
+      "sha256": "191270f3ab415e1702c17d652135ed72c730ac106dc1b9ede8a2f5a95fe2752b"
+    },
+    "story-efl1-grocery-s6": {
+      "file": "story-efl1-grocery-s6.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "She puts her paper receipt inside her wallet before walking home.",
+      "bytes": 16416,
+      "sha256": "eef6986714008b5f55f4b3aa8513ace4a651535f6c80216817ee9d60a342093b"
+    },
+    "story-efl2-school-s1": {
+      "file": "story-efl2-school-s1.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Heavy snow falls across Portland overnight, and Carlos checks his phone at six in the morning.",
+      "bytes": 24576,
+      "sha256": "119f6f7d74e1920f79d490cdc6bb2855eaf9fe09790bbd075f0af490c668f430"
+    },
+    "story-efl2-school-s2": {
+      "file": "story-efl2-school-s2.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "A text alert from Portland Public Schools announces a two-hour delay for all elementary grades.",
+      "bytes": 24768,
+      "sha256": "17612515f3adea007522df7045e1b98ab39fb320744fb21940642f1697359ef9"
+    },
+    "story-efl2-school-s3": {
+      "file": "story-efl2-school-s3.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Normally, his fourth-grade daughter catches the yellow school bus at seven twenty-five.",
+      "bytes": 21888,
+      "sha256": "96d10b5bc65359c650a2bed5748cc8d32907f06e43803fa28eb7d47dc9479a48"
+    },
+    "story-efl2-school-s4": {
+      "file": "story-efl2-school-s4.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Because of the winter delay, morning bus pickup shifts two hours later to nine twenty-five.",
+      "bytes": 23904,
+      "sha256": "dcafefee8a0c399b63b04b838048709f8bf372569d6195c98ca29ec45b43e7a4"
+    },
+    "story-efl2-school-s5": {
+      "file": "story-efl2-school-s5.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "The alert reminds families that afternoon dismissal still stays at the regular two-forty time.",
+      "bytes": 22464,
+      "sha256": "371a8dd2e3f9f300a3009c261f4b573cf83a6c6c7258a4775f0c5f48703ade98"
+    },
+    "story-efl2-school-s6": {
+      "file": "story-efl2-school-s6.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Carlos texts his supervisor to explain he will arrive after the bus picks up his daughter.",
+      "bytes": 20736,
+      "sha256": "26435f616ebef455927e2ebd4348070985b30b03e60c3a6835c5fed16bc2adf4"
+    },
+    "story-efl2-shift-s1": {
+      "file": "story-efl2-shift-s1.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Fatima works in dining services at a senior living home near the waterfront.",
+      "bytes": 19104,
+      "sha256": "31462bdb589dbaeb807d8d0a239b11a4a81a1e29d73bf7928e2148c864f2fbb3"
+    },
+    "story-efl2-shift-s2": {
+      "file": "story-efl2-shift-s2.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Next Friday she has a family dentist visit, so she asks her coworker Sam to trade shifts.",
+      "bytes": 22848,
+      "sha256": "97403dcdd6a8dfa68f36001217dd22786512d716c33cf0efbe6ec9da7f07127d"
+    },
+    "story-efl2-shift-s3": {
+      "file": "story-efl2-shift-s3.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "The staff handbook states that both workers must sign a written shift-swap form.",
+      "bytes": 21888,
+      "sha256": "4e466c3bd4ab98cd391bc1624c8c755d2d76d99c321e42310a3961b8765e3508"
+    },
+    "story-efl2-shift-s4": {
+      "file": "story-efl2-shift-s4.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "They need to turn in the signed form at least forty-eight hours before the Friday shift.",
+      "bytes": 19296,
+      "sha256": "c2673eea363788ca98987fd48e7203e1edfce555b3f7e909a4df938449b287db"
+    },
+    "story-efl2-shift-s5": {
+      "file": "story-efl2-shift-s5.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "On Tuesday afternoon, Fatima and Sam sign the paper and hand it to their manager Marcus.",
+      "bytes": 23136,
+      "sha256": "70399a371ef3abdf6993e481ffb8678d2aed9612c66a4b73a1b8a80686a61572"
+    },
+    "story-efl2-shift-s6": {
+      "file": "story-efl2-shift-s6.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Once Marcus approves and posts the updated schedule, Fatima knows her Friday is covered.",
+      "bytes": 23808,
+      "sha256": "c398c478542b1c91df4859c951bba7346e238f2f5741d6ecce6424dcc7e81868"
+    },
+    "story-efl2-library-s1": {
+      "file": "story-efl2-library-s1.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Jean wants a quiet place to practice English and borrow a laptop after work.",
+      "bytes": 20928,
+      "sha256": "d34bbffba1c83fffb44fec0f76410162f27c93f3d1d65ec332151cf5e4b1e884"
+    },
+    "story-efl2-library-s2": {
+      "file": "story-efl2-library-s2.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "He visits the Portland Public Library at Five Monument Square on a sunny Wednesday.",
+      "bytes": 21024,
+      "sha256": "1a8ec6e0057e5f9b1dc882f64b21abf993cb6c6dd2f27d440db6eed269d58b51"
+    },
+    "story-efl2-library-s3": {
+      "file": "story-efl2-library-s3.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "A friendly librarian explains that library cards are free for anyone who lives or works in Portland.",
+      "bytes": 23808,
+      "sha256": "9fc7b886699ebe9cf09df1358d1f1a279d6677474bcf55b53b730cfd10e3df0c"
+    },
+    "story-efl2-library-s4": {
+      "file": "story-efl2-library-s4.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Jean shows his state photo ID and a recent electric bill displaying his local address.",
+      "bytes": 26784,
+      "sha256": "34e24c1daf4a9fd1c23790f9af1d0493b1ad09603a7679f2252d469340995d8a"
+    },
+    "story-efl2-library-s5": {
+      "file": "story-efl2-library-s5.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Within five minutes, the librarian hands Jean his new card and shows him the study tables.",
+      "bytes": 23904,
+      "sha256": "df7e1973e0ff12ad46609569af048b626fdf35a45c131dc0f7c2307960c0852c"
+    },
+    "story-efl2-library-s6": {
+      "file": "story-efl2-library-s6.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Jean borrows an English grammar book and learns he can also borrow a free Wi-Fi hotspot.",
+      "bytes": 24096,
+      "sha256": "8375438176d1ff6b3dc364aa1687e1bee14cfb40eedaa905325c8703bba91f12"
+    },
+    "story-efl3-bmv-s1": {
+      "file": "story-efl3-bmv-s1.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Marie works a second-shift warehouse job and wants a Maine driver license to shorten her winter commute.",
+      "bytes": 25056,
+      "sha256": "69028f898384e4bccabd07f1f12396202a606108862062a081b488676a9eb36f"
+    },
+    "story-efl3-bmv-s2": {
+      "file": "story-efl3-bmv-s2.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "For three weeks, she practices road signs and Maine traffic laws for twenty minutes each evening.",
+      "bytes": 27456,
+      "sha256": "dbadba3f337f9a39855473c742ffaf13b6fd99b42601fdaf522d0ce4d5e6bc7d"
+    },
+    "story-efl3-bmv-s3": {
+      "file": "story-efl3-bmv-s3.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "She learns that sign shapes matter in blowing snow: an octagon means stop, and a five-sided pentagon warns of a school zone.",
+      "bytes": 36384,
+      "sha256": "1740dc96c6f8e8aba92071d3765ff53c11078f733226b59062be9bc8024f6d36"
+    },
+    "story-efl3-bmv-s4": {
+      "file": "story-efl3-bmv-s4.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Marie also studies Maine’s winter Move-Over Law, which requires slowing down and changing lanes for stopped emergency vehicles.",
+      "bytes": 33024,
+      "sha256": "492e9e5c9a06248d71e19ad8d7a2d124c68ea4b514744b9cfc54a518a9ea211f"
+    },
+    "story-efl3-bmv-s5": {
+      "file": "story-efl3-bmv-s5.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "On exam morning, she brings her legal presence documents, proof of Maine residency, and her glasses for the vision screening.",
+      "bytes": 30144,
+      "sha256": "f7e02e404b4311ff38147ff2c0ece77b56045c701954191a3459f9985591520f"
+    },
+    "story-efl3-bmv-s6": {
+      "file": "story-efl3-bmv-s6.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "After passing the written permit exam, Marie schedules supervised practice drives with a licensed friend.",
+      "bytes": 25728,
+      "sha256": "f4aff2f1bfb4da61d14be778f6443ce637617471414cf126a186f8fa8c5079a3"
+    },
+    "story-efl3-lease-s1": {
+      "file": "story-efl3-lease-s1.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Before signing a twelve-month apartment lease in Portland, Hassan reads every page slowly with a housing counselor.",
+      "bytes": 28896,
+      "sha256": "b1369973c8879ac7f6e8d606a6a61cad53254582dbc18454f404529d78e06d86"
+    },
+    "story-efl3-lease-s2": {
+      "file": "story-efl3-lease-s2.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "The lease lists monthly rent of one thousand four hundred dollars due on the first of each month.",
+      "bytes": 24288,
+      "sha256": "14f1bbfe5526c8e48eb121050b56dbd25c91019f50419281ebe3a61bf68f14be"
+    },
+    "story-efl3-lease-s3": {
+      "file": "story-efl3-lease-s3.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "The counselor highlights Maine’s tenant protection: a landlord cannot charge a late fee until rent is at least fifteen days overdue.",
+      "bytes": 32736,
+      "sha256": "df2d3f327cbbccd21f6078616aed19c2bc6c1e800bd876682ac591aab02ebb0a"
+    },
+    "story-efl3-lease-s4": {
+      "file": "story-efl3-lease-s4.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Hassan also checks which utilities are included, noting that heat and water are covered while electricity is billed separately.",
+      "bytes": 30144,
+      "sha256": "36f4e3727c105481d45d228deb0324c7b382196e67a369de6cd72d732eda8907"
+    },
+    "story-efl3-lease-s5": {
+      "file": "story-efl3-lease-s5.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Before moving boxes inside, Hassan takes dated photos of small hallway paint scuffs so normal wear is documented.",
+      "bytes": 30624,
+      "sha256": "d8c1b64fd8e39140f52d1f80a03792eacf517b4f06a76cff6507cd6114c929c0"
+    },
+    "story-efl3-lease-s6": {
+      "file": "story-efl3-lease-s6.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Keeping copies of his signed lease and rent receipts gives Hassan peace of mind throughout the winter.",
+      "bytes": 23136,
+      "sha256": "15d03def7305e6ca3a112cb77a8641407a0c4e596c9dab02039aba07b46bf918"
+    },
+    "story-efl3-cna-s1": {
+      "file": "story-efl3-cna-s1.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Sofia dreamed of working in healthcare, so she enrolled in a Maine Certified Nursing Assistant class through Portland Adult Education.",
+      "bytes": 32736,
+      "sha256": "5412a4a3838dcbb34089547444f23c76542560ae60b540f59335bf4b1ce24af5"
+    },
+    "story-efl3-cna-s2": {
+      "file": "story-efl3-cna-s2.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "During the first lab week, her instructor emphasizes that thorough hand hygiene is the strongest way to stop germs from spreading.",
+      "bytes": 31104,
+      "sha256": "ac6bf9196fd9cfcdcdc7ea4b0067f6c778e9fea16288ee23987bd46f08d0569c"
+    },
+    "story-efl3-cna-s3": {
+      "file": "story-efl3-cna-s3.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Sofia practices locking wheelchair brakes and securing a gait belt snugly over clothing before assisting a classmate during a transfer drill.",
+      "bytes": 34464,
+      "sha256": "e46bb9db4a7598d8e973f04dada0bcdf3136ffecee5ae80232b765d59983f69d"
+    },
+    "story-efl3-cna-s4": {
+      "file": "story-efl3-cna-s4.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "She also learns to convert liquid ounces into milliliters by multiplying by thirty so fluid intake charts stay exact.",
+      "bytes": 29568,
+      "sha256": "8cc9d6cdce4667374a8c6fe6fea74f070f8a02d43083c83202e6f504b01e39a2"
+    },
+    "story-efl3-cna-s5": {
+      "file": "story-efl3-cna-s5.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Each clinical trainee must submit TB screening and background clearance at least ten business days before hospital rotations start.",
+      "bytes": 32064,
+      "sha256": "fc49fd56207b3c33c2937a65b1e6e6764d6a86752e7bf65117e8562ca9348c85"
+    },
+    "story-efl3-cna-s6": {
+      "file": "story-efl3-cna-s6.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "By organizing her paperwork early and practicing medical terms daily, Sofia feels confident heading into her first hospital shift.",
+      "bytes": 35136,
+      "sha256": "f3becbcbc58c31ed1d79bacf1f97ab29fd57f2ec1b0c057bf5041c46b5a6e6d1"
+    },
+    "story-efl4-hiset-s1": {
+      "file": "story-efl4-hiset-s1.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "After working full time in hospitality for four years, Devon decided to finish his high school equivalency credential through the HiSET exam.",
+      "bytes": 33888,
+      "sha256": "fdca924a305755881c2ba429cd56e6025d8d3b05d5da990a480989ee00a6c625"
+    },
+    "story-efl4-hiset-s2": {
+      "file": "story-efl4-hiset-s2.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Because he had forty minutes free on weekday evenings, his teacher helped him design a focused study routine instead of cramming on weekends.",
+      "bytes": 33504,
+      "sha256": "75222073b7e44a5f38ffed3201cf6a21519ac7a16d371e9b4aa345879bc57057"
+    },
+    "story-efl4-hiset-s3": {
+      "file": "story-efl4-hiset-s3.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "First, Devon took a short diagnostic check to pinpoint which subtests—especially Algebra and Writing mechanics—needed the most review.",
+      "bytes": 33888,
+      "sha256": "421a1d9c44f2bdc2bf8841e20943015b79e15b94cfb5b830d8150f4d6d291002"
+    },
+    "story-efl4-hiset-s4": {
+      "file": "story-efl4-hiset-s4.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Each study session followed a clear rhythm: review one short domain lesson, work five targeted questions, and read every answer explanation carefully.",
+      "bytes": 40416,
+      "sha256": "a99bdcb1a3db0c203524ce4623ea47aa3cc5ec7cd13eb9da20723eae84e4e215"
+    },
+    "story-efl4-hiset-s5": {
+      "file": "story-efl4-hiset-s5.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Whenever Devon missed a math problem with high confidence, he revisited it two days later until he could explain each step aloud.",
+      "bytes": 33216,
+      "sha256": "ae23436447319da1165f7e8b9ef0c48bbfeeac7eb2dbdb189e2cd5ce20eb1855"
+    },
+    "story-efl4-hiset-s6": {
+      "file": "story-efl4-hiset-s6.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Within two months, steady twenty-minute sessions raised his practice accuracy above eighty percent and prepared him to book his first official subtest.",
+      "bytes": 39168,
+      "sha256": "9a722ef56de60d576cc5161c7e82e6bf90cfecc99da56e192e259c05a3cca43d"
+    },
+    "story-efl4-citizenship-s1": {
+      "file": "story-efl4-citizenship-s1.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "After five years as a lawful permanent resident in Maine, Layla scheduled her naturalization interview to become a U.S. citizen.",
+      "bytes": 34464,
+      "sha256": "4747be84daeef724686b2a0e4d6f5839349559738d12949b3dc34dded13e7952"
+    },
+    "story-efl4-citizenship-s2": {
+      "file": "story-efl4-citizenship-s2.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "To build speaking confidence, she practiced ten oral civics questions each morning while listening to studio audio recordings.",
+      "bytes": 30144,
+      "sha256": "af28d4cefc302845306b3066a96eb995d28a4f4e3be879e8d585c7c14ccfd9e6"
+    },
+    "story-efl4-citizenship-s3": {
+      "file": "story-efl4-citizenship-s3.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "She grouped related topics together—connecting the Constitution, the three federal branches, and checks and balances—instead of memorizing scattered facts.",
+      "bytes": 40704,
+      "sha256": "4403c7c69c8f3b7b9aa451d1cfe8f855fa8d510c2edc0570d1aeec8dc2947f45"
+    },
+    "story-efl4-citizenship-s4": {
+      "file": "story-efl4-citizenship-s4.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Layla also practiced reading short civics sentences aloud and writing dictated sentences cleanly using official USCIS vocabulary.",
+      "bytes": 37824,
+      "sha256": "c7b85d3fac671f6bebb844250c35f9a63dd991938f645143d8db7f9571133f98"
+    },
+    "story-efl4-citizenship-s5": {
+      "file": "story-efl4-citizenship-s5.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "During mock interviews with a volunteer tutor, she learned she may politely ask an officer to repeat or slow down any question.",
+      "bytes": 33984,
+      "sha256": "f2dc54b9fc0735721966107e5148b422284a876ea1f718dea19716d38a1eefc8"
+    },
+    "story-efl4-citizenship-s6": {
+      "file": "story-efl4-citizenship-s6.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Walking into the appointment with organized documents and calm listening habits helped Layla answer every section clearly.",
+      "bytes": 30144,
+      "sha256": "2b417b852da52df802bfd38bfc486377e3873f2d9eaa59f7781f586657af67b0"
+    },
+    "story-efl4-workforce-s1": {
+      "file": "story-efl4-workforce-s1.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "When Jean-Luc wanted to move from dishwashing into a commercial driving career, an advisor told him about Maine workforce training vouchers.",
+      "bytes": 34464,
+      "sha256": "a9b26d9cfadf442677c136d698f25abee0c08d175bb0da360bf162adaaf3d7c4"
+    },
+    "story-efl4-workforce-s2": {
+      "file": "story-efl4-workforce-s2.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Approved funding can cover CDL Class B tuition, exam fees, and required safety gear for high-demand occupations across Maine.",
+      "bytes": 33888,
+      "sha256": "ce5cd29d77882723820cb918a986f67f6ed556a14b6bf70a214e1d51149bdd10"
+    },
+    "story-efl4-workforce-s3": {
+      "file": "story-efl4-workforce-s3.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "Before any tuition is authorized, applicants complete an intake assessment, attend an orientation session, and conduct two employer informational interviews.",
+      "bytes": 40416,
+      "sha256": "a03a710314c08466aefbc97b652150dce5fa53280fb1755129a056f4c5a58840"
+    },
+    "story-efl4-workforce-s4": {
+      "file": "story-efl4-workforce-s4.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "During his informational interviews with local transit and delivery supervisors, Jean-Luc asked about winter routes, shift schedules, and entry-level pay.",
+      "bytes": 41088,
+      "sha256": "dbe1be9cae95ebff43f62c18d6614e9f9c9523e0155e4920265faed4017805e6"
+    },
+    "story-efl4-workforce-s5": {
+      "file": "story-efl4-workforce-s5.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "His career coach emphasized one critical rule: vouchers pay the training school directly, so learners should wait for written authorization before paying out of pocket.",
+      "bytes": 42528,
+      "sha256": "f264e1d73337e6be7bf328845063ec57cc401bfc300d61aa7b60e85685a81b22"
+    },
+    "story-efl4-workforce-s6": {
+      "file": "story-efl4-workforce-s6.mp3",
+      "lang": "en",
+      "category": "library-read-along-sentence",
+      "core": 0,
+      "text": "By completing every prerequisite in order and tracking deadlines in a notebook, Jean-Luc secured approval without taking on personal debt.",
+      "bytes": 33984,
+      "sha256": "8c6aeef78cc3234d6b2e4c6e4adec6e3aafc77329d72ebc0936989ef8f2ae81a"
+    },
+    "pps-portal-1": {
+      "file": "pps-portal-1.mp3",
+      "lang": "en",
+      "category": "library-pps-portal",
+      "core": 0,
+      "text": "Check the Grades table above. Which class has a missing assignment you should ask your child about tonight? Grade 7 Mathematics shows 1 Missing assignment: the Fraction Word Problems Sheet due Oct 16.",
+      "bytes": 55296,
+      "sha256": "0c9d82dfb5a8334c6dfd5ed539f776ae49d7dc8c87292fbc98d3140fee772658"
+    },
+    "pps-portal-2": {
+      "file": "pps-portal-2.mp3",
+      "lang": "en",
+      "category": "library-pps-portal",
+      "core": 0,
+      "text": "Look at the Attendance log for Oct 16. What is the best next step when you see Absent (Unexcused)? Calling the school attendance line lets staff update an unexcused absence to excused when a child was sick or at an appointment.",
+      "bytes": 58368,
+      "sha256": "52cc715c7dd358302d2f932147dc2230187b708d2a4fe40037efc899ecdd5901"
+    },
+    "pps-portal-3": {
+      "file": "pps-portal-3.mp3",
+      "lang": "en",
+      "category": "library-pps-portal",
+      "core": 0,
+      "text": "You need to drop off an inhaler form and ask about a mild fever before school. Which phone number in School Info should you call? The School Info card lists the school nurse at (555) 010-2400 [Sample] for health questions and medication forms.",
+      "bytes": 68736,
+      "sha256": "090e0877b028ee8a5075de62233ec8f12c95f2278a0e7854985b024bddd4a433"
+    },
+    "pps-portal-4": {
+      "file": "pps-portal-4.mp3",
+      "lang": "en",
+      "category": "library-pps-portal",
+      "core": 0,
+      "text": "Look at the School Info card. When does Bus #14 drop students off after school? The bus route line lists Pickup 7:35 a.m. and Drop-off 2:55 p.m. for Bus #14.",
+      "bytes": 55584,
+      "sha256": "81d281ae59590ccac6c7d5557fa6439af49830637855ddf9cd22a72766d769a7"
+    },
+    "pps-portal-5": {
+      "file": "pps-portal-5.mp3",
+      "lang": "en",
+      "category": "library-pps-portal",
+      "core": 0,
+      "text": "A winter storm alert announces a 2-hour delay on a regular weekday. Based on Bus #14's 7:35 a.m. pickup, when should your child be at the bus stop, and what happens to dismissal? A 2-hour delay shifts morning bus pickup two hours later (7:35 a.m. to 9:35 a.m.), while afternoon dismissal stays on the normal schedule unless the district sends a separate early-release alert.",
+      "bytes": 95136,
+      "sha256": "7fa69bb91af4c4bb059acdcb62443e80bddab8c64902a617e424e6978b77ac0b"
+    },
+    "pps-portal-6": {
+      "file": "pps-portal-6.mp3",
+      "lang": "en",
+      "category": "library-pps-portal",
+      "core": 0,
+      "text": "Your middle schooler needs to check their Bus #14 stop or ask about a free Portland METRO youth bus pass for high school. Where should you look first? The School Info section lists the student's assigned bus route and main office weekday hours, where staff can confirm stops or share free METRO youth pass details.",
+      "bytes": 74304,
+      "sha256": "639cf485e84f9459db7195fb8ab8ab5d0914a44690f15081c4c125cb622cd713"
+    },
+    "pps-msg-1": {
+      "file": "pps-msg-1.mp3",
+      "lang": "en",
+      "category": "library-pps-msg",
+      "core": 0,
+      "text": "Google Classroom · Missing Math Assignment. Hello family, Sample Student missed the Fraction Word Problems Sheet on Oct 16 while out sick. It can be turned in by Friday for full credit. Free homework help meets Thursday from 2:30 to 3:30 p.m. in Room 204. — Mr. Chen (Sample) Model reply: Thank you, Mr. Chen. My child will attend Thursday help in Room 204 and turn in the sheet Friday.",
+      "bytes": 105888,
+      "sha256": "dff078f259d7b9c2f86865ef4f0ea024344bc55e39990175d1208b1135820362"
+    },
+    "pps-msg-2": {
+      "file": "pps-msg-2.mp3",
+      "lang": "en",
+      "category": "library-pps-msg",
+      "core": 0,
+      "text": "Parent-Teacher Conference & Free Interpreter. Fall conferences are next week! Please reply with a 15-minute time that works for you: Tuesday at 4:00 p.m. or Thursday at 5:30 p.m. Let me know if you would like a free interpreter in your home language. — Ms. Rivera (Sample) Model reply: Thursday at 5:30 p.m. works well after my shift. Could you please arrange a free interpreter in my home language?",
+      "bytes": 93888,
+      "sha256": "748a5c8816edcef53be2c45cc9558f130680404d5550c043b742de846fdf8e99"
+    },
+    "pps-msg-3": {
+      "file": "pps-msg-3.mp3",
+      "lang": "en",
+      "category": "library-pps-msg",
+      "core": 0,
+      "text": "Planned Clinic Visit & Late Arrival Note. Reminder from Casco Bay Sample Middle School: If your child has a morning medical appointment and will arrive late, please notify the attendance line or send a short message with the expected arrival time. Model reply: Sample Student has a 9:00 a.m. dental visit tomorrow and will check in at the office by 10:30 a.m.",
+      "bytes": 88128,
+      "sha256": "db2c8652194f87d55b31c05dc6eb04b70d94a77d678e20efd68a20d69cb4786e"
+    },
+    "pps-msg-4": {
+      "file": "pps-msg-4.mp3",
+      "lang": "en",
+      "category": "library-pps-msg",
+      "core": 0,
+      "text": "Free/Reduced Lunch Form & School Nurse Allergy Note. Hello family, Maine provides free school breakfast and lunch for all students, and returning the yearly Meal Benefit Form helps fund school programs. Please also message the school nurse if your child has a food allergy or needs an inhaler or epinephrine plan on file. — School Office (Sample) Model reply: We are returning the Meal Benefit Form this week, and I will call the school nurse at (555) 010-2400 [Sample] today to share the peanut allergy plan.",
+      "bytes": 131328,
+      "sha256": "a14a9d882dfc67a1534a35e6f55703b2917d8a84c001d78c68ef69a234effd55"
+    },
+    "pps-msg-5": {
+      "file": "pps-msg-5.mp3",
+      "lang": "en",
+      "category": "library-pps-msg",
+      "core": 0,
+      "text": "Spring Conference & Free Home-Language Interpreter Request. Hello family, I would like to share Sample Student's science progress and upcoming lab project at a brief conference next Wednesday. Would you prefer an in-person visit at 3:15 p.m. or a phone call at 5:00 p.m.? Please let me know which language interpreter to schedule at no cost. — Ms. Osei (Sample) Model reply: A phone call next Wednesday at 5:00 p.m. works well for me. Please schedule a free interpreter in my home language so we can discuss the science project.",
+      "bytes": 130944,
+      "sha256": "5b2c2b3d682621356a94aef2f0c537e891fea7c841c298b07aa9302ed8431eb6"
+    },
+    "pron-pair-01-a": {
+      "file": "pron-pair-01-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Sheep.",
+      "bytes": 4416,
+      "sha256": "679b8731d2a72dd2bbf56451f6b52fa9ff9c9b0fc298e2a119c4bf95ec6ace62"
+    },
+    "pron-pair-01-b": {
+      "file": "pron-pair-01-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Ship.",
+      "bytes": 4704,
+      "sha256": "7b8f50322f6ad0ecdf94d96bd224cef56904e4b97b6ebef2e18d7e3ecb8a67c0"
+    },
+    "pron-pair-02-a": {
+      "file": "pron-pair-02-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Leave.",
+      "bytes": 5088,
+      "sha256": "b3c2745c5985ddb65b77f5ae90437cfc1388951a312bba132b91c9f6d6644b19"
+    },
+    "pron-pair-02-b": {
+      "file": "pron-pair-02-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Live.",
+      "bytes": 5088,
+      "sha256": "3a4c439c055552becfdf8199cd025dc7e0f61728f314ca4d918c61f0221daaad"
+    },
+    "pron-pair-03-a": {
+      "file": "pron-pair-03-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Vest.",
+      "bytes": 4896,
+      "sha256": "ed39d7aaf61e48cc879882ce84fd59c7c2f47c0d58702469b9decb172da61449"
+    },
+    "pron-pair-03-b": {
+      "file": "pron-pair-03-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Best.",
+      "bytes": 4608,
+      "sha256": "1c22f146a7c097d4c8f8aecca268bf309e84e767c3b9107cb1a5a07886666ca3"
+    },
+    "pron-pair-04-a": {
+      "file": "pron-pair-04-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Vote.",
+      "bytes": 5184,
+      "sha256": "c791c68763752c89ffa612af085002c4b7a6ff4f5b587e765650e4eb66f1c88a"
+    },
+    "pron-pair-04-b": {
+      "file": "pron-pair-04-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Boat.",
+      "bytes": 4704,
+      "sha256": "e5662890e6e48647f59cf0b84a3924314ec6ff6d5318b3162c78ae327da52678"
+    },
+    "pron-pair-05-a": {
+      "file": "pron-pair-05-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Thank.",
+      "bytes": 4608,
+      "sha256": "be1bbf9af158d3abb7a5f48b575e8d129b8e45aba671222227e88f3ab5753b22"
+    },
+    "pron-pair-05-b": {
+      "file": "pron-pair-05-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Tank.",
+      "bytes": 4608,
+      "sha256": "f959fa811cf49a213a7d7b0f1f0cc523ef5af72921d88926ea0b0b27789f96b8"
+    },
+    "pron-pair-06-a": {
+      "file": "pron-pair-06-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "They.",
+      "bytes": 4896,
+      "sha256": "bdec18919977c8a8c35079fecf02b3204ac1ba5df7ae519a387f865322f2cf7b"
+    },
+    "pron-pair-06-b": {
+      "file": "pron-pair-06-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Day.",
+      "bytes": 4704,
+      "sha256": "583df3b50188667b015db63c0aa134fbbf49b4b9d89ebe8acd97d81878b4443c"
+    },
+    "pron-pair-07-a": {
+      "file": "pron-pair-07-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Light.",
+      "bytes": 4416,
+      "sha256": "45de6745147848b2951e30db4f29299739bb77c077f53c20d45f973a2d54875b"
+    },
+    "pron-pair-07-b": {
+      "file": "pron-pair-07-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Right.",
+      "bytes": 4608,
+      "sha256": "29e7bb5786771a9cea284bd57de847eacf640d560c1c688974e26ab4d271e5fb"
+    },
+    "pron-pair-08-a": {
+      "file": "pron-pair-08-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Glass.",
+      "bytes": 5376,
+      "sha256": "9ea4f56ac50e9711a6411b14c0429b747c03a289c17b45a6f9caf30f35c3550e"
+    },
+    "pron-pair-08-b": {
+      "file": "pron-pair-08-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Grass.",
+      "bytes": 5088,
+      "sha256": "01fc21524f25506bb6fe39d6be73f8a258695f7fcb921436bd13a19920f4ba39"
+    },
+    "pron-pair-09-a": {
+      "file": "pron-pair-09-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Pay.",
+      "bytes": 4128,
+      "sha256": "8d4c38dcb804de036b126000f50604085cb64a3ccb157ddda3b3810818635553"
+    },
+    "pron-pair-09-b": {
+      "file": "pron-pair-09-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Bay.",
+      "bytes": 4224,
+      "sha256": "d8630dcdaf98f57bf3ecdce4a3db0b7df69077bd1d6e4748b5f085f98c60424b"
+    },
+    "pron-pair-10-a": {
+      "file": "pron-pair-10-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Pack.",
+      "bytes": 4416,
+      "sha256": "4f35f731b22553d10e7b52e92a1f956f772fa2bde74fd14ba65acd351fa608e2"
+    },
+    "pron-pair-10-b": {
+      "file": "pron-pair-10-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Back.",
+      "bytes": 4704,
+      "sha256": "5954b96b274d575a80368b7e0a87111a3ba7ddd4009f79aff241c937fd08c1be"
+    },
+    "pron-pair-11-a": {
+      "file": "pron-pair-11-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Fan.",
+      "bytes": 4608,
+      "sha256": "7ca9f618b7a638d6323be3030bdaee50f012e36de2c1b7e99f6e3e14ef27e0bb"
+    },
+    "pron-pair-11-b": {
+      "file": "pron-pair-11-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Pan.",
+      "bytes": 4704,
+      "sha256": "ef5612e10ec056f83d241cfecc270d755b87e2090627c4f8190c7b36cc7bd250"
+    },
+    "pron-pair-12-a": {
+      "file": "pron-pair-12-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Coffee.",
+      "bytes": 4704,
+      "sha256": "9eb68a2cb74ce1cdae66de4e5c366d3e7d2fdac981e34008de5a82fcd9343e9d"
+    },
+    "pron-pair-12-b": {
+      "file": "pron-pair-12-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Copy.",
+      "bytes": 4608,
+      "sha256": "d703d9ba5af118bc795aea2ad580d2a1ff91c4ea35ffb60aca38e25d6f3e8ec1"
+    },
+    "pron-pair-13-a": {
+      "file": "pron-pair-13-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Share.",
+      "bytes": 4704,
+      "sha256": "38052b3783a877e16f366f413f906f1bfd12f8480dba6fffd2d953ae6a40f645"
+    },
+    "pron-pair-13-b": {
+      "file": "pron-pair-13-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Chair.",
+      "bytes": 4416,
+      "sha256": "c681d871c36568579948ba5323193e547dff4f88a2f6e2ad7059527ba8dc95cc"
+    },
+    "pron-pair-14-a": {
+      "file": "pron-pair-14-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Wash.",
+      "bytes": 4896,
+      "sha256": "cc1b03c409b91c81cf491835619ac4fe3836c8a8585b9b626a727b71bf00ced2"
+    },
+    "pron-pair-14-b": {
+      "file": "pron-pair-14-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Watch.",
+      "bytes": 5088,
+      "sha256": "829f215de4f961704ea653bc9d534000433df0cb02b64fa2a9d3a25903b4e36a"
+    },
+    "pron-pair-15-a": {
+      "file": "pron-pair-15-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Seat.",
+      "bytes": 4704,
+      "sha256": "405cea4446c6ac181269463f1d0bc42f9c5b9904827c469d0cf168a9e346a141"
+    },
+    "pron-pair-15-b": {
+      "file": "pron-pair-15-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Sheet.",
+      "bytes": 4128,
+      "sha256": "7c3126722f71fbca27ff17afba20955b9a8a0c4f132fae3d4bfec56ddd795aaa"
+    },
+    "pron-pair-16-a": {
+      "file": "pron-pair-16-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Sign.",
+      "bytes": 4608,
+      "sha256": "4219f482ab892ff25aee4cb2a0c2cba60131aa78405db5b09ea72acba6a0c8f2"
+    },
+    "pron-pair-16-b": {
+      "file": "pron-pair-16-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Shine.",
+      "bytes": 4608,
+      "sha256": "66f51ed65eece7c4c3a8f7eff0adfa285cc64d83dd62bf44a22a88089f0f70bd"
+    },
+    "pron-pair-17-a": {
+      "file": "pron-pair-17-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "A birthday present.",
+      "bytes": 7104,
+      "sha256": "5181ad88ae0e898e61a39e914b1cec6d723ddb382cd9b9150d9b7898a94d0d5d"
+    },
+    "pron-pair-17-b": {
+      "file": "pron-pair-17-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "To present a plan.",
+      "bytes": 7968,
+      "sha256": "eab9de64c6833301512e793b73ab0a15c4e569e06618e506eaf67fc0063b6a26"
+    },
+    "pron-pair-18-a": {
+      "file": "pron-pair-18-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Fourteen.",
+      "bytes": 4608,
+      "sha256": "931a1da04230ecaf49f71ea7f04195e6fbb53d5ee388aa4760fada3861e1af3e"
+    },
+    "pron-pair-18-b": {
+      "file": "pron-pair-18-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Forty.",
+      "bytes": 4224,
+      "sha256": "3415e636749cf40b551461ea170a21a09303c178ce4d5f24327837a79081be6f"
+    },
+    "pron-pair-19-a": {
+      "file": "pron-pair-19-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Worked.",
+      "bytes": 4896,
+      "sha256": "22d1477ab2d93d31eea235859fd473d64c7bf4602f2de9b6b10191fbbc6a979c"
+    },
+    "pron-pair-19-b": {
+      "file": "pron-pair-19-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Waited.",
+      "bytes": 4608,
+      "sha256": "efc9d927c152837af5f62ba13f72d787894ce2f3df7960d8da1f19b87057d76e"
+    },
+    "pron-pair-20-a": {
+      "file": "pron-pair-20-a.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Shifts.",
+      "bytes": 4608,
+      "sha256": "d955bd9859d3fb93ccdf307fa5376f53e81e689d16526b975034198d7c38f8c2"
+    },
+    "pron-pair-20-b": {
+      "file": "pron-pair-20-b.mp3",
+      "lang": "en",
+      "category": "library-pronunciation-word",
+      "core": 0,
+      "text": "Classes.",
+      "bytes": 5568,
+      "sha256": "0ae4db314bb57d6198d3007c4e8fa138c13a5c53a7f64a8d07d37f6e86856a2d"
+    },
+    "nmrc-q-nmrc-hc-01": {
+      "file": "nmrc-q-nmrc-hc-01.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "Tell me about yourself and why you want to work in healthcare here in Maine.",
+      "bytes": 17088,
+      "sha256": "eeb65103b70ad2c45605c63d03e508d530fb6951745fcb1f70c0b8cc2076fb95"
+    },
+    "nmrc-q-nmrc-hc-02": {
+      "file": "nmrc-q-nmrc-hc-02.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "How do you protect patient privacy and follow HIPAA rules during a busy shift?",
+      "bytes": 18528,
+      "sha256": "86207009325873ca6a0d17e319e20ad38657c351abe1b2dab4ea2516a9ad9438"
+    },
+    "nmrc-q-nmrc-hc-03": {
+      "file": "nmrc-q-nmrc-hc-03.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "Tell me about a time you helped a nervous, confused, or upset patient or resident.",
+      "bytes": 22656,
+      "sha256": "7d057a3f8a31509dc00484dc782cff9a8d03f507b006a7bf0ff8d8178b5ceacf"
+    },
+    "nmrc-q-nmrc-hc-04": {
+      "file": "nmrc-q-nmrc-hc-04.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "How do you prevent falls and keep transfers safe for both the patient and yourself?",
+      "bytes": 20736,
+      "sha256": "cb7440d8d4c583c14c1eb0323b87a18f699d4c595ae9ffa0ddfa95c52292a41e"
+    },
+    "nmrc-q-nmrc-hc-05": {
+      "file": "nmrc-q-nmrc-hc-05.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "What would you do if you noticed a sudden change in a patient's vital signs or behavior?",
+      "bytes": 20544,
+      "sha256": "8b8eeacaf12027c4a7162ecd519ee35587092c1420bb4f3f1f512551fa0687da"
+    },
+    "nmrc-q-nmrc-hc-06": {
+      "file": "nmrc-q-nmrc-hc-06.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "Healthcare runs 24/7 — how do you handle shift work, teamwork, and reliable attendance?",
+      "bytes": 26016,
+      "sha256": "e67e65b22d191f21ab133b71d4366e43b065d5d1c1a60810d03677a642154a59"
+    },
+    "nmrc-q-nmrc-hr-01": {
+      "file": "nmrc-q-nmrc-hr-01.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "Tell me about a time you gave great customer service during a very busy shift.",
+      "bytes": 20448,
+      "sha256": "668374823da1fd3c51247917b59c308cf8dc89653222e137c6dde4d2d9e7160c"
+    },
+    "nmrc-q-nmrc-hr-02": {
+      "file": "nmrc-q-nmrc-hr-02.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "How do you handle an unhappy guest or customer who disagrees with a policy?",
+      "bytes": 17184,
+      "sha256": "7486ab4477696609436d56e466a471a7299cb2f54827ebd363f676650f65504c"
+    },
+    "nmrc-q-nmrc-hr-03": {
+      "file": "nmrc-q-nmrc-hr-03.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "What do you do if a customer speaks quickly or asks for something you do not understand right away?",
+      "bytes": 25728,
+      "sha256": "85f6c44ff05a6216983c50ae936b137fbefb852804971602ae023aae883b5120"
+    },
+    "nmrc-q-nmrc-hr-04": {
+      "file": "nmrc-q-nmrc-hr-04.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "Tell me about a time you noticed a coworker falling behind and stepped in to help.",
+      "bytes": 18816,
+      "sha256": "f3afba8d776bce3e1ce0b23d9b9fefc72a5ff8386a1890c22c3abbd60326ba79"
+    },
+    "nmrc-q-nmrc-hr-05": {
+      "file": "nmrc-q-nmrc-hr-05.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "How do you stay accurate when handling cash, POS registers, or room/inventory checklists?",
+      "bytes": 25056,
+      "sha256": "42d7d5c92416d768f9751261c934e8a35f98bf788a9f8953046318985da4ebf8"
+    },
+    "nmrc-q-nmrc-hr-06": {
+      "file": "nmrc-q-nmrc-hr-06.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "Our business is much busier from May through October in Maine — how do you stay dependable across seasonal changes?",
+      "bytes": 28416,
+      "sha256": "7039af4913e02c3b03f34a1a86ff060854f7bb502807b1303dd6ae036096dc55"
+    },
+    "nmrc-q-nmrc-tm-01": {
+      "file": "nmrc-q-nmrc-tm-01.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "How do you make workplace safety your top priority on a shop floor, warehouse, or job site?",
+      "bytes": 24384,
+      "sha256": "78e0fc1d3c7090e0628352bf7947d0b909baf0f647df0fff4c559dcb3894862c"
+    },
+    "nmrc-q-nmrc-tm-02": {
+      "file": "nmrc-q-nmrc-tm-02.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "Tell me about a time you spotted a defect, damaged tool, or hazard and spoke up.",
+      "bytes": 21984,
+      "sha256": "4cc14729a4efd8533b789110524cb18e524da039e91e4215219becb52b0089e1"
+    },
+    "nmrc-q-nmrc-tm-03": {
+      "file": "nmrc-q-nmrc-tm-03.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "How do you follow work orders, measurements, or technical instructions accurately?",
+      "bytes": 19584,
+      "sha256": "643fe4102be5017019224f5f975caa3b44ded04b7dd1da7b7f92da6701cef549"
+    },
+    "nmrc-q-nmrc-tm-04": {
+      "file": "nmrc-q-nmrc-tm-04.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "Tell me about a time you learned a new machine, tool, or process quickly.",
+      "bytes": 18528,
+      "sha256": "f33e7452dbd0c0a8e6780a70ce3947f3d068c36ff40f9042f791f537bbb67c6d"
+    },
+    "nmrc-q-nmrc-tm-05": {
+      "file": "nmrc-q-nmrc-tm-05.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "This job involves standing for long shifts, lifting, or working in cold or warm conditions — how do you stay safe and steady?",
+      "bytes": 33408,
+      "sha256": "282f7bf3e79cf364e569b4b6c13d294a8b4e408485059648680ce9cd30b94e3f"
+    },
+    "nmrc-q-nmrc-tm-06": {
+      "file": "nmrc-q-nmrc-tm-06.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "What does good teamwork look like to you on a production line or job site?",
+      "bytes": 20064,
+      "sha256": "db6bbf1d08cb4f5c31edcf805ec4086a679f9d432fecf3cf3d9bb6bd1c98284e"
+    },
+    "nmrc-q-nmrc-op-01": {
+      "file": "nmrc-q-nmrc-op-01.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "How does your education or career experience from your home country prepare you for this role in Maine?",
+      "bytes": 24096,
+      "sha256": "9bfd831299cd639e23fe7cf73b6f29d017164e557d11663911a42dda66104415"
+    },
+    "nmrc-q-nmrc-op-02": {
+      "file": "nmrc-q-nmrc-op-02.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "Tell me about a time you balanced multiple deadlines without missing important details.",
+      "bytes": 19968,
+      "sha256": "b3cd55635e2984009c2c7594bf850a9a5d7b02e6ac484d165677180f1c8abfdc"
+    },
+    "nmrc-q-nmrc-op-03": {
+      "file": "nmrc-q-nmrc-op-03.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "How do you handle a misunderstanding in an email or team meeting professionally?",
+      "bytes": 20064,
+      "sha256": "281e0922a2cc6309b98d9cdcad42ed37f1df520f710928b0b346dd757b6818e1"
+    },
+    "nmrc-q-nmrc-op-04": {
+      "file": "nmrc-q-nmrc-op-04.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "Tell me about a software tool, spreadsheet, or database you learned to use effectively.",
+      "bytes": 21984,
+      "sha256": "df7e8e266d60500f36fbdc423d2f0b9b0d3492f7b0c1fea968c2ce7b6c97ac2a"
+    },
+    "nmrc-q-nmrc-op-05": {
+      "file": "nmrc-q-nmrc-op-05.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "Why are you interested in working for our organization, and what are your career goals here?",
+      "bytes": 20544,
+      "sha256": "dc3e30266065e5bee4464aaa1c5f0e7e77085a79fb4adb0e012d3186ae5adcea"
+    },
+    "nmrc-q-nmrc-op-06": {
+      "file": "nmrc-q-nmrc-op-06.mp3",
+      "lang": "en",
+      "category": "library-nmrc-question",
+      "core": 0,
+      "text": "How do you explain complex policies, forms, or technical information clearly to clients or coworkers?",
+      "bytes": 29856,
+      "sha256": "8fdfae3337098a5e6505285b8100c41a97110e1a9dbbb6a104ad930e6e9f898d"
+    },
+    "uscis-civics-sup-we-people": {
+      "file": "uscis-civics-sup-we-people.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Which three words open the U.S. Constitution?",
+      "bytes": 17376,
+      "sha256": "c273f58cb44cfdd269f1ca55b3da38e52b75e25e211beb4d2299475b98d6480b"
+    },
+    "uscis-civics-sup-ans-we-people": {
+      "file": "uscis-civics-sup-ans-we-people.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "We the People.",
+      "bytes": 9216,
+      "sha256": "689cb9534d896f966cc359ab61924ed0220cba5e1758122569f6cd8f3a0681ea"
+    },
+    "uscis-civics-sup-amendment": {
+      "file": "uscis-civics-sup-amendment.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "In the Constitution, what is an amendment?",
+      "bytes": 13248,
+      "sha256": "4134ce3090b42b193fad9bc12bbad8268257b50bebd13c09e46ac1a2213b8dbe"
+    },
+    "uscis-civics-sup-ans-amendment": {
+      "file": "uscis-civics-sup-ans-amendment.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "A change or an addition to the Constitution.",
+      "bytes": 14496,
+      "sha256": "bb400a41a7807def4f80564f0978b4e21d77774d3045998ba2230caf2d875199"
+    },
+    "uscis-civics-sup-first-ten": {
+      "file": "uscis-civics-sup-first-ten.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "What name do we give to amendments one through ten?",
+      "bytes": 14784,
+      "sha256": "8c752c61b576c7a66cf1b529beeb6bbbaa03c8a52ac8d497610c60001b740310"
+    },
+    "uscis-civics-sup-ans-first-ten": {
+      "file": "uscis-civics-sup-ans-first-ten.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The Bill of Rights.",
+      "bytes": 7104,
+      "sha256": "5a72b9eebd478f46f7e6ab5f16d3487852924b65ed5e79ddf46116f9f15cef53"
+    },
+    "uscis-civics-sup-first-right": {
+      "file": "uscis-civics-sup-first-right.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Give an example of a freedom protected by the First Amendment.",
+      "bytes": 16224,
+      "sha256": "f7b5099a06743348b63fdeb3078693c38ec6a1bab9fad3e2cb8bea5f7bc6f2cc"
+    },
+    "uscis-civics-sup-ans-first-right": {
+      "file": "uscis-civics-sup-ans-first-right.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Freedom of speech is one example.",
+      "bytes": 11808,
+      "sha256": "4910a888e8856e4881f6b4af4159128283c30d4153b6af410caeafe00164de34"
+    },
+    "uscis-civics-sup-one-branch": {
+      "file": "uscis-civics-sup-one-branch.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Can you name one branch of the federal government?",
+      "bytes": 12576,
+      "sha256": "1905367f01747d2304c10b9fa988cfdede8b9e14137da43bb2a43a3fbcc6715f"
+    },
+    "uscis-civics-sup-ans-one-branch": {
+      "file": "uscis-civics-sup-ans-one-branch.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "One example is the legislative branch, Congress.",
+      "bytes": 13824,
+      "sha256": "d852950cbe89fd336440b06b4441e3575b8bd842d907bc6aed74f29148acb009"
+    },
+    "uscis-civics-sup-checks": {
+      "file": "uscis-civics-sup-checks.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "How do we keep any one branch of government from getting too powerful?",
+      "bytes": 16224,
+      "sha256": "5792bd5636fe83d1bcf9723fa2d7986bc2bc342e83eca8a6659250b8115d5824"
+    },
+    "uscis-civics-sup-ans-checks": {
+      "file": "uscis-civics-sup-ans-checks.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Checks and balances. The branches can limit one another.",
+      "bytes": 14304,
+      "sha256": "8436e5e085cdca3a71ad1b519f76b851c9f1bb8ff0b31e092a227cacb96ea78e"
+    },
+    "uscis-civics-sup-executive-head": {
+      "file": "uscis-civics-sup-executive-head.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Who leads the executive branch of the U.S. government?",
+      "bytes": 12768,
+      "sha256": "541e77a02049a65bdc8a0235fc15e7e0bb78e889093f55b94316230e332a5fb9"
+    },
+    "uscis-civics-sup-ans-executive-head": {
+      "file": "uscis-civics-sup-ans-executive-head.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The president.",
+      "bytes": 5856,
+      "sha256": "1e72e8c4f74fd1941d49f55eab4fd3b3832a99abf591cf6c196c382d7e4d90e2"
+    },
+    "uscis-civics-sup-senator-represents": {
+      "file": "uscis-civics-sup-senator-represents.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Whose interests does a U.S. senator represent?",
+      "bytes": 13728,
+      "sha256": "4a15a476c0924d621f9252d38f55a1c412afdda141e459c310c9d2e786e8243e"
+    },
+    "uscis-civics-sup-ans-senator-represents": {
+      "file": "uscis-civics-sup-ans-senator-represents.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "All the people of the senator’s state.",
+      "bytes": 11808,
+      "sha256": "b1d8b00f0898f8973164e1958a23a7a4911856bc5a50f6bd2c7e66dd328e034a"
+    },
+    "uscis-civics-sup-election-month": {
+      "file": "uscis-civics-sup-election-month.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "In which month do we hold the general election for president?",
+      "bytes": 15744,
+      "sha256": "0e14cda258a2c0b369ef0e9cfcad2ef48feb63670c08fd833cea7837f0df836c"
+    },
+    "uscis-civics-sup-ans-election-month": {
+      "file": "uscis-civics-sup-ans-election-month.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "November.",
+      "bytes": 5376,
+      "sha256": "237b36301f7750a0821e48dfe9ec7ef010556fc48d29e73d88cab44294e8a1ce"
+    },
+    "uscis-civics-sup-succession": {
+      "file": "uscis-civics-sup-succession.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "If neither the president nor the vice president can serve, who comes next?",
+      "bytes": 19008,
+      "sha256": "500b2333949c432deb67d879aaf2ad9b452f4ffdf6db2b383bcf258a939399c8"
+    },
+    "uscis-civics-sup-ans-succession": {
+      "file": "uscis-civics-sup-ans-succession.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The Speaker of the House.",
+      "bytes": 8736,
+      "sha256": "e8332fe9bbcbfe0ce4be1df0180070cddda3df7ce2348e00f525993b36b0da81"
+    },
+    "uscis-civics-sup-signature": {
+      "file": "uscis-civics-sup-signature.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Which official signs a federal bill into law?",
+      "bytes": 14784,
+      "sha256": "71b3f81a403e458d558dd2e44554ebe943c48da946923386c8614640da310a94"
+    },
+    "uscis-civics-sup-ans-signature": {
+      "file": "uscis-civics-sup-ans-signature.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The president.",
+      "bytes": 5664,
+      "sha256": "93554e46bd1fa737b06727c42a43a95d4d417869c5edd79ad17e253d3b48fe48"
+    },
+    "uscis-civics-sup-veto": {
+      "file": "uscis-civics-sup-veto.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Who can veto a bill passed by the U.S. Congress?",
+      "bytes": 13824,
+      "sha256": "d656d76f33d3dfdd17be9802b0b721ab5b57199828c9d5a9b5a47ba623e4102f"
+    },
+    "uscis-civics-sup-ans-veto": {
+      "file": "uscis-civics-sup-ans-veto.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The president. A veto means the president rejects the bill.",
+      "bytes": 18624,
+      "sha256": "f76f5613873d3c79507a7447d6e15d68d81d0873739dbbb17adea1c4a64c6720"
+    },
+    "uscis-civics-sup-justices-now": {
+      "file": "uscis-civics-sup-justices-now.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "How many justices currently serve on the U.S. Supreme Court?",
+      "bytes": 15744,
+      "sha256": "c2ae903bb989bd7b00933290e97fe8ed1f8178ae9d9416a74cfa1aea68db4be4"
+    },
+    "uscis-civics-sup-ans-justices-now": {
+      "file": "uscis-civics-sup-ans-justices-now.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Check the list of current justices with your teacher. Count the chief justice and the associate justices.",
+      "bytes": 28128,
+      "sha256": "56e1f38dafecef65fc056f46fc6f5845f7151ad960ad88ebadc008499bc293d2"
+    },
+    "uscis-civics-sup-president-party": {
+      "file": "uscis-civics-sup-president-party.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Which political party does the current U.S. president belong to?",
+      "bytes": 15168,
+      "sha256": "8949e811d3bc35ebbc484260175d75fd620f3325ce2b800e3b49dece2f81fd2e"
+    },
+    "uscis-civics-sup-ans-president-party": {
+      "file": "uscis-civics-sup-ans-president-party.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Check the current president’s party with your teacher or USCIS before you practice this answer.",
+      "bytes": 25824,
+      "sha256": "844b767539850adbaaa028f016ac952bbb9d721afbb5aaa90a37d1251a9839fb"
+    },
+    "uscis-civics-sup-voting-amendment": {
+      "file": "uscis-civics-sup-voting-amendment.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Tell me about one change to voting rights made by a constitutional amendment.",
+      "bytes": 22368,
+      "sha256": "89a9a79559c795a12b5d8bb1c3900d35e4d33143f0409d2a1640651422198399"
+    },
+    "uscis-civics-sup-ans-voting-amendment": {
+      "file": "uscis-civics-sup-ans-voting-amendment.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "One example is the Twenty-sixth Amendment. Citizens age 18 or older cannot be denied the vote because of their age.",
+      "bytes": 29184,
+      "sha256": "ce60e8b1e695206c140ca2d54092242ebfa2dc7d1295b01943b7ab5c78511ace"
+    },
+    "uscis-civics-sup-two-rights": {
+      "file": "uscis-civics-sup-two-rights.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Name two freedoms people have in the United States.",
+      "bytes": 14208,
+      "sha256": "6abd5931e2050129f68e933ec2784c9b289faa099b32fe02742ab460fdee8df6"
+    },
+    "uscis-civics-sup-ans-two-rights": {
+      "file": "uscis-civics-sup-ans-two-rights.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Freedom of speech and freedom of religion.",
+      "bytes": 13824,
+      "sha256": "09977ac7a575be3f7134321835e641871d4ed30fa176fbbb4f53d689bf028005"
+    },
+    "uscis-civics-sup-one-promise": {
+      "file": "uscis-civics-sup-one-promise.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Give one promise a person makes when taking the citizenship oath.",
+      "bytes": 20544,
+      "sha256": "3e43c0afd992ccfca7de5a700012a49737c9fdfb5225e3705bc6858f4a0629ca"
+    },
+    "uscis-civics-sup-ans-one-promise": {
+      "file": "uscis-civics-sup-ans-one-promise.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "One promise is to obey the laws of the United States.",
+      "bytes": 19488,
+      "sha256": "f6a89bafa1b92a41f13a639cad9829edb0ee44505a1d668be07bb7bf0d1cd59e"
+    },
+    "uscis-civics-sup-age": {
+      "file": "uscis-civics-sup-age.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "How old must a U.S. citizen be to vote for president?",
+      "bytes": 17568,
+      "sha256": "da2f3e868afae20c429f89fe476db19173d23778f117095b889fe6a4d86efff8"
+    },
+    "uscis-civics-sup-ans-age": {
+      "file": "uscis-civics-sup-ans-age.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "At least 18 years old.",
+      "bytes": 11328,
+      "sha256": "337f34f40be172be93a61544919b8546fc6d7e1987171a2d99c1b284a770e8d2"
+    },
+    "uscis-civics-sup-register-when": {
+      "file": "uscis-civics-sup-register-when.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "For the Selective Service question, what ages should you remember for registration?",
+      "bytes": 19488,
+      "sha256": "b3a2b629e8b5b375629a3dd32cc8d7ca370a8718fea5a0a5e2b79b48fc9c3a33"
+    },
+    "uscis-civics-sup-ans-register-when": {
+      "file": "uscis-civics-sup-ans-register-when.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "From age 18 through age 25. This is a civics study answer. Check your own situation with a qualified adviser.",
+      "bytes": 34848,
+      "sha256": "e88df72efd00e360da5159979119ba8b6e090cf0666d50b581f367af1b22029e"
+    },
+    "uscis-civics-sup-written-year": {
+      "file": "uscis-civics-sup-written-year.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "In which year did the delegates write the Constitution?",
+      "bytes": 14976,
+      "sha256": "ed556a3ccaf7bd136840e3dab8e3003cf91d5b7c8556a7206b608082360f393f"
+    },
+    "uscis-civics-sup-ans-written-year": {
+      "file": "uscis-civics-sup-ans-written-year.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "1787.",
+      "bytes": 8064,
+      "sha256": "4d18726b2f6ddb4052b4209ef41db5d2c750d950e40956746e9e55e2d3786a86"
+    },
+    "uscis-civics-sup-father": {
+      "file": "uscis-civics-sup-father.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Which leader is known as the Father of Our Country?",
+      "bytes": 14016,
+      "sha256": "27efe0fe499fb20ff66015f7ecc09f83d5d3098acc12b459fae5ef617f8fa356"
+    },
+    "uscis-civics-sup-ans-father": {
+      "file": "uscis-civics-sup-ans-father.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "George Washington.",
+      "bytes": 7584,
+      "sha256": "c02a9d07907e9a494f1707e805650a06cd0553ba1db80d82cf9354960cc30d73"
+    },
+    "uscis-civics-sup-first-president": {
+      "file": "uscis-civics-sup-first-president.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Who was the first person to serve as U.S. president?",
+      "bytes": 14688,
+      "sha256": "227aa3c543e9c94a7f06f92498c7c5577001f20a2260a408ec9d99ddf0711da1"
+    },
+    "uscis-civics-sup-ans-first-president": {
+      "file": "uscis-civics-sup-ans-first-president.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "George Washington.",
+      "bytes": 8544,
+      "sha256": "84933c0d1d9721fdc1b45b00403dd1b82480f02be120c69e1dd05772f18256c7"
+    },
+    "uscis-civics-sup-wilson": {
+      "file": "uscis-civics-sup-wilson.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Who led the United States as president during World War I?",
+      "bytes": 16128,
+      "sha256": "f123a449aa0210b83e00c2114046dfb777167cf45a40e8248f05518cc518a34b"
+    },
+    "uscis-civics-sup-ans-wilson": {
+      "file": "uscis-civics-sup-ans-wilson.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Woodrow Wilson.",
+      "bytes": 7104,
+      "sha256": "3403f48451cec4e86bfaf3a03329c7b3b7a04a424d0f3f650021243a63fa9789"
+    },
+    "uscis-civics-sup-axis": {
+      "file": "uscis-civics-sup-axis.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Which three Axis countries did the United States fight in World War II?",
+      "bytes": 18624,
+      "sha256": "b1210837b1360c27d8f755299fa6b4f4dded859d54653562e9e6d2a3e62acf6b"
+    },
+    "uscis-civics-sup-ans-axis": {
+      "file": "uscis-civics-sup-ans-axis.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Japan, Germany and Italy.",
+      "bytes": 11904,
+      "sha256": "c2166c336374de968f4f5ac39145ab9c891fd453f84fc5c5d1357865da907b07"
+    },
+    "uscis-civics-sup-eisenhower-war": {
+      "file": "uscis-civics-sup-eisenhower-war.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "During which world war did Dwight Eisenhower serve as a general?",
+      "bytes": 18528,
+      "sha256": "a38957fab72faae16cc9307a3ad8427e793f654783b26c88fe7048e4fbddda55"
+    },
+    "uscis-civics-sup-ans-eisenhower-war": {
+      "file": "uscis-civics-sup-ans-eisenhower-war.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "World War II.",
+      "bytes": 6624,
+      "sha256": "89ef3a455e6c7ab766ffb8840636a2fba5aae8dfa6769793837397e36fcb5ae6"
+    },
+    "uscis-civics-sup-cold-war": {
+      "file": "uscis-civics-sup-cold-war.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "What worried the United States during the Cold War? Give one example.",
+      "bytes": 18048,
+      "sha256": "b6e86a055e2a2c836c711ee9c31eacdc4dce98659ef5987397fd4ca0a4f88361"
+    },
+    "uscis-civics-sup-ans-cold-war": {
+      "file": "uscis-civics-sup-ans-cold-war.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The spread of communism.",
+      "bytes": 10464,
+      "sha256": "d9b0b72e1682541d673948b53675ef32979641332e3dc9039488805a3fb2eef1"
+    },
+    "uscis-civics-sup-civil-movement": {
+      "file": "uscis-civics-sup-civil-movement.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Which U.S. movement fought to end racial discrimination?",
+      "bytes": 17568,
+      "sha256": "53366c15e508912041d2748b03cd684c12380d64b44c4d240ef87a30fafa8ac2"
+    },
+    "uscis-civics-sup-ans-civil-movement": {
+      "file": "uscis-civics-sup-ans-civil-movement.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The civil rights movement.",
+      "bytes": 8736,
+      "sha256": "2cbf41091146ccbd80a1d7ce683fb42d6c9d49686597fe8e5b7f00e064e837b3"
+    },
+    "uscis-civics-sup-pacific": {
+      "file": "uscis-civics-sup-pacific.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "What ocean lies along the West Coast of the United States?",
+      "bytes": 16128,
+      "sha256": "00e3eae05fe62e3d7a4b71ca38efb82e00eb925ec3d69c28760ce046d3016af7"
+    },
+    "uscis-civics-sup-ans-pacific": {
+      "file": "uscis-civics-sup-ans-pacific.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The Pacific Ocean.",
+      "bytes": 8256,
+      "sha256": "e9c5a7db7436416d8b36bd8d3f9eaec4d6c90f1bb8c50f2462173e776edd4fe1"
+    },
+    "uscis-civics-sup-canada": {
+      "file": "uscis-civics-sup-canada.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Give an example of a U.S. state that touches Canada.",
+      "bytes": 15168,
+      "sha256": "00e7470ac428fea9e714854e2846687c1bd03fcc34fd6ed550fb3f3d27db9410"
+    },
+    "uscis-civics-sup-ans-canada": {
+      "file": "uscis-civics-sup-ans-canada.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Maine is one example.",
+      "bytes": 8064,
+      "sha256": "f2d01ed61f8ddc707426630abeff156b2ef2c26dac8e6a999bca4cf3c31aeba4"
+    },
+    "uscis-civics-sup-mexico": {
+      "file": "uscis-civics-sup-mexico.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Give an example of a U.S. state that touches Mexico.",
+      "bytes": 14784,
+      "sha256": "ba56f2d5472315c4d82c3c3f7fa32c65081feb3a522de79d53511118cc5045df"
+    },
+    "uscis-civics-sup-ans-mexico": {
+      "file": "uscis-civics-sup-ans-mexico.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Texas is one example.",
+      "bytes": 7776,
+      "sha256": "6313ebde262a97ec165eadcf368a167bc5a1273ab0cbb2a520b60df4cd36c9b9"
+    },
+    "uscis-civics-sup-declaration-rights": {
+      "file": "uscis-civics-sup-declaration-rights.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Where can we read the famous words about life, liberty and the pursuit of happiness?",
+      "bytes": 21888,
+      "sha256": "0fb3b7f3d64531b4efd73f36eb69d329964f4d01c734c34e5fcb27a67544188b"
+    },
+    "uscis-civics-sup-ans-declaration-rights": {
+      "file": "uscis-civics-sup-ans-declaration-rights.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "In the Declaration of Independence.",
+      "bytes": 11136,
+      "sha256": "5da07bfaa9568a56e17679385c05c09dcbde760f051766c829ca90cfcfb091b2"
+    },
+    "uscis-civics-sup-house-term": {
+      "file": "uscis-civics-sup-house-term.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Why do members of the House face elections more often than senators?",
+      "bytes": 19584,
+      "sha256": "a087b84d7ed548cd9bba994c71b2cae2ce43150b6ab3ad2dd1086f6201644bfb"
+    },
+    "uscis-civics-sup-ans-house-term": {
+      "file": "uscis-civics-sup-ans-house-term.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Short terms help them respond to what voters want.",
+      "bytes": 14688,
+      "sha256": "4ca5756e48c23b33e7044409c27ede01e9838fc59176502aa6f920d084924976"
+    },
+    "uscis-civics-sup-two-senators": {
+      "file": "uscis-civics-sup-two-senators.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "How many seats in the U.S. Senate does each state have?",
+      "bytes": 14976,
+      "sha256": "cfe82b32dde9cc622059f9f8bd621c3f2c9b526bd1a8dffe0474f25545ceba4c"
+    },
+    "uscis-civics-sup-ans-two-senators": {
+      "file": "uscis-civics-sup-ans-two-senators.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Two.",
+      "bytes": 3648,
+      "sha256": "5b6782852aece3b38a06898037da07380533ee057b2acec7fba2882b0c16cc82"
+    },
+    "uscis-civics-sup-equal-states": {
+      "file": "uscis-civics-sup-equal-states.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Why do both large and small states have two senators?",
+      "bytes": 15264,
+      "sha256": "06ee6f9108b3223e5622c62708cd31d812767fbc7396f0842c64e3364e17a3a6"
+    },
+    "uscis-civics-sup-ans-equal-states": {
+      "file": "uscis-civics-sup-ans-equal-states.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "It gives the states equal representation in the Senate.",
+      "bytes": 15648,
+      "sha256": "d1aed559b04837b40c82ee5ef40058cc1c40c22da7f478a275266c50552907d5"
+    },
+    "uscis-civics-sup-senate-voters": {
+      "file": "uscis-civics-sup-senate-voters.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Who votes to choose the U.S. senators for a state?",
+      "bytes": 14784,
+      "sha256": "85569f3b4187edc3c52f6a2a5a56eae69a6b487c74e7ccc7195a1765507eea1b"
+    },
+    "uscis-civics-sup-ans-senate-voters": {
+      "file": "uscis-civics-sup-ans-senate-voters.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The voters of that state.",
+      "bytes": 9408,
+      "sha256": "c42897b135c2ea5d4ca58011672d6d4a971390e19971888c0115ab56e6b40cc3"
+    },
+    "uscis-civics-sup-house-represents": {
+      "file": "uscis-civics-sup-house-represents.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Which people does a U.S. representative speak for in Congress?",
+      "bytes": 18816,
+      "sha256": "2fc2976ae09aa05b71310596dc4f3e08c6951bf43e17f27a899f401d8b8e1b1c"
+    },
+    "uscis-civics-sup-ans-house-represents": {
+      "file": "uscis-civics-sup-ans-house-represents.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The people in that representative’s district.",
+      "bytes": 12384,
+      "sha256": "e192c329b05598bc556f9bb0fa18cecdc27a637ddd0274d1f38987da17b5603d"
+    },
+    "uscis-civics-sup-house-voters": {
+      "file": "uscis-civics-sup-house-voters.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Who votes to choose a member of the U.S. House?",
+      "bytes": 15936,
+      "sha256": "cba96023ec2f8573ab432a8060bd5228ccf5da7c7956f8bd9bfab6b9fdb38821"
+    },
+    "uscis-civics-sup-ans-house-voters": {
+      "file": "uscis-civics-sup-ans-house-voters.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Voters in that congressional district.",
+      "bytes": 13248,
+      "sha256": "3f61901f91684d98dc259e1ac1f14e39c851efd733a6323686dbaa762da64fb1"
+    },
+    "uscis-civics-sup-term-limit": {
+      "file": "uscis-civics-sup-term-limit.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Why can a person be elected U.S. president only twice?",
+      "bytes": 15744,
+      "sha256": "fdb437a07abf6e0b0063e2c6b5f5b30122e8426197891bb46b306c7349c97079"
+    },
+    "uscis-civics-sup-ans-term-limit": {
+      "file": "uscis-civics-sup-ans-term-limit.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The Twenty-second Amendment sets that limit.",
+      "bytes": 12864,
+      "sha256": "f15d78df0b18ceb7cc1fb42d2d02d1ff3b59def5654a6f63469b0f4f887f8786"
+    },
+    "uscis-civics-sup-judges": {
+      "file": "uscis-civics-sup-judges.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Who appoints federal judges?",
+      "bytes": 9216,
+      "sha256": "13c73b9bfc37d109cb1a55b85f80d083f99169eef256135d143264af75e2258b"
+    },
+    "uscis-civics-sup-ans-judges": {
+      "file": "uscis-civics-sup-ans-judges.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The president, with the consent of the Senate.",
+      "bytes": 15168,
+      "sha256": "eda29ec90e094ba9d7186006117460f000369714c0bdbc5e23e5d1a56c06a972"
+    },
+    "uscis-civics-sup-executive-part": {
+      "file": "uscis-civics-sup-executive-part.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Give one example of a part of the executive branch.",
+      "bytes": 16704,
+      "sha256": "b93e7b2414bfe7fad3e27d18da38a91db4ef00a88ed98b1af0d0de0d4e7962b8"
+    },
+    "uscis-civics-sup-ans-executive-part": {
+      "file": "uscis-civics-sup-ans-executive-part.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The president’s Cabinet.",
+      "bytes": 7968,
+      "sha256": "db3c2fe9188e5f0efa178fcd4418aa71a5b44606c77227e77e195cba88098e17"
+    },
+    "uscis-civics-sup-electors": {
+      "file": "uscis-civics-sup-electors.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "What role does the Electoral College play?",
+      "bytes": 12288,
+      "sha256": "4434d2348f9b38eb97842b9a21bd5e9e57c3c52e744fa43ef98447a47220c6c1"
+    },
+    "uscis-civics-sup-ans-electors": {
+      "file": "uscis-civics-sup-ans-electors.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Its votes determine who is elected president.",
+      "bytes": 13824,
+      "sha256": "d630c40c8f6f3bccf822d594e8cfae5d9b5074d5c480313a33a9910657fa73af"
+    },
+    "uscis-civics-sup-judicial-part": {
+      "file": "uscis-civics-sup-judicial-part.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Name one court that is part of the federal judicial branch.",
+      "bytes": 17664,
+      "sha256": "01967eac7f83412e2d68649cdc26dd4f9e84177578736c691b1ef75fa05c90a2"
+    },
+    "uscis-civics-sup-ans-judicial-part": {
+      "file": "uscis-civics-sup-ans-judicial-part.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The U.S. Supreme Court.",
+      "bytes": 8928,
+      "sha256": "778f84954263858d136a0132d02e02dc183db5f22dc8156163d62735fbb20371"
+    },
+    "uscis-civics-sup-majority": {
+      "file": "uscis-civics-sup-majority.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "With all nine justices voting, how many usually make a majority in a Supreme Court case?",
+      "bytes": 25536,
+      "sha256": "ca4ab223bc379b67e2982e5e963494993ee90cc868b5c56bd39b3d9325ff4386"
+    },
+    "uscis-civics-sup-ans-majority": {
+      "file": "uscis-civics-sup-ans-majority.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Five.",
+      "bytes": 5088,
+      "sha256": "82e705ccb9839408bde49dcf62ede544aa71696cb8de3b16c57b4494b3a30f40"
+    },
+    "uscis-civics-sup-life": {
+      "file": "uscis-civics-sup-life.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "How long may a justice serve on the Supreme Court?",
+      "bytes": 13824,
+      "sha256": "f206b47a59e9c53d1abca2b8d5ab2c264c460dae9c623ccff337694a90ab05c6"
+    },
+    "uscis-civics-sup-ans-life": {
+      "file": "uscis-civics-sup-ans-life.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "For life. A justice can also retire.",
+      "bytes": 13056,
+      "sha256": "c8f5e83d46e13999810ecab0ebafccd8accfa9fda448dcf8699fd26fcf062c18"
+    },
+    "uscis-civics-sup-independent": {
+      "file": "uscis-civics-sup-independent.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Why do Supreme Court justices have lifetime appointments?",
+      "bytes": 15168,
+      "sha256": "9c3886d777d0d850cead7cf112002de9fc27a5d08de00cadb2f9a8d3a1023b95"
+    },
+    "uscis-civics-sup-ans-independent": {
+      "file": "uscis-civics-sup-ans-independent.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "They can make independent decisions without pressure to win elections.",
+      "bytes": 19488,
+      "sha256": "99eb6368074abcfe0775a22c6451af77c933f003aad9674164963c36460e0085"
+    },
+    "uscis-civics-sup-reserved": {
+      "file": "uscis-civics-sup-reserved.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "What does the Tenth Amendment say about powers the Constitution leaves out of the federal government’s hands?",
+      "bytes": 25056,
+      "sha256": "4699659f25ff7c488e2641b808350c129fa8ed145fa24c1b3bc2e8c2ba1db5bd"
+    },
+    "uscis-civics-sup-ans-reserved": {
+      "file": "uscis-civics-sup-ans-reserved.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Powers neither given to the federal government nor forbidden to the states stay with the states or the people.",
+      "bytes": 28128,
+      "sha256": "51dfd2450f5bd44092400352cf14b67901ffc029063b001eb72829bf1a8365b5"
+    },
+    "uscis-civics-sup-citizen": {
+      "file": "uscis-civics-sup-citizen.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "What status is required to vote in a federal election, serve on a federal jury or run for Congress?",
+      "bytes": 30336,
+      "sha256": "415829f91096af318fe22b5f76be539b9e90407182403a95ecfc71ba8e779cad"
+    },
+    "uscis-civics-sup-ans-citizen": {
+      "file": "uscis-civics-sup-ans-citizen.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "U.S. citizenship.",
+      "bytes": 7968,
+      "sha256": "d864b829a90547bac29f479c78f055651bbbcc8886a1f2d81cfefaee8b67421c"
+    },
+    "uscis-civics-sup-serve": {
+      "file": "uscis-civics-sup-serve.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "How can an American help serve the country? Give one way.",
+      "bytes": 17568,
+      "sha256": "63df1fcea28fcf96eff153f2445d1c6d94c6f3d35fffaab7473eaddee6a6a4ec"
+    },
+    "uscis-civics-sup-ans-serve": {
+      "file": "uscis-civics-sup-ans-serve.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Voting is one example.",
+      "bytes": 9024,
+      "sha256": "a75802c69aa414a7758067eb17e53ba7824a9542479507d90cc55a2175f45f0e"
+    },
+    "uscis-civics-sup-revolution": {
+      "file": "uscis-civics-sup-revolution.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "In which war did the colonies win independence from Britain?",
+      "bytes": 17376,
+      "sha256": "42bf223e758706c0aa243b64e9afcf8a3096289fa0bed1fe09c0f727fc5fea81"
+    },
+    "uscis-civics-sup-ans-revolution": {
+      "file": "uscis-civics-sup-ans-revolution.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The American Revolution, also called the Revolutionary War.",
+      "bytes": 18048,
+      "sha256": "40344764636beb3fb4c1a2da73f88c7a2b03884e78867e051d84979073c9c50d"
+    },
+    "uscis-civics-sup-event": {
+      "file": "uscis-civics-sup-event.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Tell me about one event of the American Revolution.",
+      "bytes": 13728,
+      "sha256": "47254e67241a73102a5700bfc819c8009f1522766a2e6caa4ed37b69ce81be99"
+    },
+    "uscis-civics-sup-ans-event": {
+      "file": "uscis-civics-sup-ans-event.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The colonies declared independence in 1776.",
+      "bytes": 16608,
+      "sha256": "bb61ae0d7fc3f0249d081ad03d7bf28bed81f3ff4e54dfffa2158dc11a8f944c"
+    },
+    "uscis-civics-sup-written-document": {
+      "file": "uscis-civics-sup-written-document.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "What national document did the delegates write in Philadelphia in 1787?",
+      "bytes": 25536,
+      "sha256": "ce303df1509ba037d4940c6b7514c2e9005dc30e70404b7cd460a4c2e77976fc"
+    },
+    "uscis-civics-sup-ans-written-document": {
+      "file": "uscis-civics-sup-ans-written-document.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The U.S. Constitution.",
+      "bytes": 9216,
+      "sha256": "fdea7b7cb30cf824c7124a9333fc22aa7ca854f859154312cfc533378691ebba"
+    },
+    "uscis-civics-sup-federalist-why": {
+      "file": "uscis-civics-sup-federalist-why.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Why did the Federalist Papers matter during the debate over the Constitution?",
+      "bytes": 18048,
+      "sha256": "b96a19518caf7c52e916ee79663986be12f1313c6d031ce80ec892e87fb9e422"
+    },
+    "uscis-civics-sup-ans-federalist-why": {
+      "file": "uscis-civics-sup-ans-federalist-why.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "They helped people understand and support the Constitution.",
+      "bytes": 16224,
+      "sha256": "f1bc70a74343b3b3dff3a4d3f3dbd14c72bbc6dff863ceb8acc69a2c8072601d"
+    },
+    "uscis-civics-sup-jefferson": {
+      "file": "uscis-civics-sup-jefferson.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Give an example of Thomas Jefferson’s work in American history.",
+      "bytes": 16128,
+      "sha256": "5fdcd6727cababfcf283394598aab4db026ada0a062c95afcf25cfb2a06c8bb0"
+    },
+    "uscis-civics-sup-ans-jefferson": {
+      "file": "uscis-civics-sup-ans-jefferson.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "He wrote the main draft of the Declaration of Independence.",
+      "bytes": 14784,
+      "sha256": "524df539b93aabe8df3cee5a4a39be992d18084f55c1ee975bf70dec4fb476e3"
+    },
+    "uscis-civics-sup-madison": {
+      "file": "uscis-civics-sup-madison.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Name one reason people remember James Madison.",
+      "bytes": 15264,
+      "sha256": "f9e558c32a3cbc58f82c0b2dc40dba0ad09ab3a094a8c138f44ba8a19757bf5e"
+    },
+    "uscis-civics-sup-ans-madison": {
+      "file": "uscis-civics-sup-ans-madison.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "He helped write the Constitution.",
+      "bytes": 8928,
+      "sha256": "07d140a7567c2e98da1da44969765e192434348c55c66aa2fa8e9da91cc8fbe4"
+    },
+    "uscis-civics-sup-civil-event": {
+      "file": "uscis-civics-sup-civil-event.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Name a major event that took place during the Civil War.",
+      "bytes": 15936,
+      "sha256": "751ce918e89b6e5560a0b4e99a4ee7f02793755b2438cc9ed5844bce7278e203"
+    },
+    "uscis-civics-sup-ans-civil-event": {
+      "file": "uscis-civics-sup-ans-civil-event.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "President Lincoln issued the Emancipation Proclamation.",
+      "bytes": 15744,
+      "sha256": "bc9a20802d2ae2199a494791eb29632791bd178c3636cbcae7df1918dd2be885"
+    },
+    "uscis-civics-sup-end-slavery": {
+      "file": "uscis-civics-sup-end-slavery.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Which U.S. war led to the end of slavery in this country?",
+      "bytes": 14496,
+      "sha256": "f4b2e38320da41e8919f086529d2b316ac5b3488e98f2e4c8bec9c8e5305d426"
+    },
+    "uscis-civics-sup-ans-end-slavery": {
+      "file": "uscis-civics-sup-ans-end-slavery.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The Civil War.",
+      "bytes": 7008,
+      "sha256": "e70cee46515121b63abb9055b1a7dee2901d77e7fe4ed0f11adc53584af21547"
+    },
+    "uscis-civics-sup-fourteenth": {
+      "file": "uscis-civics-sup-fourteenth.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Which amendment defines citizenship for people born or naturalized in the United States and subject to its jurisdiction?",
+      "bytes": 30048,
+      "sha256": "f98bfd0b70fac720d54c182cccb0e88e68ed1a1f28963777d82c54cde33af3fc"
+    },
+    "uscis-civics-sup-ans-fourteenth": {
+      "file": "uscis-civics-sup-ans-fourteenth.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The Fourteenth Amendment.",
+      "bytes": 8928,
+      "sha256": "8d4bfca0f3ca9f2066080ca2390c01a742e7540d4139529de8ceac9bd1da4cdd"
+    },
+    "uscis-civics-sup-fifteenth": {
+      "file": "uscis-civics-sup-fifteenth.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "When did the Constitution forbid denying men the vote because of race?",
+      "bytes": 20928,
+      "sha256": "102b68f4c41f81a141ae3ff1359e545ee40eb4153c48b4588e6796997492f299"
+    },
+    "uscis-civics-sup-ans-fifteenth": {
+      "file": "uscis-civics-sup-ans-fifteenth.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "In 1870, with the Fifteenth Amendment. Many voters still faced barriers afterward.",
+      "bytes": 27168,
+      "sha256": "a07441bb5a36f4e08edaed4c00006cceb16d061453e03268e03a488f3d82d164"
+    },
+    "uscis-civics-sup-women-leader": {
+      "file": "uscis-civics-sup-women-leader.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Who helped lead the movement for women’s rights? Give one name.",
+      "bytes": 15744,
+      "sha256": "f88af49260699535108ce834e26113983ea2f3362ded09666a874a4b81c1eda5"
+    },
+    "uscis-civics-sup-ans-women-leader": {
+      "file": "uscis-civics-sup-ans-women-leader.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Susan B. Anthony.",
+      "bytes": 8736,
+      "sha256": "66323ae17203650b3e7fd3440c09e7e3d2c64eec7da4d7d1557199ba653ead57"
+    },
+    "uscis-civics-sup-wwi": {
+      "file": "uscis-civics-sup-wwi.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Give one reason the United States joined World War I.",
+      "bytes": 16224,
+      "sha256": "a6a0e4b3957734e54fa6bcc9fbf48bb3062a0d2d4e1d804846ef517696f16586"
+    },
+    "uscis-civics-sup-ans-wwi": {
+      "file": "uscis-civics-sup-ans-wwi.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Germany’s submarine attacks on American ships.",
+      "bytes": 14304,
+      "sha256": "0979c2b3ec10193f8c07b18bc38c35ca28475c63628b46000ae906ff42ef15ae"
+    },
+    "uscis-civics-sup-depression": {
+      "file": "uscis-civics-sup-depression.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "What kind of crisis was the Great Depression?",
+      "bytes": 13056,
+      "sha256": "7bf04c8ca74f896eddf9506b7a6e760f894cc5171157f875ee326fb47714d4d9"
+    },
+    "uscis-civics-sup-ans-depression": {
+      "file": "uscis-civics-sup-ans-depression.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "A long, severe economic downturn. Many people lost their jobs.",
+      "bytes": 22176,
+      "sha256": "54261292f1d818fdf4a4ad40ecf7a8290b28a614609e13e0ef144cefed42e95e"
+    },
+    "uscis-civics-sup-eisenhower": {
+      "file": "uscis-civics-sup-eisenhower.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "What is one reason Dwight Eisenhower is remembered?",
+      "bytes": 17376,
+      "sha256": "1b8fbe18c3d9f4c3cc0802a69dfede36f2dfac90aa2c7e0cfa7ef6a6a97f39da"
+    },
+    "uscis-civics-sup-ans-eisenhower": {
+      "file": "uscis-civics-sup-ans-eisenhower.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "He was a general in World War II.",
+      "bytes": 9696,
+      "sha256": "5965b7dee6016b4afa8239513deeeb2975a8a1ec6c54b09c5199d9532f39d78b"
+    },
+    "uscis-civics-sup-korea": {
+      "file": "uscis-civics-sup-korea.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Why did the U.S. join the Korean War?",
+      "bytes": 11808,
+      "sha256": "7e66470e22591feb16a57ae983f9d5117633896ec3598f530b8849fa235872b1"
+    },
+    "uscis-civics-sup-ans-korea": {
+      "file": "uscis-civics-sup-ans-korea.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "To stop communism from spreading.",
+      "bytes": 11616,
+      "sha256": "fb476e95e2c62579c78dd9be38ad1f308701c4ef24b94780d70d3499c0597a24"
+    },
+    "uscis-civics-sup-vietnam": {
+      "file": "uscis-civics-sup-vietnam.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Why did the U.S. become involved in the Vietnam War?",
+      "bytes": 14496,
+      "sha256": "d14544abc7aee15e991c05da3bc08fd1998015de4f2ff0525de795ffa8b98208"
+    },
+    "uscis-civics-sup-ans-vietnam": {
+      "file": "uscis-civics-sup-ans-vietnam.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "U.S. leaders wanted to stop the spread of communism.",
+      "bytes": 15936,
+      "sha256": "535e389f61fe9ad3004a222e35e2ead899fee773ccd6c852e9ea312e97a1a462"
+    },
+    "uscis-civics-sup-gulf": {
+      "file": "uscis-civics-sup-gulf.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Why did the U.S. fight in the Persian Gulf War in 1991?",
+      "bytes": 20544,
+      "sha256": "1b2d8b31d9f2900e4f17b36b99b82535588e5c221983ad46dc785b3ed304f555"
+    },
+    "uscis-civics-sup-ans-gulf": {
+      "file": "uscis-civics-sup-ans-gulf.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "To drive Iraqi forces out of Kuwait.",
+      "bytes": 14496,
+      "sha256": "07382b470a2b5f6e12788b8adeed0072ff13904c323324652ec5b13f7245c24c"
+    },
+    "uscis-civics-sup-after2001": {
+      "file": "uscis-civics-sup-after2001.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Name a military conflict involving the U.S. after the attacks of September 11, 2001.",
+      "bytes": 25248,
+      "sha256": "905b019f18e469ae0362a8bbeebffa6134f586d883c96f132b88f82c53754db8"
+    },
+    "uscis-civics-sup-ans-after2001": {
+      "file": "uscis-civics-sup-ans-after2001.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The war in Afghanistan.",
+      "bytes": 9888,
+      "sha256": "48d130520ba39d977fa584609e32de158e656b7c6cfdcd0900f53feba3c9119b"
+    },
+    "uscis-civics-sup-invention": {
+      "file": "uscis-civics-sup-invention.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Give an example of a technological advance made in the United States.",
+      "bytes": 17664,
+      "sha256": "6a8558ab8f769fd03f7e84645b83027c356d593098d563f9fdb73e5b0251a7a1"
+    },
+    "uscis-civics-sup-ans-invention": {
+      "file": "uscis-civics-sup-ans-invention.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The development of a practical electric light bulb.",
+      "bytes": 16608,
+      "sha256": "b72d3e6b65ee0e3ba77855eef27bd4510e05a790e5e3a8f271b30dae84281f37"
+    },
+    "uscis-civics-sup-motto": {
+      "file": "uscis-civics-sup-motto.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "What does the Latin motto “E pluribus unum” mean in English?",
+      "bytes": 18816,
+      "sha256": "69ebef720b4ae5c566a2f3735e7a692f28d93c087f16734504c81b945c646aaf"
+    },
+    "uscis-civics-sup-ans-motto": {
+      "file": "uscis-civics-sup-ans-motto.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "Out of many, one.",
+      "bytes": 9504,
+      "sha256": "b81c9c923beeee7a8040ba3516c0faf2994c0de5ff3c9290601b9b88de73b223"
+    },
+    "uscis-civics-sup-independence": {
+      "file": "uscis-civics-sup-independence.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "What event do we remember on Independence Day?",
+      "bytes": 13344,
+      "sha256": "4dd431cad3675a4388ea1309dce6beca34a5e1c30d1da92c43cfd2e91ee753fb"
+    },
+    "uscis-civics-sup-ans-independence": {
+      "file": "uscis-civics-sup-ans-independence.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "The United States declared its independence from Britain.",
+      "bytes": 14304,
+      "sha256": "6abd575d14a073a5384c98cfee91ed8d4a99e0b2f424293c0fb85e823694b360"
+    },
+    "uscis-civics-sup-holidays": {
+      "file": "uscis-civics-sup-holidays.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Can you name three U.S. national holidays?",
+      "bytes": 12864,
+      "sha256": "4d457d89013b7063eeacb4973a40334fb3b13ad0e2375fbacd28cab2aa9ee0a2"
+    },
+    "uscis-civics-sup-ans-holidays": {
+      "file": "uscis-civics-sup-ans-holidays.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "One set of three is Independence Day, Labor Day and Thanksgiving.",
+      "bytes": 20736,
+      "sha256": "f132e586a480e1e0021f1d04555e4d650b7300a0ba3ac5948580815e3e8e3b5e"
+    },
+    "uscis-civics-sup-veterans": {
+      "file": "uscis-civics-sup-veterans.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Whom do we honor on Veterans Day?",
+      "bytes": 10848,
+      "sha256": "e115ea029e145d8fa061aa2ab88d6936078b2dfc258cacadab4a3ed6e7e18d82"
+    },
+    "uscis-civics-sup-ans-veterans": {
+      "file": "uscis-civics-sup-ans-veterans.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "People who have served in the U.S. military.",
+      "bytes": 11904,
+      "sha256": "ef51b9527897b59a1aaca5d1b29d09cfae16c6807353b6f6d12e0db302aaff1f"
+    },
+    "uscis-civics-sup-statue": {
+      "file": "uscis-civics-sup-statue.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup",
+      "core": 0,
+      "text": "Where in the United States can you find the Statue of Liberty?",
+      "bytes": 14496,
+      "sha256": "2fd9d03076b48098d7a713eb82ae71e2bc48849e0e0f554890b00b7641e065ca"
+    },
+    "uscis-civics-sup-ans-statue": {
+      "file": "uscis-civics-sup-ans-statue.mp3",
+      "lang": "en",
+      "category": "library-uscis-civics-sup-ans",
+      "core": 0,
+      "text": "On Liberty Island in New York Harbor. New York is also an example answer.",
+      "bytes": 22656,
+      "sha256": "0eb08d2a6ff888a371a1808d8b35bedd71a9caa7930baa946d59657c98e2522a"
+    },
+    "story-vocab-fare": {
+      "file": "story-vocab-fare.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Fare.",
+      "bytes": 4224,
+      "sha256": "a5391f5a9785c7432e29c3b3a99b82af9f8f5334b101b761d021a29558b2ff71"
+    },
+    "story-vocab-arrives": {
+      "file": "story-vocab-arrives.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Arrives.",
+      "bytes": 5376,
+      "sha256": "0dd163b60277205554fcebac6ffa2df60c8236482c6fefbe7830aafa291bce22"
+    },
+    "story-vocab-farebox": {
+      "file": "story-vocab-farebox.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Farebox.",
+      "bytes": 6144,
+      "sha256": "93e7b8098a6992c2cefc870c28239dfcea96faafffd186488c305f0230403dec"
+    },
+    "story-vocab-signal": {
+      "file": "story-vocab-signal.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Signal.",
+      "bytes": 4608,
+      "sha256": "7c11387ae8755b7b402c1f3fd9a525bda03d609a8558d8eccc323adcd3420d07"
+    },
+    "story-vocab-appointment": {
+      "file": "story-vocab-appointment.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Appointment.",
+      "bytes": 5088,
+      "sha256": "e1df8ccbeefa7823251932d96ed8e5543d0a2b54e706372ff2d98f0b26f2350a"
+    },
+    "story-vocab-check-in": {
+      "file": "story-vocab-check-in.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Check-in.",
+      "bytes": 4224,
+      "sha256": "4c4b73761bdd4fae569a1b659c3d22eb83237178214784ee9899554330db7c09"
+    },
+    "story-vocab-receptionist": {
+      "file": "story-vocab-receptionist.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Receptionist.",
+      "bytes": 6336,
+      "sha256": "e25adcb163d21351ac0426da03259c6104f532ebc2ce0f147d169ee071128607"
+    },
+    "story-vocab-interpreter": {
+      "file": "story-vocab-interpreter.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Interpreter.",
+      "bytes": 5664,
+      "sha256": "ddf68e545fc51cbb81ab86c4aa5e26fbf7d354991166c31c8ce1dd6745598541"
+    },
+    "story-vocab-reusable": {
+      "file": "story-vocab-reusable.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Reusable.",
+      "bytes": 6048,
+      "sha256": "30c75963af665ade8a0e6f2dc2d2038e54ad759a55d6d565d86b7b12de877a91"
+    },
+    "story-vocab-compare": {
+      "file": "story-vocab-compare.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Compare.",
+      "bytes": 5184,
+      "sha256": "589dede00242b245dab757f23e72903c48cf9950d574a7ef56985f3975f6654c"
+    },
+    "story-vocab-checkout": {
+      "file": "story-vocab-checkout.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Checkout.",
+      "bytes": 4896,
+      "sha256": "4b8a68eaedd4371ff7314444a77818bdd27d52a3c94af4a3f44f5ec837c129aa"
+    },
+    "story-vocab-receipt": {
+      "file": "story-vocab-receipt.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Receipt.",
+      "bytes": 4896,
+      "sha256": "6142122e7a24e90d66b9b607cdf15479b35f0a4da9ad61cf2dc3f11fc5701755"
+    },
+    "story-vocab-alert": {
+      "file": "story-vocab-alert.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Alert.",
+      "bytes": 4896,
+      "sha256": "5db8623184ac60d36f750608ae3f02caa43f67ebe4bc0f8fc550d7b44baaaa77"
+    },
+    "story-vocab-delay": {
+      "file": "story-vocab-delay.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Delay.",
+      "bytes": 4704,
+      "sha256": "9c3282462ab973eb2b94a3454179f901cf4904da44b7f346ba0be6d5f7abf999"
+    },
+    "story-vocab-pickup": {
+      "file": "story-vocab-pickup.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Pickup.",
+      "bytes": 5376,
+      "sha256": "5810c8b6a911c7c1a280ec45e6250f3985b93505d7b8a5e46a6fc2b17da19541"
+    },
+    "story-vocab-dismissal": {
+      "file": "story-vocab-dismissal.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Dismissal.",
+      "bytes": 5184,
+      "sha256": "3c01e4d6ddd3aef56a1c4cf19e965dfbc73fadc4a4a83e0d4532de96afeee86b"
+    },
+    "story-vocab-supervisor": {
+      "file": "story-vocab-supervisor.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Supervisor.",
+      "bytes": 6336,
+      "sha256": "211b8807951d6de5865819e4959651f701d2e93cc4fa4256294e7343b2aa011f"
+    },
+    "story-vocab-coworker": {
+      "file": "story-vocab-coworker.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Coworker.",
+      "bytes": 4896,
+      "sha256": "893908e2bd8473ac1fef13ea57a94922417082e1cf29e3552e07d5fe76400fcc"
+    },
+    "story-vocab-handbook": {
+      "file": "story-vocab-handbook.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Handbook.",
+      "bytes": 4896,
+      "sha256": "59d9af78b8fd7d3caf87f54c31f454330250b4980887b58d4a58e073f6b47beb"
+    },
+    "story-vocab-written": {
+      "file": "story-vocab-written.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Written.",
+      "bytes": 4416,
+      "sha256": "46b12a577113bb85053feea3e182e393adde1998c0ad60559fd405503556b365"
+    },
+    "story-vocab-approves": {
+      "file": "story-vocab-approves.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Approves.",
+      "bytes": 5088,
+      "sha256": "b489b8ebdeaaab838a0a5bc6aa5321a50ea6a31be71bc8bd55300105646bc9b9"
+    },
+    "story-vocab-borrow": {
+      "file": "story-vocab-borrow.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Borrow.",
+      "bytes": 5184,
+      "sha256": "b4ab83ec9195998b87b5221cf7177329f59e896ed492ff780b47527c5a78e3e4"
+    },
+    "story-vocab-librarian": {
+      "file": "story-vocab-librarian.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Librarian.",
+      "bytes": 6144,
+      "sha256": "c1e544d8223246109953d0dd0e04559fd99cb6e5c771de8dc5b83dcaea19c757"
+    },
+    "story-vocab-recent": {
+      "file": "story-vocab-recent.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Recent.",
+      "bytes": 4896,
+      "sha256": "eb46db890acbf01984017fc407a180567f502814d7518cea578c9273e79ec4c7"
+    },
+    "story-vocab-hotspot": {
+      "file": "story-vocab-hotspot.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Hotspot.",
+      "bytes": 5664,
+      "sha256": "0777c6515aaf20655aac376ddabbe8e4b94e9a4135666c57856cc472693c3fd2"
+    },
+    "story-vocab-commute": {
+      "file": "story-vocab-commute.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Commute.",
+      "bytes": 6336,
+      "sha256": "867ef43247495aba64959c27959a0a5cf1326c23a4dcc181bacdb91cb2fe2b54"
+    },
+    "story-vocab-octagon": {
+      "file": "story-vocab-octagon.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Octagon.",
+      "bytes": 5088,
+      "sha256": "24116f9383f9476d20bdff55cb1d77d888d396002eba1d552069b9b1c7b84473"
+    },
+    "story-vocab-residency": {
+      "file": "story-vocab-residency.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Residency.",
+      "bytes": 5664,
+      "sha256": "2b4f592057c637d0f8e32de5b2fb6b1aa3804615a36d6ee858b7bb162bc22452"
+    },
+    "story-vocab-screening": {
+      "file": "story-vocab-screening.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Screening.",
+      "bytes": 5664,
+      "sha256": "9d6abf95c8bbc5a993f8a0abeaeee1a04248ab0fc49268f0a015421a7a2a7191"
+    },
+    "story-vocab-supervised": {
+      "file": "story-vocab-supervised.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Supervised.",
+      "bytes": 5568,
+      "sha256": "1cf847dff977348753e2478d229d3aec277cb03d9ae15bb63a19fa0384f30f27"
+    },
+    "story-vocab-lease": {
+      "file": "story-vocab-lease.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Lease.",
+      "bytes": 4704,
+      "sha256": "f815acb221d8f657fda731a9ca6c2bd4558b3c5213ee4feeec989e747069e0c6"
+    },
+    "story-vocab-overdue": {
+      "file": "story-vocab-overdue.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Overdue.",
+      "bytes": 4128,
+      "sha256": "af09d1bb06a99ce9dd67cc27db43f7117b2f17d7a7cb9a03a9af8b9987fe584d"
+    },
+    "story-vocab-utilities": {
+      "file": "story-vocab-utilities.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Utilities.",
+      "bytes": 5856,
+      "sha256": "fd05e3d91cc85af91b2f6b94bf1909d9fdd4056ffe9ec6d53bd00dac9f382c63"
+    },
+    "story-vocab-documented": {
+      "file": "story-vocab-documented.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Documented.",
+      "bytes": 5856,
+      "sha256": "ab155a9b8b215f8b6d58bd8e18ad459e8f83536590f3d83b99f7d45be90c2e3c"
+    },
+    "story-vocab-hygiene": {
+      "file": "story-vocab-hygiene.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Hygiene.",
+      "bytes": 4896,
+      "sha256": "83f728e9decb2cb13f5105b4ebbe01613f7ba0969dfc2407be6c58acdbf21af1"
+    },
+    "story-vocab-transfer": {
+      "file": "story-vocab-transfer.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Transfer.",
+      "bytes": 5184,
+      "sha256": "a4ee4cc647530084329fa09a0957dc7d05816288404177df56d3f8cf6c536254"
+    },
+    "story-vocab-convert": {
+      "file": "story-vocab-convert.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Convert.",
+      "bytes": 5088,
+      "sha256": "4337d9a5cc5fd5ffedfbf08ba200e81b5a8ec71344dd3c9ded9c7f83f42a8712"
+    },
+    "story-vocab-clearance": {
+      "file": "story-vocab-clearance.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Clearance.",
+      "bytes": 5376,
+      "sha256": "c510c10f2af09ac18771485bb77418e1272fa771ecfdde7ce5443782f24e0c72"
+    },
+    "story-vocab-equivalency": {
+      "file": "story-vocab-equivalency.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Equivalency.",
+      "bytes": 6624,
+      "sha256": "f283072806f7d56abb4e1a775b1e921b84fbe9f039090b52c8a87e7c2f291db1"
+    },
+    "story-vocab-diagnostic": {
+      "file": "story-vocab-diagnostic.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Diagnostic.",
+      "bytes": 6336,
+      "sha256": "23913932cf7a82561989f3bc5396555ddd27d9a02d9c54af9589d0b8f55d7b49"
+    },
+    "story-vocab-pinpoint": {
+      "file": "story-vocab-pinpoint.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Pinpoint.",
+      "bytes": 6048,
+      "sha256": "2bba942b978aed1b084bd7958db6780e20768be80c31dae4c98ddf900520ac1f"
+    },
+    "story-vocab-targeted": {
+      "file": "story-vocab-targeted.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Targeted.",
+      "bytes": 5088,
+      "sha256": "c664f7d984728617572e544f5faf5e27ae61fa7b76636726bef0993107822e5f"
+    },
+    "story-vocab-accuracy": {
+      "file": "story-vocab-accuracy.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Accuracy.",
+      "bytes": 5568,
+      "sha256": "06953d5286f9f5fbefe7563a8c6e241172a87d25a773ff570c0a66d5277481de"
+    },
+    "story-vocab-naturalization": {
+      "file": "story-vocab-naturalization.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Naturalization.",
+      "bytes": 7776,
+      "sha256": "1b49d1517077848c4da8904bcdd996cdb653599be442498b41e4be136d94c74c"
+    },
+    "story-vocab-oral": {
+      "file": "story-vocab-oral.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Oral.",
+      "bytes": 4896,
+      "sha256": "749c564406bd880fe078e40d4ba1cd569f23364ee17fb0f3923a6f2f4166b660"
+    },
+    "story-vocab-dictated": {
+      "file": "story-vocab-dictated.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Dictated.",
+      "bytes": 5856,
+      "sha256": "62e4c5d100b22642ab7ae08c297d7b087f070b3decec3ad94187f014b87ddc7e"
+    },
+    "story-vocab-mock": {
+      "file": "story-vocab-mock.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Mock.",
+      "bytes": 4704,
+      "sha256": "191874ded345d7e06b4e9b927ceea6ce39fc20af8edacf21a5bc5ff27901fe04"
+    },
+    "story-vocab-vouchers": {
+      "file": "story-vocab-vouchers.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Vouchers.",
+      "bytes": 5184,
+      "sha256": "97412b8e0df6b27f100946ebbf9039f7aee4aec0e12d5c6ac687f3bf7277b938"
+    },
+    "story-vocab-authorized": {
+      "file": "story-vocab-authorized.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Authorized.",
+      "bytes": 5568,
+      "sha256": "81b03d31e13af040ca035c4be21939e8a15d906226b9293d82570cbdc09e83c0"
+    },
+    "story-vocab-informational": {
+      "file": "story-vocab-informational.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Informational.",
+      "bytes": 5856,
+      "sha256": "cb25000f228412db3b91f9f9537eb13f4c566ffaae19dd6b26999406bba470fb"
+    },
+    "story-vocab-prerequisite": {
+      "file": "story-vocab-prerequisite.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Prerequisite.",
+      "bytes": 6048,
+      "sha256": "502ed6f46dcaafa1b7a858af14ed1695b7db33f7e22f8ff136c897b72a7a48d6"
+    },
+    "story-vocab-debt": {
+      "file": "story-vocab-debt.mp3",
+      "lang": "en",
+      "category": "library-read-along-vocab",
+      "core": 0,
+      "text": "Debt.",
+      "bytes": 4704,
+      "sha256": "891eabc6e61534f373436fad97fb2cbf8dfee887a0bad4be8a02b07eb1258b0b"
+    },
+    "esol-shadow-esol-l1-01-1": {
+      "file": "esol-shadow-esol-l1-01-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Hello, my name is Amina. Nice to meet you.",
+      "bytes": 13536,
+      "sha256": "035bf64ea7ab4bad7accd9add76443b4ec4dfa137f9f6c3d54b06c8de507e2d5"
+    },
+    "esol-shadow-esol-l1-01-2": {
+      "file": "esol-shadow-esol-l1-01-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Can you please speak a little more slowly?",
+      "bytes": 13824,
+      "sha256": "7c9d9297fe557a709c07a8c86ff9238e0ed56234e8443b5019eb130b27820fd9"
+    },
+    "esol-shadow-esol-l1-01-3": {
+      "file": "esol-shadow-esol-l1-01-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Let me spell my last name for you.",
+      "bytes": 9216,
+      "sha256": "0f1f2a5ae3364f3d1eb7e5f3e0e99ecf882ebcab846ebf5f824e474be9176a92"
+    },
+    "esol-shadow-esol-l1-02-1": {
+      "file": "esol-shadow-esol-l1-02-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Does this bus go to my school?",
+      "bytes": 8928,
+      "sha256": "b128a2f3c32567ac972aa1a2fe12fb3bf792bffac3e5ee362cb4be33129e4bc7"
+    },
+    "esol-shadow-esol-l1-02-2": {
+      "file": "esol-shadow-esol-l1-02-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "How long is the ride?",
+      "bytes": 6624,
+      "sha256": "56caae5e76d778f12091171b76ad0586245103b15be9af99d037f8b2ebce6a96"
+    },
+    "esol-shadow-esol-l1-02-3": {
+      "file": "esol-shadow-esol-l1-02-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Please tell me when to get off.",
+      "bytes": 8064,
+      "sha256": "348ae09ebd195e2498a91e29b849ab3dee14d490dba183e001b49357dd31d1e9"
+    },
+    "esol-shadow-esol-l1-03-1": {
+      "file": "esol-shadow-esol-l1-03-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Good morning. I have an appointment at ten thirty.",
+      "bytes": 12288,
+      "sha256": "6637061a069f12b2877e55d301f16a7f5217464237279bf6ae39bdb464eba5a1"
+    },
+    "esol-shadow-esol-l1-03-2": {
+      "file": "esol-shadow-esol-l1-03-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "May I please have a medical interpreter?",
+      "bytes": 11904,
+      "sha256": "2aa89bc87e2420c09e69385910e5b376d95a53b8bd2c5db7a4e110f0c7e6e77e"
+    },
+    "esol-shadow-esol-l1-03-3": {
+      "file": "esol-shadow-esol-l1-03-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Should I take this medicine with food?",
+      "bytes": 9504,
+      "sha256": "191ac591181dfb3852fb887495600d271c54c5dd461e67cf779b17b328449c35"
+    },
+    "esol-shadow-esol-l2-01-1": {
+      "file": "esol-shadow-esol-l2-01-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Hello, this is Carlos in Apartment three B.",
+      "bytes": 15456,
+      "sha256": "52ba945cc644eac640caa8c1e162f380d86e1f086bef6b91cf3f6728d43fb5e5"
+    },
+    "esol-shadow-esol-l2-01-2": {
+      "file": "esol-shadow-esol-l2-01-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Our bedroom radiator is not getting warm.",
+      "bytes": 13824,
+      "sha256": "7f50c3e5e0594b073c406a103b415a387f11a6d281ed940b6cffcd3b33f77a60"
+    },
+    "esol-shadow-esol-l2-01-3": {
+      "file": "esol-shadow-esol-l2-01-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Please call me before maintenance enters the apartment.",
+      "bytes": 13728,
+      "sha256": "88e4e42717082bea7198c5f7e85e3a43a6e08555444c842fb746a559bff3afba"
+    },
+    "esol-shadow-esol-l2-02-1": {
+      "file": "esol-shadow-esol-l2-02-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Thank you for meeting with me today.",
+      "bytes": 9504,
+      "sha256": "8f100c3d66316992b5573ea3ae81ef6071cb9667a71c5d4c1ca696a9226c921b"
+    },
+    "esol-shadow-esol-l2-02-2": {
+      "file": "esol-shadow-esol-l2-02-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "What are my child biggest strengths in class?",
+      "bytes": 13056,
+      "sha256": "dad635b7e9710020003c2f66a8febd85e5574f47d3ecf19b53e17ce21bb3346a"
+    },
+    "esol-shadow-esol-l2-02-3": {
+      "file": "esol-shadow-esol-l2-02-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "How can we practice reading together at home?",
+      "bytes": 12576,
+      "sha256": "14400f372d042cde023ce4ef2476560cc6a38bef44f96e07ca92af23ff22ac73"
+    },
+    "esol-shadow-esol-l2-03-1": {
+      "file": "esol-shadow-esol-l2-03-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I want to give you two weeks advance notice.",
+      "bytes": 12576,
+      "sha256": "c39023777f9293b267d732b733774097adc59ec3edbc88a47239047b30a4eb9b"
+    },
+    "esol-shadow-esol-l2-03-2": {
+      "file": "esol-shadow-esol-l2-03-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "My English class meets on Tuesday evenings.",
+      "bytes": 13344,
+      "sha256": "dd4fdd0984c4708c55a9c9b79853d8800251e333cad749559d0a490d4236d1b7"
+    },
+    "esol-shadow-esol-l2-03-3": {
+      "file": "esol-shadow-esol-l2-03-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I am happy to pick up a Saturday morning shift instead.",
+      "bytes": 13344,
+      "sha256": "4c91c6a9876975995c8f6ca6cb4cfbb77025c3928b8bbb6811ede4733817990d"
+    },
+    "esol-shadow-esol-l3-01-1": {
+      "file": "esol-shadow-esol-l3-01-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Could you help me check the hours on my pay stub?",
+      "bytes": 11808,
+      "sha256": "d23f04f1b20ff5b86bb1b0136047d50fdf3d7c939270fe82b2954b7ff7c9fb74"
+    },
+    "esol-shadow-esol-l3-01-2": {
+      "file": "esol-shadow-esol-l3-01-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I worked four overtime hours last Thursday.",
+      "bytes": 14208,
+      "sha256": "2ee156141c555cba7373b4a8cdd13c4af7deb33ffc7d41bd48216d5a92d8099f"
+    },
+    "esol-shadow-esol-l3-01-3": {
+      "file": "esol-shadow-esol-l3-01-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Thank you for updating my direct deposit form.",
+      "bytes": 12576,
+      "sha256": "334f4aa587ab0098673b4b8e371ef67bbf33b763ce54869d04391ebcb351ddfe"
+    },
+    "esol-shadow-esol-l3-02-1": {
+      "file": "esol-shadow-esol-l3-02-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Thank you for inviting me to interview today.",
+      "bytes": 9504,
+      "sha256": "3eb25ba5502828c4656250bd9710a9046a0d8b25909e74531f50deee9b8f048e"
+    },
+    "esol-shadow-esol-l3-02-2": {
+      "file": "esol-shadow-esol-l3-02-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "One of my strongest skills is staying calm during busy shifts.",
+      "bytes": 15936,
+      "sha256": "323f88fd5d4e0adb3463f0845fc0c9da11435a4a783ece26aac333e66dfb705b"
+    },
+    "esol-shadow-esol-l3-02-3": {
+      "file": "esol-shadow-esol-l3-02-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I enjoy learning new procedures and supporting my team.",
+      "bytes": 14496,
+      "sha256": "0863790712e5cf16f9f203edf5ab17c6afb6bf2d862e9ff60dfdda4f4ce4fb02"
+    },
+    "esol-shadow-esol-l3-03-1": {
+      "file": "esol-shadow-esol-l3-03-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Please stop—there is a wet floor near the doorway.",
+      "bytes": 13248,
+      "sha256": "ed6d42e7440b309c3c5a3ee019c17a60177dd6669abf4cc2a86bc91c7a911d87"
+    },
+    "esol-shadow-esol-l3-03-2": {
+      "file": "esol-shadow-esol-l3-03-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Where is the Safety Data Sheet binder kept?",
+      "bytes": 12384,
+      "sha256": "04037450cbec37421d1bd483813dd28e3a5c3dd7013053e90485ddfb7b2c1295"
+    },
+    "esol-shadow-esol-l3-03-3": {
+      "file": "esol-shadow-esol-l3-03-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Could you help me team-lift this heavy box?",
+      "bytes": 12576,
+      "sha256": "7c47ae944b9de3ed3d87a60d6a6af255b7a346668af79f77e0b7ef6c08ed09cd"
+    },
+    "esol-shadow-esol-l4-01-1": {
+      "file": "esol-shadow-esol-l4-01-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I understand how frustrating that delay is, and I want to help fix it.",
+      "bytes": 19296,
+      "sha256": "30a9c92011c06b436adb57ecb8461a67e125379600f1432dcf717f63e8666fb6"
+    },
+    "esol-shadow-esol-l4-01-2": {
+      "file": "esol-shadow-esol-l4-01-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Let me repeat the details to make sure I have everything right.",
+      "bytes": 14304,
+      "sha256": "fc3509fccc4343c5b8233e3d795a2440388ed17115bfacd8cdc9f2ce5b9d54b9"
+    },
+    "esol-shadow-esol-l4-01-3": {
+      "file": "esol-shadow-esol-l4-01-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Here is what I can do for you immediately.",
+      "bytes": 12096,
+      "sha256": "b211e4ddbc0c97f061a45b6e0a69b4abf42362ba52cee154b51ef50d0c207b20"
+    },
+    "esol-shadow-esol-l4-02-1": {
+      "file": "esol-shadow-esol-l4-02-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I am writing to confirm my training schedule for next week.",
+      "bytes": 15744,
+      "sha256": "340591b83d7805b1d5db7d910ca2b8a1c5ce432b7a9902853c30caec51394861"
+    },
+    "esol-shadow-esol-l4-02-2": {
+      "file": "esol-shadow-esol-l4-02-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Please find my updated resume attached as a PDF.",
+      "bytes": 15264,
+      "sha256": "e5ea80af6192ee02b9eb4b79273e6d1dfd6e1e1f25009e227c89593ac2ad2279"
+    },
+    "esol-shadow-esol-l4-02-3": {
+      "file": "esol-shadow-esol-l4-02-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Please let me know if you need any additional information.",
+      "bytes": 13728,
+      "sha256": "1a5997afc3a4c6609fd4e72d4149ba18a37d357e04e599ac19e3254755df9097"
+    },
+    "esol-shadow-esol-l4-03-1": {
+      "file": "esol-shadow-esol-l4-03-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I would like to schedule an appointment with a workforce advisor.",
+      "bytes": 15456,
+      "sha256": "8e6e3d9313449b31478483ab1607928c56a0ef38f3b55777db72200d2fadd77e"
+    },
+    "esol-shadow-esol-l4-03-2": {
+      "file": "esol-shadow-esol-l4-03-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Do I qualify for tuition support for CNA or CDL training?",
+      "bytes": 19584,
+      "sha256": "ae07b596ef0ff859b4cfa62295757bed9e40e4a6fadaf54ad6abea6ab5561cf7"
+    },
+    "esol-shadow-esol-l4-03-3": {
+      "file": "esol-shadow-esol-l4-03-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Could you explain how international degree evaluation works in Maine?",
+      "bytes": 18336,
+      "sha256": "2c0d2cae22891e7c09e6889015783137e565103b86e43e33c64986f3588478a5"
+    },
+    "esol-shadow-esol-l5-01-1": {
+      "file": "esol-shadow-esol-l5-01-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Could you clarify how this effective date affects part-time staff?",
+      "bytes": 18144,
+      "sha256": "5bdab2476b89500d8a2f5857dfd98db5558f3b920d4d5adf06dfbfe06bdbf10b"
+    },
+    "esol-shadow-esol-l5-01-2": {
+      "file": "esol-shadow-esol-l5-01-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "To summarize, personal phones require two-factor sign-in starting January fifteenth.",
+      "bytes": 21408,
+      "sha256": "1e70af9b2e43a5ab2840a70c525a5403ac8421b27faa30f1ba986785d9b577c3"
+    },
+    "esol-shadow-esol-l5-01-3": {
+      "file": "esol-shadow-esol-l5-01-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I will follow up with my supervisor to submit the hardware token form.",
+      "bytes": 17088,
+      "sha256": "a4df5f5e3028bb099012b3041fcdbc790c3524960235aa3e9551a9dcb24a6575"
+    },
+    "esol-shadow-esol-l5-02-1": {
+      "file": "esol-shadow-esol-l5-02-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I noticed a small workflow bottleneck we could solve affordably.",
+      "bytes": 17184,
+      "sha256": "5f5e1362e202d40a3517bbfdc6d79eeb98140933b89d1a4e1fb996b6bcb8590b"
+    },
+    "esol-shadow-esol-l5-02-2": {
+      "file": "esol-shadow-esol-l5-02-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I propose running a two-week pilot to measure how many minutes we save.",
+      "bytes": 18144,
+      "sha256": "7bf7cc9330e697a81c9be2ce1f4da58a41b1842dc594d0b916e3dadb062458dd"
+    },
+    "esol-shadow-esol-l5-02-3": {
+      "file": "esol-shadow-esol-l5-02-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I would welcome the team feedback before we finalize the layout.",
+      "bytes": 15168,
+      "sha256": "ced0337b4afb4b03da5c21d8c4d2d19788ff4069aa9791544eec76930afd1867"
+    },
+    "esol-shadow-esol-l5-03-1": {
+      "file": "esol-shadow-esol-l5-03-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Could you repeat the contrast between those two restoration methods?",
+      "bytes": 18048,
+      "sha256": "d00a6dd929d7173fe85b48d67cfc97e6c440ba9bcb33b396e6dc40a704c238a9"
+    },
+    "esol-shadow-esol-l5-03-2": {
+      "file": "esol-shadow-esol-l5-03-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Professor, may I stop by office hours to review my lab outline?",
+      "bytes": 17568,
+      "sha256": "8e1f6ea2140641bf4819e07a3c2fba197b9b0793d1facd78e09f2840ca07346b"
+    },
+    "esol-shadow-esol-l5-03-3": {
+      "file": "esol-shadow-esol-l5-03-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "In my own words, the key trade-off is upfront cost versus recovery speed.",
+      "bytes": 22656,
+      "sha256": "4bf25af84a7812a489f07fced58c9614d2f1ea1f3629b5b54addb36b47b9fd8f"
+    },
+    "esol-shadow-wf-cna-01-1": {
+      "file": "esol-shadow-wf-cna-01-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Good morning, Mr. Moreau. I am Nadia, your nursing assistant.",
+      "bytes": 18048,
+      "sha256": "d8348a26a48638416362274ca21851ccb828055391e62d85c11e4b0ad03f4fdb"
+    },
+    "esol-shadow-wf-cna-01-2": {
+      "file": "esol-shadow-wf-cna-01-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I am going to lock your wheelchair brakes before we stand.",
+      "bytes": 14496,
+      "sha256": "8584dfcbfb00e9303e7bd4a87267a1f0f309cedaf303e63af57165c8cf1a4d9d"
+    },
+    "esol-shadow-wf-cna-01-3": {
+      "file": "esol-shadow-wf-cna-01-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Here is your call light within easy reach—please press it anytime.",
+      "bytes": 18624,
+      "sha256": "0ea9a37a3d9c6ab4ec37b0cc0ea342b8aef281d96760acea31b9c4c30fc070af"
+    },
+    "esol-shadow-wf-cna-02-1": {
+      "file": "esol-shadow-wf-cna-02-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Nurse Chen, I have an urgent observation for Room one eighteen.",
+      "bytes": 15744,
+      "sha256": "340afe1e61bc3b43ec0a3639335e85546b6b7f0a9548acea188a354ec91c955e"
+    },
+    "esol-shadow-wf-cna-02-2": {
+      "file": "esol-shadow-wf-cna-02-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "The resident stated, my chest feels tight.",
+      "bytes": 13728,
+      "sha256": "6be682ab9b24a1b09c24496a118bed68d4a9915f3bc00bb4a54a5ea80e39e965"
+    },
+    "esol-shadow-wf-cna-02-3": {
+      "file": "esol-shadow-wf-cna-02-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Her radial pulse is one hundred twelve and respirations are twenty-six.",
+      "bytes": 17376,
+      "sha256": "0f6f7203b5fd6a51e4ed25e6b5168fbdc56b0c6496aa7dd4b72a3675142963b1"
+    },
+    "esol-shadow-wf-hosp-01-1": {
+      "file": "esol-shadow-wf-hosp-01-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Welcome to Harborview Inn. May I see your photo ID to confirm your reservation?",
+      "bytes": 19776,
+      "sha256": "41c088c34fc2cbbec7e26f795f84811a76eaeb64548c4306f8630f712d90a5f9"
+    },
+    "esol-shadow-wf-hosp-01-2": {
+      "file": "esol-shadow-wf-hosp-01-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Breakfast is served from six thirty to nine thirty in the lobby.",
+      "bytes": 16704,
+      "sha256": "10c7c56d55d236e0fccb6793e48d6a7255a7e19fb366142c8d45d86a04246f0b"
+    },
+    "esol-shadow-wf-hosp-01-3": {
+      "file": "esol-shadow-wf-hosp-01-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I will send housekeeping up with extra towels right away.",
+      "bytes": 13536,
+      "sha256": "c57aebc33911c3fe11aa7953374f67cffff3c02ed6dab67832b026ce875c9f9b"
+    },
+    "esol-shadow-wf-hosp-02-1": {
+      "file": "esol-shadow-wf-hosp-02-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Allergy alert on Table nine—severe shellfish allergy.",
+      "bytes": 15264,
+      "sha256": "3f48138fd0d7105103681e1d591280e8d4c6623acad0d1cf673a3b65a3d1687d"
+    },
+    "esol-shadow-wf-hosp-02-2": {
+      "file": "esol-shadow-wf-hosp-02-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I am washing my hands and switching to clean gloves and a fresh pan.",
+      "bytes": 21504,
+      "sha256": "a0a366834b19b737b6672e55e433d67bd0ffb1fa277b1732ef73bd6b35cf2c34"
+    },
+    "esol-shadow-wf-hosp-02-3": {
+      "file": "esol-shadow-wf-hosp-02-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "The grilled salmon temperature checked at one hundred forty-five degrees.",
+      "bytes": 17568,
+      "sha256": "274ba0abc889d7c88e63786caa97dd4f7f80eddae428703f8250dfa14c4e479a"
+    },
+    "esol-shadow-wf-retail-01-1": {
+      "file": "esol-shadow-wf-retail-01-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Hello, welcome in! Let me know if I can help you find a size.",
+      "bytes": 14688,
+      "sha256": "c38f6934e5294f3b6212b5cbb3a5799f8f5b2a5698f24b8dcc80058f66ab2b41"
+    },
+    "esol-shadow-wf-retail-01-2": {
+      "file": "esol-shadow-wf-retail-01-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Do you have your original receipt for this exchange?",
+      "bytes": 12096,
+      "sha256": "2a40e67b300c1b3afb0754e6250f75a531b892bb0680378a958386693c6283ed"
+    },
+    "esol-shadow-wf-retail-01-3": {
+      "file": "esol-shadow-wf-retail-01-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Here is your receipt and seven dollars and eighty cents change.",
+      "bytes": 20544,
+      "sha256": "a709934ceed166300971e19cb458bb2a1c13a614344366e267f418c2bce42e22"
+    },
+    "esol-shadow-wf-retail-02-1": {
+      "file": "esol-shadow-wf-retail-02-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I rotated the milk cartons using FIFO with older dates in front.",
+      "bytes": 16896,
+      "sha256": "ae7574c1336abe2222cb969d2ea4b7c34c76b2894cd90539bc7e8ce12c8e57d4"
+    },
+    "esol-shadow-wf-retail-02-2": {
+      "file": "esol-shadow-wf-retail-02-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "This shelf tag does not match the price on my scanner.",
+      "bytes": 14208,
+      "sha256": "f70315c77c8d7a5ee84f745e8a12c359b320171c7c35ed9d59a66246884000e0"
+    },
+    "esol-shadow-wf-retail-02-3": {
+      "file": "esol-shadow-wf-retail-02-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Let me check the backroom to see if we have more in stock.",
+      "bytes": 12384,
+      "sha256": "7ccbd8b9ec217210d7d79389d37e8afc3ca63e6798083824a08f47188706c0c8"
+    },
+    "esol-shadow-wf-trades-01-1": {
+      "file": "esol-shadow-wf-trades-01-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I checked my harness, hard hat, and safety glasses before starting.",
+      "bytes": 16416,
+      "sha256": "835e3fd0af3b850cb540277125e1814ad33e2f49e93ad7484ac71a279d8661db"
+    },
+    "esol-shadow-wf-trades-01-2": {
+      "file": "esol-shadow-wf-trades-01-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Stop—Panel B still has a red lockout tag on it.",
+      "bytes": 16224,
+      "sha256": "2cf1a45b0505f561474ceea97dd7561aca2e2516cb837cf69eacea9060736524"
+    },
+    "esol-shadow-wf-trades-01-3": {
+      "file": "esol-shadow-wf-trades-01-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "This extension cord jacket is frayed; let us tag it out of service.",
+      "bytes": 18144,
+      "sha256": "e6a97389bb33519341d3f7613763ede22c3d17341de7f130a818878c76c5e7c4"
+    },
+    "esol-shadow-wf-trades-02-1": {
+      "file": "esol-shadow-wf-trades-02-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Repeating back: four cedar strips at thirty-six and three-eighths inches.",
+      "bytes": 23904,
+      "sha256": "53eaad28f067b3091e307eb2258fa62209930cbb0c944b641e90011245d97c15"
+    },
+    "esol-shadow-wf-trades-02-2": {
+      "file": "esol-shadow-wf-trades-02-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I checked the doorframe with the four-foot level and it sits plumb.",
+      "bytes": 15936,
+      "sha256": "4f24bf64f8044a9a3cde965ad5457a2f0fee1838c057051005a63552b5052b39"
+    },
+    "esol-shadow-wf-trades-02-3": {
+      "file": "esol-shadow-wf-trades-02-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "East hallway trim is complete and ready for punch-list sign-off.",
+      "bytes": 16896,
+      "sha256": "52a61865e0618fa88d88e445c38a60f4f4082122127a1d1d5abace6f813e048a"
+    },
+    "esol-shadow-wf-office-01-1": {
+      "file": "esol-shadow-wf-office-01-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Good afternoon, Casco Bay Office, this is Sam speaking. How may I help?",
+      "bytes": 17664,
+      "sha256": "cfd785bba3c2449adf119ea04ddde5b164b530decc0939b35315684271d3b60c"
+    },
+    "esol-shadow-wf-office-01-2": {
+      "file": "esol-shadow-wf-office-01-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "May I place you on a brief hold while I check that file?",
+      "bytes": 13344,
+      "sha256": "e211795cdd300ad82b209c45cf3c11c16e59fa72a9c3697ff1a0c1d0d77877ee"
+    },
+    "esol-shadow-wf-office-01-3": {
+      "file": "esol-shadow-wf-office-01-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "To confirm, we will see you Thursday at two fifteen p.m.",
+      "bytes": 18624,
+      "sha256": "20bd41dd993d92e3c36be776b29f4c49d6e55ebd7c0e4bc1270646d8e6943518"
+    },
+    "esol-shadow-wf-office-02-1": {
+      "file": "esol-shadow-wf-office-02-1.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I have logged your request and we will follow up within two business days.",
+      "bytes": 16224,
+      "sha256": "af41b2dba19362ed2fbe76af988d12b179b6f2f439ac5ae3cc4ec6a7611c9ab8"
+    },
+    "esol-shadow-wf-office-02-2": {
+      "file": "esol-shadow-wf-office-02-2.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "Let me escalate this billing question to our specialist right away.",
+      "bytes": 15264,
+      "sha256": "0da7ccfa592924117fb7ad5492810649182db466b2eca6c18aa8c6ddd60ef42e"
+    },
+    "esol-shadow-wf-office-02-3": {
+      "file": "esol-shadow-wf-office-02-3.mp3",
+      "lang": "en",
+      "category": "library-esol-shadow",
+      "core": 0,
+      "text": "I will email you a short written recap of our next steps today.",
+      "bytes": 16704,
+      "sha256": "9a7e04f3c7045d8f066a766f6668c666026b2ad67d1b3efa387eca16f91561b4"
+    },
+    "math-read-hiset-044": {
+      "file": "math-read-hiset-044.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "The array generates three point six times ten to the seventh power. Each household uses nine times ten to the fifth power. Both amounts are in watt-hours per month.",
+      "bytes": 43488,
+      "sha256": "dbf7590fe592327e4b764d7cbadf6a6d0045db13b5d634119f216c77013233ff"
+    },
+    "math-read-hiset-047": {
+      "file": "math-read-hiset-047.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Three times the quantity two x minus five, plus four, equals two x plus nine.",
+      "bytes": 24864,
+      "sha256": "9d3c179eba620268ef3fb0334afec2c646617ffc5821c0591218f9783950c86d"
+    },
+    "math-read-hiset-051": {
+      "file": "math-read-hiset-051.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "F equals nine fifths times C, plus thirty-two.",
+      "bytes": 19776,
+      "sha256": "010d4d84f8d4a65149be53b01df604c6a39e54494fc4a1ac6c9263084ef1bd4e"
+    },
+    "math-read-hiset-052": {
+      "file": "math-read-hiset-052.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "A equals P plus the product of P, r and t.",
+      "bytes": 20928,
+      "sha256": "f2a114373563430b5c1a3c94a016ee2932ccffef50e165bb235ad5db5c5840fd"
+    },
+    "math-read-hiset-054": {
+      "file": "math-read-hiset-054.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "E of x equals three times x squared, minus four x, plus five. Evaluate E of negative two.",
+      "bytes": 28608,
+      "sha256": "507ad03b3495a6d6a8f965cda904cd0962a20df387896e48c4162cc48603399f"
+    },
+    "math-read-hiset-055": {
+      "file": "math-read-hiset-055.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Negative four x plus seven is less than or equal to twenty-three.",
+      "bytes": 18048,
+      "sha256": "4c47790487183e4d5484110a8e0bbd608934026fc02654726f11f58405342251"
+    },
+    "math-read-hiset-057": {
+      "file": "math-read-hiset-057.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "C of h equals sixty-five times h, plus eighty-five.",
+      "bytes": 18144,
+      "sha256": "7a9d793b137e4b81b2b7b278b1b5441f05d3582f61064a5e03224f16b6bc64d1"
+    },
+    "math-read-acc-049": {
+      "file": "math-read-acc-049.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Five plus three times the quantity eight minus two squared, divided by two. The division applies to the product.",
+      "bytes": 30528,
+      "sha256": "de636b10f90e6ae2136b51d840f053999a3754b7f218b1f0c1ea26146e3e54a5"
+    },
+    "math-read-acc-057": {
+      "file": "math-read-acc-057.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Take the absolute value of the sum of negative nine and four. Subtract the product of three and negative two.",
+      "bytes": 32256,
+      "sha256": "24f1e14b66a6c088a247d2a781eb9759bd36cfcec4d04190e3340439650bfadb"
+    },
+    "math-read-acc-060": {
+      "file": "math-read-acc-060.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Start with the square of negative five. Subtract the negative of the square of five.",
+      "bytes": 25248,
+      "sha256": "65807281b93cee295d63c1b459686913f6badc9d25cba5b097f503a51a71e6f3"
+    },
+    "math-read-acc-066": {
+      "file": "math-read-acc-066.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Four times the quantity x minus three, plus five, equals two x plus seven.",
+      "bytes": 27648,
+      "sha256": "7162caa7f93a3d158aaa5e25e923f3879d4ee636be854da22aa451cb76012f89"
+    },
+    "math-read-acc-068": {
+      "file": "math-read-acc-068.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "The first equation says x plus y equals fourteen. The second says two x minus y equals ten.",
+      "bytes": 32256,
+      "sha256": "b0a26e1a6e97548be80c3de82f0e8737d79490ff4e4453e5b3375d77bf69a261"
+    },
+    "math-read-acc-071": {
+      "file": "math-read-acc-071.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Six x minus twice the quantity three x minus five, plus four.",
+      "bytes": 22464,
+      "sha256": "28859d2213cec1bca44446c7b2b83e4a2de4daa9860b38f650d1598a14a5a376"
+    },
+    "math-read-acc-072": {
+      "file": "math-read-acc-072.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "The numerator is eighteen times a to the fifth power times b squared. The denominator is six times a squared times b to the fifth power. Both a and b are nonzero.",
+      "bytes": 51744,
+      "sha256": "9e03a49cf341ed849d5262bc445c616ad1072c500cd04bf6e3ada3ad27a64e3a"
+    },
+    "math-read-acc-073": {
+      "file": "math-read-acc-073.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Square the entire quantity two x minus three.",
+      "bytes": 16416,
+      "sha256": "8b8b87c6b5faef76e338a99a96b0aad98253fc9af4999d2dc020119c26e24ffa"
+    },
+    "math-read-acc-074": {
+      "file": "math-read-acc-074.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Three times x squared, minus twenty-seven.",
+      "bytes": 14496,
+      "sha256": "ca1de39fc9888f0c3d90a8cc10903359a39153bda2e2a70febbd42fd8a385cd8"
+    },
+    "math-read-acc-075": {
+      "file": "math-read-acc-075.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Twenty-seven raised to the power of two thirds, times four raised to the power of negative one half.",
+      "bytes": 29376,
+      "sha256": "4c471e5488adfbf0aeb558ba020496dff124298532533d45c25a5d1e2704547e"
+    },
+    "math-read-acc-081": {
+      "file": "math-read-acc-081.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "X squared minus seven x plus twelve equals zero.",
+      "bytes": 19008,
+      "sha256": "9cf1dba6da07e4172c7dd9cfaf30ceff630e0b89431fa85b85fa0b1b40d846a1"
+    },
+    "math-read-acc-082": {
+      "file": "math-read-acc-082.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Twice x squared plus five x minus three equals zero.",
+      "bytes": 19296,
+      "sha256": "628b030d4d3a41a65a572c77ac36517c7fe2b552dab1e337e1eaea89d92a6a91"
+    },
+    "math-read-acc-083": {
+      "file": "math-read-acc-083.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "H of t equals negative sixteen times t squared, plus sixty-four times t, plus five.",
+      "bytes": 32544,
+      "sha256": "f42cd5e1dd55ec65d13b8fbe5e642421ebec472831af2e3f7f3f377d5e4189d7"
+    },
+    "math-read-acc-084": {
+      "file": "math-read-acc-084.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "D equals b squared minus four times a times c. The equation is x squared plus four x plus nine equals zero.",
+      "bytes": 38688,
+      "sha256": "0ddb1b902da3524f24fced198757361f36a32f9aa37cf3f55775eaf135908f43"
+    },
+    "math-read-acc-085": {
+      "file": "math-read-acc-085.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Y equals a times the square of the quantity x minus two, plus five. The given point is four comma seventeen.",
+      "bytes": 33696,
+      "sha256": "4505b5dbed8b251b790c166e9682c8dcfa29233669215acf2c2205cc991f7570"
+    },
+    "math-read-acc-086": {
+      "file": "math-read-acc-086.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "F of x equals the square root of the quantity x minus five.",
+      "bytes": 20064,
+      "sha256": "8156377654ff261a2e2d3e4056a78bc763a7a4ec6264ba66e7dcf92f13d8e7c7"
+    },
+    "math-read-acc-087": {
+      "file": "math-read-acc-087.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "The numerator is x squared minus sixteen. The denominator is x squared minus six x plus eight. X cannot equal two or four.",
+      "bytes": 36384,
+      "sha256": "22e8921b82635ebfedc01b03eaafd9e4213bf39681c15f45e3c518398a561a28"
+    },
+    "math-read-acc-088": {
+      "file": "math-read-acc-088.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "The square root of the quantity three x plus four equals seven.",
+      "bytes": 16704,
+      "sha256": "f59bdb0c155375c524ea545bb539dc4d5aaebc9b4234e0be81ca304f2faf26ee"
+    },
+    "math-read-acc-089": {
+      "file": "math-read-acc-089.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Find the inverse of the function f of x equals four x minus seven.",
+      "bytes": 19488,
+      "sha256": "bff711bc0d1b26dac779d02c9cbced15d8bb0ce6277cd5412cd8f99bd8dcd623"
+    },
+    "math-read-acc-090": {
+      "file": "math-read-acc-090.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Three divided by the quantity x minus two equals five divided by the quantity x plus four.",
+      "bytes": 31008,
+      "sha256": "4ce34df4c40a12c59988b30137196a308cea45abee0f65ee0d0fa511e98a4189"
+    },
+    "math-read-acc-092": {
+      "file": "math-read-acc-092.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Two raised to the power of the quantity three x minus one equals thirty-two.",
+      "bytes": 20736,
+      "sha256": "1d5a6752f4b082ee50f06dcabc9b97e611d13068f209e2f8be77b3934d012fc2"
+    },
+    "math-read-acc-093": {
+      "file": "math-read-acc-093.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Log base ten of twenty-five, plus log base ten of four.",
+      "bytes": 19296,
+      "sha256": "eb11865cb51bbaf257b8b2cea680c1ce5b23ea0f3168b58de100ac785ec703a0"
+    },
+    "math-read-acc-094": {
+      "file": "math-read-acc-094.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "V of t equals twenty-four thousand times zero point eight five raised to the power t.",
+      "bytes": 24576,
+      "sha256": "60dce8b07a171e88d0b4c9c12d43bf81f217f924db4ef7a258a398f5cbb482f5"
+    },
+    "math-read-acc-095": {
+      "file": "math-read-acc-095.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Log base five of the quantity two x minus three equals two.",
+      "bytes": 18144,
+      "sha256": "ef0f94003542ff9a872769e01fe431f0e6135f358242b57feb32aaa751dd6e1a"
+    },
+    "math-read-acc-097": {
+      "file": "math-read-acc-097.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "Y equals negative three quarters times x, plus six.",
+      "bytes": 14784,
+      "sha256": "8896bad1c33f8bbc761bb9790b72d29e4de8bbb5d977d8a6306a6eb0233a331a"
+    },
+    "math-read-acc-098": {
+      "file": "math-read-acc-098.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "The square of the quantity x plus three, added to the square of the quantity y minus five, equals forty-nine.",
+      "bytes": 30336,
+      "sha256": "3659c3cac52798e06c7428ae08e54293b6dcc2b0711d1cde0e9637412e39c2de"
+    },
+    "math-read-acc-100": {
+      "file": "math-read-acc-100.mp3",
+      "lang": "en",
+      "category": "library-math-reading",
+      "core": 0,
+      "text": "The cosine of sixty degrees equals one half.",
+      "bytes": 15168,
+      "sha256": "dfd45a530974324cf32a3787d8935f4f2eae467c8a4044d6fd6eb998f0d781b4"
+    },
+    "job-task-01-q": {
+      "file": "job-task-01-q.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "A shop needs two tires. Each tire costs $60. How much do both tires cost before tax?",
+      "bytes": 33408,
+      "sha256": "b7fd8d6fdf9d2cff0595bcb5d2e45c8f6cb08f43565d7273fb3ce20012f4ffa4"
+    },
+    "job-task-01-a": {
+      "file": "job-task-01-a.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "Two tires cost $120. Add $60 and $60.",
+      "bytes": 23424,
+      "sha256": "494b7551a874c1a1acfc39839248cdae9584d7ec406669dd91e487fbdd16544e"
+    },
+    "job-task-02-q": {
+      "file": "job-task-02-q.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "A plan shows four metal strips. Each strip is 20 centimeters long. What is their total length?",
+      "bytes": 30624,
+      "sha256": "1a1bf66d83ce519ca4a999cd57984037a647315002024eea77ca703911cf94dd"
+    },
+    "job-task-02-a": {
+      "file": "job-task-02-a.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "The strips total 80 centimeters. Count by twenties. 20, 40, 60, 80.",
+      "bytes": 31296,
+      "sha256": "55084eff0b3ecd3b65f34c44fb54bf6ea7ccf5fc2c488c63986dec9975b5cddb"
+    },
+    "job-task-03-q": {
+      "file": "job-task-03-q.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "A parking sign says “Permit only, Monday to Friday.” Which days does the sign name?",
+      "bytes": 28896,
+      "sha256": "5afc11dafc9aa4ea5b7c4d43762f9b937aaddb9268948042c97c074bb52c440c"
+    },
+    "job-task-03-a": {
+      "file": "job-task-03-a.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "Monday, Tuesday, Wednesday, Thursday and Friday. The sign names five days.",
+      "bytes": 30336,
+      "sha256": "99a6ab63c367b55f475fcd00c2575749f9c44e42d3e5c7ccaf981f110a309e8f"
+    },
+    "job-task-04-q": {
+      "file": "job-task-04-q.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "A form says “Last name, first name.” How would Sam Lee write that name?",
+      "bytes": 23328,
+      "sha256": "c6cff6010481231473ae32e1a40629acbd1a7dc5b7dd6013b3eb20c649a5a4e2"
+    },
+    "job-task-04-a": {
+      "file": "job-task-04-a.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "Lee, Sam. Lee is the last name. Use a made-up name to practice.",
+      "bytes": 21024,
+      "sha256": "d2179c44a3ae5b06405633bdc09ec8a452ed09239781e6837ab70f3bf9404e75"
+    },
+    "job-task-05-q": {
+      "file": "job-task-05-q.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "Find the letters in Monday on a keyboard. How can you make just the first letter a capital?",
+      "bytes": 25344,
+      "sha256": "b72d196f0255b494e76b886fd8197486df70266f7ae504ac06e68bde5d92c245"
+    },
+    "job-task-05-a": {
+      "file": "job-task-05-a.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "Hold Shift and press M, then release Shift. Type the other five letters in lowercase. On a phone, tap Shift once before M.",
+      "bytes": 37056,
+      "sha256": "282cb628a154b418c9f5056cdceaad737b57a6cc0ac08a73847a4913c0d20009"
+    },
+    "job-task-06-q": {
+      "file": "job-task-06-q.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "Which would you enjoy doing at work? Making something, helping someone, or planning a schedule?",
+      "bytes": 25536,
+      "sha256": "9b3964e86c4cc1c76bf1c67e78e6759fb28cf2b8427653b79175d5c9538000f3"
+    },
+    "job-task-06-a": {
+      "file": "job-task-06-a.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "A welder builds things. A nursing assistant helps people. An office assistant plans schedules. You can like more than one.",
+      "bytes": 35808,
+      "sha256": "b8a57c0565f8f2094491ae2bdf5999ce3ed0d80d3bdadbf083097e88652934f9"
+    },
+    "job-task-07-q": {
+      "file": "job-task-07-q.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "A sample label says “Prepared Tuesday. Use by Friday.” Which day is next to the words “Use by”?",
+      "bytes": 31968,
+      "sha256": "1fa8f897679255c00978928d86613c6fe0986b1f7c949ef5a1aa84bfc3a3c152"
+    },
+    "job-task-07-a": {
+      "file": "job-task-07-a.mp3",
+      "lang": "en",
+      "category": "library-job-task",
+      "core": 0,
+      "text": "Friday. The label shows two days. Tuesday goes with “Prepared.” Friday goes with “Use by.”",
+      "bytes": 26976,
+      "sha256": "b46e4b5a0dc8158abc038db15e5448beb9866c69fa110488dd6129e675c36630"
     }
   }
 }

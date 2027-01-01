@@ -56,9 +56,11 @@ describe('Typing Practice interruption and exit integrity', () => {
     expect(source).toContain("renderBackButton(requestDrillExit, palette)");
     expect(source).toContain("if (key === 'Escape')");
     expect(source).toContain('requestDrillExit();');
-    expect(source).toContain("'Exit this drill? Your current typing will be saved as a private resume draft, but it will not count as a completed session.'");
-    expect(source).toContain("confirmText: isWarmup ? 'Exit without saving' : 'Save and exit'");
-    expect(source).toContain("cancelText: 'Keep practicing'");
+    expect(source).toContain("'You can resume on this device as the same learner. No session will be counted.'");
+    expect(source).toContain("confirmText: isWarmup ? __alloT('stem.typingpractice.exit_without', 'Exit without saving')");
+    expect(source).toContain("__alloT('stem.typingpractice.exit_save', 'Save and exit')");
+    expect(source).toContain("storageFailed || saveStatus === 'demo' ? __alloT('stem.typingpractice.exit_temporary', 'Back to menu')");
+    expect(source).toContain("cancelText: __alloT('stem.typingpractice.exit_keep', 'Keep practicing')");
     expect(source).toContain('exitConfirmationPendingRef.current');
   });
 
@@ -85,7 +87,8 @@ describe('Typing Practice interruption and exit integrity', () => {
   });
 
   it('explains the safe Escape behavior consistently', () => {
-    expect(source).toContain('Press Escape to open an exit confirmation.');
+    expect(source).toContain("'aria-describedby': 'tp-capture-help tp-input-method-help tp-capture-progress-text tp-current-key-cue'");
+    expect(source).toContain("id: 'tp-capture-help' }, paceHint + __alloT('stem.typingpractice.cue_shortcuts'");
     expect(source).toContain("Esc opens exit confirmation.");
     expect(source).toContain('Save a private resume draft and return to the menu');
   });

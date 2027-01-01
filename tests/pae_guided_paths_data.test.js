@@ -259,13 +259,12 @@ describe('PAE Guided Learning Paths Data — 3 Paths × 12 Lessons × 4 Steps + 
           }
           if (step.civicsIds !== undefined) {
             expect(Array.isArray(step.civicsIds) && step.civicsIds.length >= 8 && step.civicsIds.length <= 10).toBe(true);
-            let actual6520 = 0;
             for (const id of step.civicsIds) {
               expect(validCivics.has(id), `missing civicsId ${id}`).toBe(true);
-              if (validCivics.get(id).is6520) actual6520 += 1;
+              expect(validCivics.get(id)).not.toHaveProperty('is6520');
               refCount += 1;
             }
-            expect(step.has6520Count, `has6520Count mismatch in ${lesson.id}`).toBe(actual6520);
+            expect(step).not.toHaveProperty('has6520Count');
           }
         }
       }
@@ -327,7 +326,6 @@ describe('PAE Guided Learning Paths Data — 3 Paths × 12 Lessons × 4 Steps + 
 
     // Path 3: citizenship-driving
     const allCivicsIds = [];
-    let total6520 = 0;
     const seenReading = new Set();
     const seenWriting = new Set();
     const seenN400 = new Set();
@@ -343,7 +341,6 @@ describe('PAE Guided Learning Paths Data — 3 Paths × 12 Lessons × 4 Steps + 
       for (const st of lesson.steps) {
         if (st.civicsIds) {
           allCivicsIds.push(...st.civicsIds);
-          total6520 += st.has6520Count;
         }
         (st.uscisReadingIds || []).forEach(id => seenReading.add(id));
         (st.uscisWritingIds || []).forEach(id => seenWriting.add(id));
@@ -353,7 +350,6 @@ describe('PAE Guided Learning Paths Data — 3 Paths × 12 Lessons × 4 Steps + 
     }
     expect(allCivicsIds).toHaveLength(100);
     expect(new Set(allCivicsIds).size).toBe(100);
-    expect(total6520).toBe(20);
     expect(seenReading.size).toBe(24);
     expect(seenWriting.size).toBe(24);
     expect(seenN400.size).toBe(18);

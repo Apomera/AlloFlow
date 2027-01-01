@@ -781,7 +781,13 @@
             ],
             "correctAnswer": "3/4",
             "conceptLabel": "probability models",
-            "studyKey": "question-d697773385"
+            "studyKey": "question-d697773385",
+            "optionFeedback": [
+              "This counts one favorable counter. Check how many counters are actually blue.",
+              "Three counters meet the color condition out of four equally likely counters. That gives three fourths.",
+              "Two colors do not have to be equally likely. Count the counters for each color.",
+              "A probability of one means every possible draw would be blue. Check for a counter of another color."
+            ]
           },
           {
             "type": "mcq",
@@ -794,7 +800,13 @@
             ],
             "correctAnswer": "7/20",
             "conceptLabel": "model and data",
-            "studyKey": "question-ae32640609"
+            "studyKey": "question-ae32640609",
+            "optionFeedback": [
+              "You used the number of counters as the denominator. How many trials were actually recorded?",
+              "Compare the fraction with one. Could more red outcomes occur than the total number of trials?",
+              "Relative frequency uses the observed red count over the total number of trials. Seven out of twenty is 0.35.",
+              "Seven is the count of red outcomes. What count should represent all the outcomes?"
+            ]
           },
           {
             "type": "mcq",
@@ -807,7 +819,13 @@
             ],
             "correctAnswer": "It stays one fourth",
             "conceptLabel": "probability models",
-            "studyKey": "question-108cf2a907"
+            "studyKey": "question-108cf2a907",
+            "optionFeedback": [
+              "A run of blue may make red feel due. What in the bag changed after the last counter went back?",
+              "Is there still a red counter in the bag after each draw? Use what remains possible on the next draw.",
+              "Two color names do not tell you the chance of each one. Count the counters of each color.",
+              "Replacement restores the original mix each time. One of the four equally likely counters is still red."
+            ]
           },
           {
             "type": "mcq",
@@ -820,7 +838,13 @@
             ],
             "correctAnswer": "To restore the same setup",
             "conceptLabel": "probability models",
-            "studyKey": "question-1cc3eab751"
+            "studyKey": "question-1cc3eab751",
+            "optionFeedback": [
+              "Replacing and mixing gives each new draw the same starting conditions. The recorded results can still vary.",
+              "Look at how many counters of each color you started with. Does putting one back make the color counts equal?",
+              "After mixing, can a blue counter still be chosen? Think about what the method controls.",
+              "The setup can repeat exactly even when the results differ. Which part does mixing help restore?"
+            ]
           },
           {
             "type": "mcq",
@@ -833,7 +857,13 @@
             ],
             "correctAnswer": "More evidence may be needed",
             "conceptLabel": "model and data",
-            "studyKey": "question-91074da512"
+            "studyKey": "question-91074da512",
+            "optionFeedback": [
+              "Two small sets of draws can differ by chance. How much evidence would you want before rejecting a model?",
+              "A small sample can vary by chance. More trials and a check of the drawing method can help you judge the difference.",
+              "Check whether the bag can remember earlier results. What would force the next draw to balance the totals?",
+              "A surprising result is still evidence. What could you collect or check while keeping the original observations?"
+            ]
           },
           {
             "type": "shortAnswer",

@@ -252,9 +252,10 @@
       <div class="qr-collect-methods">
         <div class="qr-method" id="cam-method">
           <h3>Camera or QR photo</h3>
-          <p id="cam-hint" class="hint">Point the device camera at the student's sealed QR code, or choose a photo or screenshot of it.</p>
+          <p id="cam-hint" class="hint">Point the device camera at a student's Typing, STEM, or sealed <code>AFQR1:</code> QR code, or choose one or more photos/screenshots of them.</p>
           <div class="qr-actions">
             <button type="button" class="btn btn-primary" id="cam-toggle">Start camera</button>
+            <button type="button" class="btn" id="cam-flip-btn" hidden>Flip camera</button>
             <button type="button" class="btn" id="qr-img-btn">Scan QR photo</button>
             <input type="file" id="qr-img-file" multiple accept="image/*" aria-label="QR code image files" hidden>
           </div>
@@ -274,7 +275,7 @@
             <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="qr-file-import-btn"></span>
             <input type="file" id="qr-file-import" multiple accept=".csv,.json,.zip,.txt,text/csv,application/json,application/zip,text/plain" aria-label="Import student CSV, JSON, ZIP, or sealed AFQR1 code files" hidden>
           </div>
-          <textarea id="code-input" class="qr-textarea" rows="3" spellcheck="false" placeholder="AFQR1:..."></textarea>
+          <textarea id="code-input" class="qr-textarea" rows="3" spellcheck="false" placeholder="AFQR1:... or {&quot;k&quot;:&quot;tp-qr/1&quot;,...}"></textarea>
           <div class="qr-actions">
             <button type="button" class="btn btn-primary" id="code-add">Unlock and add</button>
             <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="code-add"></span>
@@ -284,6 +285,25 @@
       </div>
 
       <p id="collect-status" class="qr-status" role="status" hidden></p>
+
+      <details id="qr-roster-drawer" class="qr-fold qr-roster-drawer">
+        <summary>Optional: Class roster check-off — see who still needs to scan (never saved)</summary>
+        <div class="qr-fold-body">
+          <div class="qr-field">
+            <label for="qr-roster-input">Student code names (1–150, one per line or first CSV column — kept in tab memory only, never saved)</label>
+            <textarea id="qr-roster-input" class="qr-textarea" rows="3" maxlength="12000" spellcheck="false" placeholder="BlueFox&#10;CedarJay&#10;MapleOwl"></textarea>
+          </div>
+          <div class="qr-actions">
+            <button type="button" class="btn btn-small" id="qr-roster-import-btn">Import .txt / .csv</button>
+            <input type="file" id="qr-roster-file" accept=".txt,.csv,text/plain,text/csv" aria-label="Import class roster file for check-off" hidden>
+            <button type="button" class="btn btn-small" id="qr-roster-copy-missing" disabled>Copy missing</button>
+            <button type="button" class="btn btn-small" id="qr-roster-clear">Clear roster</button>
+          </div>
+          <p id="qr-roster-summary" class="qr-status" hidden></p>
+          <ul id="qr-roster-missing" class="qr-actions" aria-label="Missing students not yet scanned" hidden></ul>
+          <ul id="qr-roster-scanned" class="qr-actions" aria-label="Scanned students checked off" hidden></ul>
+        </div>
+      </details>
 
       <div id="collected-wrap" class="qr-collected" hidden>
         <div class="qr-collected-head">

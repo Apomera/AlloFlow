@@ -230,6 +230,31 @@ describe('the recordings (' + DATA + ')', () => {
 
 for (const [name, openIt] of [['the live page', openPage], ['the downloaded file', openFile]]) {
   describe('Sound Skills Check, ' + name + ': the recorded prompt', () => {
+    it('keeps the adult answer beside an adult-only prompt and the student screen free of answer keys', async () => {
+      const adult = await openIt('adult', { autoPlayVoice: false });
+      const label = (t) => t.$('sc-prompt-label') || t.$('r-prompt-label');
+      const expected = (t) => t.$('sc-answer-hint') || t.$('r-exp');
+      const handoff = (t) => t.$('sc-file-role') || t.$('s-role');
+      expect(handoff(adult).textContent).toContain('Keep this screen');
+      expect(label(adult).textContent).toContain('Adult only');
+      expect(label(adult).hidden).toBe(false);
+      expect(expected(adult).textContent).toContain(SC.formItems('A', 5)[0].answer);
+      expect(expected(adult).hidden).toBe(false);
+      const student = await openIt('student');
+      expect(handoff(student).textContent).toContain('Student check');
+      expect(label(student).hidden).toBe(true);
+      expect(expected(student).hidden).toBe(true);
+      expect(expected(student).textContent).toBe('');
+      expect(student.answers()).toHaveLength(4);
+      if (adult.$('sc-save-offline')) {
+        expect(adult.$('sc-save-offline').textContent).toContain('adult-led');
+        expect(student.$('sc-save-offline').textContent).toContain('student');
+        expect(student.$('sc-batch-role').textContent).toContain('only their own');
+        expect(student.$('sc-student-timing').hidden).toBe(false);
+        expect(adult.$('sc-student-timing').hidden).toBe(true);
+      }
+    });
+
     it('plays its clips in order on one audio element, with no device voice', async () => {
       const t = await openIt('student');
       const first = SC.formItems('A', 5)[0];

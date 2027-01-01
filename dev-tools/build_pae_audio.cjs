@@ -19,6 +19,7 @@
  * Usage:
  *   node dev-tools/build_pae_audio.cjs                  # generate missing/changed + mirror
  *   node dev-tools/build_pae_audio.cjs --check          # offline verify 237 MP3s + manifest + mirror parity
+ *   node dev-tools/build_pae_audio.cjs --local-only     # reuse local recordings, refuse any synthesis
  *   node dev-tools/build_pae_audio.cjs --force          # regenerate all 237 clips
  *   node dev-tools/build_pae_audio.cjs --concurrency 4  # set parallel synthesis workers (1-6)
  *   node dev-tools/build_pae_audio.cjs --no-mirror      # skip mirroring to desktop/
@@ -64,7 +65,7 @@ const DEFAULT_SA_PATHS = [
 // Male:   Orus (clear/professional), Charon (steady/authoritative), Fenrir (warm/grounded), Puck (friendly/upbeat)
 const ESOL_VOICE_MAP = Object.freeze({
   'esol-l1-01': 'Kore',    // Amina Farah
-  'esol-l1-02': 'Puck',    // Portland METRO Bus Route 2
+  'esol-l1-02': 'bridge-en', // Existing trip recording, also used in the short guide
   'esol-l1-03': 'Aoede',   // Clinic check-in & pharmacy
   'esol-l2-01': 'Fenrir',  // Carlos calling landlord
   'esol-l2-02': 'Leda',    // Parent-teacher conference
@@ -249,7 +250,19 @@ function buildClipCatalog() {
       textSha256: sha256Hex(cleanText),
       tempo,
     };
-    clip.sourceHash = computeSourceHash(clip);
+    if (voice === 'bridge-en') {
+      // Keep the core-only pack usable without the guide. Do not attribute an
+      // existing recording to the synthesis model or guess which voice made it.
+      const source = JSON.parse(fs.readFileSync(path.join(ROOT, 'pae_bridge_audio', 'manifest.json'), 'utf8')).clips.trip;
+      if (source.file !== 'trip.mp3' || source.lang !== 'en' || source.text !== cleanText) {
+        throw new Error('Bus lesson no longer matches the recorded trip. Review both transcripts.');
+      }
+      clip.recording = 'pae_bridge_audio/trip.mp3';
+      clip.sourceHash = sha256Hex([clip.recording, source.sha256, cleanText].join('\n'));
+      clip.recordingHash = source.sha256;
+    } else {
+      clip.sourceHash = computeSourceHash(clip);
+    }
     clips.push(clip);
   }
 
@@ -694,6 +707,8 @@ function buildManifestObject(catalog, clipMetaMap) {
       category: clip.category,
       itemId: clip.itemId,
       voice: clip.voice,
+      ...(clip.recording ? { recording: clip.recording, provider: 'local', model: null,
+        audioFormat: { codec: 'mp3', bitrate: '56k', channels: 1, sampleRateHz: 24000 } } : {}),
       textSha256: clip.textSha256,
       sourceHash: clip.sourceHash,
       bytes: meta.bytes,
@@ -764,6 +779,10 @@ function runCheck(catalog) {
       if (mEntry.sourceHash !== clip.sourceHash) {
         errors.push(`Source hash stale for ${clip.audioId} (curriculum text/voice changed since audio build)`);
       }
+      if (clip.recording && (mEntry.recording !== clip.recording || actualSha !== clip.recordingHash ||
+          actualSha !== sha256File(path.join(ROOT, clip.recording)))) {
+        errors.push(`Reused recording differs from ${clip.recording}`);
+      }
     }
   }
 
@@ -827,20 +846,28 @@ function runCheck(catalog) {
 
   const totalMB = (totalBytes / (1024 * 1024)).toFixed(2);
   console.log(
-    `[PASS] PAE audio check OK: ${catalog.length}/${EXPECTED_CLIP_COUNT} valid MP3s (${totalMB} MB, ${BITRATE} mono 24kHz), ` +
+    `[PASS] PAE audio check OK: ${catalog.length}/${EXPECTED_CLIP_COUNT} valid MP3s (${totalMB} MB, mono 24kHz), ` +
     `manifest SHA-256 verified, mirrors: ${mirrorSummary.join(', ')}, voices: ${[...voices].sort().join(', ')}`
   );
 }
 
-async function runGenerate(catalog, { force = false, concurrency = 4, mirror = true } = {}) {
+async function runGenerate(catalog, { force = false, concurrency = 4, mirror = true, localOnly = false } = {}) {
   fs.mkdirSync(AUDIO_DIR, { recursive: true });
   const existingManifest = readExistingManifest();
   const clipMetaMap = new Map();
   const toGenerate = [];
+  const toReuse = [];
 
   for (const clip of catalog) {
     const mp3Path = path.join(AUDIO_DIR, clip.file);
     const prev = existingManifest && existingManifest.clips && existingManifest.clips[clip.audioId];
+    if (clip.recording) {
+      const buf = fs.readFileSync(path.join(ROOT, clip.recording));
+      if (sha256Hex(buf) !== clip.recordingHash || !isValidMp3Buffer(buf)) throw Error('Invalid ' + clip.recording);
+      if (!fs.existsSync(mp3Path) || sha256File(mp3Path) !== clip.recordingHash) toReuse.push({ mp3Path, buf });
+      clipMetaMap.set(clip.audioId, { bytes: buf.length, sha256: clip.recordingHash });
+      continue;
+    }
     if (!force && prev && prev.sourceHash === clip.sourceHash && fs.existsSync(mp3Path)) {
       const buf = fs.readFileSync(mp3Path);
       const actualSha = sha256Hex(buf);
@@ -858,6 +885,7 @@ async function runGenerate(catalog, { force = false, concurrency = 4, mirror = t
   );
 
   if (toGenerate.length > 0) {
+    if (localOnly) throw Error('Local-only mode cannot synthesize ' + toGenerate.length + ' missing or changed clips.');
     const sa = loadServiceAccount();
     // Verify OAuth token once upfront so auth/IAM failures surface immediately.
     await getAccessToken(sa);
@@ -900,6 +928,7 @@ async function runGenerate(catalog, { force = false, concurrency = 4, mirror = t
   }
 
   // Write final deterministic manifest covering all 237 clips
+  for (const { mp3Path, buf } of toReuse) writeAtomic(mp3Path, buf);
   const finalManifest = buildManifestObject(catalog, clipMetaMap);
   writeAtomic(MANIFEST_PATH, JSON.stringify(finalManifest, null, 2) + '\n');
 
@@ -922,6 +951,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--check') opts.check = true;
+    else if (a === '--local-only') opts.localOnly = true;
     else if (a === '--force') opts.force = true;
     else if (a === '--no-mirror') opts.mirror = false;
     else if (a === '--concurrency' && argv[i + 1]) {

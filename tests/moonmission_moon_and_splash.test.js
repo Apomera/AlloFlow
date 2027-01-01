@@ -279,7 +279,11 @@ describe('Moon Mission loops', () => {
         expect(Number(data['transit' + key]), width + 'px / ' + trueScale).toBeCloseTo(expected[field], 6);
       }
       expect(data.transitEngine).toBe('off'); expect(data.transitPlume).toBe('off');
-      expect(frame.text.length).toBeGreaterThan(0);
+      // The canvas retains its last image. A paused coast paints its labels
+      // on the first frame, then skips work until time, size or view changes.
+      expect(frames.filter(f => f.text.length > 0)).toHaveLength(1);
+      expect(frames.flatMap(f => f.text).map(t => t.s)).toContain('Earth');
+      expect(frame.text).toEqual([]);
     }
     const d = document.createElement('div'); d.innerHTML = renderTool(ID, { moonMission: { missionPhase: 3, trueScale: true } });
     expect(d.querySelector('[data-moonmission-true-scale]').getAttribute('aria-pressed')).toBe('true');

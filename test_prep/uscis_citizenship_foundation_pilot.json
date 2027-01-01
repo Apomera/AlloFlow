@@ -3157,18 +3157,18 @@
       "difficulty": "foundational",
       "prompt": "Who does a U.S. Senator officially represent while serving in the United States Congress?",
       "choices": [
-        "Only voters registered in the Senator's political party.",
-        "Only residents living inside the state capital city.",
-        "Only citizens who contributed money to the campaign.",
-        "All people of the Senator's entire state."
+        "The people in the senator’s home congressional district.",
+        "The people in the counties the senator won in the election.",
+        "The people across the states in the senator’s region.",
+        "The people across the senator’s entire state."
       ],
       "answerIndex": 3,
-      "rationale": "Each U.S. Senator represents all people of their state—not just one congressional district, one city, or one political party—ensuring statewide representation in the Senate.",
+      "rationale": "Senators represent people across their state. A member of the House represents a district within a state. A senator’s work includes communities that voted for another candidate.",
       "choiceRationales": [
-        "Incorrect because Senators hold a constitutional duty to represent everyone in their state regardless of party affiliation.",
-        "Incorrect because statewide Senate representation covers every rural town, suburb, and city across the state, not just the capital.",
-        "Incorrect because elected officials represent all constituents in their state equally regardless of whether they donated to campaigns.",
-        "Correct because every U.S. Senator is elected statewide and represents all residents of that entire state."
+        "A congressional district is the area represented by a member of the House.",
+        "The election result decides who serves. It does not limit which counties are represented.",
+        "A senator has a statewide constituency that ends at that state’s borders.",
+        "A senator represents people throughout the state, including those in different congressional districts."
       ],
       "references": [
         "https://www.uscis.gov/citizenship/learners/study-test",
@@ -8159,18 +8159,18 @@
       "difficulty": "intermediate",
       "prompt": "How do USCIS English Writing test scoring guidelines treat minor capitalization or punctuation mistakes compared with omitted words or abbreviations?",
       "choices": [
-        "Missing a single comma fails; using text shorthand always passes automatically.",
-        "Only cursive handwriting passes; printed block letters are rejected by officers.",
-        "All three sentences must be perfect; missing one letter fails the whole interview.",
-        "Minor errors and missing short words can be acceptable if the meaning stays clear."
+        "A missing content word and a missing comma are scored the same way.",
+        "A recognized text abbreviation can take the place of a dictated content word.",
+        "Correct capitalization can compensate for leaving out the main verb.",
+        "Small errors or a missing short word may be acceptable if the meaning is clear."
       ],
       "answerIndex": 3,
-      "rationale": "Write one of up to three dictated sentences legibly with the same meaning. A small punctuation or capitalization error or a missing short word may be acceptable if it preserves meaning. Write words in full unless the officer approves an abbreviation.",
+      "rationale": "Aim for one legible sentence in up to three attempts. Small spelling or punctuation errors may be acceptable if the meaning is clear. Include the important words and write them in full.",
       "choiceRationales": [
-        "Incorrect because a missing comma can be acceptable and abbreviations require officer approval.",
-        "Incorrect because USCIS accepts legible printed letters or digital stylus writing—cursive handwriting is never required on the exam.",
-        "Incorrect because applicants only need to write one out of up to three dictated sentences satisfactorily rather than achieving perfection on all three.",
-        "Correct because a missing short word or punctuation mark can leave the meaning unchanged and understandable to the officer."
+        "A missing content word can change what the sentence says. A comma may leave it clear.",
+        "Writing a word as text shorthand can change the meaning. Write it in full.",
+        "The main verb carries meaning that capital letters cannot supply on their own.",
+        "The officer must be able to read and understand the dictated sentence."
       ],
       "references": [
         "https://www.uscis.gov/citizenship/learners/study-test",
@@ -8815,18 +8815,18 @@
       "difficulty": "intermediate",
       "prompt": "How do the \"50/20\" and \"55/15\" age-and-residency exemptions work during a naturalization interview?",
       "choices": [
-        "They waive the civics test; applicants take only the English writing dictation test.",
-        "They waive both English and civics tests automatically for every applicant over age fifty.",
-        "They allow applicants to skip filing Form N-400 and skip taking the Oath of Allegiance.",
-        "They waive the English test. Applicants may take civics in their chosen language."
+        "They waive civics testing. Applicants still take the English reading and writing tests.",
+        "They waive English reading and writing. Applicants must answer civics in English.",
+        "They reduce the civics study list to 20 questions. English testing still applies.",
+        "They waive English testing. Applicants may take civics in their chosen language."
       ],
       "answerIndex": 3,
-      "rationale": "At filing, the age and time living in the U.S. as a lawful permanent resident must be at least 50 and 20 years or 55 and 15 years. These exceptions waive English testing. Civics still applies and applicants may use an interpreter for their chosen language.",
+      "rationale": "At filing, the two combinations are age 50 or older with at least 20 years living in the U.S. as a lawful permanent resident, or age 55 or older with at least 15 such years. Both waive English testing. Applicants still take civics and may use an interpreter.",
       "choiceRationales": [
-        "Incorrect because those exemptions waive English reading and writing, not the civics test; applicants still complete civics testing.",
-        "Incorrect because neither 50/20 nor 55/15 eliminates the civics test, and age alone without 15 or 20 years LPR does not qualify.",
-        "Incorrect because every naturalization applicant must still file Form N-400, meet eligibility rules, and complete the naturalization process.",
-        "Correct because these rules waive English testing and allow civics testing in the language the applicant chooses."
+        "This reverses the two requirements. The age and residency exceptions cover English.",
+        "An applicant who qualifies may use an interpreter for the civics questions.",
+        "The special civics list has separate requirements. Both of these exceptions waive English testing.",
+        "These exceptions cover English. The civics requirement remains, and an interpreter can help."
       ],
       "references": [
         "https://www.uscis.gov/citizenship/learners/study-test",

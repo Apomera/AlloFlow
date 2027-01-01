@@ -3,11 +3,9 @@ import { GlHarness } from './helpers/stem_gl_harness';
 
 /**
  * The EVA moonwalk is the tool's other WebGL surface and the one a student stays in
- * longest — walking, driving the rover, collecting samples. It handles WebGL creation
- * failure well (a `webglError` panel with a Retry 3D Mode button) but nothing is bound
- * to `webglcontextlost`, so a context lost AFTER init leaves a black canvas with no
- * error state and no way back. The descent already recovers from this; this pins the
- * same contract for the EVA.
+ * longest — walking, driving the rover, collecting samples. Exercise a loss both
+ * after the scene appears and during the very first frame, while Three is still
+ * compiling its shaders. A student must be able to recover with just the keyboard.
  */
 const harness = new GlHarness({
   toolFile: 'stem_lab/stem_tool_moonmission.js',
@@ -27,7 +25,7 @@ test('a lost GL context during the moonwalk offers the student a way back', asyn
   // Phase 6 needs evaStarted, and the harness wants a readiness predicate — same
   // constants spec 21 uses, so this mounts the EVA the way the proven suite does.
   await harness.mount(page, { moonMission: { missionPhase: 6, evaStarted: true } },
-    `document.querySelector('canvas[data-eva-canvas="true"]')`);
+    `document.querySelector('canvas[data-eva-canvas="true"]:not([aria-busy="true"])')`);
   // Let the scene actually come up, so we kill a live context rather than a pending one.
   await page.waitForTimeout(3000);
 
@@ -78,6 +76,7 @@ test('a lost GL context during the moonwalk offers the student a way back', asyn
     await page.waitForSelector('canvas[data-eva-canvas="true"]', { timeout: 25000 });
     await page.waitForFunction(() => {
       const cv = document.querySelector('canvas[data-eva-canvas="true"]') as HTMLCanvasElement;
+      if (!cv || cv.hasAttribute('aria-busy')) return false;
       const ctx: any = cv && (cv.getContext('webgl2') || cv.getContext('webgl'));
       return !!ctx && !ctx.isContextLost();
     }, null, { timeout: 25000 });
@@ -90,8 +89,47 @@ test('a lost GL context during the moonwalk offers the student a way back', asyn
       return { focused: document.activeElement === cv, tabIndex: cv.tabIndex };
     });
     console.log('after Retry:', JSON.stringify(usable));
+    expect(usable.tabIndex).toBe(0);
     expect(usable.focused, 'the rebuilt EVA canvas cannot take focus, so keys are dead').toBe(true);
   }
 
   expect(errors.filter((m) => !/ResizeObserver loop/.test(m)), 'page errors during EVA context loss').toEqual([]);
+});
+
+test('a graphics reset during the first frame leaves a keyboard route back to the moonwalk', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  // Force the same browser reset as above, precisely when Three asks for the
+  // shader log. The real browser returns null before it dispatches contextlost.
+  await page.addInitScript(() => {
+    let reset = false;
+    for (const gl of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
+      const log = gl.getProgramInfoLog;
+      gl.getProgramInfoLog = function (this: WebGLRenderingContext, program: WebGLProgram) {
+        if (!reset && this.canvas instanceof HTMLCanvasElement && this.canvas.matches('[data-eva-canvas]')) {
+          const ext = this.getExtension('WEBGL_lose_context');
+          if (ext) {
+            reset = true;
+            ext.loseContext();
+            document.documentElement.dataset.surfaceReset = String(this.isContextLost());
+          }
+        }
+        return log.call(this, program);
+      };
+    }
+  });
+  await harness.mount(page, { moonMission: { missionPhase: 6, evaStarted: true } }, undefined, { expectCanvas: false });
+  await expect(page.locator('html')).toHaveAttribute('data-surface-reset', 'true');
+  await expect(page.locator('[data-mm-recovery-title]')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Compare rocks without 3D' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Retry 3D Mode' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  const canvas = page.locator('canvas[data-eva-canvas]');
+  await expect(canvas).toBeFocused({ timeout: 30000 });
+  await expect(page.locator('#eva-target')).toBeVisible();
+  await expect.poll(() => canvas.evaluate(el => (window as any).__glRecord(el).renders)).toBeGreaterThan(1);
+  expect(errors).toEqual([]);
 });

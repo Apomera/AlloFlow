@@ -11,7 +11,7 @@
 
   var VERSION = 'alloflow-reading-pathway-generators/1';
 
-  var GRAPHEME_TEAMS = ['igh', 'tch', 'dge', 'sh', 'ch', 'th', 'wh', 'ck', 'ng', 'ph', 'kn', 'wr', 'ai', 'ay', 'ee', 'ea', 'oa', 'oo', 'ou', 'ow', 'oi', 'oy', 'aw', 'au', 'ar', 'or', 'er', 'ir', 'ur', 'ff', 'll', 'ss'];
+  var GRAPHEME_TEAMS = ['igh', 'tch', 'dge', 'sh', 'ch', 'th', 'wh', 'ck', 'ng', 'ph', 'kn', 'wr', 'ai', 'ay', 'ee', 'ea', 'oa', 'oo', 'ou', 'ow', 'oi', 'oy', 'aw', 'au', 'ar', 'or', 'er', 'ir', 'ur', 'ff', 'll', 'ss', 'zz'];
 
   var STEP_RULE_INFO = {
     3: { title: 'Short Vowel CVC Mapping', body: 'Match each single sound left to right: consonant, short vowel, consonant.', strand: 'phonics', skillCode: 'cat_cvc', skillName: 'Short vowel CVC words' },
@@ -572,31 +572,31 @@
       step: 3, title: 'Cottage Garden Mini-Story',
       passage: 'Ben had a tan pup named Gus. Gus ran to a big log by the sun-lit pond and sat on a red mat. When Ben held up a tin cup, Gus gave a quick hop and sat still.',
       questions: [
-        { prompt: 'Where did Gus run first?', choices: ['To a big log by the pond', 'Into a dark van', 'Up a tall hill', 'Under a bed'], answer: 0 },
-        { prompt: 'What made Gus give a quick hop?', choices: ['Ben held up a tin cup.', 'A bug bit his leg.', 'It started to rain.', 'He lost his hat.'], answer: 0 },
+        { prompt: 'Where did Gus run first?', choices: ['To a big log', 'Into a dark van', 'Up a tall hill', 'Under a bed'], answer: 0 },
+        { prompt: 'What made Gus give a quick hop?', choices: ['Ben held up a tin cup.', 'A bug bit his leg.', 'Rain fell on the mat.', 'A fish jumped in the pond.'], answer: 0 },
       ],
     },
     4: {
       step: 4, title: 'Pebble Brook Mini-Story',
       passage: 'Beth walked down the thin path to Pebble Brook with a small mesh net. Near the flat rock, she spotted a bright silver fish dart past a thick shell. Beth did not rush; she sat still on the soft moss and sketched the fish in her pad.',
       questions: [
-        { prompt: 'What did Beth do instead of rushing?', choices: ['She sat still on the moss and sketched the fish.', 'She tossed the brass bell into the brook.', 'She ran back to the shop.', 'She packed up her duck.'], answer: 0 },
-        { prompt: 'Where did the silver fish dart?', choices: ['Past a thick shell near the flat rock', 'Inside a wooden chest', 'Across a busy dock', 'Onto the grass hill'], answer: 0 },
+        { prompt: 'What did Beth do instead of rushing?', choices: ['She sat and sketched the fish.', 'She threw a shell into the brook.', 'She ran back to the shop.', 'She put the fish in her net.'], answer: 0 },
+        { prompt: 'Where did the silver fish dart?', choices: ['Past a thick shell', 'Into the small mesh net', 'Across the thin path', 'Over the soft moss'], answer: 0 },
       ],
     },
     5: {
       step: 5, title: 'Pine Ridge Camp Story',
       passage: 'Grant and Lin set up their small tent beside a flat stump on Pine Ridge. Before dusk fell, a crisp wind swept through the tall grass and bent the young ferns. Grant lit the camp lamp so they could check their trail map before supper.',
       questions: [
-        { prompt: 'Why did Grant light the camp lamp?', choices: ['So they could check their trail map before supper', 'To dry out a wet flag', 'Because a frog hopped on the tent', 'To signal a distant ship'], answer: 0 },
-        { prompt: 'What did the crisp wind bend?', choices: ['The tall grass and young ferns', 'The metal tent stakes', 'The wooden camp bench', 'The flat stump'], answer: 0 },
+        { prompt: 'Why did Grant light the camp lamp?', choices: ['To check their trail map', 'To dry out a wet flag', 'To look for a lost tent peg', 'To signal another camper'], answer: 0 },
+        { prompt: 'What did the crisp wind bend?', choices: ['The young ferns', 'The metal tent stakes', 'The wooden camp bench', 'The flat stump'], answer: 0 },
       ],
     },
     6: {
       step: 6, title: 'Lantern Gate Kite Day',
       passage: 'Kate built a wide kite from thin pine sticks, tape, and bright paper. She tied a long twine line to the frame and walked out to the open slope by the lake. Once a steady breeze rose, the kite began to glide high above the water.',
       questions: [
-        { prompt: 'What materials did Kate use for her kite frame and body?', choices: ['Thin pine sticks, tape, and bright paper', 'Heavy bricks and wire', 'Oak planks and rope', 'Glass beads and cloth'], answer: 0 },
+        { prompt: 'What materials did Kate use for her kite frame and body?', choices: ['Pine sticks, tape and paper', 'Wide reeds, wire and cloth', 'Thick oak planks and rope', 'Twine, glass beads and cloth'], answer: 0 },
         { prompt: 'When did the kite begin to glide high?', choices: ['Once a steady breeze rose', 'After the sun went down', 'While Kate stayed indoors', 'Before she tied the twine'], answer: 0 },
       ],
     },
@@ -605,14 +605,14 @@
       passage: 'Early in the morning, gray clouds drifted north over the harbor. Grandpa checked the sturdy oak boat while Maya coiled the wet anchor rope. When the rain cleared at noon, a bright gleam shone across the water and the distant ferry sounded its low horn.',
       questions: [
         { prompt: 'When did the rain clear over the harbor?', choices: ['At noon', 'At midnight', 'Before sunrise', 'The next week'], answer: 0 },
-        { prompt: 'What sound did Maya and Grandpa hear once the sky cleared?', choices: ['The distant ferry sounding its low horn', 'Thunder rolling over the barn', 'A bird chirping in a fern', 'A bell ringing at the farm'], answer: 0 },
+        { prompt: 'What sound did Maya and Grandpa hear once the sky cleared?', choices: ['A ferry horn in the distance', 'Thunder rolling over the barn', 'A bird chirping in a fern', 'A bell ringing at the farm'], answer: 0 },
       ],
     },
     8: {
       step: 8, title: 'Compass Overlook Crossing',
       passage: 'Because damp fog lingered over the city river, engineers switched on the bright bridge lights an hour early. On the stone overlook, a cautious hawk watched the quiet water below while commuters crossed smoothly over the steel span.',
       questions: [
-        { prompt: 'Why were the bridge lights switched on an hour early?', choices: ['Because damp fog lingered over the city river', 'Because a storm broke a power line', 'Because a hawk perched on a wire', 'Because traffic stopped at noon'], answer: 0 },
+        { prompt: 'Why were the bridge lights switched on an hour early?', choices: ['Fog lingered over the river.', 'A storm broke a power line.', 'A hawk perched on the bridge.', 'Traffic stopped for repairs.'], answer: 0 },
         { prompt: 'Which word in the passage shows the hawk was watchful and careful?', choices: ['cautious', 'bright', 'steel', 'damp'], answer: 0 },
       ],
     },
@@ -620,16 +620,16 @@
       step: 9, title: 'Timber Crossing Field Notes',
       passage: 'During autumn science walk, two students compared maple and pine trees along Timber Crossing. Both trees shelter small forest animals like rabbits and squirrels. However, maple trees drop their wide leaves before winter frost arrives, while pine trees hold onto their slender green needles all season.',
       questions: [
-        { prompt: 'How do both maple and pine trees help forest animals?', choices: ['Both trees provide shelter for small forest animals.', 'Both trees drop needles to make warm nests.', 'Neither tree grows near Timber Crossing.', 'Only maple trees grow tall enough for birds.'], answer: 0 },
-        { prompt: 'What is the main difference between maple and pine trees described here?', choices: ['Maples drop wide leaves before winter, while pines keep green needles.', 'Pines grow only in cities, while maples grow by oceans.', 'Maples stay green all winter, while pines drop needles.', 'Pines never grow taller than bushes.'], answer: 0 },
+        { prompt: 'How do both maple and pine trees help forest animals?', choices: ['Both offer shelter to small animals.', 'Both trees drop needles for warm beds.', 'Both trees feed rabbits in every season.', 'Both trees offer high nests for birds.'], answer: 0 },
+        { prompt: 'What is the main difference between maple and pine trees described here?', choices: ['Maples drop leaves while pines keep their green needles.', 'Maples grow along coasts while pines grow only in big cities.', 'Maples stay green all winter while pines drop needles.', 'Maples grow tall while pines stay as short as shrubs.'], answer: 0 },
       ],
     },
     10: {
       step: 10, title: 'Word-Parts Summit Innovation Brief',
       passage: 'Portable solar lanterns have become a helpful invention for clinics far from reliable power lines. Each lantern collects daytime sunlight in a compact battery and provides steady evening light without burning kerosene fuel. Because the units are reusable and predictable to maintain, local health workers can conserve money while keeping exam rooms bright after sunset.',
       questions: [
-        { prompt: 'Which detail best explains how solar lanterns help clinics save money?', choices: ['They are reusable and provide light without buying kerosene fuel.', 'They are painted in bright colors.', 'They only work during winter months.', 'They require new wires every afternoon.'], answer: 0 },
-        { prompt: 'Using word parts (port = carry, -able = able to), what does PORTABLE tell us about the lanterns?', choices: ['They are easy to carry where light is needed.', 'They must be bolted to a stone wall.', 'They cannot be used indoors.', 'They work only at ocean ports.'], answer: 0 },
+        { prompt: 'Which detail best explains how solar lanterns help clinics save money?', choices: ['They provide light without fuel costs.', 'They light the rooms only during winter.', 'They lower the cost of new power lines.', 'They deliver fuel to remote clinics.'], answer: 0 },
+        { prompt: 'Using word parts (port = carry, -able = able to), what does PORTABLE tell us about the lanterns?', choices: ['They can be carried between rooms.', 'They must stay fixed to a stone wall.', 'They cannot be used indoors.', 'They light up only near a harbor.'], answer: 0 },
       ],
     },
   };
@@ -662,13 +662,27 @@
       var guidedAnswer = guidedPair.indexOf(word);
       var graphemes = splitGraphemes(word);
       var checkAlt = shuffled.find(function (c) { return c !== word && c !== wrongAlt; }) || wrongAlt;
-      var transferRow = ordered.length > 1 ? ordered[(idx + 1) % ordered.length] : null;
-      var transferWord = transferRow ? String(transferRow.word || '').trim() : '';
-      var hasTransfer = Boolean(transferWord && transferWord !== word);
+      // Check a new recording at the same level. Neither spelling should be
+      // familiar from the last card. Preserve the audio on the chosen row.
+      var transferRow = null;
+      var transferWord = '';
+      var transferFoil = '';
+      for (var offset = 1; offset < ordered.length; offset += 1) {
+        var next = ordered[(idx + offset) % ordered.length];
+        var candidate = String(next.word || '').trim();
+        if (!candidate || shuffled.indexOf(candidate) !== -1 || !Array.isArray(next.choices)) continue;
+        var alternate = next.choices.find(function (choice) {
+          return typeof choice === 'string' && choice.trim() && choice.trim() !== candidate && shuffled.indexOf(choice.trim()) === -1;
+        });
+        if (!alternate) continue;
+        transferRow = next;
+        transferWord = candidate;
+        transferFoil = alternate.trim();
+        break;
+      }
+      var hasTransfer = !!transferRow;
       var checkTarget = hasTransfer ? transferWord : word;
-      var transferChoices = hasTransfer && Array.isArray(transferRow.choices) ? transferRow.choices : [];
-      var transferFoil = transferChoices.find(function (c) { return typeof c === 'string' && c.trim() && c.trim() !== checkTarget; })
-        || (checkAlt !== checkTarget ? checkAlt : (wrongAlt !== checkTarget ? wrongAlt : (checkTarget + 's')));
+      if (!hasTransfer) transferFoil = checkAlt !== word ? checkAlt : word + 's';
       var checkPair = deterministicShuffle([checkTarget, transferFoil], seed + ':chk:' + row.id);
       var checkAnswer = checkPair.indexOf(checkTarget);
       var checkAudioUri = hasTransfer && typeof transferRow.audio === 'string' ? transferRow.audio : '';
@@ -761,6 +775,16 @@
   };
 
   function generateFromMorphologyBank(morphBank, step, options) {
+    return morphologyActivities(morphBank, step, options, false);
+  }
+
+  // Audio preparation covers both valid interactions for each word. Live
+  // lessons still use the selected zone, sample size and alternating tasks.
+  function morphologyPracticeCatalog(morphBank, step, zone) {
+    return morphologyActivities(morphBank, step, { zone: zone }, true);
+  }
+
+  function morphologyActivities(morphBank, step, options, catalog) {
     var opts = options || {};
     var s = Math.round(Number(step) || 10);
     if (!morphBank || typeof morphBank.allWords !== 'function' || s < 6 || s > 10) return [];
@@ -783,7 +807,7 @@
       return syls.length >= 3;
     });
     var limit = Math.max(1, Math.min(200, Number(opts.limit) || 24));
-    var picked = deterministicShuffle(filtered, String(opts.seed || 'morph') + ':step' + s).slice(0, limit);
+    var picked = catalog ? filtered : deterministicShuffle(filtered, String(opts.seed || 'morph') + ':step' + s).slice(0, limit);
     var out = [];
 
     picked.forEach(function (entry, idx) {
@@ -813,7 +837,7 @@
       }
 
       // Alternate between tactile syllable_tap_split and academic meaning MC items!
-      if (idx % 2 === 0 && syls.join('').toLowerCase() === word.toLowerCase()) {
+      if ((catalog || idx % 2 === 0) && syls.join('').toLowerCase() === word.toLowerCase()) {
         out.push(syllableSplitItem({
           id: 'morph_split_' + word.toLowerCase(),
           step: s,
@@ -835,7 +859,9 @@
             checkAnswer: 0,
           },
         }));
-      } else if (entry.meaning && Array.isArray(entry.distractors) && entry.distractors.length >= 3) {
+        if (!catalog) return;
+      }
+      if (entry.meaning && Array.isArray(entry.distractors) && entry.distractors.length >= 3) {
         var choices = deterministicShuffle([entry.meaning].concat(entry.distractors.slice(0, 3)), 'morph_mc:' + word);
         var answer = choices.indexOf(entry.meaning);
         var alt = entry.distractors[0];
@@ -933,7 +959,7 @@
       step: 1, form: 'B', audioFirst: true, title: 'A Bell for Nell',
       sentences: ['Nell had a bell on her red sled.', 'The bell fell off in the snow.', 'Her pup dug it out.'],
       questions: [
-        { prompt: 'Who found the bell?', choices: ['Her pup', 'Nell', 'A bird'], answer: 0 },
+        { prompt: 'Who found the bell?', choices: ['Her pup', 'Nell', 'A small bird'], answer: 0 },
         { kind: 'evidence_click', prompt: 'Which sentence tells where the bell fell?', evidenceIndex: 1 }
       ]
     },
@@ -1023,6 +1049,7 @@
     computeSplitIndices: computeSplitIndices,
     generateFromCatPool: generateFromCatPool,
     generateFromMorphologyBank: generateFromMorphologyBank,
+    morphologyPracticeCatalog: morphologyPracticeCatalog,
     getTactileItemsForStep: getTactileItemsForStep,
     getCapstoneForStep: getCapstoneForStep,
     getCapstonesForStep: getCapstonesForStep,

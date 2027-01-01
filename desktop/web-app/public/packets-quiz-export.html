@@ -322,10 +322,16 @@
         </details>
 
         <div class="field">
-          <label for="qe-template">Optional K–8 starter exit ticket (replaces current questions)</label>
-          <select id="qe-template">
-            <option value="">Choose a starter template (or type below)…</option>
+          <label for="qe-template">Start with an exit ticket (optional)</label>
+          <select id="qe-template" aria-describedby="qe-template-tip">
+            <option value="">Choose a literacy or math topic…</option>
           </select>
+          <p class="hint" id="qe-template-tip">Each ticket has three questions with an answer key and one written response for you to review.</p>
+          <p class="hint" id="qe-template-message" role="status"></p>
+          <div class="actions" id="qe-replace" hidden>
+            <button type="button" class="btn btn-primary" id="qe-keep-draft">Keep my draft</button>
+            <button type="button" class="btn" id="qe-use-template">Replace title and questions</button>
+          </div>
         </div>
         <div class="field">
           <label for="qe-title">Quiz title</label>

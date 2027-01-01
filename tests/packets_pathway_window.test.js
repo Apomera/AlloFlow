@@ -171,8 +171,10 @@ describe('three-step reading file', () => {
     const data = builder.buildPayload({ currentStep: 1, ...recordings() });
     for (const step of [1, 2]) {
       const cards = data.items.filter(it => it.step === step && it.pictureChoices);
-      expect(cards).toHaveLength(8);
-      for (const group of [cards.slice(0, 4), cards.slice(4)]) {
+      expect(cards).toHaveLength(24);
+      expect(new Set(cards.map(card => card.id)).size).toBe(cards.length);
+      for (let start = 0; start < cards.length; start += 4) {
+        const group = cards.slice(start, start + 4);
         expect(group.map(it => it.answer).sort()).toEqual([0, 1, 2, 3]);
         expect(group.map(it => it.guidedAnswer).sort()).toEqual([0, 0, 1, 1]);
       }
@@ -192,12 +194,17 @@ describe('three-step reading file', () => {
     const { w, one, all, click, step, data, saved, played, requests } = open(1, recordings());
     expect(all('[data-picture-word] svg').length).toBe(4);
     click('[data-replay-picture="cat"]');
-    expect(played.at(-1).src === data.pictureAudio.words.cat).toBe(true);
+    const replay = played.at(-1);
+    expect(replay.src === data.pictureAudio.words.cat).toBe(true);
     expect(one('#pw-json').disabled).toBe(true);
     click('[data-picture-word="bed"]');
     expect(all('[data-picture-word]').length).toBe(2);
-    expect(played.at(-1).paused).toBe(true);
+    expect(replay.paused).toBe(true);
+    expect(played.filter(clip => !clip.paused)).toHaveLength(1);
+    const guidedAudio = played.at(-1);
+    expect(guidedAudio).not.toBe(replay);
     click('#pw-book');
+    expect(guidedAudio.paused).toBe(true);
     click('#pw-book-read-aloud');
     const take = played.at(-1);
     const ended = take.onended;
@@ -244,7 +251,7 @@ describe('three-step reading file', () => {
   });
 
   it('lets a learner try again after intervening items without changing the original score or earning a second first try', async () => {
-    const { one, choose, step, click, data, saved } = open(14);
+    const { one, choose, step, click, data, saved } = open(14, { schoolMode: false });
     const items = data.items.filter(i => i.step === 14);
     const first = items[0];
     choose((first.answer + 1) % first.choices.length);
@@ -267,10 +274,14 @@ describe('three-step reading file', () => {
       expect(session.items.map(it => !!it.practice)).toEqual([false, false, false, true]);
       expect(session.items.map(it => it.firstTry)).toEqual([false, true, true, false]);
     }
-    choose(items[3].answer);
-    choose(items[4].answer);
-    expect(one('.pw-celebration')).toBeNull();
-    choose(items[5].answer);
+    expect(data.rules[14].target).toBe(8);
+    // The first question needed a clue. Its later retry cannot satisfy the
+    // eight independent responses needed for a practice step.
+    for (let i = 3; i <= data.rules[14].target; i++) {
+      expect(one('.pw-celebration')).toBeNull();
+      expect(one('#pw-stage h2').textContent).toBe(items[i].prompt);
+      choose(items[i].answer);
+    }
     expect(one('.pw-celebration')).toBeTruthy();
     expect(one('[data-pw-choice]')).toBeNull();
     click('.pw-celebration button');
@@ -278,7 +289,8 @@ describe('three-step reading file', () => {
     click('#pw-json');
     const next = JSON.parse(saved[2]);
     expect(next.sessionId).not.toBe(result.sessionId);
-    expect(next.items).toHaveLength(3);
+    expect(next.items).toHaveLength(6);
+    expect(next.items.every(item => item.firstTry && !item.practice)).toBe(true);
     expect(next.score.value).toBe(14);
   });
 });

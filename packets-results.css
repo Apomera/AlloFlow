@@ -37,6 +37,31 @@
 .results-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 1.75rem; padding-bottom: 1rem; border-bottom: 2px solid var(--ink); }
 .results-head h2 { font-size: clamp(1.45rem, 1.25rem + 0.9vw, 1.8rem); letter-spacing: -0.018em; }
 .results-line { margin-top: 0.2rem; color: var(--muted); }
+.single-return {
+  flex: 1 0 100%;
+  min-width: 0;
+  margin-block: .15rem;
+  padding: clamp(.8rem, 2vw, 1.25rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-inline-start: .3rem solid var(--accent);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.single-return h3 { font-size: 1.18rem; margin: 0; }
+.return-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .7rem; margin: .85rem 0; }
+.return-stats > div { min-width: 0; border-radius: .6rem; background: var(--bg); padding: .65rem .8rem; }
+.return-stats dt { font-weight: 650; }
+.return-stats dd { margin: 0; }
+.return-number { color: var(--accent); font-size: 1.35rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.return-description { font-size: .93rem; color: var(--muted); }
+.return-next { margin: 0 0 .85rem; max-width: 62ch; }
+@media (max-width: 40rem) {
+  .return-stats { gap: .35rem; }
+  .return-stats > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .35rem; align-items: baseline; }
+  .return-description { grid-column: 1 / -1; }
+  .return-number { font-size: 1.08rem; }
+}
 .results-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .view-pick { margin-top: 1.25rem; max-width: 26rem; }
 .view-pick .switch { margin-top: 0; }
@@ -433,6 +458,11 @@ th[aria-sort="descending"] .sort-name::after { content: " \2193"; content: " \21
 .results-subtabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.5rem 0 0.9rem; }
 .results-subtabs .btn { min-height: 2.5rem; padding: 0.35rem 0.85rem; border-radius: 999px; font-weight: 600; }
 .results-subtabs .btn[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+#view-group:not([data-group-tab="overview"]) #story-trail-reports-link,
+#view-group[data-group-tab="overview"] #group-story-trail-skill-groups,
+#view-group[data-group-tab="overview"] #group-story-trail-mastery-matrix,
+#view-group[data-group-tab="supports"] #group-story-trail-skill-groups,
+#view-group[data-group-tab="supports"] #group-story-trail-mastery-matrix,
 #view-group[data-group-tab="overview"] #group-missed,
 #view-group[data-group-tab="overview"] #group-adaptive-skills,
 #view-group[data-group-tab="overview"] #group-followup,
@@ -451,6 +481,29 @@ th[aria-sort="descending"] .sort-name::after { content: " \2193"; content: " \21
 #view-group[data-group-tab="supports"] #group-missed,
 #view-group[data-group-tab="supports"] #group-adaptive-skills,
 #view-group[data-group-tab="supports"] #group-followup { display: none; }
+#story-trail-reports-link { margin-block-end: .75rem; }
+#group-story-trail-skill-groups, #group-story-trail-mastery-matrix {
+  min-width: 0; max-width: 100%; overflow-wrap: anywhere; scroll-margin-top: 5rem;
+}
+#group-st-mastery-matrix-heading { scroll-margin-top: 5rem; }
+#group-story-trail-skill-groups .st-skill-group-card {
+  flex: 1 1 14rem; min-width: 0; border: 1px solid var(--line); border-radius: .75rem; padding: .8rem;
+}
+#group-story-trail-mastery-matrix [data-st-results-filter] { align-items: center; }
+#group-story-trail-mastery-matrix [data-st-results-filter] select { max-width: 100%; min-height: 2.75rem; }
+#group-story-trail-mastery-matrix .st-action-groups { align-items: flex-start; }
+#group-story-trail-mastery-matrix .st-action-group {
+  flex: 1 1 15rem; min-width: 0; border: 1px solid var(--line); border-radius: .7rem;
+}
+#group-story-trail-mastery-matrix .st-action-group-title { padding: .8rem; font-weight: 700; cursor: pointer; }
+#group-story-trail-mastery-matrix .st-action-group-btns { display: grid; gap: .5rem; padding: 0 .6rem .6rem; }
+#group-story-trail-mastery-matrix .st-action-group .btn { width: 100%; white-space: initial; }
+#group-story-trail-mastery-matrix .st-next-steps-card { margin-block: 1rem; }
+#group-story-trail-mastery-matrix .st-next-step-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block: .65rem; border-top: 1px solid var(--line);
+}
+#group-story-trail-mastery-matrix .st-next-step-row > :first-child { flex: 1 1 20rem; }
+#group-story-trail-mastery-matrix .st-iep-note-item { padding-block: .8rem; border-top: 1px solid var(--line); }
 .followup-extra-practice { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
 
 /* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */

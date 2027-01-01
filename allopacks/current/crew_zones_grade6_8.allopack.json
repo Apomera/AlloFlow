@@ -719,7 +719,13 @@
             ],
             "correctAnswer": "All zones are okay, and a learner can keep details private",
             "conceptLabel": "all zones and agency",
-            "studyKey": "question-77365d6841"
+            "studyKey": "question-77365d6841",
+            "optionFeedback": [
+              "A color describes an experience. Does having a feeling tell you whether someone did something wrong?",
+              "The zones are ways to describe how you feel. You can use them privately and ask for support in any zone.",
+              "Different tasks can call for different energy levels. Check whether the lesson makes one color a goal for everyone.",
+              "Two people who look quiet may feel very different. What can only the learner tell you?"
+            ]
           },
           {
             "type": "mcq",
@@ -732,7 +738,13 @@
             ],
             "correctAnswer": "They are different models, with no fixed one-to-one match",
             "conceptLabel": "models and context",
-            "studyKey": "question-56df82ccaa"
+            "studyKey": "question-56df82ccaa",
+            "optionFeedback": [
+              "Could two learners use the same color and still experience a task differently? Check the word “every.”",
+              "Think about how a task or setting might change what feels manageable for different people.",
+              "A zone can describe a state, while the window helps someone think about what feels manageable. A color alone cannot tell you both.",
+              "Someone may be quiet and still need help. What would you need to know beyond what you see?"
+            ]
           },
           {
             "type": "mcq",
@@ -745,7 +757,13 @@
             ],
             "correctAnswer": "Notice what she wanted and request a useful support",
             "conceptLabel": "optional check-in and support",
-            "studyKey": "question-4cc32f25bc"
+            "studyKey": "question-4cc32f25bc",
+            "optionFeedback": [
+              "The check belongs to Priya. What did it help her choose for herself?",
+              "Look at the word “private.” How much of the story did Priya need to tell other people?",
+              "Check whether a color was a condition for taking part. What actually helped Priya in the example?",
+              "The private pause helped Priya identify a need and ask for support without having to share the whole story."
+            ]
           },
           {
             "type": "mcq",
@@ -758,7 +776,13 @@
             ],
             "correctAnswer": "Use their agreed plan or ask a trusted adult for a break or support",
             "conceptLabel": "support and safety",
-            "studyKey": "question-4b0495e60e"
+            "studyKey": "question-4b0495e60e",
+            "optionFeedback": [
+              "An agreed plan or a request to a trusted adult can help the learner reach a quieter place with support.",
+              "The learner already knows what would help. Is a particular color required before they can ask?",
+              "The learner wants quiet. Which option also follows the plan for getting to a suitable place?",
+              "Choosing a new label would leave the noise unchanged. What would address the actual need?"
+            ]
           },
           {
             "type": "mcq",
@@ -771,7 +795,13 @@
             ],
             "correctAnswer": "The learner can still receive adult help and accessible options",
             "conceptLabel": "support without disclosure",
-            "studyKey": "question-bdd694f973"
+            "studyKey": "question-bdd694f973",
+            "optionFeedback": [
+              "A person can know they need help before they have words for a feeling. What other way could they ask?",
+              "A guess from someone else might not fit. Could the adult offer choices without assigning a label?",
+              "Help is available even without a label. A learner might point to an option or use another way to communicate.",
+              "The learner can keep personal details private. Which choice makes support available without a group announcement?"
+            ]
           },
           {
             "type": "shortAnswer",

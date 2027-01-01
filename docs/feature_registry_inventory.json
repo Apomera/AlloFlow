@@ -1,7 +1,7 @@
 {
   "schema": "feature-registry-inventory/v1",
   "counts": {
-    "commands": 419,
+    "commands": 420,
     "panels": 34,
     "resourceTypes": 26,
     "sidebarControls": 18,
@@ -12,8 +12,8 @@
     "appsScripts": 8,
     "modules": 246,
     "langPacks": 63,
-    "unitTestFiles": 11801,
-    "e2eSpecs": 2006
+    "unitTestFiles": 11703,
+    "e2eSpecs": 2009
   },
   "commands": [
     {
@@ -1098,6 +1098,13 @@
       "id": "open_jigsaw_builder",
       "label": "Build a jigsaw activity",
       "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "open_keyboard_shortcuts",
+      "label": "Keyboard shortcuts",
+      "roles": "all",
       "opensPanel": "",
       "gated": false
     },
@@ -6021,7 +6028,7 @@
     "yoruba"
   ],
   "tests": {
-    "unit": 11801,
-    "e2e": 2006
+    "unit": 11703,
+    "e2e": 2009
   }
 }

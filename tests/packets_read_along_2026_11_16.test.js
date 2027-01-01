@@ -259,9 +259,13 @@ describe('the page says what it is, and shares the voice instead of copying it',
     expect(ENGINE).toContain("'packets_audio_kit.js'");
     expect(read('packets_audio_kit.js')).toContain("'lame.min.js'");
     const doc = new JSDOM(HTML).window.document;
-    expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_read_along_builder.js', 'syllable_table_en.js', 'packets_voice_engine.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets_studio_helpers.js', 'packets_teacher_drafts.js', 'packets-read-along.js']);
+    expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(['packets-page.js', 'packets_guided_reader.js', 'word_sounds_take_home_loader.js', 'packet_read_along_builder.js', 'syllable_table_en.js', 'packets_voice_engine.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets_studio_helpers.js', 'packets_teacher_drafts.js', 'packets-read-along.js']);
     // 2026-11-23: no count (it said sixteen and listed 17, and the reading supports load more): the files are named.
-    expect(doc.querySelector('details.proof').textContent).toContain('This page loads its files from this site: the page itself, five stylesheets');
+    expect(doc.querySelector('details.proof').textContent).toContain('This page loads its files from this site: the page itself, six stylesheets');
+    const assets = [...doc.querySelectorAll('link[rel="stylesheet"], script[src]')];
+    expect(assets).toHaveLength(20);
+    const proof = doc.querySelector('details.proof').textContent;
+    for (const asset of assets) expect(proof).toContain(asset.getAttribute('href') || asset.getAttribute('src'));
     expect(doc.querySelector('header .top-link').textContent).toBe('All Packets pages');
   });
 
@@ -751,7 +755,11 @@ describe('the reading tools in a read-along file', () => {
       // Re-pinned 2026-12-09 from 350000 (368,503 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
       // Re-pinned 2026-12-13 from 385000 (401,747 B): 12-10..12-12 loader additions plus Spec 06 Read-Along fluency routine, preview words and gist frame.
       // Re-pinned 2026-12-26 from 415000 (416,204 B): Wave 5A Phrase scoops (/) boundary cues, Cold-to-Warm reading tracker, and 4-Point Prosody self-check.
-      expect(html.length).toBeLessThan(425000);
+      // 2027-01-01. The shared player now includes guided practice and return fixes.
+      // The single-sentence fixture contains 427,655 characters. Never ship the lookup table.
+      expect(html).not.toContain('syllable_table_en.js');
+      expect(html).not.toContain('root.AlloModules.SyllableTableEn = api');
+      expect(html.length).toBeLessThan(435000);
     } finally { page.dom.window.close(); }
   }, 120000);
 });
@@ -782,7 +790,7 @@ describe('a read-along file on the other Packets pages', () => {
     const results = read('packets-results.js');
     // Read-alongs have neither a scored table nor an exit ticket awaiting review.
     expect(results).toContain('var hasTickets = addTicketReview(host, shown);');
-    expect(results).toContain("if (!tables.length && !hasTickets) add(host, el('p', 'group-none', 'Nothing in these results is scored: they are practice that is never scored, such as a read-along. Choose One student to see what each student did.'));");
+    expect(results).toContain("if (!tables.length && !hasTickets && !hasTyping && shown.length) add(host, el('p', 'group-none', 'Nothing in these results is scored: they are practice that is never scored, such as a read-along. Choose One student to see what each student did.'));");
     expect(results).toContain("lettersBook: 'book letters', lettersRounded: 'rounded letters'");
     // The file "Check a file" reads says it cannot connect, and nothing in it says otherwise.
     const parts = verify.readParts(html);
@@ -882,7 +890,14 @@ describe('Wave 3A: Read-Along full parity (silent mode, teacher mic, reopen, bat
     const css = read('packets-read-along-print.css');
     expect(css).toContain('@media print');
     expect(css).toContain('var(--');
-    expect(css).not.toMatch(/:root|@keyframes|@import|url\(|#[0-9a-f]{3}/i);
+    expect(css).not.toMatch(/@keyframes|@import|url\(/i);
+    expect(css).toContain('body.paper-on #paper');
+    expect(css).toMatch(/\.print-large-aph[^{]*\{[^}]*font-size:\s*20pt/);
+    // Only the large-print black-on-white style and focus ring have literal colors.
+    // Reading-theme selectors must stay inside the paper view.
+    for (const line of css.split(/\r?\n/).filter((s) => s.includes(':root'))) expect(line).toContain('#paper');
+    const themed = css.replace(/[^{}]*\.print-large-aph[^{}]*\{[^{}]*\}/g, '');
+    expect(themed.replace('var(--accent, #3730a3)', 'var(--accent)')).not.toMatch(/#[0-9a-f]{3}/i);
 
     const sentences = RA.splitPassage(PASSAGE);
     const orig = RA.buildReadAlongPacket({

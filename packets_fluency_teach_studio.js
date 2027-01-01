@@ -1401,11 +1401,15 @@
           });
         };
         btn.disabled = true;
-        if (statusEl) statusEl.textContent = 'Building offline Phrase-Cued Read-Along (.html)...';
+        if (statusEl) statusEl.textContent = 'Preparing the Read-Along file…';
         Promise.all([loadOnce('word_sounds_take_home_loader.js'), loadOnce('packet_read_along_builder.js')]).then(function () {
           var raApi = win.AlloPacketReadAlong;
           var loaderApi = win.AlloWordSoundsTakeHome;
           if (!raApi || !loaderApi) throw new Error('Read-Along builder could not load.');
+          if (passageText !== $('ft-passage').value.trim()) throw new Error('The passage changed. Save it again to use your latest text.');
+          if (passageText.length > raApi.MAX_CHARS || raApi.sentenceCount(passageText) > raApi.MAX_SENTENCES) {
+            throw new Error('Shorten the passage to ' + raApi.MAX_CHARS + ' characters and ' + raApi.MAX_SENTENCES + ' sentences or fewer to include the full text.');
+          }
           var made = raApi.lessonFromReadAlong({
             loader: loaderApi,
             title: titleStr,
@@ -1420,18 +1424,10 @@
           var pkt = raApi.buildReadAlongPacket({ made: made, loader: loaderApi });
           var slug = titleStr.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'fluency-read-along';
           var fname = slug + '__phrase-cued-read-along.html';
-          var blob = new Blob([pkt.html], { type: 'text/html;charset=utf-8' });
-          var u = URL.createObjectURL(blob);
-          var a = doc.createElement('a');
-          a.href = u; a.download = fname; a.hidden = true;
-          doc.body.appendChild(a);
-          try { a.click(); } finally {
-            if (a.parentNode) a.parentNode.removeChild(a);
-            setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 15000);
-          }
-          if (statusEl) statusEl.textContent = 'Downloaded ' + fname + ' (' + made.sentences + ' sentences with Phrase scoops, Cold/Warm timer & Prosody check).';
+          if (!downloadBlob(doc, win, fname, pkt.html, 'text/html;charset=utf-8')) throw new Error('This browser could not start the download.');
+          if (statusEl) statusEl.textContent = 'Download started for ' + fname + ' with ' + made.sentences + (made.sentences === 1 ? ' sentence.' : ' sentences.');
         }).catch(function (err) {
-          if (statusEl) statusEl.textContent = 'Could not build Phrase-Cued Read-Along: ' + String((err && err.message) || err);
+          if (statusEl) statusEl.textContent = 'Could not make the Read-Along file. ' + String((err && err.message) || err);
         }).finally(function () { btn.disabled = false; });
       });
     }
@@ -1507,12 +1503,12 @@
           });
         };
         ensureDc().then(function (dcApi) {
-          var focus = (lastSummary && lastSummary.title) || (($('ft-title') && $('ft-title').value) || '').trim();
+          var focus = (($('ft-title') && $('ft-title').value) || '').trim();
           var res = dcApi.buildFluencyProsodyBookmarkHtml({ focusPassage: focus });
-          downloadBlob(doc, win, res.fileName, res.html, 'text/html;charset=utf-8');
-          if ($('ft-done-status')) $('ft-done-status').textContent = 'Downloaded ' + res.fileName + ' (3-up printable Fluency & Prosody Bookmarks).';
+          if (!downloadBlob(doc, win, res.fileName, res.html, 'text/html;charset=utf-8')) throw new Error('This browser could not start the download.');
+          $('ft-setup-status').textContent = 'Download started for ' + res.fileName + '.';
         }).catch(function (err) {
-          if ($('ft-done-status')) $('ft-done-status').textContent = 'Could not build Fluency Bookmarks: ' + String((err && err.message) || err);
+          $('ft-setup-status').textContent = 'Could not make the bookmarks. ' + String((err && err.message) || err);
         }).finally(function () { btn.disabled = false; });
       });
     }

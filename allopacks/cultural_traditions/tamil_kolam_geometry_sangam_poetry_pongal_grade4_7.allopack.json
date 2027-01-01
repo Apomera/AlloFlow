@@ -1,0 +1,782 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Kolam Geometry, Pongal & Sangam Nature Poetry — Tamil Script, Math & Harvest Traditions",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 4–7 Tamil Abugida script, Kolam geometry, and Sangam ecological poetry UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "4th–7th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Geography (honoring 2,000+ years of living Tamil Dravidian heritage objectively); CCSS Math 4.G.A.3 & 8.G (Rotational Symmetry & Dot-Grid Graph Loops in Kolam); NGSS Ecosystems (Sangam Tinai Biomes); UDL Guidelines 3.0",
+    "createdAt": "2027-01-01T01:52:14.022Z",
+    "updatedAt": "2027-01-01T01:52:14.022Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by a Tamil cultural broker or a native Tamil translator. Before classroom or community distribution, confirm Tamil Unicode orthography, natural Grade 4–7 Tamil definitions, Sangam Tinai ecology notes, and Kolam math accuracy.",
+      "requiredReviewers": [
+        "Tamil Cultural Broker & Heritage Educator (Tamil Nadu / Sri Lankan / Diaspora Tamil)",
+        "Native Tamil Translator & Script Linguist (Tamil Abugida)"
+      ],
+      "verificationChecklist": [
+        "Confirm accurate NFC Tamil Abugida spelling (consonant-vowel signs and pulli virama ்) across all 10 terms and definitions.",
+        "Verify natural, warm Grade 4–7 Tamil prose and accurate learner-friendly pronunciation transliteration.",
+        "Confirm objective, non-devotional NCSS C3 framing of Pongal harvest gratitude, Kolam dot-grid geometry, and Sangam Tinai ecological poetry.",
+        "Review upcoming Chola Bronze & Rice-Flour Kolam Geometric Art brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Introduces AlloFlow’s 15th writing system — the flowing Tamil Abugida — connecting morning Kolam dot-grid rotational symmetry and single-loop algorithms directly to CCSS geometry and 2,000-year-old Sangam biome poetry!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "South Indian & Global Tamil Classical Literature, Kolam Math & Harvest Traditions",
+    "languages": [
+      "English",
+      "Tamil"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "South Indian Rice-Flour Kolam Geometric Folk-Art & Warm Bronze-Turmeric Botanical Gouache (terracotta red, rice-flour chalk cream, mango-leaf emerald, turmeric gold, indigo sea, zero Tamil/English text)",
+    "publicSchoolGuidance": "100% objective cultural, mathematical, literary, and ecological study aligned with NCSS C3 World History, CCSS Math Symmetry/Graph Patterns, and NGSS Biomes (the five Sangam Tinai landscapes)."
+  },
+  "sourceTopic": "Kolam Geometry, Pongal & Sangam Nature Poetry: Tamil Script, Math & Harvest Traditions",
+  "history": [
+    {
+      "id": "ta-directions",
+      "type": "directions",
+      "title": "Explore Tamil Script, Kolam Math & Sangam Nature Biomes",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nWhy are **Tamil letters** (`தமிழ்`) so gracefully curved — AND why do computer scientists study traditional **Kolam** (`கோலம்`) morning doorway drawings made of rice flour?\n\n1. Read or listen to **Curved Palm-Leaf Letters, Kolam Algorithms & Five Poetic Biomes**.\n2. Explore **Tamil Abugida Word Bank** — notice how every Tamil consonant carries a built-in *\"a\"* sound until a **pulli dot (`்`)** or vowel curve changes it, toggle **Transliteration**, and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword**!\n3. Keep **Tamil Abugida, Kolam Symmetry & Sangam Tinai Decoder** open as a visual reference.\n4. Sort the mathematical, linguistic, and ecological clues in **Sort Tamil Script, Kolam Math & Sangam Ecology** and click **Why?**.\n5. Practice **Tamil Math & Poetry Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Symmetrical Kolam & Tinai Biome Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Tamil cultural brokers and native Tamil translators before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "ta-goal-match",
+            "label": "Win Matching in Tamil or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "ta-glossary"
+          },
+          {
+            "id": "ta-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "ta-glossary"
+          },
+          {
+            "id": "ta-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "ta-goal-kolam",
+            "label": "I explained how Kolam patterns use dot-grid symmetry and how Tamil palm-leaf writing shaped curved letters",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ta-reading"
+          },
+          {
+            "resourceRef": "ta-glossary"
+          },
+          {
+            "resourceRef": "ta-anchor"
+          },
+          {
+            "resourceRef": "ta-sort"
+          },
+          {
+            "resourceRef": "ta-frames"
+          },
+          {
+            "resourceRef": "ta-memory"
+          },
+          {
+            "resourceRef": "ta-quiz"
+          },
+          {
+            "resourceRef": "ta-faq"
+          },
+          {
+            "resourceRef": "ta-challenge"
+          },
+          {
+            "resourceRef": "ta-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • Tamil Abugida (15th script!), Kolam math & Sangam ecology"
+    },
+    {
+      "id": "ta-reading",
+      "type": "simplified",
+      "title": "Curved Palm-Leaf Letters, Kolam Algorithms & Five Poetic Biomes",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": "## Curved Palm-Leaf Letters, Kolam Algorithms & Five Poetic Biomes\n\nSpoken by more than **80 million people** across South India (Tamil Nadu), Sri Lanka, Singapore, Malaysia, and global communities, **Tamil** (`தமிழ்`) is one of the world’s oldest continuously spoken classical languages — with a living literary record stretching back over **2,000 years**!\n\n### Why Tamil Letters Love Curves: Palm-Leaf Engineering\nLook closely at **Vanakkam (`வணக்கம்`)** or **Kolam (`கோலம்`)** — almost every letter flows in smooth, rounded loops! Why? For centuries, Tamil scholars inscribed poems and math treatises onto dried **palm leaves** (*olai*) using a sharp metal stylus. Straight horizontal lines would split the leaf’s natural fibers, so scribes evolved graceful **rounded loops** that kept the leaf strong! Like Devanagari and Tibetan, Tamil is an **Abugida**: each consonant naturally includes a short *\"a\"* vowel unless a tiny floating dot called a **pulli (`்`)** mutes the vowel (as in `க்` = pure *k* or `ம்` = pure *m*) or a vowel sign attaches cleanly beside it.\n\n### Kolam: Daily Doorway Math, Symmetry & Kindness to Ants\nEvery sunrise across Tamil neighborhoods, artists pinch dry **rice flour** between thumb and forefinger to draw dazzling geometric **Kolam** (`கோலம்`) patterns around a grid of dots (*pulli*). Mathematicians and computer scientists admire *sikku kolam* because a single continuous ribbon loops around every dot with **4-fold rotational symmetry**, following strict topological rules (similar to **Eulerian paths** in graph theory)! Even better, because Kolam is drawn with edible rice flour rather than paint, it feeds neighborhood **ants and sparrows** — turning daily geometry into ecological kindness.\n\n### Pongal Harvest Joy & Sangam Tinai Biomes\nEach January, families celebrate **Pongal** (`பொங்கல்`, literally *\"boiling over\"*) — a joyful harvest festival thanking the sun, monsoon rain, soil, and farm animals for nourishing crops. Two thousand years ago, classical **Sangam poets** even organized their nature poetry (`கவிதை`, *kavidhai*) around **five ecological landscapes** called **Tinai (`திணை`)**: misty mountains (*Kurinji*), woodlands (*Mullai*), river farmlands (*Marutham*), coastal oceans (*Neithal*), and sun-baked drylands (*Palai*) — pairing ecology, botany, and emotion in every verse!",
+      "meta": "Grades 4–7 • Tamil Abugida, Kolam math & Sangam ecology"
+    },
+    {
+      "id": "ta-glossary",
+      "type": "glossary",
+      "title": "Tamil Abugida Word Bank",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": [
+        {
+          "term": "Vanakkam (Respectful Greeting)",
+          "def": "A warm, respectful Tamil greeting spoken with palms gently together — honoring the dignity and kindness in the person you meet.",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "vah-NAHK-kahm",
+          "syllables": [
+            "vah",
+            "nahk",
+            "kahm"
+          ],
+          "stressedSyllable": 1,
+          "example": "Teachers and students open Tamil classes with a smiling \"Vanakkam!\"",
+          "translations": {
+            "Tamil": {
+              "term": "வணக்கம்",
+              "definition": "மரியாதையும் அன்பும் நிறைந்த இனிய தமிழ் வாழ்த்து.",
+              "transliteration": "vah-NAHK-kahm"
+            }
+          },
+          "etymology": "Spot the pulli dot (்) on க் and ம் muting the built-in \"a\" vowel into crisp consonants!",
+          "roots": [
+            {
+              "root": "புள்ளி (்)",
+              "lang": "Tamil",
+              "meaning": "pulli dot muting built-in vowel"
+            }
+          ]
+        },
+        {
+          "term": "Kolam (Dot-Grid Geometric Art)",
+          "def": "Intricate symmetrical patterns drawn daily in rice flour around a matrix of dots — blending rotational math, continuous loops, and hospitality.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "KOH-lahm",
+          "syllables": [
+            "koh",
+            "lahm"
+          ],
+          "stressedSyllable": 0,
+          "example": "Mathematicians study Kolam loops because one unbroken line weaves symmetrically around every dot in the grid.",
+          "translations": {
+            "Tamil": {
+              "term": "கோலம்",
+              "definition": "புள்ளிகளைச் சுற்றி அரிசி மாவால் வரையப்படும் சமச்சீர் வடிவக் கலை.",
+              "transliteration": "KOH-lahm"
+            }
+          },
+          "etymology": "Rice-flour Kolam designs fade naturally by afternoon while nourishing birds and tiny ants!",
+          "roots": [
+            {
+              "root": "கோலம்",
+              "lang": "Tamil",
+              "meaning": "beauty, form, geometric pattern"
+            }
+          ]
+        },
+        {
+          "term": "Pongal (Harvest Festival & Overflowing Joy)",
+          "def": "Tamil harvest thanksgiving celebrated in January by boiling newly harvested sweet rice until it bubbles joyfully over the clay pot rim.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "POHN-gahl",
+          "syllables": [
+            "pohn",
+            "gahl"
+          ],
+          "stressedSyllable": 0,
+          "example": "Families cheer \"Pongalo Pongal!\" as fresh harvest rice bubbles over to symbolize abundance and gratitude.",
+          "translations": {
+            "Tamil": {
+              "term": "பொங்கல்",
+              "definition": "புதிய அறுவடைக்காக இயற்கைக்கும் உழவர்களுக்கும் நன்றி கூறும் திருவிழா.",
+              "transliteration": "POHN-gahl"
+            }
+          },
+          "etymology": "Comes from the Tamil verb pongu (பொங்கு) meaning \"to boil over and overflow with abundance\"!"
+        },
+        {
+          "term": "Nandri (Gratitude & Thank You)",
+          "def": "Heartfelt gratitude and appreciation — celebrated in classical Tamil ethical verse (Thirukkural) as a quality never to forget.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "NAHN-dree",
+          "syllables": [
+            "nahn",
+            "dree"
+          ],
+          "stressedSyllable": 0,
+          "example": "Saying \"Nandri!\" expresses warm thanks to classmates, elders, and community helpers.",
+          "translations": {
+            "Tamil": {
+              "term": "நன்றி",
+              "definition": "பிறர் செய்த உதவியை அன்புடன் நினைத்துப் போற்றும் பண்பு.",
+              "transliteration": "NAHN-dree"
+            }
+          },
+          "etymology": "In Tamil literature, Thiruvalluvar’s classic Thirukkural devotes an entire chapter to never forgetting kindness (Nandri)!"
+        },
+        {
+          "term": "Amaidhi (Peace & Calm)",
+          "def": "Peacefulness, quiet balance, and calm harmony shared among neighbors and within oneself.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ah-MAI-thee",
+          "syllables": [
+            "ah",
+            "mai",
+            "thee"
+          ],
+          "stressedSyllable": 1,
+          "example": "Watching morning sunlight touch a courtyard Kolam brings a feeling of quiet amaidhi.",
+          "translations": {
+            "Tamil": {
+              "term": "அமைதி",
+              "definition": "மன நிம்மதியும் அனைவருடனும் இணக்கமாக வாழும் சாந்தியும்.",
+              "transliteration": "ah-MAI-thee"
+            }
+          },
+          "etymology": "Spot the curly vowel sign ை (\"ai\") sitting right in front of ம to create மை (\"mai\")!"
+        },
+        {
+          "term": "Anbu (Love & Compassion)",
+          "def": "Warm love, kindness, and deep empathy connecting families, friends, and living creatures.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "AHN-boo",
+          "syllables": [
+            "ahn",
+            "boo"
+          ],
+          "stressedSyllable": 0,
+          "example": "The classical proverb \"Anbe Sivam\" and Thirukkural verses place Anbu (compassion) at the center of ethical life.",
+          "translations": {
+            "Tamil": {
+              "term": "அன்பு",
+              "definition": "மற்ற உயிர்களிடம் காட்டும் கருணை, பாசம் மற்றும் இனிய நட்பு.",
+              "transliteration": "AHN-boo"
+            }
+          },
+          "etymology": "Starts with independent vowel letter அ (\"a\") — Tamil has 12 vowels (Uyir, \"life\") and 18 consonants (Mei, \"body\")!",
+          "roots": [
+            {
+              "root": "உயிர் + மெய்",
+              "lang": "Tamil",
+              "meaning": "vowel (\"life\") + consonant (\"body\")"
+            }
+          ]
+        },
+        {
+          "term": "Kavidhai (Classical Poetry)",
+          "def": "Rhythmic Tamil verse celebrating nature, friendship, ethics, and keen observation of the seasons.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "kah-VEE-thai",
+          "syllables": [
+            "kah",
+            "vee",
+            "thai"
+          ],
+          "stressedSyllable": 1,
+          "example": "Ancient Sangam kavidhai poems are so vivid that botanists can identify exact mountain flowers from 2,000 years ago!",
+          "translations": {
+            "Tamil": {
+              "term": "கவிதை",
+              "definition": "இயற்கை, உணர்வு மற்றும் அறிவை அழகான ஓசையுடன் சொல்லும் பாடல்.",
+              "transliteration": "kah-VEE-thai"
+            }
+          },
+          "etymology": "The Sangam academies gathered hundreds of poets — including renowned women poets like Avvaiyar!"
+        },
+        {
+          "term": "Tinai (Five Ecological Landscapes)",
+          "def": "The classical Tamil ecological framework grouping nature and poetry into five distinct biomes: mountain, forest, farmland, coast, and dryland.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "TEE-nai",
+          "syllables": [
+            "tee",
+            "nai"
+          ],
+          "stressedSyllable": 0,
+          "example": "Each Tinai biome names its own native plants, birds, water sources, music scales, and seasonal rhythms.",
+          "translations": {
+            "Tamil": {
+              "term": "திணை",
+              "definition": "மலை, காடு, வயல், கடல், பாலை ஆகிய ஐந்து இயற்கை நிலப் பிரிவுகள்.",
+              "transliteration": "TEE-nai"
+            }
+          },
+          "etymology": "One of world literature’s earliest biome classification systems — pairing botany with poetic craft!"
+        },
+        {
+          "term": "Kadal (Ocean & Maritime Bridges)",
+          "def": "The sparkling Indian Ocean and coastal bays connecting Tamil ports with Southeast Asia, East Africa, and the Mediterranean for two millennia.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "kah-DAHL",
+          "syllables": [
+            "kah",
+            "dahl"
+          ],
+          "stressedSyllable": 1,
+          "example": "Tamil sailors read monsoon trade winds across the kadal, sharing spices, textiles, and scripts across oceans.",
+          "translations": {
+            "Tamil": {
+              "term": "கடல்",
+              "definition": "பல்வேறு நாடுகளையும் பண்பாடுகளையும் இணைக்கும் பரந்த பெருங்கடல்.",
+              "transliteration": "kah-DAHL"
+            }
+          },
+          "etymology": "Notice how English \"catamaran\" comes straight from Tamil கட்டுமரம் (kattumaram = \"tied logs\")!",
+          "roots": [
+            {
+              "root": "கட்டு + மரம்",
+              "lang": "Tamil → English",
+              "meaning": "tied logs (\"catamaran\")"
+            }
+          ]
+        },
+        {
+          "term": "Vaanam (Sky & Monsoon Clouds)",
+          "def": "The wide sky that brings seasonal monsoon clouds, starlit navigation, and cool afternoon breezes.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "VAA-nahm",
+          "syllables": [
+            "vaa",
+            "nahm"
+          ],
+          "stressedSyllable": 0,
+          "example": "Farmers and poets alike watch the vaanam for the first generous monsoon clouds of the growing season.",
+          "translations": {
+            "Tamil": {
+              "term": "வானம்",
+              "definition": "மேகங்கள், சூரியன், நிலா மற்றும் விண்மீன்கள் திகழும் விரிந்த ஆகாயம்.",
+              "transliteration": "VAA-nahm"
+            }
+          },
+          "etymology": "Spot the tall vowel extension ா turning short வ (\"va\") into long வா (\"vaa\")!"
+        }
+      ],
+      "meta": "10 Tamil Abugida script, Kolam math & Sangam terms"
+    },
+    {
+      "id": "ta-anchor",
+      "type": "anchor-chart",
+      "title": "Tamil Abugida, Kolam Symmetry & Sangam Tinai Decoder",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "title": "Tamil Abugida, Kolam Symmetry & Sangam Tinai Decoder",
+        "layout": "columns",
+        "sections": [
+          {
+            "label": "1. TAMIL ABUGIDA (\"LIFE + BODY\" LETTERS)",
+            "bullets": [
+              "12 Vowels = Uyir (\"life\") + 18 Consonants = Mei (\"body\") → combine into 216 rhythmic vowel-consonant blocks!",
+              "Rounded curves evolved for stylus writing on palm leaves (olai) without splitting leaf fibers.",
+              "The pulli dot (்) mutes the default \"a\" vowel: க = \"ka\", க் = pure \"k\"!"
+            ]
+          },
+          {
+            "label": "2. KOLAM GEOMETRY & ALGORITHMS (CCSS MATH)",
+            "bullets": [
+              "Starts with a structured pulli dot matrix (e.g., 3×3 or diamond 1-3-5-3-1).",
+              "Continuous loops weave around every dot with line symmetry and 90°/180° rotational symmetry.",
+              "Edible rice-flour lines feed ants and sparrows — zero-waste mathematical art!"
+            ]
+          },
+          {
+            "label": "3. FIVE SANGAM TINAI BIOMES (NGSS ECOSYSTEMS)",
+            "bullets": [
+              "Kurinji (Misty Mountain) · Mullai (Forest) · Marutham (River Farmland).",
+              "Neithal (Coastal Kadal) · Palai (Sun-Baked Dryland).",
+              "Everyday Tamil loanword in English: Catamaran ← கட்டுமரம் (kattumaram, \"tied logs\")!"
+            ]
+          }
+        ]
+      },
+      "meta": "Visual anchor chart: Tamil script, Kolam math & Tinai biomes"
+    },
+    {
+      "id": "ta-sort",
+      "type": "concept-sort",
+      "title": "Sort Tamil Script, Kolam Math & Sangam Ecology",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "categories": [
+          {
+            "id": "script-lang",
+            "label": "Tamil Script & Language Design"
+          },
+          {
+            "id": "kolam-math",
+            "label": "Kolam Symmetry & Math"
+          },
+          {
+            "id": "pongal-ecology",
+            "label": "Pongal Harvest & Sangam Biomes"
+          }
+        ],
+        "items": [
+          {
+            "id": "ta-s1",
+            "content": "Curving letters cleanly so a metal stylus would not split dried palm leaves",
+            "categoryId": "script-lang",
+            "explanation": "Palm-leaf manuscript engineering explains Tamil’s famously flowing, rounded letterforms."
+          },
+          {
+            "id": "ta-s2",
+            "content": "Placing a pulli dot (்) above க் to silence its built-in \"a\" vowel",
+            "categoryId": "script-lang",
+            "explanation": "In the Tamil Abugida, the pulli dot marks a pure consonant sound with no following vowel."
+          },
+          {
+            "id": "ta-s3",
+            "content": "Tracing English \"catamaran\" back to Tamil கட்டுமரம் (\"tied logs\")",
+            "categoryId": "script-lang",
+            "explanation": "Maritime trade across the Indian Ocean brought Tamil shipbuilding words into global English."
+          },
+          {
+            "id": "ta-s4",
+            "content": "Laying out a diamond 1-3-5-3-1 pulli dot grid before looping lines around it",
+            "categoryId": "kolam-math",
+            "explanation": "Kolam artists begin with coordinate-like dot arrays to anchor symmetric geometric paths."
+          },
+          {
+            "id": "ta-s5",
+            "content": "Weaving a single continuous ribbon with 4-fold rotational symmetry",
+            "categoryId": "kolam-math",
+            "explanation": "Rotating a classic Kolam 90 degrees maps the loop right onto itself — a living Eulerian graph!"
+          },
+          {
+            "id": "ta-s6",
+            "content": "Drawing morning patterns in rice flour so neighborhood ants and birds can eat",
+            "categoryId": "kolam-math",
+            "explanation": "Kolam pairs mathematical precision with daily generosity toward tiny backyard neighbors."
+          },
+          {
+            "id": "ta-s7",
+            "content": "Grouping ancient Sangam poems into five Tinai ecosystems (mountain to coast)",
+            "categoryId": "pongal-ecology",
+            "explanation": "Sangam Tinai links specific native flowers, birds, weather, and waterways to each biome."
+          },
+          {
+            "id": "ta-s8",
+            "content": "Celebrating Pongal when newly harvested sweet rice bubbles over the pot rim",
+            "categoryId": "pongal-ecology",
+            "explanation": "Pongal (\"boiling over\") gives thanks to sunlight, monsoon rain, soil, and farmers."
+          },
+          {
+            "id": "ta-s9",
+            "content": "Watching seasonal monsoon clouds cross the wide vaanam sky",
+            "categoryId": "pongal-ecology",
+            "explanation": "Monsoon rain rhythms sustain South Indian agriculture and maritime wind navigation."
+          }
+        ]
+      },
+      "meta": "9-card concept sort with Why? feedback"
+    },
+    {
+      "id": "ta-frames",
+      "type": "sentence-frames",
+      "title": "Tamil Math & Poetry Talk Frames",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "Tamil letters evolved graceful curves because ancient scribes wrote on ____ using ____.",
+            "studyKey": "palm-leaf-script"
+          },
+          {
+            "text": "My Kolam dot-grid shows ____ symmetry because when you rotate it ____, the loops match!",
+            "studyKey": "kolam-symmetry"
+          },
+          {
+            "text": "In the Sangam Tinai framework, the ____ biome features native plants like ____ and water from ____.",
+            "studyKey": "tinai-ecology"
+          },
+          {
+            "text": "The English boat word \"catamaran\" comes from Tamil ____, which literally means ____.",
+            "studyKey": "tamil-loanword"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Global Scholar |\n|---|---|---|---|\n| Script & Pulli | Recognizes Tamil curves | Explains palm-leaf curves & pulli dot vowel muting accurately | Decodes Uyir-Mei vowel-consonant blocks with clarity |\n| Math & Biomes | Names Kolam or Tinai | Connects Kolam dot-grid symmetry & 5 Tinai biomes accurately | Designs an original symmetrical Kolam paired with local ecology |"
+      },
+      "meta": "4 UDL discussion & writing frames"
+    },
+    {
+      "id": "ta-memory",
+      "type": "memory-aid",
+      "title": "Memory Cues for Tamil Words",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Memory Cues for Tamil Words",
+        "instructions": "Two visual memory cues linking Tamil’s curved Abugida script, Kolam rotational math, and the five Sangam Tinai biomes!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Tamil scribes curved letters to protect palm leaves, used pulli dots (்) to mute inherent vowels, and drew symmetrical rice-flour Kolam patterns.",
+        "lessonRef": {
+          "resourceId": "ta-reading",
+          "title": "Curved Palm-Leaf Letters, Kolam Algorithms & Five Poetic Biomes"
+        },
+        "cards": [
+          {
+            "id": "ta-ma-kolam",
+            "target": "Remembering Kolam dot-grid symmetry and pulli dots",
+            "essentialFacts": [
+              "Pulli means \"dot\" in Tamil — used both on Tamil consonants (்) and in Kolam grids!",
+              "Rice-flour Kolam patterns display rotational symmetry and feed ants/birds."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Double-Dot Magic: Pulli = DOT on a Tamil letter (க் mutes \"a\") AND DOT in a Kolam doorway grid (கோலம்)!",
+            "mapping": "Linking one Tamil word (pulli) connects script decoding and math geometry in a single leap.",
+            "scaffoldStarter": "In Tamil, a pulli dot on க் mutes ____, while pulli dots on a courtyard anchor ____!",
+            "scaffoldSteps": [
+              "Find two pulli dots inside வணக்கம் (Vanakkam).",
+              "Sketch a 3×3 Kolam dot grid and trace one continuous symmetric loop!"
+            ],
+            "coachPrompts": [
+              "Why do computer scientists describe traditional Kolam loops as algorithms?"
+            ],
+            "studentPrompt": "Rotate a 3×3 Kolam drawing 90 degrees — does it match itself?",
+            "reasoningPrompt": "How does using dry rice flour instead of paint reflect ecological values?",
+            "hookFact": {
+              "text": "Kolam designs weave symmetrical continuous ribbons around pulli dot grids using edible rice flour.",
+              "sourceTitle": "Curved Palm-Leaf Letters, Kolam Algorithms & Five Poetic Biomes"
+            }
+          },
+          {
+            "id": "ta-ma-tinai",
+            "target": "Recalling the five Sangam Tinai ecological landscapes",
+            "essentialFacts": [
+              "5 Biomes: Mountain (Kurinji), Forest (Mullai), Farmland (Marutham), Coast (Neithal), Dryland (Palai).",
+              "Catamaran ← Tamil கட்டுமரம் (kattumaram, tied logs)."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "5 Fingers of Tinai (M-F-F-C-D): Mountain → Forest → Farm → Coast (Kadal) → Dryland!",
+            "mapping": "Tracing water from mountain peak down to coastal ocean maps all five Sangam ecosystems naturally.",
+            "scaffoldStarter": "Water flows from the ____ Tinai down through forest and farmland to the coastal ____ (Kadal)!",
+            "scaffoldSteps": [
+              "Count all 5 Tinai biomes on one hand.",
+              "Connect coastal Neithal to Tamil boat engineering (catamaran)."
+            ],
+            "coachPrompts": [
+              "How does pairing botany with poetry help preserve ecological history across 2,000 years?"
+            ],
+            "studentPrompt": "Name one plant and one bird that live in the biome right outside your school.",
+            "reasoningPrompt": "Why do classical Tamil poets associate seasons and ecosystems with human feelings?",
+            "hookFact": {
+              "text": "Classical Sangam poetry organized nature writing into five Tinai ecosystems from mountain to ocean.",
+              "sourceTitle": "Curved Palm-Leaf Letters, Kolam Algorithms & Five Poetic Biomes"
+            }
+          }
+        ]
+      },
+      "meta": "2 UDL Tamil script & Kolam memory cues"
+    },
+    {
+      "id": "ta-quiz",
+      "type": "quiz",
+      "title": "Check-In: Tamil Script, Kolam Math & Sangam Ecology",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "Why did Tamil letterforms evolve smooth, rounded curves rather than sharp horizontal lines?",
+            "options": [
+              "So paint brushes could drip faster on glass",
+              "So metal styluses would not split dried palm leaves",
+              "So carved stone statues would weigh much less",
+              "So ink pencils could erase errors more easily"
+            ],
+            "correctAnswer": "So metal styluses would not split dried palm leaves",
+            "optionFeedback": [
+              "Early Tamil manuscripts were incised on palm leaves rather than painted on glass.",
+              "Spot-on! Straight horizontal strokes split palm-leaf fibers, so scribes crafted flowing rounded curves.",
+              "Palm-leaf manuscript engineering — not statue weight — shaped Tamil’s rounded loops.",
+              "Ancient scribes used metal styluses on dried palm leaves rather than ink erasers."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What role does the tiny pulli dot (்) play above a Tamil consonant like க் or ம்?",
+            "options": [
+              "It doubles the consonant into two loud syllables",
+              "It tells the reader to whisper the entire sentence",
+              "It mutes the consonant’s built-in \"a\" vowel sound",
+              "It marks a pause between two separate paragraphs"
+            ],
+            "correctAnswer": "It mutes the consonant’s built-in \"a\" vowel sound",
+            "optionFeedback": [
+              "The pulli removes the inherent vowel rather than doubling syllables.",
+              "It changes phonology, not speaking volume.",
+              "Exactly! Without a pulli, க reads \"ka\"; with a pulli, க் reads as a crisp pure \"k\"!",
+              "Paragraph breaks are layout spacing; the pulli acts on individual consonant letters."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "How do traditional rice-flour Kolam designs unite math with everyday ecological kindness?",
+            "options": [
+              "They use permanent oil paint that blocks rainwater",
+              "They replace garden soil with heavy square tiles",
+              "They draw straight highways for speeding bicycles",
+              "They weave symmetrical loops that feed ants and birds"
+            ],
+            "correctAnswer": "They weave symmetrical loops that feed ants and birds",
+            "optionFeedback": [
+              "Kolam uses natural dry rice flour, never permanent oil paint.",
+              "Kolam is swept fresh each morning on courtyards without sealing soil.",
+              "Kolam curves gracefully around dot grids in front of doorways.",
+              "Yes! Kolam showcases rotational symmetry and graph-loop logic while nourishing tiny neighborhood creatures."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which everyday English boat name comes directly from Tamil கட்டுமரம் (\"tied logs\")?",
+            "options": [
+              "Catamaran",
+              "Submarine",
+              "Gondola",
+              "Icebreaker"
+            ],
+            "correctAnswer": "Catamaran",
+            "optionFeedback": [
+              "Correct! Tamil maritime engineers lashed buoyant logs into twin-hulled kattumaram vessels — giving English \"catamaran\"!",
+              "Submarine comes from Latin sub + mare (\"under the sea\").",
+              "Gondola comes from Venetian Italian.",
+              "Icebreaker is a modern English compound word."
+            ]
+          }
+        ],
+        "reflections": [
+          "Try drawing a 3×3 dot grid and looping one symmetrical Kolam ribbon around all 9 dots — how many lines of symmetry did your design have?",
+          "Which of the five Sangam Tinai biomes (mountain, forest, farmland, coast, or dryland) is closest to where you live, and what plants live there?"
+        ]
+      },
+      "meta": "4 balanced MCQs + 2 reflections"
+    },
+    {
+      "id": "ta-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Tamil Script & Kolam Math",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": [
+        {
+          "question": "Is Tamil related to Hindi and Sanskrit?",
+          "answer": "Tamil belongs to the Dravidian language family (alongside Malayalam, Telugu, and Kannada), distinct from Indo-European Hindi/Sanskrit — though these neighboring South Asian languages have shared vibrant literature, math, and culture for over 2,000 years!"
+        },
+        {
+          "question": "Why do Tamil grammarians call vowels \"Uyir\" (life) and consonants \"Mei\" (body)?",
+          "answer": "It’s a gorgeous linguistic metaphor: consonants give structure (the body), while vowels breathe voice and motion into them (the life) — together forming 216 harmonious Uyir-Mei syllable blocks!"
+        },
+        {
+          "question": "How do computer scientists study Kolam patterns today?",
+          "answer": "Researchers model Kolam designs using formal array grammars, fractal recursion, and graph theory — showing that traditional doorway art carries sophisticated algorithmic thinking!"
+        }
+      ],
+      "meta": "3 Tamil linguistics & math FAQs"
+    },
+    {
+      "id": "ta-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Kolam Symmetry & Sangam Tinai Biome\" Mini-Portfolio",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Kolam Symmetry & Sangam Tinai Biome\" Mini-Portfolio",
+        "instructions": "Draw ONE symmetrical Kolam pattern on a 3×3 or 1-3-5-3-1 dot grid (marking its lines or angles of rotational symmetry), pair it with a 4-line nature poem inspired by one Sangam Tinai biome, and label 2 Tamil vocabulary words.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Combines hands-on geometric symmetry, ecological observation, and respectful Tamil script literacy.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your class is curating a \"Math & Poetry Around the World\" gallery celebrating geometric traditions and local ecology.",
+          "role": "Geometric Artist & Nature Poet",
+          "audience": "Grades 4–7 classmates and families",
+          "drivingQuestion": "How do Tamil Kolam patterns and Sangam Tinai poetry reveal symmetry and beauty in everyday nature?",
+          "seedDirection": "Sketch your dot-grid Kolam on one half of the card (noting rotational symmetry!), write a 4-line poem about a local biome (mountain, forest, farm, coast, or dryland) on the other half, and include 2 Tamil terms with transliteration.",
+          "lockedLessonFacts": [
+            "Kolam designs weave symmetrical loops around dot matrices (pulli) using edible rice flour.",
+            "Tamil is an Abugida combining 12 vowels (Uyir) and 18 consonants (Mei), with pulli dots (்) muting inherent vowels.",
+            "Sangam Tinai classifies nature poetry across five living ecological landscapes."
+          ],
+          "openQuestions": [
+            "Does your Kolam stay one single continuous loop or split into nested loops?",
+            "What native bird or plant belongs in your local Tinai biome?"
+          ],
+          "stakeholders": [
+            "Students exploring symmetry and ecosystems",
+            "Tamil and South Asian heritage families"
+          ],
+          "criteria": [
+            "Clear dot-grid Kolam with symmetry labeled",
+            "4-line biome poem with vivid ecological detail",
+            "2 accurate Tamil words with transliteration"
+          ],
+          "constraints": [
+            "One single-page card, grid paper drawing, or digital slide"
+          ],
+          "deliverable": "One \"Kolam Symmetry & Sangam Tinai Biome\" Mini-Portfolio card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 6th grader designed a 3×3 continuous Kolam paired with a coastal Neithal poem.",
+            "move": "They showed 4-fold 90° rotational symmetry on their dot grid, wrote 4 vivid lines about pelicans over Kadal (ocean) waves, and labeled கோலம் (Kolam) and கடல் (Kadal).",
+            "whyItHelps": "Classmates see geometry, poetry, and ocean ecology working together effortlessly."
+          },
+          "frameStarter": "My Kolam design on a ____ dot grid shows ____ symmetry, and my ____ (Tinai) poem celebrates ____.",
+          "frameChoices": [
+            "3×3",
+            "90° rotational",
+            "Neithal coastal"
+          ],
+          "coachPrompts": [
+            "Did you check your rotational or mirror symmetry?",
+            "Did you include the Tamil script and transliteration accurately?"
+          ]
+        },
+        "coachHint": "1 dot-grid Kolam (label symmetry!) + 4-line biome poem + 2 Tamil terms!",
+        "sourceExcerpt": "Tamil Kolam dot-grid loops showcase rotational symmetry and daily ecological care alongside 2,000-year-old Sangam Tinai biome poetry.",
+        "lessonRef": {
+          "resourceId": "ta-reading",
+          "title": "Curved Palm-Leaf Letters, Kolam Algorithms & Five Poetic Biomes"
+        }
+      },
+      "meta": "Grades 4–7 • Kolam symmetry & Tinai poetry challenge"
+    },
+    {
+      "id": "ta-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 Tamil Abugida & Kolam Math UDL Guide",
+      "timestamp": "2027-01-01T01:52:14.022Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Tamil Cultural Broker & Heritage Educator; Native Tamil Translator & Script Linguist**.\n> **Before classroom use, confirm:**\n> - Verify NFC Tamil Abugida orthography, pulli dots, and natural Grade 4–7 Tamil definitions.\n> - Confirm respectful framing of Pongal, Kolam geometry, and Sangam Tinai ecology.\n> - Review upcoming Chola Bronze & Rice-Flour Kolam artwork brief before generating illustrations.\n\n## Educator Guide — Tamil Script & Kolam Symmetry (Grades 4–7)\n\n- **Math UDL hands-on extension:** Place 9 sticker dots (3×3) on graph paper and let students trace continuous loops around them with a marker before rotating the page 90° to test rotational symmetry!",
+      "meta": "NCSS C3 + Tamil UDL teacher note"
+    }
+  ]
+}

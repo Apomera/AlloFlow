@@ -617,6 +617,8 @@
   function mount(doc, win) {
     if (!doc || !doc.getElementById('am-start')) return;
     var $ = function (id) { return doc.getElementById(id); };
+    var initialPreset = CORE && CORE.initialStudioPreset
+      ? CORE.initialStudioPreset(PRESETS, win.location && win.location.hash) : PRESETS[0];
     var presetSel = $('am-preset');
     var langSel = $('am-home-lang');
     var firmUpStore = normalizeFirmUpStore(null);
@@ -828,7 +830,8 @@
       }, function () { $('am-setup-status').textContent = 'Could not read that firm-up file.'; });
     });
 
-    applyPreset(PRESETS[0].id);
+    presetSel.value = initialPreset.id;
+    applyPreset(initialPreset.id);
     loadLocalFirmUp();
 
     function stopWaitTimer() {

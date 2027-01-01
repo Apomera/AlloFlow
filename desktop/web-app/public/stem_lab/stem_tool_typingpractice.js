@@ -301,11 +301,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       actions.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:20px;';
       var cancel = document.createElement('button');
       cancel.type = 'button';
-      cancel.textContent = String(options.cancelText || 'Cancel');
+      cancel.textContent = String(options.cancelText || __alloTPT('stem.typingpractice.confirm_cancel', 'Cancel'));
       cancel.style.cssText = 'min-width:44px;min-height:44px;padding:9px 16px;border:2px solid #475569;border-radius:8px;background:#fff;color:#0f172a;font-weight:700;cursor:pointer;';
       var confirmButton = document.createElement('button');
       confirmButton.type = 'button';
-      confirmButton.textContent = String(options.confirmText || 'Continue');
+      confirmButton.textContent = String(options.confirmText || __alloTPT('stem.typingpractice.confirm_continue', 'Continue'));
       confirmButton.style.cssText = 'min-width:44px;min-height:44px;padding:9px 16px;border:2px solid #b91c1c;border-radius:8px;background:#b91c1c;color:#fff;font-weight:700;cursor:pointer;';
       actions.appendChild(cancel); actions.appendChild(confirmButton);
       dialog.appendChild(title); dialog.appendChild(description); dialog.appendChild(actions);
@@ -385,7 +385,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       restBreakMinutes: null,  // null = no nudge; otherwise toast after N active minutes
       sightReadSeconds: null,  // null = off; read-first preview count-in before capture
       assessmentMode: false,   // when true: hide in-drill WPM/acc/timer for clean baseline
-      focusKeyboard: false,    // when true (AND largeKeys on): heavily dim non-target keys
+      hideLiveSpeed: false,    // Hide the live rate without changing the task or its scoring.
+      focusKeyboard: false,    // when true (while the keyboard is shown): heavily dim non-target keys
       speakWordsOnSpace: false, // TTS announces each completed word on space press
       sampleLength: null,      // null/any | 'short' | 'medium' | 'long' — preferred sample size
       // Visual-reward modes — opt-in image generation after certain drill types.
@@ -597,12 +598,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       if (!Array.isArray(value)) throw new Error(label + ' must be an array.');
       if (value.length > max) throw new Error(label + ' exceeds the supported limit of ' + max + ' entries.');
       for (var i = 0; i < value.length; i++) {
-        if (!value[i] || typeof value[i] !== 'object' || Array.isArray(value[i])) {
+        var item = value[i];
+        if (!item || typeof item !== 'object' || Array.isArray(item)) {
           throw new Error(label + ' contains an invalid entry.');
+        }
+        if (key === 'customDrillLibrary' || key === 'aiPassageLibrary') {
+          if ((item.text != null && typeof item.text !== 'string') || (item.label != null && typeof item.label !== 'string')) {
+            throw new Error(label + ' contains invalid text.');
+          }
         }
       }
       return value.length;
     }
+    if (backupState.studentName != null && typeof backupState.studentName !== 'string') throw new Error('Invalid learner name.');
     ['accommodations', 'personalBest', 'lifetime', 'passagePrefs', 'battle', 'aiHintDismissed', 'aggregateErrors', 'masteryChecks', 'xpAwarded', 'lessonsDone', 'lessonBests', 'oneHandLesson', 'oneHandDone'].forEach(function(key) {
       if (backupState[key] !== undefined && (!backupState[key] || typeof backupState[key] !== 'object' || Array.isArray(backupState[key]))) {
         throw new Error(key + ' must be an object.');
@@ -678,6 +686,56 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return clone;
   }
 
+  // A portable profile carries preferences, never a learner identity, a
+  // writing topic, practice history or authored work. A separate checkbox
+  // controls the IEP goal and notes. Accept the same fields from older files.
+  function typingPracticeProfileSettings(source) {
+    var updates = {};
+    function requireRecord(value) {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid profile settings.');
+    }
+    function checked(value, values) {
+      if (values.indexOf(value) === -1) throw new Error('Unsupported profile choice.');
+      return value;
+    }
+    if (source.accommodations !== undefined) {
+      requireRecord(source.accommodations);
+      var options = {
+        readableFont: ['lexend', 'atkinson', 'opendyslexic'],
+        sampleLength: [null, 'short', 'medium', 'long'],
+        paceTargetWpm: [null, 10, 15, 20, 25, 30, 40],
+        restBreakMinutes: [null, 5, 10, 15, 20],
+        sightReadSeconds: [null, 3, 5, 8, 12],
+        bounceMs: [0, 150, 300, 500], acceptDelayMs: [0, 150, 300, 500],
+        scanSpeedMs: [800, 1200, 1800]
+      };
+      updates.accommodations = {};
+      Object.keys(DEFAULT_STATE.accommodations).forEach(function(key) {
+        var value = source.accommodations[key];
+        if (value === undefined) value = DEFAULT_STATE.accommodations[key];
+        updates.accommodations[key] = checked(value, options[key] || [true, false]);
+      });
+    }
+    if (source.audioTheme !== undefined) updates.audioTheme = checked(source.audioTheme, ['chime', 'soft', 'clack', 'beep', 'pop', 'mute']);
+    if (source.keyboardLayout !== undefined) updates.keyboardLayout = checked(source.keyboardLayout, Object.keys(KEYBOARD_LAYOUTS));
+    if (source.drillLanguage !== undefined) updates.drillLanguage = checked(source.drillLanguage, ['auto', 'en', 'es', 'fr', 'de']);
+    if (source.passagePrefs !== undefined) {
+      requireRecord(source.passagePrefs);
+      var prefs = {};
+      var choices = {
+        gradeLevel: Object.keys(GRADE_COMPLEXITY),
+        difficulty: ['easier', 'on-level', 'stretch'],
+        length: ['short', 'medium', 'long'],
+        language: PASSAGE_LANGUAGES.map(function(x) { return x.code; })
+      };
+      Object.keys(choices).forEach(function(key) {
+        if (source.passagePrefs[key] !== undefined) prefs[key] = checked(source.passagePrefs[key], choices[key]);
+      });
+      if (Object.keys(prefs).length) updates.passagePrefs = prefs;
+    }
+    return updates;
+  }
+
   function typingPracticeMergeKnownBackupFields(defaults, imported) {
     var sourceFields = imported && typeof imported === 'object' && !Array.isArray(imported) ? imported : {};
     var merged = {};
@@ -719,6 +777,168 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     normalized.battle.view = 'menu';
     ['activeProbe', 'placementRun'].forEach(function(key) { if (Object.prototype.hasOwnProperty.call(normalized, key)) normalized[key] = null; });
     return normalized;
+  }
+
+  // Use the same byte budget for both writers and both file pickers.
+  // Compact JSON keeps room for passages, private images and session history.
+  function typingPracticeDownloadBackup(payload, learner) {
+    var json = JSON.stringify(payload);
+    if (json.length > MAX_BACKUP_FILE_CHARS) throw new RangeError('Backup exceeds 5 MB.');
+    var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    if (blob.size > 5 * 1024 * 1024) throw new RangeError('Backup exceeds 5 MB.');
+    var a = document.createElement('a');
+    var student = String(learner || 'student').replace(/[^a-z0-9_-]/gi, '_').slice(0, 48);
+    a.download = 'typing_backup_' + student + '_' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.json';
+    a.rel = 'noopener';
+    var url = URL.createObjectURL(blob);
+    try {
+      a.href = url;
+      document.body.appendChild(a);
+      a.click();
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 2500);
+    }
+  }
+
+  // Packets and the full workspace used different envelopes for the same
+  // private backup. A results file is never a replacement for learner data.
+  function typingPracticeReadBackup(parsed) {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid typing backup.');
+    var packets = parsed.kind === 'alloflow-typing-backup' && parsed._format === undefined;
+    var workspace = parsed._format === 'alloflow-typing-practice-backup' && parsed.kind === undefined;
+    if (!packets && !workspace) throw new Error('Choose a private Typing Practice backup.');
+    if ((packets && parsed.schemaVersion !== undefined && Number(parsed.schemaVersion) !== 1) ||
+        (workspace && parsed._version !== undefined && Number(parsed._version) !== 1)) {
+      throw new Error('Unsupported backup version.');
+    }
+    var summary = typingPracticeValidateBackupState(parsed.state);
+    if (packets && parsed.student != null && typeof parsed.student !== 'string') {
+      throw new Error('Invalid learner code.');
+    }
+    var restored = typingPracticeNormalizeBackupState(parsed.state);
+    restored.keyStats = restored.keyStats ? typingPracticeNormalizeKeyStats(restored.keyStats) : null;
+    restored.lessonsDone = typingPracticeNormalizeLessonsDone(restored.lessonsDone);
+    typingPracticeNormalizeLayoutFields(restored, parsed.state);
+    if (!typingPracticeLessonById(restored.currentLesson)) restored.currentLesson = null;
+    restored.keyStatsUndo = null;
+    return { state: restored, summary: summary, packets: packets };
+  }
+
+  // STEAM Lab keeps bounded progress per active profile. A draft may contain
+  // class text or dictation, so it lives in this tab only. Backups remain
+  // the explicit way to move authored material, replays and private notes.
+  function typingPracticeProgressRecord(data) {
+    var record = {};
+    function pick(source, keys) {
+      var result = {};
+      keys.forEach(function(key) {
+        if (source && Object.prototype.hasOwnProperty.call(source, key)) result[key] = source[key];
+      });
+      return result;
+    }
+    record = pick(data, [
+      'masteryLevel', 'masteryChecks', 'lessonsDone', 'lessonBests', 'personalBest', 'xpAwarded',
+      'oneHandDone', 'oneHandLesson', 'teacherUnlocks', 'lifetime', 'keyStats', 'keyStatsUndo',
+      'aggregateErrors', 'baseline', 'probeBaseline', 'probeBand', 'probeStyle', 'probeLastFormId',
+      'placement', 'drillRunId', 'onboardingSeen', 'favoriteDrills', 'milestonesEarned',
+      'weeklyGoalMinutes', 'weeklyGoalMinutesExplicit', 'keyboardLayout', 'layoutSuggestDismissed',
+      'accommodations', 'accommodationBadges', 'drillLanguage', 'theme', 'accentColor', 'audioTheme',
+      'festivalMode', 'festivalIntensity', 'festivalSoundDensity', 'festivalVisualDensity'
+    ]);
+    var sessionFields = [
+      'drillId', 'drillName', 'date', 'durationSec', 'pausedSec', 'charCount', 'wordCount',
+      'wpm', 'netWpm', 'accuracy', 'errors', 'uncorrectedErrors', 'errorChars', 'practiceMode',
+      'metricUnit', 'metricValue', 'metricLabel', 'language', 'inputMethods', 'primaryInputMethod',
+      'inputEventCounts', 'inputGraphemeCounts', 'measurementExclusionReasons', 'inputMeasurementComparable',
+      'metricComparable', 'measurementComparable', 'measurementNote', 'accommodationsUsed',
+      'lessonId', 'lessonName', 'oneHandStage', 'probe', 'isProbeBaseline', 'isBaseline', 'isNewBest',
+      'masteryAdvanced', 'newMasteryLevel', 'masteryCheck', 'masteryRule', 'firstGoalMet', 'goalMet'
+    ];
+    record.sessions = (Array.isArray(data.sessions) ? data.sessions : []).slice(-200)
+      .filter(function(s) { return s && typeof s.drillId === 'string' && typeof s.date === 'string'; })
+      .map(function(s) { return pick(s, sessionFields); });
+    return record;
+  }
+
+  // The workspace can unmount a tool and later return its same in-memory
+  // state. Keep that state's original save guard without serializing it.
+  var typingPracticeProgressOwners = new WeakMap();
+  function typingPracticeOpenProgress(storage, profileId, retained) {
+    var tab = null;
+    try { tab = window.sessionStorage; } catch (_) {}
+    var scope = (storage && storage === tab ? 'tab:' : 'device:') + (profileId ? 'profile:' + profileId : 'default');
+    var owner = retained && typingPracticeProgressOwners.get(retained);
+    if (owner && owner.scope === scope && owner.storage === storage) return owner;
+    var key = 'alloflow_stem_typing_v1:' + scope;
+    var draftKey = key + ':draft';
+    var initial = {}, status = storage ? (storage === tab ? 'tab' : 'device') : 'failed';
+    var previous = null, previousDraft = null, unreadable = false;
+    try {
+      previous = storage && storage.getItem(key);
+      if (previous != null) {
+        var saved = JSON.parse(previous);
+        typingPracticeValidateBackupState(saved);
+        initial = typingPracticeProgressRecord(saved);
+        if (saved.sessions && saved.sessions.length !== initial.sessions.length) unreadable = true;
+      }
+    } catch (_) { unreadable = true; }
+    try {
+      previousDraft = tab && tab.getItem(draftKey);
+      if (previousDraft != null) {
+        var draft = JSON.parse(previousDraft);
+        typingPracticeValidateBackupState({ interruptedDrill: draft });
+        if (typingPracticeUsableInterruptedDraft(draft)) initial.interruptedDrill = draft;
+      }
+    } catch (_) {
+      unreadable = true;
+    }
+    // A confirmed backup may repair the same damaged record. A new value
+    // from another tab must still win, even while confirmation is open.
+    function allowConfirmedRestore() {
+      if (!unreadable) return;
+      try {
+        if (storage && storage.getItem(key) === previous && (!tab || tab.getItem(draftKey) === previousDraft)) {
+          unreadable = false;
+          store.status = status;
+        }
+      } catch (_) {}
+    }
+    function checkpoint(draft) {
+      if (unreadable) return false;
+      try {
+        var encoded = draft ? JSON.stringify(draft) : null;
+        if (encoded !== previousDraft) {
+          if (!tab) return false;
+          if (encoded) tab.setItem(draftKey, encoded);
+          else tab.removeItem(draftKey);
+          previousDraft = encoded;
+        }
+        return true;
+      } catch (_) { return false; }
+    }
+    var store = {
+      scope: scope, storage: storage, initial: initial, status: unreadable ? 'failed' : status,
+      allowConfirmedRestore: allowConfirmedRestore, checkpoint: checkpoint,
+      save: function(data) {
+        if (!data || typeof data !== 'object') return 'failed';
+        typingPracticeProgressOwners.set(data, store);
+        if (unreadable) return 'failed';
+        var draftOk = checkpoint(data.interruptedDrill);
+        if (!storage) return 'failed';
+        try {
+          var encoded = JSON.stringify(typingPracticeProgressRecord(data));
+          // Never write a stale tab over a newer session or a deliberate
+          // deletion. Two tabs may independently reach the same state.
+          var current = storage.getItem(key);
+          if (current !== previous && current !== encoded) return 'conflict';
+          if (encoded !== current) storage.setItem(key, encoded);
+          previous = encoded;
+          return draftOk ? status : 'failed';
+        } catch (_) { return 'failed'; }
+      }
+    };
+    return store;
   }
 
   function typingPracticeUsableInterruptedDraft(draft) {
@@ -1333,8 +1553,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       feedback: null,
       lastWasWrong: false,
       assistedInput: false,
-      inputMethods: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 },
-      inputGraphemes: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }
+      inputMethods: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 },
+      inputGraphemes: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 }
     };
   }
 
@@ -1638,8 +1858,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       feedback: null,
       lastWasWrong: false,
       assistedInput: false,
-      inputMethods: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 },
-      inputGraphemes: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }
+      inputMethods: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 },
+      inputGraphemes: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 }
     };
   }
 
@@ -1957,8 +2177,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       feedback: null,
       lastWasWrong: false,
       assistedInput: false,
-      inputMethods: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 },
-      inputGraphemes: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }
+      inputMethods: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 },
+      inputGraphemes: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 }
     };
   }
 
@@ -2123,7 +2343,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var cls = 'tp-mascot tp-mascot-pip tp-mascot-' + st;
     return h('svg', {
       width: sz, height: sz, viewBox: '0 0 100 100', className: cls,
-      role: 'img', 'aria-label': opts.label || 'Pip the typing chick',
+      role: 'img', 'aria-label': opts.label || __alloTPT('stem.typingpractice.a11y_mascot_pip', 'Pip the typing chick'),
       style: { display: 'block', overflow: 'visible' }
     },
       h('defs', null,
@@ -2212,7 +2432,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var cls = 'tp-mascot tp-mascot-cogsworth tp-mascot-' + st;
     return h('svg', {
       width: sz, height: sz, viewBox: '0 0 100 100', className: cls,
-      role: 'img', 'aria-label': opts.label || 'Cogsworth the clockwork owl',
+      role: 'img', 'aria-label': opts.label || __alloTPT('stem.typingpractice.a11y_mascot_cogsworth', 'Cogsworth the clockwork owl'),
       style: { display: 'block', overflow: 'visible' }
     },
       h('defs', null,
@@ -2341,7 +2561,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var cls = 'tp-mascot tp-mascot-vex tp-mascot-' + st;
     return h('svg', {
       width: sz, height: sz, viewBox: '0 0 100 100', className: cls,
-      role: 'img', 'aria-label': opts.label || 'Vex the cyberpunk grid-face',
+      role: 'img', 'aria-label': opts.label || __alloTPT('stem.typingpractice.a11y_mascot_vex', 'Vex the cyberpunk grid-face'),
       style: { display: 'block', overflow: 'visible' }
     },
       h('defs', null,
@@ -2464,7 +2684,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var cls = 'tp-mascot tp-mascot-mochi tp-mascot-' + st;
     return h('svg', {
       width: sz, height: sz, viewBox: '0 0 100 100', className: cls,
-      role: 'img', 'aria-label': opts.label || 'Mochi the kawaii kitten',
+      role: 'img', 'aria-label': opts.label || __alloTPT('stem.typingpractice.a11y_mascot_mochi', 'Mochi the kawaii kitten'),
       style: { display: 'block', overflow: 'visible' }
     },
       h('defs', null,
@@ -2636,7 +2856,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
     return h('svg', {
       width: sz, height: sz, viewBox: '0 0 100 100', className: cls,
-      role: 'img', 'aria-label': opts.label || 'Inko the color-changing cuttlefish',
+      role: 'img', 'aria-label': opts.label || __alloTPT('stem.typingpractice.a11y_mascot_inko', 'Inko the color-changing cuttlefish'),
       style: { display: 'block', overflow: 'visible' }
     },
       h('defs', null,
@@ -3073,8 +3293,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   var ACC_PRESETS = [
     {
       id: 'dyslexia',
-      label: '🧠 Dyslexia-friendly',
-      hint: 'Lexend font, high contrast, audio, error-tolerant',
       apply: {
         dyslexiaFont: true,
         readableFont: 'lexend',
@@ -3089,14 +3307,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     },
     {
       id: 'low-vision',
-      label: '👓 Low vision',
-      hint: 'Atkinson Hyperlegible font, large keys, high contrast, audio cues',
       apply: {
         dyslexiaFont: true,
         readableFont: 'atkinson',
         highContrast: true,
         audioCues: true,
         largeKeys: true,
+        showKeyboard: true,
         errorTolerant: false,
         predictiveAssist: false,
         paceTargetWpm: null,
@@ -3105,13 +3322,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     },
     {
       id: 'motor-planning',
-      label: '🤲 Motor planning',
-      hint: 'Pace ref 15 WPM, error-tolerant, predictive, large keys',
       apply: {
         dyslexiaFont: false,
         highContrast: false,
         audioCues: false,
         largeKeys: true,
+        showKeyboard: true,
         errorTolerant: true,
         predictiveAssist: true,
         paceTargetWpm: 15,
@@ -3120,8 +3336,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     },
     {
       id: 'focus',
-      label: '🎯 Focus / ADHD',
-      hint: 'Soft audio, pace ref 20 WPM, rest-break nudge at 10 min',
       apply: {
         dyslexiaFont: false,
         highContrast: false,
@@ -3135,8 +3349,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     },
     {
       id: 'screen-reader',
-      label: '🔊 Eyes-free / Screen-reader',
-      hint: 'ChromeVox/NVDA ARIA-only next-key + word-boundary speech, high contrast (no dual-voice TTS overlap)',
       apply: {
         dyslexiaFont: false,
         highContrast: true,
@@ -4746,22 +4958,80 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return typingPracticeGenerateLessonText(Object.assign({}, base, { length: length || 'standard', punctuation: true }));
   }
 
-  // One lesson run = its steps in order, joined into one practice line.
-  // Sample length: short skips the bigram step; long uses a long sentence.
-  function typingPracticeLessonRunText(lesson, seed, lengthPref, lang) {
-    if (!lesson) return '';
+  // One lesson run = its steps in order, joined into one practice line,
+  // together with the exact character boundaries and honest phase labels for
+  // each step (e.g. pattern-only lessons never falsely claim "Real words").
+  function typingPracticeLessonRunPlan(lesson, seed, lengthPref, lang) {
+    if (!lesson) return { text: '', stages: [], hasRealWords: false };
     var lengthId = typingPracticeLengthId(lengthPref);
+    var drillLang = typingPracticeDrillLanguageFor(lesson.layoutId, lang);
+    var letterSet = {};
+    (lesson.allowedKeys || []).forEach(function(k) {
+      if (typingPracticeIsLowerLetter(k)) letterSet[k] = true;
+    });
+    var realWordSet = Object.create(null);
+    typingPracticeWordsFor(letterSet, drillLang).forEach(function(item) {
+      realWordSet[item.w] = true;
+    });
     var tokens = [];
+    var stages = [];
+    var cursor = 0;
+    var anyRealWords = false;
     var bare = function(tok) { return tok.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); };
     lesson.steps.filter(function(step) {
       return !(lengthId === 'short' && step === 'bigrams');
     }).forEach(function(step) {
+      var stepStart = cursor;
+      var stepHasWords = false;
+      var stepAdded = 0;
       typingPracticeLessonStepText(lesson, step, seed, step === 'sentence' ? lengthId : 'short', lang).split(' ').forEach(function(tok) {
         // Where two steps meet, skip a word that repeats the one before it.
-        if (tok && !(tokens.length && bare(tokens[tokens.length - 1]) === bare(tok))) tokens.push(tok);
+        if (tok && !(tokens.length && bare(tokens[tokens.length - 1]) === bare(tok))) {
+          var b = bare(tok);
+          if (b && realWordSet[b]) { stepHasWords = true; anyRealWords = true; }
+          if (tokens.length) cursor += 1;
+          if (stepAdded === 0) stepStart = cursor;
+          tokens.push(tok);
+          cursor += tok.length;
+          stepAdded += 1;
+        }
       });
+      if (stepAdded > 0) {
+        var kind = step === 'newKeyReps' ? 'meet'
+          : step === 'bigrams' ? 'reach'
+          : stepHasWords ? 'words' : 'spaces';
+        var prev = stages.length ? stages[stages.length - 1] : null;
+        if (prev && prev.kind === kind) {
+          prev.end = cursor;
+          prev.hasRealWords = prev.hasRealWords || stepHasWords;
+        } else {
+          stages.push({ step: step, kind: kind, start: stepStart, end: cursor, hasRealWords: stepHasWords });
+        }
+      }
     });
-    return tokens.join(' ');
+    var text = tokens.join(' ');
+    stages.forEach(function(st) {
+      st.phase = st.kind === 'meet' ? (anyRealWords ? 'meet' : 'find')
+        : st.kind === 'reach' ? (anyRealWords ? 'reach' : 'switch')
+        : st.kind === 'words' ? 'words' : 'spaces';
+    });
+    return { text: text, stages: stages, hasRealWords: anyRealWords };
+  }
+
+  function typingPracticeLessonRunText(lesson, seed, lengthPref, lang) {
+    return typingPracticeLessonRunPlan(lesson, seed, lengthPref, lang).text;
+  }
+
+  function typingPracticeLessonPhaseLabel(phase) {
+    switch (phase) {
+      case 'find': return __alloTPT('stem.typingpractice.lesson_phase_find', 'Find keys');
+      case 'switch': return __alloTPT('stem.typingpractice.lesson_phase_switch', 'Switch fingers');
+      case 'spaces': return __alloTPT('stem.typingpractice.lesson_phase_spaces', 'Add spaces');
+      case 'meet': return __alloTPT('stem.typingpractice.lesson_phase_meet', 'Meet keys');
+      case 'reach': return __alloTPT('stem.typingpractice.lesson_phase_reach', 'Guided reach');
+      case 'words': return __alloTPT('stem.typingpractice.lesson_phase_words', 'Real words');
+      default: return '';
+    }
   }
 
   // Saved lesson completions: { lessonId: { date, accuracy, stars } } for known ids.
@@ -5517,10 +5787,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var byReview = ranked.filter(function(w) { return w.reason === 'review'; }).slice(0, 4);
     var bySlow = (!byRate.length && !byReview.length) ? typingPracticeSlowKeys(stats, now, unlockedKeys, { limit: 3 }) : [];
     var slowBgs = typingPracticeSlowBigrams(stats, now, unlockedKeys, { limit: 3 });
-    var focus, reason;
-    if (byRate.length) { focus = byRate.map(function(w) { return w.key; }); reason = 'weak-keys'; }
-    else if (byReview.length) { focus = byReview.map(function(w) { return w.key; }); reason = 'review'; }
-    else if (bySlow.length) { focus = bySlow.map(function(w) { return w.key; }); reason = 'slow-keys'; }
+    var focus, reason, evidence = {};
+    if (byRate.length) {
+      focus = byRate.map(function(w) { return w.key; });
+      reason = 'weak-keys';
+      evidence = { topErrorRatePct: Math.round((byRate[0].rate || 0) * 100), count: byRate.length };
+    }
+    else if (byReview.length) {
+      focus = byReview.map(function(w) { return w.key; });
+      reason = 'review';
+      evidence = { overdueCount: byReview.length };
+    }
+    else if (bySlow.length) {
+      focus = bySlow.map(function(w) { return w.key; });
+      reason = 'slow-keys';
+      evidence = { topSlowMs: bySlow[0].ewmaMs, medianMs: bySlow[0].medianMs };
+    }
     else if (slowBgs.length) {
       var bgKeys = [];
       slowBgs.forEach(function(sb) {
@@ -5528,18 +5810,47 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       });
       focus = bgKeys.slice(0, 4);
       reason = 'slow-bigrams';
+      evidence = { bigrams: slowBgs.map(function(sb) { return sb.bigram; }), topSlowMs: slowBgs[0].ewmaMs, medianMs: slowBgs[0].medianMs };
     }
     else { focus = []; reason = 'general'; }
     var focusBigrams = reason === 'general' ? [] : typingPracticeWeakBigrams(stats, unlockedKeys, now);
     if (!focusBigrams.length && slowBgs.length) {
       focusBigrams = slowBgs.map(function(sb) { return sb.bigram; });
     }
-    var text = typingPracticeGenerateLessonText({
+    var wordsText = typingPracticeGenerateLessonText({
       allowedKeys: unlockedKeys, focusKeys: focus, focusBigrams: focusBigrams,
       layoutId: layoutId, lang: lang,
       seed: String(seed) + '|adaptive', length: length, punctuation: true
     });
-    return { text: text, focusKeys: focus, focusBigrams: focusBigrams, reason: reason };
+    // Contrast -> real-word transfer: prepend a brief 2-letter contrast pair
+    // strictly inside unlocked keys (never triple letters) before real words.
+    var unlockedMap = typingPracticeKeySet(unlockedKeys);
+    var contrastLead = '';
+    if (reason === 'weak-keys' || reason === 'slow-keys' || reason === 'slow-bigrams') {
+      var bg0 = focusBigrams[0];
+      if (bg0 && bg0.length === 2 && bg0.charAt(0) !== bg0.charAt(1) && unlockedMap[bg0.charAt(0)] && unlockedMap[bg0.charAt(1)]) {
+        contrastLead = bg0 + ' ' + bg0.charAt(1) + bg0.charAt(0);
+      } else {
+        var pair = focus.filter(function(k) { return typingPracticeIsLowerLetter(k) && unlockedMap[k]; }).slice(0, 2);
+        if (pair.length === 2 && pair[0] !== pair[1]) {
+          contrastLead = pair[0] + pair[1] + ' ' + pair[1] + pair[0];
+        }
+      }
+      if (contrastLead && (/(.)\1\1/.test(contrastLead) || !typingPracticeCheckTextKeys(contrastLead, unlockedKeys).ok)) {
+        contrastLead = '';
+      }
+    }
+    var text = contrastLead && wordsText ? (contrastLead + ' ' + wordsText) : wordsText;
+    var transferStartIdx = contrastLead && wordsText ? (contrastLead.length + 1) : 0;
+    return {
+      text: text,
+      focusKeys: focus,
+      focusBigrams: focusBigrams,
+      reason: reason,
+      evidence: evidence,
+      hasContrastStage: !!transferStartIdx,
+      transferStartIdx: transferStartIdx
+    };
   }
 
   // What to suggest next, from rates rather than lifetime totals:
@@ -5611,18 +5922,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var unlocked = typingPracticeStateUnlockedKeys(state);
     var layoutId = typingPracticeStateLayoutId(state);
     var explicitLang = state.drillLanguage && state.drillLanguage !== 'auto' ? state.drillLanguage : null;
-    var pinKey = (typeof state.focusPinKey === 'string' && state.focusPinKey.trim().length === 1)
-      ? state.focusPinKey.trim().toLowerCase() : '';
-    if (pinKey) {
-      var pinAllowed = unlocked.indexOf(pinKey) === -1 ? unlocked.concat([pinKey]) : unlocked;
-      return {
-        text: typingPracticeGenerateLessonText({
-          allowedKeys: pinAllowed, focusKeys: [pinKey], focusBigrams: [],
-          layoutId: layoutId, lang: explicitLang,
-          seed: String(seed) + '|pin|' + pinKey, length: lengthPref, punctuation: true
-        }),
-        focusKeys: [pinKey], focusBigrams: [], reason: 'pinned-key'
-      };
+    // A key selected on the progress board must appear promptly, including
+    // infrequent letters and digits. Keep generated practice out of the
+    // learner's five saved custom passages.
+    var pinned = typeof state.focusPinKey === 'string' ? state.focusPinKey.trim().toLowerCase() : '';
+    if (/^[a-z0-9]{1,6}$/.test(pinned)) {
+      var keys = pinned.split('');
+      var pinAllowed = unlocked.filter(function(k) { return typingPracticeIsLowerLetter(k) || (/^[0-9]$/.test(k) && /^[0-9]$/.test(pinned)); });
+      keys.forEach(function(k) { if (pinAllowed.indexOf(k) < 0) pinAllowed.push(k); });
+      var text = typingPracticeGenerateLessonText({
+        allowedKeys: pinAllowed, focusKeys: keys, focusBigrams: [],
+        layoutId: layoutId, lang: explicitLang,
+        seed: String(seed) + '|pin|' + pinned, length: lengthPref, punctuation: false, capitalize: false
+      });
+      var needsLead = keys.some(function(key) {
+        return text.slice(0, 10).indexOf(key) < 0 || text.split(key).length < 4;
+      });
+      if (needsLead) {
+        var lead = keys.length === 1 ? pinned + ' ' + pinned + pinned : pinned + ' ' + keys.slice().reverse().join('');
+        text = lead + ' ' + text;
+      }
+      return { text: text, focusKeys: keys, focusBigrams: [], reason: 'pinned-key' };
     }
     var plan = typingPracticeBuildAdaptivePractice(state.keyStats, unlocked, seed, lengthPref, undefined, layoutId, explicitLang);
     if (plan.reason === 'general') {
@@ -5675,8 +5995,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function _tpIsGlobalMuted() {
     try {
       if (typeof window !== 'undefined' && typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
+      if (typeof window !== 'undefined' && typeof window.isAlloMuted === 'function' && window.isAlloMuted()) return true;
+      if (typeof window !== 'undefined' && window.AlloPacketUdl && typeof window.AlloPacketUdl.isScreenReaderQuiet === 'function' && window.AlloPacketUdl.isScreenReaderQuiet()) return true;
     } catch (_) {}
-    return typeof window !== 'undefined' && !!(window.__alloGlobalMuted || window._alloGlobalMute);
+    return typeof window !== 'undefined' && !!(window.__alloGlobalMuted || window._alloGlobalMute || window._alloGlobalMuted || window.__alloFlowMuted || window.__alloSoundMuted);
+  }
+
+  function typingPracticeSpeechBlocked() {
+    if (typeof window === 'undefined' || window._alloQrBlocked === true || _tpIsGlobalMuted()) return true;
+    try { return typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff(); } catch (_) { return true; }
   }
 
   function _tpCrisisCheck(text) {
@@ -6162,7 +6489,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       textMute:  '#334155',
       accent:    '#1d4ed8',
       accentDim: '#1e40af',
-      success:   '#15803d',
+      success:   '#126b35',
       warn:      '#92400e',
       danger:    '#b91c1c',
       onAccent:  '#ffffff'
@@ -7412,9 +7739,102 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.tp-root { box-sizing: border-box; min-height: 100vh !important; min-height: 100dvh !important; min-height: var(--tp-visual-viewport-height, 100dvh) !important; padding-bottom: max(12px, env(safe-area-inset-bottom)); }',
       '.tp-root .tp-drill-stage, .tp-root .tp-battle-stage { min-height: min(60dvh, var(--tp-visual-viewport-height, 60dvh)) !important; scroll-padding-block: 16px; }',
       '.tp-root .tp-capture-shell { scroll-margin-block: 16px; }',
+      /* Reserve room for actions before the first key. Keep the passage
+         and touch keys still when the clock starts or a draft is saved. */
+      '.tp-root .tp-drill-stage { container: tp-drill / inline-size; }',
+      '.tp-root .tp-drill-stage [data-tp-next-key-pill] kbd { overflow-wrap: anywhere; flex-shrink: 0; max-width: 45%; }',
+      '.tp-root .tp-drill-stage [data-tp-next-key-pill] { max-width: 100%; box-sizing: border-box; }',
+      '.tp-root .tp-drill-stage .tp-capture-progress { font-variant-numeric: tabular-nums; }',
+      '@container tp-drill (max-width: 550px) {',
+      '  .tp-root .tp-drill-stage:has([data-tp-next-key-pill]) .tp-keyboard-caption { display: none; }',
+      '  .tp-root .tp-drill-stage:has([data-tp-lesson-stage]) #tp-capture-progress-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }',
+      '  .tp-root .tp-drill-stage:has([data-tp-lesson-stage]) .tp-capture-progress { gap: 0 !important; }',
+      '  .tp-root .tp-drill-stage:has([data-tp-lesson-stage]) .tp-capture-progress .tp-touch-keyboard-action { margin-top: 0; }',
+      '  .tp-root .tp-drill-stage:has([data-tp-lesson-stage]) .tp-capture-progress > div:first-child { flex: 1 1 46%; padding-inline-end: 8px; min-width: 0; }',
+      '  .tp-root .tp-drill-stage:has([data-tp-lesson-stage]) .tp-capture-progress > div:last-child { max-width: 47%; }',
+      '}',
+      /* The full-app invitation returns with the menu. It must never sit over live keys. */
+      'body:has([data-stem-tool-shell="typingPractice"] .tp-drill-stage) [role="complementary"]:has(> a[href="/app/"]) { display: none !important; }',
+      ' .tp-root .tp-capture-progress [data-tp-guidance] { min-height: 4.5em !important; margin: 0 !important; font-size: 12px !important; align-items: center; }',
+      '.tp-root .tp-drill-stage .tp-visual-keyboard[data-tp-touch-keys] { padding-block: 6px !important; margin-top: 6px !important; }',
+      '.tp-root .tp-drill-stage [data-tp-touch-keys] .tp-kb-row { margin-bottom: 2px !important; }',
+      '.tp-root .tp-drill-stage:has([data-tp-next-key-pill], [data-tp-dictation]) [data-tp-touch-keys] :is(.tp-homerow-legend, .tp-keyboard-caption) { display: none; }',
+      '.tp-root .tp-drill-stage:has([data-tp-touch-keys]) .tp-capture-shell:not(.tp-reading-ruler) { max-height: clamp(108px, 14dvh, 170px); }',
+      '@media (max-height: 680px) {',
+      '  .tp-root .tp-drill-stage:has([data-tp-touch-keys]) .tp-capture-shell:not(.tp-reading-ruler) { min-height: 76px !important; max-height: 88px; padding-block: 6px !important; }',
+      '  .tp-root .tp-drill-stage:has([data-tp-touch-keys]) .tp-capture-progress { margin-top: 4px !important; }',
+      '  .tp-root .tp-drill-stage:has([data-tp-touch-keys]) .tp-touch-keyboard-action { padding-inline: 5px !important; }',
+      '  .tp-root .tp-drill-stage:has([data-tp-touch-keys]) [data-tp-guidance] { margin-bottom: 4px !important; }',
+      '}',
+      /* Keep the four physical letter rows together on very narrow phones.
+         Only the unused edge symbols yield space in Latin letter lessons. */
+      '@container (max-width: 348px) {',
+      '  .tp-root .tp-letter-lesson .tp-kb-row [data-tp-edge-symbol] { display: none !important; }',
+      '  .tp-root .tp-letter-lesson.tp-show-punctuation .tp-kb-row :is([data-tp-edge-symbol=Comma],[data-tp-edge-symbol=Period]) { display: flex !important; }',
+      '}',
+      '.tp-root .tp-drill-toolbar, .tp-root .tp-drill-caption, .tp-root .tp-drill-controls, .tp-root .tp-drill-readout { display: flex; gap: 6px 10px; flex-wrap: wrap; align-items: center; min-width: 0; }',
+      '.tp-root .tp-drill-toolbar { margin-bottom: 8px; }',
+      '.tp-root .tp-drill-caption { flex: 1 1 auto; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }',
+      '.tp-root .tp-drill-controls { gap: 6px; }',
+      '.tp-root .tp-drill-controls button:not(.tp-session-bar) { min-height: 44px; }',
+      '.tp-root .tp-drill-controls button:disabled { opacity: .6; cursor: default !important; }',
+      '.tp-root .tp-drill-readout { flex: 1 1 100%; min-height: 30px; }',
+      '.tp-root .tp-drill-readout .tp-live-metrics { flex-wrap: wrap; justify-content: flex-end; align-content: center; }',
+      '.tp-root .tp-drill-readout .tp-live-metrics span { white-space: nowrap; }',
+      '.tp-root .tp-capture-shell:not(.tp-reading-ruler) { max-height: clamp(156px, 28dvh, 300px); overflow-y: auto; }',
+      '.tp-root .tp-char.tp-wrong-flash, .tp-root .tp-char.tp-word-pulse { margin-block: -2px; }',
+      '@container tp-drill (max-width: 550px) {',
+      '  .tp-root .tp-drill-caption, .tp-root .tp-drill-controls { flex-basis: 100%; }',
+      '  .tp-root .tp-drill-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.34fr) minmax(0, 1.52fr); }',
+      '  .tp-root .tp-drill-controls button { padding: 4px !important; }',
+      '  .tp-root .tp-drill-controls button:last-child:nth-child(2) { grid-column: span 2; }',
+      '  .tp-root .tp-drill-readout { gap: 4px; }',
+      '  .tp-root .tp-drill-readout .tp-live-metrics { gap: 5px !important; }',
+      '  .tp-root .tp-drill-readout .tp-streak-chip, .tp-root .tp-drill-readout .tp-eta { display: none !important; }',
+      '  .tp-root .tp-drill-readout .tp-draft-chip { padding-inline: 4px !important; letter-spacing: normal !important; }',
+      '  .tp-root .tp-capture-shell { box-sizing: border-box; padding: 10px 8px !important; }',
+      '  .tp-root .tp-capture-shell:not(.tp-reading-ruler) { max-height: clamp(122px, 20dvh, 148px); }',
+      '  .tp-root .tp-drill-stage [data-tp-next-key-pill] { min-height: 34px; box-sizing: border-box; gap: 6px !important; padding: 4px 8px !important; }',
+      '}',
+      '@container tp-drill (max-width: 345px) {',
+      '  .tp-root .tp-drill-readout .tp-draft-chip { font-size: 12px !important; padding: 0 !important; border: none !important; }',
+      '  .tp-root .tp-drill-stage [data-tp-next-key-pill] { min-height: 44px; border-radius: 12px !important; }',
+      '}',
+      '.tp-root .tp-stat-stagger { container-type: inline-size; }',
+      '@container (max-width: 360px) {',
+      '  .tp-root .tp-stat-stagger > div { min-width: 0; padding: 10px 4px !important; overflow-wrap: anywhere; }',
+      '  .tp-root .tp-stat-stagger dt { letter-spacing: normal !important; text-transform: none !important; }',
+      '  .tp-root .tp-stat-stagger dd { font-size: 18px !important; }',
+      '}',
+      '.tp-root .tp-visual-keyboard { container-type: inline-size; }',
+      '.tp-root .tp-visual-keyboard .tp-kb-row { flex-wrap: wrap; justify-content: safe center !important; }',
+      '.tp-root .tp-kb-row > button.tp-kb-key { min-width: 24px !important; box-sizing: border-box; padding-inline: 1px !important; }',
+      '.tp-root .tp-kb-row > button.tp-kb-key[data-tp-modifier] { min-width: 42px !important; }',
+      '.tp-root .tp-key-symbol { display: none; }',
+      '@container (max-width: 398px) {',
+      '  .tp-root .tp-kb-row { gap: 2px !important; }',
+      '  .tp-root .tp-kb-row > button.tp-kb-key[data-tp-modifier] { min-width: 24px !important; }',
+      '  .tp-root .tp-kb-key .tp-key-name { display: none; }',
+      '  .tp-root .tp-kb-key .tp-key-symbol { display: inline; font-size: 16px; }',
+      '  .tp-root .tp-homerow-legend { display: none; }',
+      '}',
+      '@container (max-width: 364px) { .tp-root .tp-kb-row { gap: 1px !important; } }',
       '.tp-root .tp-touch-keyboard-action { display: none; align-items: center; justify-content: center; margin-top: 10px; }',
       '.tp-root button { touch-action: manipulation; }',
       '.tp-root button:not(.tp-session-bar) { min-width: 24px; min-height: 24px; }',
+      '.tp-root [data-tp-home] { container: tp-home / inline-size; }',
+      '@container tp-home (max-width: 520px) {',
+      '  .tp-root .tp-home-heading { gap: 2px 4px !important; padding: 8px 12px !important; }',
+      '  .tp-root .tp-home-heading strong { font-size: 15px !important; }',
+      '  .tp-root .tp-home-main { padding: 12px !important; }',
+      '  .tp-root .tp-home-pair { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; gap: 8px !important; margin: 4px 0 12px !important; }',
+      '  .tp-root .tp-home-pair > div:first-child { display: contents; }',
+      '  .tp-root .tp-home-pair h2 { margin-bottom: 0 !important; }',
+      '  .tp-root .tp-home-pair p { grid-area: 2 / 1 / 3 / -1; }',
+      '  .tp-root .tp-home-pair kbd { width: 40px !important; height: 40px !important; }',
+      '  .tp-root .tp-home-links { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }',
+      '}',
+      '@media (max-width: 540px) { .tp-root [data-tp-home] { padding: 8px !important; } }',
       '.tp-root .tp-view-shell { scroll-margin-top: 12px; }',
       '.tp-root button, .tp-root a, .tp-root input, .tp-root select, .tp-root textarea, .tp-root summary, .tp-root [tabindex] { scroll-margin-block: 12px; }',
       '.tp-root .tp-settings-anchor, .tp-root #tp-s-presets { scroll-margin-top: 112px; }',
@@ -7439,7 +7859,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.tp-root .tp-calendar-table th { font-weight: 800; }',
       '.tp-root .tp-history-search-controls { display: flex; gap: 6px; align-items: center; flex: 1 1 260px; justify-content: flex-end; }',
       '.tp-root .tp-history-search-controls input { min-width: 0; }',
-      '.tp-root .tp-settings-nav a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; overflow-wrap: anywhere; line-height: 1.35; text-align: center; }',
+      '.tp-root .tp-settings-nav button { min-height: 44px; display: flex; align-items: center; justify-content: space-between; touch-action: manipulation; overflow-wrap: anywhere; line-height: 1.35; text-align: start; }',
       '.tp-root .tp-theme-quick-choice { max-width: 100%; }',
       '.tp-root .tp-theme-quick-label { min-width: 0; overflow-wrap: anywhere; }',
       '@media (pointer: coarse) {',
@@ -7468,7 +7888,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '  .tp-root .tp-drill-library-grid { grid-template-columns: minmax(0, 1fr) !important; }',
       '  .tp-root .tp-shortcut-row { flex-direction: column; gap: 4px !important; }',
       '  .tp-root .tp-shortcut-keys { flex-basis: auto !important; }',
-      '  .tp-root .tp-toggle-row { align-items: flex-start !important; }',
+
       '  .tp-root .tp-toggle-switch { margin-left: auto; }',
       '  .tp-root .tp-settings-nav { position: static !important; }',
       '  .tp-root .tp-practice-calendar-grid { grid-template-columns: repeat(10, minmax(16px, 1fr)) !important; }',
@@ -7479,7 +7899,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '  .tp-root .tp-saved-passage-item { flex-direction: column !important; align-items: stretch !important; }',
       '  .tp-root .tp-saved-passage-actions { width: 100%; flex-direction: row !important; flex-wrap: wrap; }',
       '  .tp-root .tp-saved-passage-actions button { flex: 1 1 120px; }',
-      '  .tp-root .tp-visual-keyboard { margin-inline: -8px; border-radius: 8px; }',
+      '  .tp-root .tp-visual-keyboard { margin-inline: -12px; padding-inline: 2px !important; border-radius: 8px; }',
       '  .tp-root .tp-drill-stage, .tp-root .tp-battle-stage, .tp-root .tp-battle-menu { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important; }',
       '  .tp-root .tp-battle-menu-hero { flex-direction: column; align-items: flex-start !important; }',
       '  .tp-root .tp-battle-menu-copy { width: 100%; min-width: 0 !important; }',
@@ -7494,8 +7914,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '}',
       '@media (forced-colors: active) {',
       '  .tp-root [aria-pressed="true"],',
-      '  .tp-root [aria-checked="true"] { outline: 3px solid Highlight; outline-offset: 2px; }',
-      '  .tp-root [aria-pressed="true"] .tp-choice-check { color: Highlight !important; }',
+      '  .tp-root [aria-checked="true"] { outline: 2px solid Highlight; outline-offset: -4px; }',
+      '  .tp-root [aria-pressed="true"] .tp-choice-check { color: ButtonText !important; }',
       '  .tp-root .tp-theme-quick-swatch { border-color: CanvasText !important; }',
       '  .tp-root .tp-char { opacity: 1 !important; }',
       '  .tp-root .tp-char-current { background: Highlight !important; color: HighlightText !important; outline: 2px solid Highlight !important; outline-offset: 1px; }',
@@ -7515,7 +7935,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '  .tp-root .tp-battle-target, .tp-root .tp-stack-col { border-color: CanvasText !important; }',
       '  .tp-root { background: Canvas !important; background-image: none !important; color: CanvasText !important; }',
       '  .tp-root button, .tp-root input, .tp-root select, .tp-root textarea { background: ButtonFace !important; color: ButtonText !important; border-color: ButtonText !important; box-shadow: none !important; }',
-      '  .tp-root button:hover:not(:disabled), .tp-root button:focus-visible, .tp-root input:focus-visible, .tp-root select:focus-visible, .tp-root textarea:focus-visible { background: Highlight !important; color: HighlightText !important; }',
+      // Keep the system button surface. A highlight fill behind nested
+      // text can produce white text on white backplates in forced colors.
+      '  .tp-root button:hover:not(:disabled) { border-color: Highlight !important; }',
+      '  .tp-root :is(button, input, select, textarea, a, summary, [tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }',
+      '  .tp-root button[aria-pressed="true"], .tp-root button[aria-selected="true"] { text-decoration: underline !important; text-underline-offset: 3px; }',
       '  .tp-root button:disabled, .tp-root [aria-disabled="true"] { color: GrayText !important; border-color: GrayText !important; }',
       '  .tp-root [role="progressbar"] { background: Canvas !important; border: 1px solid CanvasText !important; }',
       '  .tp-root .tp-battle-target:focus-within { outline: 3px solid Highlight !important; }',
@@ -7823,17 +8247,46 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return _renderMascotGallery(h);
         }
 
-        // Pull persistent state, merged with defaults for forward-compatibility
-        var rawTP = (ctx.toolData && typeof ctx.toolData === 'object') ? ctx.toolData['typingPractice'] : null;
+        // Only the full workspace uses the STEAM storage policy. Packets owns
+        // its learner-code store and has a separate demonstration mode.
+        var incomingTP = (ctx.toolData && typeof ctx.toolData === 'object') ? ctx.toolData['typingPractice'] : null;
+        var inWorkspace = ctx.stemLabTool === 'typingPractice' && _tpWin.StemLab && typeof _tpWin.StemLab.studentStorage === 'function';
+        var deviceStorage = inWorkspace ? _tpWin.StemLab.studentStorage() : null;
+        var progressStore = useMemo(function() {
+          return inWorkspace ? typingPracticeOpenProgress(deviceStorage, ctx.activeProfileId, incomingTP) : null;
+        }, [inWorkspace, deviceStorage, ctx.activeProfileId]);
+        var needsRestore = progressStore && (!incomingTP || (incomingTP._typingScope && incomingTP._typingScope !== progressStore.scope));
+        var rawTP = needsRestore ? progressStore.initial : incomingTP;
+        var storageTuple = useState(progressStore && progressStore.status);
+        var saveStatus = progressStore ? storageTuple[0] : ctx.typingSaveStatus;
+        var saveConflict = saveStatus === 'conflict';
+        var storageFailed = saveStatus === 'failed' || saveConflict;
+        var transientDraft = !!progressStore || saveStatus === 'demo';
+        var useCommit = React.useLayoutEffect || useEffect;
+        useCommit(function() {
+          if (!progressStore || typeof ctx.setToolData !== 'function') return;
+          if (needsRestore || !incomingTP._typingScope) {
+            if (needsRestore && incomingTP) resetTypingPracticeLocalLearnerState(rawTP);
+            ctx.setToolData(function(prev) {
+              if (((prev && prev.typingPractice) || null) !== (incomingTP || null)) return prev;
+              return Object.assign({}, prev, { typingPractice: Object.assign({}, rawTP, { _typingScope: progressStore.scope }) });
+            });
+            storageTuple[1](progressStore.status);
+          } else {
+            storageTuple[1](progressStore.save(incomingTP));
+          }
+        }, [incomingTP, progressStore]);
         var rawState = (rawTP && typeof rawTP === 'object' && !Array.isArray(rawTP)) ? rawTP : {};
         var state = Object.assign({}, DEFAULT_STATE, rawState);
+        delete state._typingScope;
         var rawAcc = (rawState.accommodations && typeof rawState.accommodations === 'object' && !Array.isArray(rawState.accommodations)) ? rawState.accommodations : {};
         state.accommodations = Object.assign({}, DEFAULT_STATE.accommodations, rawAcc);
         if (!Array.isArray(state.sessions)) state.sessions = [];
         if (!Array.isArray(state.favoriteDrills)) state.favoriteDrills = [];
         if (!Array.isArray(state.accommodationBadges)) state.accommodationBadges = [];
         if (!Array.isArray(state.customDrillLibrary)) state.customDrillLibrary = [];
-        if (!Array.isArray(state.masteryChecks)) state.masteryChecks = [];
+        // Evidence is a map of tier ids to lists, including on a restored profile.
+        if (!state.masteryChecks || typeof state.masteryChecks !== 'object' || Array.isArray(state.masteryChecks)) state.masteryChecks = {};
         if (typeof state.studentName !== 'string') state.studentName = '';
         if (typeof state.theme !== 'string') state.theme = 'default';
         if (typeof state.masteryLevel !== 'number' || !isFinite(state.masteryLevel)) state.masteryLevel = 0;
@@ -7957,14 +8410,74 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var drillSort = drillSortTuple[0], setDrillSort = drillSortTuple[1];
           var zenExpandedTuple = useState(false);
           var zenExpanded = zenExpandedTuple[0], setZenExpanded = zenExpandedTuple[1];
+          var homePrefsTuple = useState(false);
+          var homePrefsOpen = homePrefsTuple[0], setHomePrefsOpen = homePrefsTuple[1];
+          useEffect(function() { if (state.view !== 'menu' || zenExpanded) setHomePrefsOpen(false); }, [state.view, zenExpanded]);
+          var settingsGroup = useState('');
+          var presetUndo = useState(null);
+          var restoreRequestRef = useRef(0);
+          var profileGoal = useState(false);
+          var profileNotice = useState('');
+          function resetProfileActions() {
+            restoreRequestRef.current += 1;
+            profileGoal[1](false);
+            profileNotice[1]('');
+          }
+          var settingsDestination = useRef('');
+          function showSettingsGroup(id) {
+            resetProfileActions();
+            presetUndo[1](null);
+            settingsDestination.current = id || 'return-' + settingsGroup[0];
+            settingsGroup[1](id);
+          }
+          useEffect(function() {
+            if (state.view !== 'settings') {
+              settingsDestination.current = '';
+              if (settingsGroup[0]) settingsGroup[1]('');
+              if (presetUndo[0]) presetUndo[1](null);
+              resetProfileActions();
+              return;
+            }
+            var destination = settingsDestination.current;
+            var region = viewRegionRef.current;
+            if (!region || !destination) return;
+            var el = region.querySelector('#' + destination);
+            settingsDestination.current = '';
+            if (el) focusTypingPracticeSettingsSection(el);
+          }, [state.view, settingsGroup[0]]);
+          var progressPanels = useState({});
+          useEffect(function() {
+            if (state.view !== 'progress' && Object.keys(progressPanels[0]).length) progressPanels[1]({});
+          }, [state.view]);
           var quickPrefsOpenTuple = useState(false);
           var quickPrefsOpen = quickPrefsOpenTuple[0], setQuickPrefsOpen = quickPrefsOpenTuple[1];
           var capsLockOnTuple = useState(false);
           var capsLockOn = capsLockOnTuple[0], setCapsLockOn = capsLockOnTuple[1];
-          var isZenMode = !!(ctx.zenMode === true && !zenExpanded);
-          var dictationPeekTuple = useState(false);
+          var isZenMode = !zenExpanded;
+          var lastFocusMode = useRef(!!ctx.zenMode);
+          useEffect(function() {
+            if (ctx.zenMode && !lastFocusMode.current) setZenExpanded(false);
+            lastFocusMode.current = !!ctx.zenMode;
+          }, [ctx.zenMode]);
+          var dictationPeekTuple = useState(null);
           var dictationPeek = dictationPeekTuple[0], setDictationPeek = dictationPeekTuple[1];
           var dictationSpokenWordIdxRef = useRef(-1);
+          var speechBlocked = useState(typingPracticeSpeechBlocked);
+          var wordVoiceFailed = useState(false);
+          var wordVoiceRef = useRef({ id: 0, timer: null, owned: false, heard: false });
+          var voiceBlock = ctx.typingVoiceState === 'quiet' ? 'quiet' : speechBlocked[0] ? 'muted'
+            : ctx.typingVoiceState === 'off' ? 'off' : typeof ctx.callTTS !== 'function' ? 'unavailable' : '';
+          var voiceIssue = voiceBlock || (wordVoiceFailed[0] ? 'retry' : '');
+          useEffect(function() {
+            if (typeof window === 'undefined') return;
+            function refreshVoice() { speechBlocked[1](typingPracticeSpeechBlocked()); }
+            window.addEventListener('alloflow-mute-changed', refreshVoice);
+            window.addEventListener('alloflow-udl-change', refreshVoice);
+            return function() {
+              window.removeEventListener('alloflow-mute-changed', refreshVoice);
+              window.removeEventListener('alloflow-udl-change', refreshVoice);
+            };
+          }, []);
           var shortcutLabIdxTuple = useState(0);
           var shortcutLabIdx = shortcutLabIdxTuple[0], setShortcutLabIdx = shortcutLabIdxTuple[1];
           var shortcutLabDoneTuple = useState({});
@@ -8075,6 +8588,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         var selectedDetailTuple = useState(null);
         var selectedDetailIdx = selectedDetailTuple[0], setSelectedDetailIdx = selectedDetailTuple[1];
+        useEffect(function() {
+          if (state.view !== 'progress') {
+            if (selectedDetailIdx !== null) setSelectedDetailIdx(null);
+            if (compareMode) setCompareMode(false);
+            if (compareSelections.length) setCompareSelections([]);
+          }
+        }, [state.view]);
 
         // Report filters: date range + drill type. UI-only, not persisted.
         // Affects IEP report, CSV export, and the trend sparkline. Baseline /
@@ -8115,6 +8635,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var draftDifficulty = draftDifficultyTuple[0], setDraftDifficulty = draftDifficultyTuple[1];
         var draftLanguageTuple = useState((state.passagePrefs && state.passagePrefs.language) || 'en');
         var draftLanguage = draftLanguageTuple[0], setDraftLanguage = draftLanguageTuple[1];
+        var oneTimeCustomRef = useRef(null);
+        // Keep the link available during this visit if the learner backs out
+        // to adjust supports. The text never becomes a saved library entry.
+        var openAssignmentRef = useRef(null);
+        useCommit(function() {
+          if (state.view === 'menu' || state.view === 'custom-setup') oneTimeCustomRef.current = null;
+        }, [state.view]);
         var customTextDraftTuple = useState((state.customDrill && state.customDrill.text) || '');
         var customTextDraft = customTextDraftTuple[0], setCustomTextDraft = customTextDraftTuple[1];
         var customLabelDraftTuple = useState((state.customDrill && state.customDrill.label) || '');
@@ -8123,6 +8650,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var customTextTouched = customTextTouchedTuple[0], setCustomTextTouched = customTextTouchedTuple[1];
         var editingCustomDrillIdTuple = useState(null);
         var editingCustomDrillId = editingCustomDrillIdTuple[0], setEditingCustomDrillId = editingCustomDrillIdTuple[1];
+        var lessonSource = ctx.isTeacherMode === true && state.view === 'custom-setup' && !editingCustomDrillId && !customTextDraft
+          ? ctx.sourceText : null;
+        var lessonExcerpts = useMemo(function() { return typingPracticeLessonExcerpts(lessonSource); }, [lessonSource]);
+        var excerptTuple = useState(0);
+        var excerptIndex = excerptTuple[0], setExcerptIndex = excerptTuple[1];
         var passageGenerationRef = useRef(0);
         var imageGenerationRef = useRef(0);
         var genLoadingTuple = useState(false);
@@ -8151,6 +8683,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var touchShiftArmedTuple = useState(false);
         var touchShiftArmed = touchShiftArmedTuple[0], setTouchShiftArmed = touchShiftArmedTuple[1];
         var tapKeyPressRef = useRef(null);
+        var keyboardCacheRef = useRef(null);
         // Keyboard fade: "Show the keyboard again" for the rest of this visit.
         var keyboardRevealTuple = useState(false);
         var keyboardReveal = keyboardRevealTuple[0], setKeyboardReveal = keyboardRevealTuple[1];
@@ -8161,11 +8694,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var layoutSuggestion = layoutSuggestionTuple[0], setLayoutSuggestion = layoutSuggestionTuple[1];
         var composingInputRef = useRef(false);
         var lastDeadKeyAtRef = useRef(0);
+        // Only stop speech that this visit requested. A previous attempt can
+        // finish speaking after a pause, a retry or a change of learner.
         var cancelBrowserSpeech = function() {
+          var audio = wordVoiceRef.current;
+          audio.id++;
+          clearTimeout(audio.timer);
+          if (!audio.owned) return;
+          audio.owned = false;
           try {
-            if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
-              window.speechSynthesis.cancel();
-            }
+            if (typeof ctx.stopTTS === 'function') ctx.stopTTS();
+            else if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
           } catch (_) {}
         };
         // Motor timing windows (physical keyboard only): last accepted press
@@ -8177,17 +8716,32 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var stickyShiftArmedRef = useRef(false);
         var pendingInputKindRef = useRef('text-input');
         var skipComposedInputRef = useRef('');
-        var inputMethodCountsRef = useRef({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 });
-        var inputMethodGraphemeCountsRef = useRef({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 });
+        var inputMethodCountsRef = useRef({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 });
+        var inputMethodGraphemeCountsRef = useRef({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 });
         var completionSavedRef = useRef(false);
+        // Retrying keeps the sample seed. Only the capture initialized on this
+        // visit to the drill can score, checkpoint or expire its timer.
+        var captureAttemptTuple = useState(null);
+        var captureAttempt = captureAttemptTuple[0], setCaptureAttempt = captureAttemptTuple[1];
         var interruptionPauseRef = useRef(false);
         var exitConfirmationPendingRef = useRef(false);
         // Lifecycle events can fire between an input event and React's next
         // render. This ref is updated synchronously so crash/pagehide saves
         // always serialize the newest learner input and error data.
         var latestDrillSnapshotRef = useRef(null);
+        // Loading a file and confirming it can span a learner or view change.
+
+        useCommit(function() {
+          return function() { restoreRequestRef.current += 1; };
+        }, [progressStore, state.view]);
 
         var resetTypingPracticeLocalLearnerState = function(nextState) {
+          presetUndo[1](null);
+          resetProfileActions();
+          keyboardCacheRef.current = null;
+          setExcerptIndex(0);
+          openAssignmentRef.current = null;
+          oneTimeCustomRef.current = null;
           var prefs = (nextState && nextState.passagePrefs) || Object.assign({}, DEFAULT_STATE.passagePrefs, { gradeLevel: hostGradeBand || DEFAULT_STATE.passagePrefs.gradeLevel });
           passageGenerationRef.current += 1;
           imageGenerationRef.current += 1;
@@ -8195,8 +8749,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           completionSavedRef.current = true;
           interruptionPauseRef.current = false;
           exitConfirmationPendingRef.current = false;
-          inputMethodCountsRef.current = { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 };
-          inputMethodGraphemeCountsRef.current = { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 };
+          inputMethodCountsRef.current = { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 };
+          inputMethodGraphemeCountsRef.current = { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 };
           setCaptureNeedsTap(false);
           setGenLoading(false); setGenError(null); setImgLoading(false); setImgError(null);
           setTyped(''); setStartTime(null); setErrorCount(0); setErrorChars({});
@@ -8226,6 +8780,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var activeEntry = state.activeCustomDrillId
             ? lib.filter(function(e) { return e.id === state.activeCustomDrillId; })[0]
             : lib[0];
+          if (oneTimeCustomRef.current && oneTimeCustomRef.current.runId === state.drillRunId) {
+            activeEntry = oneTimeCustomRef.current;
+          }
           targetStr = (activeEntry && activeEntry.text) || (state.customDrill && state.customDrill.text) || '';
         } else if (activeDrill && activeDrill.isProbe) {
           // Benchmark check: the fixed form chosen when the check was started.
@@ -8258,20 +8815,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         // Keep the translated interface language separate from the target
         // passage language. A saved Spanish passage must not make menus,
         // settings, or English instructions sound Spanish to a screen reader.
-        var uiLanguage = typingPracticeUiLanguage(ctx);
+        var uiLanguage = ctx.uiLanguage || typingPracticeUiLanguage(ctx);
         var activeTargetLanguage = activeDrill && activeDrill.id === 'passage'
           ? typingPracticeNormalizeLanguageTag(state.aiPassage && state.aiPassage.language, 'en')
           : (activeDrill && (activeDrill.isProbe || activeDrill.isPlacement)) ? 'en'
           : uiLanguage;
         // Benchmark checks always hide live speed and accuracy.
         var assessmentDisplay = !!(state.accommodations.assessmentMode || (activeDrill && activeDrill.isProbe));
+        var hideLiveSpeed = assessmentDisplay || !!state.accommodations.hideLiveSpeed;
         var targetChars = useMemo(function() {
           return typingPracticeGraphemes(targetStr);
         }, [targetStr]);
         var focusTargetKeys = useMemo(function() {
           if (!activeDrill || activeDrill.id !== 'focus-errors') return [];
-          if (typeof state.focusPinKey === 'string' && state.focusPinKey.trim().length === 1) {
-            return [state.focusPinKey.trim().toLowerCase()];
+          if (typeof state.focusPinKey === 'string' && /^[a-z0-9]{1,6}$/i.test(state.focusPinKey)) {
+            return state.focusPinKey.toLowerCase().split('');
           }
           var unlocked = typingPracticeStateUnlockedKeys(state);
           var nowTs = Date.now();
@@ -8314,7 +8872,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var typedLength = typedChars.length;
         var timedTestLimitSec = (activeDrill && activeDrill.isTimedTest && state.activeTimedTest && Number(state.activeTimedTest.durationSec) > 0)
           ? Math.round(Number(state.activeTimedTest.durationSec)) : 0;
-        var drillComplete = state.view === 'drill' && targetLength > 0 && (typedLength >= targetLength || (timedTestLimitSec > 0 && timedTestExpired));
+        var attemptReady = state.view === 'drill' && captureAttempt &&
+          captureAttempt.drillId === state.currentDrill && captureAttempt.runId === state.drillRunId;
+        var drillComplete = !!attemptReady && targetLength > 0 && (typedLength >= targetLength || (timedTestLimitSec > 0 && timedTestExpired));
 
         // Keep a current-value snapshot for lifecycle listeners. Merely
         // installing a fresh closure after each render is not enough: pagehide
@@ -8357,19 +8917,36 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (typingPracticeInterruptedDraftConflicts(snapshot.existingDraft, snapshot.activeDrillId, snapshot.drillRunId)) return false;
           var draft = typingPracticeBuildInterruptedDraft(snapshot, reason, Date.now());
           if (!draft) return false;
+          if (activeDrill && activeDrill.isLesson) draft.lessonId = state.currentLesson;
+          if (activeDrill && activeDrill.isProbe) draft.probe = state.activeProbe;
+          if (activeDrill && activeDrill.isTimedTest) draft.durationSec = timedTestLimitSec;
+          if (activeDrill && activeDrill.id === 'passage') draft.language = activeTargetLanguage;
+          if (activeDrill && activeDrill.id === 'custom') {
+            if (activeEntry && activeEntry === oneTimeCustomRef.current) draft.customLabel = activeEntry.label;
+            else draft.customId = state.activeCustomDrillId;
+          }
+          if (activeDrill && activeDrill.id === 'focus-errors' && state.focusPinKey) draft.focusPinKey = state.focusPinKey;
+          // pagehide may precede React's next commit.
+          var checkpointOk = progressStore ? progressStore.checkpoint(draft)
+            : typeof ctx.checkpointTypingDraft !== 'function' || ctx.checkpointTypingDraft(draft) !== false;
           upd('interruptedDrill', draft);
           latestDrillSnapshotRef.current = Object.assign({}, snapshot, { existingDraft: draft });
-          return true;
+          return checkpointOk;
         };
 
         // ── Reset drill state when entering the drill view with a new drill ──
-        useEffect(function() {
+        useCommit(function() {
+          wordVoiceRef.current.heard = false;
+          wordVoiceFailed[1](false);
+          dictationSpokenWordIdxRef.current = -1;
           if (state.view !== 'drill') {
+            setCaptureAttempt(null);
             cancelBrowserSpeech();
             return;
           }
           if (state.view === 'drill') {
             cancelBrowserSpeech();
+            setCaptureAttempt({ drillId: state.currentDrill, runId: state.drillRunId });
             var resumeDraft = interruptedDraftMatches(state.interruptedDrill, state.currentDrill, state.drillRunId) ? state.interruptedDrill : null;
             var resumedTyped = resumeDraft ? typingPracticeNormalizeText(resumeDraft.typed) : '';
             var resumedStart = resumeDraft && Number(resumeDraft.startedAt) > 0 ? Number(resumeDraft.startedAt) : null;
@@ -8420,11 +8997,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             pendingInputKindRef.current = 'text-input';
             skipComposedInputRef.current = '';
             inputMethodCountsRef.current = resumeDraft && resumeDraft.inputMethods && typeof resumeDraft.inputMethods === 'object'
-              ? Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, resumeDraft.inputMethods)
-              : { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 };
+              ? Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 }, resumeDraft.inputMethods)
+              : { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 };
             inputMethodGraphemeCountsRef.current = resumeDraft && resumeDraft.inputGraphemes && typeof resumeDraft.inputGraphemes === 'object'
-              ? Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, resumeDraft.inputGraphemes)
-              : { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 };
+              ? Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 }, resumeDraft.inputGraphemes)
+              : { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 };
             latestDrillSnapshotRef.current = {
               view: 'drill', drillComplete: false, isWarmup: isWarmup,
               activeDrillId: activeDrill && activeDrill.id, drillRunId: state.drillRunId || 0,
@@ -8448,21 +9025,34 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             setCaptureNeedsTap(typingPracticeUsesCoarsePointer());
             // Focus the capture surface so hardware keystrokes flow in. Mobile
             // learners always retain a user-activated Show keyboard control.
-            setTimeout(function() {
-              if (captureRef.current && captureRef.current.focus) captureRef.current.focus();
+            var capture = captureRef.current;
+            if (!capture || !capture.focus) return;
+            try { capture.focus({ preventScroll: true }); } catch (_) { capture.focus(); }
+            // Wait for the layout, never for focus. A quick first key must count,
+            // and tabbing to a control must not be undone by a delayed focus.
+            var focusTimer = setTimeout(function() {
+              if (document.activeElement !== capture) return;
+              if (frameTypingPracticeKeys(capture)) return;
+              // A tall host toolbar can leave a focused prompt below the fold.
+              var region = viewRegionRef.current;
+              if (region && region.getBoundingClientRect) {
+                var bounds = region.getBoundingClientRect();
+                if (bounds.top < 0 || bounds.top > 90) scrollTypingPracticeIntoView(region, 'start');
+              }
             }, 50);
+            return function() { clearTimeout(focusTimer); };
           }
         // eslint-disable-next-line
-        }, [state.view, state.currentDrill]);
+        }, [state.view, state.currentDrill, state.drillRunId]);
 
         // Debounced progress save covers reloads, tab closes, and device
         // interruptions without writing persistent state on every keystroke.
         useEffect(function() {
-          if (state.view !== 'drill' || drillComplete || isWarmup || typedLength < 1 || !startTime) return;
+          if (!attemptReady || drillComplete || isWarmup || typedLength < 1 || !startTime) return;
           var timer = setTimeout(function() { saveInterruptedDrill('autosave'); }, 900);
           return function() { clearTimeout(timer); };
         // eslint-disable-next-line
-        }, [state.view, state.currentDrill, state.drillRunId, typedLength, errorCount, paused, startTime, drillComplete]);
+        }, [attemptReady, state.view, state.currentDrill, state.drillRunId, typedLength, errorCount, paused, startTime, drillComplete]);
 
         // Move focus to the newly rendered view so keyboard and screen-reader
         // users receive the same navigation context as sighted pointer users.
@@ -8471,7 +9061,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         useEffect(function() {
           if (previousViewRef.current === state.view) return;
           previousViewRef.current = state.view;
-          if (state.view === 'drill' || state.view === 'battle') return;
+          if (state.view === 'drill' || state.view === 'battle' || (state.view === 'settings' && settingsGroup[0])) return;
           var focusTimer = setTimeout(function() {
             var region = viewRegionRef.current;
             if (!region || !region.focus) return;
@@ -8479,7 +9069,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             scrollTypingPracticeIntoView(region, 'start');
           }, 0);
           return function() { clearTimeout(focusTimer); };
-        }, [state.view]);
+        }, [state.view, settingsGroup[0]]);
 
         // ── Live clock: one accessible numeric update per second ──
         // CSS owns the decorative pace pulse; the parent tree only rerenders
@@ -8524,7 +9114,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (ensureVisibleTimer) clearTimeout(ensureVisibleTimer);
             ensureVisibleTimer = setTimeout(function() {
               if (state.view === 'drill' && captureRef.current && document.activeElement === captureRef.current) {
-                scrollTypingPracticeIntoView(captureRef.current.parentNode, 'center');
+                if (!frameTypingPracticeKeys(captureRef.current)) scrollTypingPracticeIntoView(captureRef.current.parentNode, 'center');
               }
             }, 80);
           };
@@ -8565,6 +9155,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var key = e.key;
             if (key === '/') {
               e.preventDefault();
+              if (isZenMode) { openPracticeLibrary('search'); return; }
               var search = drillSearchRef.current;
               if (search) {
                 search.focus();
@@ -8574,6 +9165,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
             } else if (key === 'g' || key === 'G') {
               e.preventDefault();
+              if (isZenMode) { openPracticeLibrary('library'); return; }
               var library = document.getElementById('tp-drill-library');
               focusTypingPracticeLibrary(library);
               setAnnounceText(__alloTPT('stem.typingpractice.sr_drill_library_focused_use_tab_to_move_through_fil', 'Drill library focused. Use Tab to move through filters, sort, and drill cards.'));
@@ -8622,8 +9214,36 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           window.addEventListener('keydown', handler);
           return function() { window.removeEventListener('keydown', handler); };
           // eslint-disable-next-line
-        }, [state.view, state.sessions, state.masteryLevel, state.theme, state.accommodations]);
+        }, [state.view, state.sessions, state.masteryLevel, state.theme, state.accommodations, isZenMode]);
 
+        // The main button, Enter and Alt+N share the same decision.
+        function summaryNext(s) {
+          if (!s) return null;
+          if (s.probe) return { label: __alloT('stem.typingpractice.see_benchmark_progress', 'See benchmark progress'), run: function() { go('progress'); } };
+          var check = s.masteryCheck;
+          if (s.masteryAdvanced || s.lessonId) {
+            var nl = typingPracticeStateNextLesson(state);
+            if (nl && nl.id !== s.lessonId) {
+              return { label: __alloT('stem.typingpractice.lesson_next_button', 'Next lesson') + ' ' + typingPracticeLessonName(nl),
+                run: function() { startDrill('lesson', { lessonId: nl.id }); } };
+            }
+            var due = TYPING_PRACTICE_TIER_IDS[Math.floor(state.masteryLevel)];
+            if (!nl && due && DRILLS[due]) return { label: __alloT('stem.typingpractice.lesson_tier_check_button', 'Tier check') + ' · ' + DRILLS[due].name,
+              run: function() { startDrill(due); } };
+          }
+          if (check && !check.mastered && (check.gap === 'variety' || (check.wpmMetNow && check.accMetNow))) {
+            return { sample: true, label: __alloT('stem.typingpractice.fresh_sample', 'Try a new sample'), run: function() {
+              beginPreparedDrill({ view: 'drill', currentDrill: s.drillId, drillRunId: (state.drillRunId || 0) + 1 });
+            } };
+          }
+          return null;
+        }
+        function continueSummary(s) {
+          if (!s || !s.drillId) return;
+          var next = summaryNext(s);
+          if (next) next.run();
+          else beginPreparedDrill({ view: 'drill', currentDrill: s.drillId });
+        }
         // ── Summary-view zero-mouse keyboard shortcuts (WCAG 2.1.4 Level A compliant) ──
         // Uses Alt-modified keys so single-key screen-reader quick-nav and speech
         // input (Voice Control) are never hijacked:
@@ -8635,7 +9255,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (state.accommodations && (state.accommodations.switchScanning || state.accommodations.eyesFreeSpeech)) return;
           var activeSum = lastSummary || ((state.sessions && state.sessions.length > 0) ? state.sessions[state.sessions.length - 1] : null);
           var summaryHandler = function(e) {
-            if (e.isComposing || e.keyCode === 229 || !e.altKey || e.ctrlKey || e.metaKey) return;
+            if (e.defaultPrevented || e.repeat || e.isComposing || e.keyCode === 229 || !e.altKey || e.ctrlKey || e.metaKey) return;
             if (!typingPracticeTargetInTool(e.target)) return;
             var tag = e.target && e.target.tagName;
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY' || (e.target && e.target.isContentEditable)) return;
@@ -8648,28 +9268,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               e.preventDefault();
               beginPreparedDrill({ view: 'drill', currentDrill: activeSum.drillId });
             } else if (k === 'n' || k === 'N') {
-              if (activeSum && activeSum.probe) {
-                e.preventDefault();
-                go('progress');
-                return;
-              }
-              var nl = typingPracticeStateNextLesson(state);
-              if (activeSum && activeSum.lessonId) {
-                if (nl && nl.id !== activeSum.lessonId) {
-                  e.preventDefault();
-                  startDrill('lesson', { lessonId: nl.id });
-                  return;
-                }
-                var tierId = TYPING_PRACTICE_TIER_IDS[Math.max(0, Math.floor(Number(state.masteryLevel) || 0))];
-                if (!nl && tierId && DRILLS[tierId]) {
-                  e.preventDefault();
-                  startDrill(tierId);
-                  return;
-                }
-              } else if (nl) {
-                e.preventDefault();
-                startDrill('lesson', { lessonId: nl.id });
-              }
+              e.preventDefault();
+              continueSummary(activeSum);
             }
           };
           window.addEventListener('keydown', summaryHandler);
@@ -8697,71 +9297,94 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         });
 
         useEffect(function() {
-          if (state.view !== 'drill' || !state.accommodations.readingRuler) return;
-          if (typeof document === 'undefined') return;
-          var shell = document.querySelector('.tp-reading-ruler');
-          var activeChar = shell ? shell.querySelector('.tp-current-char') : null;
-          if (shell && activeChar) {
-            var targetTop = Math.max(0, activeChar.offsetTop - Math.round((shell.clientHeight - activeChar.offsetHeight) / 2));
-            try {
-              if (typeof shell.scrollTo === 'function') {
-                shell.scrollTo({ top: targetTop, behavior: effectiveAccommodations.reducedMotion ? 'auto' : 'smooth' });
-              } else {
-                shell.scrollTop = targetTop;
-              }
-            } catch (_) {
-              try { shell.scrollTop = targetTop; } catch (__) {}
-            }
+          // Keep the current letter in view without scrolling the whole page
+          // or moving the touch keyboard. Only the reading ruler tracks every line.
+          if (state.view !== 'drill') return;
+          var shell = captureRef.current && captureRef.current.parentNode;
+          if (!shell || shell.scrollHeight <= shell.clientHeight) return;
+          var activeChar = shell.querySelector('.tp-current-char, .tp-copy-caret');
+          if (!activeChar) return;
+          var top = activeChar.offsetTop;
+          var height = activeChar.offsetHeight;
+          var ruler = state.accommodations.readingRuler;
+          if (!ruler && top >= shell.scrollTop + 4 && top + height <= shell.scrollTop + shell.clientHeight - 4) return;
+          var targetTop = Math.max(0, top - Math.round((shell.clientHeight - height) / 2));
+          if (ruler && !effectiveAccommodations.reducedMotion && typeof shell.scrollTo === 'function') {
+            try { shell.scrollTo({ top: targetTop, behavior: 'smooth' }); return; } catch (_) {}
           }
-        }, [state.view, state.accommodations.readingRuler, typedLength, effectiveAccommodations.reducedMotion]);
+          shell.scrollTop = targetTop;
+        }, [state.view, state.accommodations.readingRuler, state.accommodations.largeKeys, state.accommodations.dyslexiaFont, typedLength, effectiveAccommodations.reducedMotion]);
 
         // Dictation mode helper: resolves the word boundaries around a character index
-        // and speaks the current word aloud via ctx.callTTS (or browser speechSynthesis fallback).
+        // and asks the host for speech only when its voice controls allow it.
         var getDictationWordRange = function(str, pos) {
           var chars = typingPracticeGraphemes(str || '');
           var n = chars.length;
           if (!n || pos >= n) return null;
           var idx = Math.max(0, Math.min(n - 1, pos));
-          if (chars[idx] === ' ') return { start: idx, end: idx, word: 'space', wordIndex: idx };
+          if (/\s/.test(chars[idx])) return { start: idx, end: idx, word: '', gap: true, wordIndex: idx };
           var start = idx;
-          while (start > 0 && chars[start - 1] !== ' ') start--;
+          while (start > 0 && !/\s/.test(chars[start - 1])) start--;
           var end = idx;
-          while (end + 1 < n && chars[end + 1] !== ' ') end++;
+          while (end + 1 < n && !/\s/.test(chars[end + 1])) end++;
           return { start: start, end: end, word: chars.slice(start, end + 1).join(''), wordIndex: start };
         };
+        var wordAudioEligible = !!(activeDrill && !activeDrill.isProbe && !activeDrill.isPlacement);
+        var wordAudioRequested = !!(state.accommodations.dictationMode || state.accommodations.readAheadSpeech);
+        var stuckKeyExpected = targetStr && typedLength < targetLength ? targetChars[typedLength] : '';
+        var stuckKeyCount = stuckKeyExpected && stuckKeyExpected !== ' '
+          ? (errorChars[stuckKeyExpected.toLowerCase()] || 0)
+          : 0;
+        var dictationWordRange = wordAudioEligible && wordAudioRequested ? getDictationWordRange(targetStr, typedLength) : null;
+        // An explicit choice lasts for this word, even after automatic help.
+        var dictationSpellingShown = dictationPeek && dictationWordRange && dictationPeek.index === dictationWordRange.wordIndex
+          ? dictationPeek.shown : stuckKeyCount >= 2;
+        var toggleSpelling = useCallback(function() {
+          if (dictationWordRange && !dictationWordRange.gap) setDictationPeek({ index: dictationWordRange.wordIndex, shown: !dictationSpellingShown });
+        }, [dictationWordRange && dictationWordRange.wordIndex, dictationWordRange && dictationWordRange.gap, dictationSpellingShown]);
+        useCommit(function() {
+          if (wordAudioRequested && touchKeysMode && state.view === 'drill' && captureRef.current && document.activeElement === captureRef.current) {
+            frameTypingPracticeKeys(captureRef.current);
+          }
+        }, [wordAudioRequested, touchKeysMode, voiceIssue, state.view]);
         var speakDictationWord = useCallback(function(wordText) {
-          if (!wordText || _tpIsGlobalMuted()) return;
-          if (typeof window !== 'undefined' && window._alloQrBlocked === true) return;
-          if (typeof ctx.callTTS === 'function') {
-            try { ctx.callTTS(wordText, null, 0.95, { force: true, language: activeTargetLanguage }).catch(function() {}); } catch (_) {}
-            return;
+          if (!wordText || voiceBlock || typingPracticeSpeechBlocked() || !wordAudioEligible || paused || drillComplete || sightReadLeft > 0) return;
+          // A missing host voice is a choice or a device limitation. Never
+          // re-route the learner's text to speechSynthesis behind that control.
+          cancelBrowserSpeech();
+          var audio = wordVoiceRef.current;
+          var request = audio.id;
+          audio.owned = true;
+          function settle(heard) {
+            if (audio.id !== request) return;
+            clearTimeout(audio.timer);
+            audio.id++;
+            if (heard) audio.heard = true;
+            wordVoiceFailed[1](!heard);
           }
-          if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
-            try {
-              window.speechSynthesis.cancel();
-              var utt = new window.SpeechSynthesisUtterance(String(wordText));
-              utt.lang = activeTargetLanguage || 'en';
-              utt.rate = 0.92;
-              window.speechSynthesis.speak(utt);
-            } catch (_) {}
-          }
-        }, [ctx.callTTS, activeTargetLanguage]);
+          // A browser may accept a speech request and never send an event.
+          // Reveal the spelling in that case and wait for an explicit retry.
+          audio.timer = setTimeout(function() { settle(false); }, 5000);
+          try {
+            var playback = ctx.callTTS(wordText, null, 0.95, { force: true, language: activeTargetLanguage });
+            Promise.resolve(playback).then(function(value) { settle(!!value); }, function() { settle(false); });
+          } catch (_) { settle(false); }
+        }, [ctx.callTTS, ctx.stopTTS, voiceBlock, wordAudioEligible, paused, drillComplete, sightReadLeft, activeTargetLanguage]);
 
         useEffect(function() {
-          var activeWordAudio = !!(state.view === 'drill' && (state.accommodations.dictationMode || state.accommodations.readAheadSpeech) && !drillComplete && !paused && sightReadLeft <= 0 && activeDrill && !activeDrill.isProbe && !activeDrill.isPlacement);
-          if (!activeWordAudio) {
+          if (!attemptReady || !wordAudioEligible || !wordAudioRequested || drillComplete || paused || sightReadLeft > 0 || voiceBlock) {
             dictationSpokenWordIdxRef.current = -1;
-            setDictationPeek(false);
+            setDictationPeek(null);
+            if (voiceBlock) wordVoiceFailed[1](false);
+            if (voiceBlock || paused || drillComplete) cancelBrowserSpeech();
             return;
           }
-          var wr = getDictationWordRange(targetStr, typedLength);
-          if (!wr || wr.word === 'space') return;
-          if (dictationSpokenWordIdxRef.current !== wr.wordIndex) {
-            dictationSpokenWordIdxRef.current = wr.wordIndex;
-            setDictationPeek(false);
-            speakDictationWord(wr.word);
-          }
-        }, [state.view, state.accommodations.dictationMode, state.accommodations.readAheadSpeech, drillComplete, paused, sightReadLeft, targetStr, typedLength, activeDrill, speakDictationWord]);
+          var wr = dictationWordRange;
+          if (!wr || wr.gap || dictationSpokenWordIdxRef.current === wr.wordIndex) return;
+          dictationSpokenWordIdxRef.current = wr.wordIndex;
+          setDictationPeek(null);
+          if (!voiceIssue) speakDictationWord(wr.word);
+        }, [attemptReady, wordAudioEligible, wordAudioRequested, drillComplete, paused, sightReadLeft, voiceBlock, voiceIssue, targetStr, typedLength, activeDrill, speakDictationWord]);
 
         // ── Sight-read countdown tick: count down by 1 each second until 0 ──
         useEffect(function() {
@@ -8781,7 +9404,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         // ── Standardized Timed Typing Test countdown (1 / 3 / 5 min) ──
         useEffect(function() {
-          if (state.view !== 'drill' || timedTestLimitSec <= 0 || drillComplete) return;
+          if (!attemptReady || timedTestLimitSec <= 0 || drillComplete) return;
           if (!startTime) {
             setTimedTestRemaining(timedTestLimitSec);
             return;
@@ -8797,7 +9420,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }
           }, 250);
           return function() { clearInterval(iv); };
-        }, [state.view, timedTestLimitSec, startTime, paused, pauseStartedAt, pausedMs, sightReadLeft, drillComplete]);
+        }, [attemptReady, state.view, timedTestLimitSec, startTime, paused, pauseStartedAt, pausedMs, sightReadLeft, drillComplete]);
 
         // Announce only the beginning and end of reading time. The visible
         // countdown changes every second, but speaking every tick is noisy.
@@ -8935,9 +9558,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Subtract any accumulated paused time so breaks don't tank WPM.
           // Completing a recorded run clears only its own resume draft. A
           // warmup or unrelated run must never erase different saved work.
-          if (interruptedDraftMatches(state.interruptedDrill, activeDrill && activeDrill.id, state.drillRunId)) {
-            upd('interruptedDrill', null);
-          }
+          var finishedDraft = interruptedDraftMatches(state.interruptedDrill, activeDrill && activeDrill.id, state.drillRunId);
           // If the student is currently paused (unusual at completion), include
           // that final pause-so-far too.
           var pausedTotal = pausedMs + (pauseStartedAt ? (endMs - pauseStartedAt) : 0);
@@ -8994,12 +9615,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             measurementNote: sessionMetric.unit === 'CPM'
               ? inputContext.measurementNote + (inputContext.measurementNote ? ' ' : '') + 'Character-rate metrics use CPM and are excluded from WPM comparisons.'
               : inputContext.measurementNote,
-            accommodationsUsed: Object.keys(state.accommodations).filter(function(k) { return state.accommodations[k] === true || (state.accommodations[k] && state.accommodations[k] !== false); })
+            accommodationsUsed: typingPracticeActiveSupports(state.accommodations).filter(function(key) {
+              if (key === 'dictationMode' || key === 'readAheadSpeech') return wordAudioEligible && (!voiceIssue || wordVoiceRef.current.heard);
+              if (key === 'speakWordsOnSpace') return !voiceBlock;
+              return true;
+            })
           };
 
           var metricText = (summary.metricValue == null ? summary.wpm : summary.metricValue) + ' ' + (summary.metricLabel || (summary.metricUnit === 'CPM' ? 'characters per minute' : 'words per minute'));
 
           // Persist session, capped at MAX_SESSIONS most recent.
+          if (activeDrill.id === 'custom' && activeEntry && activeEntry.id && activeEntry !== oneTimeCustomRef.current) summary.customId = activeEntry.id;
+          if (activeDrill.id === 'custom' && openAssignmentRef.current && activeEntry && activeEntry === oneTimeCustomRef.current &&
+              openAssignmentRef.current.text === activeEntry.text) openAssignmentRef.current = null;
           // Also track cumulative lifetime totals that don't decay with capping
           // (so the IEP report stays accurate even if older sessions drop).
           var MAX_SESSIONS = 200;
@@ -9023,6 +9651,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             });
           }
           var nextUpdates = { sessions: sessions, lifetime: lifetime, aggregateErrors: aggregateErrors };
+          if (finishedDraft) nextUpdates.interruptedDrill = null;
           // Per-key recent error rates + review schedule, and lesson records
           // (SECTION 2d). Assisted runs change neither, like aggregateErrors.
           // keyStatsUndo lets "discard this session" put keyStats back.
@@ -9041,7 +9670,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (activeDrill.isLesson) {
             var lessonRun = typingPracticeActiveLesson(state);
             summary.lessonId = lessonRun.id;
-            summary.lessonName = lessonRun.name;
+            summary.lessonName = typingPracticeLessonName(lessonRun);
             // A finished lesson counts as done; persist calm 1-5 star rating for Lesson Path.
             if (summary.measurementComparable !== false) {
               var lessonsDone = typingPracticeNormalizeLessonsDone(state.lessonsDone);
@@ -9197,7 +9826,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           updMulti(nextUpdates);
           setLastSummary(summary);
           try {
-            if (typingPracticeHubSync && typeof typingPracticeHubSync.enqueueAndFlush === 'function') {
+            if (ctx.typingSaveStatus !== 'demo' && ctx.typingHubSyncAllowed !== false && typingPracticeHubSync && typeof typingPracticeHubSync.enqueueAndFlush === 'function') {
               typingPracticeHubSync.enqueueAndFlush(summary, Object.assign({}, state, nextUpdates), activeDrill);
             }
           } catch (_) {}
@@ -9217,20 +9846,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             audioCelebrate(state.audioTheme);
           }
           if (newMilestones.length > 0) {
-            var _mLabels = newMilestones.map(function(m) { return m.label; }).join(' · ');
+            var _mLabels = newMilestones.map(function(m) { return m.id === 'first' ? __alloT('stem.typingpractice.milestone_first', 'First session') : m.label; }).join(' · ');
             var _mToast;
             if (_tm === 'steampunk')      _mToast = '⚙ Achievement inscribed: ' + _mLabels;
             else if (_tm === 'cyberpunk') _mToast = '[MILESTONE ACQUIRED] ' + _mLabels;
             else if (_tm === 'kawaii')    _mToast = '🎉✨ New milestone unlocked! ' + _mLabels + ' 💕';
             else if (_tm === 'oceanic')   _mToast = '🌊 Surfaced a milestone — ' + _mLabels;
             else if (_tm === 'neutral')   _mToast = 'Milestone earned: ' + _mLabels;
-            else                          _mToast = '🎉 Milestone: ' + _mLabels;
+            else                          _mToast = __alloT('stem.typingpractice.milestone_reached', 'Milestone · ') + _mLabels;
             addToast(_mToast);
           }
           if (summary.measurementComparable === false) {
-            setAnnounceText('Assisted practice complete. Results were saved for practice history but excluded from baseline, personal best, mastery, and IEP goal comparisons. ' + metricText + ' at ' + accuracy + ' percent accuracy. Session summary ready.');
+            setAnnounceText('Assisted practice complete. Results are in practice history but excluded from baseline, personal best, mastery, and IEP goal comparisons. ' + metricText + ' at ' + accuracy + ' percent accuracy. Session summary ready.');
           } else if (summary.metricComparable === false) {
-            setAnnounceText('Character-rate practice complete. Results were saved with ' + metricText + ' and excluded from WPM baseline, personal-best, mastery, and IEP-goal comparisons. ' + accuracy + ' percent accuracy. Session summary ready.');
+            setAnnounceText('Character-rate practice complete. Results use ' + metricText + ' and excluded from WPM baseline, personal-best, mastery, and IEP-goal comparisons. ' + accuracy + ' percent accuracy. Session summary ready.');
           } else if (masteryAdvanced) {
             var _drillName = DRILLS[activeDrill.id].name;
             var _masteryToast;
@@ -9249,7 +9878,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           } else if (summary.goalMet) {
             setAnnounceText('Goal met on ' + activeDrill.name + '. ' + metricText + ' at ' + accuracy + ' percent accuracy. Session summary ready.');
           } else {
-            setAnnounceText('Session complete on ' + activeDrill.name + '. ' + metricText + ' at ' + accuracy + ' percent accuracy. Session summary ready.');
+            var completed = 'Session complete on ' + activeDrill.name + '. ' + metricText + ' at ' + accuracy + ' percent accuracy. Session summary ready.';
+            if (summary.lessonName && summary.metricComparable !== false) completed = __alloTPT('stem.typingpractice.lesson_report', 'Completed {name}. {speed} words per minute at {acc} percent accuracy. Session summary ready.')
+              .replace('{name}', function () { return summary.lessonName; }).replace('{speed}', summary.wpm).replace('{acc}', accuracy);
+            setAnnounceText(completed);
           }
         // eslint-disable-next-line
         }, [drillComplete]);
@@ -9351,11 +9983,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var placementExit = !!(activeDrill && activeDrill.isPlacement);
           return askTypingPracticeConfirmation(
             placementExit ? __alloTPT('stem.typingpractice.placement_exit_message', 'Leave the placement check? Nothing is saved and your progress does not change. You can start it again from the menu.')
-              : isWarmup ? 'Exit this warmup? Nothing will be saved.' : 'Exit this drill? Your current typing will be saved as a private resume draft, but it will not count as a completed session.',
+              : isWarmup ? __alloT('stem.typingpractice.exit_warm_prompt', 'Exit this warmup? Nothing will be saved.')
+              : storageFailed || saveStatus === 'demo' ? __alloT('stem.typingpractice.exit_open_prompt', 'Resume while this page is open. Closing or reloading it can lose this draft. No session will be counted.')
+              : transientDraft ? __alloT('stem.typingpractice.exit_tab_prompt', 'You can resume in this tab. Closing it clears this draft. No session will be counted.')
+              : __alloT('stem.typingpractice.exit_device_prompt', 'You can resume on this device as the same learner. No session will be counted.'),
             Object.assign({
-              title: isWarmup ? 'Exit warmup?' : 'Save and exit?',
-              confirmText: isWarmup ? 'Exit without saving' : 'Save and exit',
-              cancelText: 'Keep practicing'
+              title: isWarmup ? __alloT('stem.typingpractice.exit_warm', 'Exit warmup?') : __alloT('stem.typingpractice.exit_title', 'Pause this drill?'),
+              confirmText: isWarmup ? __alloT('stem.typingpractice.exit_without', 'Exit without saving')
+                : storageFailed || saveStatus === 'demo' ? __alloT('stem.typingpractice.exit_temporary', 'Back to menu')
+                : __alloT('stem.typingpractice.exit_save', 'Save and exit'),
+              cancelText: __alloT('stem.typingpractice.exit_keep', 'Keep practicing')
             }, placementExit ? {
               title: __alloTPT('stem.typingpractice.placement_exit_title', 'Leave the placement check?'),
               confirmText: __alloTPT('stem.typingpractice.placement_exit_confirm', 'Leave the check')
@@ -9390,25 +10027,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               return true;
             }
             if (!isWarmup) {
-              saveInterruptedDrill('exit');
+              var draftSaved = saveInterruptedDrill('exit');
               var lt = state.lifetime || {};
               upd('lifetime', Object.assign({}, lt, {
                 abandonments: (lt.abandonments || 0) + 1
               }));
             }
-            var tm = state.theme || 'default';
-            var toast;
-            if (isWarmup) toast = 'Warmup exited. Nothing was saved.';
-            else if (tm === 'steampunk') toast = 'The bench remains. Stop when the gearwork tires - your private draft is ready when you return.';
-            else if (tm === 'cyberpunk') toast = '[DRILL PAUSED] :: private resume draft saved :: self-regulation registered :: respect';
-            else if (tm === 'kawaii') toast = 'It is okay to stop when you need to. A private draft is waiting whenever you are ready.';
-            else if (tm === 'oceanic') toast = 'Drifted off - a private draft is waiting on shore. Resting is part of the dive.';
-            else if (tm === 'neutral') toast = 'Drill exited. Private resume draft saved; no session was counted.';
-            else toast = 'Drill exited - knowing when to stop is a skill too. Your private resume draft is ready when you return.';
-            addToast(toast);
-            var exitAnnouncement = isWarmup
-              ? 'Drill exited without saving. Returning to Typing Practice home.'
-              : 'Drill exited. A private resume draft was saved; no completed session was counted. Returning to Typing Practice home.';
+            var exitAnnouncement = isWarmup ? __alloT('stem.typingpractice.exit_warm_done', 'Warmup closed. Nothing was saved.')
+              : saveStatus === 'demo' ? __alloT('stem.typingpractice.exit_sample_done', 'Sample paused. Keep this page open to resume.')
+              : storageFailed || !draftSaved ? __alloT('stem.typingpractice.exit_error', 'Keep this page open. The device could not save your draft.')
+              : transientDraft ? __alloT('stem.typingpractice.exit_tab_done', 'Resume in this tab when you are ready.')
+              : __alloT('stem.typingpractice.exit_device_done', 'Draft saved on this device. Resume when you are ready.');
+            addToast(exitAnnouncement);
             cancelBrowserSpeech();
             setAnnounceText(exitAnnouncement);
             upd('view', 'menu');
@@ -9483,10 +10113,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             else if (!lastStep.correct) audioError(cueTheme);
           }
           if (result.lastCompletedRange) setWordPulse(function(prev) { return { start: result.lastCompletedRange.start, end: result.lastCompletedRange.end, key: prev.key + 1 }; });
-          if (state.accommodations.speakWordsOnSpace && result.lastCompletedWord && ctx.callTTS && !_tpIsGlobalMuted() && !(typeof window !== 'undefined' && window._alloQrBlocked === true)) {
+          if (state.accommodations.speakWordsOnSpace && result.lastCompletedWord && !voiceBlock && !typingPracticeSpeechBlocked()) {
+            wordVoiceRef.current.owned = true;
             try { ctx.callTTS(result.lastCompletedWord, null, 1.0, { force: false, word: true, language: activeTargetLanguage, preferLocalNeural: true }).catch(function() {}); } catch (e) {}
           }
-        }, [state.view, state.festivalMode, state.festivalIntensity, state.festivalSoundDensity, state.theme, drillComplete, targetStr, activeTargetLanguage, typed, startTime, errorCount, errorChars, mistakeFeedback, state.accommodations.errorTolerant, state.accommodations.audioCues, state.accommodations.speakWordsOnSpace, state.audioTheme, paused, pausedMs, pauseStartedAt, sightReadLeft]);
+        }, [state.view, state.festivalMode, state.festivalIntensity, state.festivalSoundDensity, state.theme, drillComplete, targetStr, activeTargetLanguage, typed, startTime, errorCount, errorChars, mistakeFeedback, state.accommodations.errorTolerant, state.accommodations.audioCues, state.accommodations.speakWordsOnSpace, state.audioTheme, ctx.callTTS, voiceBlock, paused, pausedMs, pauseStartedAt, sightReadLeft]);
 
         var removeLastTypedCharacter = useCallback(function() {
           if (paused || sightReadLeft > 0) return;
@@ -9580,7 +10211,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (chosen.value === '__TOGGLE_SHIFT__') {
               var nextShift = !scanShiftArmed;
               setScanShiftArmed(nextShift);
-              setAnnounceText(nextShift ? 'Shift on for next switch key.' : 'Shift off.');
+              setAnnounceText(nextShift ? __alloTPT('stem.typingpractice.sr_sticky_shift_ready', 'Shift is ready for the next character.') : __alloTPT('stem.typingpractice.sr_sticky_shift_cleared', 'Shift cleared.'));
               return;
             }
             if (chosen.value === 'Backspace') {
@@ -9682,16 +10313,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               return;
             }
           }
-          if (key === 'F1' && state.accommodations.dictationMode) {
+          if (key === 'F1' && state.accommodations.dictationMode && wordAudioEligible && !voiceIssue) {
             e.preventDefault();
-            setDictationPeek(function(v) { return !v; });
+            toggleSpelling();
             return;
           }
           if (key === 'F2') { e.preventDefault(); setAnnounceText(typingPracticeTargetCue(targetStr, typedLength, state.keyboardLayout, activeDrill && activeDrill.oneHanded)); return; }
-          if (key === 'F3' && (state.accommodations.dictationMode || state.accommodations.readAheadSpeech)) {
+          if (key === 'F3' && wordAudioRequested && wordAudioEligible && !voiceBlock) {
             e.preventDefault();
             var wrRepeat = getDictationWordRange(targetStr, typedLength);
-            if (wrRepeat && wrRepeat.word && wrRepeat.word !== 'space') speakDictationWord(wrRepeat.word);
+            if (wrRepeat && !wrRepeat.gap) speakDictationWord(wrRepeat.word);
             return;
           }
           if (paused || sightReadLeft > 0) { e.preventDefault(); return; }
@@ -9738,7 +10369,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (!e.shiftKey) committedKey = typingPracticeApplyStickyShift(key, state.keyboardLayout);
           }
           commitTypingText(committedKey, 'keyboard');
-        }, [state.view, drillComplete, targetStr, typedLength, startTime, isWarmup, state.lifetime, state.theme, state.accommodations, state.keyboardLayout, state.layoutSuggestDismissed, layoutSuggestion, activeDrill, paused, sightReadLeft, removeLastTypedCharacter, commitTypingText, requestDrillExit, triggerSwitchScanSelect, stepSwitchScan]);
+        }, [state.view, drillComplete, targetStr, typedLength, startTime, isWarmup, state.lifetime, state.theme, state.accommodations, state.keyboardLayout, state.layoutSuggestDismissed, layoutSuggestion, activeDrill, paused, sightReadLeft, removeLastTypedCharacter, commitTypingText, requestDrillExit, triggerSwitchScanSelect, stepSwitchScan, wordAudioRequested, wordAudioEligible, voiceBlock, voiceIssue, speakDictationWord, toggleSpelling]);
 
         var onKeyUp = function(e) {
           if (state.view !== 'drill' || drillComplete || !targetStr) return;
@@ -9779,11 +10410,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var nativeEvent = e.nativeEvent || e;
           var inputType = nativeEvent.inputType || '';
           var fromRecentDeadKey = lastDeadKeyAtRef.current > 0 && (Date.now() - lastDeadKeyAtRef.current) <= 1500 && typingPracticeGraphemes(value).length <= 2;
-          if (fromRecentDeadKey) lastDeadKeyAtRef.current = 0;
-          var detectedInputKind = typingPracticeInputKindFromType(inputType);
-          var inputKind = fromRecentDeadKey
-            ? 'ime'
-            : (typingPracticeInputKindFromType(inputType, value, detectedInputKind || pendingInputKindRef.current || 'text-input') || 'text-input');
+          lastDeadKeyAtRef.current = 0;
+          var pending = pendingInputKindRef.current;
+          // The following input may be generic even after an explicit paste.
+          // A dead key is a hint for a composed character, never an override.
+          var inputKind = typingPracticeInputKindFromType(inputType, value,
+            fromRecentDeadKey && pending === 'text-input' ? 'ime' : pending) || 'text-input';
           pendingInputKindRef.current = 'text-input';
           commitTypingText(value, inputKind);
         };
@@ -9813,30 +10445,30 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             return;
           }
           var detectedInputKind = typingPracticeInputKindFromType(inputType);
-          if (detectedInputKind) pendingInputKindRef.current = detectedInputKind;
+          typingPracticeRememberInput(pendingInputKindRef, detectedInputKind);
         };
-        var onTypingPaste = function() { pendingInputKindRef.current = 'paste'; };
+        var onTypingPaste = function() { typingPracticeRememberInput(pendingInputKindRef, 'paste'); };
 
-        // ── Session mutation helper — used by retrospective editing from
-        // the history-timeline detail panel. Finds a session by its unique
-        // `date` ISO string and updates one field in-place.
-        var updateSessionField = function(sessionDate, field, value, announcement) {
+        // Different sessions can have the same date, especially after import.
+        // The filtered trend keeps the original objects. Edit exactly that visit.
+        var updateSessionField = function(session, field, value, announcement) {
           var sessions = (state.sessions || []).slice();
-          for (var i = sessions.length - 1; i >= 0; i--) {
-            if (sessions[i].date === sessionDate) {
-              var updated = Object.assign({}, sessions[i]);
-              if (value === null || value === undefined || value === '') delete updated[field];
-              else updated[field] = value;
-              sessions[i] = updated;
-              upd('sessions', sessions);
-              if (announcement) setAnnounceText(announcement);
-              return;
-            }
-          }
+          var index = sessions.indexOf(session);
+          if (index < 0) return;
+          var updated = Object.assign({}, session);
+          if (value === null || value === undefined || value === '') delete updated[field];
+          else updated[field] = value;
+          sessions[index] = updated;
+          upd('sessions', sessions);
+          if (announcement) setAnnounceText(announcement);
         };
 
         // ── Navigation helpers ──
         var go = function(view) { upd('view', view); };
+        function showPracticeHome() {
+          setZenExpanded(false);
+          setTimeout(function() { if (viewRegionRef.current) { viewRegionRef.current.focus(); scrollTypingPracticeIntoView(viewRegionRef.current, 'start'); } }, 0);
+        }
         // Benchmark check: the next form in the band, never the one started
         // last. Placement check: part 1 of 4. Neither offers warmup.
         var startBenchmark = function(styleOverride) {
@@ -9892,6 +10524,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Custom drill: route to custom-setup for authoring text. If already
           // saved, setup offers "drill this" vs "edit" options.
           if (drill.requiresCustom) {
+            oneTimeCustomRef.current = null;
             updMulti({ view: 'custom-setup', currentDrill: drillId, focusPinKey: null });
             return;
           }
@@ -9902,7 +10535,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // "Drill again" from summary does NOT call startDrill — it directly
           // restores view='drill' without bumping drillRunId, so retries use
           // the same text AND skip the intro.
-          var pinKeyVal = (drillId === 'focus-errors' && opts && typeof opts.focusKey === 'string' && opts.focusKey.trim().length === 1)
+          var pinKeyVal = (drillId === 'focus-errors' && opts && typeof opts.focusKey === 'string' && /^[a-z0-9]{1,6}$/i.test(opts.focusKey.trim()))
             ? opts.focusKey.trim().toLowerCase() : null;
           var startUpdates = { view: 'drill-intro', currentDrill: drillId, focusPinKey: pinKeyVal, drillRunId: (state.drillRunId || 0) + 1 };
           // One-hand track: pin the next unfinished stage (or keep classic) so
@@ -9918,14 +10551,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           updMulti(startUpdates);
         };
 
+        // An assigned or unsaved passage exists only for this run and its
+        // retries. Only an interrupted draft may carry it across a reload.
+        function prepareOneTimeDrill(text, label) {
+          if (typeof text !== 'string' || text.length < 5 || text.length > 500) return;
+          var draft = state.interruptedDrill;
+          var runId = Math.max(Number(state.drillRunId) || 0, Number(draft && draft.drillRunId) || 0) + 1;
+          oneTimeCustomRef.current = { text: text, label: label || DRILLS.custom.name, runId: runId };
+          setIsWarmup(false);
+          updMulti({ view: 'drill-intro', currentDrill: 'custom', pendingAutoStart: null, focusPinKey: null, drillRunId: runId });
+        }
+
         // Zero-navigation teacher QR launch (#autoStart=...): consumes pendingAutoStart once
         // on mount so scanning a student desk card drops directly into the assigned activity.
         var autoStartConsumedRef = useRef(false);
-        useEffect(function() {
+        useCommit(function() {
           if (autoStartConsumedRef.current || !state.pendingAutoStart) return;
           autoStartConsumedRef.current = true;
           var target = String(state.pendingAutoStart || '').trim().toLowerCase();
-          if (target === 'next-lesson') { startDrill('lesson'); return; }
+          if (target === 'next-lesson') {
+            if (typingPracticeUsableInterruptedDraft(state.interruptedDrill) && state.interruptedDrill.drillId === 'lesson') { resumePractice(state.interruptedDrill); return; }
+            startDrill(typingPracticeStateNextLesson(state) ? 'lesson' : TYPING_PRACTICE_TIER_IDS[state.masteryLevel] || (tpTextAiOn ? 'passage' : 'custom')); return;
+          }
           if (target === 'benchmark') { startBenchmark(); return; }
           if (target === 'timed-1') { startTimedTest(60); return; }
           if (target === 'timed-3') { startTimedTest(180); return; }
@@ -9935,10 +10582,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (target === 'state-test') { startDrill('state-test-writing'); return; }
           if (target === 'es-accents') { startDrill('es-accents'); return; }
           if (target === 'custom') {
-            if (state.activeCustomDrillId) {
-              updMulti({ view: 'drill-intro', currentDrill: 'custom', pendingAutoStart: null, drillRunId: (state.drillRunId || 0) + 1 });
+            var assigned = ctx.typingAssignment;
+            var existingDraft = state.interruptedDrill;
+            if (!assigned || !assigned.text) { startDrill('custom'); return; }
+            openAssignmentRef.current = assigned;
+            if (typingPracticeUsableInterruptedDraft(existingDraft) && existingDraft.drillId === 'custom' && existingDraft.target === assigned.text) {
+              resumePractice(Object.assign({}, existingDraft, { customId: null, customLabel: assigned.label }));
             } else {
-              startDrill('custom');
+              prepareOneTimeDrill(assigned.text, assigned.label);
             }
           }
         }, [state.pendingAutoStart]);
@@ -9974,47 +10625,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return function() { clearInterval(iv); };
         }, [state.view, drillComplete, paused, startTime, state.accommodations && state.accommodations.ghostPacer, state.accommodations && state.accommodations.paceTargetWpm, state.iepGoal && state.iepGoal.targetWpm]);
 
-        // TypingClub-style instant start from drill-intro: pressing Enter (when not inside a form
-        // control or AT switch/eyes-free mode) jumps straight into typing without an extra mouse click.
-        useEffect(function() {
-          if (state.view !== 'drill-intro') return;
-          if (state.accommodations && (state.accommodations.switchScanning || state.accommodations.eyesFreeSpeech)) return;
-          var onIntroKey = function(e) {
-            if (!e || e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-            var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
-            if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-            e.preventDefault();
-            beginPreparedDrill({ view: 'drill' });
-          };
-          window.addEventListener('keydown', onIntroKey);
-          return function() { window.removeEventListener('keydown', onIntroKey); };
-        }, [state.view, state.currentDrill, state.drillRunId, state.accommodations && state.accommodations.switchScanning, state.accommodations && state.accommodations.eyesFreeSpeech]);
-
         // Hands-free Enter on Summary screen: launches Next Lesson (or retries drill) without lifting hands off home row.
         useEffect(function() {
           if (state.view !== 'summary' || !lastSummary) return;
           if (state.accommodations && (state.accommodations.switchScanning || state.accommodations.eyesFreeSpeech)) return;
           var onSummaryKey = function(e) {
-            if (!e || e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+            if (!e || e.repeat || e.defaultPrevented || e.isComposing || e.keyCode === 229 || !typingPracticeTargetInTool(e.target) || typingPracticeIsInteractiveTarget(e.target) || e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
             var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
-            if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+            if (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
             e.preventDefault();
-            if (lastSummary.lessonId) {
-              var nextL = typingPracticeStateNextLesson(state);
-              if (nextL && nextL.id !== lastSummary.lessonId) {
-                startDrill('lesson', { lessonId: nextL.id });
-                return;
-              }
-            }
-            if (lastSummary.probe) {
-              go('progress');
-              return;
-            }
-            beginPreparedDrill({ view: 'drill', currentDrill: lastSummary.drillId });
+            continueSummary(lastSummary);
           };
           window.addEventListener('keydown', onSummaryKey);
           return function() { window.removeEventListener('keydown', onSummaryKey); };
-        }, [state.view, lastSummary, state.masteryLevel, state.currentLesson, state.accommodations && state.accommodations.switchScanning, state.accommodations && state.accommodations.eyesFreeSpeech]);
+        }, [state.view, lastSummary, state.masteryLevel, state.currentLesson, state.lessonsDone, state.keyboardLayout, state.accommodations && state.accommodations.switchScanning, state.accommodations && state.accommodations.eyesFreeSpeech]);
 
         // The saved-draft decision happens only when capture is about to begin,
         // after browsing/setup is complete. Warmups coexist with saved work.
@@ -10031,12 +10655,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var savedTarget = Math.max(1, typingPracticeGraphemes(savedDraft.target).length);
             var savedPercent = Math.min(99, Math.round((savedTyped / savedTarget) * 100));
             var replacementConfirmed = await askTypingPracticeConfirmation(
-              'You have saved practice in ' + (savedDrill ? savedDrill.name : 'another drill') +
-              ' (' + savedPercent + ' percent complete). Replacing it permanently discards that unfinished draft. Completed sessions are unchanged.',
+              __alloT('stem.typingpractice.draft_replace_info', 'Your draft for {name} is {pct}% complete. Starting now permanently removes that draft. Completed sessions stay saved.')
+                .replace('{name}', function() { return savedDrill ? savedDrill.name : __alloT('stem.typingpractice.draft_other', 'another drill'); })
+                .replace('{pct}', savedPercent),
               {
-                title: 'Replace saved practice?',
-                confirmText: 'Replace draft and start',
-                cancelText: 'Keep saved draft'
+                title: __alloT('stem.typingpractice.draft_replace_title', 'Replace saved practice?'),
+                confirmText: __alloT('stem.typingpractice.draft_replace_yes', 'Replace draft and start'),
+                cancelText: __alloT('stem.typingpractice.draft_replace_no', 'Keep saved draft')
               }
             );
             if (!replacementConfirmed) {
@@ -10057,7 +10682,264 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         // ═════════════════════════════════════════════════════
         // VIEW: MENU (landing screen) — step 1 scaffold
         // ═════════════════════════════════════════════════════
+        function openPracticeLibrary(destination) {
+          setZenExpanded(true);
+          setTimeout(function() {
+            var el = destination === 'search' ? drillSearchRef.current : document.getElementById('tp-drill-library');
+            if (el) {
+              if (destination === 'search') { el.focus(); el.select(); scrollTypingPracticeIntoView(el, 'center'); }
+              else focusTypingPracticeLibrary(el);
+            }
+          }, 0);
+        }
+
+        function resumePractice(draft) {
+          var updates = { view: 'drill', currentDrill: draft.drillId, drillRunId: draft.drillRunId || 0 };
+          if (draft.drillId === 'lesson' && draft.lessonId && typingPracticeLessonById(draft.lessonId)) updates.currentLesson = draft.lessonId;
+          if (draft.drillId === 'benchmark' && draft.probe) updates.activeProbe = draft.probe;
+          if (draft.drillId === 'focus-errors') updates.focusPinKey = typeof draft.focusPinKey === 'string' && /^[a-z0-9]{1,6}$/i.test(draft.focusPinKey) ? draft.focusPinKey : null;
+          if (DRILLS[draft.drillId].isTimedTest && draft.durationSec) updates.activeTimedTest = { durationSec: draft.durationSec, text: draft.target };
+          // The full workspace restores the private text from the tab draft only.
+          // Retain a temporary source so retry still works after completion clears the draft.
+          if (draft.drillId === 'custom') {
+            var saved = state.customDrillLibrary.find(function(entry) {
+              return entry && draft.customId && entry.id === draft.customId && entry.text === draft.target;
+            });
+            if (saved) updates.activeCustomDrillId = saved.id;
+            oneTimeCustomRef.current = saved ? null : {
+              text: draft.target, runId: updates.drillRunId,
+              label: typeof draft.customLabel === 'string' && draft.customLabel.trim() ? draft.customLabel.slice(0, 60) : DRILLS.custom.name
+            };
+            updates.pendingAutoStart = null;
+          }
+          if (draft.drillId === 'passage' && (!state.aiPassage || state.aiPassage.text !== draft.target)) {
+            updates.aiPassage = { text: draft.target, language: draft.language || 'en' };
+          }
+          setIsWarmup(false);
+          updMulti(updates);
+        }
+
+        // Keep the most common choices beside the task. Advanced controls retain their own view.
+        function supportOn(acc, key) {
+          if (key === 'showKeyboard') return !!(acc.showKeyboard || acc.largeKeys);
+          if (key === 'showHandGuide') return acc.showHandGuide !== false;
+          return !!acc[key];
+        }
+
+        function changedSupport(acc, key) {
+          var next = Object.assign({}, acc);
+          next[key] = !supportOn(acc, key);
+          if (key === 'showKeyboard' && !next[key]) next.largeKeys = false;
+          if (key === 'largeKeys' && next[key]) next.showKeyboard = true;
+          return next;
+        }
+
+        function presetTitle(id) {
+          switch (id) {
+            case 'dyslexia': return __alloT('stem.typingpractice.preset_reading', 'Reading comfort');
+            case 'low-vision': return __alloT('stem.typingpractice.preset_print', 'Large print');
+            case 'motor-planning': return __alloT('stem.typingpractice.preset_motor', 'Motor planning');
+            case 'focus': return __alloT('stem.typingpractice.preset_focus', 'Pace and breaks');
+            case 'screen-reader': return __alloT('stem.typingpractice.preset_reader', 'Screen reader');
+            default: return '';
+          }
+        }
+
+        function supportTitle(key) {
+          switch (key) {
+            case 'showKeyboard': return __alloT('stem.typingpractice.home_keyboard', 'On-screen keyboard');
+            case 'largeKeys': return __alloT('stem.typingpractice.home_large', 'Bigger text and keys');
+            case 'showHandGuide': return __alloT('stem.typingpractice.support_hands', 'Finger guide');
+            case 'focusKeyboard': return __alloT('stem.typingpractice.support_focus', 'Highlight the next key');
+            case 'dyslexiaFont': return __alloT('stem.typingpractice.support_font', 'Reading font');
+            case 'readingRuler': return __alloT('stem.typingpractice.home_focus', 'Reading ruler');
+            case 'dictationMode': return __alloT('stem.typingpractice.support_listen', 'Listen and type');
+            case 'readAheadSpeech': return __alloT('stem.typingpractice.support_read', 'Hear the next word');
+            case 'eyesFreeSpeech': return __alloT('stem.typingpractice.support_screen', 'Screen reader cues');
+            case 'speakWordsOnSpace': return __alloT('stem.typingpractice.support_say', 'Hear completed words');
+            case 'switchScanning': return __alloT('stem.typingpractice.support_switch', 'Switch scanning');
+            case 'audioCues': return __alloT('stem.typingpractice.home_audio', 'Sound cues');
+            case 'copyTypingMode': return __alloT('stem.typingpractice.support_copy', 'Copy text');
+            case 'errorTolerant': return __alloT('stem.typingpractice.home_flow', 'Keep going after mistakes');
+            case 'ghostPacer': return __alloT('stem.typingpractice.support_pacer', 'Pace guide');
+            case 'predictiveAssist': return __alloT('stem.typingpractice.support_preview', 'Preview the next letters');
+            case 'storyModeImage': return __alloT('stem.typingpractice.support_story', 'Illustrate a passage');
+            case 'promptModeImage': return __alloT('stem.typingpractice.support_art', 'Create art from practice text');
+            case 'hideLiveSpeed': return __alloT('stem.typingpractice.home_hide_speed', 'Hide live speed');
+            case 'assessmentMode': return __alloT('stem.typingpractice.support_assess', 'Hide all live scores');
+            case 'highContrast': return __alloT('stem.typingpractice.support_contrast', 'High contrast');
+            case 'reducedMotion': return __alloT('stem.typingpractice.support_motion', 'Reduce motion');
+            case 'showCompanion': return __alloT('stem.typingpractice.support_companion', 'Practice companion');
+            case 'paceTargetWpm': return __alloT('stem.typingpractice.preset_pace', 'Pace goal');
+            case 'restBreakMinutes': return __alloT('stem.typingpractice.preset_break', 'Break reminder');
+            case 'keyboardFade': return __alloT('stem.typingpractice.keyboard_fade_label', 'Fade keys I know');
+            case 'stickyShift': return __alloT('stem.typingpractice.sticky_shift', 'Sticky Shift');
+            case 'bounceMs': return __alloT('stem.typingpractice.bounce_keys', 'Bounce keys');
+            case 'acceptDelayMs': return __alloT('stem.typingpractice.slow_keys', 'Slow keys');
+            default: return '';
+          }
+        }
+
+        function announceSupport(label, enabled) {
+          var message = enabled
+            ? __alloT('stem.typingpractice.support_on', '{name} on.')
+            : __alloT('stem.typingpractice.support_off', '{name} off.');
+          setAnnounceText(String(message).replace('{name}', label));
+        }
+
+        function renderHomeSupports(quiet) {
+          var acc = state.accommodations;
+          function option(key, label) {
+            var active = supportOn(acc, key);
+            return h('button', { key: key, type: 'button', 'aria-pressed': active,
+              style: Object.assign({}, quiet, { display: 'flex', alignItems: 'center', textAlign: 'left', gap: '8px', lineHeight: 1.35,
+                background: active ? palette.surface2 : palette.surface, color: palette.text, borderColor: active ? palette.accent : palette.border }),
+              onClick: function() {
+                var updated = changedSupport(acc, key);
+                upd('accommodations', updated);
+              }
+            }, h('span', { 'aria-hidden': 'true', style: { color: active ? palette.accent : palette.textDim, width: '1.1em', fontSize: '16px' } }, active ? '✓' : '○'), label);
+          }
+          return h('div', { id: 'tp-home-supports', role: 'group', hidden: !homePrefsOpen,
+            'aria-label': __alloT('stem.typingpractice.home_supports', 'Supports'), style: { marginTop: '12px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(210px,100%),1fr))', gap: '7px' } },
+              option('showKeyboard', __alloT('stem.typingpractice.home_keyboard', 'On-screen keyboard')),
+              option('largeKeys', __alloT('stem.typingpractice.home_large', 'Bigger text and keys')),
+              option('readingRuler', __alloT('stem.typingpractice.home_focus', 'Reading ruler')),
+              option('errorTolerant', __alloT('stem.typingpractice.home_flow', 'Keep going after mistakes')),
+              !acc.assessmentMode ? option('hideLiveSpeed', __alloT('stem.typingpractice.home_hide_speed', 'Hide live speed')) : null,
+              option('audioCues', __alloT('stem.typingpractice.home_audio', 'Sound cues'))),
+            h('button', { type: 'button', onClick: function() { go('settings'); }, style: Object.assign({}, quiet, { marginTop: '8px', width: '100%' }) },
+              __alloT('stem.typingpractice.home_all_settings', 'All settings and supports')));
+        }
+
+        function reviewLinkedPractice() {
+          var assignment = openAssignmentRef.current;
+          if (assignment) prepareOneTimeDrill(assignment.text, assignment.label);
+        }
+
+        function linkedPracticeName(assignment) {
+          return assignment.label && assignment.label !== 'Teacher list' ? assignment.label
+            : __alloT('stem.typingpractice.assignment_name', 'Teacher list');
+        }
+
+        function currentPracticeChoice() {
+          var draft = typingPracticeUsableInterruptedDraft(state.interruptedDrill) && DRILLS[state.interruptedDrill.drillId] ? state.interruptedDrill : null;
+          var assignment = openAssignmentRef.current;
+          if (assignment && !draft) {
+            return { assignment: true, title: linkedPracticeName(assignment),
+              label: __alloT('stem.typingpractice.assignment_label', 'Assigned practice'),
+              hint: __alloT('stem.typingpractice.assignment_hint', 'Check the text and your supports before you start.'),
+              start: reviewLinkedPractice, button: __alloT('stem.typingpractice.assignment_open', 'Open assignment') };
+          }
+          var next = typingPracticeStateNextLesson(state);
+          var tier = DRILLS[TYPING_PRACTICE_TIER_IDS[Math.floor(state.masteryLevel)]];
+          var lesson = draft ? (draft.drillId === 'lesson' ? typingPracticeLayoutLesson(typingPracticeLessonById(draft.lessonId || state.currentLesson), typingPracticeStateLayoutId(state)) : null) : next;
+          var check = !draft && !next && tier && tier.masteryWpm;
+          var drill = draft ? DRILLS[draft.drillId] : lesson ? DRILLS.lesson : check ? tier : tpTextAiOn ? DRILLS.passage : DRILLS.custom;
+          var title = lesson ? typingPracticeLessonName(lesson) : drill.name;
+          if (draft && draft.drillId === 'custom' && typeof draft.customLabel === 'string' && draft.customLabel.trim()) title = draft.customLabel.slice(0, 60);
+          if (draft && draft.customId) {
+            var custom = state.customDrillLibrary.find(function(entry) { return entry && entry.id === draft.customId; });
+            if (custom && custom.label) title = custom.label;
+          }
+          var count = draft ? typingPracticeGraphemes(draft.typed).length : 0;
+          var total = draft ? typingPracticeGraphemes(draft.target).length : 0;
+          var label = lesson ? __alloT('stem.typingpractice.home_lesson', 'Lesson') + ' ' + (lesson.index + 1) + ' / ' + TYPING_PRACTICE_LESSONS.length
+            : check ? __alloT('stem.typingpractice.lesson_tier_check_button', 'Tier check')
+            : __alloT('stem.typingpractice.typing_practice', ' Typing Practice ').trim();
+          var hint = lesson ? typingPracticeLessonIntro(lesson) : drill.description;
+          if (draft && draft.drillId === 'custom') {
+            hint = __alloT('stem.typingpractice.custom_resume_hint', 'Continue from your last letter.');
+            if (assignment && draft.target === assignment.text) title = linkedPracticeName(assignment);
+          }
+          if (check) {
+            var evidence = typingPracticeEvaluateMastery(state.masteryChecks[tier.id] || []);
+            hint = Math.min(evidence.bothCount, evidence.required) + ' / ' + evidence.required + ' · ' + tier.masteryWpm + ' WPM · ' + tier.masteryAcc + '% ' + __alloT('stem.typingpractice.score_accuracy', 'accuracy');
+            if (evidence.gap === 'variety') hint += ' · ' + __alloT('stem.typingpractice.home_variety', 'Try a different sample.');
+          }
+          var action = draft ? __alloT('stem.typingpractice.home_resume', 'Resume')
+            : check ? __alloT('stem.typingpractice.home_check', 'Check')
+            : lesson ? __alloT('stem.typingpractice.home_start', 'Start') : __alloT('stem.typingpractice.home_choose', 'Choose');
+          var launchPractice = function() {
+            if (draft) { resumePractice(draft); return; }
+            if (lesson) {
+              setIsWarmup(false);
+              beginPreparedDrill({ view: 'drill', currentDrill: 'lesson', currentLesson: lesson.id, focusPinKey: null, drillRunId: (state.drillRunId || 0) + 1 });
+            } else startDrill(drill.id);
+          };
+          return { draft: draft, lesson: lesson, check: check, title: title, count: count, total: total, label: label, hint: hint,
+            start: launchPractice, button: /^de(?:-|$)/i.test(uiLanguage) ? title + ' ' + action : action + ' ' + title };
+        }
+
+        function renderPracticeButton(choice, source) {
+          return h('button', { type: 'button', 'data-tp-primary': 'true', 'data-tp-origin': source, onClick: choice.start,
+            style: Object.assign({}, primaryBtnStyle(palette), { flex: '1 1 170px', minHeight: '50px', fontSize: '16px', padding: '12px 15px', overflowWrap: 'anywhere' }) }, choice.button);
+        }
+
+        function renderPracticeHome() {
+          var choice = currentPracticeChoice(), draft = choice.draft, lesson = choice.lesson, check = choice.check;
+          var label = choice.label, title = choice.title, hint = choice.hint, count = choice.count, total = choice.total;
+          var quiet = Object.assign({}, secondaryBtnStyle(palette), { fontSize: '14px', minHeight: '44px', padding: '9px 13px' });
+          var link = Object.assign({}, quiet, { color: palette.textDim, background: 'transparent', borderColor: 'transparent', padding: '8px' });
+          var layout = typingPracticeKeyboardLayout(state.keyboardLayout);
+          var extended = choice.assignment || state.sessions.length > 0 || Object.keys(state.lessonsDone).length > 0 || draft || check;
+          var keys = lesson && lesson.newKeys && lesson.newKeys.length <= 4 ? lesson.newKeys : [];
+          return h('section', { 'aria-labelledby': 'tp-next-title', 'data-tp-home': 'true',
+            style: { maxWidth: '680px', margin: '0 auto', padding: 'clamp(10px, 3vw, 28px)', color: palette.text, fontFamily: fontFamily } },
+            h('div', { style: { borderRadius: '16px', background: palette.surface, border: '1px solid ' + palette.border, overflowWrap: 'anywhere' } },
+              h('div', { className: 'tp-home-heading', style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '6px',
+                background: palette.surface2, borderRadius: '15px 15px 0 0', padding: '12px 18px', borderBottom: '1px solid ' + palette.border } },
+                h('strong', { style: { fontSize: '16px' } }, __alloT('stem.typingpractice.typing_practice', ' Typing Practice ').trim()),
+                h('span', { style: { fontSize: '13px', color: palette.textDim } }, layout.label || String(state.keyboardLayout || 'qwerty').toUpperCase())),
+              h('div', { className: 'tp-home-main', style: { padding: 'clamp(14px, 3vw, 26px)' } },
+                h('div', { style: { color: palette.accent, fontSize: '14px', fontWeight: 700 } }, label),
+                h('div', { className: keys.length === 2 ? 'tp-home-pair' : undefined, style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px', margin: '6px 0 18px' } },
+                  h('div', { style: { flex: '1 1 225px', minWidth: 0 } },
+                    h('h2', { id: 'tp-next-title', style: { margin: '0 0 7px', fontSize: 'clamp(24px, 4vw, 32px)', lineHeight: 1.2, color: palette.text } }, title),
+                    h('p', { style: { margin: 0, color: palette.textDim, fontSize: '15px', lineHeight: 1.5 } }, hint)),
+                  keys.length ? h('div', { 'aria-hidden': 'true', style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } },
+                    keys.map(function(k) {
+                      var bump = (layout.bumps || []).indexOf(k.toLowerCase()) !== -1;
+                      return h('kbd', { key: k, style: { display: 'inline-grid', placeItems: 'center', width: '48px', height: '48px', fontFamily: fontFamily,
+                        fontSize: '21px', background: palette.bg, borderRadius: '10px', border: '1px solid ' + palette.border, boxShadow: '0 3px 0 ' + palette.border,
+                        color: palette.text, fontWeight: 700, textDecoration: bump ? 'underline' : 'none', textUnderlineOffset: '5px' } }, k.toUpperCase());
+                    })) : null),
+                draft ? h('div', { style: { margin: '0 0 16px' } },
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '14px' } },
+                    h('strong', null, count + ' / ' + total + ' ' + __alloT('stem.typingpractice.cue_characters', 'characters')),
+                    h('span', { style: { color: storageFailed ? palette.danger : palette.success } }, storageFailed ? __alloT('stem.typingpractice.draft_unsaved', 'Unsaved draft') : transientDraft ? __alloT('stem.typingpractice.draft_tab', 'Draft in this tab') : __alloT('stem.typingpractice.home_saved', 'Saved draft'))),
+                  h('div', { 'aria-hidden': 'true', style: { background: palette.surface2, borderRadius: '6px', marginTop: '8px' } },
+                    h('div', { style: { width: (count / total * 100) + '%', height: '7px', borderRadius: 'inherit', background: palette.accent } }))) : null,
+                h('div', { 'data-tp-quickstart-row': 'true', style: { display: 'flex', gap: '9px', flexWrap: 'wrap' } },
+                  renderPracticeButton(choice, 'home'),
+                  h('button', { type: 'button', 'aria-expanded': homePrefsOpen, 'aria-controls': 'tp-home-supports', onClick: function() { setHomePrefsOpen(!homePrefsOpen); }, style: quiet }, __alloT('stem.typingpractice.home_supports', 'Supports'))),
+                renderHomeSupports(quiet),
+                h('div', { className: !extended && lesson ? 'tp-home-links' : undefined, style: { display: 'flex', gap: '3px 8px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '12px', paddingTop: '8px', borderTop: '1px solid ' + palette.border } },
+                  h('button', { type: 'button', style: link, onClick: function() { openPracticeLibrary('library'); } }, __alloT('stem.typingpractice.home_library', 'Choose practice')),
+                  h('button', { type: 'button', style: link, onClick: function() { go('progress'); } }, __alloT('stem.typingpractice.home_progress', 'My progress')),
+                  !draft && lesson ? h('button', { type: 'button', style: link, onClick: function() { startDrill('lesson', { lessonId: lesson.id }); } }, __alloT('stem.typingpractice.home_prepare', 'Show me how')) : null,
+                  !extended ? h('button', { type: 'button', style: link, onClick: startPlacement }, __alloT('stem.typingpractice.home_place', 'I already type')) : null,
+                  draft && openAssignmentRef.current && !(draft.drillId === 'custom' && draft.target === openAssignmentRef.current.text)
+                    ? h('button', { type: 'button', style: link, onClick: reviewLinkedPractice }, __alloT('stem.typingpractice.assignment_open', 'Open assignment')) : null,
+                  draft ? h('button', { type: 'button', style: link, onClick: discardPracticeDraft }, __alloT('stem.typingpractice.home_discard', 'Discard draft')) : null)
+              )
+            )
+          );
+        }
+
+        async function discardPracticeDraft() {
+          if (!(await askTypingPracticeConfirmation(__alloT('stem.typingpractice.draft_discard_info', 'This removes only the unfinished draft. Completed sessions stay saved.'), {
+            title: __alloT('stem.typingpractice.draft_discard_title', 'Discard saved practice?'),
+            confirmText: __alloT('stem.typingpractice.home_discard', 'Discard draft'),
+            cancelText: __alloT('stem.typingpractice.draft_keep', 'Keep draft')
+          }))) return;
+          upd('interruptedDrill', null);
+          setAnnounceText(__alloTPT('stem.typingpractice.sr_saved_practice_draft_discarded_completed_sessions', 'Saved practice draft discarded. Completed sessions are unchanged.'));
+        }
+
         function renderMenu() {
+          if (isZenMode) return renderPracticeHome();
           var badgeCount = (state.accommodationBadges || []).length;
           var sessionCount = (state.sessions || []).length;
           var menuRecommendation = computePracticeRecommendation(state);
@@ -10089,7 +10971,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var drill = DRILLS[drillId];
             if (drill.hiddenFromLibrary) return false;
             var query = (drillQuery || '').trim().toLowerCase();
-            if (query && (drill.name + ' ' + drill.description).toLowerCase().indexOf(query) === -1) return false;
+            if (query && (drill.name + ' ' + drill.description + (drill.id === 'custom' ? ' ' + __alloT('stem.typingpractice.custom_title', 'Custom Text') : '')).toLowerCase().indexOf(query) === -1) return false;
             if (drillFilter === 'favorites') return (state.favoriteDrills || []).indexOf(drillId) !== -1;
             if (drillFilter === 'foundations') return (drill.tier !== null && drill.tier !== undefined && drillId !== 'passage') || !!drill.isPictureWords;
             if (drillFilter === 'personalized') return drillId === 'passage' || drillId === 'custom' || drillId === 'focus-errors';
@@ -10295,13 +11177,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       // opposite of inclusion. The accessibility is in the
                       // design (toggles, no timers, no leaderboards). The blurb
                       // just confirms that.
-                      var tm = state.theme || 'default';
-                      if (tm === 'steampunk') return 'Self-paced practice at the workshop bench. The hourglass stays still; rankings do not exist; the ledger never punishes a missed day.';
-                      if (tm === 'cyberpunk') return '[SELF-PACED] :: no timers :: no leaderboards :: no streak-penalty :: user-pace always';
-                      if (tm === 'kawaii')    return 'Practice at YOUR pace 💕 No timers, no rankings, no streak guilt — just you, being you ✨';
-                      if (tm === 'oceanic')   return 'Move at your own depth. No clocks, no rankings, no penalty for surfacing when you need to.';
-                      if (tm === 'neutral')   return 'Self-paced. No timers, rankings, or streak penalties.';
-                      return 'Self-paced typing practice. No timers, leaderboards, or streak penalties.';
+                      return __alloT('stem.typingpractice.self_paced', 'Practice at your pace. Timed tests are optional.');
                     })())
                   )
                 ),
@@ -10519,8 +11395,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // scrolling past the full studio & 15-drill library.
             (function() {
               var nextLessonCard = typingPracticeStateNextLesson(state);
-              var nextLessonNum = nextLessonCard ? (nextLessonCard.index + 1) : TYPING_PRACTICE_LESSONS.length;
-              var nextLessonTitle = nextLessonCard ? typingPracticeLessonName(nextLessonCard) : 'Home Row';
+              var nextLessonNum = nextLessonCard ? (nextLessonCard.index + 1) : null;
+              var tierCard = DRILLS[TYPING_PRACTICE_TIER_IDS[state.masteryLevel]];
+              var nextLessonTitle = nextLessonCard ? typingPracticeLessonName(nextLessonCard) : tierCard ? tierCard.name : tpTextAiOn ? DRILLS.passage.name : DRILLS.custom.name;
               var qsCardStyle = {
                 flex: '1 1 200px',
                 minHeight: '64px',
@@ -10539,7 +11416,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               };
               return h('div', {
                 role: 'group',
-                'aria-label': 'Quick start typing choices',
+                'aria-label': __alloTPT('stem.typingpractice.a11y_quickstart_choices', 'Quick start typing choices'),
                 'data-tp-quickstart-row': 'true',
                 style: {
                   display: 'flex',
@@ -10552,7 +11429,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   type: 'button',
                   onClick: function() {
                     if (nextLessonCard) startDrill('lesson', { lessonId: nextLessonCard.id });
-                    else startDrill('lesson');
+                    else startDrill(tierCard ? tierCard.id : tpTextAiOn ? 'passage' : 'custom');
                   },
                   style: Object.assign({}, qsCardStyle, {
                     background: palette.accent,
@@ -10560,7 +11437,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     color: palette.onAccent
                   })
                 },
-                  h('span', { style: { fontSize: '14px', fontWeight: 800 } }, __alloT('stem.typingpractice.qs_card1_prefix', '▶ 1. Continue Lesson') + ' ' + nextLessonNum + ' (' + nextLessonTitle + ')'),
+                  h('span', { style: { fontSize: '14px', fontWeight: 800 } }, nextLessonCard ? __alloT('stem.typingpractice.qs_card1_prefix', '▶ 1. Continue Lesson') + ' ' + nextLessonNum + ' (' + nextLessonTitle + ')' : (tierCard ? __alloT('stem.typingpractice.lesson_tier_check_button', 'Tier check') + ' · ' : '') + nextLessonTitle),
                   h('span', { style: { fontSize: '12px', opacity: 0.92 } }, __alloT('stem.typingpractice.qs_card1_sub', 'Guided step-by-step keys & finger colors'))
                 ),
                 h('button', {
@@ -10581,33 +11458,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               );
             })(),
-
-            ctx.zenMode ? h('div', {
-              role: 'region',
-              'aria-label': 'Student focus view',
-              style: {
-                marginBottom: '16px',
-                padding: '10px 14px',
-                borderRadius: '10px',
-                background: palette.surface,
-                border: '1px solid ' + palette.border,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '10px',
-                flexWrap: 'wrap'
-              }
-            },
-              h('span', { style: { fontSize: '12px', color: palette.textDim } },
-                isZenMode
-                  ? 'Focus view is on — jump right into today\'s practice below.'
-                  : 'Showing all drills and studio tools.'),
-              h('button', {
-                type: 'button',
-                onClick: function() { setZenExpanded(function(v) { return !v; }); },
-                style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px' })
-              }, isZenMode ? 'Show all drills & studio' : 'Return to focus view')
-            ) : null,
 
             // Weekly active practice minutes bar (equitable across all typing speeds; stays visible above the fold)
             (function() {
@@ -10631,7 +11481,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 goalMin > 0 ? h('div', {
                   role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100,
-                  'aria-label': 'Weekly active typing minutes goal',
+                  'aria-label': __alloTPT('stem.typingpractice.a11y_weekly_minutes_goal', 'Weekly active typing minutes goal'),
                   style: { height: '6px', borderRadius: '999px', background: palette.bg, border: '1px solid ' + palette.border, overflow: 'hidden' }
                 }, h('div', { style: { width: pct + '%', height: '100%', background: met ? palette.success : palette.accent, transition: 'width 200ms ease' } })) : null
               );
@@ -10649,15 +11499,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var savedAt = draft.savedAt ? new Date(draft.savedAt).getTime() : 0;
               var ageMins = savedAt ? Math.max(0, Math.round((Date.now() - savedAt) / 60000)) : 0;
               var ageLabel = ageMins < 1 ? 'just now' : ageMins < 60 ? ageMins + ' min ago' : ageMins < 1440 ? Math.round(ageMins / 60) + ' hr ago' : Math.round(ageMins / 1440) + ' day' + (ageMins >= 2880 ? 's' : '') + ' ago';
-              var resumeDraft = function() {
-                updMulti({ view: 'drill', currentDrill: draft.drillId, drillRunId: draft.drillRunId || 0 });
-                setAnnounceText('Resuming saved ' + draftDrill.name + ' practice. ' + draftPct + ' percent complete.');
-              };
-              var discardDraft = async function() {
-                if (!(await askTypingPracticeConfirmation('Discard this private resume draft? Completed sessions are unchanged.', { title: 'Discard saved practice?', confirmText: 'Discard draft' }))) return;
-                upd('interruptedDrill', null);
-                setAnnounceText(__alloTPT('stem.typingpractice.sr_saved_practice_draft_discarded_completed_sessions', 'Saved practice draft discarded. Completed sessions are unchanged.'));
-              };
+              var resumeDraft = function() { resumePractice(draft); };
+              var discardDraft = discardPracticeDraft;
               return h('div', {
                 role: 'region',
                 'aria-label': __alloTPT('stem.typingpractice.a11y_resume_saved_practice', 'Resume saved practice'),
@@ -11226,12 +12069,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { flex: '1 1 260px' } }, body),
                 h('button', { type: 'button',
                   onClick: function() {
+                    showSettingsGroup('tp-s-profile');
                     go('settings');
-                    // Scroll to profile+backup after state updates render
-                    setTimeout(function() {
-                      var el = document.getElementById('tp-s-profile');
-                      scrollTypingPracticeIntoView(el, 'start');
-                    }, 120);
                   },
                   style: Object.assign({}, secondaryBtnStyle(palette), {
                     fontSize: '0.75rem',
@@ -11710,6 +12549,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var last = all[all.length - 1];
               var lastDrill = DRILLS[last.drillId];
               if (!lastDrill) return null;
+              // A one-time assignment and a previously selected library drill can differ.
+              if (last.drillId === 'custom' && (!last.customId || last.customId !== state.activeCustomDrillId)) return null;
               // Skip resume card if it's a locked drill (can happen after
               // discarding a session that caused mastery advancement)
               var unlocked = !lastDrill.locked || state.masteryLevel >= lastDrill.tier;
@@ -12057,6 +12898,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         requiresAI: false
                       })
                     : drill;
+                  if (drill.id === 'custom') cardDrill = Object.assign({}, drill, {
+                    name: __alloT('stem.typingpractice.custom_title', 'Custom Text'),
+                    description: ctx.isTeacherMode === true && typeof ctx.sourceText === 'string' && ctx.sourceText.trim().length >= 5
+                      ? __alloT('stem.typingpractice.custom_from_lesson', 'Use a lesson excerpt or enter your own words.')
+                      : __alloT('stem.typingpractice.custom_card', 'Practice with your own words or a short passage.')
+                  });
                   return renderDrillCard(cardDrill, unlocked, palette, startDrill, unlockHint, stats, preview, isFavorite, toggleFavorite, state.theme);
                 })
               )
@@ -12200,18 +13047,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         // ═════════════════════════════════════════════════════
         function renderCustomSetup() {
           var library = state.customDrillLibrary || [];
-          var draftTrimmed = (customTextDraft || '').trim();
+          var excerptPosition = lessonExcerpts[excerptIndex] ? excerptIndex : 0;
+          var draftTrimmed = typingPracticeCustomText(customTextDraft);
           var isValidDraft = draftTrimmed.length >= 5 && draftTrimmed.length <= 500;
           var draftHasContent = draftTrimmed.length > 0;
-          var draftTooShort = draftHasContent && draftTrimmed.length < 5;
           var editingEntry = library.filter(function(entry) { return entry.id === editingCustomDrillId; })[0] || null;
+          var editingChanged = editingEntry ? customTextDraft !== editingEntry.text || customLabelDraft !== (editingEntry.label || '') : !!(customTextDraft || customLabelDraft);
           var atCapacity = library.length >= MAX_CUSTOM_LIBRARY && !editingEntry;
-          var showDraftError = customTextTouched && draftTooShort;
-          var customDraftStatus = atCapacity
-            ? 'Library full. Delete a saved drill before adding another.'
-            : draftTooShort
-              ? 'Add ' + (5 - draftTrimmed.length) + ' more character' + ((5 - draftTrimmed.length) === 1 ? '' : 's') + ' to continue.'
-              : isValidDraft ? (editingEntry ? 'Ready to update and open this drill.' : 'Ready to save and open this drill.') : 'Enter at least 5 characters to create a drill.';
+          var showDraftError = customTextTouched && draftHasContent && !isValidDraft;
+          var customDraftStatus = !isValidDraft
+            ? __alloT('stem.typingpractice.custom_bounds', 'Use 5 to 500 characters. Extra spaces count as one.')
+            : atCapacity
+              ? __alloT('stem.typingpractice.custom_limit', 'All five slots are in use. You can still practice once.')
+              : __alloT('stem.typingpractice.custom_ready', 'Ready to practice.');
 
           return h('section', {
             'aria-labelledby': 'tp-custom-setup-title',
@@ -12227,36 +13075,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           },
             renderBackButton(function() { go('menu'); }, palette),
             h('h2', { id: 'tp-custom-setup-title', style: { margin: '16px 0 4px 0', color: palette.text, fontSize: '21px' } },
-              (function() {
-                var tm = state.theme || 'default';
-                var counter = ' · ' + library.length + '/' + MAX_CUSTOM_LIBRARY;
-                if (tm === 'steampunk') return '⚙  Custom drills' + counter;
-                if (tm === 'cyberpunk') return '[CUSTOM DRILLS :: ' + library.length + '/' + MAX_CUSTOM_LIBRARY + ']';
-                if (tm === 'kawaii')    return '📋💕 Custom drills' + counter;
-                if (tm === 'oceanic')   return '🌊 Your own shelves' + counter;
-                if (tm === 'neutral')   return 'Custom drills' + counter;
-                return '📋  Custom drills' + counter;
-              })()),
-            h('p', {
-              style: { margin: '0 0 20px 0', fontSize: '12px', color: palette.textMute, lineHeight: '1.5' }
-            }, (function() {
-              var tm = state.theme || 'default';
-              if (tm === 'steampunk') return 'Enter your own practice text — spelling ledgers, IEP sight words, verse, science lexicon — whatever the curriculum demands. Not judged against mastery; runs still enter the ledger.';
-              if (tm === 'cyberpunk') return '[USER-TEXT] spelling :: IEP sight words :: sci-vocab :: verse :: any string → drill. [UNSCORED ON MASTERY] :: sessions still logged.';
-              if (tm === 'kawaii')    return 'Your own words go here! 💕 Spelling lists, sight words, vocabulary, poems — anything you want to practice. ✨ Not graded for mastery, but sessions still get saved!';
-              if (tm === 'oceanic')   return 'Your own text — spelling lists, sight words, vocabulary, verse, anything. Not mastery-scored, but every session enters the log.';
-              if (tm === 'neutral')   return 'User-authored practice text. Not mastery-scored; sessions recorded.';
-              return 'Teacher- or student-authored practice text. Save spelling lists, IEP sight words, science vocabulary, poems — whatever your curriculum needs. Not scored for mastery; sessions still get recorded.';
-            })()),
+              __alloT('stem.typingpractice.custom_title', 'Custom Text')),
+            h('p', { style: { margin: '0 0 12px', fontSize: '14px', color: palette.textDim, lineHeight: '1.5' } },
+              __alloT('stem.typingpractice.custom_try', 'Practice once to record a result without adding the text to your library.')),
 
-            // Saved library list
-            library.length > 0 ? h('div', {
+            // Keep the text field within reach even when all five slots are in use.
+            library.length > 0 ? h('details', { id: 'tp-custom-library', style: { marginBottom: '12px' } },
+              h('summary', { style: { minHeight: '44px', padding: '10px 0', boxSizing: 'border-box', fontWeight: 700, cursor: 'pointer', color: palette.accent } },
+                __alloT('stem.typingpractice.custom_library', 'Saved texts') + ' (' + library.length + '/' + MAX_CUSTOM_LIBRARY + ')'),
+            h('div', {
               role: 'list',
               'aria-label': __alloTPT('stem.typingpractice.a11y_saved_custom_drills', 'Saved custom drills'),
               style: { display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }
             },
               library.map(function(entry) {
-                var preview = entry.text.length > 80 ? entry.text.slice(0, 80) + '…' : entry.text;
+                var textChars = typingPracticeGraphemes(entry.text);
+                var preview = textChars.slice(0, 80).join('') + (textChars.length > 80 ? '…' : '');
                 return h('div', {
                   key: 'cdlib-' + entry.id,
                   role: 'listitem',
@@ -12270,7 +13104,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     alignItems: 'flex-start'
                   }
                 },
-                  h('div', { style: { flex: 1, minWidth: 0 } },
+                  h('div', { style: { flex: 1, minWidth: 0, overflowWrap: 'anywhere' } },
                     h('div', { dir: 'auto', style: { fontSize: '12px', fontWeight: 700, color: palette.text, marginBottom: '4px' } },
                       entry.label || '(untitled)'),
                     h('div', { dir: 'auto', style: { fontSize: '0.75rem', color: palette.textDim, fontStyle: 'italic', lineHeight: '1.5' } },
@@ -12294,7 +13128,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }, __alloT('stem.typingpractice.drill', 'Drill')),
                     h('button', {
                       type: 'button',
-                      'aria-label': 'Copy standalone student link for ' + (entry.label || 'untitled custom drill'),
+                      'aria-label': __alloTPT('stem.typingpractice.a11y_copy_student_link_for', 'Copy standalone student link for {name}').replace('{name}', function() { return entry.label || __alloTPT('stem.typingpractice.a11y_untitled_custom_drill', 'untitled custom drill'); }),
                       onClick: function() {
                         var base = (typeof window !== 'undefined' && window.location && /^https?:/.test(window.location.protocol))
                           ? window.location.href.replace(/[^/]*([?#].*)?$/, '').replace(/\/app\/$/, '/')
@@ -12313,8 +13147,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }, '🔗 Share'),
                     h('button', {
                       type: 'button',
-                      'aria-label': 'Edit ' + (entry.label || 'untitled custom drill'),
-                      onClick: function() {
+                      'aria-label': __alloTPT('stem.typingpractice.a11y_edit_custom_drill', 'Edit {name}').replace('{name}', function() { return entry.label || __alloTPT('stem.typingpractice.a11y_untitled_custom_drill', 'untitled custom drill'); }),
+                      onClick: async function() {
+                        if (editingChanged && !(await askTypingPracticeConfirmation(
+                          __alloT('stem.typingpractice.custom_discard', 'Replace your unsaved changes with this saved text?'), {
+                            title: __alloT('stem.typingpractice.custom_edit', 'Edit saved text'),
+                            confirmText: __alloT('stem.typingpractice.custom_replace', 'Replace draft')
+                          }))) return;
+                        var savedList = document.getElementById('tp-custom-library');
+                        if (savedList) savedList.open = false;
                         setCustomTextDraft(entry.text);
                         setCustomLabelDraft(entry.label || '');
                         setEditingCustomDrillId(entry.id);
@@ -12336,26 +13177,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           title: __alloT('stem.typingpractice.a11y_remove_custom_drill', 'Remove custom drill'), confirmText: 'Remove drill'
                         }))) return;
                         var filtered = library.filter(function(x) { return x.id !== entry.id; });
-                        var updates = { customDrillLibrary: filtered };
+                        var updates = { customDrillLibrary: filtered, customDrill: null };
                         if (state.activeCustomDrillId === entry.id) updates.activeCustomDrillId = null;
                         updMulti(updates);
                         if (editingCustomDrillId === entry.id) {
                           setEditingCustomDrillId(null);
-                          setCustomTextDraft('');
-                          setCustomLabelDraft('');
+                          if (!editingChanged) { setCustomTextDraft(''); setCustomLabelDraft(''); }
                           setCustomTextTouched(false);
                         }
                         var removedLabel = entry.label || 'Untitled custom drill';
                         setAnnounceText(removedLabel + ' removed from saved custom drills.');
                         addToast(removedLabel + ' removed.');
                       },
-                      'aria-label': 'Delete ' + (entry.label || 'untitled custom drill'),
+                      'aria-label': __alloTPT('stem.typingpractice.a11y_delete_custom_drill', 'Delete {name}').replace('{name}', function() { return entry.label || __alloTPT('stem.typingpractice.a11y_untitled_custom_drill', 'untitled custom drill'); }),
                       style: Object.assign({}, secondaryBtnStyle(palette), { minWidth: '44px', minHeight: '44px', fontSize: '0.75rem', padding: '8px 10px', color: palette.danger, borderColor: palette.border })
                     }, '🗑')
                   )
                 );
               })
-            ) : null,
+            )) : null,
 
             // New / edit form
             h('div', {
@@ -12368,44 +13208,49 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 borderRadius: '10px'
               }
             },
-              h('h3', { id: 'tp-custom-form-title', style: { margin: '0 0 10px', fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
-                editingEntry ? 'Edit saved drill' : (customTextDraft || customLabelDraft ? 'New drill draft' : 'Add a custom drill')),
+              h('h3', { id: 'tp-custom-form-title', className: editingEntry ? undefined : 'tp-sr-only', style: { margin: '0 0 10px', fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
+                editingEntry ? __alloT('stem.typingpractice.custom_edit', 'Edit saved text') : __alloT('stem.typingpractice.practice_text', 'Practice text  ')),
 
-              h('div', { style: { marginBottom: '12px' } },
-                h('label', {
-                  htmlFor: 'tp-custom-label',
-                  style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
-                }, __alloT('stem.typingpractice.label_optional', 'Label (optional)')),
-                h('input', {
-                  id: 'tp-custom-label',
-                  type: 'text',
-                  dir: 'auto',
-                  value: customLabelDraft,
-                  'aria-describedby': 'tp-custom-label-count',
-                  onChange: function(e) { setCustomLabelDraft(e.target.value); },
-                  placeholder: __alloT('stem.typingpractice.e_g_week_4_spelling_list_iep_sight_wor', 'e.g., "Week 4 spelling list", "IEP sight words"'),
-                  maxLength: 60,
-                  style: {
-                    width: '100%',
-                    padding: '8px 10px',
-                    borderRadius: '6px',
-                    background: palette.bg,
-                    border: '1px solid ' + palette.border,
-                    color: palette.text,
-                    fontSize: '13px',
-                    fontFamily: fontFamily,
-                    boxSizing: 'border-box'
+              lessonExcerpts.length ? h('details', {
+                id: 'tp-lesson-excerpts',
+                style: { marginBottom: '12px', minWidth: 0 }
+              },
+                h('summary', { style: { color: palette.accent, fontWeight: 700, minHeight: '44px', lineHeight: '1.5', paddingBlock: '10px', cursor: 'pointer', boxSizing: 'border-box' } },
+                  __alloT('stem.typingpractice.custom_excerpt', 'Choose a lesson excerpt')),
+                lessonExcerpts.length > 1 ? h('select', {
+                  id: 'tp-custom-excerpt',
+                  value: String(excerptPosition + 1),
+                  'aria-label': __alloT('stem.typingpractice.custom_excerpt', 'Choose a lesson excerpt'),
+                  'aria-controls': 'tp-excerpt-preview',
+                  style: { display: 'block', width: '100%', minWidth: 0, maxWidth: '100%', minHeight: '44px', padding: '8px', boxSizing: 'border-box',
+                    borderRadius: '8px', color: palette.text, background: palette.bg, border: '1px solid ' + palette.border, fontSize: '16px' },
+                  onChange: function(event) { setExcerptIndex(Number(event.target.value) - 1); }
+                }, lessonExcerpts.map(function(text, index) {
+                  var glyphs = typingPracticeGraphemes(text);
+                  return h('option', { value: String(index + 1), key: index, dir: 'auto' },
+                    (index + 1) + ' · ' + glyphs.slice(0, 55).join('') + (glyphs.length > 55 ? '…' : ''));
+                })) : null,
+                h('p', { id: 'tp-excerpt-preview', dir: 'auto', style: { overflowWrap: 'anywhere', lineHeight: '1.55', margin: '10px 0', fontSize: '15px' } }, lessonExcerpts[excerptPosition]),
+                h('button', {
+                  type: 'button', id: 'tp-use-excerpt',
+                  'aria-describedby': 'tp-excerpt-preview',
+                  style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px' }),
+                  onClick: function() {
+                    if (editingEntry || customTextDraft || !lessonExcerpts[excerptPosition]) return;
+                    setCustomTextDraft(lessonExcerpts[excerptPosition]);
+                    setCustomTextTouched(false);
+                    var editor = document.getElementById('tp-custom-text');
+                    if (editor) editor.focus();
                   }
-                }),
-                h('div', { id: 'tp-custom-label-count', style: { marginTop: '4px', fontSize: '12px', color: palette.textMute, textAlign: 'right', fontVariantNumeric: 'tabular-nums' } }, customLabelDraft.length + ' of 60 characters')
-              ),
+                }, __alloT('stem.typingpractice.custom_use', 'Use excerpt'))
+              ) : null,
 
               h('div', { style: { marginBottom: '12px' } },
                 h('label', {
                   htmlFor: 'tp-custom-text',
-                  style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
+                  style: { display: 'block', fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
                 }, __alloT('stem.typingpractice.practice_text', 'Practice text  '), h('span', { id: 'tp-custom-text-count', style: { fontSize: '12px', color: palette.textMute, fontWeight: 400 } },
-                  draftTrimmed.length + ' / 500 chars — minimum 5')),
+                  draftTrimmed.length + ' / 500')),
                 h('textarea', {
                   id: 'tp-custom-text',
                   dir: 'auto',
@@ -12415,9 +13260,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'aria-errormessage': showDraftError ? 'tp-custom-text-status' : undefined,
                   onChange: function(e) { setCustomTextDraft(e.target.value); },
                   onBlur: function() { setCustomTextTouched(true); },
-                  placeholder: __alloT('stem.typingpractice.type_or_paste_the_text_plain_letters_n', 'Type or paste the text. Plain letters, numbers, and common punctuation work best.'),
-                  maxLength: 500,
-                  rows: 5,
+                  rows: 4,
                   style: {
                     width: '100%',
                     padding: '10px 12px',
@@ -12425,7 +13268,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     background: palette.bg,
                     border: '1px solid ' + (showDraftError ? palette.danger : palette.border),
                     color: palette.text,
-                    fontSize: '13px',
+                    fontSize: '16px',
                     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
                     lineHeight: '1.5',
                     boxSizing: 'border-box',
@@ -12434,39 +13277,77 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               ),
 
+              h('div', { style: { marginBottom: '12px' } },
+                h('label', {
+                  htmlFor: 'tp-custom-label',
+                  style: { display: 'block', fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
+                }, __alloT('stem.typingpractice.label_optional', 'Label (optional)')),
+                h('input', {
+                  id: 'tp-custom-label',
+                  type: 'text',
+                  dir: 'auto',
+                  value: customLabelDraft,
+                  'aria-describedby': 'tp-custom-label-count',
+                  onChange: function(e) { setCustomLabelDraft(e.target.value); },
+                  maxLength: 60,
+                  style: {
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: '6px',
+                    background: palette.bg,
+                    border: '1px solid ' + palette.border,
+                    color: palette.text,
+                    fontSize: '16px',
+                    fontFamily: fontFamily,
+                    boxSizing: 'border-box'
+                  }
+                }),
+                h('div', { id: 'tp-custom-label-count', style: { marginTop: '4px', fontSize: '12px', color: palette.textMute, textAlign: 'right', fontVariantNumeric: 'tabular-nums' } }, customLabelDraft.length + ' / 60')
+              ),
+
               h('div', {
                 id: 'tp-custom-text-status',
-                role: showDraftError || atCapacity ? 'alert' : 'status',
+                role: 'status',
                 'aria-live': showDraftError || atCapacity ? 'polite' : 'off',
                 'aria-atomic': 'true',
                 style: {
                   marginBottom: '10px', fontSize: '0.75rem', lineHeight: '1.45',
-                  color: atCapacity ? palette.warn : (showDraftError ? palette.danger : (isValidDraft ? palette.success : palette.textMute)),
+                  color: showDraftError ? palette.danger : (isValidDraft && !atCapacity ? palette.success : palette.textDim),
                   fontWeight: (atCapacity || showDraftError) ? 700 : 500
                 }
               }, customDraftStatus),
 
               h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
                 h('button', {
-                  type: 'button',
+                  type: 'button', id: 'tp-custom-once',
+                  disabled: !isValidDraft,
+                  'aria-describedby': 'tp-custom-text-status',
+                  onClick: function() {
+                    if (isValidDraft) prepareOneTimeDrill(draftTrimmed, customLabelDraft.trim());
+                  },
+                  style: Object.assign({}, primaryBtnStyle(palette), {
+                    minHeight: '44px', opacity: isValidDraft ? 1 : 0.55, cursor: isValidDraft ? 'pointer' : 'not-allowed'
+                  })
+                }, __alloT('stem.typingpractice.custom_once', 'Practice once')),
+                h('button', {
+                  type: 'button', id: 'tp-custom-save',
                   disabled: !isValidDraft || atCapacity,
                   'aria-describedby': 'tp-custom-text-status',
                   onClick: function() {
                     setCustomTextTouched(true);
-                    var clean = (customTextDraft || '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
-                    if (clean.length < 5) return;
+                    if (!isValidDraft || atCapacity) return;
                     var entry = {
                       id: editingEntry ? editingEntry.id : 'cd' + Date.now(),
-                      text: clean,
+                      text: draftTrimmed,
                       label: (customLabelDraft || '').trim(),
                       savedAt: editingEntry ? editingEntry.savedAt : new Date().toISOString(),
                       updatedAt: new Date().toISOString()
                     };
-                    // Dedupe by text — replace any entry with identical text
-                    var filtered = library.filter(function(x) { return x.id !== entry.id && x.text !== entry.text; });
+                    // Editing a text can never remove another saved drill.
+                    var filtered = library.filter(function(x) { return x.id !== entry.id; });
                     var nextLib = [entry].concat(filtered).slice(0, MAX_CUSTOM_LIBRARY);
                     updMulti({
-                      customDrillLibrary: nextLib,
+                      customDrillLibrary: nextLib, customDrill: null,
                       activeCustomDrillId: entry.id,
                       view: 'drill-intro',
                       currentDrill: 'custom',
@@ -12478,12 +13359,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     setCustomTextTouched(false);
                     setAnnounceText((editingEntry ? 'Custom drill updated. ' : 'Custom drill saved. ') + 'Preparation screen opened.');
                   },
-                  style: Object.assign({}, primaryBtnStyle(palette), {
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
                     minHeight: '44px',
                     opacity: (isValidDraft && !atCapacity) ? 1 : 0.5,
                     cursor: (isValidDraft && !atCapacity) ? 'pointer' : 'not-allowed'
                   })
-                }, editingEntry ? 'Update and open' : __alloT('stem.typingpractice.save_drill', '💾 Save & drill')),
+                }, editingEntry ? __alloT('stem.typingpractice.custom_update', 'Update and open') : __alloT('stem.typingpractice.custom_save', 'Save and practice')),
 
                 (customTextDraft || customLabelDraft) ? h('button', {
                   type: 'button',
@@ -12500,7 +13381,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   },
                   style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px' })
                 }, __alloT('stem.typingpractice.clear_draft', 'Clear draft')) : null
-              )
+              ),
+              inWorkspace ? h('p', { style: { margin: '10px 0 0', color: palette.textMute, fontSize: '13px', lineHeight: '1.5' } },
+                __alloT('stem.typingpractice.custom_local', 'Saved texts stay in this workspace until reload. Use a full backup to keep them.')) : null
             )
           );
         }
@@ -12519,14 +13402,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var readinessBest = drill.isLesson ? (state.lessonBests[typingPracticeActiveLesson(state).id] || null)
             : isCheckIn ? null : ((state.personalBest || {})[drill.id] || null);
           var readinessWords = targetStr ? typingPracticeWordCount(targetStr, activeTargetLanguage) : 0;
-          var activeAccLabels = [];
-          if (acc.dyslexiaFont)  activeAccLabels.push('dyslexia font');
-          if (acc.largeKeys)     activeAccLabels.push('on-screen keyboard');
-          if (acc.highContrast)  activeAccLabels.push('high contrast');
-          if (acc.reducedMotion)  activeAccLabels.push('reduced motion');
-          if (acc.audioCues)     activeAccLabels.push('audio cues (' + (state.audioTheme || 'chime') + ')');
-          if (acc.errorTolerant) activeAccLabels.push('keep going after mistakes');
-          if (acc.paceTargetWpm) activeAccLabels.push('pace target ' + acc.paceTargetWpm + ' WPM');
+          // List only supports without a matching control in the quick set.
+          var activeAccLabels = ['largeKeys', 'readingRuler', 'errorTolerant', 'switchScanning', 'eyesFreeSpeech']
+            .filter(function(key) { return supportOn(acc, key); }).map(supportTitle);
+          if (acc.paceTargetWpm) activeAccLabels.push(String(__alloT('stem.typingpractice.support_pace_set', 'Pace goal of {rate} WPM')).replace('{rate}', acc.paceTargetWpm));
 
           var startNow = function() {
             beginPreparedDrill({ view: 'drill' });
@@ -12545,7 +13424,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return h('section', {
             'aria-labelledby': 'tp-drill-intro-title',
             style: {
-              padding: '20px',
+              padding: 'clamp(8px, 2.5vw, 18px)',
               maxWidth: '760px',
               margin: '0 auto',
               color: palette.text,
@@ -12575,36 +13454,33 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', {
               style: {
                 marginTop: '14px',
-                padding: '28px 24px',
+                padding: 'clamp(12px, 3vw, 24px)',
                 background: palette.surface,
                 borderRadius: '14px',
                 border: '1px solid ' + palette.border,
                 textAlign: 'center'
               }
             },
-              // Centered circular accent badge for the drill icon — same
-              // vocabulary as drill cards, pack cards, milestone rows,
-              // drill-of-the-day, and quick-resume. 64px (largest in the
-              // tool) so it anchors this 'ready to type' moment as the
-              // visual focal point. Soft accent fill + 2px solid ring.
-              h('div', {
-                'aria-hidden': 'true',
-                style: {
-                  width: '64px', height: '64px', borderRadius: '50%',
-                  background: palette.accent + '1a',
-                  border: '2px solid ' + palette.accent,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: '34px', lineHeight: 1,
-                  margin: '0 auto 14px',
-                  boxShadow: '0 4px 16px rgba(0,0,0,0.10)'
-                }
-              }, drill.icon),
-              h('h2', {
-                id: 'tp-drill-intro-title',
-                style: { margin: '0 0 6px 0', color: palette.text, fontSize: '22px', fontWeight: 700 }
-              }, drill.name),
-              h('p', { style: { margin: '0 0 20px 0', fontSize: '12px', color: palette.textMute, lineHeight: '1.5' } }, drill.description),
-
+              h('h2', { id: 'tp-drill-intro-title', style: { margin: '0 0 8px', color: palette.text, fontSize: '24px', overflowWrap: 'anywhere' } },
+                drill.isLesson ? typingPracticeLessonName(typingPracticeActiveLesson(state)) :
+                drill.id === 'focus-errors' && state.focusPinKey
+                  ? __alloT('stem.typingpractice.review_one', 'Practice {key}').replace('{key}', function() { return state.focusPinKey.toUpperCase().split('').join(', '); })
+                  : drill.id === 'custom' && activeEntry && openAssignmentRef.current && activeEntry.text === openAssignmentRef.current.text
+                    ? linkedPracticeName(openAssignmentRef.current)
+                  : drill.id === 'custom' && activeEntry && activeEntry.label ? activeEntry.label : drill.name),
+              !isCheckIn ? h('p', { style: { margin: '0 0 14px', fontSize: '14px', color: palette.textDim, lineHeight: '1.5' } },
+                drill.isLesson ? typingPracticeLessonIntro(typingPracticeActiveLesson(state)) : drill.isTimedTest
+                  ? Math.round(timedTestLimitSec / 60) + ' min · ' + __alloT('stem.typingpractice.timer_starts', 'Timing begins with the first key.')
+                  : drill.id === 'focus-errors' && state.focusPinKey
+                    ? __alloT('stem.typingpractice.review_intro', 'Look for the highlighted keys. Take your time.')
+                    : drill.id === 'custom' ? (acc.dictationMode && !voiceIssue
+                    ? __alloT('stem.typingpractice.custom_listen', 'Listen for each word. You can show the letters at any time.')
+                    : __alloT('stem.typingpractice.custom_instruction', 'Type the text as it appears. Take your time.'))
+                  : drill.description) : null,
+              !isCheckIn && preview && (!acc.dictationMode || voiceIssue) ? h('div', { dir: 'auto', lang: activeTargetLanguage,
+                style: { fontSize: '19px', letterSpacing: '0.04em', fontFamily: 'ui-monospace, monospace', padding: '10px 14px',
+                  overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', color: palette.text, background: palette.bg, borderRadius: '10px', marginBottom: '15px' } },
+                targetChars.slice(0, 38).join('') + (targetLength > 38 ? '…' : '')) : null,
               // Check-ins: what this run is and how it is scored.
               isCheckIn ? (function() {
                 var placementStep = (state.placementRun && state.placementRun.step) || 0;
@@ -12628,7 +13504,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     drill.isProbe ? [
                       h('li', { key: 'b1' }, __alloT('stem.typingpractice.benchmark_rule_full', 'Type the whole passage once. There is no time limit, so go at a steady pace that feels comfortable.')),
                       h('li', { key: 'b2' }, __alloT('stem.typingpractice.benchmark_rule_hidden', 'Speed and accuracy stay hidden until the end.')),
-                      h('li', { key: 'b3' }, __alloT('stem.typingpractice.benchmark_rule_input', 'Only typed keys count. Pasted or dictated text is saved as practice, not as a check.')),
+                      h('li', { key: 'b3' }, __alloT('stem.typingpractice.benchmark_rule_input', 'Paste, speech input and text inserted in batches count as practice only.')),
                       h('li', { key: 'b4' }, __alloT('stem.typingpractice.benchmark_rule_net', 'Net WPM is your speed minus any wrong keys left in at the end, per minute.')),
                       probeInfo ? h('li', { key: 'b5' }, String(__alloT('stem.typingpractice.benchmark_form_label', 'Passage {form}, {band}.')).replace('{form}', probeInfo.id).replace('{band}', typingPracticeProbeBandLabel(probeInfo.band))) : null
                     ] : [
@@ -12640,6 +13516,148 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 );
               })() : null,
 
+              // Action row — Start (primary) + Listen (TTS) if available
+              h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' } },
+                h('button', {
+                  type: 'button',
+                  onClick: startNow,
+                  style: Object.assign({}, primaryBtnStyle(palette), {
+                    padding: '14px 32px',
+                    fontSize: '16px'
+                  })
+                }, (function() {
+                    // Theme-voiced Start button label. Kept short enough that
+                    // layout doesn't shift between themes.
+                    var tm = state.theme || 'default';
+                    if (tm === 'cyberpunk') return '▶ ENGAGE';
+                    if (tm === 'steampunk') return '⚙ Begin';
+                    if (tm === 'kawaii')    return '✨ Let\'s go!';
+                    if (tm === 'oceanic')   return '🌊 Dive in';
+                    if (tm === 'neutral')   return '▶ Start';
+                    return __alloT('stem.typingpractice.start_drill', '▶ Start drill');
+                  })()),
+
+                // "Listen first" — for students who benefit from hearing the
+                // text before seeing/typing it. Uses ctx.callTTS if the hub
+                // provides it; silently absent if not.
+                (!voiceBlock && preview) ? h('button', {
+                  type: 'button',
+                  onClick: function() {
+                    var reportTtsFailure = function(error) {
+                      if (error) console.warn('[TypingPractice] TTS failed.');
+                      addToast(__alloT('stem.typingpractice.preview_speech_fallback', 'You can review the passage on screen.'));
+                      setAnnounceText(__alloTPT('stem.typingpractice.sr_read_aloud_failed_the_passage_remains_available_o', 'Read aloud failed. The passage remains available on screen.'));
+                    };
+                    if (typingPracticeSpeechBlocked()) return;
+                    cancelBrowserSpeech();
+                    wordVoiceRef.current.owned = true;
+                    var previewRequest = wordVoiceRef.current.id;
+                    try {
+                      var ttsRequest = ctx.callTTS(targetStr, null, 1.0, { force: true, language: activeTargetLanguage, preferLocalNeural: true, allowLocalNeuralLoad: true });
+                      addToast(__alloTPT('stem.typingpractice.sr_reading_the_passage_aloud', 'Reading the passage aloud.'));
+                      setAnnounceText(__alloTPT('stem.typingpractice.sr_reading_the_passage_aloud', 'Reading the passage aloud.'));
+                      Promise.resolve(ttsRequest).then(function(value) {
+                        if (!value && wordVoiceRef.current.id === previewRequest) reportTtsFailure();
+                      }, function() {
+                        if (wordVoiceRef.current.id === previewRequest) reportTtsFailure();
+                      });
+                    } catch (e) {
+                      reportTtsFailure(e);
+                    }
+                  },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    padding: '14px 20px',
+                    fontSize: '14px'
+                  })
+                }, __alloT('stem.typingpractice.listen_first', '🔊 Listen first')) : null
+              ),
+
+              h('details', { style: { marginTop: '10px', textAlign: 'left' } },
+                h('summary', { style: { minHeight: '44px', cursor: 'pointer', fontWeight: 700, color: palette.accent, fontSize: '14px', padding: '12px 0' } }, __alloT('stem.typingpractice.home_supports', 'Supports')),
+              // Pre-drill quick-toggles: high-frequency accommodations as
+              // compact chips so clinicians / students can adjust without
+              // round-tripping through the Accommodations page. Tapping a chip
+              // toggles the underlying setting immediately. Header label is
+              // theme-voiced; `onAccent` so Kawaii light theme stays legible.
+              h('div', {
+                role: 'group',
+                'aria-labelledby': 'tp-quick-adjust-title',
+                style: {
+                  marginBottom: '14px',
+                  padding: '10px 12px',
+                  background: palette.bg,
+                  border: '1px solid ' + palette.border,
+                  borderRadius: '8px'
+                }
+              },
+                h('div', { id: 'tp-quick-adjust-title', style: { fontSize: '12px', color: palette.textMute, marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, textAlign: 'left' } },
+                  __alloT('stem.typingpractice.home_supports', 'Supports')),
+                h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' } },
+                  ['dyslexiaFont', 'showKeyboard', 'highContrast', 'reducedMotion', 'audioCues', 'predictiveAssist'].map(function(key) {
+                    var isOn = supportOn(acc, key);
+                    var label = supportTitle(key);
+                    return h('button', {
+                      type: 'button',
+                      key: 'qt-' + key,
+                      'aria-pressed': isOn ? 'true' : 'false',
+                      onClick: function() {
+                        upd('accommodations', changedSupport(acc, key));
+                        announceSupport(label, !isOn);
+                      },
+                      style: {
+                        minHeight: '44px',
+                        padding: '8px 12px',
+                        borderRadius: '999px',
+                        border: '1px solid ' + (isOn ? palette.accent : palette.border),
+                        background: isOn ? palette.accent : 'transparent',
+                        color: isOn ? (palette.onAccent || '#0f172a') : palette.textDim,
+                        fontSize: '0.75rem',
+                        fontWeight: isOn ? 700 : 500,
+                        cursor: 'pointer',
+                        fontFamily: 'inherit'
+                      }
+                    }, h('span', { 'aria-hidden': 'true' }, isOn ? '✓ ' : '○ '), label);
+                  })
+                )
+              ),
+              activeAccLabels.length > 0 ? h('div', {
+                style: { color: palette.textDim, fontSize: '0.875rem', marginBottom: '14px', lineHeight: 1.5 }
+              }, activeAccLabels.join(' · ')) : null
+              ),
+              // Warmup checkbox — "this one doesn't count". Not offered for check-ins.
+              isCheckIn ? null : h('label', {
+                htmlFor: 'tp-warmup',
+                style: {
+                  display: 'flex',
+                  gap: '8px',
+                  alignItems: 'center',
+                  minHeight: '44px',
+                  marginBottom: '16px',
+                  fontSize: '12px',
+                  color: palette.textDim,
+                  cursor: 'pointer',
+                  userSelect: 'none'
+                }
+              },
+                h('input', {
+                  id: 'tp-warmup',
+                  type: 'checkbox',
+                  checked: isWarmup,
+                  onChange: function(e) {
+                    var nextWarmup = e.target.checked;
+                    setIsWarmup(nextWarmup);
+                    setAnnounceText(nextWarmup ? 'Warmup mode on. This session will not be saved.' : 'Warmup mode off. This session will count when completed.');
+                  },
+                  style: { cursor: 'pointer', width: '24px', height: '24px', flexShrink: 0 }
+                }),
+                h('span', null,
+                  h('strong', null, __alloT('stem.typingpractice.warmup_mode', '🤸 Warmup mode')),
+                  __alloT('stem.typingpractice.this_session_won_t_be_saved_no_pressur', ' — this session won\'t be saved. No pressure, no record.')
+                )
+              ),
+
+              h('details', { style: { textAlign: 'left', borderTop: '1px solid ' + palette.border } },
+                h('summary', { style: { minHeight: '44px', cursor: 'pointer', fontWeight: 700, color: palette.accent, fontSize: '14px', padding: '12px 0' } }, __alloT('stem.typingpractice.home_prepare', 'Show me how')),
               // Lesson path: which new keys, which finger, one sentence of
               // guidance, and the keys lit up on the on-screen keyboard.
               drill.isLesson ? (function() {
@@ -12670,7 +13688,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   })) : null,
                   h('p', { style: { margin: '0 0 6px', fontSize: '14px', color: palette.text, lineHeight: '1.5' } }, typingPracticeLessonIntro(lesson)),
                   h('p', { style: { margin: 0, fontSize: '12px', color: palette.textMute, lineHeight: '1.5' } },
-                    __alloT('stem.typingpractice.lesson_steps_note', 'The practice moves from the new keys, to key pairs, to real words, to a short sentence. It only uses keys you have met. Take your time.')),
+                    __alloT('stem.typingpractice.lesson_pattern_note', 'Take your time. A dot stands for a space.')),
                   lesson.index === 0 ? renderTypingPracticePostureCard(state.keyboardLayout, null, palette) : null,
                   lesson.index === 0 ? (function() {
                     var bumps = (typingPracticeKeyboardLayout(state.keyboardLayout).bumps || ['f', 'j']).slice(0, 2);
@@ -12711,7 +13729,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       )
                     );
                   })() : null,
-                  lesson.newKeys.length && acc.showKeyboard !== false
+                  lesson.newKeys.length && supportOn(acc, 'showKeyboard')
                     ? renderOnScreenKeyboard(null, palette, false, state.keyboardLayout, lesson.newKeys, { showHandGuide: acc.showHandGuide !== false })
                     : null
                 );
@@ -12767,23 +13785,41 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('p', { style: { margin: 0, fontSize: '12px', color: palette.textMute, lineHeight: '1.5' } },
                     __alloT('stem.typingpractice.one_hand_track_note', 'The track teaches every key with one hand. Your hand rests near the middle of the keyboard and reaches out to the sides. A stage counts as done at 90% accuracy. Sticky Shift (in Settings) makes capitals a single press.')),
                   renderTypingPracticePostureCard(state.keyboardLayout, hand, palette),
-                  stage && stage.newKeys.length && acc.showKeyboard !== false
+                  stage && stage.newKeys.length && supportOn(acc, 'showKeyboard')
                     ? renderOnScreenKeyboard(null, palette, false, state.keyboardLayout, stage.newKeys, { hand: hand })
                     : null
                 );
               })() : null,
 
-              // Focused Practice: say which keys it is built around and why.
+              // Focused Practice: say which keys it is built around, why, and offer an alternative.
               drill.id === 'focus-errors' ? (function() {
                 var plan = typingPracticeFocusPractice(state, state.drillRunId, acc.sampleLength);
                 var keysShown = plan.focusKeys.map(function(k) { return /^[A-Z]$/.test(k) ? 'Shift+' + k : k.toUpperCase(); }).join(', ');
-                var why = plan.reason === 'pinned-key' ? __alloT('stem.typingpractice.focus_reason_pinned', 'Targeted single-key fluency warmup built around:')
+                var bigramsShown = (plan.focusBigrams || []).map(function(bg) { return bg.charAt(0).toUpperCase() + ' → ' + bg.charAt(1).toUpperCase(); }).join(', ');
+                var detailTarget = plan.reason === 'slow-bigrams' && bigramsShown ? bigramsShown : keysShown;
+                var why = plan.reason === 'pinned-key' ? __alloT('stem.typingpractice.review_focus', 'Keys to practice') + ' ·'
                   : plan.reason === 'weak-keys' ? __alloT('stem.typingpractice.focus_reason_weak', 'Built around keys you are still learning, from your recent sessions:')
+                  : plan.reason === 'slow-keys' ? __alloT('stem.typingpractice.focus_reason_slow', 'Built around keys where you paused longest in recent sessions:')
+                  : plan.reason === 'slow-bigrams' ? __alloT('stem.typingpractice.focus_reason_bigrams', 'Built around letter transitions that took extra time recently:')
                   : plan.reason === 'review' ? __alloT('stem.typingpractice.focus_reason_review', 'A short spaced review of keys you learned earlier:')
                   : plan.reason === 'past-errors' ? __alloT('stem.typingpractice.focus_reason_past', 'Built around keys you missed before:')
                   : __alloT('stem.typingpractice.focus_reason_general', 'General practice with the keys you have met. It will adapt after a few sessions.');
-                return h('p', { style: { margin: '0 0 18px', fontSize: '14px', color: palette.text, lineHeight: '1.5', textAlign: 'left' } },
-                  why + (keysShown ? ' ' + keysShown + '.' : ''));
+                return h('div', {
+                  'data-tp-why-practice': 'true',
+                  style: { margin: '0 0 18px', padding: '12px 14px', background: palette.bg, border: '1px solid ' + palette.border, borderLeft: '3px solid ' + palette.accent, borderRadius: '8px', textAlign: 'left' }
+                },
+                  h('div', { style: { fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: palette.accent, marginBottom: '4px' } },
+                    __alloT('stem.typingpractice.why_this_practice', 'Why this practice?')),
+                  h('p', { style: { margin: 0, fontSize: '14px', color: palette.text, lineHeight: '1.5' } },
+                    why + (detailTarget ? ' ' + detailTarget + '.' : '')),
+                  plan.hasContrastStage ? h('p', { style: { margin: '6px 0 0', fontSize: '13px', color: palette.textDim, lineHeight: '1.45' } },
+                    __alloT('stem.typingpractice.focus_transfer_note', 'Starts with a short contrast warm-up, then moves into real words using those keys.')) : null,
+                  h('button', {
+                    type: 'button',
+                    onClick: function() { setZenExpanded(true); updMulti({ view: 'menu', currentDrill: null }); },
+                    style: { marginTop: '8px', padding: '6px 10px', fontSize: '12px', fontWeight: 600, background: 'transparent', color: palette.accent, border: '1px solid ' + palette.border, borderRadius: '6px', cursor: 'pointer' }
+                  }, __alloT('stem.typingpractice.choose_another_activity', 'Choose another activity'))
+                );
               })() : null,
 
               h('h3', {
@@ -12859,6 +13895,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var isPassage = drill.id === 'passage';
                 var isCustom  = drill.id === 'custom';
                 if (!isPassage && !isCustom) return null;
+                if (isCustom && activeEntry === oneTimeCustomRef.current) return null;
                 if (!tpImageAiOn) return null;
                 var accKey = isPassage ? 'storyModeImage' : 'promptModeImage';
                 var hintKey = isPassage ? 'story' : 'prompt';
@@ -12996,71 +14033,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               ),
 
-              // Pre-drill quick-toggles: high-frequency accommodations as
-              // compact chips so clinicians / students can adjust without
-              // round-tripping through the Accommodations page. Tapping a chip
-              // toggles the underlying setting immediately. Header label is
-              // theme-voiced; `onAccent` so Kawaii light theme stays legible.
-              h('div', {
-                role: 'group',
-                'aria-labelledby': 'tp-quick-adjust-title',
-                style: {
-                  marginBottom: '14px',
-                  padding: '10px 12px',
-                  background: palette.bg,
-                  border: '1px solid ' + palette.border,
-                  borderRadius: '8px'
-                }
-              },
-                h('div', { id: 'tp-quick-adjust-title', style: { fontSize: '12px', color: palette.textMute, marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, textAlign: 'left' } },
-                  (function() {
-                    var tm = state.theme || 'default';
-                    if (tm === 'steampunk') return '⚙ Workshop controls';
-                    if (tm === 'cyberpunk') return '[QUICK CONFIG]';
-                    if (tm === 'kawaii')    return '💕 Quick adjust';
-                    if (tm === 'oceanic')   return '🌊 Quick trim';
-                    if (tm === 'neutral')   return 'Quick adjust';
-                    return 'Quick adjust';
-                  })()),
-                h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' } },
-                  [
-                    { key: 'dyslexiaFont',  spoken: 'Dyslexia-friendly font', label: __alloT('stem.typingpractice.font', '🔤 Font') },
-                    { key: 'largeKeys',     spoken: 'On-screen keyboard', label: __alloT('stem.typingpractice.keyboard', '⌨️ Keyboard') },
-                    { key: 'highContrast',  spoken: 'High contrast', label: __alloT('stem.typingpractice.contrast', '🌓 Contrast') },
-                    { key: 'reducedMotion', spoken: 'Reduce motion', label: __alloT('stem.typingpractice.reduce_motion', '⏸ Motion') },
-                    { key: 'audioCues',     spoken: 'Audio cues', label: __alloT('stem.typingpractice.audio', '🔔 Audio') },
-                    { key: 'predictiveAssist', spoken: 'Predictive assist', label: __alloT('stem.typingpractice.predict', '🪄 Predict') }
-                  ].map(function(opt) {
-                    var isOn = !!acc[opt.key];
-                    return h('button', {
-                      type: 'button',
-                      key: 'qt-' + opt.key,
-                      'aria-label': opt.spoken,
-                      'aria-pressed': isOn ? 'true' : 'false',
-                      onClick: function() {
-                        var nextOn = !acc[opt.key];
-                        var newAcc = Object.assign({}, acc);
-                        newAcc[opt.key] = nextOn;
-                        upd('accommodations', newAcc);
-                        setAnnounceText(opt.spoken + (nextOn ? ' on.' : ' off.'));
-                      },
-                      style: {
-                        minHeight: '44px',
-                        padding: '8px 12px',
-                        borderRadius: '999px',
-                        border: '1px solid ' + (isOn ? palette.accent : palette.border),
-                        background: isOn ? palette.accent : 'transparent',
-                        color: isOn ? (palette.onAccent || '#0f172a') : palette.textDim,
-                        fontSize: '0.75rem',
-                        fontWeight: isOn ? 700 : 500,
-                        cursor: 'pointer',
-                        fontFamily: 'inherit'
-                      }
-                    }, opt.label);
-                  })
-                )
-              ),
-
               // Gentle warmup suggestion — only if the student hasn't
               // practiced in ≥3 days AND isn't already in warmup mode. Motor-
               // planning research: the first session back after a break
@@ -13098,130 +14070,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, body);
               })(),
 
-              // Warmup checkbox — "this one doesn't count". Not offered for check-ins.
-              isCheckIn ? null : h('label', {
-                htmlFor: 'tp-warmup',
-                style: {
-                  display: 'flex',
-                  gap: '8px',
-                  alignItems: 'center',
-                  minHeight: '44px',
-                  marginBottom: '16px',
-                  fontSize: '12px',
-                  color: palette.textDim,
-                  cursor: 'pointer',
-                  userSelect: 'none'
-                }
-              },
-                h('input', {
-                  id: 'tp-warmup',
-                  type: 'checkbox',
-                  checked: isWarmup,
-                  onChange: function(e) {
-                    var nextWarmup = e.target.checked;
-                    setIsWarmup(nextWarmup);
-                    setAnnounceText(nextWarmup ? 'Warmup mode on. This session will not be saved.' : 'Warmup mode off. This session will be saved when completed.');
-                  },
-                  style: { cursor: 'pointer', width: '24px', height: '24px', flexShrink: 0 }
-                }),
-                h('span', null,
-                  h('strong', null, __alloT('stem.typingpractice.warmup_mode', '🤸 Warmup mode')),
-                  __alloT('stem.typingpractice.this_session_won_t_be_saved_no_pressur', ' — this session won\'t be saved. No pressure, no record.')
-                )
               ),
-
-              // Active accommodations chip row (readonly summary) — theme-voiced
-              activeAccLabels.length > 0 ? h('div', {
-                style: {
-                  fontSize: '0.75rem',
-                  color: palette.textMute,
-                  marginBottom: '18px',
-                  lineHeight: '1.6'
-                }
-              }, (function() {
-                var tm = state.theme || 'default';
-                if (tm === 'steampunk') return '⚙ Instruments engaged: ' + activeAccLabels.join(' · ');
-                if (tm === 'cyberpunk') return '[LOADOUT] ' + activeAccLabels.join(' :: ');
-                if (tm === 'kawaii')    return '🏅 Helpful friends on: ' + activeAccLabels.join(' · ') + ' 💕';
-                if (tm === 'oceanic')   return '🌊 Currents engaged: ' + activeAccLabels.join(' · ');
-                if (tm === 'neutral')   return 'Active: ' + activeAccLabels.join(', ');
-                return '🏅 On: ' + activeAccLabels.join(' · ');
-              })()) : h('div', {
-                style: {
-                  fontSize: '0.75rem',
-                  color: palette.textMute,
-                  marginBottom: '18px',
-                  fontStyle: 'italic'
-                }
-              }, (function() {
-                var tm = state.theme || 'default';
-                if (tm === 'steampunk') return 'Additional workshop instruments await in Accommodations.';
-                if (tm === 'cyberpunk') return '[INFO] extended mods available via Accommodations menu';
-                if (tm === 'kawaii')    return '✨ Need more support? Peek at Accommodations from the menu! 💕';
-                if (tm === 'oceanic')   return '🌊 Other currents available in Accommodations.';
-                if (tm === 'neutral')   return 'More supports available in Accommodations.';
-                return 'Tip: Visit Accommodations from the menu for more advanced supports.';
-              })()),
-
-              // Action row — Start (primary) + Listen (TTS) if available
-              h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' } },
-                h('button', {
-                  type: 'button',
-                  onClick: startNow,
-                  style: Object.assign({}, primaryBtnStyle(palette), {
-                    padding: '14px 32px',
-                    fontSize: '16px'
-                  })
-                }, (function() {
-                    // Theme-voiced Start button label. Kept short enough that
-                    // layout doesn't shift between themes.
-                    var tm = state.theme || 'default';
-                    if (tm === 'cyberpunk') return '▶ ENGAGE';
-                    if (tm === 'steampunk') return '⚙ Begin';
-                    if (tm === 'kawaii')    return '✨ Let\'s go!';
-                    if (tm === 'oceanic')   return '🌊 Dive in';
-                    if (tm === 'neutral')   return '▶ Start';
-                    return __alloT('stem.typingpractice.start_drill', '▶ Start drill');
-                  })()),
-
-                // "Listen first" — for students who benefit from hearing the
-                // text before seeing/typing it. Uses ctx.callTTS if the hub
-                // provides it; silently absent if not.
-                (ctx.callTTS && preview) ? h('button', {
-                  type: 'button',
-                  onClick: function() {
-                    var reportTtsFailure = function(error) {
-                      console.warn('[TypingPractice] TTS failed:', error);
-                      addToast('Read aloud was unavailable. You can still review the passage visually.');
-                      setAnnounceText(__alloTPT('stem.typingpractice.sr_read_aloud_failed_the_passage_remains_available_o', 'Read aloud failed. The passage remains available on screen.'));
-                    };
-                    if (_tpIsGlobalMuted() || (typeof window !== 'undefined' && window._alloQrBlocked === true)) return;
-                    try {
-                      var ttsRequest = ctx.callTTS(targetStr, null, 1.0, { force: true, language: activeTargetLanguage, preferLocalNeural: true, allowLocalNeuralLoad: true });
-                      addToast('🔊 Reading the passage aloud…');
-                      setAnnounceText(__alloTPT('stem.typingpractice.sr_reading_the_passage_aloud', 'Reading the passage aloud.'));
-                      if (ttsRequest && typeof ttsRequest.catch === 'function') ttsRequest.catch(reportTtsFailure);
-                    } catch (e) {
-                      reportTtsFailure(e);
-                    }
-                  },
-                  style: Object.assign({}, secondaryBtnStyle(palette), {
-                    padding: '14px 20px',
-                    fontSize: '14px'
-                  })
-                }, __alloT('stem.typingpractice.listen_first', '🔊 Listen first')) : null
-              ),
-
               h('div', {
                 style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '14px' }
-              }, 'Start is focused automatically; press Enter or Space to begin. Press Esc to return to the menu.')
+              }, (acc.switchScanning || acc.eyesFreeSpeech) ? null : __alloT('stem.typingpractice.intro_key_hint', 'Press Enter or Space to begin. Esc returns to the menu.'))
             )
           );
         }
 
         // ── Reset warmup flag when entering a new drill-intro (not on retries) ──
         useEffect(function() {
-          if (state.view === 'drill-intro') setIsWarmup(false);
+          if (state.view === 'drill-intro' || state.view === 'menu') setIsWarmup(false);
+          if (state.view === 'drill' || state.view === 'summary') setZenExpanded(false);
         // eslint-disable-next-line
         }, [state.view, state.currentDrill, state.drillRunId]);
 
@@ -13234,7 +14094,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
           var bumps = (typingPracticeKeyboardLayout(state.keyboardLayout).bumps || ['f', 'j']).map(function(b) { return String(b).toLowerCase(); });
           var handler = function(e) {
-            if (e.isComposing || e.keyCode === 229) return;
+            if (e.defaultPrevented || e.repeat || e.isComposing || e.keyCode === 229 || !typingPracticeTargetInTool(e.target)) return;
             var kLow = typeof e.key === 'string' ? e.key.toLowerCase() : '';
             if (kLow && bumps.indexOf(kLow) !== -1 && !e.ctrlKey && !e.metaKey && !e.altKey && !typingPracticeIsInteractiveTarget(e.target)) {
               setHomeCheckHits(function(prev) {
@@ -13252,6 +14112,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Let buttons, toggles, links, and form fields handle their own
               // activation. The page-level shortcut is only for quiet space.
               if (typingPracticeIsInteractiveTarget(e.target)) return;
+              if (state.accommodations.switchScanning || state.accommodations.eyesFreeSpeech || e.shiftKey) return;
               if (e.ctrlKey || e.metaKey || e.altKey || !typingPracticeTargetInTool(e.target)) return;
               e.preventDefault();
               beginPreparedDrill({ view: 'drill' });
@@ -13263,7 +14124,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           window.addEventListener('keydown', handler);
           return function() { window.removeEventListener('keydown', handler); };
         // eslint-disable-next-line
-        }, [state.view, state.currentDrill, state.drillRunId, state.interruptedDrill, state.keyboardLayout, isWarmup]);
+        }, [state.view, state.currentDrill, state.drillRunId, state.interruptedDrill, state.keyboardLayout, isWarmup, state.accommodations.switchScanning, state.accommodations.eyesFreeSpeech]);
 
         // ═════════════════════════════════════════════════════
         // AI PASSAGE GENERATION — uses ctx.callGemini with jsonMode=FALSE
@@ -13985,7 +14846,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       }, 'Browse & practice ' + pack.passages.length + ' passages'),
                       h('div', {
                         role: 'list',
-                        'aria-label': pack.label + ' passages',
+                        'aria-label': __alloTPT('stem.typingpractice.a11y_pack_passages', '{pack} passages').replace('{pack}', function() { return pack.label; }),
                         style: { display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '6px' }
                       },
                         pack.passages.map(function(p, pIdx) {
@@ -14009,7 +14870,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             ),
                             h('button', {
                               type: 'button',
-                              'aria-label': 'Practice ' + p.topic + ' (Grade ' + p.gradeLevel + ')',
+                              'aria-label': __alloTPT('stem.typingpractice.a11y_practice_topic_grade', 'Practice {topic} (Grade {grade})').replace('{topic}', function() { return p.topic; }).replace('{grade}', function() { return String(p.gradeLevel); }),
                               onClick: function() {
                                 var directPassage = {
                                   id: 'curated-' + pack.id + '-' + pIdx,
@@ -14359,12 +15220,39 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         // ═════════════════════════════════════════════════════
         // VIEW: DRILL — real typing surface with keystroke capture
         // ═════════════════════════════════════════════════════
+        function voiceHelp(inDrill, currentWord) {
+          if (!voiceIssue) return null;
+          var enable = voiceIssue === 'off' && typeof ctx.enableTypingVoice === 'function';
+          var retry = voiceIssue === 'retry' && currentWord && currentWord.word;
+          var reason = voiceIssue === 'quiet' ? __alloT('stem.typingpractice.voice_quiet', 'Screen reader mode keeps the voice quiet.')
+            : voiceIssue === 'muted' ? __alloT('stem.typingpractice.voice_muted', 'Audio is muted.')
+            : voiceIssue === 'off' ? __alloT('stem.typingpractice.voice_off', 'Voice is off.')
+            : voiceIssue === 'retry' ? __alloT('stem.typingpractice.voice_failed', 'You can type without sound.')
+            : __alloT('stem.typingpractice.voice_missing', 'Voice is unavailable on this device.');
+          return h('div', {
+            'data-tp-voice-recovery': voiceIssue,
+            style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px',
+              margin: '6px 0 10px', padding: '8px 12px', borderRadius: '10px', background: palette.surface,
+              color: palette.text, fontSize: '0.94rem', lineHeight: 1.45, border: '1px solid ' + palette.border }
+          },
+            h('span', { role: 'status', style: { flex: '1 1 190px' } }, voiceIssue === 'retry' ? reason : reason + ' ' + (inDrill
+              ? __alloT('stem.typingpractice.voice_continue', 'Follow the letters to keep typing.')
+              : __alloT('stem.typingpractice.voice_keep', 'Without voice, the letters stay visible.'))),
+            enable || retry ? h('button', {
+              type: 'button',
+              onClick: function() {
+                if (enable) ctx.enableTypingVoice();
+                else speakDictationWord(currentWord.word);
+                var next = inDrill ? captureRef.current : document.getElementById('tp-s-reading');
+                if (next) next.focus({ preventScroll: true });
+              },
+              style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', padding: '8px 12px' })
+            }, enable ? __alloT('stem.typingpractice.voice_enable', 'Turn on voice') : __alloT('stem.typingpractice.voice_retry', 'Try voice again')) : null
+          );
+        }
+
         function renderDrill() {
           var drill = activeDrill || DRILLS['home-row'];
-          var stuckKeyExpected = targetStr && typedLength < targetLength ? targetChars[typedLength] : '';
-          var stuckKeyCount = stuckKeyExpected && stuckKeyExpected !== ' '
-            ? (errorChars[stuckKeyExpected.toLowerCase()] || 0)
-            : 0;
           var stuckKeyMeta = stuckKeyExpected ? findKeyMeta(stuckKeyExpected, state.keyboardLayout, drill.oneHanded ? { hand: drill.oneHanded } : null) : null;
           var showStuckKeySupport = !state.accommodations.largeKeys &&
             !state.accommodations.showKeyboard &&
@@ -14385,8 +15273,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var minutes = Math.max(activeMs / 60000, 1 / 60);
           var liveWpm = (startTime && typedLength > 0 && activeMs > 0) ? Math.round((typedLength / 5) / minutes) : 0;
           var liveMetric = typingPracticeComputeMetric(typedLength, activeMs, activeTargetLanguage, targetStr);
-          var liveAcc = typingPracticeAccuracy(typingPracticeAttemptCount(inputMethodGraphemeCountsRef.current), errorCount);
+          var liveAttempts = typingPracticeAttemptCount(inputMethodGraphemeCountsRef.current);
+          var liveAcc = typingPracticeAccuracy(liveAttempts, errorCount);
           var liveSec = Math.round(activeMs / 1000);
+          // A speed from the first key is unstable. Wait for a word's worth
+          // of progress and a few active seconds. A finished run always reports.
+          var showLiveRate = !hideLiveSpeed && typedLength >= 5 && activeMs >= 3000;
 
           // ── Predictive-assist: how many upcoming chars to highlight ──
           // Fades as accuracy climbs: 3 by default, 2 at >=85%, 1 at >=92%, 0 at >=96%.
@@ -14399,12 +15291,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             else                  predictiveCount = 3;
           }
 
-          var dictationActive = !!(state.accommodations.dictationMode && !drill.isProbe && !drill.isPlacement);
-          var dictationWordRange = dictationActive ? getDictationWordRange(targetStr, typedLength) : null;
-          var dictationAutoReveal = !!(dictationActive && (dictationPeek || stuckKeyCount >= 2));
+          var dictationActive = !!(state.accommodations.dictationMode && wordAudioEligible && !voiceIssue);
+          var wordGap = !!(dictationActive && dictationWordRange && dictationWordRange.gap);
+          var dictationAutoReveal = !!(dictationActive && !wordGap && dictationSpellingShown);
+          var maskSpelling = dictationActive && !wordGap && !dictationAutoReveal;
           var ghostTargetWpm = Number(state.accommodations.paceTargetWpm) || Number(state.iepGoal && state.iepGoal.targetWpm) || 0;
           var ghostIdx = -1;
-          if (state.accommodations.ghostPacer && ghostTargetWpm >= 5 && startTime && !paused && !drillComplete && !state.accommodations.assessmentMode && ghostTick >= 0) {
+          if (state.accommodations.ghostPacer && ghostTargetWpm >= 5 && startTime && !paused && !drillComplete && !hideLiveSpeed && ghostTick >= 0) {
             var ghostElapsedSec = Math.max(0, (Date.now() - startTime - pausedMs) / 1000);
             ghostIdx = Math.min(targetLength - 1, Math.floor((ghostElapsedSec / 60) * ghostTargetWpm * 5));
           }
@@ -14508,7 +15401,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // For spaces in 'done' state, color them accent-dim so they don't
               // blend into the success green stream
               if (charState === 'done') charStyle.color = palette.textMute;
-            } else if (dictationActive && i >= typedLength && !dictationAutoReveal) {
+            } else if (dictationActive && i >= typedLength && (!dictationAutoReveal || !dictationWordRange || i > dictationWordRange.end)) {
               display = '•';
             } else {
               display = ch;
@@ -14541,6 +15434,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: charStyle
             }, display));
             if (ch === '\n') chars.push(h('br', { key: 'br-' + i }));
+            else if (ch === ' ') chars.push(h('wbr', { key: 'space-' + i }));
           }
           if (isWindowed && winEnd < targetLength) {
             chars.push(h('span', {
@@ -14557,9 +15451,49 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }, '…'));
           }
 
-          var paceHint = state.accommodations.paceTargetWpm
-            ? '🎯 Pace target: ' + state.accommodations.paceTargetWpm + ' WPM (reference rhythm, not a deadline)'
-            : 'No pace target — go at your speed.';
+          var paceHint = !hideLiveSpeed && state.accommodations.paceTargetWpm
+            ? __alloT('stem.typingpractice.cue_pace', 'Your pace guide: {n} WPM').replace('{n}', state.accommodations.paceTargetWpm) + ' \u00b7 '
+            : '';
+
+          // On touchscreens keep corrections next to the system-keyboard
+          // switch. Physical-key shortcuts remain in the capture description.
+          var keyLesson = drill.isLesson || drill.id === 'custom' || (drill.id === 'focus-errors' && state.focusPinKey);
+          var compactTouchHint = touchKeysMode && !paceHint && ((keyLesson && targetStr.indexOf(' ') >= 0) || dictationActive);
+          // Reuse the instruction space for corrective cues. The text and
+          // touch keys stay put as the learner misses and retries a key.
+          function renderKeyGuidance() {
+            var feedback = mistakeFeedback;
+            var advanced = feedback && feedback.advanced;
+            var tip = (showStuckKeySupport || (feedback && !advanced)) ? stuckKeyMeta : null;
+            var instruction = dictationActive ? (wordGap ? __alloT('stem.typingpractice.cue_space', 'Space') : '')
+              : keyLesson && targetStr.indexOf(' ') >= 0
+              ? __alloT('stem.typingpractice.cue_space_dot', 'Type the highlighted key. A dot (·) means Space.')
+              : drill.isLesson ? __alloT('stem.typingpractice.active_lesson_intro', 'Learn one or two new keys at a time. Follow the finger hints at your own pace.')
+              : drill.id === 'custom' ? __alloT('stem.typingpractice.custom_instruction', 'Type the text as it appears. Take your time.') : drill.description;
+            var prompt = !feedback && !showStuckKeySupport ? '' : advanced ? __alloT('stem.typingpractice.cue_keep_going', 'Keep going. Review this key at the end.')
+              : __alloT('stem.typingpractice.cue_retry', 'Try {key} again.').replace('{key}', function () {
+                  var expected = feedback ? feedback.expected : stuckKeyExpected;
+                  return expected === ' ' ? __alloT('stem.typingpractice.cue_space', 'Space') :
+                    expected === '\n' ? 'Enter' : typingPracticeKeyName(expected);
+                });
+            var finger = tip ? fingerLabel(tip.f) : '';
+            if (finger) prompt = prompt.replace(/\.$/, '');
+            if (tip && (tip.shift || tip.altGr)) finger = (tip.shift ? 'Shift' : 'AltGr') + ' + ' + finger;
+            return h('div', {
+              'data-tp-guidance': 'true',
+              style: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', minHeight: '3em',
+                marginBottom: '10px', fontSize: '13px', lineHeight: '1.5', color: palette.textDim }
+            },
+              h('p', { style: { gridArea: '1 / 1', margin: 0, visibility: feedback || showStuckKeySupport ? 'hidden' : 'visible' } }, instruction),
+              feedback || showStuckKeySupport ? h('div', {
+                style: { gridArea: '1 / 1', alignSelf: 'center', borderInlineStart: '4px solid ' + palette.warn,
+                  paddingInlineStart: '8px', fontWeight: 600, color: palette.text, overflowWrap: 'anywhere' }
+              },
+                feedback ? h('span', { id: 'tp-mistake-feedback' }, prompt) : h('span', null, prompt),
+                finger ? h('span', showStuckKeySupport ? { id: 'tp-stuck-key-support', role: 'note' } : null, ' · ' + finger) : null
+              ) : null
+            );
+          }
 
           // Next-target char for keyboard highlighting
           var nextChar = targetChars[typedLength] || '';
@@ -14729,254 +15663,287 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
             }, companionMascot) : null,
             // Top bar: back + drill title + pause + live chip
-            h('div', {
-              style: { display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px', flexWrap: 'wrap' }
-            },
-              renderBackButton(requestDrillExit, palette),
-              h('div', { style: { fontSize: '16px', fontWeight: 700, color: palette.text } },
-                drill.icon + '  ' + drill.name
-              ),
-              // 'Word N of T' micro-indicator — present only when the drill
-              // text is a real sentence (≥3 words), not a symbol/key drill.
-              // Helps students with motor-planning / dyslexia track where
-              // they are in the passage without counting spaces manually.
-              // Hidden in assessment mode to keep the HUD minimal.
-              (function() {
-                if (assessmentDisplay) return null;
-                if (!targetStr) return null;
-                var totalWords = typingPracticeWordCount(targetStr, activeTargetLanguage);
-                if (totalWords < 3 || !typingPracticeUsesWordBoundaries(activeTargetLanguage)) return null;
-                // Current word index = number of complete spaces typed + 1.
-                // Complete space = a space that has at least one non-space
-                // character before it in typed. (Avoids counting leading
-                // spaces as a 'word'.)
-                var typedWords = 0;
-                var inWord = false;
-                for (var wi = 0; wi < typedLength; wi++) {
-                  if (typedChars[wi] === ' ') { if (inWord) { typedWords++; inWord = false; } }
-                  else inWord = true;
-                }
-                var current = Math.min(typedWords + (inWord ? 1 : 0), totalWords);
-                if (current === 0) current = 1; // before-first-keystroke state
-                return h('span', {
-                  'aria-label': __alloT('stem.typingpractice.a11y_word_of_aria', 'Word {cur} of {total}').replace('{cur}', current).replace('{total}', totalWords),
-                  style: {
-                    fontSize: '0.75rem',
-                    color: palette.textMute,
-                    padding: '2px 8px',
-                    borderRadius: '999px',
-                    border: '1px solid ' + palette.border,
-                    fontVariantNumeric: 'tabular-nums',
-                    letterSpacing: '0.02em'
+            h('div', { className: 'tp-drill-toolbar' },
+              h('div', { className: 'tp-drill-caption' },
+                renderBackButton(requestDrillExit, palette),
+                drill.isLesson && !assessmentDisplay ? (function() {
+                  var activeLes = typingPracticeActiveLesson(state);
+                  var explicitLang = state.drillLanguage && state.drillLanguage !== 'auto' ? state.drillLanguage : null;
+                  var runPlan = typingPracticeLessonRunPlan(activeLes, state.drillRunId || 0, state.accommodations && state.accommodations.sampleLength, explicitLang);
+                  var curStage = null;
+                  for (var si = 0; si < runPlan.stages.length; si++) {
+                    if (typedLength < runPlan.stages[si].end || si === runPlan.stages.length - 1) {
+                      curStage = runPlan.stages[si];
+                      break;
+                    }
                   }
-                }, 'word ' + current + ' / ' + totalWords);
-              })(),
-              // Warmup chip — obvious visual indicator that this session won't save.
-              isWarmup ? h('span', {
-                'aria-label': __alloT('stem.typingpractice.warmup_mode_session_will_not_be_saved', 'Warmup mode — session will not be saved'),
-                style: {
-                  fontSize: '12px',
-                  padding: '3px 8px',
-                  borderRadius: '999px',
-                  background: palette.warn,
-                  color: palette.onAccent,
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em'
-                }
-              }, __alloT('stem.typingpractice.warmup_not_saving', '🤸 warmup · not saving')) : null,
-              // Pause / Resume button. Disability-aware: paused time doesn't
-              // count against WPM, and keystrokes are ignored while paused.
-              startTime ? h('button', { type: 'button',
-                onClick: togglePause,
-                'aria-pressed': paused ? 'true' : 'false',
-                'aria-controls': 'tp-typing-capture',
-                'aria-describedby': paused ? 'tp-drill-paused-status' : undefined,
-                style: {
-                  background: paused ? palette.warn : 'transparent',
-                  color: paused ? (palette.onAccent || '#0f172a') : palette.textDim,
-                  border: '1px solid ' + (paused ? palette.warn : palette.border),
-                  borderRadius: '8px',
-                  padding: '6px 12px',
-                  fontSize: '12px',
-                  fontWeight: paused ? 700 : 500,
-                  cursor: 'pointer',
-                  fontFamily: 'inherit'
-                }
-              }, paused ? __alloT('stem.typingpractice.resume_btn', '▶ Resume') : __alloT('stem.typingpractice.pause_btn', '⏸ Pause')) : null,
-              // 1-Click Restart drill button (hidden on formal benchmark probes so assessments stay clean)
-              (startTime && !drill.isProbe && !drill.isPlacement) ? h('button', {
-                type: 'button',
-                'data-tp-restart-btn': 'true',
-                onClick: function() {
-                  beginPreparedDrill({ view: 'drill', currentDrill: drill.id, drillRunId: (state.drillRunId || 0) + 1 });
-                },
-                style: {
-                  background: 'transparent',
-                  color: palette.textDim,
-                  border: '1px solid ' + palette.border,
-                  borderRadius: '8px',
-                  padding: '6px 12px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  fontFamily: 'inherit'
-                }
-              }, __alloT('stem.typingpractice.restart_btn', '↻ Restart')) : null,
-              // In-Drill Quick Display & Audio toggle — lets students adjust
-              // sound, keyboard guide, large keys, ruler, error mode, or theme
-              // mid-drill without exiting and losing their place.
-              h('button', {
-                type: 'button',
-                'data-tp-quick-prefs-btn': 'true',
-                'aria-expanded': quickPrefsOpen ? 'true' : 'false',
-                onClick: function() { setQuickPrefsOpen(function(v) { return !v; }); },
-                style: {
-                  background: quickPrefsOpen ? palette.accent : 'transparent',
-                  color: quickPrefsOpen ? palette.onAccent : palette.textDim,
-                  border: '1px solid ' + (quickPrefsOpen ? palette.accent : palette.border),
-                  borderRadius: '8px',
-                  padding: '6px 12px',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  fontFamily: 'inherit'
-                }
-              }, quickPrefsOpen ? __alloT('stem.typingpractice.close_display_btn', '✕ Close display') : __alloT('stem.typingpractice.display_sound_btn', '⚙ Display & sound')),
-              (function() {
-                // Keep autosave reassurance visible without using a live region;
-                // checkpoints can occur frequently and should not interrupt typing.
-                if (!interruptedDraftMatches(state.interruptedDrill, activeDrill && activeDrill.id, state.drillRunId) || typedLength < 1) return null;
-                return h('span', {
-                  'aria-label': __alloTPT('stem.typingpractice.a11y_private_resume_draft_saved_locally', 'Private resume draft saved locally'),
-                  title: __alloT('stem.typingpractice.private_resume_draft_saved_locally','Private resume draft saved locally'),
-                  style: {
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    minHeight: '28px',
-                    padding: '3px 8px',
-                    border: '1px solid ' + palette.border,
-                    borderRadius: '999px',
-                    color: palette.textMute,
-                    fontSize: '12px',
-                    fontWeight: '700',
-                    letterSpacing: '0.02em',
-                    whiteSpace: 'nowrap'
-                  }
-                }, 'Draft saved');
-              })(),
-
-              // Live metrics — HIDDEN in assessment mode so clock-watching
-              // doesn't affect the baseline measurement. Still computed and
-              // saved into the session record; just not shown until summary.
-              assessmentDisplay ? h('div', {
-                style: {
-                  marginLeft: 'auto',
-                  fontSize: '0.75rem',
-                  color: palette.warn,
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em'
-                }
-              }, __alloT('stem.typingpractice.assessment_metrics_hidden', '📊 Assessment · metrics hidden')) : h('div', {
-                style: {
-                  marginLeft: 'auto',
-                  display: 'flex',
-                  gap: '10px',
-                  alignItems: 'center',
-                  fontSize: '12px',
-                  color: palette.textDim,
-                  fontVariantNumeric: 'tabular-nums'
-                }
-              },
-                h('span', { key: 'lmetric-' + liveMetric.value, className: 'tp-live-tick', 'aria-label': liveMetric.value + ' ' + liveMetric.label }, liveMetric.value + ' ' + liveMetric.unit),
-                h('span', { style: { color: palette.textMute } }, '·'),
-                // Live accuracy gets color-graded by threshold so drift toward
-                // trouble is immediately legible without adding UI. Applied
-                // only after the student has typed enough to matter (≥15
-                // chars) — early-drill accuracy bounces too much to color.
+                  var phaseText = curStage ? typingPracticeLessonPhaseLabel(curStage.phase) : '';
+                  return h('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+                    h('span', {
+                      'data-tp-lesson-stage': 'true', style: { color: palette.text, fontWeight: 700, fontSize: '16px', fontVariantNumeric: 'tabular-nums' }
+                    }, typingPracticeLessonName(activeLes) + ' · ' + Math.min(typedLength, targetLength) + ' / ' + targetLength),
+                    phaseText ? h('span', {
+                      'data-tp-lesson-phase': curStage.phase,
+                      style: { fontSize: '0.75rem', fontWeight: 700, color: palette.textDim, padding: '2px 8px', borderRadius: '999px', border: '1px solid ' + palette.border, background: palette.bg }
+                    }, phaseText) : null
+                  );
+                })() : h('div', { style: { fontSize: '16px', fontWeight: 700, color: palette.text } },
+                  drill.id === 'focus-errors' && state.focusPinKey
+                    ? __alloT('stem.typingpractice.review_one', 'Practice {key}').replace('{key}', function() { return state.focusPinKey.toUpperCase().split('').join(', '); })
+                    : drill.icon + '  ' + (drill.isLesson ? __alloT('stem.typingpractice.qs_lessons', drill.name) : drill.name)
+                ),
+                // 'Word N of T' micro-indicator — present only when the drill
+                // text is a real sentence (≥3 words), not a symbol/key drill.
+                // Helps students with motor-planning / dyslexia track where
+                // they are in the passage without counting spaces manually.
+                // Hidden in assessment mode to keep the HUD minimal.
                 (function() {
-                  var accColor = palette.textDim;
-                  if (typedLength >= 15) {
-                    if (liveAcc >= 95)      accColor = palette.success;
-                    else if (liveAcc >= 85) accColor = palette.text;
-                    else if (liveAcc >= 70) accColor = palette.warn;
-                    else                    accColor = palette.danger;
-                  }
-                  return h('span', {
-                    key: 'lacc-' + liveAcc,
-                    className: 'tp-live-tick',
-                    style: { color: accColor, fontWeight: liveAcc < 85 && typedLength >= 15 ? 700 : 'inherit', transition: 'color 200ms ease' }
-                  }, liveAcc + '% acc');
-                })(),
-                // Live streak chip — consecutive correct keystrokes. Only
-                // appears at ≥5 so the HUD isn't noisy at start. Theme-voiced
-                // label + icon. Not punitive (no "lost streak" shame on reset).
-                (!assessmentDisplay && streak >= 5) ? h('span', {
-                  key: 'streak-' + streak,
-                  className: 'tp-streak-chip',
-                  style: {
-                    marginLeft: '6px',
-                    padding: '2px 8px',
-                    borderRadius: '999px',
-                    background: palette.surface2,
-                    border: '1px solid ' + palette.accent,
-                    color: palette.accent,
-                    fontSize: '0.75rem',
-                    fontWeight: 700
-                  }
-                }, (function() {
-                  var tm = state.theme || 'default';
-                  if (tm === 'steampunk') return '⚙ ' + streak + ' clean';
-                  if (tm === 'cyberpunk') return '[STREAK :: ' + streak + ']';
-                  if (tm === 'kawaii')    return '✨ ' + streak + ' in a row 💕';
-                  if (tm === 'oceanic')   return '🌊 ' + streak + ' clean';
-                  if (tm === 'neutral')   return streak + ' clean';
-                  return '🔥 ' + streak + ' in a row';
-                })()) : null,
-                h('span', { style: { color: palette.textMute } }, '·'),
-                timedTestLimitSec > 0
-                  ? h('span', {
-                      'data-tp-timed-countdown': 'true',
-                      style: {
-                        fontWeight: 800,
-                        color: timedTestRemaining <= 10 ? palette.warn : palette.accent,
-                        padding: '1px 8px',
-                        borderRadius: '999px',
-                        border: '1px solid ' + (timedTestRemaining <= 10 ? palette.warn : palette.accent)
-                      }
-                    }, '⏱ ' + formatDuration(timedTestRemaining) + ' left')
-                  : h('span', null, formatDuration(liveSec)),
-                // Completion ETA — only meaningful for longer drills (≥100
-                // chars remaining) where the estimate is stable. Uses the
-                // student's live WPM to project seconds-to-finish. Hidden
-                // in assessment mode and for short drills. Gentle coloring
-                // so it reads as information, not pressure.
-                (function() {
-                  if (assessmentDisplay) return null;
+                  if (assessmentDisplay || drill.isLesson) return null;
                   if (!targetStr) return null;
-                  var remaining = targetLength - typedLength;
-                  if (remaining < 100) return null;
-                  if (liveMetric.unit !== 'WPM' || liveWpm < 5) return null; // projection is only calibrated for WPM
-                  // Chars per minute ≈ WPM × 5. Seconds to finish ≈ remaining / cpm × 60
-                  var cpm = liveWpm * 5;
-                  var etaSec = Math.round((remaining / cpm) * 60);
-                  if (etaSec < 20) return null; // too close to finish to matter
-                  var etaLabel;
-                  if (etaSec < 60) etaLabel = '~' + etaSec + 's';
-                  else etaLabel = '~' + Math.round(etaSec / 60) + 'm';
+                  var totalWords = typingPracticeWordCount(targetStr, activeTargetLanguage);
+                  if (totalWords < 3 || !typingPracticeUsesWordBoundaries(activeTargetLanguage)) return null;
+                  // Current word index = number of complete spaces typed + 1.
+                  // Complete space = a space that has at least one non-space
+                  // character before it in typed. (Avoids counting leading
+                  // spaces as a 'word'.)
+                  var typedWords = 0;
+                  var inWord = false;
+                  for (var wi = 0; wi < typedLength; wi++) {
+                    if (typedChars[wi] === ' ') { if (inWord) { typedWords++; inWord = false; } }
+                    else inWord = true;
+                  }
+                  var current = Math.min(typedWords + (inWord ? 1 : 0), totalWords);
+                  if (current === 0) current = 1; // before-first-keystroke state
                   return h('span', {
-                    'aria-label': __alloT('stem.typingpractice.a11y_eta_sec_aria', 'Estimated {sec} seconds remaining').replace('{sec}', etaSec),
+                    'aria-label': __alloT('stem.typingpractice.a11y_word_of_aria', 'Word {cur} of {total}').replace('{cur}', current).replace('{total}', totalWords),
                     style: {
-                      color: palette.textMute,
                       fontSize: '0.75rem',
-                      padding: '1px 7px',
+                      color: palette.textMute,
+                      padding: '2px 8px',
                       borderRadius: '999px',
                       border: '1px solid ' + palette.border,
-                      marginLeft: '4px'
+                      fontVariantNumeric: 'tabular-nums',
+                      letterSpacing: '0.02em'
                     }
-                  }, etaLabel + ' left');
-                })()
+                  }, __alloT('stem.typingpractice.active_word', 'word') + ' ' + current + ' / ' + totalWords);
+                })(),
+                // Warmup chip — obvious visual indicator that this session won't save.
+                isWarmup ? h('span', {
+                  'aria-label': __alloT('stem.typingpractice.warmup_mode_session_will_not_be_saved', 'Warmup mode — session will not be saved'),
+                  style: {
+                    fontSize: '12px',
+                    padding: '3px 8px',
+                    borderRadius: '999px',
+                    background: palette.warn,
+                    color: palette.onAccent,
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em'
+                  }
+                }, __alloT('stem.typingpractice.warmup_not_saving', '🤸 warmup · not saving')) : null,
+              ),
+              h('div', { className: 'tp-drill-controls' },
+                // Pause / Resume button. Disability-aware: paused time doesn't
+                // count against WPM, and keystrokes are ignored while paused.
+                h('button', { type: 'button', disabled: !startTime,
+                  onClick: togglePause,
+                  'aria-pressed': paused ? 'true' : 'false',
+                  'aria-controls': 'tp-typing-capture',
+                  'aria-describedby': paused ? 'tp-drill-paused-status' : undefined,
+                  style: {
+                    background: paused ? palette.warn : 'transparent',
+                    color: paused ? (palette.onAccent || '#0f172a') : palette.textDim,
+                    border: '1px solid ' + (paused ? palette.warn : palette.border),
+                    borderRadius: '8px',
+                    padding: '6px 12px',
+                    fontSize: '12px',
+                    fontWeight: paused ? 700 : 500,
+                    cursor: 'pointer',
+                    fontFamily: 'inherit'
+                  }
+                }, paused ? __alloT('stem.typingpractice.resume_btn', '▶ Resume') : __alloT('stem.typingpractice.pause_btn', '⏸ Pause')),
+                // 1-Click Restart drill button (hidden on formal benchmark probes so assessments stay clean)
+                (!drill.isProbe && !drill.isPlacement) ? h('button', {
+                  type: 'button',
+                  'data-tp-restart-btn': 'true', disabled: !startTime,
+                  onClick: function() {
+                    beginPreparedDrill({ view: 'drill', currentDrill: drill.id, drillRunId: (state.drillRunId || 0) + 1 });
+                  },
+                  style: {
+                    background: 'transparent',
+                    color: palette.textDim,
+                    border: '1px solid ' + palette.border,
+                    borderRadius: '8px',
+                    padding: '6px 12px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    fontFamily: 'inherit'
+                  }
+                }, __alloT('stem.typingpractice.restart_btn', '↻ Restart')) : null,
+                // In-Drill Quick Display & Audio toggle — lets students adjust
+                // sound, keyboard guide, large keys, ruler, error mode, or theme
+                // mid-drill without exiting and losing their place.
+                h('button', {
+                  type: 'button',
+                  'data-tp-quick-prefs-btn': 'true',
+                  'aria-expanded': quickPrefsOpen ? 'true' : 'false',
+                  onClick: function() { setQuickPrefsOpen(function(v) { return !v; }); },
+                  style: {
+                    background: quickPrefsOpen ? palette.accent : 'transparent',
+                    color: quickPrefsOpen ? palette.onAccent : palette.textDim,
+                    border: '1px solid ' + (quickPrefsOpen ? palette.accent : palette.border),
+                    borderRadius: '8px',
+                    minHeight: '44px', padding: '6px 12px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    fontFamily: 'inherit'
+                  }
+                }, quickPrefsOpen ? __alloT('stem.typingpractice.close_display_btn', '✕ Close display') : __alloT('stem.typingpractice.display_sound_btn', '⚙ Display & sound')),
+              ),
+              h('div', { className: 'tp-drill-readout' },
+                (function() {
+                  // Keep autosave reassurance visible without using a live region;
+                  // checkpoints can occur frequently and should not interrupt typing.
+                  if (!interruptedDraftMatches(state.interruptedDrill, activeDrill && activeDrill.id, state.drillRunId) || typedLength < 1) return null;
+                  return h('span', {
+                    className: 'tp-draft-chip',
+                    'aria-label': storageFailed ? __alloT('stem.typingpractice.draft_unsaved', 'Unsaved draft') : transientDraft ? __alloT('stem.typingpractice.draft_tab', 'Draft in this tab') : __alloTPT('stem.typingpractice.a11y_private_resume_draft_saved_locally', 'Private resume draft saved locally'),
+                    title: storageFailed ? __alloT('stem.typingpractice.exit_error', 'Keep this page open. The device could not save your draft.') : transientDraft ? __alloT('stem.typingpractice.draft_tab', 'Draft in this tab') : __alloT('stem.typingpractice.private_resume_draft_saved_locally','Private resume draft saved locally'),
+                    style: {
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      minHeight: '28px',
+                      padding: '3px 8px',
+                      border: '1px solid ' + palette.border,
+                      borderRadius: '999px',
+                      color: palette.textMute,
+                      fontSize: '12px',
+                      fontWeight: '700',
+                      letterSpacing: '0.02em',
+                      whiteSpace: 'nowrap'
+                    }
+                  }, storageFailed ? __alloT('stem.typingpractice.draft_unsaved', 'Unsaved draft')
+                    : transientDraft ? __alloT('stem.typingpractice.draft_tab', 'Draft in this tab')
+                    : __alloT('stem.typingpractice.active_draft', 'Draft saved'));
+                })(),
+
+                // Live metrics — HIDDEN in assessment mode so clock-watching
+                // doesn't affect the baseline measurement. Still computed and
+                // saved into the session record; just not shown until summary.
+                assessmentDisplay ? h('div', {
+                  style: {
+                    marginLeft: 'auto',
+                    fontSize: '0.75rem',
+                    color: palette.warn,
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em'
+                  }
+                }, __alloT('stem.typingpractice.assessment_metrics_hidden', '📊 Assessment · metrics hidden')) : h('div', {
+                  className: 'tp-live-metrics',
+                  style: {
+                    marginLeft: 'auto',
+                    display: 'flex',
+                    gap: '10px',
+                    alignItems: 'center',
+                    fontSize: '12px',
+                    color: palette.textDim,
+                    fontVariantNumeric: 'tabular-nums'
+                  }
+                },
+                  showLiveRate ? h('span', { key: 'lmetric-' + liveMetric.value, className: 'tp-live-tick', 'aria-label': liveMetric.value + ' ' + (liveMetric.unit === 'WPM' ? __alloT('stem.typingpractice.active_per_min', liveMetric.label) : liveMetric.label) }, liveMetric.value + ' ' + (liveMetric.unit === 'WPM' ? __alloT('stem.typingpractice.metric_wpm', 'WPM') : liveMetric.unit)) : null,
+                  showLiveRate ? h('span', { style: { color: palette.textMute } }, '·') : null,
+                  // Live accuracy gets color-graded by threshold so drift toward
+                  // trouble is immediately legible without adding UI. Applied
+                  // only after the student has typed enough to matter (≥15
+                  // chars) — early-drill accuracy bounces too much to color.
+                  (function() {
+                    if (!liveAttempts) return null;
+                    var accColor = palette.textDim;
+                    if (typedLength >= 15) {
+                      if (liveAcc >= 95)      accColor = palette.success;
+                      else if (liveAcc >= 85) accColor = palette.text;
+                      else if (liveAcc >= 70) accColor = palette.warn;
+                      else                    accColor = palette.danger;
+                    }
+                    return h('span', {
+                      key: 'lacc-' + liveAcc,
+                      className: 'tp-live-tick',
+                      style: { color: accColor, fontWeight: liveAcc < 85 && typedLength >= 15 ? 700 : 'inherit', transition: 'color 200ms ease' }
+                    }, liveAcc + '% ' + __alloT('stem.typingpractice.active_accuracy', 'acc'));
+                  })(),
+                  // Live streak chip — consecutive correct keystrokes. Only
+                  // appears at ≥5 so the HUD isn't noisy at start. Theme-voiced
+                  // label + icon. Not punitive (no "lost streak" shame on reset).
+                  (!assessmentDisplay && streak >= 5) ? h('span', {
+                    key: 'streak-' + streak,
+                    className: 'tp-streak-chip',
+                    style: {
+                      marginLeft: '6px',
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      background: palette.surface2,
+                      border: '1px solid ' + palette.accent,
+                      color: palette.accent,
+                      fontSize: '0.75rem',
+                      fontWeight: 700
+                    }
+                  }, (function() {
+                    var tm = state.theme || 'default';
+                    if (tm === 'steampunk') return '⚙ ' + streak + ' clean';
+                    if (tm === 'cyberpunk') return '[STREAK :: ' + streak + ']';
+                    if (tm === 'kawaii')    return '✨ ' + streak + ' in a row 💕';
+                    if (tm === 'oceanic')   return '🌊 ' + streak + ' clean';
+                    if (tm === 'neutral')   return streak + ' clean';
+                    return '🔥 ' + streak + ' in a row';
+                  })()) : null,
+                  liveAttempts ? h('span', { style: { color: palette.textMute } }, '·') : null,
+                  timedTestLimitSec > 0
+                    ? h('span', {
+                        'data-tp-timed-countdown': 'true',
+                        style: {
+                          fontWeight: 800,
+                          color: timedTestRemaining <= 10 ? palette.warn : palette.accent,
+                          padding: '1px 8px',
+                          borderRadius: '999px',
+                          border: '1px solid ' + (timedTestRemaining <= 10 ? palette.warn : palette.accent)
+                        }
+                      }, '⏱ ' + formatDuration(timedTestRemaining) + ' left')
+                    : h('span', null, formatDuration(liveSec)),
+                  // Completion ETA — only meaningful for longer drills (≥100
+                  // chars remaining) where the estimate is stable. Uses the
+                  // student's live WPM to project seconds-to-finish. Hidden
+                  // in assessment mode and for short drills. Gentle coloring
+                  // so it reads as information, not pressure.
+                  (function() {
+                    if (!showLiveRate) return null;
+                    if (!targetStr) return null;
+                    var remaining = targetLength - typedLength;
+                    if (remaining < 100) return null;
+                    if (liveMetric.unit !== 'WPM' || liveWpm < 5) return null; // projection is only calibrated for WPM
+                    // Chars per minute ≈ WPM × 5. Seconds to finish ≈ remaining / cpm × 60
+                    var cpm = liveWpm * 5;
+                    var etaSec = Math.round((remaining / cpm) * 60);
+                    if (etaSec < 20) return null; // too close to finish to matter
+                    var etaLabel;
+                    if (etaSec < 60) etaLabel = '~' + etaSec + 's';
+                    else etaLabel = '~' + Math.round(etaSec / 60) + 'm';
+                    return h('span', {
+                      className: 'tp-eta',
+                      'aria-label': __alloT('stem.typingpractice.a11y_eta_sec_aria', 'Estimated {sec} seconds remaining').replace('{sec}', etaSec),
+                      style: {
+                        color: palette.textMute,
+                        fontSize: '0.75rem',
+                        padding: '1px 7px',
+                        borderRadius: '999px',
+                        border: '1px solid ' + palette.border,
+                        marginLeft: '4px'
+                      }
+                    }, etaLabel + ' left');
+                  })()
+                )
               )
             ),
 
@@ -15132,11 +16099,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             quickPrefsOpen ? (function() {
               var acc = state.accommodations || {};
               var toggleAcc = function(k) {
-                var patch = {};
-                patch[k] = !acc[k];
-                upd('accommodations', Object.assign({}, acc, patch));
+                upd('accommodations', changedSupport(acc, k));
                 if (captureRef.current) captureRef.current.focus();
               };
+              function quickSwitch(key) {
+                var active = supportOn(acc, key);
+                return h('button', { type: 'button', key: key, 'aria-pressed': active, onClick: function() { toggleAcc(key); }, style: chipStyle(active) },
+                  h('span', { 'aria-hidden': 'true' }, active ? '✓ ' : '○ '), supportTitle(key));
+              }
               var chipStyle = function(active) {
                 return {
                   minHeight: '44px',
@@ -15153,7 +16123,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               };
               return h('div', {
                 role: 'region',
-                'aria-label': 'In-drill display and audio quick controls',
+                'aria-label': __alloTPT('stem.typingpractice.a11y_in_drill_quick_controls', 'In-drill display and audio quick controls'),
                 'data-tp-quick-prefs': 'true',
                 style: {
                   marginBottom: '12px',
@@ -15195,11 +16165,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     style: chipStyle(!!acc.audioCues)
                   }, soundLabel);
                 })(),
-                h('button', { type: 'button', 'aria-pressed': acc.showKeyboard ? 'true' : 'false', onClick: function() { toggleAcc('showKeyboard'); }, style: chipStyle(!!acc.showKeyboard) }, acc.showKeyboard ? '⌨ Keyboard: On' : '⌨ Keyboard: Off'),
-                h('button', { type: 'button', 'aria-pressed': acc.showHandGuide ? 'true' : 'false', onClick: function() { toggleAcc('showHandGuide'); }, style: chipStyle(!!acc.showHandGuide) }, acc.showHandGuide ? '🖐 Hands: On' : '🖐 Hands: Off'),
-                h('button', { type: 'button', 'aria-pressed': acc.largeKeys ? 'true' : 'false', onClick: function() { toggleAcc('largeKeys'); }, style: chipStyle(!!acc.largeKeys) }, acc.largeKeys ? '🔎 Large text: On' : '🔎 Large text: Off'),
-                h('button', { type: 'button', 'aria-pressed': acc.readingRuler ? 'true' : 'false', onClick: function() { toggleAcc('readingRuler'); }, style: chipStyle(!!acc.readingRuler) }, acc.readingRuler ? '📏 Ruler: On' : '📏 Ruler: Off'),
-                h('button', { type: 'button', 'aria-pressed': acc.errorTolerant ? 'true' : 'false', onClick: function() { toggleAcc('errorTolerant'); }, style: chipStyle(!!acc.errorTolerant) }, acc.errorTolerant ? 'Flow errors' : 'Stop on error'),
+                quickSwitch('showKeyboard'),
+                supportOn(acc, 'showKeyboard') ? quickSwitch('showHandGuide') : null,
+                quickSwitch('largeKeys'),
+                quickSwitch('readingRuler'),
+                quickSwitch('errorTolerant'),
+                !assessmentDisplay ? quickSwitch('hideLiveSpeed') : null,
                 h('button', {
                   type: 'button',
                   'aria-pressed': (state.theme === 'classroom' && !acc.highContrast) ? 'true' : 'false',
@@ -15210,7 +16181,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   },
                   style: chipStyle(state.theme === 'classroom' && !acc.highContrast)
                 }, state.theme === 'classroom' ? '☀️ Light theme' : '🌙 Dark theme'),
-                h('button', { type: 'button', 'aria-pressed': acc.highContrast ? 'true' : 'false', onClick: function() { toggleAcc('highContrast'); }, style: chipStyle(!!acc.highContrast) }, '◐ High contrast'),
+                quickSwitch('highContrast'),
                 h('button', {
                   type: 'button',
                   'data-tp-calm-celebration-btn': 'true',
@@ -15234,55 +16205,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               );
             })() : null,
 
-            // Compact 1-line row above the prompt: 3-Step Guided Lesson Micro-Stages
-            // (for structured lessons) alongside the Next-Key Finger Cue Pill.
+            // Keep progress tied to actual characters, including pattern-only lessons.
             (function() {
-              var lessonStageEl = drill.isLesson ? (function() {
-                var lessonPct = targetLength > 0 ? Math.min(100, Math.floor((typedLength / targetLength) * 100)) : 0;
-                var activeStage = drillComplete ? 3 : (lessonPct < 25 ? 0 : (lessonPct < 65 ? 1 : 2));
-                var stages = [
-                  { idx: 0, label: __alloT('stem.typingpractice.lesson_stage_1', '1. Meet Keys') },
-                  { idx: 1, label: __alloT('stem.typingpractice.lesson_stage_2', '2. Guided Reach') },
-                  { idx: 2, label: __alloT('stem.typingpractice.lesson_stage_3', '3. Real Words') }
-                ];
-                return h('div', {
-                  'data-tp-lesson-stage': 'true',
-                  role: 'group',
-                  'aria-label': 'Lesson progress stages',
-                  style: {
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    flexWrap: 'wrap',
-                    padding: '4px 8px',
-                    borderRadius: '999px',
-                    background: palette.surface,
-                    border: '1px solid ' + palette.border,
-                    fontSize: '12px'
-                  }
-                },
-                  stages.map(function(st) {
-                    var isDone = activeStage > st.idx;
-                    var isActive = activeStage === st.idx;
-                    return h('span', {
-                      key: 'ls-' + st.idx,
-                      'aria-current': isActive ? 'step' : undefined,
-                      style: {
-                        padding: '2px 9px',
-                        borderRadius: '999px',
-                        background: isActive ? palette.accent : (isDone ? palette.bg : 'transparent'),
-                        color: isActive ? palette.onAccent : (isDone ? palette.success : palette.textDim),
-                        border: '1px solid ' + (isActive ? palette.accent : (isDone ? palette.success : palette.border)),
-                        fontWeight: isActive ? 800 : (isDone ? 700 : 600),
-                        lineHeight: '1.4'
-                      }
-                    }, (isDone ? '✓ ' : '') + st.label);
-                  })
-                );
-              })() : null;
-
               var nextKeyEl = (!assessmentDisplay && !drillComplete && nextChar && !dictationActive) ? (function() {
-                var displayKey = nextChar === ' ' ? __alloT('stem.typingpractice.spacebar_key', 'Spacebar') : (nextChar === '\n' ? 'Enter ↵' : nextChar);
+                var displayKey = nextChar === ' ' ? __alloT('stem.typingpractice.cue_space', 'Space') : (nextChar === '\n' ? 'Enter ↵' : nextChar);
                 var accentTip = WORLD_US_INTL_COMBOS[nextChar] || WORLD_US_INTL_COMBOS[nextChar.toLowerCase()];
                 var fingerText = accentTip
                   ? ('US-INTL: ' + accentTip)
@@ -15318,15 +16244,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 );
               })() : null;
 
-              var focusTargetsEl = (drill.id === 'focus-errors') ? (function() {
+              var focusTargetsEl = (drill.id === 'focus-errors' && !state.focusPinKey) ? (function() {
+                var focusPlan = typingPracticeFocusPractice(state, state.drillRunId, state.accommodations && state.accommodations.sampleLength);
                 var formatted = focusTargetKeys.map(function(k) {
                   return /^[A-Z]$/.test(k) ? ('Shift+' + k) : String(k).toUpperCase();
                 }).join(', ');
-                var label = formatted
-                  ? ('🎯 Targeting your focus keys: ' + formatted + ' — steady accuracy builds speed')
-                  : '🎯 Targeting your recent practice keys — steady accuracy builds speed';
+                var phaseBadge = focusPlan.hasContrastStage
+                  ? (typedLength < focusPlan.transferStartIdx
+                    ? __alloT('stem.typingpractice.focus_phase_contrast', 'Warm-up contrast')
+                    : __alloT('stem.typingpractice.focus_phase_transfer', 'Real-word transfer'))
+                  : '';
+                var baseLabel = formatted
+                  ? __alloT('stem.typingpractice.focus_target_keys_pill', 'Targeting {keys} — steady accuracy builds speed').replace('{keys}', formatted)
+                  : __alloT('stem.typingpractice.focus_target_recent_pill', 'Targeting your recent practice keys — steady accuracy builds speed');
+                var label = '🎯 ' + (phaseBadge ? (phaseBadge + ' · ') : '') + baseLabel;
                 return h('div', {
                   'data-tp-focus-targets': 'true',
+                  'data-tp-focus-phase': focusPlan.hasContrastStage ? (typedLength < focusPlan.transferStartIdx ? 'contrast' : 'transfer') : 'words',
                   role: 'note',
                   style: {
                     display: 'inline-flex',
@@ -15343,7 +16277,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, label);
               })() : null;
 
-              if (!lessonStageEl && !focusTargetsEl && !nextKeyEl) return null;
+              if (!focusTargetsEl && !nextKeyEl) return null;
               return h('div', {
                 style: {
                   marginBottom: '10px',
@@ -15352,13 +16286,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   gap: '8px',
                   flexWrap: 'wrap'
                 }
-              }, lessonStageEl, focusTargetsEl, nextKeyEl);
+              }, focusTargetsEl, nextKeyEl);
             })(),
 
-            // Description
-            h('p', {
-              style: { margin: '0 0 14px 0', fontSize: '12px', color: palette.textMute, lineHeight: '1.5' }
-            }, drill.description),
+            compactTouchHint ? null : renderKeyGuidance(),
 
             // Optional IEP-goal banner: reminds student of their personal goal.
             // Framed supportively ("working toward"), NOT as a countdown.
@@ -15383,68 +16314,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, state.iepGoal.notes) : null
             ) : null,
 
-            // Stuck-key finger hint — when the current expected char has
-            // ≥3 errors THIS drill, surface a brief finger-ownership tip
-            // above the target. Motor-planning assistance: naming the
-            // finger often unblocks a stuck pattern without needing the
-            // full on-screen keyboard. Hidden when keyboard is already on
-            // (redundant). Theme-voiced. Clears automatically when the
-            // student moves past the stuck char.
-            (function() {
-              if (!showStuckKeySupport) return null;
-              var expected = stuckKeyExpected;
-              var stuckCount = stuckKeyCount;
-              var meta = stuckKeyMeta;
-              var tm = state.theme || 'default';
-              var finger = fingerLabel(meta.f);
-              var charLabel = expected.toUpperCase();
-              var body;
-              if (tm === 'steampunk')      body = '⚙ The key ' + charLabel + ' has snagged ' + stuckCount + '× — reach with your ' + finger + '. Steady hands.';
-              else if (tm === 'cyberpunk') body = '[STUCK :: ' + charLabel + ' × ' + stuckCount + '] :: target :: ' + finger.toUpperCase();
-              else if (tm === 'kawaii')    body = '💕 The key ' + charLabel + ' has been tricky (' + stuckCount + '×) — try your ' + finger + '! ✨';
-              else if (tm === 'oceanic')   body = '🌊 ' + charLabel + ' has slipped past ' + stuckCount + '× — reach with your ' + finger + '. Slow stroke, even pressure.';
-              else if (tm === 'neutral')   body = charLabel + ' missed ' + stuckCount + '×. Use ' + finger + '.';
-              else                         body = '🎯 You\'ve missed ' + charLabel + ' ' + stuckCount + '× this drill — try using your ' + finger + '.';
-              var modifierText = typingPracticeModifierSentence(meta);
-              if (modifierText) body += ' ' + modifierText;
-              return h('div', {
-                id: 'tp-stuck-key-support',
-                role: 'note',
-                style: {
-                  marginBottom: '12px',
-                  padding: '8px 12px',
-                  background: palette.surface,
-                  border: '1px solid ' + palette.warn,
-                  borderLeft: '3px solid ' + palette.warn,
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                  color: palette.textDim,
-                  lineHeight: '1.5'
-                }
-              }, body);
-            })(),
-
-            mistakeFeedback ? h('div', {
-              id: 'tp-mistake-feedback',
-              role: 'note',
-              style: {
-                marginBottom: '12px',
-                padding: '9px 12px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: palette.surface,
-                border: '1px solid ' + palette.danger,
-                borderLeft: '4px solid ' + palette.danger,
-                borderRadius: '8px',
-                color: palette.text,
-                fontSize: '12px',
-                lineHeight: '1.45'
-              }
-            },
-              h('span', { 'aria-hidden': 'true', style: { color: palette.danger, fontWeight: 800, fontSize: '16px' } }, '!'),
-              h('span', null, typingPracticeMistakeMessage(mistakeFeedback))
-            ) : null,
             h('div', {
               id: 'tp-mistake-feedback-status',
               role: 'status',
@@ -15460,49 +16329,55 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               id: 'tp-target-transcript',
               className: 'sr-only'
             },
-              'Full typing target: ',
+              __alloT('stem.typingpractice.active_target', 'Full typing target') + ': ',
               h('span', { lang: activeTargetLanguage, dir: 'auto' }, targetStr)
             ),
             h('span', {
               id: 'tp-current-key-cue',
               className: 'sr-only'
-            }, typingPracticeTargetCue(targetStr, typedLength, state.keyboardLayout, drill.oneHanded)),
+            }, maskSpelling ? __alloT('stem.typingpractice.voice_prompt', 'Listen, then type the word.')
+              : typingPracticeTargetCue(targetStr, typedLength, state.keyboardLayout, drill.oneHanded)),
 
-            // Dictation / Listen-and-Type toolbar (hear current word or peek spelling)
+            // Voice controls never replace the spelling when playback is unavailable.
+            wordAudioEligible && wordAudioRequested && voiceIssue ? voiceHelp(true, dictationWordRange) :
             dictationActive ? h('div', {
               role: 'group',
-              'aria-label': 'Dictation controls',
+              'data-tp-dictation': 'true',
+              'aria-label': __alloTPT('stem.typingpractice.a11y_dictation_controls', 'Dictation controls'),
               style: {
                 marginBottom: '12px', padding: '10px 14px', borderRadius: '10px',
                 background: palette.surface, border: '1px solid ' + palette.accent,
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                gap: '10px', flexWrap: 'wrap'
+                gap: '8px', flexWrap: 'wrap'
               }
             },
-              h('span', { style: { fontSize: '12px', color: palette.textDim } },
-                dictationAutoReveal
-                  ? '🎧 Dictation mode — spelling shown for support.'
-                  : '🎧 Dictation mode — listen and type from memory (F3 repeats word, F1 peeks).'),
+              h('span', { style: { fontSize: '0.94rem', lineHeight: 1.4, color: palette.text } },
+                wordGap ? (stuckKeyExpected === ' ' ? __alloT('stem.typingpractice.cue_space', 'Space') : 'Enter') :
+                dictationAutoReveal ? __alloT('stem.typingpractice.voice_letters', 'The spelling is visible.')
+                  : __alloT('stem.typingpractice.voice_prompt', 'Listen, then type the word.')),
               h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
                 h('button', {
                   type: 'button',
+                  disabled: !dictationWordRange || dictationWordRange.gap || paused,
+                  'aria-keyshortcuts': 'F3',
                   onClick: function() {
-                    if (dictationWordRange && dictationWordRange.word && dictationWordRange.word !== 'space') {
-                      speakDictationWord(dictationWordRange.word);
-                    }
-                    if (captureRef.current) captureRef.current.focus();
+                    if (dictationWordRange) speakDictationWord(dictationWordRange.word);
+                    if (captureRef.current) captureRef.current.focus({ preventScroll: true });
                   },
-                  style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px' })
-                }, '🔊 Hear word (F3)'),
+                  style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', padding: '6px 12px' })
+                }, __alloT('stem.typingpractice.voice_repeat', 'Hear word') + (touchKeysMode ? '' : ' (F3)')),
                 h('button', {
                   type: 'button',
-                  'aria-pressed': dictationPeek ? 'true' : 'false',
+                  disabled: wordGap || paused,
+                  'aria-pressed': dictationAutoReveal ? 'true' : 'false',
+                  'aria-keyshortcuts': 'F1',
                   onClick: function() {
-                    setDictationPeek(function(v) { return !v; });
-                    if (captureRef.current) captureRef.current.focus();
+                    toggleSpelling();
+                    if (captureRef.current) captureRef.current.focus({ preventScroll: true });
                   },
-                  style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px' })
-                }, dictationPeek ? '🙈 Hide letters (F1)' : '👁 Peek letters (F1)')
+                  style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', padding: '6px 12px' })
+                }, (dictationAutoReveal ? __alloT('stem.typingpractice.voice_hide', 'Hide letters')
+                  : __alloT('stem.typingpractice.voice_show', 'Show letters')) + (touchKeysMode ? '' : ' (F1)'))
               )
             ) : null,
 
@@ -15553,7 +16428,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Split-Screen Copy-Typing Reference Card (transfer bridge to real Google Docs writing)
             (state.accommodations.copyTypingMode && !dictationActive && !drill.isPictureWords) ? h('section', {
               'data-tp-copy-typing': 'true',
-              'aria-label': 'Reference passage to copy',
+              'aria-label': __alloTPT('stem.typingpractice.a11y_reference_passage', 'Reference passage to copy'),
               style: {
                 marginBottom: '10px', padding: '14px 16px', borderRadius: '12px',
                 background: palette.bg, border: '1px solid ' + palette.border,
@@ -15578,23 +16453,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               onMouseDown: function() { if (captureRef.current) captureRef.current.focus(); },
               onPointerDown: function() { if (captureRef.current) captureRef.current.focus(); }
             },
-              h('div', { 'aria-hidden': 'true', style: { pointerEvents: 'none' } },
+              h('div', { 'aria-hidden': 'true', style: { pointerEvents: 'none', overflowWrap: 'anywhere', minWidth: 0 } },
                 (state.accommodations.copyTypingMode && !dictationActive && !drill.isPictureWords)
                   ? [
                       h('span', { key: 'ct-typed', style: { fontFamily: fontFamily, fontSize: state.accommodations.largeKeys ? '26px' : '20px', color: palette.success, whiteSpace: 'pre-wrap' } }, typed),
-                      h('span', { key: 'ct-caret', style: { display: 'inline-block', width: '10px', height: '1.15em', verticalAlign: 'text-bottom', marginLeft: '2px', borderRadius: '2px', background: lastWasWrong ? palette.danger : palette.accent } }, ''),
+                      h('span', { key: 'ct-caret', className: 'tp-copy-caret', style: { display: 'inline-block', width: '10px', height: '1.15em', verticalAlign: 'text-bottom', marginLeft: '2px', borderRadius: '2px', background: lastWasWrong ? palette.danger : palette.accent } }, ''),
                       typedLength === 0 ? h('span', { key: 'ct-ph', style: { marginLeft: '8px', fontSize: '14px', color: palette.textMute, fontStyle: 'italic' } }, 'Start typing the reference passage here…') : null
                     ]
                   : chars
               ),
               h('span', { id: 'tp-typing-capture-label', className: 'sr-only', lang: uiLanguage },
-                (paused ? 'Typing paused. Use Resume to continue. ' : sightReadLeft > 0 ? 'Reading time. Typing begins when the countdown ends. ' : 'Typing target ready. ') + (drill.name || 'drill') + '. ' + (state.accommodations.errorTolerant ? 'Keep going is on; mistakes are recorded and reviewed at the end without stopping progress. ' : '') + 'Physical keyboards, touch keyboards, switch input, paste, and input methods are supported. Press F2 to repeat the next key. Press Escape to open an exit confirmation.'),
+                (paused ? __alloT('stem.typingpractice.capture_paused', 'Typing paused. Use Resume to continue. ')
+                  : sightReadLeft > 0 ? __alloT('stem.typingpractice.capture_reading', 'Reading time. Typing begins when the countdown ends. ')
+                  : __alloT('stem.typingpractice.capture_ready', 'Typing target ready. ')) +
+                (drill.isLesson ? typingPracticeLessonName(typingPracticeActiveLesson(state)) : drill.name || 'drill') + '. ' +
+                (state.accommodations.errorTolerant ? __alloT('stem.typingpractice.capture_flow', 'You can keep going after mistakes. Review them at the end. ') : '')),
               h('textarea', {
                 id: 'tp-typing-capture', ref: captureRef, defaultValue: '', rows: 1, inputMode: touchKeysMode ? 'none' : 'text', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false,
                 lang: activeTargetLanguage,
                 dir: 'auto',
                 'aria-labelledby': 'tp-typing-capture-label',
-                'aria-describedby': 'tp-capture-help tp-input-method-help tp-capture-progress-text tp-current-key-cue' + (showStuckKeySupport ? ' tp-stuck-key-support' : ''),
+                'aria-describedby': 'tp-capture-help tp-input-method-help tp-capture-progress-text tp-current-key-cue' + (mistakeFeedback ? ' tp-mistake-feedback' : '') + (showStuckKeySupport ? ' tp-stuck-key-support' : ''),
                 'aria-details': 'tp-target-transcript', 'aria-errormessage': mistakeFeedback ? 'tp-mistake-feedback' : undefined, 'aria-invalid': mistakeFeedback ? 'true' : 'false', 'aria-keyshortcuts': 'Escape F2', 'aria-disabled': paused || sightReadLeft > 0 ? 'true' : 'false', 'aria-busy': sightReadLeft > 0 ? 'true' : 'false', 'aria-multiline': targetLength > 60 ? 'true' : 'false',
                 onKeyDown: onKeyDown, onKeyUp: onKeyUp, onBeforeInput: onTypingBeforeInput, onInput: onAssistiveInput, onPaste: onTypingPaste, onCompositionStart: onCompositionStart, onCompositionEnd: onCompositionEnd,
                 onFocus: function(e) { setCaptureNeedsTap(false); e.currentTarget.style.outlineColor = palette.accent; if (e.currentTarget.parentNode) e.currentTarget.parentNode.style.borderColor = palette.accent; },
@@ -15609,6 +16488,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
             // Compact progress & pace row directly under the typing box (keeps typing box + visual keyboard locked together on Chromebooks)
             h('div', {
+              className: 'tp-capture-progress',
               style: {
                 marginTop: '8px',
                 display: 'flex',
@@ -15621,7 +16501,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
             },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-                state.accommodations.paceTargetWpm ? h('span', {
+                !hideLiveSpeed && state.accommodations.paceTargetWpm ? h('span', {
                   'aria-hidden': 'true',
                   className: 'tp-pace-beat',
                   style: {
@@ -15633,25 +16513,31 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     '--tp-pace-beat-duration': paceBeatDuration + 'ms'
                   }
                 }) : null,
-                h('span', { id: 'tp-capture-help' }, paceHint + ' · F2 repeats key · Esc exits')
+                h('span', { className: compactTouchHint ? 'tp-sr-only' : undefined, id: 'tp-capture-help' }, paceHint + __alloT('stem.typingpractice.cue_shortcuts', 'F2 repeats the key \u00b7 Esc opens exit confirmation.')),
+                compactTouchHint ? renderKeyGuidance() : null
               ),
               h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
-                h('span', { id: 'tp-capture-progress-text' }, typedLength + ' / ' + targetLength + ' characters'),
+                h('span', { id: 'tp-capture-progress-text' }, typedLength + ' / ' + targetLength + ' ' + __alloT('stem.typingpractice.cue_characters', 'characters')),
                 h('button', {
                   type: 'button',
                   className: 'tp-touch-keyboard-action',
                   'aria-controls': 'tp-typing-capture',
-                  'aria-label': touchKeysMode ? 'Switch to system keyboard' : (captureNeedsTap ? __alloT('stem.typingpractice.a11y_open_osk_dismissed', 'Open the on-screen keyboard after it was dismissed') : __alloT('stem.typingpractice.a11y_open_osk', 'Open the on-screen keyboard')),
+                  'aria-label': touchKeysMode ? __alloTPT('stem.typingpractice.a11y_switch_to_system_kb', 'Switch to system keyboard') : (captureNeedsTap ? __alloT('stem.typingpractice.a11y_open_osk_dismissed', 'Open the on-screen keyboard after it was dismissed') : __alloT('stem.typingpractice.a11y_open_osk', 'Open the on-screen keyboard')),
                   onClick: function() {
-                    if (touchKeysMode) setTouchKeysMode(false);
-                    if (!captureRef.current) return;
-                    if (typeof document !== 'undefined' && document.activeElement === captureRef.current && captureRef.current.blur) captureRef.current.blur();
-                    setTimeout(function() { if (captureRef.current) captureRef.current.focus(); }, 0);
+                    // Focus within the tap, while mobile input still has a user gesture.
+                    var field = captureRef.current;
+                    if (!field || paused || drillComplete) return;
+                    if (touchKeysMode) {
+                      field.setAttribute('inputmode', 'text');
+                      setTouchKeysMode(false);
+                    }
+                    if (typeof document !== 'undefined' && document.activeElement === field) field.blur();
+                    field.focus();
                     setCaptureNeedsTap(false);
                     setAnnounceText(__alloTPT('stem.typingpractice.sr_typing_area_focused_the_on_screen_keyboard_is_rea', 'Typing area focused. The on-screen keyboard is ready.'));
                   },
                   style: Object.assign({}, secondaryBtnStyle(palette), { padding: '6px 12px', fontSize: '12px', minHeight: '44px' })
-                }, touchKeysMode ? 'Use system keyboard' : 'Show keyboard')
+                }, touchKeysMode ? __alloT('stem.typingpractice.cue_system_keys', 'Use system keyboard') : __alloT('stem.typingpractice.cue_open_keys', 'Show keyboard'))
               )
             ),
 
@@ -15721,7 +16607,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // or German accented characters, with live US-INTL dead-key coaching + >= 44px tap keys.
             (function() {
               var accentLang = typingPracticeDetectAccentLang(targetStr, drill, activeTargetLanguage);
-              if (!accentLang && WORLD_US_INTL_COMBOS[nextChar]) {
+              if (!maskSpelling && !accentLang && WORLD_US_INTL_COMBOS[nextChar]) {
                 accentLang = typingPracticeDetectAccentLang(nextChar, null, activeTargetLanguage) || 'es';
               }
               if (!accentLang) return null;
@@ -15746,11 +16632,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
               };
               var cfg = langConfigs[accentLang] || langConfigs.es;
-              var comboHint = cfg.combos[nextChar] || WORLD_US_INTL_COMBOS[nextChar] || '';
+              var comboHint = maskSpelling ? '' : cfg.combos[nextChar] || WORLD_US_INTL_COMBOS[nextChar] || '';
               return h('section', {
                 'data-tp-es-accents': 'true',
                 'data-tp-accent-lang': accentLang,
-                'aria-label': cfg.name + ' accents helper for US Chromebooks',
+                'aria-label': __alloTPT('stem.typingpractice.a11y_accents_helper_chromebook', '{language} accents helper for US Chromebooks').replace('{language}', function() { return cfg.name; }),
                 style: {
                   marginTop: '10px', padding: '10px 12px', borderRadius: '10px',
                   background: palette.surface, border: '1.5px solid ' + palette.accent,
@@ -15766,7 +16652,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                   cfg.keys.map(function(ak) {
-                    var isNext = nextChar && nextChar.toLowerCase() === ak;
+                    var isNext = !maskSpelling && nextChar && nextChar.toLowerCase() === ak;
                     var akCombo = cfg.combos[ak] || WORLD_US_INTL_COMBOS[ak];
                     return h('button', {
                       key: 'wl-ak-' + accentLang + '-' + ak,
@@ -15776,7 +16662,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         commitTypingText(outCh, 'touch');
                         if (captureRef.current) captureRef.current.focus();
                       },
-                      'aria-label': 'Insert ' + cfg.name + ' character ' + ak + (akCombo ? (' (' + akCombo + ')') : ''),
+                      'aria-label': __alloTPT('stem.typingpractice.a11y_insert_accent_char', 'Insert {language} character {char}{combo}').replace('{language}', function() { return cfg.name; }).replace('{char}', function() { return ak; }).replace('{combo}', function() { return akCombo ? (' (' + akCombo + ')') : ''; }),
                       style: {
                         minWidth: '44px', minHeight: '44px', padding: '4px 10px', borderRadius: '8px',
                         border: '1.5px solid ' + (isNext ? palette.accent : palette.border),
@@ -15792,7 +16678,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
             // On-screen keyboard (large-keys / showKeyboard accommodation)
             (state.accommodations.largeKeys || state.accommodations.showKeyboard) ? (function() {
-              // Stabilize tap handler via ref so _tpOnScreenKbCache hits during active typing.
+              // Reuse keyboard elements only within this learner's mounted tool.
               tapKeyPressRef.current = function(ch) {
                 if (paused || drillComplete || sightReadLeft > 0 || !ch) return;
                 if (ch === 'Backspace') {
@@ -15800,7 +16686,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 } else if (ch === '__TOGGLE_SHIFT__') {
                   setTouchShiftArmed(function(prev) {
                     var nextVal = !prev;
-                    setAnnounceText(nextVal ? 'Shift on for next key.' : 'Shift off.');
+                    setAnnounceText(nextVal ? __alloTPT('stem.typingpractice.sr_sticky_shift_ready', 'Shift is ready for the next character.') : __alloTPT('stem.typingpractice.sr_sticky_shift_cleared', 'Shift cleared.'));
                     return nextVal;
                   });
                 } else {
@@ -15818,7 +16704,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 : drill.oneHanded ? ((typingPracticeOneHandStage(state, drill.oneHanded) || {}).newKeys || []) : [];
               var fade = fadeOn ? { enabled: true, keyStats: state.keyStats, newKeys: drillNewKeys, stuck: stuckKeyCount >= 2, revealAll: keyboardReveal } : null;
               var faded = fadeOn ? typingPracticeFadeSummary(state.keyStats, state.keyboardLayout, { enabled: true, newKeys: drillNewKeys }) : null;
-              return h('div', null,
+              var compactLetters = (drill.isLesson || drill.id === 'custom' || (drill.id === 'focus-errors' && state.focusPinKey)) && state.keyboardLayout === 'qwerty-us' && /^[a-z0-9 .,;:!]+$/i.test(targetStr);
+              return h('div', { className: compactLetters ? ('tp-letter-lesson' + (/[.,]/.test(targetStr) ? ' tp-show-punctuation' : '')) : undefined },
                 fadeOn && faded && (faded.dim + faded.hidden > 0) ? h('div', { style: { marginTop: '12px', display: 'flex', justifyContent: 'center' } },
                   h('button', {
                     type: 'button',
@@ -15834,13 +16721,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }, __alloT('stem.typingpractice.keyboard_show_again', 'Show the keyboard again'))
                 ) : null,
                 drill.isNumpad
-                  ? renderNumpadKeyboard(nextChar, palette, (lastWasWrong && mistakeFeedback && mistakeFeedback.actual) ? mistakeFeedback.actual : null, function(ch) {
+                  ? renderNumpadKeyboard(maskSpelling ? '' : nextChar, palette, (lastWasWrong && mistakeFeedback && mistakeFeedback.actual) ? mistakeFeedback.actual : null, function(ch) {
                       if (!paused && !drillComplete && sightReadLeft <= 0 && ch) {
                         commitTypingText(ch, 'touch');
                         if (captureRef.current && !touchKeysMode) captureRef.current.focus();
                       }
                     })
                   : renderOnScreenKeyboard(nextKeyMeta, palette, state.accommodations.focusKeyboard, state.keyboardLayout, null, {
+                      hidePrompt: maskSpelling,
                       hand: drill.oneHanded || null,
                       largeKeys: !!state.accommodations.largeKeys,
                       touchKeys: !!touchKeysMode,
@@ -15852,6 +16740,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       fadeStats: state.keyStats,
                       showHandGuide: state.accommodations.showHandGuide !== false,
                       wrongKey: (lastWasWrong && mistakeFeedback && mistakeFeedback.actual && mistakeFeedback.actual.length === 1) ? mistakeFeedback.actual.toLowerCase() : null,
+                      cacheRef: keyboardCacheRef, uiLanguage: uiLanguage,
                       onKeyPressRef: tapKeyPressRef
                     })
               );
@@ -15860,7 +16749,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // so switch users who hide the visual keyboard still have full access.
             state.accommodations.switchScanning ? h('section', {
               'data-tp-switch-scan': 'true',
-              'aria-label': 'Row-column switch scanning keyboard',
+              'aria-label': __alloTPT('stem.typingpractice.a11y_switch_scanning_kb', 'Row-column switch scanning keyboard'),
               style: {
                 marginTop: '14px', padding: '14px', borderRadius: '12px',
                 background: palette.surface, border: '2px solid ' + palette.accent
@@ -15935,7 +16824,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('p', {
               id: 'tp-input-method-help',
               style: { margin: '12px 0 0', fontSize: '0.72rem', lineHeight: '1.45', color: palette.textMute, textAlign: 'center' }
-            }, 'Physical keyboard, touch keyboard, switch controls, dictation, and language input methods are supported.')
+            }, __alloT('stem.typingpractice.cue_input_help', 'You can type with a keyboard, touch, switch controls, dictation or a language input method.'))
           );
         }
 
@@ -16099,6 +16988,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var headline;
           if (s.isWarmup) {
             headline = phrases.warmup;
+          } else if (storageFailed || saveStatus === 'demo') {
+            headline = saveStatus === 'demo' ? 'Sample practice complete.' : 'Practice complete.';
           } else if (s.measurementComparable === false) {
             headline = 'Assisted practice saved.';
           } else if (s.metricComparable === false) {
@@ -16127,7 +17018,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (!s.isWarmup && s.measurementComparable === false) {
             nextStepHint = 'This run still counts as practice. Its speed and accuracy are not used for baseline, personal-best, mastery, or IEP-goal decisions.';
           } else if (!s.isWarmup && s.metricComparable === false) {
-            nextStepHint = 'This run is saved with a character-rate metric for context. CPM is not combined with WPM baseline, personal-best, mastery, or IEP-goal decisions.';
+            nextStepHint = 'This run uses a character-rate metric for context. CPM is not combined with WPM baseline, personal-best, mastery, or IEP-goal decisions.';
           } else if (s.masteryAdvanced && s.newMasteryLevel) {
             var nextDrillId = null;
             for (var ti = 0; ti < TIER_ORDER.length; ti++) {
@@ -16194,6 +17085,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }
           } else if (s.isProbeBaseline) {
             nextStepHint = __alloT('stem.typingpractice.hint_first_benchmark', 'Later benchmark checks are compared with this one. Practice sessions are not.');
+          }
+
+          var primaryNext = summaryNext(s);
+          // Name only keys this learner can start practising directly. A general
+          // adaptive drill may target earlier sessions or different keys.
+          var reviewKeys = s.isWarmup || s.probe ? [] : Object.keys(s.errorChars || {})
+            .filter(function(k) { return s.errorChars[k] > 0 && /^[a-z0-9]$/.test(k) && findKeyMeta(k, state.keyboardLayout); })
+            .sort(function(a, b) { return s.errorChars[b] - s.errorChars[a]; }).slice(0, 3);
+          if (s.masteryCheck && !s.masteryAdvanced && !s.masteryCheck.mastered) {
+            var check = s.masteryCheck;
+            var progressLabel = Math.min(check.bothCount, check.required) + ' / ' + check.required + ' ' + __alloT('stem.typingpractice.check_progress', 'checks met both goals.');
+            var coaching = check.gap === 'variety' ? __alloT('stem.typingpractice.check_variety', 'Try a different text to finish this tier.')
+              : !check.accMetNow ? __alloT('stem.typingpractice.check_accuracy', 'Take your time and focus on accuracy.')
+              : !check.wpmMetNow ? __alloT('stem.typingpractice.check_speed', 'Keep your accuracy and try a steady rhythm.')
+              : __alloT('stem.typingpractice.check_more', 'Try those keys in a new order.');
+            nextStepHint = progressLabel + ' ' + coaching;
+          }
+          if (s.masteryAdvanced && s.newMasteryLevel === TYPING_PRACTICE_TIER_IDS.length) {
+            nextStepHint = __alloT('stem.typingpractice.check_finished', 'You reached the final tier. Choose a passage or practice a real writing task.');
           }
 
           // Companion mascot in summary — same opt-in as drill view. Maps
@@ -16320,34 +17230,26 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   return particles;
                 })()
               ) : null,
-              h('div', { style: { fontSize: '13px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px', position: 'relative', zIndex: 1 } }, s.drillName),
+              h('div', { style: { fontSize: '13px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px', position: 'relative', zIndex: 1 } }, s.lessonName || (s.drillId === 'custom' && activeEntry && activeEntry.label) || s.drillName),
               h('h2', {
                 id: 'tp-summary-title',
                 className: (s.isNewBest || s.isBaseline || s.masteryAdvanced || s.firstGoalMet) ? 'tp-celebrate' : undefined,
                 style: { marginTop: 0, fontSize: '20px', fontWeight: 700, color: s.isNewBest || s.isBaseline || s.masteryAdvanced ? palette.success : palette.text, marginBottom: nextStepHint ? '6px' : '20px', position: 'relative', zIndex: 1 }
-              }, headline),
+              }, !s.isWarmup && s.drillId === 'lesson' && s.metricComparable !== false && !s.firstGoalMet && uiLanguage !== 'en' ? __alloT('stem.typingpractice.active_complete', headline) : headline),
               nextStepHint ? h('div', {
                 style: { fontSize: '13px', color: palette.textDim, marginBottom: s.measurementNote ? '10px' : '20px', lineHeight: '1.5' }
               }, nextStepHint) : null,
               s.language && s.language !== 'en' ? h('div', {
                 role: 'note',
                 style: { margin: '0 0 10px', color: palette.textMute, fontSize: '12px', lineHeight: '1.4' }
-              }, 'Language: ' + s.language + ' · ' + (s.metricLabel || (s.metricUnit === 'CPM' ? 'characters per minute' : 'words per minute')) + '.') : null,
+              }, __alloT('stem.typingpractice.active_lang', 'Language') + ' · ' + s.language + ' · ' + (s.metricUnit === 'CPM' ? __alloT('stem.typingpractice.active_chars_min', 'characters per minute') : __alloT('stem.typingpractice.active_per_min', 'words per minute')) + '.') : null,
 
-              s.measurementNote ? h('div', {
-                role: 'note',
-                style: { margin: '0 0 20px', padding: '10px 12px', border: '1px solid ' + (s.measurementComparable === false ? palette.warn : (s.metricComparable === false ? palette.accent : palette.border)), borderRadius: '8px', color: palette.textDim, fontSize: '12px', lineHeight: '1.5', textAlign: 'left' }
-              },
-                h('strong', { style: { color: palette.text } }, 'Measurement context: '),
-                (s.inputMethods && s.inputMethods.length ? s.inputMethods.join(', ') + '. ' : '') + s.measurementNote
-              ) : null,
-
-              (!s.isWarmup && !s.probe) ? (function() {
+              (!s.isWarmup && !s.probe && s.metricComparable !== false && s.measurementComparable !== false) ? (function() {
                 var rating = typingPracticeStarRating(s, DRILLS[s.drillId]);
                 return h('div', {
                   'data-tp-star-rating': 'true',
                   role: 'img',
-                  'aria-label': rating.stars + ' out of 5 stars — ' + rating.label,
+                  'aria-label': __alloTPT('stem.typingpractice.a11y_stars_rating', '{stars} out of 5 stars — {label}').replace('{stars}', function() { return String(rating.stars); }).replace('{label}', function() { return rating.label; }),
                   style: { display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '16px', padding: '5px 14px', borderRadius: '999px', background: palette.bg, border: '1px solid ' + palette.border }
                 },
                   h('span', { 'aria-hidden': 'true', style: { fontSize: '18px', letterSpacing: '2px', color: palette.warn } },
@@ -16364,138 +17266,34 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   marginLeft: 0,
                   marginRight: 0,
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
-                  gap: '12px',
+                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                  gap: '8px',
                   marginBottom: '16px',
                   position: 'relative',
                   zIndex: 1
                 }
               },
-                renderMetric(s.metricUnit ? (s.metricUnit === 'WPM' ? __alloT('stem.typingpractice.metric_wpm', 'WPM') : s.metricUnit) : __alloT('stem.typingpractice.metric_wpm', 'WPM'), s.metricValue == null ? s.wpm : s.metricValue, palette, state.theme),
-                (s.netWpm !== undefined && s.netWpm !== null && s.metricUnit !== 'CPM') ? renderMetric(__alloT('stem.typingpractice.metric_net_wpm', 'Net WPM'), s.netWpm, palette, state.theme) : null,
                 renderMetric(__alloT('stem.typingpractice.metric_accuracy', 'Accuracy'), s.accuracy + '%', palette, state.theme),
-                renderMetric(__alloT('stem.typingpractice.metric_time', 'Time'), formatDuration(s.durationSec), palette, state.theme),
-                renderMetric(__alloT('stem.typingpractice.metric_errors', 'Errors'), s.errors, palette, state.theme)
+                s.measurementComparable === false ? renderMetric(__alloT('stem.typingpractice.home_chars', 'Characters'), s.charCount, palette, state.theme) :
+                  renderMetric(s.metricUnit ? (s.metricUnit === 'WPM' ? __alloT('stem.typingpractice.metric_wpm', 'WPM') : s.metricUnit) : __alloT('stem.typingpractice.metric_wpm', 'WPM'), s.metricValue == null ? s.wpm : s.metricValue, palette, state.theme),
+                renderMetric(__alloT('stem.typingpractice.metric_time', 'Time'), formatDuration(s.durationSec), palette, state.theme)
               ),
 
-              // Student-first primary actions directly beneath Star Rating & 4 Core Metrics
-              // so learners can jump to the next lesson or retry without scrolling past clinical forms.
               h('div', {
                 role: 'group',
                 'data-tp-summary-primary-actions': 'true',
                 'aria-label': __alloTPT('stem.typingpractice.a11y_session_actions', 'Session actions'),
                 style: { display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '10px', position: 'relative', zIndex: 1 }
               },
-                s.lessonId ? (function() {
-                  var nl = typingPracticeStateNextLesson(state);
-                  if (nl && nl.id !== s.lessonId) {
-                    return h('button', { type: 'button',
-                      onClick: function() { startDrill('lesson', { lessonId: nl.id }); },
-                      style: primaryBtnStyle(palette)
-                    }, '▶ ' + __alloT('stem.typingpractice.lesson_next_button', 'Next lesson:') + ' ' + typingPracticeLessonName(nl));
-                  }
-                  var tierId = TYPING_PRACTICE_TIER_IDS[Math.max(0, Math.floor(Number(state.masteryLevel) || 0))];
-                  if (!nl && tierId && DRILLS[tierId]) {
-                    return h('button', { type: 'button',
-                      onClick: function() { startDrill(tierId); },
-                      style: primaryBtnStyle(palette)
-                    }, '▶ ' + __alloT('stem.typingpractice.lesson_tier_check_button', 'Tier check') + ': ' + DRILLS[tierId].name);
-                  }
-                  return null;
-                })() : null,
-                s.probe ? h('button', {
-                  type: 'button',
-                  onClick: function() { go('progress'); },
-                  style: primaryBtnStyle(palette)
-                }, __alloT('stem.typingpractice.see_benchmark_progress', 'See benchmark progress')) : h('button', { type: 'button',
+                primaryNext ? h('button', { type: 'button', 'data-tp-summary-next': 'true',
+                  onClick: primaryNext.run, style: primaryBtnStyle(palette) }, primaryNext.label) : null,
+                !s.probe ? h('button', { type: 'button',
                   onClick: function() { beginPreparedDrill({ view: 'drill', currentDrill: s.drillId }); },
-                  'aria-label': __alloT('stem.typingpractice.a11y_retry_same_aria', 'Retry {name} with the same text').replace('{name}', function () { return s.drillName; }),
-                  style: s.lessonId ? secondaryBtnStyle(palette) : primaryBtnStyle(palette),
-                  title: __alloT('stem.typingpractice.retry_the_same_text_to_beat_your_score', 'Retry the same text to beat your score')
-                }, __alloT('stem.typingpractice.drill_again', 'Drill again')),
-                (s.masteryAdvanced || s.drillId === 'timed-test' || (Number(s.accuracy) >= 90 && !s.isWarmup)) ? h('button', {
-                  type: 'button',
-                  'data-tp-summary-cert-btn': 'true',
-                  onClick: function() { printTypingCertificate(state, addToast); },
-                  style: secondaryBtnStyle(palette)
-                }, __alloT('stem.typingpractice.print_certificate', '🏅 Print certificate')) : null,
-                (function() {
-                  if (!s.errorChars) return null;
-                  var uniqueErrKeys = Object.keys(s.errorChars).filter(function(k) { return s.errorChars[k] > 0; });
-                  if (uniqueErrKeys.length < 3) return null;
-                  var tm = state.theme || 'default';
-                  var label;
-                  if (tm === 'steampunk')      label = '⚙ Practice the snags';
-                  else if (tm === 'cyberpunk') label = '[RETRY :: KEYS]';
-                  else if (tm === 'kawaii')    label = '💕 Retry tricky keys ✨';
-                  else if (tm === 'oceanic')   label = '🌊 Retry the slips';
-                  else if (tm === 'neutral')   label = 'Practice missed keys';
-                  else                         label = '🎯 Practice the tricky keys';
-                  return h('button', { type: 'button',
-                    onClick: function() {
-                      updMulti({
-                        view: 'drill-intro',
-                        currentDrill: 'focus-errors',
-                        drillRunId: (state.drillRunId || 0) + 1
-                      });
-                    },
-                    'aria-label': __alloT('stem.typingpractice.a11y_practice_missed_aria', 'Practice the {count} keys missed in this session').replace('{count}', uniqueErrKeys.length),
-                    style: Object.assign({}, secondaryBtnStyle(palette), {
-                      borderColor: palette.accent,
-                      color: palette.accent
-                    }),
-                    title: __alloT('stem.typingpractice.a11y_autobuild_missed_keys', 'Auto-build a short drill from the {count} keys you missed this session').replace('{count}', uniqueErrKeys.length)
-                  }, label);
-                })(),
-                (function() {
-                  var uniqueErrCount = s.errorChars ? Object.keys(s.errorChars).filter(function(k) { return s.errorChars[k] > 0; }).length : 0;
-                  if (uniqueErrCount >= 3) return null;
-                  var slowList = typingPracticeSlowKeys(state.keyStats, Date.now(), null, { limit: 3 });
-                  if (!slowList || slowList.length < 2) return null;
-                  var keyPreview = slowList.map(function(x) { return String(x.key || '').toUpperCase(); }).join(', ');
-                  return h('button', {
-                    type: 'button',
-                    onClick: function() {
-                      updMulti({
-                        view: 'drill-intro',
-                        currentDrill: 'focus-errors',
-                        drillRunId: (state.drillRunId || 0) + 1
-                      });
-                    },
-                    'aria-label': 'Practice your slowest keys: ' + keyPreview,
-                    style: Object.assign({}, secondaryBtnStyle(palette), {
-                      borderColor: palette.accent,
-                      color: palette.accent
-                    }),
-                    title: 'Auto-build a short fluency drill targeting your slowest keys (' + keyPreview + ')'
-                  }, '🐢 Practice slowest keys (' + keyPreview + ')');
-                })(),
-                (s.drillId !== 'passage' && !s.probe) ? h('button', { type: 'button',
-                  onClick: function() {
-                    beginPreparedDrill({
-                      view: 'drill',
-                      currentDrill: s.drillId,
-                      drillRunId: (state.drillRunId || 0) + 1
-                    });
-                  },
-                  style: secondaryBtnStyle(palette),
-                  title: __alloT('stem.typingpractice.pick_a_different_sample', 'Pick a different sample')
-                }, __alloT('stem.typingpractice.different_sample', '🔀 Different sample')) : null,
-                s.drillId === 'passage' ? h('button', { type: 'button',
-                  onClick: function() { updMulti({ view: 'passage-setup', currentDrill: 'passage' }); },
-                  style: secondaryBtnStyle(palette)
-                }, __alloT('stem.typingpractice.new_passage', '✨ New passage')) : null,
-                h('button', { type: 'button',
-                  onClick: function() { go('menu'); },
-                  style: secondaryBtnStyle(palette)
-                }, __alloT('stem.typingpractice.menu', 'Menu'))
+                  'aria-label': __alloT('stem.typingpractice.a11y_retry_same_aria', 'Retry {name} with the same text').replace('{name}', function() { return s.drillName; }),
+                  style: primaryNext ? secondaryBtnStyle(palette) : primaryBtnStyle(palette)
+                }, __alloT('stem.typingpractice.drill_again', 'Drill again')) : null,
+                h('button', { type: 'button', onClick: function() { go('menu'); }, style: secondaryBtnStyle(palette) }, __alloT('stem.typingpractice.menu', 'Menu'))
               ),
-              (!state.accommodations.switchScanning && !state.accommodations.eyesFreeSpeech) ? h('p', {
-                'data-tp-summary-enter-hint': 'true',
-                'data-tp-summary-shortcuts': 'true',
-                style: { margin: '0 0 18px', fontSize: '12px', color: palette.textMute, textAlign: 'center', position: 'relative', zIndex: 1 }
-              }, 'Shortcuts: Alt+N Next · Alt+R Retry · Alt+M Menu · Enter Continue') : null,
-
               // Benchmark check result: which form, whether it counted, and
               // the goal status (gentle wording for students).
               s.probe ? (function() {
@@ -16508,7 +17306,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   .replace('{form}', s.probe.formId).replace('{band}', typingPracticeProbeBandLabel(form ? form.band : s.probe.band))
                   .replace('{chars}', s.charCount || 0).replace('{left}', s.uncorrectedErrors || 0));
                 if (s.probe.counted === false) {
-                  lines.push(__alloT('stem.typingpractice.benchmark_not_counted', 'Pasted or dictated text was used, so this was saved as practice and does not count as a benchmark check.'));
+                  lines.push(__alloT('stem.typingpractice.benchmark_not_counted', 'This counts as practice. It will not change your benchmark results.'));
                 } else if (goal && goal.netWpm !== null) {
                   if (status.status === 'met') lines.push(__alloT('stem.typingpractice.benchmark_goal_met', 'Your goal is met on recent benchmark checks. Well done.'));
                   else lines.push(String(__alloT('stem.typingpractice.benchmark_goal_working', 'You are working toward {goal} net WPM on benchmark checks. Every check shows your own growth.')).replace('{goal}', goal.netWpm));
@@ -16540,7 +17338,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 } else if (mc.gap === 'speed') {
                   coach = __alloT('stem.typingpractice.mastery_coach_speed', 'Your accuracy is on target. Speed grows with relaxed, regular practice.');
                 } else if (mc.gap === 'variety') {
-                  coach = __alloT('stem.typingpractice.mastery_coach_variety', 'Both goals met. Choose this drill from the menu for a fresh sample; Drill again repeats the same text.');
+                  coach = __alloT('stem.typingpractice.check_another', 'Both goals met. Try a new sample. Drill again repeats this text.');
                 } else if (mc.gap === 'repeat') {
                   coach = __alloT('stem.typingpractice.mastery_coach_repeat', 'Both goals met this time. {left} more session(s) like this will master the tier.');
                 }
@@ -16568,59 +17366,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       : null
                   ),
                   coach ? h('p', { style: { margin: 0, color: palette.text, fontSize: '13px', lineHeight: '1.5' } }, fill(coach, values)) : null
-                );
-              })() : null,
-
-              (s.mistakeEvents && s.mistakeEvents.length > 0) ? (function() {
-                var allMistakes = s.mistakeEvents || [];
-                var mistakeGroups = typingPracticeGroupMistakes(allMistakes);
-                var visibleGroups = mistakeGroups.slice(0, 12);
-                var omitted = Math.max(0, Number(s.mistakeEventsOmitted) || 0);
-                var keepGoingReview = s.practiceMode === 'keep-going';
-                var renderMistakeGroup = function(group, index, prefix) {
-                  return h('li', { key: (prefix || 'mistake-review-') + index, style: { color: palette.textDim, fontSize: '12px', lineHeight: '1.45', marginBottom: '5px' } },
-                    h('strong', { style: { color: palette.text } }, 'Position ' + (group.index + 1) + ': '),
-                    'expected ',
-                    h('kbd', { style: { padding: '1px 5px', border: '1px solid ' + palette.border, borderRadius: '4px', background: palette.surface, color: palette.text, fontFamily: 'ui-monospace, Menlo, monospace' } }, typingPracticeKeyName(group.expected)),
-                    '; entered ',
-                    group.entries.map(function(entry, entryIndex) {
-                      return h('span', { key: 'entered-' + entryIndex },
-                        entryIndex > 0 ? ', ' : '',
-                        h('kbd', { style: { padding: '1px 5px', border: '1px solid ' + palette.danger, borderRadius: '4px', background: palette.surface, color: palette.text, fontFamily: 'ui-monospace, Menlo, monospace' } }, typingPracticeKeyName(entry.actual))
-                      );
-                    }),
-                    group.entries.length > 1 ? ' across ' + group.entries.length + ' attempts' : ''
-                  );
-                };
-                return h('section', {
-                  'aria-labelledby': 'tp-mistake-review-title',
-                  style: { margin: '0 0 20px', padding: '14px 16px', background: palette.bg, border: '1px solid ' + palette.border, borderLeft: '4px solid ' + palette.warn, borderRadius: '10px', textAlign: 'left', position: 'relative', zIndex: 1 }
-                },
-                  h('h3', { id: 'tp-mistake-review-title', style: { margin: '0 0 4px', color: palette.text, fontSize: '14px' } }, 'Mistakes to review · ' + mistakeGroups.length + ' position' + (mistakeGroups.length === 1 ? '' : 's')),
-                  h('p', { style: { margin: '0 0 10px', color: palette.textDim, fontSize: '12px', lineHeight: '1.5' } },
-                    keepGoingReview
-                      ? 'You kept your rhythm. Here is what differed; nothing was hidden or discarded.'
-                      : 'Here are the attempts that differed before you corrected them.'
-                  ),
-                  h('ol', { style: { margin: 0, paddingLeft: '22px', display: 'grid', gap: '7px' } },
-                    visibleGroups.map(function(group, index) { return renderMistakeGroup(group, index, 'mistake-review-'); })
-                  ),
-                  mistakeGroups.length > visibleGroups.length ? h('details', { style: { marginTop: '9px', borderTop: '1px solid ' + palette.border, paddingTop: '5px' } },
-                    h('summary', { style: { minHeight: '44px', display: 'flex', alignItems: 'center', color: palette.accent, fontSize: '12px', fontWeight: 700, cursor: 'pointer' } }, 'Show remaining ' + (mistakeGroups.length - visibleGroups.length) + ' position' + (mistakeGroups.length - visibleGroups.length === 1 ? '' : 's')),
-                    h('ol', { start: visibleGroups.length + 1, style: { margin: '4px 0 0', paddingLeft: '22px' } },
-                      mistakeGroups.slice(visibleGroups.length).map(function(group, index) { return renderMistakeGroup(group, index, 'mistake-extra-'); })
-                    )
-                  ) : null,
-                  h('button', {
-                    type: 'button',
-                    onClick: function() {
-                      copyTextToClipboard(typingPracticeMistakeReviewText(s), addToast).then(function(copied) {
-                        setAnnounceText(copied ? 'Mistake review copied to the clipboard.' : 'Mistake review copy failed.');
-                      });
-                    },
-                    style: Object.assign({}, secondaryBtnStyle(palette), { marginTop: '10px', minHeight: '44px', fontSize: '0.75rem', padding: '7px 12px' })
-                  }, '📋 Copy mistake review'),
-                  omitted > 0 ? h('p', { style: { margin: '10px 0 0', color: palette.textMute, fontSize: '0.75rem' } }, omitted + ' more attempt' + (omitted === 1 ? '' : 's') + ' recorded in the total error count.') : null
                 );
               })() : null,
 
@@ -16751,6 +17496,163 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 );
               })(),
 
+              h('details', { 'data-tp-more-results': 'true', style: { marginBottom: '12px', textAlign: 'left' } },
+                h('summary', { style: { cursor: 'pointer', minHeight: '44px', fontWeight: 700, padding: '12px 0', marginBottom: '8px', color: palette.accent, fontSize: '14px' } },
+                  reviewKeys.length ? __alloT('stem.typingpractice.review_more', 'Review {keys} and see more results')
+                    .replace('{keys}', reviewKeys.join(', ').toUpperCase()) : __alloT('stem.typingpractice.more_results', 'More results and practice options')),
+                reviewKeys.length ? h('div', {
+                  style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px', justifyContent: 'center' }
+                }, reviewKeys.map(function(key) {
+                  return h('button', {
+                    key: key, type: 'button', 'data-tp-review-key': key,
+                    style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px' }),
+                    onClick: function() { startDrill('focus-errors', { focusKey: key }); }
+                  }, __alloT('stem.typingpractice.review_one', 'Practice {key}').replace('{key}', key.toUpperCase()));
+                })) : null,
+                h('dl', { style: { margin: '0 0 12px', textAlign: 'center', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(112px,100%),1fr))', gap: '8px' } },
+                (s.metricComparable !== false && s.netWpm !== undefined && s.netWpm !== null && s.metricUnit !== 'CPM') ? renderMetric(__alloT('stem.typingpractice.metric_net_wpm', 'Net WPM'), s.netWpm, palette, state.theme) : null,
+                renderMetric(__alloT('stem.typingpractice.metric_errors', 'Errors'), s.errors, palette, state.theme)
+                ),
+              s.measurementNote ? h('div', {
+                role: 'note',
+                style: { margin: '0 0 20px', padding: '10px 12px', border: '1px solid ' + (s.measurementComparable === false ? palette.warn : (s.metricComparable === false ? palette.accent : palette.border)), borderRadius: '8px', color: palette.textDim, fontSize: '12px', lineHeight: '1.5', textAlign: 'left' }
+              },
+                h('strong', { style: { color: palette.text } }, 'Measurement context: '),
+                (s.inputMethods && s.inputMethods.length ? s.inputMethods.join(', ') + '. ' : '') + s.measurementNote
+              ) : null,
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center', marginBottom: '10px' } },
+                s.metricComparable !== false && (s.masteryAdvanced || s.drillId === 'timed-test' || (Number(s.accuracy) >= 90 && !s.isWarmup)) ? h('button', {
+                  type: 'button',
+                  'data-tp-summary-cert-btn': 'true',
+                  onClick: function() { printTypingCertificate(state, addToast); },
+                  style: secondaryBtnStyle(palette)
+                }, __alloT('stem.typingpractice.print_certificate', '🏅 Print certificate')) : null,
+                (function() {
+                  if (!s.errorChars || reviewKeys.length) return null;
+                  var uniqueErrKeys = Object.keys(s.errorChars).filter(function(k) { return s.errorChars[k] > 0; });
+                  if (uniqueErrKeys.length < 3) return null;
+                  var tm = state.theme || 'default';
+                  var label;
+                  if (tm === 'steampunk')      label = '⚙ Practice the snags';
+                  else if (tm === 'cyberpunk') label = '[RETRY :: KEYS]';
+                  else if (tm === 'kawaii')    label = '💕 Retry tricky keys ✨';
+                  else if (tm === 'oceanic')   label = '🌊 Retry the slips';
+                  else if (tm === 'neutral')   label = 'Practice missed keys';
+                  else                         label = '🎯 Practice the tricky keys';
+                  return h('button', { type: 'button',
+                    onClick: function() {
+                      updMulti({
+                        view: 'drill-intro',
+                        currentDrill: 'focus-errors',
+                        drillRunId: (state.drillRunId || 0) + 1
+                      });
+                    },
+                    'aria-label': __alloT('stem.typingpractice.a11y_practice_missed_aria', 'Practice the {count} keys missed in this session').replace('{count}', uniqueErrKeys.length),
+                    style: Object.assign({}, secondaryBtnStyle(palette), {
+                      borderColor: palette.accent,
+                      color: palette.accent
+                    }),
+                    title: __alloT('stem.typingpractice.a11y_autobuild_missed_keys', 'Auto-build a short drill from the {count} keys you missed this session').replace('{count}', uniqueErrKeys.length)
+                  }, label);
+                })(),
+                (function() {
+                  var uniqueErrCount = s.errorChars ? Object.keys(s.errorChars).filter(function(k) { return s.errorChars[k] > 0; }).length : 0;
+                  if (uniqueErrCount >= 3 || reviewKeys.length) return null;
+                  var slowList = typingPracticeSlowKeys(state.keyStats, Date.now(), null, { limit: 3 });
+                  if (!slowList || slowList.length < 2) return null;
+                  var keyPreview = slowList.map(function(x) { return String(x.key || '').toUpperCase(); }).join(', ');
+                  return h('button', {
+                    type: 'button',
+                    onClick: function() {
+                      updMulti({
+                        view: 'drill-intro',
+                        currentDrill: 'focus-errors',
+                        drillRunId: (state.drillRunId || 0) + 1
+                      });
+                    },
+                    'aria-label': __alloTPT('stem.typingpractice.a11y_practice_slowest_keys', 'Practice your slowest keys: {keys}').replace('{keys}', function() { return keyPreview; }),
+                    style: Object.assign({}, secondaryBtnStyle(palette), {
+                      borderColor: palette.accent,
+                      color: palette.accent
+                    }),
+                    title: __alloTPT('stem.typingpractice.a11y_slowest_keys_title', 'Auto-build a short fluency drill targeting your slowest keys ({keys})').replace('{keys}', function() { return keyPreview; })
+                  }, '🐢 Practice slowest keys (' + keyPreview + ')');
+                })(),
+                (!s.probe && !(primaryNext && primaryNext.sample) && ['passage', 'custom', 'timed-test'].indexOf(s.drillId) < 0) ? h('button', { type: 'button',
+                  onClick: function() {
+                    beginPreparedDrill({
+                      view: 'drill',
+                      currentDrill: s.drillId,
+                      drillRunId: (state.drillRunId || 0) + 1
+                    });
+                  },
+                  style: secondaryBtnStyle(palette),
+                  title: __alloT('stem.typingpractice.pick_a_different_sample', 'Pick a different sample')
+                }, __alloT('stem.typingpractice.different_sample', '🔀 Different sample')) : null,
+                s.drillId === 'passage' ? h('button', { type: 'button',
+                  onClick: function() { updMulti({ view: 'passage-setup', currentDrill: 'passage' }); },
+                  style: secondaryBtnStyle(palette)
+                }, __alloT('stem.typingpractice.new_passage', '✨ New passage')) : null
+                ),
+              (!state.accommodations.switchScanning && !state.accommodations.eyesFreeSpeech) ? h('p', {
+                'data-tp-summary-enter-hint': 'true',
+                'data-tp-summary-shortcuts': 'true',
+                style: { margin: '0 0 18px', fontSize: '12px', color: palette.textMute, textAlign: 'center', position: 'relative', zIndex: 1 }
+              }, s.probe ? 'Enter · Progress   Alt+M · Menu' : 'Enter or Alt+N · Continue   Alt+R · Retry   Alt+M · Menu') : null,
+
+              (s.mistakeEvents && s.mistakeEvents.length > 0) ? (function() {
+                var allMistakes = s.mistakeEvents || [];
+                var mistakeGroups = typingPracticeGroupMistakes(allMistakes);
+                var visibleGroups = mistakeGroups.slice(0, 12);
+                var omitted = Math.max(0, Number(s.mistakeEventsOmitted) || 0);
+                var keepGoingReview = s.practiceMode === 'keep-going';
+                var renderMistakeGroup = function(group, index, prefix) {
+                  return h('li', { key: (prefix || 'mistake-review-') + index, style: { color: palette.textDim, fontSize: '12px', lineHeight: '1.45', marginBottom: '5px' } },
+                    h('strong', { style: { color: palette.text } }, __alloT('stem.typingpractice.review_position', 'Position {n}').replace('{n}', group.index + 1) + ' · '),
+                    __alloT('stem.typingpractice.review_expected', 'expected') + ' ',
+                    h('kbd', { style: { padding: '1px 5px', border: '1px solid ' + palette.border, borderRadius: '4px', background: palette.surface, color: palette.text, fontFamily: 'ui-monospace, Menlo, monospace' } }, typingPracticeKeyName(group.expected)),
+                    ' · ' + __alloT('stem.typingpractice.review_entered', 'entered') + ' ',
+                    group.entries.map(function(entry, entryIndex) {
+                      return h('span', { key: 'entered-' + entryIndex },
+                        entryIndex > 0 ? ', ' : '',
+                        h('kbd', { style: { padding: '1px 5px', border: '1px solid ' + palette.danger, borderRadius: '4px', background: palette.surface, color: palette.text, fontFamily: 'ui-monospace, Menlo, monospace' } }, typingPracticeKeyName(entry.actual))
+                      );
+                    }),
+                    group.entries.length > 1 ? ' · ' + __alloT('stem.typingpractice.review_attempts', '{n} attempts').replace('{n}', group.entries.length) : ''
+                  );
+                };
+                return h('section', {
+                  'aria-labelledby': 'tp-mistake-review-title',
+                  style: { margin: '0 0 20px', padding: '14px 16px', background: palette.bg, border: '1px solid ' + palette.border, borderLeft: '4px solid ' + palette.warn, borderRadius: '10px', textAlign: 'left', position: 'relative', zIndex: 1 }
+                },
+                  h('h3', { id: 'tp-mistake-review-title', style: { margin: '0 0 4px', color: palette.text, fontSize: '14px' } }, __alloT('stem.typingpractice.review_title', 'Mistakes to review') + ' · ' + mistakeGroups.length),
+                  h('p', { style: { margin: '0 0 10px', color: palette.textDim, fontSize: '12px', lineHeight: '1.5' } },
+                    keepGoingReview
+                      ? __alloT('stem.typingpractice.review_kept', 'You kept going. Here are the keys you can try again.')
+                      : __alloT('stem.typingpractice.review_corrected', 'You corrected these keys as you typed.')
+                  ),
+                  h('ol', { style: { margin: 0, paddingLeft: '22px', display: 'grid', gap: '7px' } },
+                    visibleGroups.map(function(group, index) { return renderMistakeGroup(group, index, 'mistake-review-'); })
+                  ),
+                  mistakeGroups.length > visibleGroups.length ? h('details', { style: { marginTop: '9px', borderTop: '1px solid ' + palette.border, paddingTop: '5px' } },
+                    h('summary', { style: { minHeight: '44px', display: 'flex', alignItems: 'center', color: palette.accent, fontSize: '12px', fontWeight: 700, cursor: 'pointer' } }, 'Show remaining ' + (mistakeGroups.length - visibleGroups.length) + ' position' + (mistakeGroups.length - visibleGroups.length === 1 ? '' : 's')),
+                    h('ol', { start: visibleGroups.length + 1, style: { margin: '4px 0 0', paddingLeft: '22px' } },
+                      mistakeGroups.slice(visibleGroups.length).map(function(group, index) { return renderMistakeGroup(group, index, 'mistake-extra-'); })
+                    )
+                  ) : null,
+                  h('button', {
+                    type: 'button',
+                    onClick: function() {
+                      copyTextToClipboard(typingPracticeMistakeReviewText(s), addToast).then(function(copied) {
+                        setAnnounceText(copied ? 'Mistake review copied to the clipboard.' : 'Mistake review copy failed.');
+                      });
+                    },
+                    style: Object.assign({}, secondaryBtnStyle(palette), { marginTop: '10px', minHeight: '44px', fontSize: '0.75rem', padding: '7px 12px' })
+                  }, __alloT('stem.typingpractice.review_copy', 'Copy mistake review')),
+                  omitted > 0 ? h('p', { style: { margin: '10px 0 0', color: palette.textMute, fontSize: '0.75rem' } }, omitted + ' more attempt' + (omitted === 1 ? '' : 's') + ' recorded in the total error count.') : null
+                );
+              })() : null,
+
               (s.accommodationsUsed && s.accommodationsUsed.length > 0) ? h('div', {
                 style: {
                   fontSize: '0.75rem',
@@ -16760,9 +17662,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
               }, (function() {
                 var tm = state.theme || 'default';
-                var list = s.accommodationsUsed.join(', ');
+                var list = typingPracticeAccommodationLabels(s.accommodationsUsed).join(', ');
+                if (!list) return null;
                 if (tm === 'steampunk') return '⚙ Instruments engaged this session: ' + list;
-                if (tm === 'cyberpunk') return '[LOADOUT THIS RUN] ' + s.accommodationsUsed.join(' :: ');
+                if (tm === 'cyberpunk') return '[LOADOUT THIS RUN] ' + list;
                 if (tm === 'kawaii')    return '🏅 Helpful friends that came along: ' + list + ' 💕';
                 if (tm === 'oceanic')   return '🌊 Currents on this run: ' + list;
                 if (tm === 'neutral')   return 'Accommodations this session: ' + list;
@@ -16831,9 +17734,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         if (tm === 'kawaii')    return '💕 These add to your Progress heatmap. A quick retry with these keys adds up over time! ✨';
                         if (tm === 'oceanic')   return '🌊 These flow into the all-time heatmap on Progress. A short targeted run shifts the chart.';
                         if (tm === 'neutral')   return 'Aggregated into all-time heatmap on Progress view.';
-                        return 'These feed the all-time heatmap on the Progress view. A short retry focused on these keys can compound over time.';
+                        return 'See these keys in My progress.';
                       })()),
-                    !s.isWarmup ? h('button', {
+                    !s.isWarmup && !reviewKeys.length ? h('button', {
                       type: 'button',
                       onClick: function() { startDrill('focus-errors'); },
                       style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px', borderColor: palette.accent, color: palette.text })
@@ -17011,7 +17914,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('button', {
                         type: 'button',
                         onClick: function() { setReplaySpeed(replaySpeed === 2 ? 1 : 2); },
-                        'aria-label': 'Replay playback speed ' + replaySpeed + 'x',
+                        'aria-label': __alloTPT('stem.typingpractice.a11y_replay_speed', 'Replay playback speed {speed}x').replace('{speed}', function() { return String(replaySpeed); }),
                         style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '12px', padding: '4px 8px', minHeight: '32px' })
                       }, replaySpeed + '×'),
                       replayCursor >= 0 ? h('button', {
@@ -17120,7 +18023,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }))
                   )
                 );
-              })() : null,
+              })() : null
+              ),
 
               // Clinician & reflection details collapsed cleanly so K–8 learners
               // see results + actions first while clinicians retain 1-click access.
@@ -17134,10 +18038,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('summary', {
                   style: {
-                    cursor: 'pointer', minHeight: '44px', display: 'flex', alignItems: 'center',
+                    cursor: 'pointer', minHeight: '44px', boxSizing: 'border-box', padding: '12px 0',
                     fontSize: '13px', fontWeight: 700, color: palette.text
                   }
-                }, '📝 Reflection, clinician tag & session notes'),
+                }, __alloT('stem.typingpractice.summary_notes', 'Reflection, tags and notes')),
                 h('div', { style: { marginTop: '10px' } },
               h('section', {
                 'aria-labelledby': 'tp-summary-session-tag-title',
@@ -17340,7 +18244,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               (function() {
                 if (s.isWarmup) return null;
                 var storyEligible = s.drillId === 'passage' && state.accommodations.storyModeImage;
-                var promptEligible = s.drillId === 'custom' && state.accommodations.promptModeImage;
+                var promptEligible = activeEntry !== oneTimeCustomRef.current && s.drillId === 'custom' && state.accommodations.promptModeImage;
                 if (!storyEligible && !promptEligible) return null;
                 if (!tpImageAiOn) return null;
                 var mode = storyEligible ? 'story' : 'prompt';
@@ -17475,7 +18379,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             },
                             'aria-label': __alloT('stem.typingpractice.a11y_restore_earlier_image', 'Restore earlier image from {date}').replace('{date}', new Date(g.sessionDate).toLocaleString()),
                             title: new Date(g.sessionDate).toLocaleString() +
-                                   (g.refinedCount ? ' · refined ' + g.refinedCount + '×' : ''),
+                                   (g.refinedCount ? __alloTPT('stem.typingpractice.a11y_refined_count', ' · refined {count}×').replace('{count}', function() { return String(g.refinedCount); }) : ''),
                             style: {
                               padding: 0,
                               border: '1px solid ' + palette.border,
@@ -17509,7 +18413,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // and findKeyMeta() to attribute the finger. Skips warmups and
               // any session with zero or one unique error key (signal too thin).
               (function() {
-                if (s.isWarmup || !s.errorChars) return null;
+                if (s.isWarmup || s.probe || reviewKeys.length || !s.errorChars) return null;
                 var errKeys = Object.keys(s.errorChars).filter(function(k) { return s.errorChars[k] > 0; });
                 if (errKeys.length === 0) return null;
                 errKeys.sort(function(a, b) { return s.errorChars[b] - s.errorChars[a]; });
@@ -17551,13 +18455,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // (otherwise it's a tautology). Includes a one-tap CTA so the
               // student can act on the suggestion without a menu round-trip.
               (function() {
-                if (s.isWarmup) return null;
+                // Keep the next lesson, benchmark or specific review as the one recommendation.
+                if (s.isWarmup || s.probe || primaryNext || reviewKeys.length ||
+                    s.metricComparable === false || s.measurementComparable === false ||
+                    !(s.errors > 0) || (state.sessions || []).length < 3) return null;
                 var analysis = analyzeErrorPatterns(state.aggregateErrors || {}, state.keyStats, state.keyboardLayout);
                 if (!analysis.recommendedDrill) return null;
                 var recId = analysis.recommendedDrill.id;
                 if (recId === s.drillId) return null; // already on it; no nudge
                 var recDrill = DRILLS[recId];
-                if (!recDrill) return null;
+                if (!recDrill || (recDrill.locked && state.masteryLevel < recDrill.tier)) return null;
                 return h('div', {
                   style: {
                     background: palette.surface,
@@ -17719,7 +18626,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('h3', { id: 'tp-checkin-title', style: { margin: '0 0 6px', fontSize: '16px', color: palette.text } }, __alloT('stem.typingpractice.checkins_title', 'Check-ins')),
             h('p', { style: { margin: '0 0 10px', fontSize: '13px', color: palette.textDim, lineHeight: '1.55' } },
               __alloT('stem.typingpractice.checkins_help', 'A benchmark check measures growth on a fixed passage, with no time limit. The placement check finds a good starting point and never lowers progress.')),
-            h('div', { role: 'group', 'aria-label': 'Benchmark passage style', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px', alignItems: 'center' } },
+            h('div', { role: 'group', 'aria-label': __alloTPT('stem.typingpractice.a11y_benchmark_passage_style', 'Benchmark passage style'), style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px', alignItems: 'center' } },
               h('span', { style: { fontSize: '12px', color: palette.textMute, fontWeight: 600 } }, 'Benchmark text:'),
               [
                 { id: 'prose', label: '📖 Connected prose (sentences)' },
@@ -17753,7 +18660,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { marginTop: '12px', paddingTop: '12px', borderTop: '1px solid ' + palette.border }
             },
               h('div', { style: { fontSize: '12px', fontWeight: 700, color: palette.text, marginBottom: '6px' } }, '⏱️ Timed Typing Tests (standard 1-, 3-, and 5-minute prose checks)'),
-              h('div', { role: 'group', 'aria-label': 'Timed typing test durations', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' } },
+              h('div', { role: 'group', 'aria-label': __alloTPT('stem.typingpractice.a11y_timed_test_durations', 'Timed typing test durations'), style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' } },
                 [
                   { sec: 60, label: '1-Minute Test' },
                   { sec: 180, label: '3-Minute Test' },
@@ -17768,7 +18675,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               ),
               h('p', { style: { margin: 0, fontSize: '12px', color: palette.textMute, lineHeight: '1.45' } },
-                'Typical K–12 grade-level targets (accuracy 95%+ first): K–2: 10–15 WPM · Gr 3–5: 15–25 WPM · Gr 6–8: 30–40 WPM · Gr 9–12: 40–50+ WPM. Need untimed practice? Use Benchmark check above.')
+                __alloT('stem.typingpractice.timed_practice_only', 'Timed drills are for practice. Use a benchmark check to compare progress with your typing target.'))
             ),
             state.placement ? h('p', { style: { margin: '8px 0 0', fontSize: '12px', color: palette.textMute } },
               String(__alloT('stem.typingpractice.placement_last', 'Last placement check: {date}, starting point {tier}.'))
@@ -17810,6 +18717,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function renderProbeProgress() {
           var band = typingPracticeProbeBand(state, hostGradeBand);
           var probes = typingPracticeProbeSessions(state.sessions, band);
+          var rating = typingPracticeCheckRating(probes);
           var otherBandCount = typingPracticeProbeSessions(state.sessions).length - probes.length;
           var baseline = typingPracticeProbeBaseline(state, band);
           var goal = typingPracticeNormalizeIepGoal(state.iepGoal);
@@ -17839,12 +18747,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           },
             h('h3', { id: 'tp-probe-title', style: { margin: '0 0 6px', fontSize: '16px', color: palette.text } },
               __alloT('stem.typingpractice.probe_section_title', 'Benchmark checks') + ' · ' + typingPracticeProbeBandLabel(band)),
-            h('p', { style: { margin: '0 0 10px', fontSize: '12px', color: palette.textMute, lineHeight: '1.55' } },
+            h('p', { style: { margin: '0 0 10px', fontSize: '13px', color: palette.textMute, lineHeight: '1.55' } },
               __alloT('stem.typingpractice.probe_section_help', 'Growth is measured only from benchmark checks: one fixed passage typed once, with no time limit. Net WPM is speed minus wrong keys left in, per minute. Practice sessions are shown separately below.')),
             otherBandCount > 0 ? h('p', { style: { margin: '0 0 10px', fontSize: '12px', color: palette.textMute } },
               String(__alloT('stem.typingpractice.probe_other_band', '{n} checks from another grade band are kept in history but not compared here.')).replace('{n}', otherBandCount)) : null,
             statusText ? h('p', { role: 'note', style: { margin: '0 0 10px', fontSize: '13px', color: palette.text, fontWeight: 600, lineHeight: '1.5' } }, statusText) : null,
             probes.length ? h('div', null,
+              rating ? h('p', {
+                'data-tp-proficiency-badge': rating.tier,
+                style: { margin: '0 0 10px', fontSize: '13px', lineHeight: '1.5', color: palette.text, overflowWrap: 'anywhere' }
+              }, h('strong', null, rating.tier === 'Exceeding' ? __alloT('stem.typingpractice.check_exceeding', 'Exceeding')
+                : rating.tier === 'Proficient' ? __alloT('stem.typingpractice.check_proficient', 'Proficient')
+                : rating.tier === 'Approaching' ? __alloT('stem.typingpractice.check_approaching', 'Approaching')
+                : __alloT('stem.typingpractice.check_developing', 'Developing')),
+                ' · ' + (rating.checkCount === 1
+                  ? __alloT('stem.typingpractice.check_one', '1 check')
+                  : __alloT('stem.typingpractice.check_recent', 'Median of the latest {n} checks').replace('{n}', rating.checkCount)) +
+                ' · ' + rating.netWpm + ' ' + __alloT('stem.typingpractice.net_wpm_unit', 'net WPM') + ' · ' + rating.accuracyPct + '% ' +
+                __alloT('stem.typingpractice.score_accuracy', 'accuracy') + ' · ' +
+                __alloT('stem.typingpractice.check_goal', 'Band target {wpm} net WPM at {acc}%').replace('{wpm}', rating.targetWpm).replace('{acc}', rating.targetAcc)) : null,
               typingPracticeRenderProbeChart(h, typingPracticeProbeChartModel(probes, baseline, goal), {
                 titleId: 'tp-probe-chart-title', descId: 'tp-probe-chart-desc', desc: summaryText,
                 title: __alloT('stem.typingpractice.probe_chart_title', 'Benchmark checks: net WPM over time'),
@@ -17886,6 +18807,29 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         // ═════════════════════════════════════════════════════
         // VIEW: SETTINGS (accommodations) — partial; expanded in step 5
         // ═════════════════════════════════════════════════════
+        function savePrivateBackup(notify) {
+          var nowIso = new Date().toISOString();
+          var backup = {
+            _format: 'alloflow-typing-practice-backup',
+            _version: 1,
+            _exported: nowIso,
+            state: Object.assign({}, state)
+          };
+          var message;
+          try {
+            typingPracticeDownloadBackup(backup, state.studentName);
+            upd('lastBackupDate', nowIso);
+            message = __alloT('stem.typingpractice.backup_created', 'Private backup download started. Keep the file safe.');
+          } catch (error) {
+            message = error instanceof RangeError
+              ? __alloT('stem.typingpractice.backup_size', 'The backup exceeds 5 MB. Keep this tab open. You can still download your results.')
+              : __alloT('stem.typingpractice.backup_failed', 'Couldn’t download the backup. Keep this tab open and try again.');
+          }
+          if (typeof notify === 'function') notify(message);
+          else addToast(message);
+          setAnnounceText(message);
+        }
+
         function renderSettings() {
           var acc = state.accommodations;
           var hasGoalDraft = function(key) {
@@ -17953,10 +18897,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var iepAccuracyCheck = typingPracticeBoundedNumber(iepAccuracyValue, 50, 100, 'Target accuracy');
 
           var toggle = function(key, label) {
-            var newAcc = Object.assign({}, acc);
-            newAcc[key] = !acc[key];
+            var newAcc = changedSupport(acc, key);
             upd('accommodations', newAcc);
-            setAnnounceText((label || key) + ' ' + (newAcc[key] ? 'on.' : 'off.'));
+            announceSupport(label || supportTitle(key), newAcc[key]);
             // Badge: first time turning an accommodation ON earns a badge
             if (newAcc[key] && !acc[key]) {
               var badgeId = 'tried-' + key;
@@ -17964,18 +18907,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (earned.indexOf(badgeId) === -1) {
                 var updated = earned.concat([badgeId]);
                 upd('accommodationBadges', updated);
-                var _bTm = state.theme || 'default';
-                var _bToast;
-                if (_bTm === 'steampunk')      _bToast = '⚙ Instrument logged: first use of ' + key + '. The workshop rewards every hand that reaches.';
-                else if (_bTm === 'cyberpunk') _bToast = '[BADGE] ' + key.toUpperCase() + ' :: first-use logged :: mods are allies';
-                else if (_bTm === 'kawaii')    _bToast = '🏅✨ Badge earned! You tried ' + key + ' — helpful friends are the best! 💕';
-                else if (_bTm === 'oceanic')   _bToast = '🌊 Logged: first use of ' + key + '. Reaching for the current is the practice.';
-                else if (_bTm === 'neutral')   _bToast = 'Badge: first use of ' + key + '.';
-                else                           _bToast = '🏅 Badge earned: tried ' + key + ' — these tools are your teammates.';
-                addToast(_bToast);
+                // Show the badge in Progress. Leave the controls unobstructed.
               }
             }
           };
+
+          function supportSwitch(key, hint) {
+            var title = supportTitle(key);
+            return renderToggleRow(title, hint, supportOn(acc, key), function() { toggle(key, title); }, palette);
+          }
 
           var motorSettings = typingPracticeMotorSettings(acc);
           // Off / 150 / 300 / 500 ms chooser for bounce keys and slow keys.
@@ -18008,1425 +18948,1369 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             );
           };
 
+          // Mount one group at a time. Keep the learner code or assignment
+          // in the host URL untouched when moving into and out of a group.
+          var groups = [
+            { id: 'tp-s-toggles', label: __alloT('stem.typingpractice.settings_toggles', 'Keyboard and language'),
+              hint: __alloT('stem.typingpractice.settings_toggles_hint', 'Layout, key size and finger guide') },
+            { id: 'tp-s-reading', label: __alloT('stem.typingpractice.settings_reading', 'Reading and speech'),
+              hint: __alloT('stem.typingpractice.settings_reading_hint', 'Text, ruler and spoken cues') },
+            { id: 'tp-s-motor', label: __alloT('stem.typingpractice.settings_motor', 'Keys and switches'),
+              hint: __alloT('stem.typingpractice.settings_motor_hint', 'Hold time, repeats and scanning') },
+            { id: 'tp-s-feedback', label: __alloT('stem.typingpractice.settings_feedback', 'Practice feedback'),
+              hint: __alloT('stem.typingpractice.settings_feedback_hint', 'Sounds, hints and mistakes') },
+            { id: 'tp-s-appearance', label: __alloT('stem.typingpractice.settings_appearance', 'Appearance'),
+              hint: __alloT('stem.typingpractice.settings_appearance_hint', 'Color, themes and motion') },
+            { id: 'tp-s-sample-len', label: __alloT('stem.typingpractice.settings_sample_len', 'Length and pace'),
+              hint: __alloT('stem.typingpractice.settings_sample_len_hint', 'Sample size, rest breaks and speed') },
+            { id: 'tp-s-student', label: __alloT('stem.typingpractice.settings_student', 'My goals'),
+              hint: __alloT('stem.typingpractice.settings_student_hint', 'Daily and weekly practice') },
+            { id: 'tp-s-presets', label: __alloT('stem.typingpractice.settings_presets', 'Quick presets'),
+              hint: __alloT('stem.typingpractice.settings_presets_hint', 'Apply a set of supports') },
+            { id: 'tp-s-clinician', label: __alloT('stem.typingpractice.settings_clinician', 'Teacher goals'),
+              hint: __alloT('stem.typingpractice.settings_clinician_hint', 'Benchmarks and IEP settings') },
+            { id: 'tp-s-profile', label: __alloT('stem.typingpractice.settings_profile', 'Profile and backup'),
+              hint: __alloT('stem.typingpractice.settings_profile_hint', 'Save, restore or clear data') }
+          ];
+          var active = groups.find(function(group) { return group.id === settingsGroup[0]; });
+          function settingsIndexButton() {
+            return h('button', {
+              type: 'button', 'data-tp-all-settings': 'true',
+              onClick: function() { showSettingsGroup(''); },
+              style: Object.assign({}, secondaryBtnStyle(palette), { padding: '8px 12px', minHeight: '44px', whiteSpace: 'normal' })
+            }, h('span', { 'aria-hidden': 'true' }, '‹ '), __alloT('stem.typingpractice.settings_index', 'All settings'));
+          }
+          function renderPreset(preset) {
+            var name = presetTitle(preset.id);
+            var keys = Object.keys(preset.apply);
+            var labelId = 'tp-preset-' + preset.id;
+            var matches = keys.every(function(key) { return acc[key] === preset.apply[key]; });
+            var undo = matches && presetUndo[0] && presetUndo[0].id === preset.id ? presetUndo[0].before : null;
+            var before = undo || acc;
+            var next = Object.assign({}, before, preset.apply);
+            var on = [], off = [];
+            keys.forEach(function(key) {
+              var value = preset.apply[key];
+              if (key === 'readableFont') {
+                on.push(value === 'atkinson' ? 'Atkinson Hyperlegible' : 'Lexend');
+              } else if (key === 'paceTargetWpm' && value) {
+                on.push(String(__alloT('stem.typingpractice.support_pace_set', 'Pace goal of {rate} WPM')).replace('{rate}', value));
+              } else if (key === 'restBreakMinutes' && value) {
+                on.push(String(__alloT('stem.typingpractice.preset_minutes', 'Break after {minutes} min')).replace('{minutes}', value));
+              } else if (supportOn(next, key)) {
+                on.push(supportTitle(key));
+              } else if (supportOn(before, key)) {
+                off.push(supportTitle(key));
+              }
+            });
+            var action = undo ? __alloT('stem.typingpractice.preset_undo', 'Undo')
+              : matches ? __alloT('stem.typingpractice.preset_applied', 'Applied')
+              : __alloT('stem.typingpractice.preset_apply', 'Apply');
+            var description = on.join(' · ') + (off.length ? '. ' + String(__alloT('stem.typingpractice.preset_disable', 'Turns off {items}.')).replace('{items}', off.join(', ')) : '');
+            return h('button', {
+              key: preset.id, type: 'button', 'data-tp-preset': preset.id,
+              'aria-labelledby': labelId + ' ' + labelId + '-action', 'aria-describedby': labelId + '-details',
+              'aria-disabled': matches && !undo ? 'true' : undefined,
+              onClick: function() {
+                if (undo) {
+                  upd('accommodations', Object.assign({}, acc, undo));
+                  presetUndo[1](null);
+                  setAnnounceText(__alloT('stem.typingpractice.preset_reverted', 'Previous supports restored.'));
+                } else if (!matches) {
+                  var prior = {};
+                  keys.forEach(function(key) { prior[key] = acc[key]; });
+                  presetUndo[1]({ id: preset.id, before: prior });
+                  upd('accommodations', Object.assign({}, acc, preset.apply));
+                  var earned = state.accommodationBadges || [];
+                  var badgeId = 'preset-' + preset.id;
+                  if (earned.indexOf(badgeId) === -1) upd('accommodationBadges', earned.concat([badgeId]));
+                  setAnnounceText(String(__alloT('stem.typingpractice.preset_changed', '{name} applied. Use Undo here to restore your previous supports.')).replace('{name}', name));
+                }
+              },
+              style: Object.assign({}, secondaryBtnStyle(palette), {
+                width: '100%', minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere', padding: '12px',
+                textAlign: 'left', borderColor: matches ? palette.accent : palette.border, background: matches ? palette.surface2 : palette.surface
+              })
+            },
+              h('span', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: '6px', lineHeight: 1.4 } },
+                h('span', { id: labelId, style: { fontSize: '0.96rem', fontWeight: 700, color: palette.text } }, name),
+                h('span', { id: labelId + '-action', style: { fontSize: '0.875rem', color: palette.accent } }, matches ? '✓ ' + action : action)),
+              h('span', { id: labelId + '-details', style: { display: 'block', marginTop: '4px', fontSize: '0.875rem', fontWeight: 400, lineHeight: 1.45, color: palette.textDim } }, description)
+            );
+          }
+
+          function fileNotice(kind, message) {
+            profileNotice[1]({ kind: kind, text: message });
+          }
+          function fileNote(kind) {
+            var note = profileNotice[0];
+            return note && note.kind === kind ? h('p', {
+              'data-tp-file-notice': kind, style: { fontSize: '0.875rem', margin: '8px 0 0', lineHeight: 1.5, color: palette.text, fontWeight: 600 }
+            }, note.text) : null;
+          }
+
+          function renderSettingsGroup(group) {
+            switch (group.id) {
+              case 'tp-s-toggles':
+                return h('section', { key: group.id, 'aria-labelledby': group.id },
+                  renderTypingPracticeSettingsAnchor('tp-s-toggles', group.label, palette),
+                supportSwitch('showKeyboard', __alloT('stem.typingpractice.home_keyboard_help', 'Highlights the next key and shows which finger to use.')),
+                (acc.largeKeys || acc.showKeyboard) ? supportSwitch('showHandGuide', __alloT('stem.typingpractice.support_hands_help', 'Shows the finger to use below the keyboard.')) : null,
+                supportSwitch('largeKeys', __alloT('stem.typingpractice.home_large_help', 'Enlarges the text and turns on the keyboard.')),
+                // Focus-mode is a child toggle of the keyboard — only meaningful when
+                // a keyboard is shown. Hide it otherwise to reduce clutter.
+                (acc.largeKeys || acc.showKeyboard) ? supportSwitch('focusKeyboard', __alloT('stem.typingpractice.support_focus_help', 'Dims the other keys to help you find the next one.')) : null,
+                // Keyboard fade (off by default): helps students stop looking at
+                // the keyboard. Fully reversible; see typingPracticeFadeLevel.
+                (acc.largeKeys || acc.showKeyboard) ? renderToggleRow(
+                  __alloT('stem.typingpractice.keyboard_fade_label', 'Fade keys I know'),
+                  (function() {
+                    var faded = typingPracticeFadeSummary(state.keyStats, state.keyboardLayout, { enabled: true });
+                    return __alloT('stem.typingpractice.keyboard_fade_description', 'Familiar keys fade, then hide. A key returns after a mistake or a pause. New lesson keys stay visible.') +
+                      (acc.keyboardFade ? ' ' + String(__alloT('stem.typingpractice.keyboard_fade_count', 'Now: {dim} faded, {hidden} hidden.')).replace('{dim}', String(faded.dim)).replace('{hidden}', String(faded.hidden)) : '');
+                  })(),
+                  acc.keyboardFade === true, function() { toggle('keyboardFade', __alloT('stem.typingpractice.keyboard_fade_label', 'Fade keys I know')); }, palette) : null,
+                h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
+                  h('div', { id: 'tp-keyboard-layout-label', style: { fontSize: '0.94rem', color: palette.text, fontWeight: 650, marginBottom: '4px' } }, __alloT('stem.typingpractice.layout_heading', 'Keyboard layout')),
+                  h('div', { id: 'tp-keyboard-layout-description', style: { fontSize: '0.875rem', color: palette.textDim, lineHeight: '1.4', marginBottom: '8px' } }, __alloT('stem.typingpractice.layout_description', 'Choose the layout on your keyboard. Finger cues and the key map will follow it even if the keyboard is hidden.')),
+                  h('div', { role: 'group', 'aria-labelledby': 'tp-keyboard-layout-label', 'aria-describedby': 'tp-keyboard-layout-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                    KEYBOARD_LAYOUT_OPTIONS.map(function(opt) {
+                      var active = (state.keyboardLayout || 'qwerty-us') === opt.id;
+                      return h('button', {
+                        key: 'keyboard-layout-' + opt.id,
+                        type: 'button',
+                        'aria-pressed': active ? 'true' : 'false',
+                        onClick: function() { upd('keyboardLayout', opt.id); layoutSamplesRef.current = []; setLayoutSuggestion(null); setAnnounceText(String(__alloT('stem.typingpractice.layout_changed', 'Keyboard layout set to {choice}.')).replace('{choice}', opt.label)); },
+                        style: { padding: '6px 10px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '0.75rem', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
+                      }, opt.label);
+                    })
+                  )
+                ),
+                h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
+                  h('div', { id: 'tp-drill-lang-label', style: { fontSize: '0.94rem', color: palette.text, fontWeight: 650, marginBottom: '4px' } }, __alloT('stem.typingpractice.word_language', 'Lesson words')),
+                  h('div', { id: 'tp-drill-lang-desc', style: { fontSize: '0.875rem', color: palette.textDim, lineHeight: '1.4', marginBottom: '8px' } }, __alloT('stem.typingpractice.word_language_help', 'Auto uses French for AZERTY, German for QWERTZ and English for other layouts. You can choose a different language.')),
+                  h('div', { role: 'group', 'aria-labelledby': 'tp-drill-lang-label', 'aria-describedby': 'tp-drill-lang-desc', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                    [
+                      { id: 'auto', label: __alloT('stem.typingpractice.word_auto', 'Auto') },
+                      { id: 'en', label: 'English' },
+                      { id: 'es', label: 'Español' },
+                      { id: 'fr', label: 'Français' },
+                      { id: 'de', label: 'Deutsch' }
+                    ].map(function(opt) {
+                      var active = (state.drillLanguage || 'auto') === opt.id;
+                      return h('button', {
+                        key: 'drill-lang-' + opt.id,
+                        type: 'button',
+                        'aria-pressed': active ? 'true' : 'false',
+                        onClick: function() { upd('drillLanguage', opt.id); setAnnounceText(String(__alloT('stem.typingpractice.word_changed', 'Lesson language set to {choice}.')).replace('{choice}', opt.label)); },
+                        style: { padding: '6px 10px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '0.75rem', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
+                      }, opt.label);
+                    })
+                  )
+                )
+                );
+              case 'tp-s-reading':
+                return h('section', { key: group.id, 'aria-labelledby': group.id },
+                  renderTypingPracticeSettingsAnchor('tp-s-reading', group.label, palette),
+                supportSwitch('dyslexiaFont', __alloT('stem.typingpractice.support_font_help', 'Choose a typeface and add space between letters.')),
+                acc.dyslexiaFont ? h('div', { style: { padding: '10px 0 12px', borderBottom: '1px solid ' + palette.border } },
+                  h('div', { id: 'tp-readable-font-label', style: { fontSize: '0.94rem', color: palette.text, fontWeight: 650, marginBottom: '6px' } }, __alloT('stem.typingpractice.support_font_choice', 'Choose a font')),
+                  h('div', { role: 'group', 'aria-labelledby': 'tp-readable-font-label', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                    [
+                      { id: 'lexend', label: 'Lexend' },
+                      { id: 'atkinson', label: 'Atkinson Hyperlegible' },
+                      { id: 'opendyslexic', label: __alloT('stem.typingpractice.font_installed', 'OpenDyslexic (if installed)') }
+                    ].map(function(opt) {
+                      var active = (acc.readableFont || 'lexend') === opt.id;
+                      return h('button', {
+                        key: 'rfont-' + opt.id,
+                        type: 'button',
+                        'aria-pressed': active ? 'true' : 'false',
+                        onClick: function() {
+                          upd('accommodations', Object.assign({}, acc, { readableFont: opt.id }));
+                          setAnnounceText(String(__alloT('stem.typingpractice.font_changed', 'Reading font set to {choice}.')).replace('{choice}', opt.label));
+                        },
+                        style: { padding: '7px 12px', minHeight: '44px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '12px', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
+                      }, opt.label);
+                    })
+                  )
+                ) : null,
+                supportSwitch('readingRuler', __alloT('stem.typingpractice.home_focus_help', 'Keeps three lines of text in view as you type.')),
+                supportSwitch('dictationMode', __alloT('stem.typingpractice.support_listen_help', 'Hear each word with upcoming letters hidden. F1 shows the letters. F3 repeats the word.')),
+                supportSwitch('readAheadSpeech', __alloT('stem.typingpractice.support_read_help', 'Hear each word as you reach it. Press F3 to repeat.')),
+                supportSwitch('eyesFreeSpeech', __alloT('stem.typingpractice.support_screen_help', 'Announces the next key, which finger to use and when a word ends.')),
+                supportSwitch('speakWordsOnSpace', __alloT('stem.typingpractice.support_say_help', 'Press Space to hear the word you just typed.')),
+                voiceBlock && (wordAudioRequested || acc.speakWordsOnSpace) ? voiceHelp(false) : null,
+                renderTypingPracticeSettingsAnchor('tp-s-sight', __alloT('stem.typingpractice.sight_read', 'Sight-read'), palette),
+                // ── Sight-read count-in: read the passage first, then type ──
+                h('div', {
+                  style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
+                },
+                  h('div', { id: 'tp-sight-read-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.sight_read_count_in', 'Sight-read count-in')),
+                  h('div', { id: 'tp-sight-read-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
+                    __alloT('stem.typingpractice.shows_the_full_passage_for_this_many_s', 'Shows the full passage for this many seconds before typing starts. Helps students who benefit from reading first, then producing. The student can skip the countdown at any time.')),
+                  h('div', { role: 'group', 'aria-labelledby': 'tp-sight-read-label', 'aria-describedby': 'tp-sight-read-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
+                    [null, 3, 5, 8, 12].map(function(opt) {
+                      var isActive = acc.sightReadSeconds === opt;
+                      return h('button', {
+                        key: 'sight-' + opt,
+                        type: 'button',
+                        'aria-pressed': isActive ? 'true' : 'false',
+                        onClick: function() {
+                          var newAcc = Object.assign({}, acc);
+                          newAcc.sightReadSeconds = opt;
+                          upd('accommodations', newAcc);
+                          setAnnounceText(opt === null ? 'Sight-read count-in off.' : 'Sight-read count-in set to ' + opt + ' seconds.');
+                        },
+                        style: {
+                          padding: '6px 12px',
+                          borderRadius: '999px',
+                          border: '1px solid ' + (isActive ? palette.accent : palette.border),
+                          background: isActive ? palette.accent : 'transparent',
+                          color: isActive ? (palette.onAccent || '#0f172a') : palette.textDim,
+                          fontSize: '12px',
+                          fontWeight: isActive ? 700 : 500,
+                          cursor: 'pointer',
+                          fontFamily: 'inherit'
+                        }
+                      }, opt === null ? 'Off' : (opt + ' sec'));
+                    })
+                  )
+                )
+                );
+              case 'tp-s-motor':
+                return h('section', { key: group.id, 'aria-labelledby': group.id },
+                  renderTypingPracticeSettingsAnchor('tp-s-motor', group.label, palette),
+                h('p', { style: { margin: '4px 0 6px', fontSize: '12px', color: palette.textMute, lineHeight: '1.5' } },
+                  __alloT('stem.typingpractice.motor_timing_note', 'These apply to a physical keyboard only. Touch keyboards, switch input, dictation and paste are not changed.')),
+                renderToggleRow(__alloT('stem.typingpractice.ignore_key_repeat', 'Ignore held-key repeats'),
+                  __alloT('stem.typingpractice.ignore_key_repeat_desc', 'Holding a key down types it once, not again and again. On by default.'),
+                  motorSettings.ignoreKeyRepeat,
+                  function() {
+                    upd('accommodations', Object.assign({}, acc, { ignoreKeyRepeat: !motorSettings.ignoreKeyRepeat }));
+                    setAnnounceText(motorSettings.ignoreKeyRepeat
+                      ? __alloTPT('stem.typingpractice.sr_ignore_key_repeat_off', 'Ignore held-key repeats off.')
+                      : __alloTPT('stem.typingpractice.sr_ignore_key_repeat_on', 'Ignore held-key repeats on.'));
+                  }, palette),
+                renderMotorChoiceRow('bounceMs', __alloT('stem.typingpractice.bounce_keys', 'Bounce keys'),
+                  __alloT('stem.typingpractice.bounce_keys_desc', 'Ignores a second press of the same key that comes very quickly, such as from a tremor. Choose how long to wait.'),
+                  __alloTPT('stem.typingpractice.sr_bounce_keys_set', 'Bounce keys set to {ms} milliseconds.'),
+                  __alloTPT('stem.typingpractice.sr_bounce_keys_off', 'Bounce keys off.')),
+                renderMotorChoiceRow('acceptDelayMs', __alloT('stem.typingpractice.slow_keys', 'Slow keys'),
+                  __alloT('stem.typingpractice.slow_keys_desc', 'A key counts only after you hold it this long, then let go. Quick accidental touches are ignored.'),
+                  __alloTPT('stem.typingpractice.sr_slow_keys_set', 'Slow keys set to {ms} milliseconds.'),
+                  __alloTPT('stem.typingpractice.sr_slow_keys_off', 'Slow keys off.')),
+                renderToggleRow(__alloT('stem.typingpractice.sticky_shift', 'Sticky Shift'),
+                  __alloT('stem.typingpractice.sticky_shift_desc', 'Press and let go of Shift, then type the next key. That one character comes out as a capital or shifted symbol, so you do not need to hold two keys at once.'),
+                  motorSettings.stickyShift,
+                  function() { toggle('stickyShift', __alloTPT('stem.typingpractice.sticky_shift', 'Sticky Shift')); }, palette),
+                supportSwitch('switchScanning', __alloT('stem.typingpractice.support_switch_help', 'Use Space or Enter to select a row, then a key. Use Right Arrow to move ahead.')),
+                acc.switchScanning ? h('div', { role: 'group', 'aria-labelledby': 'tp-scan-speed', style: { padding: '10px 0 14px', borderBottom: '1px solid ' + palette.border, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+                  h('span', { id: 'tp-scan-speed', style: { fontSize: '12px', fontWeight: 700, color: palette.text } }, __alloT('stem.typingpractice.scan_speed', 'Time per step')),
+                  [800, 1200, 1800].map(function(ms) {
+                    var activeSpeed = (Number(acc.scanSpeedMs) || 1200) === ms;
+                    return h('button', {
+                      key: 'scan-speed-' + ms,
+                      type: 'button',
+                      'aria-pressed': activeSpeed ? 'true' : 'false',
+                      onClick: function() {
+                        var nextAcc = Object.assign({}, acc, { scanSpeedMs: ms });
+                        upd('accommodations', nextAcc);
+                        setAnnounceText(String(__alloT('stem.typingpractice.scan_step', 'New scan interval of {ms} milliseconds.')).replace('{ms}', ms));
+                      },
+                      style: {
+                        minHeight: '44px', padding: '5px 12px', borderRadius: '999px',
+                        border: '1px solid ' + (activeSpeed ? palette.accent : palette.border),
+                        background: activeSpeed ? palette.accent : 'transparent',
+                        color: activeSpeed ? (palette.onAccent || '#0f172a') : palette.textDim,
+                        fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit'
+                      }
+                    }, String(__alloT('stem.typingpractice.motor_ms', '{ms} ms')).replace('{ms}', ms));
+                  })
+                ) : null
+                );
+              case 'tp-s-feedback':
+                return h('section', { key: group.id, 'aria-labelledby': group.id },
+                  renderTypingPracticeSettingsAnchor('tp-s-feedback', group.label, palette),
+                supportSwitch('audioCues', __alloT('stem.typingpractice.home_audio_help', 'Plays a sound for correct keys and mistakes.')),
+                acc.audioCues && state.audioTheme !== 'mute' && state.festivalMode && (state.festivalIntensity || 'themed') === 'themed' ? h('div', {
+                  role: 'note',
+                  style: { padding: '10px 12px', margin: '8px 0', border: '1px solid ' + palette.border, borderLeft: '3px solid ' + palette.accent, borderRadius: '7px', color: palette.textDim, fontSize: '0.75rem', lineHeight: '1.45' }
+                }, 'Sound family is matched to the visual theme: ' + typingPracticeFestivalAudioTheme(state.theme || 'default') + '. Choose a different visual theme to change the celebration sound family.') : null,
+
+                // Audio theme picker — only visible when audio cues are on.
+                acc.audioCues && (!(state.festivalMode && (state.festivalIntensity || 'themed') === 'themed') || state.audioTheme === 'mute') ? h('div', {
+                  role: 'group',
+                  'aria-labelledby': 'tp-sound-theme-label',
+                  style: { padding: '10px 0 14px 0', borderBottom: '1px solid ' + palette.border, display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }
+                },
+                  h('div', { id: 'tp-sound-theme-label', style: { fontSize: '12px', color: palette.textMute, marginRight: '6px' } }, __alloT('stem.typingpractice.sound_theme', 'Sound theme:')),
+                  ['chime', 'soft', 'clack', 'beep', 'pop', 'mute'].map(function(themeId) {
+                    var isActive = (state.audioTheme || 'chime') === themeId;
+                    var themeLabel = themeId === 'chime' ? '🔔 Chime (default)'
+                                  : themeId === 'soft'  ? '🎵 Soft'
+                                  : themeId === 'clack' ? '⌨️ Clack (typewriter)'
+                                  : themeId === 'beep'  ? '🖥 Beep (digital)'
+                                  : themeId === 'pop'   ? '🍬 Pop (soft)'
+                                  : '🔇 Mute';
+                    return h('button', {
+                      key: 'theme-' + themeId,
+                      type: 'button',
+                      'aria-pressed': isActive ? 'true' : 'false',
+                      onClick: function() {
+                        upd('audioTheme', themeId);
+                        setAnnounceText('Sound theme set to ' + themeLabel.replace(/^[^A-Za-z0-9]+/, '') + '.');
+                        // Preview: play the correct tone immediately so student can hear it
+                        if (themeId !== 'mute') setTimeout(function() { audioCorrect(themeId); }, 50);
+                      },
+                      style: {
+                        padding: '6px 12px',
+                        borderRadius: '999px',
+                        border: '1px solid ' + (isActive ? palette.accent : palette.border),
+                        background: isActive ? palette.accent : 'transparent',
+                        color: isActive ? (palette.onAccent || '#0f172a') : palette.textDim,
+                        fontSize: '12px',
+                        fontWeight: isActive ? 700 : 500,
+                        cursor: 'pointer',
+                        fontFamily: 'inherit'
+                      }
+                    }, themeLabel);
+                  })
+                ) : null,
+                supportSwitch('copyTypingMode', __alloT('stem.typingpractice.support_copy_help', 'Shows the passage above a separate typing box.')),
+                supportSwitch('errorTolerant', __alloT('stem.typingpractice.home_flow_help', 'Continues after a missed key. Review mistakes at the end.')),
+                supportSwitch('ghostPacer', __alloT('stem.typingpractice.support_pacer_help', 'A dotted marker moves at your target speed. Set a speed goal first.')),
+                supportSwitch('predictiveAssist', __alloT('stem.typingpractice.support_preview_help', 'Highlights up to three letters. The hint fades as accuracy improves.')),
+                tpImageAiOn && supportSwitch('storyModeImage', __alloT('stem.typingpractice.support_story_help', 'Offers to generate an image with AI after a personalized passage.')),
+                tpImageAiOn && supportSwitch('promptModeImage', __alloT('stem.typingpractice.support_art_help', 'Uses your custom text as an AI image prompt. Leave out private details.')),
+                supportSwitch('hideLiveSpeed', __alloT('stem.typingpractice.home_hide_speed_help', 'Keeps the timer and accuracy visible. See your speed at the end.')),
+                supportSwitch('assessmentMode', __alloT('stem.typingpractice.support_assess_help', 'Saves speed, accuracy and time for the end of practice.'))
+                );
+              case 'tp-s-appearance':
+                return h('section', { key: group.id, 'aria-labelledby': group.id },
+                  renderTypingPracticeSettingsAnchor('tp-s-appearance', group.label, palette),
+                supportSwitch('highContrast', __alloT('stem.typingpractice.support_contrast_help', 'Uses black, yellow and white for stronger contrast.')),
+                supportSwitch('reducedMotion', __alloT('stem.typingpractice.support_motion_help', 'Stops decorative movement and smooth scrolling in Typing Lab.')),
+                h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
+                  h('div', { id: 'tp-celebration-style-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, 'Celebration style'),
+                  h('div', { id: 'tp-celebration-style-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '9px' } }, 'Themed is harmonious and follows the active visual theme. Maximum preserves the original rainbow, full-cast, high-stimulation Festival experience. Sounds play only when Audio cues are on.'),
+                  h('div', { role: 'group', 'aria-labelledby': 'tp-celebration-style-label', 'aria-describedby': 'tp-celebration-style-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                    [
+                      { id: 'off', label: 'Off' },
+                      { id: 'themed', label: '✨ Themed' },
+                      { id: 'max', label: '🌈 Maximum' }
+                    ].map(function(opt) {
+                      var active = opt.id === 'off' ? !state.festivalMode : state.festivalMode && (state.festivalIntensity || 'themed') === opt.id;
+                      return h('button', {
+                        key: 'celebration-' + opt.id,
+                        type: 'button',
+                        'aria-pressed': active ? 'true' : 'false',
+                        onClick: function() {
+                          if (opt.id === 'off') upd('festivalMode', false);
+                          else updMulti({ festivalMode: true, festivalIntensity: opt.id });
+                          setAnnounceText('Celebration style set to ' + opt.label.replace(/^[^A-Za-z]+/, '') + '.');
+                        },
+                        style: { padding: '7px 12px', minHeight: '44px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '12px', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
+                      }, opt.label);
+                    })
+                  )
+                ),
+                state.festivalMode && (state.festivalIntensity || 'themed') === 'themed' ? h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
+                  h('div', { id: 'tp-celebration-sound-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, 'Themed celebration sounds'),
+                  h('div', { id: 'tp-celebration-sound-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '9px' } }, 'Events only is the quieter default: words, milestones, and mistakes. Every key adds a soft correct-key cue. Audio cues must also be on.'),
+                  h('div', { role: 'group', 'aria-labelledby': 'tp-celebration-sound-label', 'aria-describedby': 'tp-celebration-sound-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                    [
+                      { id: 'events', label: '🎵 Events only' },
+                      { id: 'keys', label: '⌨ Every key' }
+                    ].map(function(opt) {
+                      var active = (state.festivalSoundDensity || 'events') === opt.id;
+                      return h('button', {
+                        key: 'celebration-sound-' + opt.id,
+                        type: 'button',
+                        'aria-pressed': active ? 'true' : 'false',
+                        onClick: function() {
+                          upd('festivalSoundDensity', opt.id);
+                          setAnnounceText('Themed celebration sounds set to ' + (opt.id === 'events' ? 'events only.' : 'every key.'));
+                        },
+                        style: { padding: '7px 12px', minHeight: '44px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '12px', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
+                      }, opt.label);
+                    })
+                  )
+                ) : null,
+                state.festivalMode && (state.festivalIntensity || 'themed') === 'themed' ? h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
+                  h('div', { id: 'tp-celebration-visual-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, 'Themed celebration visuals'),
+                  h('div', { id: 'tp-celebration-visual-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '9px' } }, 'Events adds a small word-completion burst and occasional cheer. Milestones only keeps the mascot still until a streak or completion milestone.'),
+                  h('div', { role: 'group', 'aria-labelledby': 'tp-celebration-visual-label', 'aria-describedby': 'tp-celebration-visual-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                    [
+                      { id: 'events', label: '✨ Words + milestones' },
+                      { id: 'milestones', label: '🌿 Milestones only' }
+                    ].map(function(opt) {
+                      var active = (state.festivalVisualDensity || 'events') === opt.id;
+                      return h('button', {
+                        key: 'celebration-visual-' + opt.id,
+                        type: 'button',
+                        'aria-pressed': active ? 'true' : 'false',
+                        onClick: function() {
+                          upd('festivalVisualDensity', opt.id);
+                          setAnnounceText('Themed celebration visuals set to ' + (opt.id === 'events' ? 'words and milestones.' : 'milestones only.'));
+                        },
+                        style: { padding: '7px 12px', minHeight: '44px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '12px', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
+                      }, opt.label);
+                    })
+                  )
+                ) : null,
+                supportSwitch('showCompanion', __alloT('stem.typingpractice.support_companion_help', 'Shows a small character that reacts as you type.')),
+
+                // ── Visual theme — full-palette override ──
+                // High-contrast mode trumps themes. accentColor picker still works
+                // within any theme. Kawaii is a LIGHT theme; others are dark.
+                !acc.highContrast ? h('div', {
+                  style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
+                },
+                  h('div', { id: 'tp-visual-theme-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.visual_theme', 'Visual theme')),
+                  h('div', { id: 'tp-visual-theme-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
+                    __alloT('stem.typingpractice.swap_the_whole_look_of_the_tool_high_c', 'Swap the whole look of the tool. High-contrast mode overrides themes. Kawaii is a light theme; the others are dark variants.')),
+                  h('div', { role: 'group', 'aria-labelledby': 'tp-visual-theme-label', 'aria-describedby': 'tp-visual-theme-description', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
+                    THEME_OPTIONS.map(function(opt) {
+                      var isActive = (state.theme || 'default') === opt.id;
+                      return h('button', {
+                        key: 'theme-' + opt.id,
+                        type: 'button',
+                        onClick: function() { upd('theme', opt.id); setAnnounceText('Visual theme set to ' + opt.label + '.'); },
+                        'aria-pressed': isActive ? 'true' : 'false',
+                        'aria-label': __alloT('stem.typingpractice.a11y_theme_label_sub', '{label} theme — {sub}').replace('{label}', opt.label).replace('{sub}', opt.sub),
+                        style: {
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '10px',
+                          padding: '8px 12px',
+                          borderRadius: '10px',
+                          border: '2px solid ' + (isActive ? palette.text : palette.border),
+                          background: isActive ? (opt.accentSample + '14') : 'transparent',
+                          color: palette.textDim,
+                          fontSize: '12px',
+                          fontWeight: isActive ? 700 : 500,
+                          cursor: 'pointer',
+                          fontFamily: 'inherit',
+                          textAlign: 'left',
+                          transition: 'background 160ms ease, border-color 160ms ease'
+                        }
+                      },
+                        // Live mascot preview — 36px in idle. Shows the actual
+                        // character associated with the theme so students can
+                        // browse the cast before committing to a switch. Neutral
+                        // theme has no mascot, so the swatch carries the visual
+                        // weight on its own.
+                        h('span', { 'aria-hidden': 'true', style: { width: '36px', height: '36px', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } },
+                          renderBattleMascot(opt.id, 'idle', { size: 36, label: opt.label + ' mascot preview' })
+                            || h('span', {
+                              style: {
+                                width: '32px', height: '32px', borderRadius: '6px',
+                                border: '1px solid ' + palette.border, display: 'inline-flex',
+                                overflow: 'hidden'
+                              }
+                            },
+                              h('span', { style: { flex: 1, background: opt.bgSample } }),
+                              h('span', { style: { flex: 1, background: opt.accentSample } })
+                            )
+                        ),
+                        h('span', { style: { flex: '1 1 auto' } },
+                          h('div', { style: { fontSize: '12px', fontWeight: isActive ? 700 : 600 } }, opt.label),
+                          h('div', { style: { fontSize: '12px', color: palette.textMute, fontWeight: 400 } }, opt.sub)
+                        ),
+                        h('span', {
+                          className: 'tp-choice-check',
+                          'aria-hidden': 'true',
+                          style: { width: '12px', opacity: isActive ? 1 : 0, color: palette.accent, fontWeight: 900 }
+                        }, '✓')
+                      );
+                    })
+                  )
+                ) : null,
+
+                // ── Accent color — cosmetic + accessibility (color-sensitivity) ──
+                // Overrides only while high-contrast mode is OFF. In high-contrast,
+                // the palette is intentionally fixed black/yellow/white.
+                !acc.highContrast ? h('div', {
+                  style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
+                },
+                  h('div', { id: 'tp-accent-color-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.accent_color', 'Accent color')),
+                  h('div', { id: 'tp-accent-color-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
+                    __alloT('stem.typingpractice.swap_the_highlight_color_used_for_the_', 'Swap the highlight color used for the current character, buttons, and milestones. For students who find blue too cold or want warmer tones for focus. High-contrast mode overrides this.')),
+                  h('div', { role: 'group', 'aria-labelledby': 'tp-accent-color-label', 'aria-describedby': 'tp-accent-color-description', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
+                    [
+                      { id: 'blue',   label: __alloT('stem.typingpractice.blue', 'Blue') },
+                      { id: 'teal',   label: __alloT('stem.typingpractice.teal', 'Teal') },
+                      { id: 'violet', label: __alloT('stem.typingpractice.violet', 'Violet') },
+                      { id: 'amber',  label: __alloT('stem.typingpractice.amber', 'Amber') },
+                      { id: 'rose',   label: __alloT('stem.typingpractice.rose', 'Rose') }
+                    ].map(function(opt) {
+                      var isActive = (state.accentColor || 'blue') === opt.id;
+                      var swatch = ACCENT_THEMES[opt.id].accent;
+                      return h('button', {
+                        key: 'accent-' + opt.id,
+                        type: 'button',
+                        onClick: function() { upd('accentColor', opt.id); setAnnounceText('Accent color set to ' + opt.label + '.'); },
+                        title: opt.label,
+                        'aria-label': __alloT('stem.typingpractice.a11y_label_accent', '{label} accent').replace('{label}', opt.label),
+                        'aria-pressed': isActive ? 'true' : 'false',
+                        style: {
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '6px 10px',
+                          borderRadius: '999px',
+                          border: '1px solid ' + (isActive ? palette.text : palette.border),
+                          background: 'transparent',
+                          color: palette.textDim,
+                          fontSize: '12px',
+                          fontWeight: isActive ? 700 : 500,
+                          cursor: 'pointer',
+                          fontFamily: 'inherit'
+                        }
+                      },
+                        h('span', {
+                          'aria-hidden': 'true',
+                          style: {
+                            display: 'inline-block',
+                            width: '14px',
+                            height: '14px',
+                            borderRadius: '50%',
+                            background: swatch,
+                            border: isActive ? '2px solid ' + palette.text : '1px solid ' + palette.border
+                          }
+                        }),
+                        h('span', null, opt.label),
+                        h('span', {
+                          className: 'tp-choice-check',
+                          'aria-hidden': 'true',
+                          style: { width: '12px', opacity: isActive ? 1 : 0, color: palette.accent, fontWeight: 900 }
+                        }, '✓')
+                      );
+                    })
+                  )
+                ) : null
+                );
+              case 'tp-s-sample-len':
+                return h('section', { key: group.id, 'aria-labelledby': group.id },
+                  renderTypingPracticeSettingsAnchor('tp-s-sample-len', group.label, palette),
+                // ── Sample length preference — sets the length of generated text ──
+                // (lessons, tier drills, one-hand drills, Focused Practice).
+                h('div', {
+                  style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
+                },
+                  h('div', { id: 'tp-sample-length-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.sample_length_preference', 'Sample length preference')),
+                  h('div', { id: 'tp-sample-length-description', style: { fontSize: '12px', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
+                    __alloT('stem.typingpractice.sample_length_generated_description', 'Shorter or longer practice text for lessons, tier drills, one-hand drills and Focused Practice. "Short" helps with attention or fatigue; "Long" builds endurance. Passages and custom text keep their own length.')),
+                  h('div', { role: 'group', 'aria-labelledby': 'tp-sample-length-label', 'aria-describedby': 'tp-sample-length-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
+                    [
+                      { id: null,      label: 'Any' },
+                      { id: 'short',   label: __alloT('stem.typingpractice.sample_length_short_words', '✂️ Short (3-5 words)') },
+                      { id: 'medium',  label: __alloT('stem.typingpractice.sample_length_medium_chars', '📄 Medium (40-64 characters)') },
+                      { id: 'long',    label: __alloT('stem.typingpractice.sample_length_long_lines', '📜 Long (2-3 lines)') }
+                    ].map(function(opt) {
+                      var isActive = acc.sampleLength === opt.id;
+                      return h('button', {
+                        key: 'slen-' + (opt.id || 'any'),
+                        type: 'button',
+                        'aria-pressed': isActive ? 'true' : 'false',
+                        onClick: function() {
+                          var newAcc = Object.assign({}, acc);
+                          newAcc.sampleLength = opt.id;
+                          upd('accommodations', newAcc);
+                          setAnnounceText('Sample length set to ' + opt.label.replace(/^[^A-Za-z0-9]+/, '') + '.');
+                        },
+                        style: {
+                          padding: '6px 12px',
+                          borderRadius: '999px',
+                          border: '1px solid ' + (isActive ? palette.accent : palette.border),
+                          background: isActive ? palette.accent : 'transparent',
+                          color: isActive ? (palette.onAccent || '#0f172a') : palette.textDim,
+                          fontSize: '12px',
+                          fontWeight: isActive ? 700 : 500,
+                          cursor: 'pointer',
+                          fontFamily: 'inherit'
+                        }
+                      }, opt.label);
+                    })
+                  )
+                ),
+                renderTypingPracticeSettingsAnchor('tp-s-rest', __alloT('stem.typingpractice.rest_break', 'Rest break'), palette),
+                // ── Rest-break nudge: non-intrusive toast after N active minutes ──
+                h('div', {
+                  style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
+                },
+                  h('div', { id: 'tp-rest-break-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.rest_break_nudge', 'Rest-break nudge')),
+                  h('div', { id: 'tp-rest-break-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
+                    __alloT('stem.typingpractice.after_this_many_minutes_of_active_typi', 'After this many minutes of active typing (paused time not counted), show a gentle reminder to take a break. Fires once per drill. Off by default.')),
+                  h('div', { role: 'group', 'aria-labelledby': 'tp-rest-break-label', 'aria-describedby': 'tp-rest-break-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
+                    [null, 5, 10, 15, 20].map(function(opt) {
+                      var isActive = acc.restBreakMinutes === opt;
+                      return h('button', {
+                        key: 'rest-' + opt,
+                        type: 'button',
+                        'aria-pressed': isActive ? 'true' : 'false',
+                        onClick: function() {
+                          var newAcc = Object.assign({}, acc);
+                          newAcc.restBreakMinutes = opt;
+                          upd('accommodations', newAcc);
+                          setAnnounceText(opt === null ? 'Rest-break reminder off.' : 'Rest-break reminder set to ' + opt + ' minutes.');
+                        },
+                        style: {
+                          padding: '6px 12px',
+                          borderRadius: '999px',
+                          border: '1px solid ' + (isActive ? palette.accent : palette.border),
+                          background: isActive ? palette.accent : 'transparent',
+                          color: isActive ? (palette.onAccent || '#0f172a') : palette.textDim,
+                          fontSize: '12px',
+                          fontWeight: isActive ? 700 : 500,
+                          cursor: 'pointer',
+                          fontFamily: 'inherit'
+                        }
+                      }, opt === null ? 'Off' : (opt + ' min'));
+                    })
+                  )
+                ),
+                renderTypingPracticeSettingsAnchor('tp-s-pace', __alloT('stem.typingpractice.pace', 'Pace'), palette),
+                // ── Pace target: stepper, NOT a timer ──
+                h('div', {
+                  style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
+                },
+                  h('div', { id: 'tp-pace-target-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.pace_target_optional_rhythm_reference', 'Pace target (optional rhythm reference)')),
+                  h('div', { id: 'tp-pace-target-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
+                    __alloT('stem.typingpractice.a_soft_pulsing_dot_on_the_drill_screen', 'A soft pulsing dot on the drill screen marks a steady rhythm. There is NO penalty for going slower — this is a reference, not a deadline. Helpful for motor-planning. Off by default.')),
+                  h('div', { role: 'group', 'aria-labelledby': 'tp-pace-target-label', 'aria-describedby': 'tp-pace-target-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
+                    [null, 10, 15, 20, 25, 30, 40].map(function(opt) {
+                      var isActive = acc.paceTargetWpm === opt;
+                      return h('button', {
+                        key: 'pace-' + opt,
+                        type: 'button',
+                        'aria-pressed': isActive ? 'true' : 'false',
+                        onClick: function() {
+                          var newAcc = Object.assign({}, acc);
+                          newAcc.paceTargetWpm = opt;
+                          upd('accommodations', newAcc);
+                          setAnnounceText(opt === null ? 'Pace reference off.' : 'Pace reference set to ' + opt + ' words per minute.');
+                        },
+                        style: {
+                          padding: '6px 12px',
+                          borderRadius: '999px',
+                          border: '1px solid ' + (isActive ? palette.accent : palette.border),
+                          background: isActive ? palette.accent : 'transparent',
+                          color: isActive ? (palette.onAccent || '#0f172a') : palette.textDim,
+                          fontSize: '12px',
+                          fontWeight: isActive ? 700 : 500,
+                          cursor: 'pointer',
+                          fontFamily: 'inherit'
+                        }
+                      }, opt === null ? 'Off' : (opt + ' WPM'));
+                    })
+                  )
+                )
+                );
+              case 'tp-s-student':
+                return h('section', { key: group.id, 'aria-labelledby': group.id },
+                  renderTypingPracticeSettingsAnchor('tp-s-student', group.label, palette),
+                // ═══ Student agency: personal motivation + daily goal ═══
+                // Separate from the clinician-set IEP goal so it's clear which
+                // targets are externally imposed vs student-owned.
+                h('div', {
+                  style: {
+                    marginTop: '24px',
+                    padding: '16px',
+                    background: palette.surface,
+                    borderRadius: '10px',
+                    border: '1px solid ' + palette.border
+                  }
+                },
+                  h('div', {
+                    style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 }
+                  }, __alloT('stem.typingpractice.your_goals_student', 'Your goals (student)')),
+                  h('p', {
+                    style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' }
+                  }, __alloT('stem.typingpractice.this_is_your_space_why_are_you_practic', 'This is your space. Why are you practicing? What\'s your target for today? Separate from the clinician\'s IEP goal.')),
+
+                  // Motivation statement
+                  h('div', { style: { marginBottom: '16px' } },
+                    h('label', {
+                      htmlFor: 'tp-motivation',
+                      style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
+                    }, __alloT('stem.typingpractice.why_i_m_practicing_shown_on_menu', 'Why I\'m practicing (shown on menu)')),
+                    h('textarea', {
+                      id: 'tp-motivation',
+                      value: state.motivationStatement || '',
+                      onChange: function(e) { upd('motivationStatement', e.target.value); },
+                      placeholder: __alloT('stem.typingpractice.e_g_typing_feels_hard_now_but_i_m_goin', 'e.g., "Typing feels hard now, but I\'m going to be able to write my own stories." · "I want to email my grandma without my mom helping." · "Faster typing = less homework time."'),
+                      maxLength: 200,
+                      rows: 2,
+                      style: {
+                        width: '100%',
+                        padding: '8px 10px',
+                        borderRadius: '6px',
+                        background: palette.bg,
+                        border: '1px solid ' + palette.border,
+                        color: palette.text,
+                        fontSize: '12px',
+                        fontFamily: fontFamily,
+                        lineHeight: '1.5',
+                        boxSizing: 'border-box',
+                        resize: 'vertical'
+                      }
+                    })
+                  ),
+
+                  // Daily goal
+                  h('div', null,
+                    h('div', {
+                      id: 'tp-daily-goal-label',
+                      role: 'heading',
+                      'aria-level': 5,
+                      style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
+                    }, __alloT('stem.typingpractice.today_s_goal_resets_tomorrow', 'Today\'s goal (resets tomorrow)')),
+                    h('div', { role: 'group', 'aria-labelledby': 'tp-daily-goal-label', 'aria-describedby': 'tp-daily-goal-help', style: { display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'flex-end' } },
+                      h('div', { style: { flex: '1 1 130px', minWidth: 0 } },
+                        h('label', { htmlFor: 'tp-daily-sessions', style: { fontSize: '12px', color: palette.textMute, display: 'block', marginBottom: '2px' } }, __alloT('stem.typingpractice.sessions_2', 'Sessions')),
+                        h('input', {
+                          id: 'tp-daily-sessions',
+                          type: 'number',
+                          inputMode: 'numeric',
+                          min: 1, max: 20,
+                          value: dailySessionsValue,
+                          'aria-invalid': goalNumberTouched.dailySessions && !dailySessionsCheck.valid ? 'true' : 'false',
+                          'aria-errormessage': goalNumberTouched.dailySessions && !dailySessionsCheck.valid ? 'tp-daily-sessions-error' : undefined,
+                          'aria-describedby': 'tp-daily-goal-help',
+                          onChange: function(e) { setGoalDraft('dailySessions', e.target.value); },
+                          onKeyDown: handleGoalDraftKey('dailySessions', 'Sessions'),
+                          onBlur: function(e) {
+                            commitGoalDraft('dailySessions', e.target.value, 1, 20, 'Sessions', function(value) {
+                              var cur = state.dailyGoal || {};
+                              var next = Object.assign({}, cur, { targetSessions: value });
+                              if (value !== null) next.date = cur.date || new Date().toISOString();
+                              upd('dailyGoal', next.targetSessions || next.targetWpm ? next : null);
+                            });
+                          },
+                          placeholder: '3',
+                          style: {
+                            width: '100%',
+                            padding: '8px 10px',
+                            borderRadius: '6px',
+                            background: palette.bg,
+                            border: '1px solid ' + palette.border,
+                            color: palette.text,
+                            fontSize: '13px',
+                            fontFamily: fontFamily,
+                            boxSizing: 'border-box'
+                          }
+                        }),
+                        renderTypingPracticeFieldError('tp-daily-sessions-error', goalNumberTouched.dailySessions && !dailySessionsCheck.valid ? dailySessionsCheck.message : '', palette)
+                      ),
+                      h('div', { style: { flex: '1 1 130px', minWidth: 0 } },
+                        h('label', { htmlFor: 'tp-daily-wpm', style: { fontSize: '12px', color: palette.textMute, display: 'block', marginBottom: '2px' } }, __alloT('stem.typingpractice.hit_wpm', 'Hit WPM ≥')),
+                        h('input', {
+                          id: 'tp-daily-wpm',
+                          type: 'number',
+                          inputMode: 'numeric',
+                          min: 1, max: 150,
+                          value: dailyWpmValue,
+                          'aria-invalid': goalNumberTouched.dailyWpm && !dailyWpmCheck.valid ? 'true' : 'false',
+                          'aria-errormessage': goalNumberTouched.dailyWpm && !dailyWpmCheck.valid ? 'tp-daily-wpm-error' : undefined,
+                          'aria-describedby': 'tp-daily-goal-help',
+                          onChange: function(e) { setGoalDraft('dailyWpm', e.target.value); },
+                          onKeyDown: handleGoalDraftKey('dailyWpm', 'Daily WPM'),
+                          onBlur: function(e) {
+                            commitGoalDraft('dailyWpm', e.target.value, 1, 150, 'Daily WPM', function(value) {
+                              var cur = state.dailyGoal || {};
+                              var next = Object.assign({}, cur, { targetWpm: value });
+                              if (value !== null) next.date = cur.date || new Date().toISOString();
+                              upd('dailyGoal', next.targetSessions || next.targetWpm ? next : null);
+                            });
+                          },
+                          placeholder: __alloT('stem.typingpractice.optional','(optional)'),
+                          style: {
+                            width: '100%',
+                            padding: '8px 10px',
+                            borderRadius: '6px',
+                            background: palette.bg,
+                            border: '1px solid ' + palette.border,
+                            color: palette.text,
+                            fontSize: '13px',
+                            fontFamily: fontFamily,
+                            boxSizing: 'border-box'
+                          }
+                        }),
+                        renderTypingPracticeFieldError('tp-daily-wpm-error', goalNumberTouched.dailyWpm && !dailyWpmCheck.valid ? dailyWpmCheck.message : '', palette)
+                      ),
+                      state.dailyGoal ? h('button', {
+                        type: 'button',
+                        onClick: function() {
+                          upd('dailyGoal', null);
+                          clearGoalDraft('dailySessions');
+                          clearGoalDraft('dailyWpm'); setAnnounceText(__alloTPT('stem.typingpractice.sr_today_s_goal_cleared', 'Today\'s goal cleared.')); },
+                        style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '8px 12px' })
+                      }, __alloT('stem.typingpractice.clear', 'Clear today\'s goal')) : null
+                    ),
+                    h('div', { id: 'tp-daily-goal-help', style: { fontSize: '12px', color: palette.textMute, marginTop: '6px', fontStyle: 'italic' } },
+                      __alloT('stem.typingpractice.today_s_goal_is_yours_not_counted_agai', 'Today\'s goal is yours — not counted against you if you miss it. Resets automatically tomorrow.'))
+                  )
+                ),
+                h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
+                  h('div', { id: 'tp-weekly-min-label', style: { fontSize: '12px', color: palette.textMute, marginBottom: '4px' } }, 'Weekly active typing minutes goal'),
+                  h('div', { id: 'tp-weekly-min-desc', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '8px' } }, 'Equitable across every typing speed: tracks active practice minutes rather than drill count.'),
+                  h('div', { role: 'group', 'aria-labelledby': 'tp-weekly-min-label', 'aria-describedby': 'tp-weekly-min-desc', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                    [null, 10, 15, 20, 30].map(function(minOpt) {
+                      var active = (state.weeklyGoalMinutes === undefined ? 15 : state.weeklyGoalMinutes) === minOpt;
+                      return h('button', {
+                        key: 'wmin-' + String(minOpt),
+                        type: 'button',
+                        'aria-pressed': active ? 'true' : 'false',
+                        onClick: function() { updMulti({ weeklyGoalMinutes: minOpt, weeklyGoalMinutesExplicit: true }); setAnnounceText(minOpt ? ('Weekly active minutes goal set to ' + minOpt + ' minutes.') : 'Weekly minutes goal turned off.'); },
+                        style: { minHeight: '44px', padding: '8px 12px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '0.75rem', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
+                      }, minOpt ? (minOpt + ' min / wk') : 'Off');
+                    })
+                  )
+                )
+                );
+              case 'tp-s-presets':
+                return h('section', { key: group.id, 'aria-labelledby': group.id },
+                  renderTypingPracticeSettingsAnchor('tp-s-presets', group.label, palette),
+                  h('p', { style: { color: palette.textDim, lineHeight: 1.5, fontSize: '0.94rem', margin: '8px 0 14px' } },
+                    __alloT('stem.typingpractice.settings_presets_help', 'Choose a preset to apply its supports. You can undo the last change before leaving this page.')),
+                  h('div', { role: 'group', 'aria-label': __alloTPT('stem.typingpractice.a11y_quick_accommodation_presets', 'Quick accommodation presets'),
+                    style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(290px, 100%), 1fr))', gap: '10px' } },
+                    ACC_PRESETS.map(renderPreset))
+                );
+              case 'tp-s-clinician':
+                return h('section', { key: group.id, 'aria-labelledby': group.id },
+                  renderTypingPracticeSettingsAnchor('tp-s-clinician', group.label, palette),
+                // ═══ Clinician section: student identity + IEP goal ═══
+                h('div', {
+                  style: {
+                    marginTop: '24px',
+                    padding: '16px',
+                    background: palette.surface,
+                    borderRadius: '10px',
+                    border: '1px solid ' + palette.border
+                  }
+                },
+                  h('div', {
+                    style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 }
+                  }, __alloT('stem.typingpractice.clinician_teacher', 'Clinician / teacher')),
+                  h('p', {
+                    id: 'tp-clinician-help',
+                    style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' }
+                  }, __alloT('stem.typingpractice.set_an_iep_style_goal_here_it_shows_up', 'Set an IEP-style goal here. It shows up on the drill screen and pre-fills the progress report. Only needed if you\'re generating formal progress notes.')),
+
+                  // Student name
+                  h('div', { style: { marginBottom: '14px' } },
+                    h('label', {
+                      htmlFor: 'tp-student-name',
+                      style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
+                    }, __alloT('stem.typingpractice.student_name_optional', 'Student name (optional)')),
+                    h('input', {
+                      id: 'tp-student-name',
+                      type: 'text',
+                      value: state.studentName || '',
+                      'aria-describedby': 'tp-student-name-help',
+                      onChange: function(e) { upd('studentName', e.target.value); },
+                      placeholder: __alloT('stem.typingpractice.e_g_j_d_initials_only_ferpa_safe', 'e.g., J.D. (initials only, FERPA-safe)'),
+                      maxLength: 60,
+                      style: {
+                        width: '100%',
+                        padding: '8px 10px',
+                        borderRadius: '6px',
+                        background: palette.bg,
+                        border: '1px solid ' + palette.border,
+                        color: palette.text,
+                        fontSize: '13px',
+                        fontFamily: fontFamily,
+                        boxSizing: 'border-box'
+                      }
+                    }),
+                    h('div', { id: 'tp-student-name-help', style: { fontSize: '12px', color: palette.textMute, marginTop: '4px' } },
+                      __alloT('stem.typingpractice.use_initials_or_a_pseudonym_alloflow_i', 'Use initials or a pseudonym — AlloFlow is designed to stay FERPA-safe.'))
+                  ),
+
+                  // IEP goal fields
+                  h('div', { style: { display: 'flex', gap: '10px', marginBottom: '14px', flexWrap: 'wrap' } },
+                    h('div', { style: { flex: '1 1 140px', minWidth: 0 } },
+                      h('label', {
+                        htmlFor: 'tp-iep-wpm',
+                        style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
+                      }, __alloT('stem.typingpractice.goal_net_wpm_label', 'Goal net WPM (benchmark checks)')),
+                      h('input', {
+                        id: 'tp-iep-wpm',
+                        type: 'number',
+                        inputMode: 'numeric',
+                        'aria-describedby': 'tp-clinician-help',
+                        min: 1,
+                        max: 120,
+                        value: iepWpmValue,
+                        'aria-invalid': goalNumberTouched.iepWpm && !iepWpmCheck.valid ? 'true' : 'false',
+                        'aria-errormessage': goalNumberTouched.iepWpm && !iepWpmCheck.valid ? 'tp-iep-wpm-error' : undefined,
+                        onChange: function(e) { setGoalDraft('iepWpm', e.target.value); },
+                        onKeyDown: handleGoalDraftKey('iepWpm', 'Target WPM'),
+                        onBlur: function(e) {
+                          commitGoalDraft('iepWpm', e.target.value, 1, 120, 'Target WPM', function(value) {
+                            saveIepNumber('targetWpm', value);
+                          });
+                        },
+                        placeholder: '15',
+                        style: {
+                          width: '100%',
+                          padding: '8px 10px',
+                          borderRadius: '6px',
+                          background: palette.bg,
+                          border: '1px solid ' + palette.border,
+                          color: palette.text,
+                          fontSize: '13px',
+                          fontFamily: fontFamily,
+                          boxSizing: 'border-box'
+                        }
+                      }),
+                      renderTypingPracticeFieldError('tp-iep-wpm-error', goalNumberTouched.iepWpm && !iepWpmCheck.valid ? iepWpmCheck.message : '', palette)
+                    ),
+                    h('div', { style: { flex: '1 1 140px', minWidth: 0 } },
+                      h('label', {
+                        htmlFor: 'tp-iep-acc',
+                        style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
+                      }, __alloT('stem.typingpractice.goal_accuracy_label', 'Goal accuracy % (benchmark checks)')),
+                      h('input', {
+                        id: 'tp-iep-acc',
+                        type: 'number',
+                        inputMode: 'numeric',
+                        'aria-describedby': 'tp-clinician-help',
+                        min: 50,
+                        max: 100,
+                        value: iepAccuracyValue,
+                        'aria-invalid': goalNumberTouched.iepAccuracy && !iepAccuracyCheck.valid ? 'true' : 'false',
+                        'aria-errormessage': goalNumberTouched.iepAccuracy && !iepAccuracyCheck.valid ? 'tp-iep-accuracy-error' : undefined,
+                        onChange: function(e) { setGoalDraft('iepAccuracy', e.target.value); },
+                        onKeyDown: handleGoalDraftKey('iepAccuracy', 'Target accuracy'),
+                        onBlur: function(e) {
+                          commitGoalDraft('iepAccuracy', e.target.value, 50, 100, 'Target accuracy', function(value) {
+                            saveIepNumber('targetAccuracy', value);
+                          });
+                        },
+                        placeholder: '85',
+                        style: {
+                          width: '100%',
+                          padding: '8px 10px',
+                          borderRadius: '6px',
+                          background: palette.bg,
+                          border: '1px solid ' + palette.border,
+                          color: palette.text,
+                          fontSize: '13px',
+                          fontFamily: fontFamily,
+                          boxSizing: 'border-box'
+                        }
+                      }),
+                      renderTypingPracticeFieldError('tp-iep-accuracy-error', goalNumberTouched.iepAccuracy && !iepAccuracyCheck.valid ? iepAccuracyCheck.message : '', palette)
+                    )
+                  ),
+
+                  // Goal rule, target date and benchmark band (SECTION 9).
+                  (function() {
+                    var goalView = typingPracticeNormalizeIepGoal(state.iepGoal) || { criterion: '3 of 4 consecutive', targetDate: null };
+                    var fieldStyle = { width: '100%', minHeight: '44px', padding: '8px 10px', borderRadius: '6px', background: palette.bg, border: '1px solid ' + palette.border, color: palette.text, fontSize: '13px', fontFamily: fontFamily, boxSizing: 'border-box' };
+                    var labelStyle = { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' };
+                    var currentBand = typingPracticeProbeBand(state, hostGradeBand);
+                    return h('div', null,
+                      h('div', { style: { display: 'flex', gap: '10px', marginBottom: '8px', flexWrap: 'wrap' } },
+                        h('div', { style: { flex: '1 1 180px', minWidth: 0 } },
+                          h('label', { htmlFor: 'tp-iep-criterion', style: labelStyle }, __alloT('stem.typingpractice.goal_criterion_label', 'Goal is met when')),
+                          h('select', {
+                            id: 'tp-iep-criterion',
+                            value: goalView.criterion,
+                            'aria-describedby': 'tp-iep-measure-help',
+                            onChange: function(e) {
+                              saveIepField('criterion', e.target.value);
+                              setAnnounceText(__alloTPT('stem.typingpractice.sr_goal_rule_saved', 'Goal rule saved.'));
+                            },
+                            style: fieldStyle
+                          },
+                            h('option', { value: '3 of 4 consecutive' }, __alloT('stem.typingpractice.criterion_3_of_4', '3 of 4 consecutive checks meet both targets')),
+                            h('option', { value: 'median of last 3' }, __alloT('stem.typingpractice.criterion_median_3', 'the median of the last 3 checks meets both targets'))
+                          )
+                        ),
+                        h('div', { style: { flex: '1 1 150px', minWidth: 0 } },
+                          h('label', { htmlFor: 'tp-iep-date', style: labelStyle }, __alloT('stem.typingpractice.goal_target_date_label', 'Target date (for the aim line)')),
+                          h('input', {
+                            id: 'tp-iep-date',
+                            type: 'date',
+                            value: goalView.targetDate || '',
+                            'aria-describedby': 'tp-iep-measure-help',
+                            onChange: function(e) {
+                              var v = /^\d{4}-\d{2}-\d{2}$/.test(e.target.value) ? e.target.value : null;
+                              saveIepField('targetDate', v);
+                            },
+                            style: fieldStyle
+                          })
+                        ),
+                        h('div', { style: { flex: '1 1 150px', minWidth: 0 } },
+                          h('label', { htmlFor: 'tp-probe-band', style: labelStyle }, __alloT('stem.typingpractice.probe_band_label', 'Benchmark grade band')),
+                          h('select', {
+                            id: 'tp-probe-band',
+                            value: currentBand,
+                            'aria-describedby': 'tp-iep-measure-help',
+                            onChange: function(e) {
+                              upd('probeBand', TYPING_PRACTICE_PROBE_BANDS.indexOf(e.target.value) !== -1 ? e.target.value : null);
+                              setAnnounceText(__alloTPT('stem.typingpractice.sr_probe_band_saved', 'Benchmark grade band saved.'));
+                            },
+                            style: fieldStyle
+                          }, TYPING_PRACTICE_PROBE_BANDS.map(function(band) {
+                            return h('option', { key: 'pb-' + band, value: band }, typingPracticeProbeBandLabel(band));
+                          }))
+                        )
+                      ),
+                      h('p', { id: 'tp-iep-measure-help', style: { margin: '0 0 14px', fontSize: '12px', color: palette.textMute, lineHeight: '1.5' } },
+                        __alloT('stem.typingpractice.goal_measure_help', 'Goal status is worked out only from benchmark checks, never from practice. Net WPM is gross WPM minus wrong keys left in, per minute. Keep the same band all year so checks stay comparable; checks from another band are kept but not compared.'))
+                    );
+                  })(),
+
+                  // IEP notes
+                  h('div', null,
+                    h('label', {
+                      htmlFor: 'tp-iep-notes',
+                      style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
+                    }, __alloT('stem.typingpractice.notes_optional', 'Notes (optional)')),
+                    h('textarea', {
+                      id: 'tp-iep-notes',
+                      value: (state.iepGoal && state.iepGoal.notes) || '',
+                      'aria-describedby': 'tp-clinician-help',
+                      onChange: function(e) {
+                        var newGoal = Object.assign({}, state.iepGoal || {});
+                        newGoal.notes = e.target.value;
+                        if (!newGoal.targetWpm && !newGoal.targetAccuracy && !String(newGoal.notes || '').trim()) upd('iepGoal', null);
+                        else upd('iepGoal', newGoal);
+                      },
+                      placeholder: __alloT('stem.typingpractice.e_g_prefers_home_row_with_large_key_ke', 'e.g., Prefers home-row with large-key keyboard; reduce errors before increasing speed.'),
+                      maxLength: 400,
+                      rows: 3,
+                      style: {
+                        width: '100%',
+                        padding: '8px 10px',
+                        borderRadius: '6px',
+                        background: palette.bg,
+                        border: '1px solid ' + palette.border,
+                        color: palette.text,
+                        fontSize: '12px',
+                        fontFamily: fontFamily,
+                        lineHeight: '1.5',
+                        boxSizing: 'border-box',
+                        resize: 'vertical'
+                      }
+                    })
+                  ),
+
+                  state.iepGoal ? h('button', {
+                    type: 'button',
+                    onClick: async function() {
+                      if (!(await askTypingPracticeConfirmation('Clear the IEP goal and notes? This cannot be undone.', {
+                        title: __alloT('stem.typingpractice.a11y_clear_iep_goal', 'Clear IEP goal?'), confirmText: 'Clear goal'
+                      }))) return;
+                      upd('iepGoal', null);
+                      clearGoalDraft('iepWpm');
+                      clearGoalDraft('iepAccuracy');
+                      setAnnounceText(__alloTPT('stem.typingpractice.sr_iep_goal_and_notes_cleared', 'IEP goal and notes cleared.'));
+                    },
+                    style: Object.assign({}, secondaryBtnStyle(palette), {
+                      marginTop: '10px', fontSize: '0.75rem', padding: '6px 10px'
+                    })
+                  }, __alloT('stem.typingpractice.clear_iep_goal', 'Clear IEP goal')) : null
+                )
+                );
+              case 'tp-s-profile':
+                return h('section', { key: group.id, 'aria-labelledby': group.id },
+                  renderTypingPracticeSettingsAnchor('tp-s-profile', group.label, palette),
+                h('div', { style: { marginTop: '12px', padding: '14px', background: palette.surface, borderRadius: '10px', border: '1px solid ' + palette.border } },
+                  h('h4', { style: { fontSize: '1rem', color: palette.text, margin: '0 0 6px' } }, __alloT('stem.typingpractice.profile_progress', 'Keep all my work')),
+                  h('p', { style: { fontSize: '0.875rem', margin: '0 0 12px', lineHeight: 1.5, color: palette.textDim } }, __alloT('stem.typingpractice.device_backup_detail', 'A full backup includes progress, settings, private notes, saved passages and any unfinished work. Keep it private. Save it before changing devices.')),
+                    h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+                      h('button', {
+                        type: 'button',
+                        onClick: function() { savePrivateBackup(function(message) { fileNotice('backup', message); }); },
+                        style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.875rem', padding: '8px 11px' })
+                      }, __alloT('stem.typingpractice.full_backup', '💾 Full backup')),
+
+                      h('button', {
+                        type: 'button',
+                        onClick: function() {
+                          var inp = document.createElement('input');
+                          inp.type = 'file';
+                          var restoreId = ++restoreRequestRef.current;
+                          profileNotice[1]('');
+                          inp.setAttribute('aria-label', 'Restore Typing Practice backup JSON file');
+                          inp.accept = '.json,application/json';
+                          inp.onchange = function(e) {
+                            if (restoreId !== restoreRequestRef.current) return;
+                            var file = e.target.files && e.target.files[0];
+                            if (!file) return;
+                            if (file.size > 5 * 1024 * 1024) {
+                              var limit = __alloT('stem.typingpractice.backup_pick', 'Choose a private Typing Practice backup up to 5 MB. A results file cannot restore your work.');
+                              fileNotice('backup', limit);
+                              setAnnounceText(limit);
+                              return;
+                            }
+                            var reader = new FileReader();
+                            reader.onload = async function(ev) {
+                              if (restoreId !== restoreRequestRef.current) return;
+                              try {
+                                var rawBackup = String(ev.target.result || '');
+                                if (rawBackup.length > MAX_BACKUP_FILE_CHARS) throw new Error('Backup file exceeds the 5 MB safety limit.');
+                                var parsed = JSON.parse(rawBackup, function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+                                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || (parsed._format !== 'alloflow-typing-practice-backup' && parsed.kind !== 'alloflow-typing-backup')) {
+                                  fileNotice('backup', __alloT('stem.typingpractice.backup_pick', 'Choose a private Typing Practice backup up to 5 MB. A results file cannot restore your work.'));
+                                  setAnnounceText(__alloTPT('stem.typingpractice.sr_restore_failed_choose_a_typing_practice_backup_js', 'Restore failed. Choose a Typing Practice backup JSON file.'));
+                                  return;
+                                }
+                                if (!parsed.state || typeof parsed.state !== 'object' || Array.isArray(parsed.state)) { fileNotice('backup', __alloT('stem.typingpractice.backup_corrupt', 'This backup is empty or damaged.')); setAnnounceText(__alloTPT('stem.typingpractice.sr_restore_failed_because_the_backup_is_empty_or_cor', 'Restore failed because the backup is empty or corrupted.')); return; }
+
+                                if (parsed.state.keyboardLayout !== undefined && !Object.prototype.hasOwnProperty.call(KEYBOARD_LAYOUTS, parsed.state.keyboardLayout)) {
+                                  fileNotice('backup', __alloT('stem.typingpractice.backup_layout_error', 'Backup uses an unknown keyboard layout.'));
+                                  setAnnounceText(__alloTPT('stem.typingpractice.sr_restore_failed_because_the_backup_uses_an_unknown', 'Restore failed because the backup uses an unknown keyboard layout.'));
+                                  return;
+                                }
+                                var imported = typingPracticeReadBackup(parsed);
+                                var restoredState = imported.state;
+                                var backupSummary = imported.summary;
+                                var n = backupSummary.sessions;
+                                var layoutLabel = typingPracticeKeyboardLayout(restoredState.keyboardLayout).label;
+                                var restorePreview = String(__alloT('stem.typingpractice.backup_preview', 'This backup contains {sessions} sessions, {passages} saved passages, {drills} custom drills and {images} images. It uses the {layout} keyboard.'))
+                                  .replace('{sessions}', n).replace('{passages}', backupSummary.passages)
+                                  .replace('{drills}', backupSummary.customDrills).replace('{images}', backupSummary.visualImages).replace('{layout}', layoutLabel);
+                                if (restoredState.interruptedDrill) restorePreview += ' ' + __alloT('stem.typingpractice.backup_draft', 'It includes unfinished work.');
+                                restorePreview += ' ' + __alloT('stem.typingpractice.backup_replace', 'Restoring replaces all typing data for the current learner. You cannot undo this.');
+                                if (!(await askTypingPracticeConfirmation(restorePreview, {
+                                  title: __alloT('stem.typingpractice.a11y_restore_full_backup', 'Restore full backup?'), confirmText: __alloT('stem.typingpractice.backup_confirm', 'Replace current data')
+                                }))) return;
+                                if (restoreId !== restoreRequestRef.current) return;
+                                // One functional host update replaces the whole learner
+                                // record, including fields absent from a legacy backup.
+                                if (progressStore) progressStore.allowConfirmedRestore();
+                                replaceTypingPracticeState(restoredState);
+                                resetTypingPracticeLocalLearnerState(restoredState);
+                                var restoredMessage = String(__alloT('stem.typingpractice.backup_done', 'Backup restored with {count} saved sessions.')).replace('{count}', n);
+                                addToast(restoredMessage);
+                                setAnnounceText(restoredMessage);
+                              } catch (err) {
+                                if (restoreId !== restoreRequestRef.current) return;
+                                var error = __alloT('stem.typingpractice.backup_unreadable', 'Could not load this backup. Choose a different full backup.');
+                                fileNotice('backup', error);
+                                setAnnounceText(error);
+                              }
+                            };
+                            reader.onerror = function() {
+                              if (restoreId !== restoreRequestRef.current) return;
+                              fileNotice('backup', __alloT('stem.typingpractice.backup_unreadable', 'Could not load this backup. Choose a different full backup.'));
+                              setAnnounceText(__alloTPT('stem.typingpractice.sr_backup_restore_failed_because_the_file_could_not', 'Backup restore failed because the file could not be read.'));
+                            };
+                            reader.readAsText(file);
+                          };
+                          inp.click();
+                        },
+                        style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.875rem', padding: '8px 11px' })
+                      }, __alloT('stem.typingpractice.restore_backup', '♻ Restore backup'))
+                    ),
+                    fileNote('backup')
+                ),
+                h('div', { style: { padding: '18px 0' } },
+                  h('h4', { style: { fontSize: '1rem', color: palette.text, margin: '0 0 6px' } }, __alloT('stem.typingpractice.profile_import_export', 'Reuse my settings')),
+                  h('p', { style: { fontSize: '0.875rem', margin: '0 0 12px', lineHeight: 1.5, color: palette.textDim } }, __alloT('stem.typingpractice.save_the_accommodations_iep_goal_audio', 'A profile saves supports, keyboard, sound and lesson preferences. Your name, practice history and writing stay out of the file.')),
+                  state.iepGoal && Object.keys(state.iepGoal).length ? h('label', {
+                    style: { display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', minHeight: '44px', color: palette.text, fontSize: '0.875rem', marginBottom: '8px' }
+                  },
+                    h('input', { type: 'checkbox', 'data-tp-profile-goal': 'true', checked: profileGoal[0], style: { flexShrink: 0, margin: 0 },
+                      onChange: function(e) { profileGoal[1](e.target.checked); profileNotice[1](''); } }),
+                    __alloT('stem.typingpractice.profile_goal', 'Include my private IEP goal and notes in this profile')
+                  ) : null,
+                  h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' } },
+                    h('button', {
+                      type: 'button',
+                      onClick: function() {
+                        try {
+                          var profile = Object.assign({
+                            _format: 'alloflow-typing-practice-profile', _version: 1, _exported: new Date().toISOString()
+                          }, typingPracticeProfileSettings(state));
+                          if (profileGoal[0] && state.iepGoal) profile.iepGoal = typingPracticeImportedIepGoal(state.iepGoal);
+                          var json = JSON.stringify(profile, null, 2);
+                          var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+                          var url = URL.createObjectURL(blob);
+                          var a = document.createElement('a');
+                          a.href = url;
+                          a.download = 'typing_profile_' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.json';
+                          var okD = false;
+                          try {
+                            document.body.appendChild(a);
+                            a.click();
+                            okD = true;
+                          } finally {
+                            if (a.parentNode) a.parentNode.removeChild(a);
+                            setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0);
+                          }
+                          if (okD) {
+                            // Permission to include private goals applies to this download only.
+                            profileGoal[1](false);
+                            fileNotice('settings', __alloT('stem.typingpractice.profile_saved', 'Profile download started. Keep this file private.'));
+                            setAnnounceText(__alloTPT('stem.typingpractice.sr_typing_practice_profile_exported', 'Typing Practice profile exported.'));
+                          }
+                        } catch (e) {
+                          // A private file should never silently replace the clipboard.
+                          var error = __alloT('stem.typingpractice.profile_save_failed', 'Could not save this profile. Check downloads or try a full backup.');
+                          fileNotice('settings', error);
+                          setAnnounceText(error);
+                        }
+                      },
+                      style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.875rem', padding: '8px 11px' })
+                    }, __alloT('stem.typingpractice.export_profile', '📤 Export profile')),
+
+                    h('button', {
+                      type: 'button',
+                      onClick: function() {
+                        var profileId = ++restoreRequestRef.current;
+                        profileNotice[1]('');
+                        var inp = document.createElement('input');
+                        inp.type = 'file';
+                        inp.setAttribute('aria-label', 'Import Typing Practice profile JSON file');
+                        inp.accept = '.json,application/json';
+                        inp.onchange = function(e) {
+                          if (profileId !== restoreRequestRef.current) return;
+                          var file = e.target.files && e.target.files[0];
+                          if (!file) return;
+                          if (Number(file.size) > 2 * 1024 * 1024) {
+                            var limit = __alloT('stem.typingpractice.profile_limit', 'Choose a Typing Practice profile up to 2 MB.');
+                            fileNotice('settings', limit);
+                            setAnnounceText(limit);
+                            return;
+                          }
+                          var reader = new FileReader();
+                          reader.onload = async function(ev) {
+                            if (profileId !== restoreRequestRef.current) return;
+                            try {
+                              var parsed = JSON.parse(ev.target.result, function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+                              if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || parsed._format !== 'alloflow-typing-practice-profile' || (parsed._version !== undefined && parsed._version !== 1)) {
+                                fileNotice('settings', __alloT('stem.typingpractice.profile_wrong', 'Choose an exported profile. For a full backup use Restore backup.'));
+                                setAnnounceText(__alloTPT('stem.typingpractice.sr_import_failed_choose_a_typing_practice_profile_js', 'Import failed. Choose a Typing Practice profile JSON file.'));
+                                return;
+                              }
+
+                              var updates = typingPracticeProfileSettings(parsed);
+                              if (parsed.iepGoal != null) {
+                                var importedGoal = typingPracticeImportedIepGoal(parsed.iepGoal);
+                                if (importedGoal && Object.keys(importedGoal).length) updates.iepGoal = importedGoal;
+                              }
+                              if (!Object.keys(updates).length) throw new Error('Empty profile.');
+                              var changes = __alloT('stem.typingpractice.profile_confirmation', 'Apply the settings in this file to the current learner? Their name, practice history and saved writing will stay the same.');
+                              if (updates.iepGoal) changes += ' ' + __alloT('stem.typingpractice.profile_replace_goal', 'This file also replaces the current IEP goal and notes.');
+                              if (!(await askTypingPracticeConfirmation(changes, {
+                                title: __alloT('stem.typingpractice.a11y_apply_imported_profile', 'Apply imported profile?'), confirmText: __alloT('stem.typingpractice.profile_apply', 'Apply profile')
+                              }))) return;
+                              if (profileId !== restoreRequestRef.current) return;
+                              if (updates.passagePrefs) {
+                                var prefs = updates.passagePrefs = Object.assign({}, state.passagePrefs, updates.passagePrefs);
+                                setDraftGrade(prefs.gradeLevel);
+                                setDraftDifficulty(prefs.difficulty);
+                                setDraftLength(prefs.length);
+                                setDraftLanguage(prefs.language);
+                              }
+                              if (updates.keyboardLayout) { layoutSamplesRef.current = []; setLayoutSuggestion(null); }
+                              profileGoal[1](false);
+                              updMulti(updates);
+                              setGoalNumberDrafts({});
+                              setGoalNumberTouched({});
+                              fileNotice('settings', __alloT('stem.typingpractice.profile_loaded', 'Profile applied. Your practice history is unchanged.'));
+                              setAnnounceText(__alloTPT('stem.typingpractice.sr_typing_practice_profile_imported_settings_have_be', 'Typing Practice profile imported. Settings have been updated.'));
+                            } catch (err) {
+                              if (profileId !== restoreRequestRef.current) return;
+                              var profileError = __alloT('stem.typingpractice.profile_invalid', 'Could not use this profile. Choose another exported profile.');
+                              fileNotice('settings', profileError);
+                              setAnnounceText(profileError);
+                            }
+                          };
+                          reader.onerror = function() {
+                            if (profileId !== restoreRequestRef.current) return;
+                            fileNotice('settings', __alloT('stem.typingpractice.profile_invalid', 'Could not use this profile. Choose another exported profile.'));
+                            setAnnounceText(__alloTPT('stem.typingpractice.sr_profile_import_failed_because_the_file_could_not', 'Profile import failed because the file could not be read.'));
+                          };
+                          reader.readAsText(file);
+                        };
+                        inp.click();
+                      },
+                      style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.875rem', padding: '8px 11px' })
+                    }, __alloT('stem.typingpractice.import_profile', '📥 Import profile'))
+                  ),
+                  fileNote('settings')
+                ),
+                h('div', { style: { paddingTop: '16px', borderTop: '1px solid ' + palette.border } },
+                      // Clear all — last option, guarded.
+                      h('button', {
+                        type: 'button',
+                        onClick: async function() {
+                          var clearId = ++restoreRequestRef.current;
+                          if (!(await askTypingPracticeConfirmation(__alloT('stem.typingpractice.clear_first', 'This clears all typing progress, settings, notes and saved work for this learner. Save a full backup first if you want a copy.'), {
+                            title: __alloT('stem.typingpractice.a11y_clear_all_data', 'Clear all typing practice data?'), confirmText: __alloT('stem.typingpractice.clear_next', 'Continue to final check')
+                          })) || clearId !== restoreRequestRef.current) return;
+                          if (!(await askTypingPracticeConfirmation(__alloT('stem.typingpractice.clear_final', 'This permanently erases all typing data for this learner. You cannot undo it.'), {
+                            title: __alloT('stem.typingpractice.a11y_are_you_sure', 'Are you absolutely sure?'), confirmText: __alloT('stem.typingpractice.clear_erase', 'Permanently clear all data')
+                          })) || clearId !== restoreRequestRef.current) return;
+                          var wiped = typingPracticeNormalizeBackupState({});
+                          replaceTypingPracticeState(wiped);
+                          resetTypingPracticeLocalLearnerState(wiped);
+                          addToast(__alloT('stem.typingpractice.clear_done', 'Typing data cleared.'));
+                          setAnnounceText(__alloTPT('stem.typingpractice.sr_all_typing_practice_data_permanently_cleared', 'All Typing Practice data permanently cleared.'));
+                        },
+                        style: Object.assign({}, secondaryBtnStyle(palette), {
+                          fontSize: '0.875rem', padding: '8px 11px',
+                          borderColor: palette.danger, color: palette.danger
+                        })
+                      }, __alloT('stem.typingpractice.clear_all_data', '🗑 Clear all data'))
+                )
+                );
+              default: return null;
+            }
+          }
+          var saveInfo = storageFailed || saveStatus === 'tab' || saveStatus === 'demo'
+            ? __alloT('stem.typingpractice.settings_temporary', 'Changes stay in this tab. Save a private backup to keep them.')
+            : progressStore
+              ? __alloT('stem.typingpractice.settings_platform', 'This device saves typing supports and progress. Use a private backup to keep notes, goals and passages.')
+              : __alloT('stem.typingpractice.settings_device', 'Changes save on this device for the current learner.');
           return h('div', {
             style: {
-              padding: '20px',
-              maxWidth: '720px',
-              margin: '0 auto',
-              color: palette.text,
-              fontFamily: fontFamily,
-              background: palette.bg,
-              minHeight: '60vh'
+              padding: '16px', maxWidth: '720px', margin: '0 auto', color: palette.text,
+              fontFamily: fontFamily, background: palette.bg, minHeight: '60vh', overflowWrap: 'anywhere'
             }
           },
-            renderBackButton(function() { go('menu'); }, palette),
-            h('h3', { style: { margin: '16px 0 4px 0', color: palette.text } }, (function() {
-              var tm = state.theme || 'default';
-              if (tm === 'steampunk') return '⚙  Workshop Instruments';
-              if (tm === 'cyberpunk') return '[ACCOMMODATIONS]';
-              if (tm === 'kawaii')    return '💕 Accommodations ✨';
-              if (tm === 'oceanic')   return '🌊 Accommodations';
-              if (tm === 'neutral')   return 'Accommodations';
-              return '⚙️  Accommodations';
-            })()),
-            h('p', {
-              style: { margin: '0 0 14px 0', fontSize: '12px', color: palette.textMute, lineHeight: '1.5' }
-            }, (function() {
-              var tm = state.theme || 'default';
-              if (tm === 'steampunk') return 'These are not spare parts — they are the instruments themselves. Reaching for them is the craft.';
-              if (tm === 'cyberpunk') return '[MODS] not fallbacks :: core rig :: equipping them = intended workflow';
-              if (tm === 'kawaii')    return '✨ These aren\'t extra — they\'re the whole point! Using them is the best thing you can do. 💕';
-              if (tm === 'oceanic')   return 'These are not patches — they are the rigging. Reaching for them is the practice.';
-              if (tm === 'neutral')   return 'Core supports, not fallbacks. Designed to be used.';
-              return 'These aren\'t fallbacks — they\'re the design. Using them is the point.';
-            })()),
-            h('div', {
-              role: 'note',
-              className: 'tp-settings-save-note',
-              style: {
-                margin: '0 0 14px',
-                padding: '8px 10px',
-                borderRadius: '8px',
-                border: '1px solid ' + palette.border,
-                background: palette.surface,
-                color: palette.textDim,
-                fontSize: '0.75rem',
-                lineHeight: '1.45'
-              }
-            }, '? Changes save automatically on this device. Number fields save after you leave the field or press Enter.'),
-
-            // Quick-jump table of contents — anchors to each major section of
-            // the (long) Settings page. Small but real UX win: clinicians
-            // configuring multi-accommodation profiles stop scrolling. Now
-            // sticky-positioned so it stays reachable from anywhere in the
-            // page — before, students with ADHD lost their place because
-            // returning to top required a scroll-back.
-            h('nav', {
+            h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' } },
+              renderBackButton(function() { go('menu'); }, palette), active ? settingsIndexButton() : null),
+            !active ? h('h3', { style: { margin: '10px 0 8px', color: palette.text, fontSize: '1.25rem' } },
+              __alloT('stem.typingpractice.home_all_settings', 'All settings and supports')) : null,
+            active ? renderSettingsGroup(active) : h('nav', {
               className: 'tp-settings-nav',
               'aria-label': __alloTPT('stem.typingpractice.a11y_settings_sections', 'Settings sections'),
               style: {
-                position: 'sticky',
-                top: '0',
-                zIndex: 2,
-                marginBottom: '20px',
-                padding: '10px 14px',
-                background: palette.bg,
-                border: '1px dashed ' + palette.border,
-                borderRadius: '8px',
-                display: 'flex',
-                gap: '8px',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                fontSize: '0.75rem',
-                // Subtle drop-shadow only appears when the bar is
-                // 'floating' over scrolled content beneath it.
-                boxShadow: '0 2px 8px rgba(0,0,0,0.08)'
+                display: 'grid', gap: '8px', margin: '12px 0',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))'
               }
-            },
-              h('span', { style: { color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } }, __alloT('stem.typingpractice.jump_to', 'Jump to')),
-              [
-                { id: 'tp-s-presets',     label: __alloT('stem.typingpractice.presets', '✨ Presets') },
-                { id: 'tp-s-toggles',     label: __alloT('stem.typingpractice.toggles', 'Toggles') },
-                { id: 'tp-s-motor',       label: __alloT('stem.typingpractice.motor_timing', 'Motor timing') },
-                { id: 'tp-s-appearance',  label: __alloT('stem.typingpractice.appearance', '🎨 Appearance') },
-                { id: 'tp-s-sample-len',  label: __alloT('stem.typingpractice.sample_length', '✂️ Sample length') },
-                { id: 'tp-s-rest',        label: __alloT('stem.typingpractice.rest_break', '☕ Rest break') },
-                { id: 'tp-s-pace',        label: __alloT('stem.typingpractice.pace', '🎯 Pace') },
-                { id: 'tp-s-sight',       label: __alloT('stem.typingpractice.sight_read', '📖 Sight-read') },
-                { id: 'tp-s-student',     label: __alloT('stem.typingpractice.student_goals', '🌱 Student goals') },
-                { id: 'tp-s-clinician',   label: __alloT('stem.typingpractice.clinician_iep', '👩‍⚕️ Clinician + IEP') },
-                { id: 'tp-s-profile',     label: __alloT('stem.typingpractice.profile_backup', '📁 Profile + backup') }
-              ].map(function(entry) {
-                return h('a', {
-                  key: 'toc-' + entry.id,
-                  href: '#' + entry.id,
-                  onClick: function(e) {
-                    e.preventDefault();
-                    var el = document.getElementById(entry.id);
-                    focusTypingPracticeSettingsSection(el);
-                    setAnnounceText(entry.label.replace(/^[^A-Za-z0-9]+/, '') + ' settings section.');
-                  },
-                  style: {
-                    padding: '3px 8px',
-                    borderRadius: '999px',
-                    border: '1px solid ' + palette.border,
-                    background: 'transparent',
-                    color: palette.textDim,
-                    fontSize: '12px',
-                    textDecoration: 'none',
-                    cursor: 'pointer'
-                  }
-                }, entry.label);
-              })
-            ),
-
-            // Presets: one-click bundles of typical disability-profile combinations
-            h('div', {
-              id: 'tp-s-presets',
-              tabIndex: -1,
-              role: 'region',
-              'aria-labelledby': 'tp-s-presets-heading',
-              style: {
-                marginBottom: '20px',
-                padding: '12px 14px',
-                background: palette.surface,
-                border: '1px solid ' + palette.border,
-                borderRadius: '10px',
-                scrollMarginTop: '112px'
-              }
-            },
-              h('details', { 'data-tp-quick-acc-presets': 'true' },
-                h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
-                  h('span', { id: 'tp-s-presets-heading', role: 'heading', 'aria-level': 4 },
-                    (function() {
-                      var tm = state.theme || 'default';
-                      if (tm === 'steampunk') return '⚙ Bench-ready rigs';
-                      if (tm === 'cyberpunk') return '[PRESET LOADOUTS]';
-                      if (tm === 'kawaii')    return '✨💕 Quick presets';
-                      if (tm === 'oceanic')   return '🌊 Quick rigs';
-                      if (tm === 'neutral')   return 'Presets';
-                      return '✨ Quick presets';
-                    })()),
-                  ' (' + ACC_PRESETS.length + ')'
-                ),
-                h('div', { style: { marginTop: '8px' } },
-              h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
-                (function() {
-                  var tm = state.theme || 'default';
-                  if (tm === 'steampunk') return 'Pre-assembled instrument sets for common profiles. Adjust any lever after fitting.';
-                  if (tm === 'cyberpunk') return '[PRE-BUILT] common-profile bundles :: mutable post-apply :: no lock-in';
-                  if (tm === 'kawaii')    return 'Pre-picked combos for you! 💕 Tap one, then tweak anything you like. ✨';
-                  if (tm === 'oceanic')   return 'Pre-rigged bundles for common profiles. Tap one and trim any setting after.';
-                  if (tm === 'neutral')   return 'Common-profile bundles. Editable after applying.';
-                  return 'One-click common combos. Tap any toggle below to customize after applying.';
-                })()),
-              h('div', { role: 'group', 'aria-label': __alloTPT('stem.typingpractice.a11y_quick_accommodation_presets', 'Quick accommodation presets'), style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-                ACC_PRESETS.map(function(preset) {
-                  return h('button', { type: 'button',
-                    key: 'preset-' + preset.id,
-                    onClick: function() {
-                      upd('accommodations', Object.assign({}, acc, preset.apply));
-                      var earned = state.accommodationBadges || [];
-                      var badgeId = 'preset-' + preset.id;
-                      if (earned.indexOf(badgeId) === -1) {
-                        upd('accommodationBadges', earned.concat([badgeId]));
-                      }
-                      addToast(preset.label + ' applied. Tap any toggle to customize.');
-                      setAnnounceText(preset.label + ' applied. All settings remain customizable.');
-                    },
-                    title: preset.hint,
-                    style: {
-                      padding: '8px 14px',
-                      borderRadius: '999px',
-                      border: '1px solid ' + palette.border,
-                      background: 'transparent',
-                      color: palette.textDim,
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      fontFamily: 'inherit',
-                      textAlign: 'left'
-                    },
-                    onMouseOver: function(e) { e.currentTarget.style.borderColor = palette.accent; e.currentTarget.style.color = palette.text; },
-                    onMouseOut: function(e) { e.currentTarget.style.borderColor = palette.border; e.currentTarget.style.color = palette.textDim; }
-                  }, preset.label);
-                })
-              )
-                )
-              )
-            ),
-
-            renderTypingPracticeSettingsAnchor('tp-s-toggles', __alloT('stem.typingpractice.toggles', 'Typing supports'), palette),
-            renderToggleRow('Dyslexia-friendly font', 'Switches to an evidence-based accessible typeface (Lexend or Atkinson Hyperlegible) with wider spacing to reduce letter confusion.', acc.dyslexiaFont, function() { toggle('dyslexiaFont', 'Dyslexia-friendly font'); }, palette),
-            acc.dyslexiaFont ? h('div', { style: { padding: '10px 0 12px', borderBottom: '1px solid ' + palette.border } },
-              h('div', { id: 'tp-readable-font-label', style: { fontSize: '12px', color: palette.textMute, marginBottom: '6px' } }, 'Accessible typeface choice'),
-              h('div', { role: 'group', 'aria-labelledby': 'tp-readable-font-label', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-                [
-                  { id: 'lexend', label: 'Lexend (dyslexia & reading fluency)' },
-                  { id: 'atkinson', label: 'Atkinson Hyperlegible (low vision)' },
-                  { id: 'opendyslexic', label: 'OpenDyslexic (if installed)' }
-                ].map(function(opt) {
-                  var active = (acc.readableFont || 'lexend') === opt.id;
-                  return h('button', {
-                    key: 'rfont-' + opt.id,
-                    type: 'button',
-                    'aria-pressed': active ? 'true' : 'false',
-                    onClick: function() {
-                      upd('accommodations', Object.assign({}, acc, { readableFont: opt.id }));
-                      setAnnounceText('Accessible typeface set to ' + opt.label + '.');
-                    },
-                    style: { padding: '7px 12px', minHeight: '44px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '12px', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
-                  }, opt.label);
-                })
-              )
-            ) : null,
-            renderToggleRow('On-screen keyboard', 'Shows a finger-color-coded keyboard with the next key highlighted (does not enlarge the drill text).', acc.showKeyboard, function() { toggle('showKeyboard', 'On-screen keyboard'); }, palette),
-            (acc.largeKeys || acc.showKeyboard) ? renderToggleRow('Visual 2-hand finger guide', 'Shows silhouette hands beneath the keyboard lighting up the exact finger (and Shift pinky) for the next key. Turn off for extra vertical room on compact screens.', acc.showHandGuide !== false, function() { upd('accommodations', Object.assign({}, acc, { showHandGuide: acc.showHandGuide === false })); setAnnounceText('Visual 2-hand finger guide ' + (acc.showHandGuide === false ? 'enabled' : 'disabled') + '.'); }, palette) : null,
-            renderToggleRow('Large-key visual keyboard', 'The same keyboard PLUS enlarged drill text and bigger keys.', acc.largeKeys, function() { toggle('largeKeys', 'Large-key visual keyboard'); }, palette),
-            renderToggleRow('Reading ruler (3-line focus window)', 'Keeps long passages inside a calm 3-line window so the on-screen keyboard stays visible on smaller screens.', acc.readingRuler, function() { toggle('readingRuler', 'Reading ruler'); }, palette),
-            renderToggleRow('Dictation mode (listen & type)', 'Masks upcoming letters and reads each word aloud so you can practice spelling and auditory-to-keyboard writing. Press F1 to peek or F3 to repeat.', acc.dictationMode, function() { toggle('dictationMode', 'Dictation mode'); }, palette),
-            renderToggleRow('Read-ahead voice (hear each word while seeing it)', 'Keeps all letters visible while speaking each new word aloud as you reach it — bimodal sight + sound scaffolding for dyslexia and emerging readers. Press F3 to repeat.', acc.readAheadSpeech, function() { toggle('readAheadSpeech', 'Read-ahead voice'); }, palette),
-            renderToggleRow('Eyes-free / screen-reader cues (ChromeVox & NVDA)', 'Announces each upcoming key, finger cue, and word boundary via assistive speech so blind and severely low-vision learners can type completely eyes-free.', acc.eyesFreeSpeech, function() { toggle('eyesFreeSpeech', 'Eyes-free screen-reader cues'); }, palette),
-            renderToggleRow('Copy-typing mode (reference above, blank box below)', 'Hides inline letter tracing and shows a clean reference card above a blank writing box — transfers typing skills to real Google Docs and classroom essays.', acc.copyTypingMode, function() { toggle('copyTypingMode', 'Copy-typing mode'); }, palette),
-            h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
-              h('div', { id: 'tp-weekly-min-label', style: { fontSize: '12px', color: palette.textMute, marginBottom: '4px' } }, 'Weekly active typing minutes goal'),
-              h('div', { id: 'tp-weekly-min-desc', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '8px' } }, 'Equitable across every typing speed: tracks active practice minutes rather than drill count.'),
-              h('div', { role: 'group', 'aria-labelledby': 'tp-weekly-min-label', 'aria-describedby': 'tp-weekly-min-desc', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-                [null, 10, 15, 20, 30].map(function(minOpt) {
-                  var active = (state.weeklyGoalMinutes === undefined ? 15 : state.weeklyGoalMinutes) === minOpt;
-                  return h('button', {
-                    key: 'wmin-' + String(minOpt),
-                    type: 'button',
-                    'aria-pressed': active ? 'true' : 'false',
-                    onClick: function() { updMulti({ weeklyGoalMinutes: minOpt, weeklyGoalMinutesExplicit: true }); setAnnounceText(minOpt ? ('Weekly active minutes goal set to ' + minOpt + ' minutes.') : 'Weekly minutes goal turned off.'); },
-                    style: { minHeight: '44px', padding: '8px 12px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '0.75rem', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
-                  }, minOpt ? (minOpt + ' min / wk') : 'Off');
-                })
-              )
-            ),
-            // Focus-mode is a child toggle of the keyboard — only meaningful when
-            // a keyboard is shown. Hide it otherwise to reduce clutter.
-            (acc.largeKeys || acc.showKeyboard) ? renderToggleRow('Focus mode on keyboard', 'When the on-screen keyboard is on, heavily dims all keys except the next target. Same-finger keys stay slightly visible as a motor-planning hint.', acc.focusKeyboard, function() { toggle('focusKeyboard', 'Focus mode on keyboard'); }, palette) : null,
-            // Keyboard fade (off by default): helps students stop looking at
-            // the keyboard. Fully reversible; see typingPracticeFadeLevel.
-            (acc.largeKeys || acc.showKeyboard) ? renderToggleRow(
-              __alloT('stem.typingpractice.keyboard_fade_label', 'Fade keys I know'),
-              (function() {
-                var faded = typingPracticeFadeSummary(state.keyStats, state.keyboardLayout, { enabled: true });
-                return __alloT('stem.typingpractice.keyboard_fade_description', 'Keys you type accurately for a while fade on the on-screen keyboard, then hide, so you learn to find them without looking. A key comes back when you miss it, when you get stuck, or when you choose "Show the keyboard again". New keys in a lesson always show.') +
-                  (acc.keyboardFade ? ' ' + String(__alloT('stem.typingpractice.keyboard_fade_count', 'Now: {dim} faded, {hidden} hidden.')).replace('{dim}', String(faded.dim)).replace('{hidden}', String(faded.hidden)) : '');
-              })(),
-              acc.keyboardFade === true, function() { toggle('keyboardFade', __alloT('stem.typingpractice.keyboard_fade_label', 'Fade keys I know')); }, palette) : null,
-            h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
-              h('div', { id: 'tp-keyboard-layout-label', style: { fontSize: '12px', color: palette.textMute, marginBottom: '4px' } }, 'Keyboard layout profile'),
-              h('div', { id: 'tp-keyboard-layout-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '8px' } }, 'Matches the on-screen key positions, finger cues, and progress heatmap to the layout you use. This setting stays available even when the visual keyboard is hidden.'),
-              h('div', { role: 'group', 'aria-labelledby': 'tp-keyboard-layout-label', 'aria-describedby': 'tp-keyboard-layout-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-                KEYBOARD_LAYOUT_OPTIONS.map(function(opt) {
-                  var active = (state.keyboardLayout || 'qwerty-us') === opt.id;
-                  return h('button', {
-                    key: 'keyboard-layout-' + opt.id,
-                    type: 'button',
-                    'aria-pressed': active ? 'true' : 'false',
-                    onClick: function() { upd('keyboardLayout', opt.id); layoutSamplesRef.current = []; setLayoutSuggestion(null); setAnnounceText('Keyboard layout set to ' + opt.label + '.'); },
-                    style: { padding: '6px 10px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '0.75rem', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
-                  }, opt.label);
-                })
-              )
-            ),
-            h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
-              h('div', { id: 'tp-drill-lang-label', style: { fontSize: '12px', color: palette.textMute, marginBottom: '4px' } }, 'Lesson drill word bank language'),
-              h('div', { id: 'tp-drill-lang-desc', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '8px' } }, 'Matches generated curriculum words to your keyboard layout automatically (French on AZERTY, German on QWERTZ, English on QWERTY/Dvorak/Colemak) or lets bilingual learners pick Spanish, French, or German words directly.'),
-              h('div', { role: 'group', 'aria-labelledby': 'tp-drill-lang-label', 'aria-describedby': 'tp-drill-lang-desc', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-                [
-                  { id: 'auto', label: 'Auto (match layout)' },
-                  { id: 'en', label: 'English' },
-                  { id: 'es', label: 'Español' },
-                  { id: 'fr', label: 'Français' },
-                  { id: 'de', label: 'Deutsch' }
-                ].map(function(opt) {
-                  var active = (state.drillLanguage || 'auto') === opt.id;
-                  return h('button', {
-                    key: 'drill-lang-' + opt.id,
-                    type: 'button',
-                    'aria-pressed': active ? 'true' : 'false',
-                    onClick: function() { upd('drillLanguage', opt.id); setAnnounceText('Drill word bank language set to ' + opt.label + '.'); },
-                    style: { padding: '6px 10px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '0.75rem', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
-                  }, opt.label);
-                })
-              )
-            ),
-            renderToggleRow('High-contrast mode', 'Black / yellow / white palette with maximum contrast.', acc.highContrast, function() { toggle('highContrast', 'High-contrast mode'); }, palette),
-            renderToggleRow('Reduce motion', 'Stops decorative animation, moving particles, screen shake, and smooth scrolling inside Typing Lab. Festival Mode stays colorful but still. This works independently of the device setting.', acc.reducedMotion, function() { toggle('reducedMotion', 'Reduce motion'); }, palette),
-            h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
-              h('div', { id: 'tp-celebration-style-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, 'Celebration style'),
-              h('div', { id: 'tp-celebration-style-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '9px' } }, 'Themed is harmonious and follows the active visual theme. Maximum preserves the original rainbow, full-cast, high-stimulation Festival experience. Sounds play only when Audio cues are on.'),
-              h('div', { role: 'group', 'aria-labelledby': 'tp-celebration-style-label', 'aria-describedby': 'tp-celebration-style-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-                [
-                  { id: 'off', label: 'Off' },
-                  { id: 'themed', label: '✨ Themed' },
-                  { id: 'max', label: '🌈 Maximum' }
-                ].map(function(opt) {
-                  var active = opt.id === 'off' ? !state.festivalMode : state.festivalMode && (state.festivalIntensity || 'themed') === opt.id;
-                  return h('button', {
-                    key: 'celebration-' + opt.id,
-                    type: 'button',
-                    'aria-pressed': active ? 'true' : 'false',
-                    onClick: function() {
-                      if (opt.id === 'off') upd('festivalMode', false);
-                      else updMulti({ festivalMode: true, festivalIntensity: opt.id });
-                      setAnnounceText('Celebration style set to ' + opt.label.replace(/^[^A-Za-z]+/, '') + '.');
-                    },
-                    style: { padding: '7px 12px', minHeight: '44px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '12px', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
-                  }, opt.label);
-                })
-              )
-            ),
-            state.festivalMode && (state.festivalIntensity || 'themed') === 'themed' ? h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
-              h('div', { id: 'tp-celebration-sound-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, 'Themed celebration sounds'),
-              h('div', { id: 'tp-celebration-sound-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '9px' } }, 'Events only is the quieter default: words, milestones, and mistakes. Every key adds a soft correct-key cue. Audio cues must also be on.'),
-              h('div', { role: 'group', 'aria-labelledby': 'tp-celebration-sound-label', 'aria-describedby': 'tp-celebration-sound-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-                [
-                  { id: 'events', label: '🎵 Events only' },
-                  { id: 'keys', label: '⌨ Every key' }
-                ].map(function(opt) {
-                  var active = (state.festivalSoundDensity || 'events') === opt.id;
-                  return h('button', {
-                    key: 'celebration-sound-' + opt.id,
-                    type: 'button',
-                    'aria-pressed': active ? 'true' : 'false',
-                    onClick: function() {
-                      upd('festivalSoundDensity', opt.id);
-                      setAnnounceText('Themed celebration sounds set to ' + (opt.id === 'events' ? 'events only.' : 'every key.'));
-                    },
-                    style: { padding: '7px 12px', minHeight: '44px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '12px', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
-                  }, opt.label);
-                })
-              )
-            ) : null,
-            state.festivalMode && (state.festivalIntensity || 'themed') === 'themed' ? h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
-              h('div', { id: 'tp-celebration-visual-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, 'Themed celebration visuals'),
-              h('div', { id: 'tp-celebration-visual-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '9px' } }, 'Events adds a small word-completion burst and occasional cheer. Milestones only keeps the mascot still until a streak or completion milestone.'),
-              h('div', { role: 'group', 'aria-labelledby': 'tp-celebration-visual-label', 'aria-describedby': 'tp-celebration-visual-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-                [
-                  { id: 'events', label: '✨ Words + milestones' },
-                  { id: 'milestones', label: '🌿 Milestones only' }
-                ].map(function(opt) {
-                  var active = (state.festivalVisualDensity || 'events') === opt.id;
-                  return h('button', {
-                    key: 'celebration-visual-' + opt.id,
-                    type: 'button',
-                    'aria-pressed': active ? 'true' : 'false',
-                    onClick: function() {
-                      upd('festivalVisualDensity', opt.id);
-                      setAnnounceText('Themed celebration visuals set to ' + (opt.id === 'events' ? 'words and milestones.' : 'milestones only.'));
-                    },
-                    style: { padding: '7px 12px', minHeight: '44px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '12px', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
-                  }, opt.label);
-                })
-              )
-            ) : null,
-            renderToggleRow('Audio cues', 'Feedback sounds for correct input and mistakes. Themed Celebration can limit correct cues to words and milestones.', acc.audioCues, function() { toggle('audioCues', 'Audio cues'); }, palette),
-            renderToggleRow('Speak words as you type', 'After each space, the tool reads the just-completed word aloud. Supports listening + reading practice and screen-free typing. Requires the hub\'s text-to-speech to be available.', acc.speakWordsOnSpace, function() { toggle('speakWordsOnSpace', 'Speak words as you type'); }, palette),
-            renderToggleRow('Companion mascot in drills', 'Shows the active theme\'s mascot (Pip, Cogsworth, Vex, Mochi, or Inko) in the corner of the drill view. Reacts to clean keystreaks (excited), errors (worried), and completion (celebration). Off by default — some students find peripheral motion distracting; others want a quiet companion through practice.', acc.showCompanion, function() { toggle('showCompanion', 'Companion mascot in drills'); }, palette),
-
-            acc.audioCues && state.audioTheme !== 'mute' && state.festivalMode && (state.festivalIntensity || 'themed') === 'themed' ? h('div', {
-              role: 'note',
-              style: { padding: '10px 12px', margin: '8px 0', border: '1px solid ' + palette.border, borderLeft: '3px solid ' + palette.accent, borderRadius: '7px', color: palette.textDim, fontSize: '0.75rem', lineHeight: '1.45' }
-            }, 'Sound family is matched to the visual theme: ' + typingPracticeFestivalAudioTheme(state.theme || 'default') + '. Choose a different visual theme to change the celebration sound family.') : null,
-
-            // Audio theme picker — only visible when audio cues are on.
-            acc.audioCues && (!(state.festivalMode && (state.festivalIntensity || 'themed') === 'themed') || state.audioTheme === 'mute') ? h('div', {
-              role: 'group',
-              'aria-labelledby': 'tp-sound-theme-label',
-              style: { padding: '10px 0 14px 0', borderBottom: '1px solid ' + palette.border, display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }
-            },
-              h('div', { id: 'tp-sound-theme-label', style: { fontSize: '12px', color: palette.textMute, marginRight: '6px' } }, __alloT('stem.typingpractice.sound_theme', 'Sound theme:')),
-              ['chime', 'soft', 'clack', 'beep', 'pop', 'mute'].map(function(themeId) {
-                var isActive = (state.audioTheme || 'chime') === themeId;
-                var themeLabel = themeId === 'chime' ? '🔔 Chime (default)'
-                              : themeId === 'soft'  ? '🎵 Soft'
-                              : themeId === 'clack' ? '⌨️ Clack (typewriter)'
-                              : themeId === 'beep'  ? '🖥 Beep (digital)'
-                              : themeId === 'pop'   ? '🍬 Pop (soft)'
-                              : '🔇 Mute';
-                return h('button', {
-                  key: 'theme-' + themeId,
-                  type: 'button',
-                  'aria-pressed': isActive ? 'true' : 'false',
-                  onClick: function() {
-                    upd('audioTheme', themeId);
-                    setAnnounceText('Sound theme set to ' + themeLabel.replace(/^[^A-Za-z0-9]+/, '') + '.');
-                    // Preview: play the correct tone immediately so student can hear it
-                    if (themeId !== 'mute') setTimeout(function() { audioCorrect(themeId); }, 50);
-                  },
-                  style: {
-                    padding: '6px 12px',
-                    borderRadius: '999px',
-                    border: '1px solid ' + (isActive ? palette.accent : palette.border),
-                    background: isActive ? palette.accent : 'transparent',
-                    color: isActive ? (palette.onAccent || '#0f172a') : palette.textDim,
-                    fontSize: '12px',
-                    fontWeight: isActive ? 700 : 500,
-                    cursor: 'pointer',
-                    fontFamily: 'inherit'
-                  }
-                }, themeLabel);
-              })
-            ) : null,
-            renderToggleRow('Keep going after mistakes', 'Maintains typing flow after a wrong key, records what differed, and reviews mistakes at the end.', acc.errorTolerant, function() { toggle('errorTolerant', 'Keep going after mistakes'); }, palette),
-            renderToggleRow('Calm Ghost Pacer caret', 'Shows a subtle dotted target-pace outline gliding along the passage when a pace reference or IEP WPM goal is set. Off by default.', !!acc.ghostPacer, function() { toggle('ghostPacer', 'Calm Ghost Pacer caret'); }, palette),
-            renderToggleRow('Predictive assist', 'Shows the next 1–3 characters with a soft highlight so emerging typists can plan the next move. Auto-fades as your accuracy on this drill improves.', acc.predictiveAssist, function() { toggle('predictiveAssist', 'Predictive assist'); }, palette),
-            tpImageAiOn && renderToggleRow('🎨 Story mode (illustrate passages)', 'After you finish a personalized-passage drill, offer a button to illustrate the passage with an AI-generated image. Educational-illustration style, student-friendly. Off by default.', acc.storyModeImage, function() { toggle('storyModeImage', 'Story mode'); }, palette),
-            tpImageAiOn && renderToggleRow('🎨 Prompt mode (art from custom drills)', 'After you finish a custom-drill session, your drill text becomes an AI image prompt. Drill again and the image refines via image-to-image — typing becomes the brushstroke. Off by default.', acc.promptModeImage, function() { toggle('promptModeImage', 'Prompt mode'); }, palette),
-            renderToggleRow('Assessment mode', 'Hides WPM, accuracy, and timer during the drill. For clinicians running a clean baseline where clock-watching would affect the measurement. Metrics are still saved and shown at the end.', acc.assessmentMode, function() { toggle('assessmentMode', 'Assessment mode'); }, palette),
-
-            renderTypingPracticeSettingsAnchor('tp-s-motor', __alloT('stem.typingpractice.motor_timing', 'Motor timing'), palette),
-            h('p', { style: { margin: '4px 0 6px', fontSize: '12px', color: palette.textMute, lineHeight: '1.5' } },
-              __alloT('stem.typingpractice.motor_timing_note', 'These apply to a physical keyboard only. Touch keyboards, switch input, dictation and paste are not changed.')),
-            renderToggleRow(__alloT('stem.typingpractice.ignore_key_repeat', 'Ignore held-key repeats'),
-              __alloT('stem.typingpractice.ignore_key_repeat_desc', 'Holding a key down types it once, not again and again. On by default.'),
-              motorSettings.ignoreKeyRepeat,
-              function() {
-                upd('accommodations', Object.assign({}, acc, { ignoreKeyRepeat: !motorSettings.ignoreKeyRepeat }));
-                setAnnounceText(motorSettings.ignoreKeyRepeat
-                  ? __alloTPT('stem.typingpractice.sr_ignore_key_repeat_off', 'Ignore held-key repeats off.')
-                  : __alloTPT('stem.typingpractice.sr_ignore_key_repeat_on', 'Ignore held-key repeats on.'));
-              }, palette),
-            renderMotorChoiceRow('bounceMs', __alloT('stem.typingpractice.bounce_keys', 'Bounce keys'),
-              __alloT('stem.typingpractice.bounce_keys_desc', 'Ignores a second press of the same key that comes very quickly, such as from a tremor. Choose how long to wait.'),
-              __alloTPT('stem.typingpractice.sr_bounce_keys_set', 'Bounce keys set to {ms} milliseconds.'),
-              __alloTPT('stem.typingpractice.sr_bounce_keys_off', 'Bounce keys off.')),
-            renderMotorChoiceRow('acceptDelayMs', __alloT('stem.typingpractice.slow_keys', 'Slow keys'),
-              __alloT('stem.typingpractice.slow_keys_desc', 'A key counts only after you hold it this long, then let go. Quick accidental touches are ignored.'),
-              __alloTPT('stem.typingpractice.sr_slow_keys_set', 'Slow keys set to {ms} milliseconds.'),
-              __alloTPT('stem.typingpractice.sr_slow_keys_off', 'Slow keys off.')),
-            renderToggleRow(__alloT('stem.typingpractice.sticky_shift', 'Sticky Shift'),
-              __alloT('stem.typingpractice.sticky_shift_desc', 'Press and let go of Shift, then type the next key. That one character comes out as a capital or shifted symbol, so you do not need to hold two keys at once.'),
-              motorSettings.stickyShift,
-              function() { toggle('stickyShift', __alloTPT('stem.typingpractice.sticky_shift', 'Sticky Shift')); }, palette),
-            renderToggleRow('Single-switch / row-column scanning',
-              'Highlights keyboard rows, then keys, automatically so students using a single switch (Space/Enter) or 2-switch setup (ArrowRight + Space) can practice typing without standard finger placement.',
-              acc.switchScanning === true,
-              function() { toggle('switchScanning', 'Row-column switch scanning'); }, palette),
-            acc.switchScanning ? h('div', { style: { padding: '10px 0 14px', borderBottom: '1px solid ' + palette.border, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
-              h('span', { style: { fontSize: '12px', fontWeight: 700, color: palette.text } }, 'Switch scan speed:'),
-              [800, 1200, 1800].map(function(ms) {
-                var activeSpeed = (Number(acc.scanSpeedMs) || 1200) === ms;
-                return h('button', {
-                  key: 'scan-speed-' + ms,
-                  type: 'button',
-                  'aria-pressed': activeSpeed ? 'true' : 'false',
-                  onClick: function() {
-                    var nextAcc = Object.assign({}, acc, { scanSpeedMs: ms });
-                    upd('accommodations', nextAcc);
-                    setAnnounceText('Switch scan speed set to ' + (ms / 1000) + ' seconds.');
-                  },
-                  style: {
-                    minHeight: '38px', padding: '5px 12px', borderRadius: '999px',
-                    border: '1px solid ' + (activeSpeed ? palette.accent : palette.border),
-                    background: activeSpeed ? palette.accent : 'transparent',
-                    color: activeSpeed ? (palette.onAccent || '#0f172a') : palette.textDim,
-                    fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit'
-                  }
-                }, (ms / 1000).toFixed(1) + 's');
-              })
-            ) : null,
-
-            renderTypingPracticeSettingsAnchor('tp-s-sight', __alloT('stem.typingpractice.sight_read', 'Sight-read'), palette),
-            // ── Sight-read count-in: read the passage first, then type ──
-            h('div', {
-              style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
-            },
-              h('div', { id: 'tp-sight-read-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.sight_read_count_in', 'Sight-read count-in')),
-              h('div', { id: 'tp-sight-read-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
-                __alloT('stem.typingpractice.shows_the_full_passage_for_this_many_s', 'Shows the full passage for this many seconds before typing starts. Helps students who benefit from reading first, then producing. The student can skip the countdown at any time.')),
-              h('div', { role: 'group', 'aria-labelledby': 'tp-sight-read-label', 'aria-describedby': 'tp-sight-read-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
-                [null, 3, 5, 8, 12].map(function(opt) {
-                  var isActive = acc.sightReadSeconds === opt;
-                  return h('button', {
-                    key: 'sight-' + opt,
-                    type: 'button',
-                    'aria-pressed': isActive ? 'true' : 'false',
-                    onClick: function() {
-                      var newAcc = Object.assign({}, acc);
-                      newAcc.sightReadSeconds = opt;
-                      upd('accommodations', newAcc);
-                      setAnnounceText(opt === null ? 'Sight-read count-in off.' : 'Sight-read count-in set to ' + opt + ' seconds.');
-                    },
-                    style: {
-                      padding: '6px 12px',
-                      borderRadius: '999px',
-                      border: '1px solid ' + (isActive ? palette.accent : palette.border),
-                      background: isActive ? palette.accent : 'transparent',
-                      color: isActive ? (palette.onAccent || '#0f172a') : palette.textDim,
-                      fontSize: '12px',
-                      fontWeight: isActive ? 700 : 500,
-                      cursor: 'pointer',
-                      fontFamily: 'inherit'
-                    }
-                  }, opt === null ? 'Off' : (opt + ' sec'));
-                })
-              )
-            ),
-
-            renderTypingPracticeSettingsAnchor('tp-s-rest', __alloT('stem.typingpractice.rest_break', 'Rest break'), palette),
-            // ── Rest-break nudge: non-intrusive toast after N active minutes ──
-            h('div', {
-              style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
-            },
-              h('div', { id: 'tp-rest-break-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.rest_break_nudge', 'Rest-break nudge')),
-              h('div', { id: 'tp-rest-break-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
-                __alloT('stem.typingpractice.after_this_many_minutes_of_active_typi', 'After this many minutes of active typing (paused time not counted), show a gentle reminder to take a break. Fires once per drill. Off by default.')),
-              h('div', { role: 'group', 'aria-labelledby': 'tp-rest-break-label', 'aria-describedby': 'tp-rest-break-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
-                [null, 5, 10, 15, 20].map(function(opt) {
-                  var isActive = acc.restBreakMinutes === opt;
-                  return h('button', {
-                    key: 'rest-' + opt,
-                    type: 'button',
-                    'aria-pressed': isActive ? 'true' : 'false',
-                    onClick: function() {
-                      var newAcc = Object.assign({}, acc);
-                      newAcc.restBreakMinutes = opt;
-                      upd('accommodations', newAcc);
-                      setAnnounceText(opt === null ? 'Rest-break reminder off.' : 'Rest-break reminder set to ' + opt + ' minutes.');
-                    },
-                    style: {
-                      padding: '6px 12px',
-                      borderRadius: '999px',
-                      border: '1px solid ' + (isActive ? palette.accent : palette.border),
-                      background: isActive ? palette.accent : 'transparent',
-                      color: isActive ? (palette.onAccent || '#0f172a') : palette.textDim,
-                      fontSize: '12px',
-                      fontWeight: isActive ? 700 : 500,
-                      cursor: 'pointer',
-                      fontFamily: 'inherit'
-                    }
-                  }, opt === null ? 'Off' : (opt + ' min'));
-                })
-              )
-            ),
-
-            renderTypingPracticeSettingsAnchor('tp-s-appearance', __alloT('stem.typingpractice.appearance', 'Appearance'), palette),
-
-            // ── Visual theme — full-palette override ──
-            // High-contrast mode trumps themes. accentColor picker still works
-            // within any theme. Kawaii is a LIGHT theme; others are dark.
-            !acc.highContrast ? h('div', {
-              style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
-            },
-              h('div', { id: 'tp-visual-theme-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.visual_theme', 'Visual theme')),
-              h('div', { id: 'tp-visual-theme-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
-                __alloT('stem.typingpractice.swap_the_whole_look_of_the_tool_high_c', 'Swap the whole look of the tool. High-contrast mode overrides themes. Kawaii is a light theme; the others are dark variants.')),
-              h('div', { role: 'group', 'aria-labelledby': 'tp-visual-theme-label', 'aria-describedby': 'tp-visual-theme-description', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
-                THEME_OPTIONS.map(function(opt) {
-                  var isActive = (state.theme || 'default') === opt.id;
-                  return h('button', {
-                    key: 'theme-' + opt.id,
-                    type: 'button',
-                    onClick: function() { upd('theme', opt.id); setAnnounceText('Visual theme set to ' + opt.label + '.'); },
-                    'aria-pressed': isActive ? 'true' : 'false',
-                    'aria-label': __alloT('stem.typingpractice.a11y_theme_label_sub', '{label} theme — {sub}').replace('{label}', opt.label).replace('{sub}', opt.sub),
-                    style: {
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      padding: '8px 12px',
-                      borderRadius: '10px',
-                      border: '2px solid ' + (isActive ? palette.text : palette.border),
-                      background: isActive ? (opt.accentSample + '14') : 'transparent',
-                      color: palette.textDim,
-                      fontSize: '12px',
-                      fontWeight: isActive ? 700 : 500,
-                      cursor: 'pointer',
-                      fontFamily: 'inherit',
-                      textAlign: 'left',
-                      transition: 'background 160ms ease, border-color 160ms ease'
-                    }
-                  },
-                    // Live mascot preview — 36px in idle. Shows the actual
-                    // character associated with the theme so students can
-                    // browse the cast before committing to a switch. Neutral
-                    // theme has no mascot, so the swatch carries the visual
-                    // weight on its own.
-                    h('span', { 'aria-hidden': 'true', style: { width: '36px', height: '36px', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } },
-                      renderBattleMascot(opt.id, 'idle', { size: 36, label: opt.label + ' mascot preview' })
-                        || h('span', {
-                          style: {
-                            width: '32px', height: '32px', borderRadius: '6px',
-                            border: '1px solid ' + palette.border, display: 'inline-flex',
-                            overflow: 'hidden'
-                          }
-                        },
-                          h('span', { style: { flex: 1, background: opt.bgSample } }),
-                          h('span', { style: { flex: 1, background: opt.accentSample } })
-                        )
-                    ),
-                    h('span', { style: { flex: '1 1 auto' } },
-                      h('div', { style: { fontSize: '12px', fontWeight: isActive ? 700 : 600 } }, opt.label),
-                      h('div', { style: { fontSize: '12px', color: palette.textMute, fontWeight: 400 } }, opt.sub)
-                    ),
-                    h('span', {
-                      className: 'tp-choice-check',
-                      'aria-hidden': 'true',
-                      style: { width: '12px', opacity: isActive ? 1 : 0, color: palette.accent, fontWeight: 900 }
-                    }, '✓')
-                  );
-                })
-              )
-            ) : null,
-
-            // ── Accent color — cosmetic + accessibility (color-sensitivity) ──
-            // Overrides only while high-contrast mode is OFF. In high-contrast,
-            // the palette is intentionally fixed black/yellow/white.
-            !acc.highContrast ? h('div', {
-              style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
-            },
-              h('div', { id: 'tp-accent-color-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.accent_color', 'Accent color')),
-              h('div', { id: 'tp-accent-color-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
-                __alloT('stem.typingpractice.swap_the_highlight_color_used_for_the_', 'Swap the highlight color used for the current character, buttons, and milestones. For students who find blue too cold or want warmer tones for focus. High-contrast mode overrides this.')),
-              h('div', { role: 'group', 'aria-labelledby': 'tp-accent-color-label', 'aria-describedby': 'tp-accent-color-description', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
-                [
-                  { id: 'blue',   label: __alloT('stem.typingpractice.blue', 'Blue') },
-                  { id: 'teal',   label: __alloT('stem.typingpractice.teal', 'Teal') },
-                  { id: 'violet', label: __alloT('stem.typingpractice.violet', 'Violet') },
-                  { id: 'amber',  label: __alloT('stem.typingpractice.amber', 'Amber') },
-                  { id: 'rose',   label: __alloT('stem.typingpractice.rose', 'Rose') }
-                ].map(function(opt) {
-                  var isActive = (state.accentColor || 'blue') === opt.id;
-                  var swatch = ACCENT_THEMES[opt.id].accent;
-                  return h('button', {
-                    key: 'accent-' + opt.id,
-                    type: 'button',
-                    onClick: function() { upd('accentColor', opt.id); setAnnounceText('Accent color set to ' + opt.label + '.'); },
-                    title: opt.label,
-                    'aria-label': __alloT('stem.typingpractice.a11y_label_accent', '{label} accent').replace('{label}', opt.label),
-                    'aria-pressed': isActive ? 'true' : 'false',
-                    style: {
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '6px 10px',
-                      borderRadius: '999px',
-                      border: '1px solid ' + (isActive ? palette.text : palette.border),
-                      background: 'transparent',
-                      color: palette.textDim,
-                      fontSize: '12px',
-                      fontWeight: isActive ? 700 : 500,
-                      cursor: 'pointer',
-                      fontFamily: 'inherit'
-                    }
-                  },
-                    h('span', {
-                      'aria-hidden': 'true',
-                      style: {
-                        display: 'inline-block',
-                        width: '14px',
-                        height: '14px',
-                        borderRadius: '50%',
-                        background: swatch,
-                        border: isActive ? '2px solid ' + palette.text : '1px solid ' + palette.border
-                      }
-                    }),
-                    h('span', null, opt.label),
-                    h('span', {
-                      className: 'tp-choice-check',
-                      'aria-hidden': 'true',
-                      style: { width: '12px', opacity: isActive ? 1 : 0, color: palette.accent, fontWeight: 900 }
-                    }, '✓')
-                  );
-                })
-              )
-            ) : null,
-
-            renderTypingPracticeSettingsAnchor('tp-s-sample-len', __alloT('stem.typingpractice.sample_length', 'Sample length'), palette),
-            // ── Sample length preference — sets the length of generated text ──
-            // (lessons, tier drills, one-hand drills, Focused Practice).
-            h('div', {
-              style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
-            },
-              h('div', { id: 'tp-sample-length-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.sample_length_preference', 'Sample length preference')),
-              h('div', { id: 'tp-sample-length-description', style: { fontSize: '12px', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
-                __alloT('stem.typingpractice.sample_length_generated_description', 'Shorter or longer practice text for lessons, tier drills, one-hand drills and Focused Practice. "Short" helps with attention or fatigue; "Long" builds endurance. Passages and custom text keep their own length.')),
-              h('div', { role: 'group', 'aria-labelledby': 'tp-sample-length-label', 'aria-describedby': 'tp-sample-length-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
-                [
-                  { id: null,      label: 'Any' },
-                  { id: 'short',   label: __alloT('stem.typingpractice.sample_length_short_words', '✂️ Short (3-5 words)') },
-                  { id: 'medium',  label: __alloT('stem.typingpractice.sample_length_medium_chars', '📄 Medium (40-64 characters)') },
-                  { id: 'long',    label: __alloT('stem.typingpractice.sample_length_long_lines', '📜 Long (2-3 lines)') }
-                ].map(function(opt) {
-                  var isActive = acc.sampleLength === opt.id;
-                  return h('button', {
-                    key: 'slen-' + (opt.id || 'any'),
-                    type: 'button',
-                    'aria-pressed': isActive ? 'true' : 'false',
-                    onClick: function() {
-                      var newAcc = Object.assign({}, acc);
-                      newAcc.sampleLength = opt.id;
-                      upd('accommodations', newAcc);
-                      setAnnounceText('Sample length set to ' + opt.label.replace(/^[^A-Za-z0-9]+/, '') + '.');
-                    },
-                    style: {
-                      padding: '6px 12px',
-                      borderRadius: '999px',
-                      border: '1px solid ' + (isActive ? palette.accent : palette.border),
-                      background: isActive ? palette.accent : 'transparent',
-                      color: isActive ? (palette.onAccent || '#0f172a') : palette.textDim,
-                      fontSize: '12px',
-                      fontWeight: isActive ? 700 : 500,
-                      cursor: 'pointer',
-                      fontFamily: 'inherit'
-                    }
-                  }, opt.label);
-                })
-              )
-            ),
-
-            renderTypingPracticeSettingsAnchor('tp-s-pace', __alloT('stem.typingpractice.pace', 'Pace'), palette),
-            // ── Pace target: stepper, NOT a timer ──
-            h('div', {
-              style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
-            },
-              h('div', { id: 'tp-pace-target-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.pace_target_optional_rhythm_reference', 'Pace target (optional rhythm reference)')),
-              h('div', { id: 'tp-pace-target-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
-                __alloT('stem.typingpractice.a_soft_pulsing_dot_on_the_drill_screen', 'A soft pulsing dot on the drill screen marks a steady rhythm. There is NO penalty for going slower — this is a reference, not a deadline. Helpful for motor-planning. Off by default.')),
-              h('div', { role: 'group', 'aria-labelledby': 'tp-pace-target-label', 'aria-describedby': 'tp-pace-target-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
-                [null, 10, 15, 20, 25, 30, 40].map(function(opt) {
-                  var isActive = acc.paceTargetWpm === opt;
-                  return h('button', {
-                    key: 'pace-' + opt,
-                    type: 'button',
-                    'aria-pressed': isActive ? 'true' : 'false',
-                    onClick: function() {
-                      var newAcc = Object.assign({}, acc);
-                      newAcc.paceTargetWpm = opt;
-                      upd('accommodations', newAcc);
-                      setAnnounceText(opt === null ? 'Pace reference off.' : 'Pace reference set to ' + opt + ' words per minute.');
-                    },
-                    style: {
-                      padding: '6px 12px',
-                      borderRadius: '999px',
-                      border: '1px solid ' + (isActive ? palette.accent : palette.border),
-                      background: isActive ? palette.accent : 'transparent',
-                      color: isActive ? (palette.onAccent || '#0f172a') : palette.textDim,
-                      fontSize: '12px',
-                      fontWeight: isActive ? 700 : 500,
-                      cursor: 'pointer',
-                      fontFamily: 'inherit'
-                    }
-                  }, opt === null ? 'Off' : (opt + ' WPM'));
-                })
-              )
-            ),
-
-            renderTypingPracticeSettingsAnchor('tp-s-student', __alloT('stem.typingpractice.student_goals', 'Student goals'), palette),
-            // ═══ Student agency: personal motivation + daily goal ═══
-            // Separate from the clinician-set IEP goal so it's clear which
-            // targets are externally imposed vs student-owned.
-            h('div', {
-              style: {
-                marginTop: '24px',
-                padding: '16px',
-                background: palette.surface,
-                borderRadius: '10px',
-                border: '1px solid ' + palette.border
-              }
-            },
-              h('div', {
-                style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 }
-              }, __alloT('stem.typingpractice.your_goals_student', 'Your goals (student)')),
-              h('p', {
-                style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' }
-              }, __alloT('stem.typingpractice.this_is_your_space_why_are_you_practic', 'This is your space. Why are you practicing? What\'s your target for today? Separate from the clinician\'s IEP goal.')),
-
-              // Motivation statement
-              h('div', { style: { marginBottom: '16px' } },
-                h('label', {
-                  htmlFor: 'tp-motivation',
-                  style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
-                }, __alloT('stem.typingpractice.why_i_m_practicing_shown_on_menu', 'Why I\'m practicing (shown on menu)')),
-                h('textarea', {
-                  id: 'tp-motivation',
-                  value: state.motivationStatement || '',
-                  onChange: function(e) { upd('motivationStatement', e.target.value); },
-                  placeholder: __alloT('stem.typingpractice.e_g_typing_feels_hard_now_but_i_m_goin', 'e.g., "Typing feels hard now, but I\'m going to be able to write my own stories." · "I want to email my grandma without my mom helping." · "Faster typing = less homework time."'),
-                  maxLength: 200,
-                  rows: 2,
-                  style: {
-                    width: '100%',
-                    padding: '8px 10px',
-                    borderRadius: '6px',
-                    background: palette.bg,
-                    border: '1px solid ' + palette.border,
-                    color: palette.text,
-                    fontSize: '12px',
-                    fontFamily: fontFamily,
-                    lineHeight: '1.5',
-                    boxSizing: 'border-box',
-                    resize: 'vertical'
-                  }
-                })
-              ),
-
-              // Daily goal
-              h('div', null,
-                h('div', {
-                  id: 'tp-daily-goal-label',
-                  role: 'heading',
-                  'aria-level': 5,
-                  style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
-                }, __alloT('stem.typingpractice.today_s_goal_resets_tomorrow', 'Today\'s goal (resets tomorrow)')),
-                h('div', { role: 'group', 'aria-labelledby': 'tp-daily-goal-label', 'aria-describedby': 'tp-daily-goal-help', style: { display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'flex-end' } },
-                  h('div', { style: { flex: '1 1 130px', minWidth: 0 } },
-                    h('label', { htmlFor: 'tp-daily-sessions', style: { fontSize: '12px', color: palette.textMute, display: 'block', marginBottom: '2px' } }, __alloT('stem.typingpractice.sessions_2', 'Sessions')),
-                    h('input', {
-                      id: 'tp-daily-sessions',
-                      type: 'number',
-                      inputMode: 'numeric',
-                      min: 1, max: 20,
-                      value: dailySessionsValue,
-                      'aria-invalid': goalNumberTouched.dailySessions && !dailySessionsCheck.valid ? 'true' : 'false',
-                      'aria-errormessage': goalNumberTouched.dailySessions && !dailySessionsCheck.valid ? 'tp-daily-sessions-error' : undefined,
-                      'aria-describedby': 'tp-daily-goal-help',
-                      onChange: function(e) { setGoalDraft('dailySessions', e.target.value); },
-                      onKeyDown: handleGoalDraftKey('dailySessions', 'Sessions'),
-                      onBlur: function(e) {
-                        commitGoalDraft('dailySessions', e.target.value, 1, 20, 'Sessions', function(value) {
-                          var cur = state.dailyGoal || {};
-                          var next = Object.assign({}, cur, { targetSessions: value });
-                          if (value !== null) next.date = cur.date || new Date().toISOString();
-                          upd('dailyGoal', next.targetSessions || next.targetWpm ? next : null);
-                        });
-                      },
-                      placeholder: '3',
-                      style: {
-                        width: '100%',
-                        padding: '8px 10px',
-                        borderRadius: '6px',
-                        background: palette.bg,
-                        border: '1px solid ' + palette.border,
-                        color: palette.text,
-                        fontSize: '13px',
-                        fontFamily: fontFamily,
-                        boxSizing: 'border-box'
-                      }
-                    }),
-                    renderTypingPracticeFieldError('tp-daily-sessions-error', goalNumberTouched.dailySessions && !dailySessionsCheck.valid ? dailySessionsCheck.message : '', palette)
-                  ),
-                  h('div', { style: { flex: '1 1 130px', minWidth: 0 } },
-                    h('label', { htmlFor: 'tp-daily-wpm', style: { fontSize: '12px', color: palette.textMute, display: 'block', marginBottom: '2px' } }, __alloT('stem.typingpractice.hit_wpm', 'Hit WPM ≥')),
-                    h('input', {
-                      id: 'tp-daily-wpm',
-                      type: 'number',
-                      inputMode: 'numeric',
-                      min: 1, max: 150,
-                      value: dailyWpmValue,
-                      'aria-invalid': goalNumberTouched.dailyWpm && !dailyWpmCheck.valid ? 'true' : 'false',
-                      'aria-errormessage': goalNumberTouched.dailyWpm && !dailyWpmCheck.valid ? 'tp-daily-wpm-error' : undefined,
-                      'aria-describedby': 'tp-daily-goal-help',
-                      onChange: function(e) { setGoalDraft('dailyWpm', e.target.value); },
-                      onKeyDown: handleGoalDraftKey('dailyWpm', 'Daily WPM'),
-                      onBlur: function(e) {
-                        commitGoalDraft('dailyWpm', e.target.value, 1, 150, 'Daily WPM', function(value) {
-                          var cur = state.dailyGoal || {};
-                          var next = Object.assign({}, cur, { targetWpm: value });
-                          if (value !== null) next.date = cur.date || new Date().toISOString();
-                          upd('dailyGoal', next.targetSessions || next.targetWpm ? next : null);
-                        });
-                      },
-                      placeholder: __alloT('stem.typingpractice.optional','(optional)'),
-                      style: {
-                        width: '100%',
-                        padding: '8px 10px',
-                        borderRadius: '6px',
-                        background: palette.bg,
-                        border: '1px solid ' + palette.border,
-                        color: palette.text,
-                        fontSize: '13px',
-                        fontFamily: fontFamily,
-                        boxSizing: 'border-box'
-                      }
-                    }),
-                    renderTypingPracticeFieldError('tp-daily-wpm-error', goalNumberTouched.dailyWpm && !dailyWpmCheck.valid ? dailyWpmCheck.message : '', palette)
-                  ),
-                  state.dailyGoal ? h('button', {
-                    type: 'button',
-                    onClick: function() {
-                      upd('dailyGoal', null);
-                      clearGoalDraft('dailySessions');
-                      clearGoalDraft('dailyWpm'); setAnnounceText(__alloTPT('stem.typingpractice.sr_today_s_goal_cleared', 'Today\'s goal cleared.')); },
-                    style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '8px 12px' })
-                  }, __alloT('stem.typingpractice.clear', 'Clear today\'s goal')) : null
-                ),
-                h('div', { id: 'tp-daily-goal-help', style: { fontSize: '12px', color: palette.textMute, marginTop: '6px', fontStyle: 'italic' } },
-                  __alloT('stem.typingpractice.today_s_goal_is_yours_not_counted_agai', 'Today\'s goal is yours — not counted against you if you miss it. Resets automatically tomorrow.'))
-              )
-            ),
-
-            renderTypingPracticeSettingsAnchor('tp-s-clinician', __alloT('stem.typingpractice.clinician_iep', 'Clinician and IEP'), palette),
-            // ═══ Clinician section: student identity + IEP goal ═══
-            h('div', {
-              style: {
-                marginTop: '24px',
-                padding: '16px',
-                background: palette.surface,
-                borderRadius: '10px',
-                border: '1px solid ' + palette.border
-              }
-            },
-              h('div', {
-                style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 }
-              }, __alloT('stem.typingpractice.clinician_teacher', 'Clinician / teacher')),
-              h('p', {
-                id: 'tp-clinician-help',
-                style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' }
-              }, __alloT('stem.typingpractice.set_an_iep_style_goal_here_it_shows_up', 'Set an IEP-style goal here. It shows up on the drill screen and pre-fills the progress report. Only needed if you\'re generating formal progress notes.')),
-
-              // Student name
-              h('div', { style: { marginBottom: '14px' } },
-                h('label', {
-                  htmlFor: 'tp-student-name',
-                  style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
-                }, __alloT('stem.typingpractice.student_name_optional', 'Student name (optional)')),
-                h('input', {
-                  id: 'tp-student-name',
-                  type: 'text',
-                  value: state.studentName || '',
-                  'aria-describedby': 'tp-student-name-help',
-                  onChange: function(e) { upd('studentName', e.target.value); },
-                  placeholder: __alloT('stem.typingpractice.e_g_j_d_initials_only_ferpa_safe', 'e.g., J.D. (initials only, FERPA-safe)'),
-                  maxLength: 60,
-                  style: {
-                    width: '100%',
-                    padding: '8px 10px',
-                    borderRadius: '6px',
-                    background: palette.bg,
-                    border: '1px solid ' + palette.border,
-                    color: palette.text,
-                    fontSize: '13px',
-                    fontFamily: fontFamily,
-                    boxSizing: 'border-box'
-                  }
-                }),
-                h('div', { id: 'tp-student-name-help', style: { fontSize: '12px', color: palette.textMute, marginTop: '4px' } },
-                  __alloT('stem.typingpractice.use_initials_or_a_pseudonym_alloflow_i', 'Use initials or a pseudonym — AlloFlow is designed to stay FERPA-safe.'))
-              ),
-
-              // IEP goal fields
-              h('div', { style: { display: 'flex', gap: '10px', marginBottom: '14px', flexWrap: 'wrap' } },
-                h('div', { style: { flex: '1 1 140px', minWidth: 0 } },
-                  h('label', {
-                    htmlFor: 'tp-iep-wpm',
-                    style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
-                  }, __alloT('stem.typingpractice.goal_net_wpm_label', 'Goal net WPM (benchmark checks)')),
-                  h('input', {
-                    id: 'tp-iep-wpm',
-                    type: 'number',
-                    inputMode: 'numeric',
-                    'aria-describedby': 'tp-clinician-help',
-                    min: 1,
-                    max: 120,
-                    value: iepWpmValue,
-                    'aria-invalid': goalNumberTouched.iepWpm && !iepWpmCheck.valid ? 'true' : 'false',
-                    'aria-errormessage': goalNumberTouched.iepWpm && !iepWpmCheck.valid ? 'tp-iep-wpm-error' : undefined,
-                    onChange: function(e) { setGoalDraft('iepWpm', e.target.value); },
-                    onKeyDown: handleGoalDraftKey('iepWpm', 'Target WPM'),
-                    onBlur: function(e) {
-                      commitGoalDraft('iepWpm', e.target.value, 1, 120, 'Target WPM', function(value) {
-                        saveIepNumber('targetWpm', value);
-                      });
-                    },
-                    placeholder: '15',
-                    style: {
-                      width: '100%',
-                      padding: '8px 10px',
-                      borderRadius: '6px',
-                      background: palette.bg,
-                      border: '1px solid ' + palette.border,
-                      color: palette.text,
-                      fontSize: '13px',
-                      fontFamily: fontFamily,
-                      boxSizing: 'border-box'
-                    }
-                  }),
-                  renderTypingPracticeFieldError('tp-iep-wpm-error', goalNumberTouched.iepWpm && !iepWpmCheck.valid ? iepWpmCheck.message : '', palette)
-                ),
-                h('div', { style: { flex: '1 1 140px', minWidth: 0 } },
-                  h('label', {
-                    htmlFor: 'tp-iep-acc',
-                    style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
-                  }, __alloT('stem.typingpractice.goal_accuracy_label', 'Goal accuracy % (benchmark checks)')),
-                  h('input', {
-                    id: 'tp-iep-acc',
-                    type: 'number',
-                    inputMode: 'numeric',
-                    'aria-describedby': 'tp-clinician-help',
-                    min: 50,
-                    max: 100,
-                    value: iepAccuracyValue,
-                    'aria-invalid': goalNumberTouched.iepAccuracy && !iepAccuracyCheck.valid ? 'true' : 'false',
-                    'aria-errormessage': goalNumberTouched.iepAccuracy && !iepAccuracyCheck.valid ? 'tp-iep-accuracy-error' : undefined,
-                    onChange: function(e) { setGoalDraft('iepAccuracy', e.target.value); },
-                    onKeyDown: handleGoalDraftKey('iepAccuracy', 'Target accuracy'),
-                    onBlur: function(e) {
-                      commitGoalDraft('iepAccuracy', e.target.value, 50, 100, 'Target accuracy', function(value) {
-                        saveIepNumber('targetAccuracy', value);
-                      });
-                    },
-                    placeholder: '85',
-                    style: {
-                      width: '100%',
-                      padding: '8px 10px',
-                      borderRadius: '6px',
-                      background: palette.bg,
-                      border: '1px solid ' + palette.border,
-                      color: palette.text,
-                      fontSize: '13px',
-                      fontFamily: fontFamily,
-                      boxSizing: 'border-box'
-                    }
-                  }),
-                  renderTypingPracticeFieldError('tp-iep-accuracy-error', goalNumberTouched.iepAccuracy && !iepAccuracyCheck.valid ? iepAccuracyCheck.message : '', palette)
-                )
-              ),
-
-              // Goal rule, target date and benchmark band (SECTION 9).
-              (function() {
-                var goalView = typingPracticeNormalizeIepGoal(state.iepGoal) || { criterion: '3 of 4 consecutive', targetDate: null };
-                var fieldStyle = { width: '100%', minHeight: '44px', padding: '8px 10px', borderRadius: '6px', background: palette.bg, border: '1px solid ' + palette.border, color: palette.text, fontSize: '13px', fontFamily: fontFamily, boxSizing: 'border-box' };
-                var labelStyle = { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' };
-                var currentBand = typingPracticeProbeBand(state, hostGradeBand);
-                return h('div', null,
-                  h('div', { style: { display: 'flex', gap: '10px', marginBottom: '8px', flexWrap: 'wrap' } },
-                    h('div', { style: { flex: '1 1 180px', minWidth: 0 } },
-                      h('label', { htmlFor: 'tp-iep-criterion', style: labelStyle }, __alloT('stem.typingpractice.goal_criterion_label', 'Goal is met when')),
-                      h('select', {
-                        id: 'tp-iep-criterion',
-                        value: goalView.criterion,
-                        'aria-describedby': 'tp-iep-measure-help',
-                        onChange: function(e) {
-                          saveIepField('criterion', e.target.value);
-                          setAnnounceText(__alloTPT('stem.typingpractice.sr_goal_rule_saved', 'Goal rule saved.'));
-                        },
-                        style: fieldStyle
-                      },
-                        h('option', { value: '3 of 4 consecutive' }, __alloT('stem.typingpractice.criterion_3_of_4', '3 of 4 consecutive checks meet both targets')),
-                        h('option', { value: 'median of last 3' }, __alloT('stem.typingpractice.criterion_median_3', 'the median of the last 3 checks meets both targets'))
-                      )
-                    ),
-                    h('div', { style: { flex: '1 1 150px', minWidth: 0 } },
-                      h('label', { htmlFor: 'tp-iep-date', style: labelStyle }, __alloT('stem.typingpractice.goal_target_date_label', 'Target date (for the aim line)')),
-                      h('input', {
-                        id: 'tp-iep-date',
-                        type: 'date',
-                        value: goalView.targetDate || '',
-                        'aria-describedby': 'tp-iep-measure-help',
-                        onChange: function(e) {
-                          var v = /^\d{4}-\d{2}-\d{2}$/.test(e.target.value) ? e.target.value : null;
-                          saveIepField('targetDate', v);
-                        },
-                        style: fieldStyle
-                      })
-                    ),
-                    h('div', { style: { flex: '1 1 150px', minWidth: 0 } },
-                      h('label', { htmlFor: 'tp-probe-band', style: labelStyle }, __alloT('stem.typingpractice.probe_band_label', 'Benchmark grade band')),
-                      h('select', {
-                        id: 'tp-probe-band',
-                        value: currentBand,
-                        'aria-describedby': 'tp-iep-measure-help',
-                        onChange: function(e) {
-                          upd('probeBand', TYPING_PRACTICE_PROBE_BANDS.indexOf(e.target.value) !== -1 ? e.target.value : null);
-                          setAnnounceText(__alloTPT('stem.typingpractice.sr_probe_band_saved', 'Benchmark grade band saved.'));
-                        },
-                        style: fieldStyle
-                      }, TYPING_PRACTICE_PROBE_BANDS.map(function(band) {
-                        return h('option', { key: 'pb-' + band, value: band }, typingPracticeProbeBandLabel(band));
-                      }))
-                    )
-                  ),
-                  h('p', { id: 'tp-iep-measure-help', style: { margin: '0 0 14px', fontSize: '12px', color: palette.textMute, lineHeight: '1.5' } },
-                    __alloT('stem.typingpractice.goal_measure_help', 'Goal status is worked out only from benchmark checks, never from practice. Net WPM is gross WPM minus wrong keys left in, per minute. Keep the same band all year so checks stay comparable; checks from another band are kept but not compared.'))
-                );
-              })(),
-
-              // IEP notes
-              h('div', null,
-                h('label', {
-                  htmlFor: 'tp-iep-notes',
-                  style: { display: 'block', fontSize: '12px', fontWeight: 600, color: palette.text, marginBottom: '6px' }
-                }, __alloT('stem.typingpractice.notes_optional', 'Notes (optional)')),
-                h('textarea', {
-                  id: 'tp-iep-notes',
-                  value: (state.iepGoal && state.iepGoal.notes) || '',
-                  'aria-describedby': 'tp-clinician-help',
-                  onChange: function(e) {
-                    var newGoal = Object.assign({}, state.iepGoal || {});
-                    newGoal.notes = e.target.value;
-                    if (!newGoal.targetWpm && !newGoal.targetAccuracy && !String(newGoal.notes || '').trim()) upd('iepGoal', null);
-                    else upd('iepGoal', newGoal);
-                  },
-                  placeholder: __alloT('stem.typingpractice.e_g_prefers_home_row_with_large_key_ke', 'e.g., Prefers home-row with large-key keyboard; reduce errors before increasing speed.'),
-                  maxLength: 400,
-                  rows: 3,
-                  style: {
-                    width: '100%',
-                    padding: '8px 10px',
-                    borderRadius: '6px',
-                    background: palette.bg,
-                    border: '1px solid ' + palette.border,
-                    color: palette.text,
-                    fontSize: '12px',
-                    fontFamily: fontFamily,
-                    lineHeight: '1.5',
-                    boxSizing: 'border-box',
-                    resize: 'vertical'
-                  }
-                })
-              ),
-
-              state.iepGoal ? h('button', {
-                type: 'button',
-                onClick: async function() {
-                  if (!(await askTypingPracticeConfirmation('Clear the IEP goal and notes? This cannot be undone.', {
-                    title: __alloT('stem.typingpractice.a11y_clear_iep_goal', 'Clear IEP goal?'), confirmText: 'Clear goal'
-                  }))) return;
-                  upd('iepGoal', null);
-                  clearGoalDraft('iepWpm');
-                  clearGoalDraft('iepAccuracy');
-                  setAnnounceText(__alloTPT('stem.typingpractice.sr_iep_goal_and_notes_cleared', 'IEP goal and notes cleared.'));
-                },
-                style: Object.assign({}, secondaryBtnStyle(palette), {
-                  marginTop: '10px', fontSize: '0.75rem', padding: '6px 10px'
-                })
-              }, __alloT('stem.typingpractice.clear_iep_goal', 'Clear IEP goal')) : null
-            ),
-
-            renderTypingPracticeSettingsAnchor('tp-s-profile', __alloT('stem.typingpractice.profile_backup', 'Profile and backup'), palette),
-            // ═══ Profile import/export ═══
-            // Lets a clinician move an accommodation profile across devices
-            // or between students. Exports settings + IEP goal + audio theme.
-            // Does NOT export sessions, personalBest, or aggregate errors —
-            // those are per-student data, not portable profile config.
-            h('div', {
-              style: {
-                marginTop: '16px',
-                padding: '16px',
-                background: palette.surface,
-                borderRadius: '10px',
-                border: '1px solid ' + palette.border
-              }
-            },
-              h('div', {
-                style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 }
-              }, __alloT('stem.typingpractice.profile_import_export', 'Profile import / export')),
-              h('p', {
-                style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' }
-              }, __alloT('stem.typingpractice.save_the_accommodations_iep_goal_audio', 'Save the accommodations + IEP goal + audio theme + keyboard layout to JSON, or load a profile from another device. Does NOT copy session history — that stays per student.')),
-
-              h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' } },
-                h('button', {
-                  type: 'button',
-                  onClick: function() {
-                    var profile = {
-                      _format: 'alloflow-typing-practice-profile',
-                      _version: 1,
-                      _exported: new Date().toISOString(),
-                      studentName: state.studentName || '',
-                      accommodations: state.accommodations || {},
-                      audioTheme: state.audioTheme || 'chime',
-                      keyboardLayout: state.keyboardLayout || 'qwerty-us',
-                      iepGoal: state.iepGoal || null,
-                      passagePrefs: state.passagePrefs || {}
-                    };
-                    var json = JSON.stringify(profile, null, 2);
-                    try {
-                      var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
-                      var url = URL.createObjectURL(blob);
-                      var a = document.createElement('a');
-                      a.href = url;
-                      var stu = (state.studentName || 'student').replace(/[^a-z0-9_-]/gi, '_');
-                      a.download = 'typing_profile_' + stu + '_' + new Date().toISOString().slice(0, 10) + '.json';
-                      var okD = false;
-                      try {
-                        document.body.appendChild(a);
-                        a.click();
-                        okD = true;
-                      } finally {
-                        if (a.parentNode) a.parentNode.removeChild(a);
-                        setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0);
-                      }
-                      if (okD) {
-                        addToast('Profile exported.');
-                        setAnnounceText(__alloTPT('stem.typingpractice.sr_typing_practice_profile_exported', 'Typing Practice profile exported.'));
-                      }
-                    } catch (e) {
-                      // Fallback: copy JSON to clipboard and report its real outcome.
-                      copyTextToClipboard(json, addToast).then(function(copied) {
-                        setAnnounceText(copied
-                          ? 'Profile download was unavailable. Profile JSON copied to the clipboard instead.'
-                          : 'Profile download and clipboard copy both failed. Please try again.');
-                      });
-                    }
-                  },
-                  style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '7px 12px' })
-                }, __alloT('stem.typingpractice.export_profile', '📤 Export profile')),
-
-                h('button', {
-                  type: 'button',
-                  onClick: function() {
-                    // Use an invisible file input for the import
-                    var inp = document.createElement('input');
-                    inp.type = 'file';
-                    inp.setAttribute('aria-label', 'Import Typing Practice profile JSON file');
-                    inp.accept = '.json,application/json';
-                    inp.onchange = function(e) {
-                      var file = e.target.files && e.target.files[0];
-                      if (!file) return;
-                      if (Number(file.size) > 2 * 1024 * 1024) {
-                        addToast('Typing Practice profile files are limited to 2 MB.');
-                        return;
-                      }
-                      var reader = new FileReader();
-                      reader.onload = async function(ev) {
-                        try {
-                          var parsed = JSON.parse(ev.target.result, function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
-                          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || parsed._format !== 'alloflow-typing-practice-profile') {
-                            addToast('⚠️ Not a Typing Practice profile file.');
-                            setAnnounceText(__alloTPT('stem.typingpractice.sr_import_failed_choose_a_typing_practice_profile_js', 'Import failed. Choose a Typing Practice profile JSON file.'));
-                            return;
-                          }
-
-                          var updates = {};
-                          if (parsed.accommodations !== undefined) {
-                            if (!parsed.accommodations || typeof parsed.accommodations !== 'object' || Array.isArray(parsed.accommodations)) throw new Error('Accommodations must be an object.');
-                            updates.accommodations = Object.assign({}, DEFAULT_STATE.accommodations, parsed.accommodations);
-                          }
-                          if (parsed.audioTheme !== undefined) {
-                            if (['chime', 'soft', 'clack', 'beep', 'pop', 'mute'].indexOf(parsed.audioTheme) === -1) throw new Error('Unknown sound theme.');
-                            updates.audioTheme = parsed.audioTheme;
-                          }
-                          if (parsed.keyboardLayout !== undefined) {
-                            if (!Object.prototype.hasOwnProperty.call(KEYBOARD_LAYOUTS, parsed.keyboardLayout)) throw new Error('Unknown keyboard layout.');
-                            updates.keyboardLayout = parsed.keyboardLayout;
-                          }
-                          if (parsed.iepGoal !== undefined) updates.iepGoal = typingPracticeImportedIepGoal(parsed.iepGoal);
-                          if (parsed.passagePrefs !== undefined) {
-                            if (!parsed.passagePrefs || typeof parsed.passagePrefs !== 'object' || Array.isArray(parsed.passagePrefs)) throw new Error('Passage preferences must be an object.');
-                            updates.passagePrefs = Object.assign({}, DEFAULT_STATE.passagePrefs, parsed.passagePrefs);
-                          }
-                          if (typeof parsed.studentName === 'string') updates.studentName = parsed.studentName.slice(0, 60);
-                          if (!(await askTypingPracticeConfirmation('Current accommodations, IEP goal, audio theme, and keyboard layout will be replaced. Session history will not be affected.', {
-                            title: __alloT('stem.typingpractice.a11y_apply_imported_profile', 'Apply imported profile?'), confirmText: 'Apply profile'
-                          }))) return;
-                          updMulti(updates);
-                          setGoalNumberDrafts({});
-                          setGoalNumberTouched({});
-                          addToast('✓ Profile imported.');
-                          setAnnounceText(__alloTPT('stem.typingpractice.sr_typing_practice_profile_imported_settings_have_be', 'Typing Practice profile imported. Settings have been updated.'));
-                        } catch (err) {
-                          var profileError = err.message || 'invalid JSON';
-                          addToast('⚠️ Could not read profile: ' + profileError);
-                          setAnnounceText('Profile import failed. ' + profileError);
-                        }
-                      };
-                      reader.onerror = function() {
-                        addToast('Could not read profile file.');
-                        setAnnounceText(__alloTPT('stem.typingpractice.sr_profile_import_failed_because_the_file_could_not', 'Profile import failed because the file could not be read.'));
-                      };
-                      reader.readAsText(file);
-                    };
-                    inp.click();
-                  },
-                  style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '7px 12px' })
-                }, __alloT('stem.typingpractice.import_profile', '📥 Import profile'))
-              ),
-
-              // Full backup / restore — includes ALL data (sessions, bests,
-              // aggregate errors, custom library, passage library, lifetime
-              // totals). Distinct from profile which is just the settings.
-              // Critical for localStorage disaster recovery and device moves.
-              h('div', {
+            }, groups.map(function(group) {
+              return h('button', {
+                type: 'button', key: group.id, id: 'return-' + group.id, 'data-tp-settings-group': group.id,
+                onClick: function() { showSettingsGroup(group.id); },
                 style: {
-                  marginTop: '8px',
-                  paddingTop: '12px',
-                  borderTop: '1px solid ' + palette.border
+                  font: 'inherit', color: palette.text, background: palette.surface, minWidth: 0, width: '100%',
+                  border: '1px solid ' + palette.border, borderRadius: '10px', padding: '10px 12px',
+                  gap: '10px', cursor: 'pointer', whiteSpace: 'normal', scrollMarginTop: '80px'
                 }
               },
-                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '8px', fontStyle: 'italic', lineHeight: '1.5' } },
-                  __alloT('stem.typingpractice.full_backup_includes_sessions_personal', 'Full backup includes sessions, personal best, mastery, error heatmap, keyboard layout, both libraries, and any unfinished private resume draft — the whole student record. Use this before clearing browser data or switching devices.')),
-                h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
-                  h('button', {
-                    type: 'button',
-                    onClick: function() {
-                      var nowIso = new Date().toISOString();
-                      var backup = {
-                        _format: 'alloflow-typing-practice-backup',
-                        _version: 1,
-                        _exported: nowIso,
-                        state: Object.assign({}, state)
-                      };
-                      try {
-                        var json = JSON.stringify(backup, null, 2);
-                        if (json.length > MAX_BACKUP_FILE_CHARS) {
-                          throw new Error('Backup exceeds the 5 MB restore limit. Remove large visual gallery images and try again.');
-                        }
-                        var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
-                        var url = URL.createObjectURL(blob);
-                        var a = document.createElement('a');
-                        a.href = url;
-                        var stu = (state.studentName || 'student').replace(/[^a-z0-9_-]/gi, '_');
-                        a.download = 'typing_backup_' + stu + '_' + new Date().toISOString().slice(0, 10) + '.json';
-                        var okD = false;
-                        try {
-                          document.body.appendChild(a);
-                          a.click();
-                          okD = true;
-                        } finally {
-                          if (a.parentNode) a.parentNode.removeChild(a);
-                          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0);
-                        }
-                        // Record the timestamp so the menu nudge can back off
-                        // until a meaningful amount of new activity accrues.
-                        upd('lastBackupDate', nowIso);
-                        addToast('Full backup exported.');
-                        setAnnounceText(__alloTPT('stem.typingpractice.sr_full_typing_practice_backup_exported', 'Full Typing Practice backup exported.'));
-                      } catch (e) {
-                        addToast('⚠️ Backup failed: ' + (e.message || 'unknown error'));
-                        setAnnounceText('Full backup export failed. ' + (e.message || 'Unknown error.'));
-                      }
-                    },
-                    style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '7px 12px' })
-                  }, __alloT('stem.typingpractice.full_backup', '💾 Full backup')),
-
-                  h('button', {
-                    type: 'button',
-                    onClick: function() {
-                      var inp = document.createElement('input');
-                      inp.type = 'file';
-                      inp.setAttribute('aria-label', 'Restore Typing Practice backup JSON file');
-                      inp.accept = '.json,application/json';
-                      inp.onchange = function(e) {
-                        var file = e.target.files && e.target.files[0];
-                        if (!file) return;
-                        if (file.size > 5 * 1024 * 1024) { addToast('⚠️ Backup file exceeds the 5 MB safety limit.'); return; }
-                        var reader = new FileReader();
-                        reader.onload = async function(ev) {
-                          try {
-                            var rawBackup = String(ev.target.result || '');
-                            if (rawBackup.length > MAX_BACKUP_FILE_CHARS) throw new Error('Backup file exceeds the 5 MB safety limit.');
-                            var parsed = JSON.parse(rawBackup, function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
-                            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || parsed._format !== 'alloflow-typing-practice-backup') {
-                              addToast('⚠️ Not a Typing Practice backup file.');
-                              setAnnounceText(__alloTPT('stem.typingpractice.sr_restore_failed_choose_a_typing_practice_backup_js', 'Restore failed. Choose a Typing Practice backup JSON file.'));
-                              return;
-                            }
-                            if (!parsed.state || typeof parsed.state !== 'object' || Array.isArray(parsed.state)) { addToast('⚠️ Backup is empty or corrupted.'); setAnnounceText(__alloTPT('stem.typingpractice.sr_restore_failed_because_the_backup_is_empty_or_cor', 'Restore failed because the backup is empty or corrupted.')); return; }
-                            if (parsed._version !== undefined && Number(parsed._version) !== 1) throw new Error('Unsupported backup version.');
-                            if (parsed.state.keyboardLayout !== undefined && !Object.prototype.hasOwnProperty.call(KEYBOARD_LAYOUTS, parsed.state.keyboardLayout)) {
-                              addToast('⚠️ Backup uses an unknown keyboard layout.');
-                              setAnnounceText(__alloTPT('stem.typingpractice.sr_restore_failed_because_the_backup_uses_an_unknown', 'Restore failed because the backup uses an unknown keyboard layout.'));
-                              return;
-                            }
-                            var backupSummary = typingPracticeValidateBackupState(parsed.state);
-                            var restoredState = typingPracticeNormalizeBackupState(parsed.state);
-                            // Lesson fields: repaired here; older backups get the defaults.
-                            restoredState.keyStats = restoredState.keyStats ? typingPracticeNormalizeKeyStats(restoredState.keyStats) : null;
-                            restoredState.lessonsDone = typingPracticeNormalizeLessonsDone(restoredState.lessonsDone);
-                            typingPracticeNormalizeLayoutFields(restoredState, parsed.state);
-                            if (!typingPracticeLessonById(restoredState.currentLesson)) restoredState.currentLesson = null;
-                            restoredState.keyStatsUndo = null;
-                            var n = backupSummary.sessions;
-                            var layoutLabel = parsed.state.keyboardLayout ? typingPracticeKeyboardLayout(parsed.state.keyboardLayout).label : 'default profile';
-                            var draftNotice = parsed.state.interruptedDrill ? ' It also contains a private unfinished resume draft.' : '';
-                            var restorePreview = 'This replaces the current student\'s data with the backup (' + n + ' sessions). It also contains ' + backupSummary.passages + ' saved passages, ' + backupSummary.customDrills + ' custom drills, and ' + backupSummary.visualImages + ' visual images. Keyboard layout: ' + layoutLabel + '.' + draftNotice + ' You cannot undo this.';
-                            if (!(await askTypingPracticeConfirmation(restorePreview, {
-                              title: __alloT('stem.typingpractice.a11y_restore_full_backup', 'Restore full backup?'), confirmText: 'Replace current data'
-                            }))) return;
-                            // One functional host update replaces the whole learner
-                            // record, including fields absent from a legacy backup.
-                            replaceTypingPracticeState(restoredState);
-                            resetTypingPracticeLocalLearnerState(restoredState);
-                            addToast('✓ Backup restored · ' + n + ' sessions loaded.');
-                            setAnnounceText('Backup restored. ' + n + ' sessions loaded.');
-                          } catch (err) {
-                            addToast('⚠️ Could not read backup: ' + (err.message || 'invalid JSON'));
-                            setAnnounceText('Backup restore failed. ' + (err.message || 'Invalid JSON.'));
-                          }
-                        };
-                        reader.onerror = function() {
-                          addToast('Could not read backup file.');
-                          setAnnounceText(__alloTPT('stem.typingpractice.sr_backup_restore_failed_because_the_file_could_not', 'Backup restore failed because the file could not be read.'));
-                        };
-                        reader.readAsText(file);
-                      };
-                      inp.click();
-                    },
-                    style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '7px 12px' })
-                  }, __alloT('stem.typingpractice.restore_backup', '♻ Restore backup')),
-
-                  // Clear all — last option, guarded.
-                  h('button', {
-                    type: 'button',
-                    onClick: async function() {
-                      if (!(await askTypingPracticeConfirmation('This erases sessions, personal best, mastery, error heatmap, both libraries, IEP goal, and motivation — everything. This cannot be undone. Export a backup first if you may want the data back.', {
-                        title: __alloT('stem.typingpractice.a11y_clear_all_data', 'Clear all typing practice data?'), confirmText: 'Continue to final check'
-                      }))) return;
-                      if (!(await askTypingPracticeConfirmation('This is the last chance to keep this student\'s typing practice data.', {
-                        title: __alloT('stem.typingpractice.a11y_are_you_sure', 'Are you absolutely sure?'), confirmText: 'Permanently clear all data'
-                      }))) return;
-                      var wiped = typingPracticeNormalizeBackupState({});
-                      replaceTypingPracticeState(wiped);
-                      resetTypingPracticeLocalLearnerState(wiped);
-                      addToast('All data cleared.');
-                      setAnnounceText(__alloTPT('stem.typingpractice.sr_all_typing_practice_data_permanently_cleared', 'All Typing Practice data permanently cleared.'));
-                    },
-                    style: Object.assign({}, secondaryBtnStyle(palette), {
-                      fontSize: '0.75rem', padding: '7px 12px',
-                      borderColor: palette.danger, color: palette.danger
-                    })
-                  }, __alloT('stem.typingpractice.clear_all_data', '🗑 Clear all data'))
-                )
-              )
-            )
+                h('span', { style: { minWidth: 0 } },
+                  h('span', { style: { fontSize: '0.95rem', fontWeight: 700, display: 'block' } }, group.label),
+                  h('span', { style: { fontSize: '0.82rem', color: palette.textDim, display: 'block', marginTop: '2px' } }, group.hint)),
+                h('span', { 'aria-hidden': 'true', style: { fontSize: '1.25rem', color: palette.accent } }, '›'));
+            })),
+            h('p', {
+              role: 'note', className: 'tp-settings-save-note',
+              style: { margin: '14px 0', fontSize: '0.84rem', color: palette.textDim, lineHeight: 1.5 }
+            }, saveInfo, active && (active.id === 'tp-s-clinician' || active.id === 'tp-s-student')
+              ? ' ' + __alloT('stem.typingpractice.settings_numbers', 'Press Enter or leave a number field to apply it.') : ''),
+            active ? settingsIndexButton() : null
           );
         }
 
@@ -19440,8 +20324,29 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var assistedSessionCount = allSessions.filter(function(s) { return s && s.measurementComparable === false; }).length;
           var metricOnlySessionCount = allSessions.filter(function(s) { return s && s.measurementComparable !== false && s.metricComparable === false; }).length;
 
-          // Apply filters: date range + drill type. Reversed ranges are an
-          // explicit validation error rather than a misleading empty result.
+          // Offer only activities in this history, including Lesson Path,
+          // benchmarks, one-hand practice and custom assignments.
+          var drillChoices = [];
+          allSessions.forEach(function(session) {
+            var id = session && session.drillId;
+            if (typeof id === 'string' && id && drillChoices.indexOf(id) < 0) drillChoices.push(id);
+          });
+          var drillLabel = function(id) {
+            return Object.prototype.hasOwnProperty.call(DRILLS, id) ? DRILLS[id].name : id;
+          };
+          drillChoices.sort(function(a, b) { return drillLabel(a).localeCompare(drillLabel(b)); });
+          var practiceOnlySession = function(s) {
+            return !!(s && (s.measurementComparable === false || s.isWarmup || (s.probe && s.probe.counted === false)));
+          };
+          function hasScore(n) {
+            return (typeof n === 'number' || typeof n === 'string') && String(n).trim() !== '' && isFinite(Number(n)) && Number(n) >= 0;
+          }
+          function activityName(session) {
+            var lesson = session.drillId === 'lesson' && session.lessonId && typingPracticeLessonById(session.lessonId);
+            if (lesson) return typingPracticeLessonName(typingPracticeLayoutLesson(lesson, session.keyboardLayout || typingPracticeStateLayoutId(state)));
+            return session.drillName || drillLabel(session.drillId);
+          }
+          // A reversed date range is an error, not an empty search.
           var filterRangeInvalid = !!(filterStart && filterEnd && filterStart > filterEnd);
           var filterOpts = {
             startDate: filterStart || null,
@@ -19469,7 +20374,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // Build trend data from FILTERED sessions: chronologically ordered WPM/accuracy
           var sessions = filteredSessions;
-          var trend = filteredComparableSessions.slice(-12); // last 12 comparable matching sessions
+          var trend = filteredComparableSessions.filter(function(s) {
+            return hasScore(s.wpm) && hasScore(s.accuracy) && s.accuracy <= 100;
+          }).slice(-12);
           var trendMax = trend.reduce(function(m, s) { return Math.max(m, s.wpm || 0); }, 10);
           // Keep character-rate progress on its own CPM scale. It is intentionally
           // separate from WPM so multilingual practice remains visible without
@@ -19482,495 +20389,68 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             return Math.max(m, Number(typingPracticeMetricDisplay(s).value) || 0);
           }, 10);
 
-          // Progress hero mascot — quieter than the Achievements hero
-          // (64px vs 80px) since this is a data-review surface, not a
-          // celebration. State is 'wow' if the student has any session
-          // history (the mascot is impressed by the effort being reviewed)
-          // or 'idle' if the page is empty (calm welcome).
-          var progressHeroMascot = renderBattleMascot(state.theme || 'default', allSessions.length > 0 ? 'wow' : 'idle', {
-            size: 64,
-            label: 'Progress hero — ' + (allSessions.length > 0 ? 'reviewing growth' : 'no sessions yet')
-          });
+          // Build charts and export text only after their group is first opened.
+          // Native summaries keep their keyboard behavior and preserve the open state.
+          function progressPanel(id, label, detail, render) {
+            var shown = progressPanels[0][id];
+            return h('details', {
+              key: id, 'data-tp-progress-panel': id,
+              'data-tp-ot-rubric': id === 'observation' ? 'true' : undefined,
+              style: { margin: '10px 0', borderRadius: '13px', border: '1px solid ' + palette.border, background: palette.surface },
+              onToggle: function(e) {
+                if (!e.currentTarget.open || shown) return;
+                progressPanels[1](function(prev) {
+                  var next = Object.assign({}, prev); next[id] = true; return next;
+                });
+              }
+            },
+              h('summary', { style: {
+                cursor: 'pointer', listStylePosition: 'inside', padding: '12px 15px', minHeight: '48px', boxSizing: 'border-box',
+                fontSize: '16px', lineHeight: 1.45, fontWeight: 700, color: palette.text, borderRadius: '12px', overflowWrap: 'anywhere'
+              } }, label, detail ? h('span', {
+                style: { display: 'block', marginInlineStart: '19px', fontSize: '13px', marginTop: '2px', fontWeight: 500, color: palette.textDim }
+              }, detail) : null),
+              shown ? render() : null);
+          }
+          var latest = allSessions[allSessions.length - 1];
+          var lastTitle = latest && activityName(latest);
+          var accuracy = latest && latest.accuracy;
+          var hasAccuracy = hasScore(accuracy) && accuracy <= 100;
+          var practiceOnly = practiceOnlySession(latest);
+          var practiceCount = __alloT('stem.typingpractice.progress_total', 'Sessions · {count}').replace('{count}', allSessions.length);
+          var selection = filterRangeInvalid ? __alloT('stem.typingpractice.progress_fix_dates', 'Check the dates')
+            : filterActive ? __alloT('stem.typingpractice.progress_matches', '{shown} of {total} sessions').replace('{shown}', sessions.length).replace('{total}', allSessions.length)
+            : __alloT('stem.typingpractice.progress_all', 'All sessions');
+          var next = currentPracticeChoice();
+          var groupStyle = { fontSize: '14px', fontWeight: 700, color: palette.textDim, margin: '20px 2px 5px', lineHeight: 1.45 };
           return h('div', {
-            style: {
-              padding: '20px',
-              maxWidth: '820px',
-              margin: '0 auto',
-              color: palette.text,
-              fontFamily: fontFamily,
-              background: palette.bg,
-              minHeight: '60vh'
-            }
+            'data-tp-progress': 'true',
+            style: { padding: 'clamp(8px, 3vw, 20px)', boxSizing: 'border-box', maxWidth: '820px', margin: '0 auto', color: palette.text, fontFamily: fontFamily, background: palette.bg, minHeight: '60vh' }
           },
-            renderBackButton(function() { go('menu'); }, palette),
-            // Mascot hero — centered, theme-tinted radial backdrop. Falls
-            // back to a chart emoji on neutral theme.
-            h('div', {
-              style: {
-                marginTop: '14px',
-                marginBottom: '4px',
-                display: 'flex',
-                justifyContent: 'center',
-                padding: '14px 0',
-                background: 'radial-gradient(ellipse 50% 100% at 50% 50%, ' + palette.accent + '0e, transparent 70%)',
-                borderRadius: 16
-              }
+            h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px 15px', flexWrap: 'wrap', marginBottom: '12px' } },
+              renderBackButton(function() { go('menu'); }, palette),
+              h('h3', { style: { margin: 0, flex: '1 1 auto', fontSize: 'clamp(20px, 4vw, 25px)', lineHeight: 1.3 } }, __alloT('stem.typingpractice.home_progress', 'My progress')),
+              latest ? h('span', { style: { color: palette.textDim, fontSize: '14px', fontWeight: 650 } }, practiceCount) : null),
+            h('section', {
+              'data-tp-progress-overview': 'true',
+              'aria-labelledby': latest ? 'tp-progress-latest-title' : 'tp-progress-empty-title',
+              style: { background: palette.surface, border: '1px solid ' + palette.border, borderRadius: '16px', padding: 'clamp(14px,3vw,22px)', lineHeight: 1.45, overflowWrap: 'anywhere' }
             },
-              h('div', { style: { width: 64, height: 64 } },
-                progressHeroMascot || h('div', {
-                  'aria-hidden': 'true',
-                  style: { width: 64, height: 64, borderRadius: '50%', background: palette.accent + '1a', border: '2px solid ' + palette.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30 }
-                }, '📊')
-              )
-            ),
-            h('h3', { style: { margin: '8px 0 4px 0', color: palette.text, textAlign: 'center' } }, __alloT('stem.typingpractice.progress_goals_2', '📊  Progress & Goals')),
-            h('p', {
-              style: { margin: '0 0 20px 0', fontSize: '12px', color: palette.textMute, lineHeight: '1.5', textAlign: 'center' }
-            }, __alloT('stem.typingpractice.your_personal_growth_path_no_peer_comp', 'Your personal growth path. No peer comparison — this is just you, over time.')),
-            assistedSessionCount > 0 ? h('div', {
-              role: 'note',
-              style: { margin: '0 0 20px', padding: '10px 12px', border: '1px solid ' + palette.warn, borderRadius: '8px', color: palette.textDim, fontSize: '12px', lineHeight: '1.5' }
-            }, assistedSessionCount + ' pasted practice session' + (assistedSessionCount === 1 ? ' is' : 's are') + ' retained in history and excluded from comparative performance metrics.') : null,
-            metricOnlySessionCount > 0 ? h('div', {
-              role: 'note',
-              style: { margin: '0 0 20px', padding: '10px 12px', border: '1px solid ' + palette.accent, borderRadius: '8px', color: palette.textDim, fontSize: '12px', lineHeight: '1.5' }
-            }, metricOnlySessionCount + ' character-rate session' + (metricOnlySessionCount === 1 ? ' is' : 's are') + ' shown with CPM and excluded from WPM comparisons.') : null,
+              latest ? h('div', null,
+                h('h4', { id: 'tp-progress-latest-title', style: { fontSize: '14px', margin: '0 0 3px', color: palette.textDim } }, __alloT('stem.typingpractice.progress_latest', 'Latest practice')),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '4px 12px' } },
+                  h('strong', { style: { fontSize: '20px' } }, lastTitle || __alloT('stem.typingpractice.typing_practice', ' Typing Practice ').trim()),
+                  hasAccuracy ? h('span', { style: { color: palette.accent, fontSize: '17px', fontWeight: 700 } }, Math.round(accuracy) + '% ' + __alloT('stem.typingpractice.score_accuracy', 'accuracy')) : null),
+                practiceOnly ? h('div', { style: { color: palette.textDim, fontSize: '14px', marginTop: '5px' } }, __alloT('stem.typingpractice.progress_practice', 'Practice only. This does not change speed comparisons.')) : null)
+              : h('div', { role: 'status', 'aria-labelledby': 'tp-progress-empty-title' },
+                  h('h4', { id: 'tp-progress-empty-title', style: { margin: '0 0 4px', fontSize: '18px' } }, __alloT('stem.typingpractice.progress_empty', 'No completed practice yet')),
+                  h('div', { style: { fontSize: '15px', color: palette.textDim } }, __alloT('stem.typingpractice.progress_first', 'Finish a lesson to see your accuracy and which keys to practice next.'))),
+              h('div', { style: { display: 'flex', marginTop: '12px' } }, renderPracticeButton(next, 'progress'))),
 
-            // Skill tree: tier progression visual
-            h('div', {
-              style: {
-                marginBottom: '24px',
-                padding: '16px',
-                background: palette.surface,
-                borderRadius: '12px',
-                border: '1px solid ' + palette.border
-              }
-            },
-              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px', fontWeight: 700 } }, __alloT('stem.typingpractice.mastery_tree', 'Mastery tree')),
-              h('div', {
-                style: {
-                  display: 'flex',
-                  gap: '6px',
-                  flexWrap: 'wrap',
-                  alignItems: 'stretch'
-                }
-              },
-                TIER_ORDER.map(function(drillId, idx) {
-                  var drill = DRILLS[drillId];
-                  var cleared = state.masteryLevel > drill.tier;
-                  var current = state.masteryLevel === drill.tier;
-                  var locked  = state.masteryLevel < drill.tier && drill.locked;
-                  var pb = (state.personalBest || {})[drillId];
-                  var nodeColor = cleared ? palette.success : (current ? palette.accent : palette.border);
-                  var tm = state.theme || 'default';
-
-                  // Theme-flavored tier node styling. Same structural layout
-                  // (flex column: icon, name, status, best, goal) but the
-                  // decoration — border, shadow, shape, status-emoji — shifts
-                  // per theme. Cleared/current nodes get the brightest look
-                  // so the progression narrative reads at a glance.
-                  var nodeStyle = {
-                    flex: '1 1 110px',
-                    minWidth: '110px',
-                    padding: '12px',
-                    borderRadius: '10px',
-                    border: (locked ? '2px dashed ' : '2px solid ') + nodeColor,
-                    background: cleared || current ? palette.bg : 'transparent',
-                    opacity: 1,
-                    position: 'relative',
-                    transition: 'box-shadow 160ms ease'
-                  };
-                  var statusText = cleared ? '✓ cleared' : (current ? 'in progress' : (locked ? 'locked' : 'available'));
-
-                  if (tm === 'cyberpunk') {
-                    // Chip-like: sharp corners, neon glow when cleared
-                    nodeStyle.borderRadius = '2px';
-                    if (cleared) nodeStyle.boxShadow = '0 0 12px rgba(255,0,168,0.35), inset 0 0 8px rgba(255,0,168,0.15)';
-                    if (current) nodeStyle.boxShadow = '0 0 8px rgba(255,0,168,0.25)';
-                    statusText = cleared ? '[✓] COMPLETE'
-                               : current ? '[>] ACTIVE'
-                               : locked  ? '[x] LOCKED'
-                               :           '[ ] AVAILABLE';
-                  } else if (tm === 'steampunk') {
-                    // Double-border like a brass plate; inset highlight
-                    nodeStyle.boxShadow = cleared
-                      ? 'inset 0 1px 0 rgba(255,220,150,0.25), 0 2px 6px rgba(60,30,10,0.4)'
-                      : 'inset 0 1px 0 rgba(255,220,150,0.1)';
-                    nodeStyle.borderStyle = cleared ? 'double' : 'solid';
-                    nodeStyle.borderRadius = '6px';
-                    statusText = cleared ? '⚙ forged'
-                               : current ? '⚙ crafting'
-                               : locked  ? '🔒 sealed'
-                               :           '◯ ready';
-                  } else if (tm === 'kawaii') {
-                    // Very rounded like a sticker; soft pink glow
-                    nodeStyle.borderRadius = '18px';
-                    if (cleared) nodeStyle.boxShadow = '0 4px 12px rgba(232,90,138,0.25)';
-                    if (current) nodeStyle.boxShadow = '0 3px 8px rgba(232,90,138,0.18)';
-                    statusText = cleared ? '💕 done!'
-                               : current ? '🌸 working'
-                               : locked  ? '🔒 soon'
-                               :           '✨ open';
-                  } else if (tm === 'oceanic') {
-                    // Soft cyan glow — like deep-water bioluminescence
-                    nodeStyle.borderRadius = '10px';
-                    if (cleared) nodeStyle.boxShadow = '0 0 12px rgba(34,211,238,0.35), inset 0 0 8px rgba(34,211,238,0.12)';
-                    if (current) nodeStyle.boxShadow = '0 0 10px rgba(34,211,238,0.25)';
-                    statusText = cleared ? '🌊 cleared'
-                               : current ? '🌊 diving'
-                               : locked  ? '~ deep'
-                               :           '~ open';
-                  } else if (tm === 'neutral') {
-                    // Minimal — thin border, no shadow, square-ish
-                    nodeStyle.borderRadius = '4px';
-                    nodeStyle.border = '1px solid ' + nodeColor;
-                    statusText = cleared ? 'cleared'
-                               : current ? 'current'
-                               : locked  ? 'locked'
-                               :           'available';
-                  }
-
-                  return h('div', {
-                    key: 'tier-node-' + drillId,
-                    // tp-tier-current on the in-progress node gets a soft
-                    // theme-colored pulse so the eye lands on 'you are here'.
-                    className: current ? 'tp-tier-current' : undefined,
-                    style: nodeStyle
-                  },
-                    h('div', { style: { fontSize: '18px', marginBottom: '4px' } }, drill.icon),
-                    h('div', { style: { fontSize: '13px', fontWeight: 700, color: palette.text, marginBottom: '2px' } }, drill.name),
-                    h('div', { style: { fontSize: '12px', color: palette.textMute } }, statusText),
-                    (current && drill.masteryWpm) ? (function() {
-                      var tierEval = typingPracticeEvaluateMastery((state.masteryChecks || {})[drillId] || []);
-                      return h('div', { style: { fontSize: '12px', color: palette.textDim, marginTop: '4px' } },
-                        String(__alloT('stem.typingpractice.mastery_tree_progress', 'Mastery check: {both} of {need} sessions'))
-                          .replace('{both}', Math.min(tierEval.bothCount, tierEval.required)).replace('{need}', tierEval.required));
-                    })() : null,
-                    pb ? h('div', {
-                      style: { fontSize: '12px', color: palette.textDim, marginTop: '4px', fontVariantNumeric: 'tabular-nums' }
-                    }, 'best: ' + pb.wpm + ' WPM · ' + pb.accuracy + '%') : null,
-                    (drill.masteryWpm && !cleared) ? h('div', {
-                      style: { fontSize: '12px', color: palette.textMute, marginTop: '4px' }
-                    }, 'goal: ' + drill.masteryWpm + ' WPM @ ' + drill.masteryAcc + '%') : null
-                  );
-                })
-              )
-            ),
-
-            // Benchmark checks: probe table, chart with trend and aim line,
-            // goal status. The only source for growth and goal decisions.
-            renderProbeProgress(),
-
-            // Practice snapshot (ALL-TIME, not filter-affected). Labelled as
-            // practice; the growth baseline is the first benchmark check.
-            state.baseline ? (function() {
-              // Week-over-week trend: compare this-7-days avg to prior-7-days avg
-              var now = Date.now();
-              var d7 = 7 * 24 * 60 * 60 * 1000;
-              var thisWk = comparableSessions.filter(function(s) { return now - new Date(s.date).getTime() < d7; });
-              var prevWk = comparableSessions.filter(function(s) {
-                var age = now - new Date(s.date).getTime();
-                return age >= d7 && age < 2 * d7;
-              });
-              var avg = function(arr, k) {
-                if (!arr || arr.length === 0) return null;
-                return arr.reduce(function(a, s) { return a + (s[k] || 0); }, 0) / arr.length;
-              };
-              var wpmNow = avg(thisWk, 'wpm');
-              var wpmPrev = avg(prevWk, 'wpm');
-              var accNow = avg(thisWk, 'accuracy');
-              var accPrev = avg(prevWk, 'accuracy');
-              var wpmDelta = (wpmNow !== null && wpmPrev !== null) ? Math.round(wpmNow - wpmPrev) : null;
-              var accDelta = (accNow !== null && accPrev !== null) ? Math.round(accNow - accPrev) : null;
-
-              var renderDelta = function(delta, unit) {
-                if (delta === null) return h('span', { style: { fontSize: '12px', color: palette.textMute, fontStyle: 'italic', marginLeft: '6px' } }, __alloT('stem.typingpractice.no_prior_week', 'no prior week'));
-                var arrow = delta > 1 ? '↑' : (delta < -1 ? '↓' : '→');
-                var color = delta > 1 ? palette.success : (delta < -1 ? palette.warn : palette.textMute);
-                var sign = delta > 0 ? '+' : '';
-                return h('span', {
-                  style: { fontSize: '12px', color: color, fontWeight: 700, marginLeft: '6px', fontVariantNumeric: 'tabular-nums' },
-                  title: __alloT('stem.typingpractice.vs_prior_7_days', 'vs prior 7 days')
-                }, arrow + ' ' + sign + delta + unit);
-              };
-
-              return h('div', {
-                style: {
-                  marginBottom: '24px',
-                  padding: '16px',
-                  background: palette.surface,
-                  borderRadius: '12px',
-                  border: '1px solid ' + palette.border
-                }
-              },
-                h('div', { style: { fontSize: '12px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px', fontWeight: 700 } }, __alloT('stem.typingpractice.practice_sessions_all_time', 'Practice sessions · all drills · all-time')),
-                h('dl', {
-                  'aria-label': __alloTPT('stem.typingpractice.a11y_baseline_and_current_metrics', 'Baseline and current metrics'),
-                  style: { display: 'flex', gap: '12px', flexWrap: 'wrap', margin: 0, marginBottom: thisWk.length > 0 ? '12px' : 0 }
-                },
-                  renderMetric(__alloT('stem.typingpractice.first_practice_wpm', 'First practice WPM (not a benchmark)'), state.baseline.wpm, palette, state.theme),
-                  renderMetric(__alloT('stem.typingpractice.practice_best_wpm', 'Best practice WPM'), getBestWpm(state), palette, state.theme),
-                  renderMetric(__alloT('stem.typingpractice.practice_recent_avg', 'Recent practice avg'), getRecentAvg(comparableSessions, 'wpm'), palette, state.theme),
-                  renderMetric(__alloT('stem.typingpractice.practice_recent_acc', 'Recent practice acc'), getRecentAvg(comparableSessions, 'accuracy') + '%', palette, state.theme)
-                ),
-                // Week-over-week trend strip — only renders when there's
-                // this-week activity to compare against.
-                thisWk.length > 0 ? h('div', {
-                  style: {
-                    fontSize: '0.75rem',
-                    color: palette.textDim,
-                    paddingTop: '12px',
-                    borderTop: '1px solid ' + palette.border,
-                    display: 'flex',
-                    gap: '16px',
-                    flexWrap: 'wrap',
-                    alignItems: 'center'
-                  }
-                },
-                  h('span', { style: { color: palette.textMute, textTransform: 'uppercase', fontSize: '12px', letterSpacing: '0.06em', fontWeight: 700 } }, __alloT('stem.typingpractice.week_vs_prior_week', 'Week vs prior week')),
-                  h('span', null,
-                    'WPM ', h('strong', { style: { color: palette.text, fontVariantNumeric: 'tabular-nums' } }, Math.round(wpmNow)),
-                    renderDelta(wpmDelta, ' WPM')
-                  ),
-                  h('span', null,
-                    __alloT('stem.typingpractice.accuracy', 'Accuracy '), h('strong', { style: { color: palette.text, fontVariantNumeric: 'tabular-nums' } }, Math.round(accNow) + '%'),
-                    renderDelta(accDelta, '%')
-                  ),
-                  h('span', { style: { color: palette.textMute, fontSize: '12px' } },
-                    thisWk.length + ' this week · ' + prevWk.length + ' last week')
-                ) : null
-              );
-            })() : null,
-
-            // "How you've grown" — plain-language narrative of baseline-to-now
-            // deltas. Only surfaces after ≥10 sessions so the numbers are
-            // clinically stable. Built for students + parents skimming the
-            // page: translates the stat-strip numbers into sentences, names
-            // the absolute gain + its unit, and stays positive-framed without
-            // fabricating gains that aren't there. Header is theme-voiced;
-            // the clinical facts stay in plain language.
-            // Speed and accuracy bullets compare benchmark checks with the
-            // first check (median of the latest 3); practice volume bullets
-            // stay, labelled as practice.
-            (function() {
-              var narrBand = typingPracticeProbeBand(state, hostGradeBand);
-              var narrProbes = typingPracticeProbeSessions(allSessions, narrBand);
-              var narrBase = typingPracticeProbeBaseline(state, narrBand);
-              return (narrBase && narrProbes.length >= 3) || comparableSessions.length >= 10;
-            })() ? (function() {
-              var firstSessionDate = new Date(allSessions[0].date);
-              var lastSessionDate = new Date(allSessions[allSessions.length - 1].date);
-              var dayMs = 24 * 60 * 60 * 1000;
-              var daysSpan = Math.max(1, Math.round((lastSessionDate.getTime() - firstSessionDate.getTime()) / dayMs));
-
-              var narrBand = typingPracticeProbeBand(state, hostGradeBand);
-              var narrProbes = typingPracticeProbeSessions(allSessions, narrBand);
-              var narrBase = typingPracticeProbeBaseline(state, narrBand);
-              var probeGrowth = !!(narrBase && narrProbes.length >= 3);
-              var medianOf = function(values) { var v = values.slice().sort(function(a, b) { return a - b; }); var m = Math.floor(v.length / 2); return v.length % 2 ? v[m] : Math.round((v[m - 1] + v[m]) / 2); };
-              var lastThree = narrProbes.slice(-3);
-              var baseNet = narrBase ? (narrBase.netWpm !== undefined && narrBase.netWpm !== null ? narrBase.netWpm : narrBase.wpm) : 0;
-              var recentWpm = probeGrowth ? medianOf(lastThree.map(typingPracticeProbeNet)) : 0;
-              var recentAcc = probeGrowth ? medianOf(lastThree.map(function(p) { return Number(p.accuracy) || 0; })) : 0;
-              var wpmGain  = recentWpm - baseNet;
-              var accGain  = probeGrowth ? recentAcc - (narrBase.accuracy || 0) : 0;
-
-              var uniqueDays = {};
-              allSessions.forEach(function(s) { uniqueDays[new Date(s.date).toLocaleDateString()] = true; });
-              var practiceDays = Object.keys(uniqueDays).length;
-
-              var lifetime = state.lifetime || {};
-              var totalChars = lifetime.totalCharsTyped || 0;
-              var approxWords = Math.round(totalChars / 5); // typing convention: 5 chars ≈ 1 word
-
-              // Total practice time, approximated from session durations.
-              var totalSec = allSessions.reduce(function(m, s) { return m + (s.durationSec || 0); }, 0);
-              var totalMin = Math.round(totalSec / 60);
-
-              var bullets = [];
-              if (!probeGrowth) {
-                bullets.push({ icon: '📏', text: __alloT('stem.typingpractice.narrative_need_checks', 'Growth in speed and accuracy is measured with benchmark checks. After 3 checks, this card will show your growth.') });
-              } else if (wpmGain > 0) {
-                bullets.push({
-                  icon: wpmGain >= 5 ? '🚀' : '📈',
-                  text: 'On benchmark checks, your net WPM went from ' + baseNet + ' to ' + recentWpm + ' — a gain of ' + wpmGain + ' words per minute.'
-                });
-              } else if (wpmGain === 0) {
-                bullets.push({ icon: '📊', text: 'On benchmark checks, your net WPM is steady at ' + recentWpm + '. Consistency is its own win.' });
-              } else {
-                // Dip — reframe neutrally without shaming
-                bullets.push({ icon: '🌊', text: 'Your recent benchmark checks are near ' + recentWpm + ' net WPM. Dips are part of learning, especially if accommodations have changed.' });
-              }
-              if (probeGrowth && accGain >= 1) {
-                bullets.push({ icon: '🎯', text: 'Benchmark accuracy improved from ' + narrBase.accuracy + '% to ' + recentAcc + '% (+' + accGain + ' points).' });
-              } else if (probeGrowth && Math.abs(accGain) < 1) {
-                bullets.push({ icon: '✅', text: 'Benchmark accuracy holding near ' + recentAcc + '% — the muscle memory is stable.' });
-              }
-              bullets.push({
-                icon: '📅',
-                text: 'Practice: you\'ve shown up ' + practiceDays + ' different day' + (practiceDays === 1 ? '' : 's') + ' over ' + daysSpan + ' day' + (daysSpan === 1 ? '' : 's') + '.'
-              });
-              if (totalMin >= 5) {
-                bullets.push({
-                  icon: '⏱',
-                  text: 'About ' + totalMin + ' minute' + (totalMin === 1 ? '' : 's') + ' of focused typing in total' + (approxWords > 0 ? ' — roughly ' + approxWords.toLocaleString() + ' words practiced.' : '.')
-                });
-              }
-
-              var tm = state.theme || 'default';
-              var header;
-              if (tm === 'steampunk')      header = '⚙ The ledger since you began';
-              else if (tm === 'cyberpunk') header = '[DELTA REPORT :: BASELINE → NOW]';
-              else if (tm === 'kawaii')    header = '✨ How you\'ve grown 💕';
-              else if (tm === 'oceanic')   header = '🌊 Depth chart · baseline → now';
-              else if (tm === 'neutral')   header = 'Baseline → current summary';
-              else                         header = '🌱 How you\'ve grown';
-
-              return h('div', {
-                style: {
-                  marginBottom: '24px',
-                  padding: '16px 18px',
-                  background: palette.surface,
-                  borderRadius: '12px',
-                  border: '1px solid ' + palette.border,
-                  borderLeft: '3px solid ' + palette.success
-                }
-              },
-                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
-                  header),
-                h('ul', {
-                  style: {
-                    margin: 0,
-                    padding: 0,
-                    listStyle: 'none',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '8px'
-                  }
-                },
-                  bullets.map(function(b, i) {
-                    return h('li', {
-                      key: 'grew-' + i,
-                      style: {
-                        fontSize: '13px',
-                        color: palette.text,
-                        lineHeight: '1.5',
-                        display: 'flex',
-                        gap: '10px',
-                        alignItems: 'flex-start'
-                      }
-                    },
-                      h('span', { 'aria-hidden': 'true', style: { flexShrink: 0, fontSize: '14px', lineHeight: '1.3' } }, b.icon),
-                      h('span', null, b.text)
-                    );
-                  })
-                )
-              );
-            })() : null,
-
-            // IEP goal history. Shape and text supplement color so goal
-            // status remains understandable with color-vision differences,
-            // forced colors, and nonvisual browsing.
-            // Benchmark checks only; "met" is recomputed from the current goal
-            // and shown as net WPM.
-            (state.iepGoal && state.iepGoal.targetWpm && typingPracticeProbeSessions(allSessions, typingPracticeProbeBand(state, hostGradeBand)).length > 0) ? (function() {
-              var hitGoal = typingPracticeNormalizeIepGoal(state.iepGoal);
-              var recent = typingPracticeProbeSessions(allSessions, typingPracticeProbeBand(state, hostGradeBand)).slice(-20).map(function(s) {
-                return Object.assign({}, s, { goalMet: typingPracticeProbeMeetsGoal(s, hitGoal), wpm: typingPracticeProbeNet(s) });
-              });
-              var metCount = recent.filter(function(s) { return s.goalMet; }).length;
-              var rate = Math.round((metCount / recent.length) * 100);
-              return h('section', {
-                'aria-labelledby': 'tp-iep-hit-rate-title',
-                style: {
-                  marginBottom: '24px',
-                  padding: '16px',
-                  background: palette.surface,
-                  borderRadius: '12px',
-                  border: '1px solid ' + palette.border
-                }
-              },
-                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' } },
-                  h('h3', {
-                    id: 'tp-iep-hit-rate-title',
-                    style: { margin: 0, fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }
-                  }, 'IEP goal hit rate - last ' + recent.length + ' benchmark checks'),
-                  h('p', {
-                    style: { margin: 0, fontSize: '14px', color: palette.text, fontVariantNumeric: 'tabular-nums' }
-                  },
-                    h('span', { className: 'tp-sr-only' }, metCount + ' of ' + recent.length + ' benchmark checks met the goal, ' + rate + ' percent'),
-                    h('span', { 'aria-hidden': 'true' },
-                      h('strong', { style: { color: rate >= 60 ? palette.success : (rate >= 30 ? palette.warn : palette.textDim) } },
-                        metCount + '/' + recent.length),
-                      ' - ',
-                      h('strong', { style: { color: rate >= 60 ? palette.success : (rate >= 30 ? palette.warn : palette.textDim) } },
-                        rate + '%')
-                    )
-                  )
-                ),
-                h('p', {
-                  id: 'tp-iep-hit-rate-help',
-                  style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' }
-                }, 'Target: ' + state.iepGoal.targetWpm + ' net WPM' + (state.iepGoal.targetAccuracy ? ' at ' + state.iepGoal.targetAccuracy + ' percent accuracy' : '') + ' on benchmark checks. Circle = met; square = not met. Oldest is on the left.'),
-                h('div', {
-                  'aria-hidden': 'true',
-                  className: 'tp-goal-hit-plot',
-                  style: { display: 'flex', gap: '5px', flexWrap: 'wrap' }
-                },
-                  recent.map(function(s, i) {
-                    return h('span', {
-                      key: 'ghr-' + i,
-                      className: 'tp-goal-hit-dot ' + (s.goalMet ? 'tp-goal-hit-dot-met' : 'tp-goal-hit-dot-not-met'),
-                      title: (s.goalMet ? __alloT('stem.typingpractice.a11y_session_goal_met', '{date}: {wpm} WPM / {acc}% - met') : __alloT('stem.typingpractice.a11y_session_goal_not_met', '{date}: {wpm} WPM / {acc}% - not met')).replace('{date}', new Date(s.date).toLocaleDateString()).replace('{wpm}', s.wpm).replace('{acc}', s.accuracy),
-                      style: {
-                        width: '16px',
-                        height: '16px',
-                        borderRadius: s.goalMet ? '50%' : '2px',
-                        background: s.goalMet ? palette.success : 'transparent',
-                        border: '2px solid ' + (s.goalMet ? palette.success : palette.textMute),
-                        boxSizing: 'border-box'
-                      }
-                    });
-                  })
-                ),
-                h('details', { style: { marginTop: '10px' } },
-                  h('summary', {
-                    style: { minHeight: '44px', display: 'flex', alignItems: 'center', color: palette.accent, fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
-                  }, 'View goal session details'),
-                  h('div', { className: 'tp-table-scroll', style: { marginTop: '4px' } },
-                    h('table', {
-                      style: { width: '100%', minWidth: '520px', borderCollapse: 'collapse', color: palette.textDim, fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums' }
-                    },
-                      h('caption', { className: 'tp-sr-only' }, 'IEP goal results for the last ' + recent.length + ' benchmark checks'),
-                      h('thead', null,
-                        h('tr', null,
-                          ['Check', 'Date', 'Drill', 'Net WPM', 'Accuracy', 'Goal result'].map(function(label) {
-                            return h('th', {
-                              key: 'goal-head-' + label,
-                              scope: 'col',
-                              style: { padding: '7px 8px', textAlign: label === 'Net WPM' || label === 'Accuracy' ? 'right' : 'left', borderBottom: '1px solid ' + palette.border, color: palette.text, whiteSpace: 'nowrap' }
-                            }, label);
-                          })
-                        )
-                      ),
-                      h('tbody', null,
-                        recent.map(function(s, i) {
-                          return h('tr', { key: 'goal-row-' + i },
-                            h('th', { scope: 'row', style: { padding: '7px 8px', textAlign: 'left', borderBottom: '1px solid ' + palette.border, color: palette.text } }, i + 1),
-                            h('td', { style: { padding: '7px 8px', borderBottom: '1px solid ' + palette.border, whiteSpace: 'nowrap' } }, new Date(s.date).toLocaleDateString()),
-                            h('td', { style: { padding: '7px 8px', borderBottom: '1px solid ' + palette.border } }, s.drillName),
-                            h('td', { style: { padding: '7px 8px', textAlign: 'right', borderBottom: '1px solid ' + palette.border } }, s.wpm),
-                            h('td', { style: { padding: '7px 8px', textAlign: 'right', borderBottom: '1px solid ' + palette.border } }, s.accuracy + '%'),
-                            h('td', { style: { padding: '7px 8px', borderBottom: '1px solid ' + palette.border, fontWeight: 700, color: s.goalMet ? palette.success : palette.textDim } }, s.goalMet ? 'Met' : 'Not met')
-                          );
-                        })
-                      )
-                    )
-                  )
-                )
-              );
-            })() : null,
-
+            latest ? h('h4', { style: groupStyle }, __alloT('stem.typingpractice.progress_records', 'History and reports')) : null,
+            latest ? progressPanel('filter', __alloT('stem.typingpractice.progress_filters', 'Filter sessions'),
+              selection, function() {
+              return h('div', { style: { padding: '6px clamp(6px, 2vw, 14px) 12px' } },
             // Filter bar — affects trend sparkline, IEP report, CSV export.
             allSessions.length > 0 ? h('section', {
               'aria-labelledby': 'tp-report-filters-title',
@@ -20009,11 +20489,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       return { s: typingPracticeLocalDateInputValue(start), e: typingPracticeLocalDateInputValue(t) };
                   }},
                   { id: 'last30',label: __alloT('stem.typingpractice.last_30_days', 'Last 30 days'), compute: function() {
-                      var t = new Date(); var start = new Date(t.getTime() - 29*24*60*60*1000);
+                      var t = new Date(); var start = new Date(t); start.setDate(start.getDate() - 29);
                       return { s: typingPracticeLocalDateInputValue(start), e: typingPracticeLocalDateInputValue(t) };
                   }},
                   { id: 'last90',label: __alloT('stem.typingpractice.last_90_days', 'Last 90 days'), compute: function() {
-                      var t = new Date(); var start = new Date(t.getTime() - 89*24*60*60*1000);
+                      var t = new Date(); var start = new Date(t); start.setDate(start.getDate() - 89);
                       return { s: typingPracticeLocalDateInputValue(start), e: typingPracticeLocalDateInputValue(t) };
                   }}
                 ].map(function(preset) {
@@ -20104,9 +20584,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }
                   },
                     h('option', { value: '' }, __alloT('stem.typingpractice.all_drills', 'All drills')),
-                    TIER_ORDER.map(function(dId) {
-                      var d = DRILLS[dId];
-                      return h('option', { key: 'opt-' + dId, value: dId }, d.name);
+                    drillChoices.map(function(dId) {
+                      return h('option', { key: 'opt-' + dId, value: dId }, drillLabel(dId));
                     })
                   )
                 ),
@@ -20118,15 +20597,42 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   })
                 }, __alloT('stem.typingpractice.clear_2', '✕ Clear')) : null,
                 h('div', { style: { fontSize: '12px', color: palette.textMute, marginLeft: 'auto', fontStyle: 'italic' } },
-                  __alloT('stem.typingpractice.affects_trend_report_csv_skill_tree_st', 'Affects trend, report, CSV. Skill tree stays all-time.'))
+                  __alloT('stem.typingpractice.progress_scope', 'Filters apply to history and reports. Certificates, key practice and goals use your full record.'))
               ),
               filterRangeInvalid ? h('div', {
                 id: 'tp-filter-range-error',
                 role: 'alert',
                 style: { marginTop: '10px', color: palette.danger, fontSize: '0.75rem', lineHeight: '1.45', fontWeight: 600 }
               }, 'The From date must be on or before the To date. Adjust either date to continue.') : null
-            ) : null,
+            ) : null
+              );
+            }) : null,
 
+            (sessions.length === 0 && allSessions.length > 0 && !filterRangeInvalid) ? h('section', {
+              role: 'status',
+              'aria-labelledby': 'tp-filter-empty-title',
+              style: {
+                background: palette.surface,
+                border: '1px dashed ' + palette.border,
+                borderRadius: '10px',
+                padding: '20px',
+                color: palette.textMute,
+                fontSize: '13px',
+                textAlign: 'center',
+                lineHeight: '1.5'
+              }
+            },
+              h('h3', { id: 'tp-filter-empty-title', style: { margin: '0 0 10px', color: palette.text, fontSize: '14px' } }, 'No sessions match these filters'),
+              h('div', { style: { fontSize: '12px' } }, 'All ' + allSessions.length + ' sessions are outside this date range or drill filter.'),
+              h('button', {
+                type: 'button',
+                onClick: clearProgressFilters,
+                style: Object.assign({}, secondaryBtnStyle(palette), { marginTop: '10px', fontSize: '0.75rem', padding: '6px 12px' })
+              }, __alloT('stem.typingpractice.clear_filters', '✕ Clear filters'))
+            ) : null,
+            sessions.length > 0 ? progressPanel('history', __alloT('stem.typingpractice.progress_history', 'History and trends'),
+              __alloT('stem.typingpractice.progress_history_hint', 'Review sessions, add notes or compare two attempts.'), function() {
+              return h('div', { style: { padding: '6px clamp(6px, 2vw, 14px) 12px' } },
             filteredSessions.length > 0 && filteredComparableSessions.length === 0 ? h('div', {
               role: 'note',
               style: {
@@ -20164,7 +20670,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if (tm === 'neutral')   return 'Last ' + trend.length + ' sessions' + tail;
                     return 'Recent sessions — last ' + trend.length + tail;
                   })()),
-                h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center' } },
+                trend.length > 1 ? h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
                   compareMode && compareSelections.length > 0 ? h('span', {
                     id: 'tp-compare-selection-count',
                     style: { fontSize: '12px', color: palette.textMute }
@@ -20197,7 +20703,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       minHeight: '44px'
                     }
                   }, compareMode ? '✕ Exit compare' : '⇆ Compare')
-                )
+                ) : null
               ),
               h('p', {
                 id: 'tp-session-chart-help',
@@ -20288,7 +20794,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 trend.map(function(s, i) {
                   var h_ = Math.max(4, Math.round((s.wpm / Math.max(trendMax, 1)) * 90));
                   var isSelected = selectedDetailIdx === i;
-                  var isComparePick = compareMode && compareSelections.indexOf(s.date) !== -1;
+                  var isComparePick = compareMode && compareSelections.indexOf(i) !== -1;
                   var barColor = isComparePick ? palette.success : (isSelected ? palette.warn : palette.accent);
                   var barOpacity = (isSelected || isComparePick) ? 1 : (0.6 + (i / Math.max(trend.length - 1, 1)) * 0.4);
                   return h('button', {
@@ -20299,11 +20805,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     onClick: function() {
                       if (compareMode) {
                         // Toggle this session in the comparison selection (max 2)
-                        var already = compareSelections.indexOf(s.date);
+                        var already = compareSelections.indexOf(i);
                         var nextPicks;
-                        if (already !== -1) nextPicks = compareSelections.filter(function(d) { return d !== s.date; });
-                        else if (compareSelections.length < 2) nextPicks = compareSelections.concat([s.date]);
-                        else nextPicks = [compareSelections[1], s.date];
+                        if (already !== -1) nextPicks = compareSelections.filter(function(d) { return d !== i; });
+                        else if (compareSelections.length < 2) nextPicks = compareSelections.concat([i]);
+                        else nextPicks = [compareSelections[1], i];
                         setCompareSelections(nextPicks);
                         setAnnounceText(nextPicks.length === 2 ? 'Two sessions selected. Comparison table ready.' : nextPicks.length + ' of 2 sessions selected for comparison.');
                         return;
@@ -20311,8 +20817,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       setSelectedDetailIdx(isSelected ? null : i);
                       setAnnounceText(isSelected ? 'Session details closed.' : 'Session details opened for ' + s.drillName + '.');
                     },
-                    'aria-label': 'Session ' + (i + 1) + ', ' + new Date(s.date).toLocaleDateString() + ': ' + s.drillName + ', ' + s.wpm + ' WPM, ' + s.accuracy + ' percent accuracy' +
-                      (isSelected ? ' (selected)' : '') + (isComparePick ? ' (chosen for comparison)' : ''),
+                    'aria-label': __alloTPT('stem.typingpractice.a11y_session_summary', 'Session {num}, {date}: {name}, {wpm} WPM, {acc} percent accuracy').replace('{num}', function() { return String(i + 1); }).replace('{date}', function() { return typingPracticeSessionStamp(s.date); }).replace('{name}', function() { return activityName(s); }).replace('{wpm}', function() { return String(s.wpm); }).replace('{acc}', function() { return String(s.accuracy); }) +
+                      (isSelected ? __alloTPT('stem.typingpractice.a11y_selected_suffix', ' (selected)') : '') + (isComparePick ? __alloTPT('stem.typingpractice.a11y_compare_pick_suffix', ' (chosen for comparison)') : ''),
                     'aria-pressed': (isSelected || isComparePick) ? 'true' : 'false',
                     'aria-expanded': compareMode ? undefined : (isSelected ? 'true' : 'false'),
                     'aria-controls': (!compareMode && isSelected) ? 'tp-session-detail' : undefined,
@@ -20408,7 +20914,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                               fontWeight: 600,
                               whiteSpace: 'nowrap'
                             }
-                          }, new Date(s.date).toLocaleDateString()),
+                          }, typingPracticeSessionStamp(s.date)),
                           h('td', {
                             style: {
                               padding: '7px 8px',
@@ -20458,6 +20964,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var d = trend[selectedDetailIdx];
                 var accs = d.accommodationsUsed || [];
                 return h('div', {
+                  key: 'visit-' + selectedDetailIdx,
                   id: 'tp-session-detail',
                   role: 'region',
                   'aria-labelledby': 'tp-session-detail-title',
@@ -20497,7 +21004,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }, '✕')
                   ),
                   h('div', { style: { color: palette.textMute, fontSize: '0.75rem', marginBottom: '8px' } },
-                    new Date(d.date).toLocaleString()
+                    typingPracticeSessionStamp(d.date, true)
                   ),
                   h('dl', { 'aria-label': __alloTPT('stem.typingpractice.a11y_session_metrics', 'Session metrics'), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '8px', margin: '0 0 8px' } },
                     [
@@ -20600,7 +21107,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             key: 'retag-' + (opt.id || 'none'),
                             type: 'button',
                             'aria-pressed': isActive ? 'true' : 'false',
-                            onClick: function() { updateSessionField(d.date, 'tag', opt.id, 'Session tag set to ' + opt.label.replace(/^[^A-Za-z0-9]+/, '') + '.'); },
+                            onClick: function() { updateSessionField(d, 'tag', opt.id, 'Session tag set to ' + opt.label.replace(/^[^A-Za-z0-9]+/, '') + '.'); },
                             style: {
                               padding: '3px 8px',
                               borderRadius: '999px',
@@ -20632,7 +21139,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             key: 'rerefl-' + (opt.id || 'none'),
                             type: 'button',
                             'aria-pressed': isActive ? 'true' : 'false',
-                            onClick: function() { updateSessionField(d.date, 'reflection', opt.id, 'Session reflection set to ' + opt.label.replace(/^[^A-Za-z0-9]+/, '') + '.'); },
+                            onClick: function() { updateSessionField(d, 'reflection', opt.id, 'Session reflection set to ' + opt.label.replace(/^[^A-Za-z0-9]+/, '') + '.'); },
                             style: {
                               padding: '3px 8px',
                               borderRadius: '999px',
@@ -20662,7 +21169,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         rows: 2,
                         onBlur: function(e) {
                           var v = (e.target.value || '').trim();
-                          if (v !== (d.note || '')) updateSessionField(d.date, 'note', v || null, v ? 'Session note saved.' : 'Session note cleared.');
+                          if (v !== (d.note || '')) updateSessionField(d, 'note', v || null, v ? 'Session note saved.' : 'Session note cleared.');
                         },
                         onKeyDown: function(e) {
                           if (e.isComposing || e.keyCode === 229) return;
@@ -20699,20 +21206,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // column so a clinician can paste "went from X to Y" numbers
               // straight into a progress note.
               (compareMode && compareSelections.length === 2) ? (function() {
-                var dateA = compareSelections[0], dateB = compareSelections[1];
-                var a = (state.sessions || []).filter(function(s) { return s.date === dateA; })[0];
-                var b = (state.sessions || []).filter(function(s) { return s.date === dateB; })[0];
+                // These indices belong to the current trend. Filters and view
+                // changes clear both picks, even on date-only legacy records.
+                var first = Math.min(compareSelections[0], compareSelections[1]);
+                var second = Math.max(compareSelections[0], compareSelections[1]);
+                var a = trend[first], b = trend[second];
                 if (!a || !b) return null;
-                // Order: older on left, newer on right (conventional "before → after")
                 if (new Date(a.date) > new Date(b.date)) { var t = a; a = b; b = t; }
+                var matchedTask = a.drillId === b.drillId && a.lessonId === b.lessonId &&
+                  a.keyboardLayout === b.keyboardLayout && a.language === b.language &&
+                  (!a.probe && !b.probe || a.probe && b.probe && a.probe.band === b.probe.band);
 
                 var row = function(label, valueA, valueB, delta, isPercent, higherIsBetter) {
                   var deltaColor = palette.textMute;
-                  if (delta !== null) {
+                  if (matchedTask && delta !== null) {
                     if (higherIsBetter === true) deltaColor = delta > 0 ? palette.success : (delta < 0 ? palette.danger : palette.textMute);
                     else if (higherIsBetter === false) deltaColor = delta > 0 ? palette.danger : (delta < 0 ? palette.success : palette.textMute);
                   }
-                  var deltaStr = delta === null ? '—' : (delta > 0 ? '+' : '') + delta + (isPercent ? '%' : '');
+                  var deltaStr = delta === null ? '—' : (delta > 0 ? '+' : '') + Math.round(delta * 100) / 100 + (isPercent ? ' pp' : '');
                   return h('tr', { key: 'cmp-' + label },
                     h('th', { scope: 'row', style: { padding: '4px 8px', color: palette.textMute, fontSize: '0.75rem', fontWeight: 600, textAlign: 'left' } }, label),
                     h('td', { style: { padding: '4px 8px', color: palette.text, fontVariantNumeric: 'tabular-nums', textAlign: 'right' } }, valueA),
@@ -20743,14 +21254,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('tr', null,
                         h('th', { scope: 'col', style: { padding: '4px 8px', textAlign: 'left', fontSize: '12px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em' } }, __alloT('stem.typingpractice.metric', 'Metric')),
                         h('th', { scope: 'col', style: { padding: '4px 8px', textAlign: 'right', fontSize: '12px', color: palette.textMute } },
-                          new Date(a.date).toLocaleDateString() + (a.tag ? ' · ' + a.tag : '')),
+                          'A · ' + typingPracticeSessionStamp(a.date, true) + (a.tag ? ' · ' + a.tag : '')),
                         h('th', { scope: 'col', style: { padding: '4px 8px', textAlign: 'right', fontSize: '12px', color: palette.textMute } },
-                          new Date(b.date).toLocaleDateString() + (b.tag ? ' · ' + b.tag : '')),
+                          'B · ' + typingPracticeSessionStamp(b.date, true) + (b.tag ? ' · ' + b.tag : '')),
                         h('th', { scope: 'col', style: { padding: '4px 8px', textAlign: 'right', fontSize: '12px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Δ')
                       )
                     ),
                     h('tbody', null,
-                      row('Drill', (DRILLS[a.drillId] ? DRILLS[a.drillId].name : a.drillId), (DRILLS[b.drillId] ? DRILLS[b.drillId].name : b.drillId), null, false, null),
+                      row('Drill', activityName(a), activityName(b), null, false, null),
                       row('WPM', a.wpm, b.wpm, b.wpm - a.wpm, false, true),
                       row('Accuracy', a.accuracy + '%', b.accuracy + '%', b.accuracy - a.accuracy, true, true),
                       row('Duration (s)', a.durationSec, b.durationSec, b.durationSec - a.durationSec, false, null),
@@ -20774,7 +21285,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', {
                     id: 'tp-session-comparison-legend',
                     style: { fontSize: '12px', color: palette.textMute, marginTop: '8px', fontStyle: 'italic' }
-                  }, __alloT('stem.typingpractice.green_improvement_red_regression_gray_', 'Green Δ = improvement · red = regression · gray = no judgment applied (duration, accommodations count).'))
+                  }, matchedTask
+                    ? __alloT('stem.typingpractice.progress_delta', 'Change compares the newer session with the older one. Accuracy changes are in percentage points (pp).')
+                    : __alloT('stem.typingpractice.progress_different', 'The tasks or settings differ. Use the same activity and layout to check progress.'))
                 );
               })() : null
             ) : null,
@@ -20809,7 +21322,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   return h('span', {
                     key: 'cpm-bar-' + i,
                     'aria-hidden': 'true',
-                    title: __alloT('stem.typingpractice.a11y_date_cpm_acc', '{date}: {cpm} CPM, {acc}% accuracy').replace('{date}', new Date(s.date).toLocaleDateString()).replace('{cpm}', metric.value).replace('{acc}', s.accuracy),
+                    title: __alloT('stem.typingpractice.a11y_date_cpm_acc', '{date}: {cpm} CPM, {acc}% accuracy').replace('{date}', typingPracticeSessionStamp(s.date)).replace('{cpm}', metric.value).replace('{acc}', s.accuracy),
                     style: { flex: '1 0 18px', minWidth: '18px', maxWidth: '56px', height: barHeight + 'px', background: palette.accent, borderRadius: '4px 4px 0 0', opacity: 0.75 + (i / Math.max(cpmTrend.length - 1, 1)) * 0.25 }
                   });
                 })
@@ -20841,7 +21354,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       cpmTrend.map(function(s, i) {
                         var metric = typingPracticeMetricDisplay(s);
                         return h('tr', { key: 'cpm-row-' + i },
-                          h('th', { scope: 'row', style: { padding: '7px 8px', textAlign: 'left', borderBottom: '1px solid ' + palette.border, fontWeight: 600, whiteSpace: 'nowrap' } }, new Date(s.date).toLocaleDateString()),
+                          h('th', { scope: 'row', style: { padding: '7px 8px', textAlign: 'left', borderBottom: '1px solid ' + palette.border, fontWeight: 600, whiteSpace: 'nowrap' } }, typingPracticeSessionStamp(s.date)),
                           h('td', { style: { padding: '7px 8px', textAlign: 'left', borderBottom: '1px solid ' + palette.border, color: palette.textDim } }, s.drillName || 'Typing session'),
                           h('td', { style: { padding: '7px 8px', textAlign: 'right', borderBottom: '1px solid ' + palette.border, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, metric.value + ' CPM'),
                           h('td', { style: { padding: '7px 8px', textAlign: 'right', borderBottom: '1px solid ' + palette.border, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, s.accuracy + '%'),
@@ -20854,6 +21367,548 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ) : null,
 
+            // Scrollable drill history — every filtered session, newest first.
+            // Shows drill name, WPM/acc, duration, reflection emoji, and the
+            // first ~60 chars of any note. Clinical audit trail in one place.
+            sessions.length > 0 ? (function() {
+              // Apply note-query filter on top of the main filter set.
+              var q = (noteQuery || '').trim().toLowerCase();
+              var historySessions = q
+                ? sessions.filter(function(s) {
+                    return (s.note || '').toLowerCase().indexOf(q) !== -1;
+                  })
+                : sessions;
+              var historyResultText = typingPracticeHistoryResultText(
+                historySessions.length,
+                q,
+                filterActive
+              );
+              var clearHistoryNoteSearch = function() {
+                setNoteQuery('');
+                setTimeout(function() {
+                  var search = document.getElementById('tp-history-search');
+                  if (search && search.focus) search.focus();
+                }, 0);
+              };
+              return h('div', {
+                style: {
+                  marginBottom: '24px',
+                  padding: '16px',
+                  background: palette.surface,
+                  borderRadius: '12px',
+                  border: '1px solid ' + palette.border
+                }
+              },
+              h('div', {
+                className: 'tp-history-toolbar',
+                style: {
+                  display: 'flex',
+                  gap: '10px',
+                  alignItems: 'center',
+                  marginBottom: '10px',
+                  flexWrap: 'wrap'
+                }
+              },
+                h('div', { style: { flex: '1 1 180px', minWidth: 0 } },
+                  h('h4', {
+                    id: 'tp-history-title',
+                    style: {
+                      margin: 0,
+                      fontSize: '0.75rem',
+                      color: palette.textMute,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.08em',
+                      fontWeight: 700
+                    }
+                  }, 'Drill history'),
+                  h('span', {
+                    id: 'tp-history-count',
+                    style: { display: 'block', marginTop: '3px', fontSize: '12px', color: palette.textMute }
+                  }, historyResultText),
+                  h(TypingPracticeDebouncedStatus, {
+                    react: React,
+                    id: 'tp-history-results-announcer',
+                    message: historyResultText,
+                    delay: 400
+                  })
+                ),
+                h('div', { className: 'tp-history-search-controls' },
+                  h('input', {
+                    id: 'tp-history-search',
+                    type: 'search',
+                    'aria-label': __alloTPT('stem.typingpractice.a11y_search_drill_history_notes', 'Search drill history notes'),
+                    'aria-controls': 'tp-history-list',
+                    'aria-describedby': 'tp-history-count',
+                    value: noteQuery,
+                    onChange: function(e) { setNoteQuery(e.target.value); },
+                    onKeyDown: function(e) {
+                      if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                      if (e.key === 'Escape' && noteQuery) {
+                        e.preventDefault();
+                        clearHistoryNoteSearch();
+                      }
+                    },
+                    placeholder: __alloT('stem.typingpractice.search_notes', 'Search notes…'),
+                    style: {
+                      minHeight: '44px',
+                      padding: '8px 10px',
+                      borderRadius: '6px',
+                      background: palette.bg,
+                      border: '1px solid ' + palette.border,
+                      color: palette.text,
+                      fontSize: '0.75rem',
+                      fontFamily: fontFamily,
+                      flex: '1 1 180px'
+                    }
+                  }),
+                  q ? h('button', {
+                    type: 'button',
+                    onClick: clearHistoryNoteSearch,
+                    'aria-label': __alloTPT('stem.typingpractice.a11y_clear_history_note_search', 'Clear history note search'),
+                    style: Object.assign({}, secondaryBtnStyle(palette), {
+                      minHeight: '44px',
+                      padding: '8px 12px',
+                      fontSize: '0.75rem',
+                      flex: '0 0 auto'
+                    })
+                  }, 'Clear') : null
+                )
+              ),
+              h('div', {
+                id: 'tp-history-list',
+                role: 'list',
+                tabIndex: 0,
+                'aria-labelledby': 'tp-history-title',
+                'aria-describedby': 'tp-history-count',
+                style: {
+                  maxHeight: '320px',
+                  overflowY: 'auto',
+                  border: '1px solid ' + palette.border,
+                  borderRadius: '8px',
+                  background: palette.bg
+                }
+              },
+                historySessions.length === 0 ? h('div', {
+                  role: 'listitem',
+                  'aria-labelledby': 'tp-history-empty-title',
+                  style: {
+                    padding: '16px',
+                    color: palette.textDim,
+                    lineHeight: '1.5'
+                  }
+                },
+                  h('strong', { id: 'tp-history-empty-title', style: { color: palette.text } },
+                    'No note matches'),
+                  h('p', { style: { margin: '4px 0 10px', fontSize: '0.75rem' } },
+                    'Try another phrase or clear the note search. Progress filters remain unchanged.'),
+                  h('button', {
+                    type: 'button',
+                    onClick: clearHistoryNoteSearch,
+                    style: Object.assign({}, secondaryBtnStyle(palette), {
+                      minHeight: '44px',
+                      fontSize: '0.75rem'
+                    })
+                  }, 'Clear note search')
+                ) : historySessions.slice().reverse().map(function(s, idx) {
+                  var reflectionEmoji = s.reflection === 'hard' ? '💪'
+                                      : s.reflection === 'just-right' ? '😌'
+                                      : s.reflection === 'too-easy' ? '🌱'
+                                      : '';
+                  var badges = [];
+                  if (s.tag === 'baseline')       badges.push('📍 baseline tag');
+                  if (s.tag === 'progress-check') badges.push('📈 progress');
+                  if (s.tag === 'assessment')     badges.push('📊 assessment');
+                  if (s.tag === 'practice')       badges.push('✏️ practice');
+                  if (s.isBaseline) badges.push('📍 baseline');
+                  if (s.goalMet) badges.push(s.firstGoalMet ? '🎯 1st goal met' : '🎯 goal met');
+                  if (s.isNewBest) badges.push('⭐ PB');
+                  if (s.masteryAdvanced) badges.push('🌟 tier ↑');
+                  if (practiceOnlySession(s)) badges.push(__alloT('stem.typingpractice.progress_unscored', 'Practice only'));
+                  else if (s.metricComparable === false) badges.push('CPM - not WPM comparable');
+                  return h('div', {
+                    key: 'hist-' + s.date + '-' + idx,
+                    role: 'listitem',
+                    className: 'tp-history-item',
+                    style: {
+                      padding: '10px 12px',
+                      borderBottom: idx === historySessions.length - 1 ? 'none' : '1px solid ' + palette.border,
+                      display: 'flex',
+                      gap: '10px',
+                      alignItems: 'flex-start',
+                      fontSize: '12px'
+                    }
+                  },
+                    // Left: drill + date
+                    h('div', { className: 'tp-history-primary', style: { flex: '0 0 140px', color: palette.textDim } },
+                      h('div', { style: { fontWeight: 600, color: palette.text, lineHeight: '1.4' } },
+                        (DRILLS[s.drillId] ? DRILLS[s.drillId].icon + ' ' : '') + activityName(s)),
+                      h('div', { style: { fontSize: '12px', color: palette.textMute } },
+                        typingPracticeSessionStamp(s.date, true))
+                    ),
+                    // Middle: metrics
+                    h('div', {
+                      className: 'tp-history-metrics',
+                      style: {
+                        flex: '0 0 130px',
+                        fontVariantNumeric: 'tabular-nums',
+                        color: palette.textDim
+                      }
+                    },
+                      h('div', null, [
+                        !practiceOnlySession(s) && hasScore(s.metricValue == null ? s.wpm : s.metricValue)
+                          ? typingPracticeMetricDisplay(s).value + ' ' + typingPracticeMetricDisplay(s).unit : '',
+                        hasScore(s.accuracy) && s.accuracy <= 100 ? s.accuracy + '%' : ''
+                      ].filter(Boolean).join(' · ')),
+                      h('div', { style: { fontSize: '12px', color: palette.textMute } },
+                        formatDuration(s.durationSec) +
+                        (s.pausedSec ? ' · paused ' + formatDuration(s.pausedSec) : '') +
+                        (s.errors ? ' · ' + s.errors + ' err' : '')
+                      )
+                    ),
+                    // Right: badges + reflection + note preview
+                    h('div', { style: { flex: 1, minWidth: 0, overflowWrap: 'anywhere', color: palette.textDim, lineHeight: '1.5' } },
+                      badges.length > 0 ? h('div', { style: { fontSize: '12px', color: palette.success, marginBottom: '2px' } }, badges.join(' · ')) : null,
+                      reflectionEmoji ? h('span', { style: { marginRight: '4px' }, title: __alloT('stem.typingpractice.a11y_felt_reflection', 'felt: {reflection}').replace('{reflection}', s.reflection) }, reflectionEmoji) : null,
+                      s.note ? h('span', { style: { fontStyle: 'italic', color: palette.textMute } },
+                        '"' + (s.note.length > 70 ? s.note.slice(0, 70) + '…' : s.note) + '"') : null,
+                      (!badges.length && !reflectionEmoji && !s.note) ? h('span', { style: { color: palette.textMute, fontStyle: 'italic' } }, '—') : null
+                    )
+                  );
+                })
+              )
+              );
+            })() : null,
+
+            // Per-drill error breakdown — splits the global heatmap by drill
+            // so clinicians see which keys miss on which drill specifically.
+            // Only shows drills with ≥3 sessions (avoids single-session noise).
+            (function() {
+              var perDrill = computePerDrillErrors(allSessions);
+              var drillIds = Object.keys(perDrill).sort(function(a, b) {
+                return perDrill[b].total - perDrill[a].total;
+              });
+              if (drillIds.length < 2) return null; // skip if only 1 drill has data
+              return h('div', {
+                style: {
+                  marginBottom: '24px',
+                  padding: '16px',
+                  background: palette.surface,
+                  borderRadius: '12px',
+                  border: '1px solid ' + palette.border
+                }
+              },
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
+                  __alloT('stem.typingpractice.top_error_keys_by_drill_all_time', 'Top error keys by drill · all-time')),
+                h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
+                  __alloT('stem.typingpractice.different_drills_surface_different_wea', 'Different drills surface different weaknesses. Use this to pick drills that target specific problem keys.')),
+                h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+                  drillIds.map(function(drillId) {
+                    var drill = DRILLS[drillId];
+                    var rec = perDrill[drillId];
+                    var topKeys = Object.keys(rec.chars)
+                      .filter(function(k) { return rec.chars[k] > 0; })
+                      .sort(function(a, b) { return rec.chars[b] - rec.chars[a]; })
+                      .slice(0, 5);
+                    return h('div', {
+                      key: 'pderr-' + drillId,
+                      style: {
+                        padding: '10px 12px',
+                        background: palette.bg,
+                        border: '1px solid ' + palette.border,
+                        borderRadius: '8px',
+                        display: 'flex',
+                        gap: '12px',
+                        alignItems: 'center',
+                        flexWrap: 'wrap'
+                      }
+                    },
+                      h('div', { style: { fontSize: '12px', fontWeight: 600, color: palette.text, flex: '0 0 160px' } },
+                        (drill ? drill.icon + '  ' + drill.name : drillId) + ' ',
+                        h('span', { style: { fontSize: '12px', color: palette.textMute, fontWeight: 400 } },
+                          '· ' + rec.sessionCount + 'x · ' + rec.total + ' errors')
+                      ),
+                      h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
+                        topKeys.map(function(k) {
+                          return h('span', {
+                            key: 'pdk-' + drillId + '-' + k,
+                            style: {
+                              padding: '3px 7px',
+                              borderRadius: '4px',
+                              background: palette.surface,
+                              border: '1px solid ' + palette.border,
+                              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                              fontSize: '0.75rem',
+                              color: palette.text
+                            }
+                          },
+                            h('strong', { style: { textTransform: 'uppercase' } }, k),
+                            h('span', { style: { color: palette.textMute, marginLeft: '4px', fontSize: '12px' } },
+                              rec.chars[k])
+                          );
+                        })
+                      )
+                    );
+                  })
+                )
+              );
+            })(),
+
+            // ── Visual Accommodation Efficacy chart ──
+            // Surfaces what's already computed in the IEP report (computeAccommodationEfficacy)
+            // as paired bars so clinicians don't have to read the textarea to see the
+            // pattern. Each row: label · with-WPM bar vs without-WPM bar · delta callout.
+            // Skips rendering when the student hasn't tried any accommodation both ways
+            // (keeps the chart from showing as empty noise during the first weeks of use).
+            (function() {
+              var efficacy = computeAccommodationEfficacy(filteredComparableSessions);
+              if (!efficacy || efficacy.length === 0) return null;
+              // Common scale across rows so bar widths are comparable
+              var maxBarWpm = efficacy.reduce(function(m, row) {
+                return Math.max(m, row.avgWpmWith || 0, row.avgWpmWithout || 0);
+              }, 1);
+              return h('div', {
+                style: {
+                  marginBottom: '24px',
+                  padding: '16px',
+                  background: palette.surface,
+                  borderRadius: '12px',
+                  border: '1px solid ' + palette.border
+                },
+                role: 'region',
+                'aria-label': __alloT('stem.typingpractice.support_comparison', 'Practice with and without supports')
+              },
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px', fontWeight: 700 } }, __alloT('stem.typingpractice.support_comparison', 'Practice with and without supports')),
+                h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' } },
+                  __alloT('stem.typingpractice.support_context', 'These averages include sessions with recorded settings. The task, other supports and practice time can also affect results.')),
+                efficacy.map(function(row, idx) {
+                  var withBarPct = Math.min(100, Math.round((row.avgWpmWith / maxBarWpm) * 100));
+                  var withoutBarPct = Math.min(100, Math.round((row.avgWpmWithout / maxBarWpm) * 100));
+                  return h('div', {
+                    key: 'eff-' + row.key,
+                    style: {
+                      marginBottom: idx === efficacy.length - 1 ? 0 : '14px',
+                      paddingBottom: idx === efficacy.length - 1 ? 0 : '12px',
+                      borderBottom: idx === efficacy.length - 1 ? 'none' : '1px solid ' + palette.border
+                    }
+                  },
+                    h('div', {
+                      style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '6px', flexWrap: 'wrap', gap: '6px' }
+                    },
+                      h('span', { style: { fontSize: '13px', fontWeight: 600, color: palette.text } }, row.label),
+                      h('span', { style: { fontSize: '0.75rem', color: palette.textMute } },
+                        row.sessionsWith + ' with / ' + row.sessionsWithout + ' without')
+                    ),
+                    // "With" bar
+                    h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' } },
+                      h('span', { style: { fontSize: '12px', color: palette.textDim, minWidth: '60px', flexShrink: 0, textAlign: 'right' } }, __alloT('stem.typingpractice.with', 'With')),
+                      h('div', {
+                        style: { flex: 1, height: '14px', background: palette.bg, borderRadius: '4px', overflow: 'hidden', position: 'relative' },
+                        role: 'img',
+                        'aria-label': __alloT('stem.typingpractice.a11y_with_avg_wpm_aria', 'With {label}: average {wpm} WPM').replace('{label}', function () { return row.label; }).replace('{wpm}', row.avgWpmWith)
+                      },
+                        h('div', { style: { width: withBarPct + '%', height: '100%', background: palette.accent, transition: 'width 240ms ease', borderRadius: '4px' } })
+                      ),
+                      h('span', { style: { fontSize: '0.75rem', color: palette.text, width: '58px', fontFamily: 'ui-monospace, Menlo, Consolas, monospace' } },
+                        row.avgWpmWith + ' WPM')
+                    ),
+                    // "Without" bar uses the actual average from comparable sessions.
+                    h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+                      h('span', { style: { fontSize: '12px', color: palette.textDim, minWidth: '60px', flexShrink: 0, textAlign: 'right' } }, __alloT('stem.typingpractice.without', 'Without')),
+                      h('div', {
+                        style: { flex: 1, height: '14px', background: palette.bg, borderRadius: '4px', overflow: 'hidden' },
+                        role: 'img',
+                        'aria-label': __alloT('stem.typingpractice.a11y_without_avg_wpm_aria', 'Without {label}: average {wpm} WPM').replace('{label}', function () { return row.label; }).replace('{wpm}', row.avgWpmWithout)
+                      },
+                        h('div', { style: { width: withoutBarPct + '%', height: '100%', background: palette.textMute, opacity: 0.65, borderRadius: '4px' } })
+                      ),
+                      h('span', { style: { fontSize: '0.75rem', color: palette.text, width: '58px', fontFamily: 'ui-monospace, Menlo, Consolas, monospace' } }, row.avgWpmWithout + ' WPM')
+                    ),
+                    // Show the difference without inferring its cause.
+                    h('div', {
+                      style: { fontSize: '0.75rem', color: palette.textDim, marginTop: '6px' }
+                    },
+                      'WPM difference ' + (row.wpmDelta >= 0 ? '+' : '') + row.wpmDelta +
+                      ' · accuracy ' + row.avgAccWith + '% with vs ' + row.avgAccWithout + '% without (' +
+                      (row.accDelta >= 0 ? '+' : '') + row.accDelta + ' points)'
+                    )
+                  );
+                })
+              );
+            })()
+              );
+            }) : null,
+
+            sessions.length > 0 ? progressPanel('reports', __alloT('stem.typingpractice.progress_reports', 'Reports and downloads'),
+              __alloT('stem.typingpractice.progress_reports_hint', 'Teacher results, family notes and support reports.'), function() {
+              return h('div', { style: { padding: '6px clamp(6px, 2vw, 14px) 12px' } },
+            // IEP-style exportable block
+            sessions.length > 0 ? h('section', {
+              'aria-labelledby': 'tp-progress-report-title',
+              style: {
+                marginBottom: '24px',
+                padding: '16px',
+                background: palette.surface,
+                borderRadius: '12px',
+                border: '1px solid ' + palette.border
+              }
+            },
+              h('h3', { id: 'tp-progress-report-title', style: { margin: '0 0 10px', fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 } }, __alloT('stem.typingpractice.progress_report_iep_ready', 'Progress report (IEP-ready)')),
+              h('textarea', {
+                id: 'tp-generated-progress-report',
+                readOnly: true,
+                'aria-labelledby': 'tp-progress-report-title',
+                'aria-describedby': 'tp-progress-report-help',
+                value: buildIEPReport(state, filterOpts),
+                style: {
+                  width: '100%',
+                  minHeight: '180px',
+                  background: palette.bg,
+                  color: palette.textDim,
+                  border: '1px solid ' + palette.border,
+                  borderRadius: '8px',
+                  padding: '12px',
+                  fontSize: '12px',
+                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                  lineHeight: '1.5',
+                  resize: 'vertical',
+                  boxSizing: 'border-box'
+                },
+                onFocus: function(e) { e.target.select(); }
+              }),
+              h('div', {
+                id: 'tp-progress-report-help',
+                style: {
+                  fontSize: '12px',
+                  color: palette.textMute,
+                  marginTop: '8px',
+                  fontStyle: 'italic',
+                  lineHeight: '1.5'
+                }
+              }, 'Focus the report text to select it all, or use one of the actions below.'),
+
+              // Report actions: copy + download CSV
+              h('div', {
+                role: 'group',
+                'aria-label': __alloTPT('stem.typingpractice.a11y_progress_report_actions', 'Progress report actions'),
+                style: { display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }
+              },
+                h('button', {
+                  type: 'button',
+                  onClick: function() {
+                    var report = buildIEPReport(state, filterOpts);
+                    copyTextToClipboard(report, addToast).then(function(copied) {
+                      setAnnounceText(copied
+                        ? 'Progress report copied to the clipboard.'
+                        : 'Progress report copy failed. Select the report text and copy it manually.');
+                    });
+                  },
+                  style: Object.assign({}, primaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  })
+                }, __alloT('stem.typingpractice.copy_report', '📋 Copy report')),
+                h('button', {
+                  type: 'button',
+                  onClick: function() {
+                    // Printed report is semantic HTML (headings, table, chart);
+                    // the text report stays for Copy and the text area.
+                    var reportText = buildIEPReport(state, filterOpts);
+                    var report = { text: reportText, html: typingPracticeBuildReportHtml(state, filterOpts, reportText) };
+                    printIEPReport(report, state.studentName || '', addToast);
+                  },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  })
+                }, __alloT('stem.typingpractice.print_report', '🖨 Print report')),
+                h('button', {
+                  type: 'button',
+                  onClick: function() {
+                    var started = downloadSessionsCSV(state, filterOpts, addToast);
+                    setAnnounceText(started
+                      ? 'Progress CSV download started.'
+                      : 'Progress CSV download could not start. Please try again.');
+                  },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  })
+                }, __alloT('stem.typingpractice.download_csv', '📥 Download CSV')),
+                h('button', {
+                  type: 'button',
+                  onClick: function() {
+                    var started = downloadPacketsResultsJSON(state, filterOpts, addToast);
+                    setAnnounceText(started
+                      ? 'Teacher Results JSON download started.'
+                      : 'Teacher Results JSON download could not start.');
+                  },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  }),
+                  title: __alloTPT('stem.typingpractice.a11y_export_json_title', 'Download a local JSON result file teachers can drop into Add up results (packets-results.html)')
+                }, '📦 Teacher Results (.json)'),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { printTypingCertificate(state, addToast); },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  }),
+                  title: __alloTPT('stem.typingpractice.a11y_export_cert_title', 'Open a printable K–12 Typing Achievement Certificate for this learner')
+                }, '🏅 Print certificate'),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { printFamilyProgressNote(typingPracticeSelectedReport(state, filterOpts), addToast); },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  }),
+                  title: __alloTPT('stem.typingpractice.a11y_export_family_title', 'Open a plain-language 1-page printable progress note for families and guardians')
+                }, '🏠 Print family note'),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { printAtTrialReport(typingPracticeSelectedReport(state, filterOpts), addToast); },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  }),
+                  title: __alloTPT('stem.typingpractice.a11y_export_sett_title', 'Open a printable SETT-framework IEP / 504 Assistive Technology Trial Summary comparing baseline vs. accommodated sessions')
+                }, '📋 Print AT trial report'),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { printDeskMat(state, addToast); },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  }),
+                  title: __alloTPT('stem.typingpractice.a11y_export_mat_title', 'Print a landscape colorblind-safe finger-zone desk mat and posture poster matching this keyboard layout')
+                }, '🖨️ Print desk mat'),
+                h('button', {
+                  type: 'button',
+                  onClick: function() {
+                    var summary = buildParentSummary(typingPracticeSelectedReport(state, filterOpts));
+                    copyTextToClipboard(summary, addToast).then(function(copied) {
+                      setAnnounceText(copied
+                        ? 'Parent summary copied to the clipboard.'
+                        : 'Parent summary copy failed. Please try again.');
+                    });
+                  },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  }),
+                  title: __alloT('stem.typingpractice.copy_a_2_4_sentence_plain_language_sum', 'Copy a 2-4 sentence plain-language summary for a parent email')
+                }, __alloT('stem.typingpractice.parent_summary', '📧 Parent summary'))
+              )
+            ) : null
+              );
+            }) : null,
+
+            h('h4', { style: groupStyle }, __alloT('stem.typingpractice.progress_overall', 'All practice')),
+            progressPanel('keys', __alloT('stem.typingpractice.progress_keys', 'Lessons and key practice'),
+              __alloT('stem.typingpractice.progress_keys_hint', 'Check your levels and practice keys you find tricky.'), function() {
+              return h('div', { style: { padding: '6px clamp(6px, 2vw, 14px) 12px' } },
             // Per-key error heatmap + finger-group breakdown + coaching
             (function() {
               var agg = state.aggregateErrors || {};
@@ -21055,7 +22110,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var masteredCount = az.filter(function(item) { return item.confidence === 'mastered'; }).length;
               return h('section', {
                 'data-tp-az-mastery': 'true',
-                'aria-label': 'A to Z key mastery board',
+                'aria-label': __alloTPT('stem.typingpractice.a11y_az_mastery_board', 'A to Z key mastery board'),
                 style: {
                   marginBottom: '24px', padding: '16px', background: palette.surface,
                   border: '1px solid ' + palette.border, borderRadius: '12px'
@@ -21073,24 +22128,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       : item.confidence === 'needs-focus' ? palette.warn
                       : palette.border;
                     return h('button', {
-                      key: 'az-' + item.key,
-                      type: 'button',
-                      onClick: function() {
-                        var targetWords = typingPracticeGenerateLessonText({
-                          allowedKeys: 'abcdefghijklmnopqrstuvwxyz'.split(''),
-                          focusKeys: [item.key],
-                          seed: 'az|' + item.key + '|' + Date.now(),
-                          length: 'standard',
-                          punctuation: false
-                        });
-                        var entry = { id: 'cd-az-' + item.key + '-' + Date.now(), text: targetWords, label: 'Key focus: ' + item.key.toUpperCase(), savedAt: new Date().toISOString() };
-                        var nextLib = [entry].concat((state.customDrillLibrary || []).filter(function(x) { return x && x.label !== entry.label; })).slice(0, 5);
-                        updMulti({ customDrillLibrary: nextLib, activeCustomDrillId: entry.id });
-                        startDrill('custom');
-                      },
+                      key: 'az-' + item.key, type: 'button', 'data-tp-practice-key': item.key,
+                      'aria-label': __alloT('stem.typingpractice.review_one', 'Practice {key}').replace('{key}', item.key.toUpperCase()) +
+                        (item.attempts ? ' · ' + item.accuracyPct + '% ' + __alloT('stem.typingpractice.score_accuracy', 'accuracy') : ''),
+                      onClick: function() { startDrill('focus-errors', { focusKey: item.key }); },
                       title: item.attempts > 0
-                        ? (item.key.toUpperCase() + ': ' + item.accuracyPct + '% acc' + (item.wpm ? (' · ~' + item.wpm + ' WPM') : '') + ' (' + item.attempts + ' tries) — click to practice')
-                        : (item.key.toUpperCase() + ': not measured yet — click to practice'),
+                        ? __alloTPT('stem.typingpractice.a11y_az_key_measured_title', '{key}: {acc}% acc{wpm} ({tries} tries) — click to practice').replace('{key}', function() { return item.key.toUpperCase(); }).replace('{acc}', function() { return String(item.accuracyPct); }).replace('{wpm}', function() { return item.wpm ? __alloTPT('stem.typingpractice.a11y_az_key_wpm_part', ' · ~{wpm} WPM').replace('{wpm}', function() { return String(item.wpm); }) : ''; }).replace('{tries}', function() { return String(item.attempts); })
+                        : __alloTPT('stem.typingpractice.a11y_az_key_unmeasured_title', '{key}: not measured yet — click to practice').replace('{key}', function() { return item.key.toUpperCase(); }),
                       style: {
                         padding: '6px 4px', borderRadius: '8px', background: palette.bg,
                         border: '1.5px solid ' + borderCol, color: palette.text,
@@ -21099,7 +22143,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       }
                     },
                       h('span', { style: { fontSize: '14px', fontWeight: 800, fontFamily: 'ui-monospace, monospace' } }, item.key.toUpperCase()),
-                      h('span', { style: { fontSize: '10px', color: item.confidence === 'unseen' ? palette.textMute : borderCol, fontVariantNumeric: 'tabular-nums' } },
+                      h('span', { style: { fontSize: '12px', color: item.confidence === 'unseen' ? palette.textMute : borderCol, fontVariantNumeric: 'tabular-nums' } },
                         item.wpm ? (item.wpm + 'w') : (item.attempts > 0 ? (item.accuracyPct + '%') : '—'))
                     );
                   })
@@ -21107,17 +22151,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               );
             })() : null,
 
-            // 8-Finger Mastery, Left/Right Hand Balance & K-12 Proficiency Rubric (EdClub / Typing.com parity)
+            // Finger and hand patterns use the active keyboard layout.
             allSessions.length > 0 ? (function() {
               var fm = typingPracticeFingerMastery(state.keyStats, state.keyboardLayout || 'qwerty-us');
-              var compSess = typingPracticeComparableSessions(allSessions);
-              var bestW = compSess.reduce(function(m, s) { return Math.max(m, Math.round(Number(s.wpm) || 0)); }, 0);
-              var avgA = compSess.length ? Math.round(compSess.reduce(function(sum, s) { return sum + (Number(s.accuracy) || 0); }, 0) / compSess.length) : 0;
-              var prof = typingPracticeGradeProficiency(bestW, avgA, state.probeBand || hostGradeBand || '4-5');
-              var profCol = prof.tier === 'Exceeding' || prof.tier === 'Proficient' ? palette.success : (prof.tier === 'Approaching' ? palette.warn : palette.accent);
               return h('section', {
                 'data-tp-finger-mastery': 'true',
-                'aria-label': '8-Finger Mastery and K-12 Proficiency Rubric',
+                'aria-label': __alloTPT('stem.typingpractice.key_groups', 'Keys by keyboard layout'),
                 style: {
                   marginBottom: '24px',
                   padding: '16px',
@@ -21129,37 +22168,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' } },
                   h('div', null,
                     h('div', { style: { fontSize: '0.75rem', color: palette.text, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } },
-                      '🖐️ 8-Finger Mastery & Hand Balance'),
-                    h('div', { style: { fontSize: '12px', color: palette.textMute, marginTop: '2px' } }, fm.balanceNote)
+                      __alloT('stem.typingpractice.key_groups', 'Keys by keyboard layout')),
+                    h('div', { style: { fontSize: '12px', color: palette.textMute, marginTop: '2px' } }, fm.balanceNote),
+                    h('div', { style: { fontSize: '12px', color: palette.textMute, marginTop: '3px' } },
+                      __alloT('stem.typingpractice.layout_note', 'Key groups follow your layout. The keyboard cannot tell which finger you used.'))
                   ),
                   h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
-                    h('span', {
-                      'data-tp-proficiency-badge': prof.tier,
-                      style: {
-                        padding: '4px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 700,
-                        border: '1.5px solid ' + profCol, color: profCol, background: palette.bg
-                      }
-                    }, prof.bandLabel + ': ' + prof.tier + ' (goal ' + prof.targetWpm + ' WPM / ' + prof.targetAcc + '%)'),
                     fm.weakestFinger ? h('button', {
-                      type: 'button',
-                      onClick: function() {
-                        var wf = fm.weakestFinger;
-                        var text = typingPracticeGenerateLessonText({
-                          layoutId: state.keyboardLayout || 'qwerty-us',
-                          language: state.drillLanguage || 'auto',
-                          allowedKeys: wf.keys.concat(['a', 's', 'd', 'f', 'j', 'k', 'l', 'e', 'i', 'o']),
-                          focusKeys: wf.keys,
-                          seed: 'finger|' + wf.code + '|' + Date.now(),
-                          length: 'standard',
-                          punctuation: false
-                        });
-                        var entry = { id: 'cd-fg-' + wf.code + '-' + Date.now(), text: text, label: 'Finger focus: ' + wf.label, savedAt: new Date().toISOString() };
-                        var nextLib = [entry].concat((state.customDrillLibrary || []).filter(function(x) { return x && x.label !== entry.label; })).slice(0, 5);
-                        updMulti({ customDrillLibrary: nextLib, activeCustomDrillId: entry.id });
-                        startDrill('custom');
-                      },
-                      style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '12px', padding: '6px 12px', borderColor: palette.accent, color: palette.accent })
-                    }, '🎯 Practice weakest finger (' + fm.weakestFinger.short + ')') : null
+                      type: 'button', 'data-tp-practice-group': fm.weakestFinger.keys.join(''),
+                      onClick: function() { startDrill('focus-errors', { focusKey: fm.weakestFinger.keys.join('') }); },
+                      style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '13px', padding: '6px 12px', borderColor: palette.accent, color: palette.accent })
+                    }, __alloT('stem.typingpractice.review_one', 'Practice {key}').replace('{key}', fm.weakestFinger.keys.join(', ').toUpperCase())) : null
                   )
                 ),
                 h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '8px' } },
@@ -21180,10 +22199,486 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         h('div', { style: { width: pct + '%', height: '100%', background: col } })
                       ),
                       h('div', { style: { fontSize: '11px', color: palette.textMute, marginTop: '4px', fontVariantNumeric: 'tabular-nums' } },
-                        fg.avgMs ? (fg.avgMs + ' ms · ' + fg.attempts + 'k') : (fg.attempts ? (fg.attempts + ' keys') : 'Not yet measured'))
+                        fg.avgMs ? (fg.avgMs + ' ms · ' + fg.attempts + ' keys') : (fg.attempts ? (fg.attempts + ' keys') : 'Not yet measured'))
                     );
                   })
                 )
+              );
+            })() : null,
+
+            // Skill tree: tier progression visual
+            h('div', {
+              style: {
+                marginBottom: '24px',
+                padding: '16px',
+                background: palette.surface,
+                borderRadius: '12px',
+                border: '1px solid ' + palette.border
+              }
+            },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px', fontWeight: 700 } }, __alloT('stem.typingpractice.mastery_tree', 'Mastery tree')),
+              h('div', {
+                style: {
+                  display: 'flex',
+                  gap: '6px',
+                  flexWrap: 'wrap',
+                  alignItems: 'stretch'
+                }
+              },
+                TIER_ORDER.map(function(drillId, idx) {
+                  var drill = DRILLS[drillId];
+                  var cleared = state.masteryLevel > drill.tier;
+                  var current = state.masteryLevel === drill.tier;
+                  var locked  = state.masteryLevel < drill.tier && drill.locked;
+                  var pb = (state.personalBest || {})[drillId];
+                  var nodeColor = cleared ? palette.success : (current ? palette.accent : palette.border);
+                  var tm = state.theme || 'default';
+
+                  // Theme-flavored tier node styling. Same structural layout
+                  // (flex column: icon, name, status, best, goal) but the
+                  // decoration — border, shadow, shape, status-emoji — shifts
+                  // per theme. Cleared/current nodes get the brightest look
+                  // so the progression narrative reads at a glance.
+                  var nodeStyle = {
+                    flex: '1 1 110px',
+                    minWidth: '110px',
+                    padding: '12px',
+                    borderRadius: '10px',
+                    border: (locked ? '2px dashed ' : '2px solid ') + nodeColor,
+                    background: cleared || current ? palette.bg : 'transparent',
+                    opacity: 1,
+                    position: 'relative',
+                    transition: 'box-shadow 160ms ease'
+                  };
+                  var statusText = cleared ? '✓ cleared' : (current ? 'in progress' : (locked ? 'locked' : 'available'));
+
+                  if (tm === 'cyberpunk') {
+                    // Chip-like: sharp corners, neon glow when cleared
+                    nodeStyle.borderRadius = '2px';
+                    if (cleared) nodeStyle.boxShadow = '0 0 12px rgba(255,0,168,0.35), inset 0 0 8px rgba(255,0,168,0.15)';
+                    if (current) nodeStyle.boxShadow = '0 0 8px rgba(255,0,168,0.25)';
+                    statusText = cleared ? '[✓] COMPLETE'
+                               : current ? '[>] ACTIVE'
+                               : locked  ? '[x] LOCKED'
+                               :           '[ ] AVAILABLE';
+                  } else if (tm === 'steampunk') {
+                    // Double-border like a brass plate; inset highlight
+                    nodeStyle.boxShadow = cleared
+                      ? 'inset 0 1px 0 rgba(255,220,150,0.25), 0 2px 6px rgba(60,30,10,0.4)'
+                      : 'inset 0 1px 0 rgba(255,220,150,0.1)';
+                    nodeStyle.borderStyle = cleared ? 'double' : 'solid';
+                    nodeStyle.borderRadius = '6px';
+                    statusText = cleared ? '⚙ forged'
+                               : current ? '⚙ crafting'
+                               : locked  ? '🔒 sealed'
+                               :           '◯ ready';
+                  } else if (tm === 'kawaii') {
+                    // Very rounded like a sticker; soft pink glow
+                    nodeStyle.borderRadius = '18px';
+                    if (cleared) nodeStyle.boxShadow = '0 4px 12px rgba(232,90,138,0.25)';
+                    if (current) nodeStyle.boxShadow = '0 3px 8px rgba(232,90,138,0.18)';
+                    statusText = cleared ? '💕 done!'
+                               : current ? '🌸 working'
+                               : locked  ? '🔒 soon'
+                               :           '✨ open';
+                  } else if (tm === 'oceanic') {
+                    // Soft cyan glow — like deep-water bioluminescence
+                    nodeStyle.borderRadius = '10px';
+                    if (cleared) nodeStyle.boxShadow = '0 0 12px rgba(34,211,238,0.35), inset 0 0 8px rgba(34,211,238,0.12)';
+                    if (current) nodeStyle.boxShadow = '0 0 10px rgba(34,211,238,0.25)';
+                    statusText = cleared ? '🌊 cleared'
+                               : current ? '🌊 diving'
+                               : locked  ? '~ deep'
+                               :           '~ open';
+                  } else if (tm === 'neutral') {
+                    // Minimal — thin border, no shadow, square-ish
+                    nodeStyle.borderRadius = '4px';
+                    nodeStyle.border = '1px solid ' + nodeColor;
+                    statusText = cleared ? 'cleared'
+                               : current ? 'current'
+                               : locked  ? 'locked'
+                               :           'available';
+                  }
+
+                  return h('div', {
+                    key: 'tier-node-' + drillId,
+                    // tp-tier-current on the in-progress node gets a soft
+                    // theme-colored pulse so the eye lands on 'you are here'.
+                    className: current ? 'tp-tier-current' : undefined,
+                    style: nodeStyle
+                  },
+                    h('div', { style: { fontSize: '18px', marginBottom: '4px' } }, drill.icon),
+                    h('div', { style: { fontSize: '13px', fontWeight: 700, color: palette.text, marginBottom: '2px' } }, drill.name),
+                    h('div', { style: { fontSize: '12px', color: palette.textMute } }, statusText),
+                    (current && drill.masteryWpm) ? (function() {
+                      var tierEval = typingPracticeEvaluateMastery((state.masteryChecks || {})[drillId] || []);
+                      return h('div', { style: { fontSize: '12px', color: palette.textDim, marginTop: '4px' } },
+                        String(__alloT('stem.typingpractice.mastery_tree_progress', 'Mastery check: {both} of {need} sessions'))
+                          .replace('{both}', Math.min(tierEval.bothCount, tierEval.required)).replace('{need}', tierEval.required));
+                    })() : null,
+                    pb ? h('div', {
+                      style: { fontSize: '12px', color: palette.textDim, marginTop: '4px', fontVariantNumeric: 'tabular-nums' }
+                    }, 'best: ' + pb.wpm + ' WPM · ' + pb.accuracy + '%') : null,
+                    (drill.masteryWpm && !cleared) ? h('div', {
+                      style: { fontSize: '12px', color: palette.textMute, marginTop: '4px' }
+                    }, 'goal: ' + drill.masteryWpm + ' WPM @ ' + drill.masteryAcc + '%') : null
+                  );
+                })
+              )
+            ),
+
+            // Accommodation badges
+            (state.accommodationBadges && state.accommodationBadges.length > 0) ? h('div', {
+              style: {
+                marginBottom: '24px',
+                padding: '16px',
+                background: palette.surface,
+                borderRadius: '12px',
+                border: '1px solid ' + palette.border
+              }
+            },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } }, __alloT('stem.typingpractice.accommodation_badges', 'Accommodation badges')),
+              h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
+                __alloT('stem.typingpractice.these_celebrate_trying_accommodations_', 'These celebrate trying accommodations — not hiding them. Using what helps is strength, not weakness.')),
+              h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                state.accommodationBadges.map(function(b) {
+                  var name = typeof b === 'string' ? (b.indexOf('preset-') === 0 ? presetTitle(b.slice(7)) : supportTitle(b.replace(/^tried-/, ''))) : '';
+                  if (!name) return null;
+                  return h('span', {
+                    key: 'badge-' + b,
+                    style: {
+                      fontSize: '0.75rem',
+                      padding: '4px 10px',
+                      borderRadius: '999px',
+                      background: palette.warn,
+                      color: palette.onAccent,
+                      fontWeight: 600
+                    }
+                  }, '🏅 ' + name);
+                })
+              )
+            ) : null
+              );
+            }),
+
+            progressPanel('checks', __alloT('stem.typingpractice.progress_checks', 'Goals and benchmark checks'),
+              __alloT('stem.typingpractice.progress_checks_hint', 'See which checks count toward your goal.'), function() {
+              return h('div', { style: { padding: '6px clamp(6px, 2vw, 14px) 12px' } },
+            // Benchmark checks: probe table, chart with trend and aim line,
+            // goal status. The only source for growth and goal decisions.
+            renderProbeProgress(),
+
+            // "How you've grown" — plain-language narrative of baseline-to-now
+            // deltas. Only surfaces after ≥10 sessions so the numbers are
+            // clinically stable. Built for students + parents skimming the
+            // page: translates the stat-strip numbers into sentences, names
+            // the absolute gain + its unit, and stays positive-framed without
+            // fabricating gains that aren't there. Header is theme-voiced;
+            // the clinical facts stay in plain language.
+            // Speed and accuracy bullets compare benchmark checks with the
+            // first check (median of the latest 3); practice volume bullets
+            // stay, labelled as practice.
+            (function() {
+              var narrBand = typingPracticeProbeBand(state, hostGradeBand);
+              var narrProbes = typingPracticeProbeSessions(allSessions, narrBand);
+              var narrBase = typingPracticeProbeBaseline(state, narrBand);
+              return (narrBase && narrProbes.length >= 3) || comparableSessions.length >= 10;
+            })() ? (function() {
+              var firstSessionDate = new Date(allSessions[0].date);
+              var lastSessionDate = new Date(allSessions[allSessions.length - 1].date);
+              var dayMs = 24 * 60 * 60 * 1000;
+              var daysSpan = Math.max(1, Math.round((lastSessionDate.getTime() - firstSessionDate.getTime()) / dayMs));
+
+              var narrBand = typingPracticeProbeBand(state, hostGradeBand);
+              var narrProbes = typingPracticeProbeSessions(allSessions, narrBand);
+              var narrBase = typingPracticeProbeBaseline(state, narrBand);
+              var probeGrowth = !!(narrBase && narrProbes.length >= 3);
+              var recentChecks = typingPracticeRecentChecks(narrProbes);
+              var baseNet = narrBase ? (narrBase.netWpm !== undefined && narrBase.netWpm !== null ? narrBase.netWpm : narrBase.wpm) : 0;
+              var recentWpm = probeGrowth ? recentChecks.netWpm : 0;
+              var recentAcc = probeGrowth ? recentChecks.accuracy : 0;
+              var wpmGain  = recentWpm - baseNet;
+              var accGain  = probeGrowth ? recentAcc - (narrBase.accuracy || 0) : 0;
+
+              var uniqueDays = {};
+              allSessions.forEach(function(s) { uniqueDays[typingPracticeSessionStamp(s.date)] = true; });
+              var practiceDays = Object.keys(uniqueDays).length;
+
+              var lifetime = state.lifetime || {};
+              var totalChars = lifetime.totalCharsTyped || 0;
+              var approxWords = Math.round(totalChars / 5); // typing convention: 5 chars ≈ 1 word
+
+              // Total practice time, approximated from session durations.
+              var totalSec = allSessions.reduce(function(m, s) { return m + (s.durationSec || 0); }, 0);
+              var totalMin = Math.round(totalSec / 60);
+
+              var bullets = [];
+              if (!probeGrowth) {
+                bullets.push({ icon: '📏', text: __alloT('stem.typingpractice.narrative_need_checks', 'Growth in speed and accuracy is measured with benchmark checks. After 3 checks, this card will show your growth.') });
+              } else if (wpmGain > 0) {
+                bullets.push({
+                  icon: wpmGain >= 5 ? '🚀' : '📈',
+                  text: 'On benchmark checks, your net WPM went from ' + baseNet + ' to ' + recentWpm + ' — a gain of ' + wpmGain + ' words per minute.'
+                });
+              } else if (wpmGain === 0) {
+                bullets.push({ icon: '📊', text: 'On benchmark checks, your net WPM is steady at ' + recentWpm + '. Consistency is its own win.' });
+              } else {
+                // Dip — reframe neutrally without shaming
+                bullets.push({ icon: '🌊', text: 'Your recent benchmark checks are near ' + recentWpm + ' net WPM. Dips are part of learning, especially if accommodations have changed.' });
+              }
+              if (probeGrowth && accGain >= 1) {
+                bullets.push({ icon: '🎯', text: 'Benchmark accuracy improved from ' + narrBase.accuracy + '% to ' + recentAcc + '% (+' + accGain + ' points).' });
+              } else if (probeGrowth && Math.abs(accGain) < 1) {
+                bullets.push({ icon: '✅', text: 'Benchmark accuracy holding near ' + recentAcc + '% — the muscle memory is stable.' });
+              }
+              bullets.push({
+                icon: '📅',
+                text: 'Practice: you\'ve shown up ' + practiceDays + ' different day' + (practiceDays === 1 ? '' : 's') + ' over ' + daysSpan + ' day' + (daysSpan === 1 ? '' : 's') + '.'
+              });
+              if (totalMin >= 5) {
+                bullets.push({
+                  icon: '⏱',
+                  text: 'About ' + totalMin + ' minute' + (totalMin === 1 ? '' : 's') + ' of focused typing in total' + (approxWords > 0 ? ' — roughly ' + approxWords.toLocaleString() + ' words practiced.' : '.')
+                });
+              }
+
+              var tm = state.theme || 'default';
+              var header;
+              if (tm === 'steampunk')      header = '⚙ The ledger since you began';
+              else if (tm === 'cyberpunk') header = '[DELTA REPORT :: BASELINE → NOW]';
+              else if (tm === 'kawaii')    header = '✨ How you\'ve grown 💕';
+              else if (tm === 'oceanic')   header = '🌊 Depth chart · baseline → now';
+              else if (tm === 'neutral')   header = 'Baseline → current summary';
+              else                         header = '🌱 How you\'ve grown';
+
+              return h('div', {
+                style: {
+                  marginBottom: '24px',
+                  padding: '16px 18px',
+                  background: palette.surface,
+                  borderRadius: '12px',
+                  border: '1px solid ' + palette.border,
+                  borderLeft: '3px solid ' + palette.success
+                }
+              },
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
+                  header),
+                h('ul', {
+                  style: {
+                    margin: 0,
+                    padding: 0,
+                    listStyle: 'none',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px'
+                  }
+                },
+                  bullets.map(function(b, i) {
+                    return h('li', {
+                      key: 'grew-' + i,
+                      style: {
+                        fontSize: '13px',
+                        color: palette.text,
+                        lineHeight: '1.5',
+                        display: 'flex',
+                        gap: '10px',
+                        alignItems: 'flex-start'
+                      }
+                    },
+                      h('span', { 'aria-hidden': 'true', style: { flexShrink: 0, fontSize: '14px', lineHeight: '1.3' } }, b.icon),
+                      h('span', null, b.text)
+                    );
+                  })
+                )
+              );
+            })() : null,
+
+            // IEP goal history. Shape and text supplement color so goal
+            // status remains understandable with color-vision differences,
+            // forced colors, and nonvisual browsing.
+            // Benchmark checks only; "met" is recomputed from the current goal
+            // and shown as net WPM.
+            (state.iepGoal && state.iepGoal.targetWpm && typingPracticeProbeSessions(allSessions, typingPracticeProbeBand(state, hostGradeBand)).length > 0) ? (function() {
+              var hitGoal = typingPracticeNormalizeIepGoal(state.iepGoal);
+              var recent = typingPracticeProbeSessions(allSessions, typingPracticeProbeBand(state, hostGradeBand)).slice(-20).map(function(s) {
+                return Object.assign({}, s, { goalMet: typingPracticeProbeMeetsGoal(s, hitGoal), wpm: typingPracticeProbeNet(s) });
+              });
+              var metCount = recent.filter(function(s) { return s.goalMet; }).length;
+              var rate = Math.round((metCount / recent.length) * 100);
+              return h('section', {
+                'aria-labelledby': 'tp-iep-hit-rate-title',
+                style: {
+                  marginBottom: '24px',
+                  padding: '16px',
+                  background: palette.surface,
+                  borderRadius: '12px',
+                  border: '1px solid ' + palette.border
+                }
+              },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' } },
+                  h('h3', {
+                    id: 'tp-iep-hit-rate-title',
+                    style: { margin: 0, fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }
+                  }, 'IEP goal hit rate - last ' + recent.length + ' benchmark checks'),
+                  h('p', {
+                    style: { margin: 0, fontSize: '14px', color: palette.text, fontVariantNumeric: 'tabular-nums' }
+                  },
+                    h('span', { className: 'tp-sr-only' }, metCount + ' of ' + recent.length + ' benchmark checks met the goal, ' + rate + ' percent'),
+                    h('span', { 'aria-hidden': 'true' },
+                      h('strong', { style: { color: rate >= 60 ? palette.success : (rate >= 30 ? palette.warn : palette.textDim) } },
+                        metCount + '/' + recent.length),
+                      ' - ',
+                      h('strong', { style: { color: rate >= 60 ? palette.success : (rate >= 30 ? palette.warn : palette.textDim) } },
+                        rate + '%')
+                    )
+                  )
+                ),
+                h('p', {
+                  id: 'tp-iep-hit-rate-help',
+                  style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' }
+                }, 'Target: ' + state.iepGoal.targetWpm + ' net WPM' + (state.iepGoal.targetAccuracy ? ' at ' + state.iepGoal.targetAccuracy + ' percent accuracy' : '') + ' on benchmark checks. Circle = met; square = not met. Oldest is on the left.'),
+                h('div', {
+                  'aria-hidden': 'true',
+                  className: 'tp-goal-hit-plot',
+                  style: { display: 'flex', gap: '5px', flexWrap: 'wrap' }
+                },
+                  recent.map(function(s, i) {
+                    return h('span', {
+                      key: 'ghr-' + i,
+                      className: 'tp-goal-hit-dot ' + (s.goalMet ? 'tp-goal-hit-dot-met' : 'tp-goal-hit-dot-not-met'),
+                      title: (s.goalMet ? __alloT('stem.typingpractice.a11y_session_goal_met', '{date}: {wpm} WPM / {acc}% - met') : __alloT('stem.typingpractice.a11y_session_goal_not_met', '{date}: {wpm} WPM / {acc}% - not met')).replace('{date}', typingPracticeSessionStamp(s.date)).replace('{wpm}', s.wpm).replace('{acc}', s.accuracy),
+                      style: {
+                        width: '16px',
+                        height: '16px',
+                        borderRadius: s.goalMet ? '50%' : '2px',
+                        background: s.goalMet ? palette.success : 'transparent',
+                        border: '2px solid ' + (s.goalMet ? palette.success : palette.textMute),
+                        boxSizing: 'border-box'
+                      }
+                    });
+                  })
+                ),
+                h('details', { style: { marginTop: '10px' } },
+                  h('summary', {
+                    style: { minHeight: '44px', display: 'flex', alignItems: 'center', color: palette.accent, fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
+                  }, 'View goal session details'),
+                  h('div', { className: 'tp-table-scroll', style: { marginTop: '4px' } },
+                    h('table', {
+                      style: { width: '100%', minWidth: '520px', borderCollapse: 'collapse', color: palette.textDim, fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums' }
+                    },
+                      h('caption', { className: 'tp-sr-only' }, 'IEP goal results for the last ' + recent.length + ' benchmark checks'),
+                      h('thead', null,
+                        h('tr', null,
+                          ['Check', 'Date', 'Drill', 'Net WPM', 'Accuracy', 'Goal result'].map(function(label) {
+                            return h('th', {
+                              key: 'goal-head-' + label,
+                              scope: 'col',
+                              style: { padding: '7px 8px', textAlign: label === 'Net WPM' || label === 'Accuracy' ? 'right' : 'left', borderBottom: '1px solid ' + palette.border, color: palette.text, whiteSpace: 'nowrap' }
+                            }, label);
+                          })
+                        )
+                      ),
+                      h('tbody', null,
+                        recent.map(function(s, i) {
+                          return h('tr', { key: 'goal-row-' + i },
+                            h('th', { scope: 'row', style: { padding: '7px 8px', textAlign: 'left', borderBottom: '1px solid ' + palette.border, color: palette.text } }, i + 1),
+                            h('td', { style: { padding: '7px 8px', borderBottom: '1px solid ' + palette.border, whiteSpace: 'nowrap' } }, typingPracticeSessionStamp(s.date)),
+                            h('td', { style: { padding: '7px 8px', borderBottom: '1px solid ' + palette.border } }, s.drillName),
+                            h('td', { style: { padding: '7px 8px', textAlign: 'right', borderBottom: '1px solid ' + palette.border } }, s.wpm),
+                            h('td', { style: { padding: '7px 8px', textAlign: 'right', borderBottom: '1px solid ' + palette.border } }, s.accuracy + '%'),
+                            h('td', { style: { padding: '7px 8px', borderBottom: '1px solid ' + palette.border, fontWeight: 700, color: s.goalMet ? palette.success : palette.textDim } }, s.goalMet ? 'Met' : 'Not met')
+                          );
+                        })
+                      )
+                    )
+                  )
+                )
+              );
+            })() : null
+              );
+            }),
+
+            latest ? progressPanel('calendar', __alloT('stem.typingpractice.progress_calendar', 'Practice calendar'),
+              __alloT('stem.typingpractice.progress_calendar_hint', 'View this week and the past 30 days.'), function() {
+              return h('div', { style: { padding: '6px clamp(6px, 2vw, 14px) 12px' } },
+            // Practice snapshot (ALL-TIME, not filter-affected). Labelled as
+            // practice; the growth baseline is the first benchmark check.
+            state.baseline ? (function() {
+              // Week-over-week trend: compare this-7-days avg to prior-7-days avg
+              var now = Date.now();
+              var d7 = 7 * 24 * 60 * 60 * 1000;
+              var thisWk = comparableSessions.filter(function(s) { return now - new Date(s.date).getTime() < d7; });
+              var prevWk = comparableSessions.filter(function(s) {
+                var age = now - new Date(s.date).getTime();
+                return age >= d7 && age < 2 * d7;
+              });
+              var avg = function(arr, k) {
+                if (!arr || arr.length === 0) return null;
+                return arr.reduce(function(a, s) { return a + (s[k] || 0); }, 0) / arr.length;
+              };
+              var wpmNow = avg(thisWk, 'wpm');
+              var wpmPrev = avg(prevWk, 'wpm');
+              var accNow = avg(thisWk, 'accuracy');
+              var accPrev = avg(prevWk, 'accuracy');
+              var wpmDelta = (wpmNow !== null && wpmPrev !== null) ? Math.round(wpmNow - wpmPrev) : null;
+              var accDelta = (accNow !== null && accPrev !== null) ? Math.round(accNow - accPrev) : null;
+
+              var renderDelta = function(delta, unit) {
+                if (delta === null) return h('span', { style: { fontSize: '12px', color: palette.textMute, fontStyle: 'italic', marginLeft: '6px' } }, __alloT('stem.typingpractice.no_prior_week', 'no prior week'));
+                var arrow = delta > 1 ? '↑' : (delta < -1 ? '↓' : '→');
+                var color = delta > 1 ? palette.success : (delta < -1 ? palette.warn : palette.textMute);
+                var sign = delta > 0 ? '+' : '';
+                return h('span', {
+                  style: { fontSize: '12px', color: color, fontWeight: 700, marginLeft: '6px', fontVariantNumeric: 'tabular-nums' },
+                  title: __alloT('stem.typingpractice.vs_prior_7_days', 'vs prior 7 days')
+                }, arrow + ' ' + sign + delta + unit);
+              };
+
+              return h('div', {
+                style: {
+                  marginBottom: '24px',
+                  padding: '16px',
+                  background: palette.surface,
+                  borderRadius: '12px',
+                  border: '1px solid ' + palette.border
+                }
+              },
+                h('div', { style: { fontSize: '12px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px', fontWeight: 700 } }, __alloT('stem.typingpractice.practice_sessions_all_time', 'Practice sessions · all drills · all-time')),
+                h('dl', {
+                  'aria-label': __alloTPT('stem.typingpractice.a11y_baseline_and_current_metrics', 'Baseline and current metrics'),
+                  style: { display: 'flex', gap: '12px', flexWrap: 'wrap', margin: 0, marginBottom: thisWk.length > 0 ? '12px' : 0 }
+                },
+                  renderMetric(__alloT('stem.typingpractice.first_practice_wpm', 'First practice WPM (not a benchmark)'), state.baseline.wpm, palette, state.theme),
+                  renderMetric(__alloT('stem.typingpractice.practice_best_wpm', 'Best practice WPM'), getBestWpm(state), palette, state.theme),
+                  renderMetric(__alloT('stem.typingpractice.practice_recent_avg', 'Recent practice avg'), getRecentAvg(comparableSessions, 'wpm'), palette, state.theme),
+                  renderMetric(__alloT('stem.typingpractice.practice_recent_acc', 'Recent practice acc'), getRecentAvg(comparableSessions, 'accuracy') + '%', palette, state.theme)
+                ),
+                // Week-over-week trend strip — only renders when there's
+                // this-week activity to compare against.
+                thisWk.length > 0 ? h('div', {
+                  style: {
+                    fontSize: '0.75rem',
+                    color: palette.textDim,
+                    paddingTop: '12px',
+                    borderTop: '1px solid ' + palette.border,
+                    display: 'flex',
+                    gap: '16px',
+                    flexWrap: 'wrap',
+                    alignItems: 'center'
+                  }
+                },
+                  h('span', { style: { color: palette.textMute, textTransform: 'uppercase', fontSize: '12px', letterSpacing: '0.06em', fontWeight: 700 } }, __alloT('stem.typingpractice.week_vs_prior_week', 'Week vs prior week')),
+                  h('span', null,
+                    'WPM ', h('strong', { style: { color: palette.text, fontVariantNumeric: 'tabular-nums' } }, Math.round(wpmNow)),
+                    renderDelta(wpmDelta, ' WPM')
+                  ),
+                  h('span', null,
+                    __alloT('stem.typingpractice.accuracy', 'Accuracy '), h('strong', { style: { color: palette.text, fontVariantNumeric: 'tabular-nums' } }, Math.round(accNow) + '%'),
+                    renderDelta(accDelta, '%')
+                  ),
+                  h('span', { style: { color: palette.textMute, fontSize: '12px' } },
+                    thisWk.length + ' this week · ' + prevWk.length + ' last week')
+                ) : null
               );
             })() : null,
 
@@ -21204,591 +22699,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               renderPracticeCalendar(allSessions, palette)
             ) : null,
 
-            // Scrollable drill history — every filtered session, newest first.
-            // Shows drill name, WPM/acc, duration, reflection emoji, and the
-            // first ~60 chars of any note. Clinical audit trail in one place.
-            sessions.length > 0 ? (function() {
-              // Apply note-query filter on top of the main filter set.
-              var q = (noteQuery || '').trim().toLowerCase();
-              var historySessions = q
-                ? sessions.filter(function(s) {
-                    return (s.note || '').toLowerCase().indexOf(q) !== -1;
-                  })
-                : sessions;
-              var historyResultText = typingPracticeHistoryResultText(
-                historySessions.length,
-                q,
-                filterActive
+            assistedSessionCount > 0 ? h('div', {
+              role: 'note',
+              style: { margin: '0 0 20px', padding: '10px 12px', border: '1px solid ' + palette.warn, borderRadius: '8px', color: palette.textDim, fontSize: '12px', lineHeight: '1.5' }
+            }, __alloT('stem.typingpractice.progress_excluded', '{count} saved for practice only. These sessions stay in your history and do not affect speed comparisons.').replace('{count}', assistedSessionCount)) : null,
+            metricOnlySessionCount > 0 ? h('div', {
+              role: 'note',
+              style: { margin: '0 0 20px', padding: '10px 12px', border: '1px solid ' + palette.accent, borderRadius: '8px', color: palette.textDim, fontSize: '12px', lineHeight: '1.5' }
+            }, metricOnlySessionCount + ' character-rate session' + (metricOnlySessionCount === 1 ? ' is' : 's are') + ' shown with CPM and excluded from WPM comparisons.') : null
               );
-              var clearHistoryNoteSearch = function() {
-                setNoteQuery('');
-                setTimeout(function() {
-                  var search = document.getElementById('tp-history-search');
-                  if (search && search.focus) search.focus();
-                }, 0);
-              };
-              return h('div', {
-                style: {
-                  marginBottom: '24px',
-                  padding: '16px',
-                  background: palette.surface,
-                  borderRadius: '12px',
-                  border: '1px solid ' + palette.border
-                }
-              },
-              h('div', {
-                className: 'tp-history-toolbar',
-                style: {
-                  display: 'flex',
-                  gap: '10px',
-                  alignItems: 'center',
-                  marginBottom: '10px',
-                  flexWrap: 'wrap'
-                }
-              },
-                h('div', { style: { flex: '1 1 180px', minWidth: 0 } },
-                  h('h4', {
-                    id: 'tp-history-title',
-                    style: {
-                      margin: 0,
-                      fontSize: '0.75rem',
-                      color: palette.textMute,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
-                      fontWeight: 700
-                    }
-                  }, 'Drill history'),
-                  h('span', {
-                    id: 'tp-history-count',
-                    style: { display: 'block', marginTop: '3px', fontSize: '12px', color: palette.textMute }
-                  }, historyResultText),
-                  h(TypingPracticeDebouncedStatus, {
-                    react: React,
-                    id: 'tp-history-results-announcer',
-                    message: historyResultText,
-                    delay: 400
-                  })
-                ),
-                h('div', { className: 'tp-history-search-controls' },
-                  h('input', {
-                    id: 'tp-history-search',
-                    type: 'search',
-                    'aria-label': __alloTPT('stem.typingpractice.a11y_search_drill_history_notes', 'Search drill history notes'),
-                    'aria-controls': 'tp-history-list',
-                    'aria-describedby': 'tp-history-count',
-                    value: noteQuery,
-                    onChange: function(e) { setNoteQuery(e.target.value); },
-                    onKeyDown: function(e) {
-                      if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-                      if (e.key === 'Escape' && noteQuery) {
-                        e.preventDefault();
-                        clearHistoryNoteSearch();
-                      }
-                    },
-                    placeholder: __alloT('stem.typingpractice.search_notes', 'Search notes…'),
-                    style: {
-                      minHeight: '44px',
-                      padding: '8px 10px',
-                      borderRadius: '6px',
-                      background: palette.bg,
-                      border: '1px solid ' + palette.border,
-                      color: palette.text,
-                      fontSize: '0.75rem',
-                      fontFamily: fontFamily,
-                      flex: '1 1 180px'
-                    }
-                  }),
-                  q ? h('button', {
-                    type: 'button',
-                    onClick: clearHistoryNoteSearch,
-                    'aria-label': __alloTPT('stem.typingpractice.a11y_clear_history_note_search', 'Clear history note search'),
-                    style: Object.assign({}, secondaryBtnStyle(palette), {
-                      minHeight: '44px',
-                      padding: '8px 12px',
-                      fontSize: '0.75rem',
-                      flex: '0 0 auto'
-                    })
-                  }, 'Clear') : null
-                )
-              ),
-              h('div', {
-                id: 'tp-history-list',
-                role: 'list',
-                tabIndex: 0,
-                'aria-labelledby': 'tp-history-title',
-                'aria-describedby': 'tp-history-count',
-                style: {
-                  maxHeight: '320px',
-                  overflowY: 'auto',
-                  border: '1px solid ' + palette.border,
-                  borderRadius: '8px',
-                  background: palette.bg
-                }
-              },
-                historySessions.length === 0 ? h('div', {
-                  role: 'listitem',
-                  'aria-labelledby': 'tp-history-empty-title',
-                  style: {
-                    padding: '16px',
-                    color: palette.textDim,
-                    lineHeight: '1.5'
-                  }
-                },
-                  h('strong', { id: 'tp-history-empty-title', style: { color: palette.text } },
-                    'No note matches'),
-                  h('p', { style: { margin: '4px 0 10px', fontSize: '0.75rem' } },
-                    'Try another phrase or clear the note search. Progress filters remain unchanged.'),
-                  h('button', {
-                    type: 'button',
-                    onClick: clearHistoryNoteSearch,
-                    style: Object.assign({}, secondaryBtnStyle(palette), {
-                      minHeight: '44px',
-                      fontSize: '0.75rem'
-                    })
-                  }, 'Clear note search')
-                ) : historySessions.slice().reverse().map(function(s, idx) {
-                  var reflectionEmoji = s.reflection === 'hard' ? '💪'
-                                      : s.reflection === 'just-right' ? '😌'
-                                      : s.reflection === 'too-easy' ? '🌱'
-                                      : '';
-                  var badges = [];
-                  if (s.tag === 'baseline')       badges.push('📍 baseline tag');
-                  if (s.tag === 'progress-check') badges.push('📈 progress');
-                  if (s.tag === 'assessment')     badges.push('📊 assessment');
-                  if (s.tag === 'practice')       badges.push('✏️ practice');
-                  if (s.isBaseline) badges.push('📍 baseline');
-                  if (s.goalMet) badges.push(s.firstGoalMet ? '🎯 1st goal met' : '🎯 goal met');
-                  if (s.isNewBest) badges.push('⭐ PB');
-                  if (s.masteryAdvanced) badges.push('🌟 tier ↑');
-                  if (s.measurementComparable === false) badges.push('assisted - not comparable');
-                  else if (s.metricComparable === false) badges.push('CPM - not WPM comparable');
-                  return h('div', {
-                    key: 'hist-' + s.date,
-                    role: 'listitem',
-                    className: 'tp-history-item',
-                    style: {
-                      padding: '10px 12px',
-                      borderBottom: idx === historySessions.length - 1 ? 'none' : '1px solid ' + palette.border,
-                      display: 'flex',
-                      gap: '10px',
-                      alignItems: 'flex-start',
-                      fontSize: '12px'
-                    }
-                  },
-                    // Left: drill + date
-                    h('div', { className: 'tp-history-primary', style: { flex: '0 0 140px', color: palette.textDim } },
-                      h('div', { style: { fontWeight: 600, color: palette.text, lineHeight: '1.4' } },
-                        (DRILLS[s.drillId] ? DRILLS[s.drillId].icon + ' ' : '') + (s.drillName || s.drillId)),
-                      h('div', { style: { fontSize: '12px', color: palette.textMute } },
-                        new Date(s.date).toLocaleDateString() + ' · ' + new Date(s.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))
-                    ),
-                    // Middle: metrics
-                    h('div', {
-                      className: 'tp-history-metrics',
-                      style: {
-                        flex: '0 0 130px',
-                        fontVariantNumeric: 'tabular-nums',
-                        color: palette.textDim
-                      }
-                    },
-                      h('div', null,
-                        h('span', { style: { fontWeight: 700, color: palette.text } }, typingPracticeMetricDisplay(s).value + ' ' + typingPracticeMetricDisplay(s).unit),
-                        ' · ', s.accuracy + '%'
-                      ),
-                      h('div', { style: { fontSize: '12px', color: palette.textMute } },
-                        formatDuration(s.durationSec) +
-                        (s.pausedSec ? ' · paused ' + formatDuration(s.pausedSec) : '') +
-                        (s.errors ? ' · ' + s.errors + ' err' : '')
-                      )
-                    ),
-                    // Right: badges + reflection + note preview
-                    h('div', { style: { flex: 1, minWidth: 0, overflowWrap: 'anywhere', color: palette.textDim, lineHeight: '1.5' } },
-                      badges.length > 0 ? h('div', { style: { fontSize: '12px', color: palette.success, marginBottom: '2px' } }, badges.join(' · ')) : null,
-                      reflectionEmoji ? h('span', { style: { marginRight: '4px' }, title: __alloT('stem.typingpractice.a11y_felt_reflection', 'felt: {reflection}').replace('{reflection}', s.reflection) }, reflectionEmoji) : null,
-                      s.note ? h('span', { style: { fontStyle: 'italic', color: palette.textMute } },
-                        '"' + (s.note.length > 70 ? s.note.slice(0, 70) + '…' : s.note) + '"') : null,
-                      (!badges.length && !reflectionEmoji && !s.note) ? h('span', { style: { color: palette.textMute, fontStyle: 'italic' } }, '—') : null
-                    )
-                  );
-                })
-              )
-              );
-            })() : null,
+            }) : null,
 
-            // Per-drill error breakdown — splits the global heatmap by drill
-            // so clinicians see which keys miss on which drill specifically.
-            // Only shows drills with ≥3 sessions (avoids single-session noise).
-            (function() {
-              var perDrill = computePerDrillErrors(allSessions);
-              var drillIds = Object.keys(perDrill).sort(function(a, b) {
-                return perDrill[b].total - perDrill[a].total;
-              });
-              if (drillIds.length < 2) return null; // skip if only 1 drill has data
-              return h('div', {
-                style: {
-                  marginBottom: '24px',
-                  padding: '16px',
-                  background: palette.surface,
-                  borderRadius: '12px',
-                  border: '1px solid ' + palette.border
-                }
-              },
-                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
-                  __alloT('stem.typingpractice.top_error_keys_by_drill_all_time', 'Top error keys by drill · all-time')),
-                h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
-                  __alloT('stem.typingpractice.different_drills_surface_different_wea', 'Different drills surface different weaknesses. Use this to pick drills that target specific problem keys.')),
-                h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
-                  drillIds.map(function(drillId) {
-                    var drill = DRILLS[drillId];
-                    var rec = perDrill[drillId];
-                    var topKeys = Object.keys(rec.chars)
-                      .filter(function(k) { return rec.chars[k] > 0; })
-                      .sort(function(a, b) { return rec.chars[b] - rec.chars[a]; })
-                      .slice(0, 5);
-                    return h('div', {
-                      key: 'pderr-' + drillId,
-                      style: {
-                        padding: '10px 12px',
-                        background: palette.bg,
-                        border: '1px solid ' + palette.border,
-                        borderRadius: '8px',
-                        display: 'flex',
-                        gap: '12px',
-                        alignItems: 'center',
-                        flexWrap: 'wrap'
-                      }
-                    },
-                      h('div', { style: { fontSize: '12px', fontWeight: 600, color: palette.text, flex: '0 0 160px' } },
-                        (drill ? drill.icon + '  ' + drill.name : drillId) + ' ',
-                        h('span', { style: { fontSize: '12px', color: palette.textMute, fontWeight: 400 } },
-                          '· ' + rec.sessionCount + 'x · ' + rec.total + ' errors')
-                      ),
-                      h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
-                        topKeys.map(function(k) {
-                          return h('span', {
-                            key: 'pdk-' + drillId + '-' + k,
-                            style: {
-                              padding: '3px 7px',
-                              borderRadius: '4px',
-                              background: palette.surface,
-                              border: '1px solid ' + palette.border,
-                              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                              fontSize: '0.75rem',
-                              color: palette.text
-                            }
-                          },
-                            h('strong', { style: { textTransform: 'uppercase' } }, k),
-                            h('span', { style: { color: palette.textMute, marginLeft: '4px', fontSize: '12px' } },
-                              rec.chars[k])
-                          );
-                        })
-                      )
-                    );
-                  })
-                )
-              );
-            })(),
-
-            // Accommodation badges
-            (state.accommodationBadges && state.accommodationBadges.length > 0) ? h('div', {
-              style: {
-                marginBottom: '24px',
-                padding: '16px',
-                background: palette.surface,
-                borderRadius: '12px',
-                border: '1px solid ' + palette.border
-              }
-            },
-              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } }, __alloT('stem.typingpractice.accommodation_badges', 'Accommodation badges')),
-              h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
-                __alloT('stem.typingpractice.these_celebrate_trying_accommodations_', 'These celebrate trying accommodations — not hiding them. Using what helps is strength, not weakness.')),
-              h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-                state.accommodationBadges.map(function(b) {
-                  return h('span', {
-                    key: 'badge-' + b,
-                    style: {
-                      fontSize: '0.75rem',
-                      padding: '4px 10px',
-                      borderRadius: '999px',
-                      background: palette.warn,
-                      color: palette.onAccent,
-                      fontWeight: 600
-                    }
-                  }, '🏅 ' + b.replace('tried-', '').replace(/([A-Z])/g, ' $1').toLowerCase());
-                })
-              )
-            ) : null,
-
-            // ── Visual Accommodation Efficacy chart ──
-            // Surfaces what's already computed in the IEP report (computeAccommodationEfficacy)
-            // as paired bars so clinicians don't have to read the textarea to see the
-            // pattern. Each row: label · with-WPM bar vs without-WPM bar · delta callout.
-            // Skips rendering when the student hasn't tried any accommodation both ways
-            // (keeps the chart from showing as empty noise during the first weeks of use).
-            (function() {
-              var efficacy = computeAccommodationEfficacy(filteredComparableSessions);
-              if (!efficacy || efficacy.length === 0) return null;
-              // Common scale across rows so bar widths are comparable
-              var maxBarWpm = efficacy.reduce(function(m, row) {
-                return Math.max(m, row.avgWpmWith || 0, row.avgWpmWithout || 0);
-              }, 1);
-              var deltaColor = function(delta) {
-                if (delta >= 3) return palette.success;
-                if (delta <= -3) return palette.danger;
-                return palette.textMute;
-              };
-              var deltaInterp = function(delta) {
-                if (delta >= 5) return 'meaningful gain';
-                if (delta >= 2) return 'small gain';
-                if (delta <= -5) return 'meaningful loss';
-                if (delta <= -2) return 'small loss';
-                return 'no clear effect';
-              };
-              return h('div', {
-                style: {
-                  marginBottom: '24px',
-                  padding: '16px',
-                  background: palette.surface,
-                  borderRadius: '12px',
-                  border: '1px solid ' + palette.border
-                },
-                role: 'region',
-                'aria-label': (efficacy.length === 1 ? __alloT('stem.typingpractice.a11y_acc_efficacy_one', 'Accommodation efficacy chart, {count} accommodation compared') : __alloT('stem.typingpractice.a11y_acc_efficacy_many', 'Accommodation efficacy chart, {count} accommodations compared')).replace('{count}', efficacy.length)
-              },
-                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px', fontWeight: 700 } }, __alloT('stem.typingpractice.accommodation_efficacy', 'Accommodation efficacy')),
-                h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' } },
-                  __alloT('stem.typingpractice.average_wpm_with_each_accommodation_on', 'Actual average WPM with each accommodation on vs off, using comparable sessions only. Pasted practice is excluded. Drill mix can still confound, so use the per-drill report breakdown for high-stakes decisions.')),
-                efficacy.map(function(row, idx) {
-                  var withBarPct = Math.min(100, Math.round((row.avgWpmWith / maxBarWpm) * 100));
-                  var withoutBarPct = Math.min(100, Math.round((row.avgWpmWithout / maxBarWpm) * 100));
-                  var dC = deltaColor(row.wpmDelta);
-                  return h('div', {
-                    key: 'eff-' + row.key,
-                    style: {
-                      marginBottom: idx === efficacy.length - 1 ? 0 : '14px',
-                      paddingBottom: idx === efficacy.length - 1 ? 0 : '12px',
-                      borderBottom: idx === efficacy.length - 1 ? 'none' : '1px solid ' + palette.border
-                    }
-                  },
-                    h('div', {
-                      style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '6px', flexWrap: 'wrap', gap: '6px' }
-                    },
-                      h('span', { style: { fontSize: '13px', fontWeight: 600, color: palette.text } }, row.label),
-                      h('span', { style: { fontSize: '0.75rem', color: palette.textMute } },
-                        row.sessionsWith + ' with / ' + row.sessionsWithout + ' without')
-                    ),
-                    // "With" bar
-                    h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' } },
-                      h('span', { style: { fontSize: '12px', color: palette.textDim, minWidth: '60px', flexShrink: 0, textAlign: 'right' } }, __alloT('stem.typingpractice.with', 'With')),
-                      h('div', {
-                        style: { flex: 1, height: '14px', background: palette.bg, borderRadius: '4px', overflow: 'hidden', position: 'relative' },
-                        role: 'img',
-                        'aria-label': __alloT('stem.typingpractice.a11y_with_avg_wpm_aria', 'With {label}: average {wpm} WPM').replace('{label}', function () { return row.label; }).replace('{wpm}', row.avgWpmWith)
-                      },
-                        h('div', { style: { width: withBarPct + '%', height: '100%', background: palette.accent, transition: 'width 240ms ease', borderRadius: '4px' } })
-                      ),
-                      h('span', { style: { fontSize: '0.75rem', color: palette.text, width: '58px', fontFamily: 'ui-monospace, Menlo, Consolas, monospace' } },
-                        row.avgWpmWith + ' WPM')
-                    ),
-                    // "Without" bar uses the actual average from comparable sessions.
-                    h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-                      h('span', { style: { fontSize: '12px', color: palette.textDim, minWidth: '60px', flexShrink: 0, textAlign: 'right' } }, __alloT('stem.typingpractice.without', 'Without')),
-                      h('div', {
-                        style: { flex: 1, height: '14px', background: palette.bg, borderRadius: '4px', overflow: 'hidden' },
-                        role: 'img',
-                        'aria-label': __alloT('stem.typingpractice.a11y_without_avg_wpm_aria', 'Without {label}: average {wpm} WPM').replace('{label}', function () { return row.label; }).replace('{wpm}', row.avgWpmWithout)
-                      },
-                        h('div', { style: { width: withoutBarPct + '%', height: '100%', background: palette.textMute, opacity: 0.65, borderRadius: '4px' } })
-                      ),
-                      h('span', { style: { fontSize: '0.75rem', color: palette.text, width: '58px', fontFamily: 'ui-monospace, Menlo, Consolas, monospace' } }, row.avgWpmWithout + ' WPM')
-                    ),
-                    // Delta + interpretation line
-                    h('div', {
-                      style: { fontSize: '0.75rem', color: dC, marginTop: '6px', fontStyle: 'italic' }
-                    },
-                      'WPM difference ' + (row.wpmDelta >= 0 ? '+' : '') + row.wpmDelta +
-                      ' · accuracy ' + row.avgAccWith + '% with vs ' + row.avgAccWithout + '% without (' +
-                      (row.accDelta >= 0 ? '+' : '') + row.accDelta + ' points) · ' + deltaInterp(row.wpmDelta)
-                    )
-                  );
-                })
-              );
-            })(),
-
-            // IEP-style exportable block
-            sessions.length > 0 ? h('section', {
-              'aria-labelledby': 'tp-progress-report-title',
-              style: {
-                marginBottom: '24px',
-                padding: '16px',
-                background: palette.surface,
-                borderRadius: '12px',
-                border: '1px solid ' + palette.border
-              }
-            },
-              h('h3', { id: 'tp-progress-report-title', style: { margin: '0 0 10px', fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 } }, __alloT('stem.typingpractice.progress_report_iep_ready', 'Progress report (IEP-ready)')),
-              h('textarea', {
-                id: 'tp-generated-progress-report',
-                readOnly: true,
-                'aria-labelledby': 'tp-progress-report-title',
-                'aria-describedby': 'tp-progress-report-help',
-                value: buildIEPReport(state, filterOpts),
-                style: {
-                  width: '100%',
-                  minHeight: '180px',
-                  background: palette.bg,
-                  color: palette.textDim,
-                  border: '1px solid ' + palette.border,
-                  borderRadius: '8px',
-                  padding: '12px',
-                  fontSize: '12px',
-                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                  lineHeight: '1.5',
-                  resize: 'vertical',
-                  boxSizing: 'border-box'
-                },
-                onFocus: function(e) { e.target.select(); }
-              }),
-              h('div', {
-                id: 'tp-progress-report-help',
-                style: {
-                  fontSize: '12px',
-                  color: palette.textMute,
-                  marginTop: '8px',
-                  fontStyle: 'italic',
-                  lineHeight: '1.5'
-                }
-              }, 'Focus the report text to select it all, or use one of the actions below.'),
-
-              // Report actions: copy + download CSV
-              h('div', {
-                role: 'group',
-                'aria-label': __alloTPT('stem.typingpractice.a11y_progress_report_actions', 'Progress report actions'),
-                style: { display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }
-              },
-                h('button', {
-                  type: 'button',
-                  onClick: function() {
-                    var report = buildIEPReport(state, filterOpts);
-                    copyTextToClipboard(report, addToast).then(function(copied) {
-                      setAnnounceText(copied
-                        ? 'Progress report copied to the clipboard.'
-                        : 'Progress report copy failed. Select the report text and copy it manually.');
-                    });
-                  },
-                  style: Object.assign({}, primaryBtnStyle(palette), {
-                    fontSize: '0.75rem',
-                    padding: '7px 12px'
-                  })
-                }, __alloT('stem.typingpractice.copy_report', '📋 Copy report')),
-                h('button', {
-                  type: 'button',
-                  onClick: function() {
-                    // Printed report is semantic HTML (headings, table, chart);
-                    // the text report stays for Copy and the text area.
-                    var reportText = buildIEPReport(state, filterOpts);
-                    var report = { text: reportText, html: typingPracticeBuildReportHtml(state, filterOpts, reportText) };
-                    printIEPReport(report, state.studentName || '', addToast);
-                  },
-                  style: Object.assign({}, secondaryBtnStyle(palette), {
-                    fontSize: '0.75rem',
-                    padding: '7px 12px'
-                  })
-                }, __alloT('stem.typingpractice.print_report', '🖨 Print report')),
-                h('button', {
-                  type: 'button',
-                  onClick: function() {
-                    var started = downloadSessionsCSV(state, filterOpts, addToast);
-                    setAnnounceText(started
-                      ? 'Progress CSV download started.'
-                      : 'Progress CSV download could not start. Please try again.');
-                  },
-                  style: Object.assign({}, secondaryBtnStyle(palette), {
-                    fontSize: '0.75rem',
-                    padding: '7px 12px'
-                  })
-                }, __alloT('stem.typingpractice.download_csv', '📥 Download CSV')),
-                h('button', {
-                  type: 'button',
-                  onClick: function() {
-                    var started = downloadPacketsResultsJSON(state, filterOpts, addToast);
-                    setAnnounceText(started
-                      ? 'Teacher Results JSON download started.'
-                      : 'Teacher Results JSON download could not start.');
-                  },
-                  style: Object.assign({}, secondaryBtnStyle(palette), {
-                    fontSize: '0.75rem',
-                    padding: '7px 12px'
-                  }),
-                  title: 'Download a local JSON result file teachers can drop into Add up results (packets-results.html)'
-                }, '📦 Teacher Results (.json)'),
-                h('button', {
-                  type: 'button',
-                  onClick: function() { printTypingCertificate(state, addToast); },
-                  style: Object.assign({}, secondaryBtnStyle(palette), {
-                    fontSize: '0.75rem',
-                    padding: '7px 12px'
-                  }),
-                  title: 'Open a printable K–12 Typing Achievement Certificate for this learner'
-                }, '🏅 Print certificate'),
-                h('button', {
-                  type: 'button',
-                  onClick: function() { printFamilyProgressNote(state, addToast); },
-                  style: Object.assign({}, secondaryBtnStyle(palette), {
-                    fontSize: '0.75rem',
-                    padding: '7px 12px'
-                  }),
-                  title: 'Open a plain-language 1-page printable progress note for families and guardians'
-                }, '🏠 Print family note'),
-                h('button', {
-                  type: 'button',
-                  onClick: function() { printAtTrialReport(state, addToast); },
-                  style: Object.assign({}, secondaryBtnStyle(palette), {
-                    fontSize: '0.75rem',
-                    padding: '7px 12px'
-                  }),
-                  title: 'Open a printable SETT-framework IEP / 504 Assistive Technology Trial Summary comparing baseline vs. accommodated sessions'
-                }, '📋 Print AT trial report'),
-                h('button', {
-                  type: 'button',
-                  onClick: function() { printDeskMat(state, addToast); },
-                  style: Object.assign({}, secondaryBtnStyle(palette), {
-                    fontSize: '0.75rem',
-                    padding: '7px 12px'
-                  }),
-                  title: 'Print a landscape colorblind-safe finger-zone desk mat and posture poster matching this keyboard layout'
-                }, '🖨️ Print desk mat'),
-                h('button', {
-                  type: 'button',
-                  onClick: function() {
-                    var summary = buildParentSummary(state);
-                    copyTextToClipboard(summary, addToast).then(function(copied) {
-                      setAnnounceText(copied
-                        ? 'Parent summary copied to the clipboard.'
-                        : 'Parent summary copy failed. Please try again.');
-                    });
-                  },
-                  style: Object.assign({}, secondaryBtnStyle(palette), {
-                    fontSize: '0.75rem',
-                    padding: '7px 12px'
-                  }),
-                  title: __alloT('stem.typingpractice.copy_a_2_4_sentence_plain_language_sum', 'Copy a 2-4 sentence plain-language summary for a parent email')
-                }, __alloT('stem.typingpractice.parent_summary', '📧 Parent summary'))
-              )
-            ) : null,
-
-            // OT / Clinician Ergonomic Observation Rubric (flows directly into Print AT Trial Report)
-            h('details', {
-              'data-tp-ot-rubric': 'true',
-              style: {
-                marginBottom: '16px', padding: '10px 14px', borderRadius: '10px',
-                border: '1px solid ' + palette.border, background: palette.surface
-              }
-            },
-              h('summary', {
-                style: { cursor: 'pointer', fontWeight: 700, fontSize: '13px', color: palette.text, minHeight: '36px', display: 'flex', alignItems: 'center' }
-              }, '🩺 OT / Clinician Ergonomic Observation Rubric (optional — feeds IEP / 504 AT Trial Report)'),
-              (function() {
+            progressPanel('observation', __alloT('stem.typingpractice.progress_observe', 'Teacher observation'),
+              __alloT('stem.typingpractice.progress_observe_hint', 'Record posture, hand use and comfort for the full support report.'), function() {
                 var obs = (state.clinicianObservations && typeof state.clinicianObservations === 'object') ? state.clinicianObservations : {};
                 var updateObs = function(field, val) {
                   var nextObs = Object.assign({}, obs);
@@ -21797,9 +22720,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   upd('clinicianObservations', nextObs);
                 };
                 var selectStyle = {
-                  minHeight: '40px', padding: '6px 8px', borderRadius: '8px',
+                  minHeight: '44px', padding: '6px 8px', borderRadius: '8px',
                   border: '1px solid ' + palette.border, background: palette.bg, color: palette.text,
-                  fontSize: '12px', fontFamily: 'inherit', width: '100%'
+                  fontSize: '1rem', fontFamily: 'inherit', width: '100%', boxSizing: 'border-box', minWidth: 0
                 };
                 var rubricFields = [
                   ['posture', 'Posture & positioning', ['Not recorded', 'Independent upright posture', 'Needs occasional verbal cue', 'Uses adapted seating / slant board']],
@@ -21807,11 +22730,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ['gazeShift', 'Visual gaze shifts', ['Not recorded', 'Eyes primarily on screen', 'Alternates smoothly between screen and keys', 'Requires key-by-key visual search']],
                   ['stamina', 'Endurance & fatigue', ['Not recorded', 'Steady fluency for 10+ min', 'Benefits from micro-break every 5 min', 'Motor/visual fatigue under 3 min']]
                 ];
-                return h('div', { style: { marginTop: '10px' } },
-                  h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' } },
+                return h('div', { style: { padding: '6px 14px 16px' } },
+                  h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '10px' } },
                     rubricFields.map(function(rf) {
                       var id = 'tp-ot-' + rf[0];
-                      return h('div', { key: id },
+                      return h('div', { key: id, style: { minWidth: 0 } },
                         h('label', { htmlFor: id, style: { display: 'block', fontSize: '12px', fontWeight: 700, color: palette.textDim, marginBottom: '4px' } }, rf[1]),
                         h('select', {
                           id: id,
@@ -21839,54 +22762,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     })
                   )
                 );
-              })()
-            ),
-
-            // Empty states: no sessions at all vs. sessions exist but filter excludes them all
-            (sessions.length === 0 && allSessions.length === 0) ? h('section', {
-              role: 'status',
-              'aria-labelledby': 'tp-progress-empty-title',
-              style: {
-                background: palette.surface,
-                border: '1px dashed ' + palette.border,
-                borderRadius: '10px',
-                padding: '20px',
-                color: palette.textMute,
-                fontSize: '13px',
-                textAlign: 'center'
-              }
-            },
-              h('h3', { id: 'tp-progress-empty-title', style: { margin: '0 0 8px', color: palette.text, fontSize: '14px' } }, 'No practice sessions yet'),
-              h('div', null, __alloT('stem.typingpractice.complete_your_first_drill_to_see_your_', 'Complete your first drill to see your baseline, trend, and IEP report here.')),
-              h('button', {
-                type: 'button',
-                onClick: function() { go('menu'); },
-                style: Object.assign({}, primaryBtnStyle(palette), { marginTop: '12px', fontSize: '0.75rem', padding: '8px 14px' })
-              }, 'Choose a drill')
-            ) : null,
-
-            (sessions.length === 0 && allSessions.length > 0 && !filterRangeInvalid) ? h('section', {
-              role: 'status',
-              'aria-labelledby': 'tp-filter-empty-title',
-              style: {
-                background: palette.surface,
-                border: '1px dashed ' + palette.border,
-                borderRadius: '10px',
-                padding: '20px',
-                color: palette.textMute,
-                fontSize: '13px',
-                textAlign: 'center',
-                lineHeight: '1.5'
-              }
-            },
-              h('h3', { id: 'tp-filter-empty-title', style: { margin: '0 0 10px', color: palette.text, fontSize: '14px' } }, 'No sessions match these filters'),
-              h('div', { style: { fontSize: '12px' } }, 'All ' + allSessions.length + ' sessions are outside this date range or drill filter.'),
-              h('button', {
-                type: 'button',
-                onClick: clearProgressFilters,
-                style: Object.assign({}, secondaryBtnStyle(palette), { marginTop: '10px', fontSize: '0.75rem', padding: '6px 12px' })
-              }, __alloT('stem.typingpractice.clear_filters', '✕ Clear filters'))
-            ) : null
+              })
           );
         }
 
@@ -22196,7 +23072,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'aria-valuenow': pct,
                   'aria-valuemin': 0,
                   'aria-valuemax': 100,
-                  'aria-label': 'Typing curriculum completion',
+                  'aria-label': __alloTPT('stem.typingpractice.a11y_curriculum_completion', 'Typing curriculum completion'),
                   style: { height: '10px', borderRadius: '999px', background: palette.bg, border: '1px solid ' + palette.border, overflow: 'hidden' }
                 },
                   h('div', { style: { width: pct + '%', height: '100%', background: palette.success, transition: 'width 220ms ease' } })
@@ -22211,7 +23087,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var unlockedKeysMap = typingPracticeKeySet(typingPracticeStateUnlockedKeys(state));
               return h('section', {
                 'data-tp-lesson-az-ribbon': 'true',
-                'aria-label': 'A to Z key fluency confidence ribbon',
+                'aria-label': __alloTPT('stem.typingpractice.a11y_az_confidence_ribbon', 'A to Z key fluency confidence ribbon'),
                 style: { marginBottom: '16px', padding: '12px 14px', background: palette.surface, border: '1px solid ' + palette.border, borderRadius: '10px' }
               },
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
@@ -22227,7 +23103,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px' })
                   }, '🎯 Practice tricky / slow keys') : null
                 ),
-                h('div', { role: 'group', 'aria-label': 'Interactive A to Z key practice selector', style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
+                h('div', { role: 'group', 'aria-label': __alloTPT('stem.typingpractice.a11y_az_practice_selector', 'Interactive A to Z key practice selector'), style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
                   azList.map(function(item) {
                     var bg = item.confidence === 'mastered' ? palette.success
                       : item.confidence === 'building' ? palette.accent
@@ -22251,8 +23127,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         key: 'laz-' + item.key,
                         type: 'button',
                         'data-tp-ribbon-key': item.key,
-                        title: tip + ' — click to practice ' + item.key.toUpperCase(),
-                        'aria-label': 'Practice key ' + item.key.toUpperCase() + ' (' + tip + ')',
+                        title: __alloTPT('stem.typingpractice.a11y_click_to_practice_key', '{tip} — click to practice {key}').replace('{tip}', function() { return tip; }).replace('{key}', function() { return item.key.toUpperCase(); }),
+                        'aria-label': __alloTPT('stem.typingpractice.a11y_practice_key_aria', 'Practice key {key} ({tip})').replace('{key}', function() { return item.key.toUpperCase(); }).replace('{tip}', function() { return tip; }),
                         onClick: function() { startDrill('focus-errors', { focusKey: item.key }); },
                         style: Object.assign({}, tileStyle, { cursor: 'pointer' })
                       }, item.key);
@@ -22261,8 +23137,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       key: 'laz-' + item.key,
                       role: 'img',
                       'data-tp-ribbon-key': item.key,
-                      title: tip + ' (unlocks in a later tier)',
-                      'aria-label': tip + ', locked until a later tier',
+                      title: __alloTPT('stem.typingpractice.a11y_unlocks_later_tier_title', '{tip} (unlocks in a later tier)').replace('{tip}', function() { return tip; }),
+                      'aria-label': __alloTPT('stem.typingpractice.a11y_locked_later_tier_aria', '{tip}, locked until a later tier').replace('{tip}', function() { return tip; }),
                       style: Object.assign({}, tileStyle, { opacity: 0.65 })
                     }, item.key);
                   })
@@ -22314,7 +23190,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', null,
                         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', marginBottom: '4px' } },
                           h('span', { style: { fontSize: '11px', fontWeight: 800, color: isNext ? palette.accent : palette.textMute, textTransform: 'uppercase', letterSpacing: '0.04em' } }, 'Lesson ' + (lesson.index + 1)),
-                          stars > 0 ? h('span', { 'aria-label': stars + ' of 5 stars', style: { fontSize: '12px', color: palette.warn, letterSpacing: '1px' } }, '★'.repeat(stars) + '☆'.repeat(5 - stars)) : null
+                          stars > 0 ? h('span', { 'aria-label': __alloTPT('stem.typingpractice.a11y_stars_of_five', '{stars} of 5 stars').replace('{stars}', function() { return String(stars); }), style: { fontSize: '12px', color: palette.warn, letterSpacing: '1px' } }, '★'.repeat(stars) + '☆'.repeat(5 - stars)) : null
                         ),
                         h('div', { style: { fontSize: '14px', fontWeight: 700, color: palette.text, marginBottom: '6px' } }, nameText),
                         lesson.newKeys.length ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '6px' } },
@@ -22472,7 +23348,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   id: 'tp-shortcut-practice-pad',
                   tabIndex: 0,
                   role: 'application',
-                  'aria-label': 'Shortcut practice pad. Current target: ' + currentTask.label + ', press ' + currentTask.keysLabel,
+                  'aria-label': __alloTPT('stem.typingpractice.a11y_shortcut_pad', 'Shortcut practice pad. Current target: {target}, press {keys}').replace('{target}', function() { return currentTask.label; }).replace('{keys}', function() { return currentTask.keysLabel; }),
                   onKeyDown: function(e) {
                     if (e.key === 'Escape') return;
                     if (e.key === 'Tab' || e.key === 'Enter' || e.ctrlKey || e.metaKey) e.preventDefault();
@@ -22578,8 +23454,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           cleared: 0, errors: 0, combo: 0, bestCombo: 0,
           paused: false, pausedAt: 0, pausedMs: 0, autoPaused: false, ended: false,
           feedback: null, lastWasWrong: false, assistedInput: false,
-          inputMethods: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 },
-          inputGraphemes: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 },
+          inputMethods: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 },
+          inputGraphemes: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 },
           // Bot side (only used in vs-bot mode)
           botStack: [], botTyped: '', botCleared: 0, botLastRiseAt: 0,
           botNextKeyAt: 0,
@@ -22798,8 +23674,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             cleared: 0, errors: 0, combo: 0, bestCombo: 0,
             paused: false, pausedAt: 0, pausedMs: 0, autoPaused: false, ended: false, endedAt: 0, outcome: null,
             feedback: null, lastWasWrong: false, assistedInput: false,
-            inputMethods: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 },
-          inputGraphemes: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 },
+            inputMethods: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 },
+          inputGraphemes: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 },
             botStack: botInitial, botTyped: '', botCleared: 0, botLastRiseAt: now,
             botNextKeyAt: isVsBot ? now + 1500 : 0,
             botClearedSinceSend: 0,
@@ -22994,15 +23870,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (!railTx.steps.length) return;
             inputKind = inputKind || 'text-input';
             inputKind = typingPracticeInputKindFromType('', rawText, inputKind) || 'text-input';
-            if (['keyboard', 'text-input', 'ime', 'dictation', 'paste'].indexOf(inputKind) === -1) inputKind = 'text-input';
+            if (['keyboard', 'text-input', 'ime', 'dictation', 'paste', 'batch'].indexOf(inputKind) === -1) inputKind = 'text-input';
             var rNext = railTx.state;
-            var rMethods = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputMethods || {});
+            var rMethods = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 }, battleSt.inputMethods || {});
             rMethods[inputKind] = (rMethods[inputKind] || 0) + 1;
             rNext.inputMethods = rMethods;
-            var rGraphemes = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputGraphemes || {});
+            var rGraphemes = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 }, battleSt.inputGraphemes || {});
             rGraphemes[inputKind] = (rGraphemes[inputKind] || 0) + railTx.steps.length;
             rNext.inputGraphemes = rGraphemes;
-            rNext.assistedInput = !!battleSt.assistedInput || inputKind === 'paste' || inputKind === 'dictation';
+            rNext.assistedInput = !!battleSt.assistedInput || inputKind === 'paste' || inputKind === 'dictation' || inputKind === 'batch';
             setBattleSt(rNext);
             if (effectiveAccommodations.audioCues && state.audioTheme !== 'mute') {
               if (railTx.wordCleared) {
@@ -23029,15 +23905,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (!skyTx.steps.length) return;
             inputKind = inputKind || 'text-input';
             inputKind = typingPracticeInputKindFromType('', rawText, inputKind) || 'text-input';
-            if (['keyboard', 'text-input', 'ime', 'dictation', 'paste'].indexOf(inputKind) === -1) inputKind = 'text-input';
+            if (['keyboard', 'text-input', 'ime', 'dictation', 'paste', 'batch'].indexOf(inputKind) === -1) inputKind = 'text-input';
             var sNext = skyTx.state;
-            var sMethods = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputMethods || {});
+            var sMethods = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 }, battleSt.inputMethods || {});
             sMethods[inputKind] = (sMethods[inputKind] || 0) + 1;
             sNext.inputMethods = sMethods;
-            var sGraphemes = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputGraphemes || {});
+            var sGraphemes = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 }, battleSt.inputGraphemes || {});
             sGraphemes[inputKind] = (sGraphemes[inputKind] || 0) + skyTx.steps.length;
             sNext.inputGraphemes = sGraphemes;
-            sNext.assistedInput = !!battleSt.assistedInput || inputKind === 'paste' || inputKind === 'dictation';
+            sNext.assistedInput = !!battleSt.assistedInput || inputKind === 'paste' || inputKind === 'dictation' || inputKind === 'batch';
             setBattleSt(sNext);
             if (effectiveAccommodations.audioCues && state.audioTheme !== 'mute') {
               if (skyTx.wordCleared) audioCelebrate(state.audioTheme || 'chime');
@@ -23054,15 +23930,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (!relTx.steps.length) return;
             inputKind = inputKind || 'text-input';
             inputKind = typingPracticeInputKindFromType('', rawText, inputKind) || 'text-input';
-            if (['keyboard', 'text-input', 'ime', 'dictation', 'paste'].indexOf(inputKind) === -1) inputKind = 'text-input';
+            if (['keyboard', 'text-input', 'ime', 'dictation', 'paste', 'batch'].indexOf(inputKind) === -1) inputKind = 'text-input';
             var trNext = relTx.state;
-            var trMethods = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputMethods || {});
+            var trMethods = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 }, battleSt.inputMethods || {});
             trMethods[inputKind] = (trMethods[inputKind] || 0) + 1;
             trNext.inputMethods = trMethods;
-            var trGraphemes = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputGraphemes || {});
+            var trGraphemes = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 }, battleSt.inputGraphemes || {});
             trGraphemes[inputKind] = (trGraphemes[inputKind] || 0) + relTx.steps.length;
             trNext.inputGraphemes = trGraphemes;
-            trNext.assistedInput = !!battleSt.assistedInput || inputKind === 'paste' || inputKind === 'dictation';
+            trNext.assistedInput = !!battleSt.assistedInput || inputKind === 'paste' || inputKind === 'dictation' || inputKind === 'batch';
             setBattleSt(trNext);
             if (effectiveAccommodations.audioCues && state.audioTheme !== 'mute') {
               if (relTx.finished) audioCelebrate(state.audioTheme || 'chime');
@@ -23081,15 +23957,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (!transition.steps.length) return;
           inputKind = inputKind || 'text-input';
           inputKind = typingPracticeInputKindFromType('', rawText, inputKind) || 'text-input';
-          if (['keyboard', 'text-input', 'ime', 'dictation', 'paste'].indexOf(inputKind) === -1) inputKind = 'text-input';
+          if (['keyboard', 'text-input', 'ime', 'dictation', 'paste', 'batch'].indexOf(inputKind) === -1) inputKind = 'text-input';
           var next = transition.state;
-          var methods = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputMethods || {});
+          var methods = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 }, battleSt.inputMethods || {});
           methods[inputKind] = (methods[inputKind] || 0) + 1;
           next.inputMethods = methods;
-          var inputGraphemes = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputGraphemes || {});
+          var inputGraphemes = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0, batch: 0 }, battleSt.inputGraphemes || {});
           inputGraphemes[inputKind] = (inputGraphemes[inputKind] || 0) + transition.steps.length;
           next.inputGraphemes = inputGraphemes;
-          next.assistedInput = !!battleSt.assistedInput || inputKind === 'paste' || inputKind === 'dictation';
+          next.assistedInput = !!battleSt.assistedInput || inputKind === 'paste' || inputKind === 'dictation' || inputKind === 'batch';
           if (transition.wordCleared && state.battle.mode === 'vs-bot' && next.combo >= COMBO_SEND_THRESHOLD) {
             next.pickerOpen = true;
             next.pickerOptions = buildBattleAttackOptions();
@@ -23199,8 +24075,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
           var nativeEvent = e.nativeEvent || e;
           var inputType = nativeEvent.inputType || '';
-          var detectedInputKind = typingPracticeInputKindFromType(inputType);
-          var inputKind = typingPracticeInputKindFromType(inputType, value, detectedInputKind || battlePendingInputKindRef.current || 'text-input') || 'text-input';
+          var inputKind = typingPracticeInputKindFromType(inputType, value, battlePendingInputKindRef.current) || 'text-input';
           battlePendingInputKindRef.current = 'text-input';
           commitBattleText(value, inputKind);
         };
@@ -23229,9 +24104,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             return;
           }
           var detectedInputKind = typingPracticeInputKindFromType(inputType);
-          if (detectedInputKind) battlePendingInputKindRef.current = detectedInputKind;
+          typingPracticeRememberInput(battlePendingInputKindRef, detectedInputKind);
         };
-        var onBattlePaste = function() { battlePendingInputKindRef.current = 'paste'; };
+        var onBattlePaste = function() { typingPracticeRememberInput(battlePendingInputKindRef, 'paste'); };
 
         // Hardware keys can still reach the game from the named play region;
         // native edit controls retain their own Space/Enter behavior.
@@ -23417,7 +24292,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         emblem,
                         h('div', { style: { minWidth: 0, flex: 1 } },
                           h('div', { style: { fontSize: 14, fontWeight: 800, lineHeight: 1.2 } }, m.label),
-                          h('span', { style: { fontSize: 10, fontWeight: 700, letterSpacing: '0.03em', color: active ? modeAcc.text : palette.textMute } }, m.badge)
+                          h('span', { style: { fontSize: 12, fontWeight: 700, letterSpacing: '0.03em', color: active ? modeAcc.text : palette.textMute } }, m.badge)
                         )
                       ),
                       h('div', { style: { fontSize: 11, color: palette.textMute, fontStyle: 'italic', lineHeight: 1.5 } }, m.blurb)
@@ -23718,7 +24593,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ref: battlePauseButtonRef,
                 type: 'button',
                 'aria-keyshortcuts': 'Escape',
-                'aria-label': battleSt.paused ? 'Resume Rail Runner' : 'Pause Rail Runner',
+                'aria-label': battleSt.paused ? __alloTPT('stem.typingpractice.a11y_resume_rail_runner', 'Resume Rail Runner') : __alloTPT('stem.typingpractice.a11y_pause_rail_runner', 'Pause Rail Runner'),
                 onClick: function() {
                   if (battleSt.paused && battleCaptureRef.current) battleCaptureRef.current.focus();
                   setBattlePaused(!battleSt.paused);
@@ -23744,8 +24619,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { color: palette.textMute } }, 'Acc: ', h('strong', { style: { color: liveAcc >= 92 ? palette.success : palette.text } }, liveAcc + '%')),
                 h('span', { style: { color: palette.textMute } }, 'Cleared: ', h('strong', { style: { color: palette.text } }, battleSt.cleared || 0)),
                 h('span', {
-                  title: '4 consecutive clears at >= 92% accuracy restores +1 hull shield',
-                  'aria-label': 'Combo shield charge: ' + shieldCharge + ' of 4',
+                  title: __alloTPT('stem.typingpractice.a11y_combo_shield_title', '4 consecutive clears at >= 92% accuracy restores +1 hull shield'),
+                  'aria-label': __alloTPT('stem.typingpractice.a11y_combo_shield_charge', 'Combo shield charge: {charge} of 4').replace('{charge}', function() { return String(shieldCharge); }),
                   style: {
                     display: 'inline-flex', alignItems: 'center', gap: 3, padding: '3px 7px', borderRadius: 999,
                     background: palette.surface, border: '1px solid ' + (liveAcc >= 92 ? palette.success : palette.border),
@@ -23765,7 +24640,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   })
                 ),
                 h('span', {
-                  'aria-label': 'Hull shields remaining: ' + (battleSt.shield || 0) + ' of ' + (battleSt.maxShield || 5),
+                  'aria-label': __alloTPT('stem.typingpractice.a11y_hull_shields_remaining', 'Hull shields remaining: {left} of {max}').replace('{left}', function() { return String(battleSt.shield || 0); }).replace('{max}', function() { return String(battleSt.maxShield || 5); }),
                   style: {
                     padding: '3px 8px', borderRadius: 999,
                     background: palette.surface, border: '1px solid ' + (shieldBoostFresh ? palette.success : palette.border),
@@ -23798,7 +24673,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 viewBox: '0 0 760 400',
                 width: '100%',
                 role: 'img',
-                'aria-label': 'Sky-rail perspective arcade scene, Wave ' + wave + '. ' + lockedLabel,
+                'aria-label': __alloTPT('stem.typingpractice.a11y_rail_runner_scene', 'Sky-rail perspective arcade scene, Wave {wave}. {target}').replace('{wave}', function() { return String(wave); }).replace('{target}', function() { return lockedLabel; }),
                 style: { display: 'block', width: '100%', height: 'auto', maxHeight: 420 }
               },
                 h('defs', null,
@@ -24083,7 +24958,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 autoCapitalize: 'none',
                 autoCorrect: 'off',
                 spellCheck: false,
-                'aria-label': (battleSt.paused ? 'Rail Runner paused. ' : 'Rail Runner typing target. ') + lockedLabel,
+                'aria-label': (battleSt.paused ? __alloTPT('stem.typingpractice.a11y_rail_runner_paused', 'Rail Runner paused. ') : __alloTPT('stem.typingpractice.a11y_rail_runner_target', 'Rail Runner typing target. ')) + lockedLabel,
                 'aria-describedby': 'tp-rail-play-help' + (battleSt.paused ? ' tp-battle-pause-status' : ''),
                 'aria-keyshortcuts': 'Escape F2',
                 'aria-disabled': battleSt.paused ? 'true' : 'false',
@@ -24139,7 +25014,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             className: 'tp-battle-stage tp-sky-drift-stage',
             'data-tp-sky-drift': 'true',
             role: 'region',
-            'aria-label': 'Sky Lanterns calm accuracy arcade play area',
+            'aria-label': __alloTPT('stem.typingpractice.a11y_sky_lanterns_area', 'Sky Lanterns calm accuracy arcade play area'),
             'aria-describedby': 'tp-sky-play-help',
             style: { padding: 18, maxWidth: 820, margin: '0 auto', color: palette.text, fontFamily: fontFamily, background: palette.bg, minHeight: '60vh', position: 'relative' }
           },
@@ -24148,7 +25023,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ref: battlePauseButtonRef,
                 type: 'button',
                 'aria-keyshortcuts': 'Escape',
-                'aria-label': battleSt.paused ? 'Resume Sky Lanterns' : 'Pause Sky Lanterns',
+                'aria-label': battleSt.paused ? __alloTPT('stem.typingpractice.a11y_resume_sky_lanterns', 'Resume Sky Lanterns') : __alloTPT('stem.typingpractice.a11y_pause_sky_lanterns', 'Pause Sky Lanterns'),
                 onClick: function() {
                   if (battleSt.paused && battleCaptureRef.current) battleCaptureRef.current.focus();
                   setBattlePaused(!battleSt.paused);
@@ -24173,7 +25048,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { color: palette.textMute } }, 'Lit: ', h('strong', { style: { color: palette.text } }, battleSt.cleared || 0)),
                 h('span', { style: { color: palette.textMute } }, '★ Golden: ', h('strong', { style: { color: '#f59e0b' } }, battleSt.goldenCount || 0)),
                 h('span', {
-                  'aria-label': 'Calm breezes remaining: ' + (battleSt.breezesLeft || 0) + ' of ' + (battleSt.maxBreezes || 5),
+                  'aria-label': __alloTPT('stem.typingpractice.a11y_calm_breezes_remaining', 'Calm breezes remaining: {left} of {max}').replace('{left}', function() { return String(battleSt.breezesLeft || 0); }).replace('{max}', function() { return String(battleSt.maxBreezes || 5); }),
                   style: {
                     padding: '3px 8px', borderRadius: 999,
                     background: palette.surface, border: '1px solid ' + palette.border,
@@ -24194,7 +25069,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             },
               h('svg', {
                 viewBox: '0 0 760 400', width: '100%', role: 'img',
-                'aria-label': 'Twilight valley sky lanterns scene. ' + lockedLabel,
+                'aria-label': __alloTPT('stem.typingpractice.a11y_sky_lanterns_scene', 'Twilight valley sky lanterns scene. {target}').replace('{target}', function() { return lockedLabel; }),
                 style: { display: 'block', width: '100%', height: 'auto', maxHeight: 420 }
               },
                 h('defs', null,
@@ -24342,7 +25217,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ref: battleCaptureRef,
                 defaultValue: '',
                 rows: 1, inputMode: 'text', autoComplete: 'off', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false,
-                'aria-label': (battleSt.paused ? 'Sky Lanterns paused. ' : 'Sky Lanterns typing target. ') + lockedLabel,
+                'aria-label': (battleSt.paused ? __alloTPT('stem.typingpractice.a11y_sky_lanterns_paused', 'Sky Lanterns paused. ') : __alloTPT('stem.typingpractice.a11y_sky_lanterns_target', 'Sky Lanterns typing target. ')) + lockedLabel,
                 'aria-describedby': 'tp-sky-play-help' + (battleSt.paused ? ' tp-battle-pause-status' : ''),
                 'aria-keyshortcuts': 'Escape F2',
                 'aria-disabled': battleSt.paused ? 'true' : 'false',
@@ -24402,7 +25277,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             className: 'tp-battle-stage tp-turbo-relay-stage',
             'data-tp-turbo-relay': 'true',
             role: 'region',
-            'aria-label': 'Turbo Relay sentence speedway play area',
+            'aria-label': __alloTPT('stem.typingpractice.a11y_turbo_relay_area', 'Turbo Relay sentence speedway play area'),
             'aria-describedby': 'tp-relay-play-help',
             style: { padding: 18, maxWidth: 820, margin: '0 auto', color: palette.text, fontFamily: fontFamily, background: palette.bg, minHeight: '60vh', position: 'relative' }
           },
@@ -24411,7 +25286,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ref: battlePauseButtonRef,
                 type: 'button',
                 'aria-keyshortcuts': 'Escape',
-                'aria-label': battleSt.paused ? 'Resume Turbo Relay' : 'Pause Turbo Relay',
+                'aria-label': battleSt.paused ? __alloTPT('stem.typingpractice.a11y_resume_turbo_relay', 'Resume Turbo Relay') : __alloTPT('stem.typingpractice.a11y_pause_turbo_relay', 'Pause Turbo Relay'),
                 onClick: function() {
                   if (battleSt.paused && battleCaptureRef.current) battleCaptureRef.current.focus();
                   setBattlePaused(!battleSt.paused);
@@ -24453,7 +25328,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             },
               h('svg', {
                 viewBox: '0 0 760 235', width: '100%', role: 'img',
-                'aria-label': 'Three-lane Solar Speedway track. You are at ' + playerPct + ' percent in ' + placeLabel + ' place.',
+                'aria-label': __alloTPT('stem.typingpractice.a11y_turbo_relay_track', 'Three-lane Solar Speedway track. You are at {pct} percent in {place} place.').replace('{pct}', function() { return String(playerPct); }).replace('{place}', function() { return placeLabel; }),
                 style: { display: 'block', width: '100%', height: 'auto', maxHeight: 245 }
               },
                 h('rect', { x: 0, y: 0, width: 760, height: 235, fill: rt.skyTop }),
@@ -24490,11 +25365,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Left column label block (x=14..122, zero overlap with racers)
                     h('text', {
                       x: 24, y: lane.y - 3, fill: lane.isPlayer ? rt.nextChar : rt.star,
-                      fontSize: 11, fontWeight: 900, fontFamily: 'ui-monospace, Menlo, monospace'
+                      fontSize: 12, fontWeight: 900, fontFamily: 'ui-monospace, Menlo, monospace'
                     }, lane.title),
                     h('text', {
                       x: 24, y: lane.y + 12, fill: lane.isPlayer ? rt.typed : rt.star,
-                      fontSize: 10, fontWeight: 700, fontFamily: 'ui-monospace, Menlo, monospace', opacity: lane.isPlayer ? 1 : 0.78
+                      fontSize: 12, fontWeight: 700, fontFamily: 'ui-monospace, Menlo, monospace', opacity: lane.isPlayer ? 1 : 0.78
                     }, lane.wpmText),
                     // Track lane strip (x=130..742)
                     h('rect', {
@@ -24571,7 +25446,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ref: battleCaptureRef,
                 defaultValue: '',
                 rows: 1, inputMode: 'text', autoComplete: 'off', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false,
-                'aria-label': (battleSt.paused ? 'Turbo Relay paused. ' : 'Turbo Relay sentence ribbon. ') + 'Next text: ' + passage.slice(typedCount, typedCount + 28),
+                'aria-label': (battleSt.paused ? __alloTPT('stem.typingpractice.a11y_turbo_relay_paused', 'Turbo Relay paused. ') : __alloTPT('stem.typingpractice.a11y_turbo_relay_ribbon', 'Turbo Relay sentence ribbon. ')) + __alloTPT('stem.typingpractice.a11y_next_text_prefix', 'Next text: ') + passage.slice(typedCount, typedCount + 28),
                 'aria-describedby': 'tp-relay-play-help' + (battleSt.paused ? ' tp-battle-pause-status' : ''),
                 'aria-keyshortcuts': 'Escape F2',
                 'aria-disabled': battleSt.paused ? 'true' : 'false',
@@ -25301,7 +26176,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   (function() {
                     var areaPath = pathStr + ' L ' + scatterPoints[scatterPoints.length - 1][0].toFixed(1) + ',130 L ' + scatterPoints[0][0].toFixed(1) + ',130 Z';
                     var hcTrade = !!effectiveAccommodations.highContrast;
-                    return h('svg', { role: 'img', 'aria-label': 'Typing target tradeoff chart. Current zone: ' + sm.label + '.', viewBox: '0 0 320 150', style: { width: '100%', height: 160 } },
+                    return h('svg', { role: 'img', 'aria-label': __alloTPT('stem.typingpractice.a11y_tradeoff_chart', 'Typing target tradeoff chart. Current zone: {zone}.').replace('{zone}', function() { return sm.label; }), viewBox: '0 0 320 150', style: { width: '100%', height: 160 } },
                       !hcTrade ? h('defs', null,
                         h('linearGradient', { id: 'tp-tr-well', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
                           h('stop', { offset: '0%', stopColor: '#f1f5f9' }),
@@ -25431,6 +26306,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             fontFamily: fontFamily
           }
         },
+          storageFailed ? h('div', {
+            'data-tp-storage-failure': saveConflict ? 'conflict' : 'true',
+            style: { margin: '0 auto', maxWidth: '760px', padding: '12px 16px', background: palette.surface, color: palette.danger, fontSize: '14px', lineHeight: 1.5, fontWeight: 700 }
+          },
+            h('div', { role: 'alert' }, saveConflict
+              ? __alloT('stem.typingpractice.save_conflict', 'Another tab changed this learner’s progress. Keep a private backup of your work here before reloading.')
+              : __alloT('stem.typingpractice.save_unavailable', 'Progress is in this tab only. Save a private backup before leaving.')),
+            state.view !== 'drill' && state.view !== 'battle' ? h('button', {
+              type: 'button', 'data-tp-recovery': 'true', onClick: savePrivateBackup,
+              style: Object.assign({}, secondaryBtnStyle(palette), { marginTop: '8px', minHeight: '44px', maxWidth: '100%', whiteSpace: 'normal' })
+            }, __alloT('stem.typingpractice.backup_action', 'Save private backup')) : null
+          ) : null,
           // Two permanently mounted live regions alternate so ChromeVox, NVDA,
           // and JAWS reliably speak repeat announcements without DOM remount drops.
           [0, 1].map(function(slotIdx) {
@@ -25467,7 +26354,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             'aria-label': typingPracticeViewLabel(state.view, tpTextAiOn),
             'data-tp-view': state.view,
             className: 'tp-view-shell' + (state.view === 'drill' ? '' : ' tp-view-enter')
-          }, viewContent)
+          }, state.view === 'menu' && !isZenMode ? h('button', { type: 'button', onClick: showPracticeHome, style: Object.assign({}, secondaryBtnStyle(palette), { marginBottom: '12px', minHeight: '44px' }) }, __alloT('stem.typingpractice.home_back', '← Back to practice')) : null, viewContent)
         );
 
       } catch (err) {
@@ -25531,6 +26418,37 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     } catch (err) { return false; }
   }
 
+  // Leave the viewport alone while the learner types. Only frame the
+  // in-app keys on entry or resize, and keep the current text in view
+  // even when the user has a large keyboard or a short landscape window.
+  function frameTypingPracticeKeys(capture) {
+    if (!capture || capture.inputMode !== 'none' || !capture.closest) return false;
+    var stage = capture.closest('.tp-drill-stage');
+    var space = stage && stage.querySelector('[data-tp-touch-keys] [data-tp-tap-key=" "]');
+    if (!space || !space.getBoundingClientRect().height) return false;
+    var viewport = window.visualViewport;
+    if (viewport && viewport.scale > 1.01) return true;
+    var bottom = viewport && viewport.height || window.innerHeight;
+    var top = 0;
+    var scroller = stage.parentElement;
+    while (scroller && scroller !== document.body) {
+      if (scroller.scrollHeight > scroller.clientHeight && /auto|scroll/.test(window.getComputedStyle(scroller).overflowY)) {
+        var bounds = scroller.getBoundingClientRect();
+        top = Math.max(0, bounds.top);
+        bottom = Math.min(bottom, bounds.bottom);
+        break;
+      }
+      scroller = scroller.parentElement;
+    }
+    var start = capture.parentElement.getBoundingClientRect().top - top - 4;
+    var delta = Math.min(start, Math.max(0, space.getBoundingClientRect().bottom + 10 - bottom));
+    if (Math.abs(delta) > 1) {
+      var area = !scroller || scroller === document.body ? document.scrollingElement : scroller;
+      if (area) area.scrollTop += Math.ceil(delta);
+    }
+    return true;
+  }
+
   function scrollTypingPracticeIntoView(element, block) {
     if (!element || !element.scrollIntoView) return;
     var reduceMotion = false;
@@ -25561,14 +26479,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function renderTypingPracticeSettingsAnchor(id, label, palette) {
     var React = window.React;
     var h = React.createElement;
-    return h('h4', {
+    var nested = id === 'tp-s-sight' || id === 'tp-s-rest' || id === 'tp-s-pace';
+    return h(nested ? 'h4' : 'h3', {
       id: id,
       tabIndex: -1,
       className: 'tp-settings-anchor',
       style: {
-        margin: '26px 0 8px',
+        margin: nested ? '22px 0 8px' : '16px 0 8px',
         color: palette.text,
-        fontSize: '15px',
+        fontSize: nested ? '1rem' : '1.2rem',
         lineHeight: '1.35',
         scrollMarginTop: '112px'
       }
@@ -25586,6 +26505,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       return { valid: false, value: null, message: (label || 'Value') + ' must be between ' + min + ' and ' + max + '.' };
     }
     return { valid: true, value: value, message: '' };
+  }
+
+  // A legacy date-only record has no time or UTC offset. Display its saved
+  // calendar day in every view, without inventing a time of day.
+  function typingPracticeSessionStamp(value, withTime) {
+    if (value == null || value === '') return '—';
+    var dayOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(value));
+    var date = new Date(dayOnly ? value + 'T12:00:00' : value);
+    if (!isFinite(date.getTime()) || (dayOnly && typingPracticeLocalDateInputValue(date) !== value)) return '—';
+    var day = date.toLocaleDateString();
+    return withTime && !dayOnly ? day + ' · ' + date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : day;
   }
 
   function typingPracticeLocalDateInputValue(date) {
@@ -25686,6 +26616,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   }
 
   function typingPracticeKeyName(key) {
+    if (key === ' ') return __alloTPT('stem.typingpractice.spoken_space', 'space');
     var names = {
       ' ': 'space',
       '\n': 'new line',
@@ -25724,6 +26655,46 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
     } catch (e) {}
     return Array.from(text);
+  }
+
+  function typingPracticeCustomText(value) {
+    return typingPracticeNormalizeText(value).replace(/\s+/g, ' ').trim();
+  }
+
+  // Teacher opt-in only. Return editable choices, never change the lesson
+  // or add anything to the learner's library by opening the editor.
+  function typingPracticeLessonExcerpts(source) {
+    var excerpts = [];
+    var paragraph = '';
+    function finish() {
+      if (paragraph.length >= 5 && excerpts.length < 60) excerpts.push(paragraph);
+      paragraph = '';
+    }
+    function addWord(word) {
+      if (paragraph && paragraph.length + 1 + word.length > 200) finish();
+      paragraph += (paragraph ? ' ' : '') + word;
+      if (paragraph.length >= 60 && /[.!?。？！]["”’)]?$/.test(word)) finish();
+    }
+    if (typeof source !== 'string') return excerpts;
+    var lines = source.split(/[\r\n]+/);
+    for (var i = 0; i < lines.length && excerpts.length < 60; i++) {
+      var line = typingPracticeCustomText(lines[i]);
+      if (!line) continue;
+      var words = line.split(' ');
+      for (var j = 0; j < words.length && excerpts.length < 60; j++) {
+        if (words[j].length <= 200) { addWord(words[j]); continue; }
+        // Some writing systems do not use spaces between words.
+        finish();
+        var glyphs = typingPracticeGraphemes(words[j]);
+        for (var k = 0; k < glyphs.length && excerpts.length < 60; k++) {
+          if (paragraph.length + glyphs[k].length > 200) finish();
+          if (glyphs[k].length <= 500) paragraph += glyphs[k];
+        }
+      }
+      if (paragraph.length >= 5) finish();
+    }
+    finish();
+    return excerpts;
   }
 
   function typingPracticeMetricProfile(language) {
@@ -25868,11 +26839,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function typingPracticeTargetCue(target, index, layoutId, hand) {
     var characters = typingPracticeGraphemes(target);
     index = Math.max(0, Number(index) || 0);
-    if (!characters.length || index >= characters.length) return 'Typing target complete.';
+    if (!characters.length || index >= characters.length) return __alloTPT('stem.typingpractice.spoken_complete', 'Typing target complete.');
     var next = characters[index];
-    var cue = 'Next key: ' + typingPracticeKeyName(next) + '. Character ' + (index + 1) + ' of ' + characters.length + '.';
+    var name = typingPracticeKeyName(next);
+    var cue = __alloTPT('stem.typingpractice.next_key_label', 'Next key:') + ' ' + name + '. ' +
+      __alloTPT('stem.typingpractice.spoken_position', 'Character {n} of {total}.').replace('{n}', index + 1).replace('{total}', characters.length);
     var meta = findKeyMeta(next, layoutId, hand ? { hand: hand } : null);
-    if (meta) cue += ' Use your ' + fingerLabel(meta.f) + '.';
+    if (meta) cue += ' ' + __alloTPT('stem.typingpractice.spoken_finger', 'Use your {finger}.').replace('{finger}', fingerLabel(meta.f));
     if (meta && (meta.shift || meta.altGr)) cue += ' ' + typingPracticeModifierSentence(meta);
     return cue;
   }
@@ -25881,11 +26854,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (!feedback) return '';
     var expected = typingPracticeKeyName(feedback.expected);
     var actual = typingPracticeKeyName(feedback.actual);
-    var message = 'Expected ' + expected + '; you pressed ' + actual + '. ';
-    if (feedback.advanced) message += 'Keep going moved ahead and saved this difference for the end review.';
-    else message += 'Try ' + expected + ' again.';
+    var message = __alloTPT('stem.typingpractice.spoken_miss', 'Expected {expected}. You pressed {actual}.')
+      .replace('{expected}', function() { return expected; }).replace('{actual}', function() { return actual; }) + ' ';
+    if (feedback.advanced) message += __alloTPT('stem.typingpractice.cue_keep_going', 'Keep going. Review this key at the end.');
+    else message += __alloTPT('stem.typingpractice.cue_retry', 'Try {key} again.').replace('{key}', function() { return expected; });
     if (!feedback.advanced && feedback.attempt > 1) {
-      message += ' Attempt ' + feedback.attempt + ' at this character.';
+      message += ' ' + __alloTPT('stem.typingpractice.spoken_attempt', 'Attempt {n}.').replace('{n}', feedback.attempt);
     }
     return message;
   }
@@ -25895,7 +26869,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     // feedback.layoutId / feedback.hand are added by the caller.
     var meta = findKeyMeta(feedback.expected, feedback.layoutId, feedback.hand ? { hand: feedback.hand } : null);
     if (!meta) return '';
-    return ' Finger guide: use your ' + fingerLabel(meta.f) + '.' + (meta.shift || meta.altGr ? ' ' + typingPracticeModifierSentence(meta) : '');
+    return ' ' + __alloTPT('stem.typingpractice.spoken_finger', 'Use your {finger}.').replace('{finger}', fingerLabel(meta.f)) + (meta.shift || meta.altGr ? ' ' + typingPracticeModifierSentence(meta) : '');
   }
 
   // Returns both the spoken message and the next throttle state so the
@@ -25994,7 +26968,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   function typingPracticeNormalizeLanguageTag(value, fallback) {
     var namedLanguages = {
-      english: 'en', spanish: 'es', 'spanish (latin america)': 'es-419', 'spanish (castilian)': 'es',
+      english: 'en', german: 'de', spanish: 'es', 'spanish (latin america)': 'es-419', 'spanish (castilian)': 'es',
       french: 'fr', 'french (canadian)': 'fr-CA', portuguese: 'pt', 'portuguese (brazil)': 'pt-BR',
       'portuguese (angola)': 'pt', chinese: 'zh', 'chinese (simplified)': 'zh-Hans',
       'chinese (traditional)': 'zh-Hant', arabic: 'ar', hebrew: 'he', urdu: 'ur',
@@ -26020,11 +26994,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   function typingPracticeViewLabel(view, aiOn) {
     var labels = {
-      menu: 'Typing Practice home',
-      'drill-intro': 'Drill preparation',
+      menu: __alloTPT('stem.typingpractice.view_menu', 'Typing Practice home'),
+      'drill-intro': __alloTPT('stem.typingpractice.view_prep', 'Drill preparation'),
       lessons: 'Lesson path',
-      drill: 'Active typing drill',
-      summary: 'Typing session summary',
+      drill: __alloTPT('stem.typingpractice.view_drill', 'Active typing drill'),
+      summary: __alloTPT('stem.typingpractice.view_summary', 'Typing session summary'),
       'placement-result': 'Placement check results',
       settings: 'Typing Practice settings',
       progress: 'Progress and goals',
@@ -26145,25 +27119,29 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // hand's fingers (one-hand track); { fade: { enabled, keyStats, newKeys,
   // stuck, revealAll } } fades the hints of keys the student knows well
   // (typingPracticeFadeLevel). Never fades on the intro screen.
-  var _tpOnScreenKbCache = { sig: '', el: null };
   function renderOnScreenKeyboard(nextKeyMeta, palette, focusMode, keyboardLayoutId, introKeys, opts) {
     var kbCacheSig = '';
-    if (!opts || (!opts.onKeyPress && !opts.onResetFade)) {
+    if (opts && opts.cacheRef && !opts.onKeyPress && !opts.onResetFade) {
       kbCacheSig = [
+        opts.uiLanguage, __alloTPT('stem.typingpractice.cue_space', 'Space'),
         nextKeyMeta ? (nextKeyMeta.k + '|' + (nextKeyMeta.code || '') + '|' + (nextKeyMeta.shift || '') + '|' + (nextKeyMeta.altGr ? 1 : 0) + '|' + (nextKeyMeta.f || '') + '|' + (nextKeyMeta.move || 0)) : 'none',
         palette ? (palette.bg + '|' + palette.surface + '|' + palette.accent + '|' + palette.text + '|' + palette.border) : '',
-        focusMode ? 1 : 0,
+        focusMode ? 1 : 0, opts.hidePrompt ? 1 : 0,
         keyboardLayoutId || 'qwerty-us',
         Array.isArray(introKeys) ? introKeys.join(',') : '',
         opts ? ((opts.largeKeys ? 1 : 0) + '|' + (opts.touchKeys ? 1 : 0) + '|' + (opts.shiftArmed ? 1 : 0) + '|' + (opts.onKeyPressRef ? 1 : 0) + '|' + (opts.hand || '') + '|' + (opts.wrongKey || '') + '|' + (opts.showHandGuide === false ? 0 : 1) + '|' + (opts.fadeEnabled ? 1 : 0) + '|' + (opts.fadeStuck ? 1 : 0) + '|' + (opts.fadeReveal ? 1 : 0) + '|' + (opts.fadeStats && opts.fadeStats.updatedAt || 0)) : ''
       ].join('::');
-      if (kbCacheSig && _tpOnScreenKbCache.sig === kbCacheSig && _tpOnScreenKbCache.el) {
-        return _tpOnScreenKbCache.el;
+      var cached = opts.cacheRef.current;
+      if (cached && cached.sig === kbCacheSig) {
+        return cached.el;
       }
     }
     var React = window.React;
     var h = React.createElement;
     opts = opts || {};
+    // Keep the touch mapping for shifted characters separate from visible hints.
+    var inputTarget = nextKeyMeta;
+    if (opts.hidePrompt) { nextKeyMeta = null; focusMode = false; }
     var hasTapHandler = !!(typeof opts.onKeyPress === 'function' || opts.onKeyPressRef);
     var invokeTap = function(val) {
       if (opts.onKeyPressRef && typeof opts.onKeyPressRef.current === 'function') opts.onKeyPressRef.current(val);
@@ -26194,7 +27172,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var wrongKeyNorm = (opts.wrongKey && typeof opts.wrongKey === 'string') ? opts.wrongKey.toLowerCase() : null;
     var nextLabel = '';
     if (nextKeyMeta) {
-      nextLabel = nextKeyMeta.label || nextKeyMeta.k.toUpperCase();
+      nextLabel = nextKeyMeta.k === ' ' ? __alloTPT('stem.typingpractice.cue_space', 'Space') : nextKeyMeta.label || nextKeyMeta.k.toUpperCase();
       if (nextKeyMeta.ch && nextKeyMeta.ch !== nextKeyMeta.k && nextKeyMeta.ch.toLowerCase() !== nextKeyMeta.k) nextLabel += ' (' + nextKeyMeta.ch + ')';
       if (nextKeyMeta.shift) nextLabel = __alloTPT('stem.typingpractice.key_with_shift', 'Shift +') + ' ' + nextLabel;
       if (nextKeyMeta.altGr) nextLabel = __alloTPT('stem.typingpractice.key_with_altgr', 'AltGr +') + ' ' + nextLabel;
@@ -26216,7 +27194,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var kbResult = h('div', {
       className: 'tp-visual-keyboard',
       role: hasTapHandler ? 'group' : undefined,
-      'aria-label': hasTapHandler ? 'On-screen keyboard' : undefined,
+      'aria-label': hasTapHandler ? __alloTPT('stem.typingpractice.a11y_on_screen_keyboard', 'On-screen keyboard') : undefined,
       'aria-hidden': hasTapHandler ? undefined : 'true',
       'data-tp-large-keys': opts.largeKeys ? 'true' : undefined,
       'data-tp-touch-keys': opts.touchKeys ? 'true' : undefined,
@@ -26232,16 +27210,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
     },
       h('div', {
+        className: !introSet && !fade ? 'tp-keyboard-caption' : undefined,
         style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '10px', textAlign: 'center', lineHeight: '1.4' }
       }, introSet
           ? __alloTPT('stem.typingpractice.keyboard_new_keys_highlighted', 'The new keys are highlighted in their finger colors.')
           : nextKeyMeta && nextHidden
-          ? ('Next key: ' + nextLabel + ' · ' + __alloTPT('stem.typingpractice.keyboard_find_without_looking', 'find it without looking. If you get stuck, the key will show.'))
+          ? (__alloTPT('stem.typingpractice.next_key_label', 'Next key:') + ' ' + nextLabel + ' \u00b7 ' + __alloTPT('stem.typingpractice.keyboard_find_without_looking', 'Find the key without looking. It will appear if you get stuck.'))
           : nextKeyMeta
-          ? (nextKeyMeta.f === 'T'
-              ? ('Next key: ' + nextLabel + ' · press with ' + fingerLabel(nextKeyMeta.f))
-              : ('Next key: ' + nextLabel + ' · use your ' + fingerLabel(nextKeyMeta.f)))
-          : 'Keep going!'),
+          ? __alloTPT('stem.typingpractice.next_key_label', 'Next key:') + ' ' + nextLabel + ' \u00b7 ' + fingerLabel(nextKeyMeta.f)
+          : __alloTPT('stem.typingpractice.cue_continue', 'Keep going!')),
 
       // Home-row finger guide — the touch-typing fundamental the keyboard's
       // per-finger colors reference but never spelled out. Hidden when the
@@ -26299,12 +27276,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var displayGlyph = level === 'hidden'
               ? ''
               : (keyObj.label ? keyObj.label : (opts.shiftArmed && keyObj.s ? keyObj.s : keyObj.k));
+            var keyName = keyObj.k === 'Backspace' ? __alloTPT('stem.typingpractice.a11y_key_backspace', 'Backspace')
+              : keyObj.k === 'Enter' ? __alloTPT('stem.typingpractice.a11y_key_enter', 'Enter')
+              : keyObj.k === ' ' ? __alloTPT('stem.typingpractice.cue_space', 'Space')
+              : isShiftMod ? 'Shift' : displayGlyph || keyObj.k;
             return h(keyTag, {
               key: 'k-' + (keyObj.code || keyObj.k),
               type: tapEnabled ? 'button' : undefined,
               className: 'tp-kb-key' + (isNext ? ' tp-key-active' : (isWrongPressed ? ' tp-key-wrong' : '')),
-              title: level === 'hidden' ? '' : (isWrongPressed ? ('Pressed: ' + (keyObj.label || keyObj.k).toUpperCase() + ' · ' + fingerLabel(finger)) : fingerLabel(finger)),
-              'aria-label': (keyObj.k === 'Backspace' ? 'Backspace' : (keyObj.k === 'Enter' ? 'Enter' : (keyObj.label || keyObj.k))) + ' — ' + fingerLabel(finger),
+              'data-tp-modifier': isShiftMod ? keyObj.modifier : undefined,
+              'data-tp-edge-symbol': /^(Backquote|Minus|Equal|BracketLeft|BracketRight|Backslash|Quote|Comma|Period|Slash)$/.test(keyObj.code) ? keyObj.code : undefined,
+              title: level === 'hidden' ? '' : (isWrongPressed ? __alloTPT('stem.typingpractice.a11y_key_pressed_title', 'Pressed: {key} · {finger}').replace('{key}', function() { return keyName.toUpperCase(); }).replace('{finger}', function() { return fingerLabel(finger); }) : fingerLabel(finger)),
+              'aria-label': keyName + ' — ' + fingerLabel(finger),
               'aria-pressed': (tapEnabled && isShiftMod) ? (opts.shiftArmed ? 'true' : 'false') : undefined,
               'data-fade': level === 'full' ? undefined : level,
               'data-wrong-key': isWrongPressed ? 'true' : undefined,
@@ -26313,7 +27296,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               onClick: tapEnabled ? function() {
                 if (isShiftMod) { invokeTap('__TOGGLE_SHIFT__'); return; }
                 if (isAction) { invokeTap(keyObj.action); return; }
-                var outCh = (isNext && nextKeyMeta && nextKeyMeta.ch && !opts.shiftArmed) ? nextKeyMeta.ch : (keyObj.k === ' ' ? ' ' : keyObj.k);
+                var useTarget = inputTarget && (isNext || (opts.hidePrompt && keyObj.k === inputTarget.k));
+                var outCh = (useTarget && inputTarget.ch && !opts.shiftArmed) ? inputTarget.ch : (keyObj.k === ' ' ? ' ' : keyObj.k);
                 invokeTap(outCh);
               } : undefined,
               style: Object.assign({
@@ -26327,7 +27311,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 borderRadius: '6px',
                 background: isNext ? fingerColor : palette.bg,
                 border: isWrongPressed ? ('2px dashed ' + palette.warn) : ('1.5px solid ' + (isNext ? '#ffffff' : palette.border)),
-                color: isNext ? (palette.onAccent || '#0f172a') : (isWrongPressed ? palette.warn : palette.textDim),
+                color: isNext ? '#0f172a' : (isWrongPressed ? palette.warn : palette.textDim),
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -26342,13 +27326,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 opacity: dimOpacity,
                 transition: 'background 120ms ease, box-shadow 120ms ease, opacity 120ms ease'
               }, isNext ? { '--tp-key-glow': fingerColor } : null)
-            }, displayGlyph);
+            }, isShiftMod ? [
+              h('span', { className: 'tp-key-name', key: 'name' }, displayGlyph),
+              h('span', { className: 'tp-key-symbol', key: 'symbol', 'aria-hidden': 'true' }, '⇧')
+            ] : keyObj.k === ' ' ? __alloTPT('stem.typingpractice.cue_space', 'Space') : displayGlyph);
           })
         );
       }),
       opts.showHandGuide !== false ? renderHandGuideSvg(nextKeyMeta && !nextHidden ? nextKeyMeta : null, palette, hand) : null
     );
-    if (kbCacheSig) { _tpOnScreenKbCache.sig = kbCacheSig; _tpOnScreenKbCache.el = kbResult; }
+    if (kbCacheSig) opts.cacheRef.current = { sig: kbCacheSig, el: kbResult };
     return kbResult;
   }
 
@@ -26561,6 +27548,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       .sort(function(a, b) { return aggregateErrors[b] - aggregateErrors[a]; })
       .slice(0, 6);
 
+    // A single slip or retry is enough for review, but too little to
+    // recommend a whole row of keys. Keep counts for the progress view.
+    if (out.totalErrors < 3) return out;
+
     // Identify dominant finger(s) — any finger holding > 25% of errors
     var fingerTotal = 0;
     Object.keys(out.fingerCounts).forEach(function(f) { fingerTotal += out.fingerCounts[f]; });
@@ -26573,9 +27564,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var topSet = {};
     out.topKeys.forEach(function(k) { topSet[k] = true; });
 
-    // Pinky pattern — weakest finger, typically slows first
+    // Offer a key-specific exercise without inferring hand position.
     if (dominantFingers.indexOf('LP') !== -1 || dominantFingers.indexOf('RP') !== -1) {
-      out.hints.push(fill('Your pinky fingers are your weakest — they miss more than others. That\'s normal. Slow down on {lp} (left) and {rp} (right). Precision first, speed follows.', keyWords));
+      out.hints.push(fill('Try the outer keys {lp} and {rp} slowly, one at a time.', keyWords));
     }
 
     // Left-index vs right-index confusion: b/v, n/m cluster (two-hand layouts)
@@ -26596,22 +27587,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       return a + (aggregateErrors[k] || 0);
     }, 0);
     if (bottomRowErrors > 0 && (bottomRowErrors / out.totalErrors) >= 0.35) {
-      out.hints.push(fill('Bottom row ({bottom}) is a stretch for everyone. The fix is counter-intuitive: ANCHOR the other hand on home row while the reaching hand moves. Stability on one side makes the other side accurate.', keyWords));
+      out.hints.push(fill('For bottom-row keys ({bottom}), try a short reach and return to your starting keys.', keyWords));
     }
 
-    // Home row dominance means keyboard basics are off — rare but real
+    // Home-row lessons can account for all the errors by design.
     var homeRowErrors = homeRowKeys.reduce(function(a, k) {
       return a + (aggregateErrors[k] || 0);
     }, 0);
     if (homeRowErrors > 0 && (homeRowErrors / out.totalErrors) >= 0.4) {
       out.hints.push(layout.oneHand
-        ? 'Most of your errors are on the home row itself — check your starting position. ' + typingPracticeLayoutHomeText(layout, layout.oneHand)
-        : fill('Most of your errors are on the home row itself — check your starting position. Left fingers on {left}, right fingers on {right} with the small bumps on {f} and {j} as guides.', keyWords));
+        ? 'Try the home row slowly. ' + typingPracticeLayoutHomeText(layout, layout.oneHand)
+        : fill('Try the home row slowly. Left fingers on {left}, right fingers on {right} with the small bumps on {f} and {j} as guides.', keyWords));
     }
 
     // Fallback general advice when no specific pattern dominates
     if (out.hints.length === 0 && out.topKeys.length > 0) {
-      out.hints.push('Your errors are spread across the keyboard with no single pattern dominating — that usually means general practice volume, not a specific weakness. Keep going.');
+      out.hints.push('Try a short practice with the keys you missed most.');
     }
 
     // Recommended drill — closes the loop between diagnosis and practice.
@@ -26621,7 +27612,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     } else if (bottomRowErrors > 0 && (bottomRowErrors / out.totalErrors) >= 0.35) {
       out.recommendedDrill = { id: 'bottom-row', reason: fill('Bottom-row stretches are where you miss — drill {bottom} specifically.', keyWords) };
     } else if (homeRowErrors > 0 && (homeRowErrors / out.totalErrors) >= 0.4) {
-      out.recommendedDrill = { id: 'home-row', reason: 'Home-row positioning looks off — reset fundamentals.' };
+      out.recommendedDrill = { id: 'home-row', reason: 'Several missed keys are on the home row. Try a short review.' };
     } else {
       // Shift-key errors. aggregateErrors keys are lowercase, so the case
       // information comes from keyStats mistake kinds (recent, decaying).
@@ -26634,7 +27625,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       Object.keys(kinds).forEach(function(kind) { kindTotal += Math.max(0, Number(kinds[kind]) || 0); });
       var shiftShare = kindTotal >= 3 ? (Math.max(0, Number(kinds.shift) || 0) / kindTotal) : 0;
       if ((capsErrors > 0 && (capsErrors / out.totalErrors) >= 0.2) || shiftShare >= 0.2) {
-        out.recommendedDrill = { id: 'capitalization', reason: 'Shift-key timing needs work — capitalization drill targets this.' };
+        out.recommendedDrill = { id: 'capitalization', reason: 'Try a short practice with Shift and capital letters.' };
       }
     }
     if (keyStats && keyStats.kinds) {
@@ -26673,7 +27664,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var textColor = intensity > 0.5 ? '#ffffff' : palette.textDim;
             return h('div', {
               key: 'heat-k-' + keyObj.k,
-              title: (keyObj.label || keyObj.k) + ': ' + err + ' error' + (err === 1 ? '' : 's'),
+              title: err === 1 ? __alloTPT('stem.typingpractice.a11y_key_error_one', '{key}: {count} error').replace('{key}', function() { return (keyObj.label || keyObj.k); }).replace('{count}', function() { return String(err); }) : __alloTPT('stem.typingpractice.a11y_key_error_many', '{key}: {count} errors').replace('{key}', function() { return (keyObj.label || keyObj.k); }).replace('{count}', function() { return String(err); }),
               style: {
                 width: keyObj.wide ? ((keyObj.wide * 28) + (keyObj.wide - 1) * 4) + 'px' : '28px',
                 minHeight: '36px',
@@ -26954,7 +27945,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return h('div', null,
       h('div', {
         role: 'img',
-        'aria-label': __alloTPT('stem.typingpractice.a11y_errors_by_finger_aria', 'Errors by finger: {items}').replace('{items}', function () { return segments.map(function(s) { return fingerLabel(s.finger) + ' ' + Math.round(s.pct) + ' percent'; }).join(', '); }),
+        'aria-label': __alloTPT('stem.typingpractice.a11y_errors_by_finger_aria', 'Errors by finger: {items}').replace('{items}', function () { return segments.map(function(s) { return __alloTPT('stem.typingpractice.a11y_finger_percent_item', '{finger} {pct} percent').replace('{finger}', function() { return fingerLabel(s.finger); }).replace('{pct}', function() { return String(Math.round(s.pct)); }); }).join(', '); }),
         style: {
           display: 'flex',
           height: '18px',
@@ -26966,7 +27957,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         segments.map(function(seg) {
           return h('div', {
             key: 'seg-' + seg.finger,
-            title: fingerLabel(seg.finger) + ': ' + seg.count + ' error' + (seg.count === 1 ? '' : 's') + ' (' + Math.round(seg.pct) + '%)',
+            title: seg.count === 1 ? __alloTPT('stem.typingpractice.a11y_finger_error_one', '{finger}: {count} error ({pct}%)').replace('{finger}', function() { return fingerLabel(seg.finger); }).replace('{count}', function() { return String(seg.count); }).replace('{pct}', function() { return String(Math.round(seg.pct)); }) : __alloTPT('stem.typingpractice.a11y_finger_error_many', '{finger}: {count} errors ({pct}%)').replace('{finger}', function() { return fingerLabel(seg.finger); }).replace('{count}', function() { return String(seg.count); }).replace('{pct}', function() { return String(Math.round(seg.pct)); }),
             style: {
               flexBasis: seg.pct + '%',
               background: FINGER_COLOR[seg.finger] || palette.textMute
@@ -27011,16 +28002,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   function fingerLabel(code) {
     switch (code) {
-      case 'LP': return 'left pinky';
-      case 'LR': return 'left ring finger';
-      case 'LM': return 'left middle finger';
-      case 'LI': return 'left index finger';
-      case 'T':  return 'either thumb';
-      case 'RI': return 'right index finger';
-      case 'RM': return 'right middle finger';
-      case 'RR': return 'right ring finger';
-      case 'RP': return 'right pinky';
-      default:   return 'any finger';
+      case 'LP': return __alloTPT('stem.typingpractice.finger_LP', 'left pinky');
+      case 'LR': return __alloTPT('stem.typingpractice.finger_LR', 'left ring finger');
+      case 'LM': return __alloTPT('stem.typingpractice.finger_LM', 'left middle finger');
+      case 'LI': return __alloTPT('stem.typingpractice.finger_LI', 'left index finger');
+      case 'T':  return __alloTPT('stem.typingpractice.finger_T', 'either thumb');
+      case 'RI': return __alloTPT('stem.typingpractice.finger_RI', 'right index finger');
+      case 'RM': return __alloTPT('stem.typingpractice.finger_RM', 'right middle finger');
+      case 'RR': return __alloTPT('stem.typingpractice.finger_RR', 'right ring finger');
+      case 'RP': return __alloTPT('stem.typingpractice.finger_RP', 'right pinky');
+      default:   return __alloTPT('stem.typingpractice.finger_any', 'any finger');
     }
   }
 
@@ -27325,6 +28316,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function typingPracticeProbeBand(state, hostBand) {
     state = state || {};
     var options = [state.probeBand, state.probeBaseline && state.probeBaseline.band, hostBand, state.passagePrefs && state.passagePrefs.gradeLevel];
+    // Restored histories can retain checks without the baseline pointer.
+    if (TYPING_PRACTICE_PROBE_BANDS.indexOf(options[0]) < 0 &&
+        TYPING_PRACTICE_PROBE_BANDS.indexOf(options[1]) < 0 && Array.isArray(state.sessions)) {
+      var first = typingPracticeProbeSessions(state.sessions)[0];
+      if (first) return first.probe.band;
+    }
     for (var i = 0; i < options.length; i++) {
       if (TYPING_PRACTICE_PROBE_BANDS.indexOf(options[i]) !== -1) return options[i];
     }
@@ -27404,11 +28401,36 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   // Benchmark checks that count, oldest first. Practice sessions never appear.
   function typingPracticeProbeSessions(sessions, band) {
-    return (sessions || []).filter(function(s) {
-      return !!(s && s.probe && typeof s.probe === 'object' && s.probe.counted !== false &&
-        s.measurementComparable !== false && s.metricComparable !== false &&
-        (!band || s.probe.band === band));
-    }).slice().sort(function(a, b) { return (Date.parse(a.date) || 0) - (Date.parse(b.date) || 0); });
+    function score(value) {
+      return (typeof value === 'number' || typeof value === 'string') &&
+        String(value).trim() !== '' && isFinite(Number(value)) && Number(value) >= 0;
+    }
+    return (Array.isArray(sessions) ? sessions : []).filter(function(s) {
+      if (!s || !s.probe || typeof s.probe !== 'object' || s.probe.counted === false ||
+          (s.drillId && s.drillId !== 'benchmark' && s.drillId !== 'benchmark-probe') ||
+          s.isWarmup || s.measurementComparable === false || s.metricComparable === false ||
+          s.metricUnit === 'CPM' || !isFinite(Date.parse(s.date)) ||
+          TYPING_PRACTICE_PROBE_BANDS.indexOf(s.probe.band) < 0 || (band && s.probe.band !== band)) return false;
+      // Incomplete scores cannot supply a zero to a median.
+      var rate = s.netWpm == null ? s.wpm : s.netWpm;
+      return score(rate) && score(s.accuracy) && Number(s.accuracy) <= 100;
+    }).slice().sort(function(a, b) { return Date.parse(a.date) - Date.parse(b.date); });
+  }
+
+  // One evidence window for progress, certificates, exported results and the
+  // teacher report. The separate IEP criterion still controls goal decisions.
+  function typingPracticeRecentChecks(probes) {
+    var recent = probes.slice(-3);
+    if (!recent.length) return null;
+    function median(values) {
+      values.sort(function(a, b) { return a - b; });
+      return values.length === 2 ? Math.round((values[0] + values[1]) / 2) : values[Math.floor(values.length / 2)];
+    }
+    return {
+      count: recent.length,
+      netWpm: median(recent.map(typingPracticeProbeNet)),
+      accuracy: median(recent.map(function(s) { return Number(s.accuracy); }))
+    };
   }
 
   // Growth baseline = the first benchmark check in the band. Older saves keep
@@ -27686,19 +28708,31 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return { __html: '<' + tag + attrText + '>' + flat.map(function(item) { return item && typeof item === 'object' && typeof item.__html === 'string' ? item.__html : typingPracticeHtmlEscape(item); }).join('') + '</' + tag + '>' };
   }
 
+  function typingPracticeActiveSupports(acc) {
+    return Object.keys(DEFAULT_STATE.accommodations).filter(function(key) {
+      if (!acc) return false;
+      if (key === 'hideLiveSpeed') return false;
+      if (key === 'showKeyboard') return !!(acc.showKeyboard || acc.largeKeys);
+      if ((key === 'focusKeyboard' || key === 'keyboardFade' || key === 'showHandGuide') && !acc.showKeyboard && !acc.largeKeys) return false;
+      if (['bounceMs', 'acceptDelayMs', 'sightReadSeconds', 'restBreakMinutes', 'paceTargetWpm'].indexOf(key) >= 0) return Number(acc[key]) > 0;
+      return acc[key] === true;
+    });
+  }
+
   // Readable support names for the probe table. Display-only settings are left out.
   function typingPracticeAccommodationLabels(list) {
     var motorLabels = { ignoreKeyRepeat: 'ignore held-key repeats', bounceMs: 'bounce keys', acceptDelayMs: 'slow keys', stickyShift: 'sticky Shift', errorTolerant: 'keep going after mistakes' };
     return (Array.isArray(list) ? list : []).filter(function(k) {
-      return typeof k === 'string' && !/^(assessmentMode|sampleLength|storyModeImage|promptModeImage|showCompanion)$/.test(k);
-    }).map(function(k) { return motorLabels[k] || k.replace(/([A-Z])/g, ' $1').toLowerCase(); });
+      return typeof k === 'string' && !/^(assessmentMode|sampleLength|storyModeImage|promptModeImage|showCompanion|readableFont|scanSpeedMs)$/.test(k);
+    }).map(function(k) { var labels = { dictationMode: 'listen and type', readAheadSpeech: 'read ahead', showKeyboard: 'on-screen keyboard', showHandGuide: 'hand guide', switchScanning: 'switch scanning', dyslexiaFont: 'readable font', largeKeys: 'large keys', paceTargetWpm: 'pace target', sightReadSeconds: 'reading time', restBreakMinutes: 'rest reminders' };
+      return motorLabels[k] || labels[k] || k.replace(/([A-Z])/g, ' $1').toLowerCase(); });
   }
 
   // Probe table rows shared by the progress view and both reports.
   function typingPracticeProbeRows(probes) {
     return (probes || []).map(function(p) {
       var dateText = '';
-      try { dateText = new Date(p.date).toLocaleDateString(); } catch (e) {}
+      try { dateText = typingPracticeSessionStamp(p.date); } catch (e) {}
       return {
         date: dateText,
         form: p.probe && p.probe.formId ? p.probe.formId : '',
@@ -27736,7 +28770,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     state = state || {};
     var esc = typingPracticeHtmlEscape;
     var band = typingPracticeProbeBand(state, null);
-    var probes = typingPracticeProbeSessions(opts ? applySessionFilters(state.sessions || [], { startDate: opts.startDate, endDate: opts.endDate }) : state.sessions, band);
+    if (opts) state = typingPracticeSelectedReport(state, opts);
+    var probes = typingPracticeProbeSessions(state.sessions, band);
     var baseline = typingPracticeProbeBaseline(state, band);
     var goal = typingPracticeNormalizeIepGoal(state.iepGoal);
     var summary = typingPracticeProbeSummaryText(probes, baseline, goal);
@@ -27744,9 +28779,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var html = [];
     html.push('<h1>' + esc('Typing Practice progress report' + (state.studentName ? ': ' + state.studentName : '')) + '</h1>');
     html.push('<p class="meta">' + esc('Generated ' + new Date().toLocaleDateString() + '. Benchmark band: ' + band + '.') + '</p>');
+    if (state.reportScope) html.push('<p>' + esc('Selected practice · ' + state.reportScope) + '</p>');
     html.push('<section aria-labelledby="tp-r-summary"><h2 id="tp-r-summary">Summary</h2><p>' + esc(summary) + '</p>');
     if (!baseline && state.baseline) {
-      html.push('<p>' + esc('First practice session (not a benchmark): ' + state.baseline.wpm + ' WPM at ' + state.baseline.accuracy + '% on ' + new Date(state.baseline.date).toLocaleDateString() + '.') + '</p>');
+      html.push('<p>' + esc('First practice session (not a benchmark): ' + state.baseline.wpm + ' WPM at ' + state.baseline.accuracy + '% on ' + typingPracticeSessionStamp(state.baseline.date) + '.') + '</p>');
     }
     html.push('</section>');
     html.push('<section aria-labelledby="tp-r-probes"><h2 id="tp-r-probes">Benchmark checks</h2>');
@@ -27763,7 +28799,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     } else {
       html.push('<p>No benchmark checks in this range.</p>');
     }
-    html.push('<p>Net WPM is gross WPM (characters typed / 5 per minute) minus uncorrected errors per minute, never below 0. Each check is one fixed passage typed once, with no time limit and live scores hidden. Pasted or dictated input does not count.</p></section>');
+    html.push('<p>Net WPM is gross WPM (characters typed / 5 per minute) minus uncorrected errors per minute, never below 0. Each check is one fixed passage typed once, with no time limit and live scores hidden. Paste, speech input and text inserted in batches count as practice only.</p></section>');
     if (goal && goal.netWpm !== null) {
       var statusText = { 'met': 'Met', 'not-yet': 'Not yet met', 'not-enough': 'Not enough checks yet', 'no-probes': 'No benchmark checks yet' }[status.status] || '';
       html.push('<section aria-labelledby="tp-r-goal"><h2 id="tp-r-goal">IEP goal</h2><dl>' +
@@ -28048,17 +29084,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return updates;
   }
 
+  // The paste/beforeinput/input sequence belongs to one browser edit.
+  // Clear an unconsumed hint if a paste is cancelled or the clipboard is empty.
+  function typingPracticeRememberInput(ref, kind) {
+    if (!kind || kind === 'text-input') return;
+    ref.current = kind;
+    setTimeout(function() { if (ref.current === kind) ref.current = 'text-input'; }, 0);
+  }
+
   function typingPracticeInputKindFromType(inputType, rawText, hintedKind) {
     var type = String(inputType || '');
-    var validKinds = ['keyboard', 'text-input', 'ime', 'dictation', 'paste'];
+    var validKinds = ['keyboard', 'text-input', 'ime', 'dictation', 'paste', 'batch'];
     var hint = validKinds.indexOf(hintedKind) >= 0 ? hintedKind : null;
-    if (hint && hint !== 'text-input') return hint;
     if (type === 'insertFromPaste' || type === 'insertFromPasteAsQuotation' ||
         type === 'insertFromDrop' || type === 'insertFromYank') return 'paste';
     if (type === 'insertFromDictation' || type === 'insertFromSpeech') return 'dictation';
     if (type.indexOf('Composition') !== -1) return 'ime';
-    var valueLength = rawText === null || rawText === undefined ? 0 : Array.from(String(rawText)).length;
-    if ((type.indexOf('insert') === 0 || hint === 'text-input' || valueLength > 0) && valueLength > 1) return 'dictation';
+    if (hint && hint !== 'text-input') return hint;
+    // Suggestions and switch keyboards can insert a whole word. Only a native
+    // speech event identifies dictation. A composed character is still one key.
+    var raw = rawText == null ? '' : String(rawText);
+    var valueLength = raw.length < 2 ? raw.length : typingPracticeGraphemes(raw).length;
+    if (valueLength > 1) return 'batch';
     if (type.indexOf('insert') === 0 || hint === 'text-input' || valueLength === 1) return 'text-input';
     return null;
   }
@@ -28071,21 +29118,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       'text-input': Math.max(0, Number(counts['text-input']) || 0),
       ime: Math.max(0, Number(counts.ime) || 0),
       dictation: Math.max(0, Number(counts.dictation) || 0),
-      paste: Math.max(0, Number(counts.paste) || 0)
+      paste: Math.max(0, Number(counts.paste) || 0),
+      batch: Math.max(0, Number(counts.batch) || 0)
     };
     var normalizedGraphemes = {
       keyboard: Math.max(0, Number(graphemeCounts.keyboard) || 0),
       'text-input': Math.max(0, Number(graphemeCounts['text-input']) || 0),
       ime: Math.max(0, Number(graphemeCounts.ime) || 0),
       dictation: Math.max(0, Number(graphemeCounts.dictation) || 0),
-      paste: Math.max(0, Number(graphemeCounts.paste) || 0)
+      paste: Math.max(0, Number(graphemeCounts.paste) || 0),
+      batch: Math.max(0, Number(graphemeCounts.batch) || 0)
     };
     var definitions = [
       { key: 'keyboard', label: 'Physical keyboard' },
       { key: 'text-input', label: 'Touch or assistive text input' },
       { key: 'ime', label: 'Language input method (IME)' },
       { key: 'dictation', label: 'Dictation or speech input' },
-      { key: 'paste', label: 'Pasted text' }
+      { key: 'paste', label: 'Pasted text' },
+      { key: 'batch', label: 'Several characters entered together' }
     ];
     var inputMethods = definitions.filter(function(item) {
       return normalized[item.key] > 0;
@@ -28101,15 +29151,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var exclusionReasons = [];
     if (normalized.paste > 0) exclusionReasons.push('paste');
     if (normalized.dictation > 0) exclusionReasons.push('dictation');
+    if (normalized.batch > 0) exclusionReasons.push('batch');
     var measurementComparable = exclusionReasons.length === 0;
     var note = 'Input method recorded for interpretation.';
     if (!measurementComparable) {
-      var excludedInput = normalized.paste > 0 && normalized.dictation > 0
-        ? 'Pasted text and dictation or speech input were used'
-        : normalized.paste > 0
-          ? 'Pasted text was used'
-          : 'Dictation or speech input was used';
-      note = excludedInput + ', so this run is retained as practice but excluded from comparative performance metrics.';
+      var context = [];
+      if (normalized.paste > 0) context.push('Pasted text was used.');
+      if (normalized.dictation > 0) context.push('Dictation or speech input was used.');
+      if (normalized.batch > 0) context.push('Several characters were entered together.');
+      note = context.join(' ') + ' This session counts as practice and is excluded from performance comparisons.';
     }
     return {
       inputMethods: inputMethods.length ? inputMethods : ['Input method not detected'],
@@ -28121,9 +29171,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       measurementNote: note
     };
   }
-  function typingPracticeComparableSessions(sessions) {
+  function typingPracticeComparableSessions(sessions, forSupportComparison) {
     return (sessions || []).filter(function(session) {
-      return session && session.measurementComparable !== false && session.metricComparable !== false && session.metricUnit !== 'CPM';
+      // Missing support history is unknown. Only an explicit list can say
+      // which supports were off. A missing score is not a zero.
+      if (forSupportComparison && (!session || !Array.isArray(session.accommodationsUsed) ||
+          ![session.wpm, session.accuracy].every(function(value) {
+            return (typeof value === 'number' || typeof value === 'string') &&
+              String(value).trim() !== '' && isFinite(Number(value)) && Number(value) >= 0;
+          }) || Number(session.accuracy) > 100)) return false;
+      return session && !session.isWarmup && !(session.probe && session.probe.counted === false) &&
+        session.measurementComparable !== false && session.metricComparable !== false && session.metricUnit !== 'CPM';
     });
   }
 
@@ -28214,23 +29272,48 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }
   }
 
-  // Filter sessions by date range (ISO strings) and/or drill id.
-  // Empty/null filter fields = no filter on that dimension.
+  // Use local calendar days. The next midnight can be 23 or 25 hours away.
+  // Older files also have date-only values, already in the learner's calendar.
   function applySessionFilters(sessions, opts) {
-    if (!sessions || sessions.length === 0) return [];
+    if (!Array.isArray(sessions)) return [];
     opts = opts || {};
-    var startMs = opts.startDate ? new Date(opts.startDate + 'T00:00:00').getTime() : null;
-    // End date is inclusive — add a day of slack so sessions on the end date count
-    var endMs = opts.endDate ? (new Date(opts.endDate + 'T00:00:00').getTime() + 24 * 60 * 60 * 1000 - 1) : null;
+    var from = opts.startDate || '', until = opts.endDate || '';
+    function isDay(day) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+      var parsed = new Date(day + 'T12:00:00');
+      return isFinite(parsed.getTime()) && parsed.getFullYear() === Number(day.slice(0, 4)) &&
+        parsed.getMonth() + 1 === Number(day.slice(5, 7)) && parsed.getDate() === Number(day.slice(8, 10));
+    }
+    if ((from && !isDay(from)) || (until && !isDay(until)) || (from && until && from > until)) return [];
     return sessions.filter(function(s) {
-      if (opts.drillId && s.drillId !== opts.drillId) return false;
-      if (startMs || endMs) {
-        var t = new Date(s.date).getTime();
-        if (startMs && t < startMs) return false;
-        if (endMs && t > endMs) return false;
+      if (!s || (opts.drillId && s.drillId !== opts.drillId)) return false;
+      if (!from && !until) return true;
+      if (s.date == null || s.date === '') return false;
+      var day = String(s.date);
+      if (/^\d{4}-\d{2}-\d{2}/.test(day) && !isDay(day.slice(0, 10))) return false;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+        var date = new Date(s.date);
+        if (!isFinite(date.getTime())) return false;
+        day = date.getFullYear() + '-' + ('0' + (date.getMonth() + 1)).slice(-2) + '-' + ('0' + date.getDate()).slice(-2);
       }
-      return true;
+      return (!from || day >= from) && (!until || day <= until);
     });
+  }
+
+  function typingPracticeSelectedReport(state, opts) {
+    if (!opts || !(opts.startDate || opts.endDate || opts.drillId)) return state;
+    var parts = [];
+    if (opts.startDate) parts.push('from ' + opts.startDate);
+    if (opts.endDate) parts.push('through ' + opts.endDate);
+    if (opts.drillId) parts.push((DRILLS[opts.drillId] || {}).name || opts.drillId);
+    // Only visits and observations made in this selection can be attributed
+    // to it. Retain the learner's current goal as a reference for checks.
+    return {
+      studentName: state.studentName, keyboardLayout: state.keyboardLayout,
+      probeBand: typingPracticeProbeBand(state, null), theme: state.theme,
+      iepGoal: state.iepGoal ? Object.assign({}, state.iepGoal, { notes: '' }) : null,
+      sessions: applySessionFilters(state.sessions, opts), reportScope: parts.join(' · ')
+    };
   }
 
   // Copy arbitrary text to clipboard. Uses the async Clipboard API when
@@ -28309,8 +29392,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return { ok: true, url: s.replace(/\/+$/, ''), isAppsScript: host === 'script.google.com' || host === 'script.googleusercontent.com' };
   }
 
+  // Use the same rule in the CSV, file hand-in and live classroom sync.
+  // Input eligibility is distinct from the unit. A CPM session may be
+  // measured normally while remaining outside WPM comparisons.
+  function typingPracticeExportFlags(s) {
+    var measured = !s.isWarmup && s.measurementComparable !== false && !(s.probe && s.probe.counted === false);
+    var speed = s.wpm;
+    var hasSpeed = (typeof speed === 'number' || typeof speed === 'string') && String(speed).trim() !== '' &&
+      isFinite(Number(speed)) && Number(speed) >= 0;
+    return { measured: measured, wpm: measured && hasSpeed && s.metricComparable !== false && s.metricUnit !== 'CPM' };
+  }
+
   function typingPracticeBuildHubSession(summary, state, activeDrill, opts) {
     var s = summary || {};
+    var flags = typingPracticeExportFlags(s);
     var st = state || {};
     var o = opts || {};
     var learnerCode = String(o.studentCode || st.studentName || '').trim();
@@ -28322,7 +29417,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var wpmVal = Math.max(0, Math.round(Number(s.wpm) || 0));
     var safeLearner = learnerCode.replace(/[^a-z0-9_-]/gi, '').slice(0, 48) || 'anon';
     var sessionId = 'tp_' + safeLearner + '_' + finishedIso.replace(/[^0-9a-z]/gi, '').slice(0, 24);
-    var measureVal = s.isBaseline ? 'typing_benchmark' : (s.practiceMode === 'placement' ? 'typing_placement' : 'typing_drill');
+    var measureVal = (s.probe || s.isProbe || drillId === 'benchmark' || drillId === 'benchmark-probe') ? 'typing_benchmark' : (s.practiceMode === 'placement' ? 'typing_placement' : 'typing_drill');
     return {
       schemaVersion: 3,
       domain: 'typing',
@@ -28337,7 +29432,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       items: [{
         activity: 'typing_practice',
         itemId: drillId,
-        correctFirstTry: s.metricComparable !== false && accPct >= 90,
+        correctFirstTry: flags.wpm && accPct >= 90,
         attempts: 1,
         score: accPct
       }],
@@ -28348,7 +29443,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         charsTyped: Math.max(0, Math.round(Number(s.charCount) || 0)),
         masteryLevel: Math.max(0, Math.round(Number(s.newMasteryLevel != null ? s.newMasteryLevel : st.masteryLevel) || 0)),
         masteryAdvanced: Boolean(s.masteryAdvanced),
-        metricComparable: s.metricComparable !== false && s.measurementComparable !== false,
+        metricComparable: flags.wpm,
         keyboardLayout: String(st.keyboardLayout || 'qwerty'),
         accommodationsUsed: Array.isArray(s.accommodationsUsed) ? s.accommodationsUsed.slice(0, 12) : [],
         topErrorChars: (s.errorChars && typeof s.errorChars === 'object') ? s.errorChars : {}
@@ -28536,6 +29631,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       flush: flush,
       getStatus: function () { return Object.assign({}, lastStatus); },
       isConfigured: function () { return Boolean(activeCfg || bootstrapFromEnvironment()); },
+      isConfiguredFor: function (student) {
+        var cfg = activeCfg || bootstrapFromEnvironment();
+        return !!cfg && (!cfg.studentCode || String(cfg.studentCode).trim().toLowerCase() === String(student || '').trim().toLowerCase());
+      },
       slowKeys: typingPracticeSlowKeys,
       slowBigrams: typingPracticeSlowBigrams,
       updateKeyStats: typingPracticeUpdateKeyStats,
@@ -28545,6 +29644,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       wordsFor: typingPracticeWordsFor,
       drillLanguageFor: typingPracticeDrillLanguageFor,
       generateLessonText: typingPracticeGenerateLessonText,
+      validateTypingState: typingPracticeValidateBackupState,
+      readTypingBackup: typingPracticeReadBackup,
+      downloadTypingBackup: typingPracticeDownloadBackup,
       buildPacketsResultsPayload: buildPacketsResultsPayload,
       downloadPacketsResultsJSON: downloadPacketsResultsJSON,
       starRating: typingPracticeStarRating,
@@ -28559,6 +29661,26 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       gradeProficiency: typingPracticeGradeProficiency,
       buildAtTrialReportHtml: buildAtTrialReportHtml,
       buildDeskMatHtml: buildDeskMatHtml,
+      // Packets exports a single offline activity. Give it only the chosen
+      // layout and cues, with no connection to the learner's saved history.
+      assignmentKeyboard: function(id, text) {
+        var layout = typingPracticeKeyboardLayout(id);
+        var cues = Object.create(null);
+        Array.from(String(text || '').slice(0, 1200)).forEach(function(ch) {
+          if (cues[ch]) return;
+          var guide = typingPracticeKeyGuide(ch, layout.id);
+          if (guide) cues[ch] = { code: guide.code, shift: guide.shift, altGr: !!guide.altGr };
+        });
+        return {
+          label: layout.label, cues: cues, hasAltGr: !!layout.hasAltGr,
+          rows: layout.rows.map(function(row) {
+            return row.map(function(k) {
+              var key = layout.byCode[k.code];
+              return { code: key.code, base: key.base, shift: key.shift, altGr: key.altGr, finger: fingerLabel(key.f), color: FINGER_COLOR[key.f] };
+            });
+          })
+        };
+      },
       reset: function () {
         activeCfg = null;
         lastStatus = { configured: false, synced: 0, queued: 0, error: '' };
@@ -28572,10 +29694,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   if (typeof window !== 'undefined') {
     window.AlloTypingPracticeHubSync = typingPracticeHubSync;
-    try { typingPracticeHubSync.bootstrapFromEnvironment(); } catch (_) {}
+    // Packets must read the assignment and learner before removing a private launch fragment.
+    var packetsHost = typeof document !== 'undefined' && document.getElementById && document.getElementById('typing-host-bar');
+    if (!packetsHost) {
+      try { typingPracticeHubSync.bootstrapFromEnvironment(); } catch (_) {}
+    }
     if (!window.__alloTpOnlineFlushAdded && typeof window.addEventListener === 'function') {
       window.__alloTpOnlineFlushAdded = true;
       window.addEventListener('online', function () {
+        if (packetsHost && packetsHost.getAttribute('data-hub-ready') !== 'true') return;
         try { if (typingPracticeHubSync.isConfigured()) typingPracticeHubSync.flush(); } catch (_) {}
       });
     }
@@ -28599,11 +29726,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
       return s;
     };
-    var headers = ['date', 'drill_id', 'drill_name', 'wpm', 'metric_value', 'metric_unit', 'accuracy_pct', 'duration_sec', 'paused_sec', 'errors', 'practice_mode', 'mistake_events_json', 'mistake_events_omitted', 'chars_typed', 'accommodations_used', 'input_methods', 'primary_input_method', 'measurement_comparable', 'metric_comparable', 'measurement_note', 'tag', 'is_new_best', 'is_baseline', 'mastery_advanced', 'new_mastery_level', 'reflection', 'error_chars', 'note', 'input_event_counts', 'input_grapheme_counts', 'measurement_exclusion_reasons', 'student', 'slowest_keys'];
-    var slowListStr = typingPracticeSlowKeys(state && state.keyStats, Date.now(), null, { limit: 6 }).map(function(sk) {
-      return sk.key + ':' + sk.medianMs + 'ms';
+    var headers = ['date', 'drill_id', 'drill_name', 'wpm', 'metric_value', 'metric_unit', 'accuracy_pct', 'duration_sec', 'paused_sec', 'errors', 'practice_mode', 'mistake_events_json', 'mistake_events_omitted', 'chars_typed', 'accommodations_used', 'input_methods', 'primary_input_method', 'measurement_comparable', 'metric_comparable', 'measurement_note', 'tag', 'is_new_best', 'is_baseline', 'mastery_advanced', 'new_mastery_level', 'reflection', 'error_chars', 'note', 'input_event_counts', 'input_grapheme_counts', 'measurement_exclusion_reasons', 'student', 'slowest_keys', 'is_probe'];
+    // These timings span the learner's whole history. Never attach them
+    // to a date or activity selection.
+    var filtered = opts && (opts.startDate || opts.endDate || opts.drillId);
+    var slowListStr = filtered ? '' : typingPracticeSlowKeys(state && state.keyStats, Date.now(), null, { limit: 6 }).map(function(sk) {
+      return sk.key + ':' + Math.round(sk.ewmaMs) + 'ms';
     }).join('|');
     var rows = sessions.map(function(s) {
+      var flags = typingPracticeExportFlags(s);
       // Serialize per-char errors as "a:2|d:1|k:3" for compact CSV consumption
       var errorChars = s.errorChars ? Object.keys(s.errorChars).map(function(k) {
         return k + ':' + s.errorChars[k];
@@ -28616,8 +29747,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         (s.accommodationsUsed || []).join('|'),
         (s.inputMethods || []).join('|'),
         s.primaryInputMethod || '',
-        s.measurementComparable === false ? 'no' : 'yes',
-        s.metricComparable === false ? 'no' : 'yes',
+        flags.measured ? 'yes' : 'no',
+        flags.wpm ? 'yes' : 'no',
         s.measurementNote || '',
         s.tag || '',
         s.isNewBest ? 'yes' : '', s.isBaseline ? 'yes' : '',
@@ -28628,7 +29759,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         s.inputGraphemeCounts ? Object.keys(s.inputGraphemeCounts).sort().map(function(k) { return k + ':' + s.inputGraphemeCounts[k]; }).join('|') : '',
         (s.measurementExclusionReasons || []).join('|'),
         (state && state.studentName) || '',
-        slowListStr
+        slowListStr,
+        (s.probe || s.isProbe || s.drillId === 'benchmark' || s.drillId === 'benchmark-probe') ? 'yes' : 'no'
       ].map(esc).join(',');
     });
     var csv = headers.join(',') + '\n' + rows.join('\n') + '\n';
@@ -28670,10 +29802,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var allSessions = Array.isArray(state.sessions) ? state.sessions : [];
     var sessions = opts ? applySessionFilters(allSessions, opts) : allSessions;
     var masteryLevel = Math.max(0, Math.floor(Number(state.masteryLevel) || 0));
-    var tierNames = ['Home Row', 'Top Row', 'Bottom Row', 'All Letters', 'Capitals & Shift', 'Numbers & Symbols', 'Full Keyboard'];
+    var tierNames = TYPING_PRACTICE_TIER_IDS.concat('passage').map(function(id) { return DRILLS[id].name; });
     var tierLabel = tierNames[Math.min(masteryLevel, tierNames.length - 1)] || ('Tier ' + (masteryLevel + 1));
-    var slowList = typingPracticeSlowKeys(state.keyStats, Date.now(), null, { limit: 6 }).map(function(sk) {
-      return { key: sk.key, medianMs: sk.medianMs, samples: sk.samples };
+    // Cumulative key timings cannot be attributed to a filtered subset.
+    var keyStats = opts && (opts.startDate || opts.endDate || opts.drillId) ? null : state.keyStats;
+    var slowList = typingPracticeSlowKeys(keyStats, Date.now(), null, { limit: 6 }).map(function(sk) {
+      return { key: sk.key, ewmaMs: sk.ewmaMs, referenceMedianMs: sk.medianMs, samples: sk.samples };
     });
     return {
       kind: 'alloflow-typing-practice-result',
@@ -28684,14 +29818,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       drillLanguage: state.drillLanguage || 'auto',
       masteryLevel: masteryLevel,
       tierLabel: tierLabel,
-      weeklyActiveMin: typingPracticeActiveMinutesSummary(allSessions, Date.now()).weekMin,
-      gradeProficiency: (function() {
-        var comp = typingPracticeComparableSessions(allSessions);
-        var best = comp.reduce(function(m, s) { return Math.max(m, Math.round(Number(s.wpm) || 0)); }, 0);
-        var avgA = comp.length ? Math.round(comp.reduce(function(sum, s) { return sum + (Number(s.accuracy) || 0); }, 0) / comp.length) : 0;
-        return typingPracticeGradeProficiency(best, avgA, state.probeBand || '4-5');
-      })(),
-      fingerMastery: typingPracticeFingerMastery(state.keyStats, state.keyboardLayout || 'qwerty-us'),
+      weeklyActiveMin: typingPracticeActiveMinutesSummary(sessions, Date.now()).weekMin,
+      gradeProficiency: typingPracticeReportRating(state, sessions),
+      fingerMastery: keyStats ? typingPracticeFingerMastery(keyStats, state.keyboardLayout || 'qwerty-us') : null,
       slowestKeys: slowList,
       sessions: sessions.map(function(s) {
         return {
@@ -28703,9 +29832,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           durationSec: Math.max(0, Math.round(Number(s.durationSec) || 0)),
           errors: Math.max(0, Math.round(Number(s.errors) || 0)),
           charsTyped: Math.max(0, Math.round(Number(s.charCount) || 0)),
-          metricComparable: s.metricComparable !== false && s.measurementComparable !== false,
+          metricComparable: typingPracticeExportFlags(s).wpm,
           isBaseline: !!s.isBaseline,
-          isProbe: s.drillId === 'benchmark-probe' || !!s.isProbe,
+          netWpm: s.probe && s.netWpm != null && isFinite(Number(s.netWpm)) ? Math.max(0, Math.round(Number(s.netWpm))) : undefined,
+          probeBand: s.probe && TYPING_PRACTICE_PROBE_BANDS.indexOf(s.probe.band) >= 0 ? s.probe.band : undefined,
+          isProbe: !!s.probe || s.drillId === 'benchmark' || s.drillId === 'benchmark-probe' || !!s.isProbe,
           accommodationsUsed: Array.isArray(s.accommodationsUsed) ? s.accommodationsUsed.slice(0, 12) : [],
           errorChars: s.errorChars && typeof s.errorChars === 'object' ? s.errorChars : {}
         };
@@ -28756,11 +29887,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var acc = Math.max(0, Math.min(100, Number(session.accuracy) || 0));
     var wpm = Math.max(0, Number(session.wpm) || 0);
     var targetWpm = (drill && drill.masteryWpm) ? drill.masteryWpm : 15;
-    if (acc >= 97 && wpm >= targetWpm) return { stars: 5, label: 'Outstanding accuracy & flow' };
-    if (acc >= 94) return { stars: 4, label: 'Strong accuracy' };
-    if (acc >= 88) return { stars: 3, label: 'Steady progress' };
-    if (acc >= 78) return { stars: 2, label: 'Building muscle memory' };
-    return { stars: 1, label: 'Completed — every run builds skill' };
+    if (acc >= 97 && wpm >= targetWpm) return { stars: 5, label: __alloTPT('stem.typingpractice.rating_5', 'Outstanding accuracy & flow') };
+    if (acc >= 94) return { stars: 4, label: __alloTPT('stem.typingpractice.rating_4', 'Strong accuracy') };
+    if (acc >= 88) return { stars: 3, label: __alloTPT('stem.typingpractice.rating_3', 'Steady progress') };
+    if (acc >= 78) return { stars: 2, label: __alloTPT('stem.typingpractice.rating_2', 'Building muscle memory') };
+    return { stars: 1, label: __alloTPT('stem.typingpractice.rating_1', 'Completed — every run builds skill') };
   }
 
   // Chains coherent grade-banded connected-prose passages so a 1-, 3-, or 5-minute
@@ -28796,12 +29927,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var learner = String(state.studentName || 'Typing Learner').trim().slice(0, 60) || 'Typing Learner';
     var sessions = Array.isArray(state.sessions) ? state.sessions : [];
     var comparable = typingPracticeComparableSessions(sessions);
+    var rating = typingPracticeReportRating(state, sessions);
     var bestWpm = comparable.reduce(function(m, s) { return Math.max(m, Math.round(Number(s.wpm) || 0)); }, 0);
     var avgAcc = comparable.length
       ? Math.round(comparable.reduce(function(sum, s) { return sum + (Number(s.accuracy) || 0); }, 0) / comparable.length)
       : 0;
     var level = Math.max(0, Math.floor(Number(state.masteryLevel) || 0));
-    var tierNames = ['Home Row', 'Top Row', 'Bottom Row', 'All Letters', 'Capitals & Shift', 'Numbers & Symbols', 'Full Keyboard'];
+    var tierNames = TYPING_PRACTICE_TIER_IDS.concat('passage').map(function(id) { return DRILLS[id].name; });
     var highestTier = tierNames[Math.min(level, tierNames.length - 1)] || 'Home Row';
     var doneCount = Object.keys(typingPracticeNormalizeLessonsDone(state.lessonsDone)).length;
     var totalLessons = (typeof TYPING_PRACTICE_LESSONS !== 'undefined' && Array.isArray(TYPING_PRACTICE_LESSONS) && TYPING_PRACTICE_LESSONS.length) ? TYPING_PRACTICE_LESSONS.length : 24;
@@ -28832,11 +29964,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '<p class="sub">Awarded for steady, accurate keyboarding practice to</p>' +
       '<div class="name">' + esc(learner) + '</div>' +
       '<p class="sub">Current mastery tier: <strong>' + esc(highestTier) + '</strong>' +
-      (comparable.length ? (' &middot; Grade ' + esc(state.probeBand || '4-5') + ' Benchmark: <strong>' + esc(typingPracticeGradeProficiency(bestWpm, avgAcc, state.probeBand || '4-5').tier) + '</strong>') : '') +
+      (rating ? (' &middot; Grade ' + esc(rating.band) + ' Benchmark &middot; <strong>' + esc(rating.tier) + '</strong>' +
+        ' &middot; ' + (rating.checkCount === 1 ? '1 check' : 'median of ' + rating.checkCount + ' checks') +
+        ' &middot; ' + rating.netWpm + ' net WPM at ' + rating.accuracyPct + '%') : '') +
       '</p>' +
       '<section class="stats">' +
-      '<div class="stat"><div class="v">' + bestWpm + ' WPM</div><div class="l">Best Speed</div></div>' +
-      '<div class="stat"><div class="v">' + (avgAcc ? (avgAcc + '%') : '—') + '</div><div class="l">Avg Accuracy</div></div>' +
+      '<div class="stat"><div class="v">' + (comparable.length ? bestWpm + ' WPM' : '—') + '</div><div class="l">Best Speed</div></div>' +
+      '<div class="stat"><div class="v">' + (comparable.length ? (avgAcc + '%') : '—') + '</div><div class="l">Avg Accuracy</div></div>' +
       '<div class="stat"><div class="v">' + sessions.length + '</div><div class="l">Sessions Completed</div></div>' +
       '<div class="stat"><div class="v">' + doneCount + ' / ' + totalLessons + '</div><div class="l">Lessons Completed</div></div>' +
       '</section>' +
@@ -28898,7 +30032,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     });
   }
 
-  // Standard K-12 grade-band keyboarding proficiency rubric (aligned with district expectations).
+  // Local typing targets for each check band.
   var TYPING_GRADE_BENCHMARKS = {
     K:     { targetWpm: 8,  targetAcc: 88, label: 'Kindergarten' },
     '1':   { targetWpm: 10, targetAcc: 88, label: 'Grade 1' },
@@ -28931,6 +30065,26 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       tier: tier,
       summary: tier + ' (' + spec.label + ' target: ' + spec.targetWpm + ' WPM at ' + spec.targetAcc + '% accuracy)'
     };
+  }
+
+  function typingPracticeCheckRating(probes) {
+    var recent = typingPracticeRecentChecks(probes);
+    if (!recent) return null;
+    var latest = probes[probes.length - 1];
+    var rating = typingPracticeGradeProficiency(recent.netWpm, recent.accuracy, latest.probe.band);
+    var scope = recent.count === 1 ? '1 check' : 'median of the latest ' + recent.count + ' checks';
+    rating.measure = 'benchmark';
+    rating.netWpm = recent.netWpm;
+    rating.checkCount = recent.count;
+    rating.latestCheck = latest.date;
+    rating.summary = rating.bandLabel + ' · ' + rating.tier + ' · ' + scope + ' · ' +
+      rating.netWpm + ' net WPM at ' + rating.accuracyPct + '% accuracy' +
+      ' (target ' + rating.targetWpm + ' net WPM at ' + rating.targetAcc + '%)';
+    return rating;
+  }
+
+  function typingPracticeReportRating(state, sessions) {
+    return typingPracticeCheckRating(typingPracticeProbeSessions(sessions, typingPracticeProbeBand(state, null)));
   }
 
   // Aggregates per-finger accuracy, hesitation speed, and Left vs. Right hand balance
@@ -29028,21 +30182,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var rightAcc = rightAtt > 0 ? Math.max(0, Math.min(100, Math.round(((rightAtt - rightErr) / rightAtt) * 100))) : null;
     var leftMs = leftMsW > 0 ? Math.round(leftMsSum / leftMsW) : null;
     var rightMs = rightMsW > 0 ? Math.round(rightMsSum / rightMsW) : null;
-    var balanceNote = 'Keep practicing across both hands to measure hand balance.';
-    if (leftAcc !== null && rightAcc !== null) {
-      var accGap = Math.abs(leftAcc - rightAcc);
-      var msGap = (leftMs && rightMs) ? Math.abs(leftMs - rightMs) : 0;
-      if (accGap <= 4 && msGap <= 60) {
-        balanceNote = 'Balanced left/right hand accuracy (' + leftAcc + '% vs ' + rightAcc + '%).';
-      } else if (leftAcc < rightAcc - 4 || (leftMs && rightMs && leftMs > rightMs + 60)) {
-        balanceNote = 'Left hand needs extra support (' + leftAcc + '% vs ' + rightAcc + '%' + (leftMs && rightMs ? (', ' + leftMs + ' ms vs ' + rightMs + ' ms') : '') + ').';
-      } else {
-        balanceNote = 'Right hand needs extra support (' + rightAcc + '% vs ' + leftAcc + '%' + (leftMs && rightMs ? (', ' + rightMs + ' ms vs ' + leftMs + ' ms') : '') + ').';
-      }
-    }
+    var balanceNote = leftAcc !== null && rightAcc !== null
+      ? __alloTPT('stem.typingpractice.layout_accuracy', 'Left-side keys {left}% · Right-side keys {right}%').replace('{left}', leftAcc).replace('{right}', rightAcc)
+      : __alloTPT('stem.typingpractice.layout_start', 'Accuracy appears for each group as you practice.');
     return {
       fingers: list,
-      weakestFinger: measured.length ? measured[0] : null,
+      weakestFinger: measured.filter(function(f) { return f.errors >= 2 && f.accuracyPct < 94; })[0] || null,
       leftHand: { attempts: leftAtt, accuracyPct: leftAcc, avgMs: leftMs },
       rightHand: { attempts: rightAtt, accuracyPct: rightAcc, avgMs: rightMs },
       balanceNote: balanceNote
@@ -29129,7 +30274,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ? Math.round(comparable.reduce(function(sum, s) { return sum + (Number(s.accuracy) || 0); }, 0) / comparable.length)
       : 0;
     var level = Math.max(0, Math.floor(Number(state.masteryLevel) || 0));
-    var tierNames = ['Home Row', 'Top Row', 'Bottom Row', 'All Letters', 'Capitals & Shift', 'Numbers & Symbols', 'Full Keyboard'];
+    var tierNames = TYPING_PRACTICE_TIER_IDS.concat('passage').map(function(id) { return DRILLS[id].name; });
     var tierName = tierNames[Math.min(level, tierNames.length - 1)] || 'Home Row';
     var doneCount = Object.keys(typingPracticeNormalizeLessonsDone(state.lessonsDone)).length;
     var dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
@@ -29143,9 +30288,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '</style></head><body>' +
       '<h1>Keyboarding Progress Note for Families</h1>' +
       '<p class="meta"><strong>Learner:</strong> ' + esc(learner) + ' · <strong>Date:</strong> ' + esc(dateStr) + '</p>' +
+      (state.reportScope ? '<p>Selected practice · ' + esc(state.reportScope) + '</p>' : '') +
       '<div class="box"><h2>What ' + esc(learner) + ' has been building</h2>' +
-      '<p>In Accessible Typing Practice, accuracy and comfort come before speed. ' + esc(learner) + ' has completed <strong>' + sessions.length + '</strong> practice session' + (sessions.length === 1 ? '' : 's') + ' and <strong>' + doneCount + ' of 24</strong> structured lessons, working at the <strong>' + esc(tierName) + '</strong> level.' +
-      (bestWpm > 0 ? (' Their strongest pace so far is <strong>' + bestWpm + ' words per minute</strong> with an average accuracy of <strong>' + avgAcc + '%</strong>.') : '') + '</p></div>' +
+      '<p>In Accessible Typing Practice, accuracy and comfort come before speed. ' + esc(learner) + ' has completed <strong>' + sessions.length + '</strong> practice session' + (sessions.length === 1 ? '' : 's') +
+      (state.reportScope ? ' in this selection.' : ' and <strong>' + doneCount + ' of 24</strong> structured lessons, working at the <strong>' + esc(tierName) + '</strong> level.') +
+      (bestWpm > 0 ? (' Their strongest recorded pace was <strong>' + bestWpm + ' words per minute</strong>. Average accuracy across comparable sessions was <strong>' + avgAcc + '%</strong>.') : '') + '</p></div>' +
       '<div class="box"><h2>Easy ways to support typing at home</h2><ul>' +
       '<li><strong>Keep practice short and calm:</strong> 5 to 10 minutes a few times a week builds muscle memory better than long sessions.</li>' +
       '<li><strong>Celebrate accuracy first:</strong> Slow, steady typing with few mistakes naturally turns into faster typing later.</li>' +
@@ -29167,8 +30314,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   }
 
   // Printable IEP / 504 Assistive Technology (AT) Trial Report (SETT Framework):
-  // documents baseline vs. accommodated A/B comparison, motor/hesitation data,
-  // student voice, and draft IEP/504 accommodation wording.
+  // Lists the current setup separately from recorded session comparisons,
+  // student feedback and observations entered by the team.
   function buildAtTrialReportHtml(state) {
     state = state || {};
     var esc = function(v) {
@@ -29183,9 +30330,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var slowKeys = typingPracticeSlowKeys(state.keyStats, Date.now(), null, { limit: 5 });
     var mixups = typingPracticeSubstitutionPairs(sessions, 5);
     var fingerData = typingPracticeFingerMastery(state.keyStats, state.keyboardLayout || 'qwerty-us');
-    var bestCompWpm = comparable.reduce(function(m, s) { return Math.max(m, Math.round(Number(s.wpm) || 0)); }, 0);
-    var avgCompAcc = comparable.length ? Math.round(comparable.reduce(function(sum, s) { return sum + (Number(s.accuracy) || 0); }, 0) / comparable.length) : 0;
-    var gradeProf = typingPracticeGradeProficiency(bestCompWpm, avgCompAcc, state.probeBand || '4-5');
+    var gradeProf = typingPracticeReportRating(state, sessions);
     var timeStats = typingPracticeActiveMinutesSummary(sessions, Date.now());
     var acc = (state.accommodations && typeof state.accommodations === 'object') ? state.accommodations : {};
     var activeSupports = [];
@@ -29204,18 +30349,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (acc.acceptDelayMs > 0) activeSupports.push('Slow keys / motor accept-delay (' + acc.acceptDelayMs + ' ms)');
     if (acc.bounceMs > 0) activeSupports.push('Bounce-key filter (' + acc.bounceMs + ' ms)');
     if (state.keyboardLayout && state.keyboardLayout !== 'qwerty-us') activeSupports.push('Alternate layout (' + typingPracticeKeyboardLayout(state.keyboardLayout).label + ')');
-    var firstDate = sessions.length ? new Date(sessions[0].date).toLocaleDateString() : '—';
-    var lastDate = sessions.length ? new Date(sessions[sessions.length - 1].date).toLocaleDateString() : '—';
+    var firstDate = sessions.length ? typingPracticeSessionStamp(sessions[0].date) : '—';
+    var lastDate = sessions.length ? typingPracticeSessionStamp(sessions[sessions.length - 1].date) : '—';
     var dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
     var reflections = sessions.filter(function(s) { return s && (s.reflection || s.note); }).slice(-4);
     var abRows = efficacy.length ? efficacy.map(function(r) {
       var wSign = r.wpmDelta >= 0 ? '+' : '';
       var aSign = r.accDelta >= 0 ? '+' : '';
       return '<tr><td>' + esc(r.label) + '</td><td>' + r.sessionsWith + ' with / ' + r.sessionsWithout + ' without</td><td>' + r.avgWpmWith + ' vs ' + r.avgWpmWithout + ' WPM (' + wSign + r.wpmDelta + ')</td><td>' + r.avgAccWith + '% vs ' + r.avgAccWithout + '% (' + aSign + r.accDelta + ' pts)</td></tr>';
-    }).join('') : '<tr><td colspan="4">Run at least 1 comparable session with and 1 without an accommodation to populate automated A/B deltas.</td></tr>';
-    var draftWording = activeSupports.length
-      ? (learner + ' benefits from keyboarding and written-expression access supports including: ' + activeSupports.join('; ') + '. Provide untimed or extended-time keyboarded writing assessments and access to these tools across classroom and state assessments as appropriate.')
-      : ('Continue baseline keyboarding data collection to evaluate whether visual, auditory, or motor-timing accommodations improve ' + learner + '\'s written-output accuracy and endurance.');
+    }).join('') : '<tr><td colspan="4">No comparison yet. A support needs at least one scored session with it on and one with it off, both with recorded settings.</td></tr>';
     return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
       '<title>IEP / 504 Assistive Technology Trial Summary — ' + esc(learner) + '</title>' +
       '<style>' +
@@ -29227,17 +30369,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.sigs{display:flex;gap:32px;margin-top:26px;font-size:.82rem;color:#475569}.sig{flex:1;border-top:1px solid #64748b;padding-top:6px}' +
       '</style></head><body>' +
       '<h1>IEP / 504 Assistive Technology (AT) Trial Summary</h1>' +
-      '<p class="meta"><strong>Learner:</strong> ' + esc(learner) + ' · <strong>Trial window:</strong> ' + esc(firstDate) + ' – ' + esc(lastDate) + ' · <strong>Comparable runs:</strong> ' + comparable.length + ' (' + timeStats.totalMin + ' active min) · <strong>Generated:</strong> ' + esc(dateStr) + '</p>' +
-      '<h2>1. Active Keyboarding Accommodations Evaluated (SETT Tools)</h2>' +
-      '<p>' + (activeSupports.length ? esc(activeSupports.join(' · ')) : 'Standard keyboarding configuration (no active accommodations toggled yet).') + '</p>' +
-      '<h2>2. Empirical A/B Accommodation Comparison (With vs. Without Support)</h2>' +
+      (state.reportScope ? '<p>Selected practice · ' + esc(state.reportScope) + '</p>' : '') +
+      '<p class="meta"><strong>Learner:</strong> ' + esc(learner) + ' · <strong>Trial window:</strong> ' + esc(firstDate) + ' – ' + esc(lastDate) + ' · <strong>Comparable runs:</strong> ' + comparable.length + ' · ' + timeStats.totalMin + ' active min across all listed sessions · <strong>Generated:</strong> ' + esc(dateStr) + '</p>' +
+      '<h2>1. Keyboarding setup (SETT Tools)</h2>' +
+      '<p>' + (state.reportScope ? 'This selection uses the support settings recorded with each session.' : activeSupports.length ? esc(activeSupports.join(' · ')) : 'No additional settings listed.') + '</p>' +
+      '<h2>2. Recorded sessions with and without each support</h2>' +
+      '<p>Only scored sessions with recorded settings are compared. The task, other supports and practice time can also affect results.</p>' +
       '<table><thead><tr><th>Accommodation</th><th>Sessions</th><th>Speed (WPM)</th><th>Accuracy</th></tr></thead><tbody>' + abRows + '</tbody></table>' +
-      '<h2>3. Motor Planning, Hesitation &amp; Error-Pattern Findings</h2>' +
+      '<h2>3. Key timing and accuracy</h2>' +
       '<ul>' +
-      '<li><strong>Slowest keys (hesitation bottlenecks):</strong> ' + (slowKeys.length ? esc(slowKeys.map(function(sk) { return sk.key.toUpperCase() + ' (' + sk.ewmaMs + ' ms, ' + sk.ratio + 'x median)'; }).join(', ')) : 'No elevated hesitation bottlenecks recorded.') + '</li>' +
-      '<li><strong>Top key mix-ups (substitution pairs):</strong> ' + (mixups.length ? esc(mixups.map(function(m) { return 'Pressed ' + m.actual.toUpperCase() + ' for ' + m.expected.toUpperCase() + ' (' + m.count + 'x)'; }).join(', ')) : 'No repeated substitution patterns recorded.') + '</li>' +
-      '<li><strong>Hand balance &amp; weakest finger:</strong> ' + esc(fingerData.balanceNote) + (fingerData.weakestFinger ? (' Weakest finger: ' + esc(fingerData.weakestFinger.label) + ' (' + fingerData.weakestFinger.accuracyPct + '% acc' + (fingerData.weakestFinger.avgMs ? (', ' + fingerData.weakestFinger.avgMs + ' ms') : '') + ').') : '') + '</li>' +
-      '<li><strong>Grade-band proficiency rubric:</strong> ' + esc(gradeProf.summary) + '</li>' +
+      (state.reportScope ? '' : '<li><strong>Keys with longer pauses</strong> ' + (slowKeys.length ? esc(slowKeys.map(function(sk) { return sk.key.toUpperCase() + ' (' + sk.ewmaMs + ' ms, ' + sk.ratio + 'x median)'; }).join(', ')) : 'No longer pauses identified.') + '</li>') +
+      '<li><strong>Repeated key mix-ups</strong> ' + (mixups.length ? esc(mixups.map(function(m) { return 'Pressed ' + m.actual.toUpperCase() + ' for ' + m.expected.toUpperCase() + ' (' + m.count + 'x)'; }).join(', ')) : 'No repeated substitution patterns recorded.') + '</li>' +
+      (state.reportScope ? '' : '<li><strong>Keys by keyboard layout</strong> ' + esc(fingerData.balanceNote) + (fingerData.weakestFinger ? (' Key group to practice · ' + esc(fingerData.weakestFinger.label) + ' (' + fingerData.weakestFinger.accuracyPct + '% acc' + (fingerData.weakestFinger.avgMs ? (', ' + fingerData.weakestFinger.avgMs + ' ms') : '') + ').') : '') + '</li>') +
+      '<li><strong>Grade-band proficiency rubric</strong> &middot; ' + (gradeProf ? esc(gradeProf.summary) : 'No scored benchmark check in this band yet.') + '</li>' +
       '</ul>' +
       ((function() {
         var obs = (state.clinicianObservations && typeof state.clinicianObservations === 'object') ? state.clinicianObservations : {};
@@ -29253,10 +30397,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ((reflections.length || state.motivationStatement) ? ('<h2>5. Student Voice &amp; Session Reflections</h2><ul>' +
         (state.motivationStatement ? ('<li><strong>Student goal:</strong> ' + esc(state.motivationStatement) + '</li>') : '') +
         reflections.map(function(s) {
-          return '<li>' + esc(new Date(s.date).toLocaleDateString()) + ': ' + (s.reflection ? ('Felt "' + esc(s.reflection) + '"') : '') + (s.note ? (' — ' + esc(s.note)) : '') + '</li>';
+          return '<li>' + esc(typingPracticeSessionStamp(s.date)) + ': ' + (s.reflection ? ('Felt "' + esc(s.reflection) + '"') : '') + (s.note ? (' — ' + esc(s.note)) : '') + '</li>';
         }).join('') + '</ul>') : '') +
-      '<div class="box"><strong>Draft IEP / 504 Accommodation Language (for team review):</strong><p style="margin:6px 0 0">' + esc(draftWording) + '</p></div>' +
-      '<p style="font-size:.78rem;color:#64748b">Generated locally in the browser by AlloFlow Accessible Typing Practice (zero AI, zero student PII transmitted). Caveat: aggregate A/B comparisons may reflect differences in drill difficulty; review alongside clinician observation.</p>' +
+      '<div class="box"><strong>For team review</strong><p style="margin:6px 0 0">Compare similar tasks over time. Ask the learner which settings felt comfortable and helped them complete the task. Record those observations alongside the scores.</p></div>' +
+      '<p style="font-size:.82rem;color:#475569">Generated on this device. Key groups follow the selected keyboard layout. This tool does not detect which hand or finger was used.</p>' +
       '<div class="sigs"><div class="sig">OT / AT Specialist / Case Manager</div><div class="sig">Date</div></div>' +
       '</body></html>';
   }
@@ -29621,7 +30765,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // Only emits rows where the student has 2+ sessions BOTH with AND without
   // that accommodation on that specific drill — anything less is noise.
   function computePerDrillEfficacy(sessions) {
-    sessions = typingPracticeComparableSessions(sessions);
+    sessions = typingPracticeComparableSessions(sessions, true);
     if (sessions.length < 4) return [];
     var KEYS = [
       { key: 'dyslexiaFont',     label: 'dyslexia font' },
@@ -29645,11 +30789,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     ];
     var avg = function(arr, k) {
       if (arr.length === 0) return 0;
-      return arr.reduce(function(a, s) { return a + (s[k] || 0); }, 0) / arr.length;
+      return arr.reduce(function(a, s) { return a + Number(s[k]); }, 0) / arr.length;
     };
 
     // Group sessions by drillId
-    var byDrill = {};
+    var byDrill = Object.create(null);
     sessions.forEach(function(s) {
       if (!byDrill[s.drillId]) byDrill[s.drillId] = [];
       byDrill[s.drillId].push(s);
@@ -29698,7 +30842,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // the student has at least one session with AND one session without that
   // accommodation — otherwise a delta is meaningless.
   function computeAccommodationEfficacy(sessions) {
-    sessions = typingPracticeComparableSessions(sessions);
+    sessions = typingPracticeComparableSessions(sessions, true);
     if (sessions.length < 2) return [];
     var KEYS = [
       { key: 'dyslexiaFont',     label: 'dyslexia-friendly font' },
@@ -29722,7 +30866,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     ];
     var avg = function(arr, k) {
       if (arr.length === 0) return 0;
-      return arr.reduce(function(a, s) { return a + (s[k] || 0); }, 0) / arr.length;
+      return arr.reduce(function(a, s) { return a + Number(s[k]); }, 0) / arr.length;
     };
     var out = [];
     KEYS.forEach(function(k) {
@@ -29782,14 +30926,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var sessions = typingPracticeComparableSessions(allSessions);
     var name = state.studentName ? state.studentName.split(' ')[0] : 'Your student';
 
-    var assistedOnlyCount = allSessions.filter(function(s) { return s && s.measurementComparable === false; }).length;
-    var metricOnlyCount = allSessions.filter(function(s) { return s && s.measurementComparable !== false && s.metricComparable === false; }).length;
-    if (allSessions.length > 0 && sessions.length === 0) {
-      var excludedParts = [];
-      if (assistedOnlyCount > 0) excludedParts.push(assistedOnlyCount + ' assisted practice session' + (assistedOnlyCount === 1 ? '' : 's'));
-      if (metricOnlyCount > 0) excludedParts.push(metricOnlyCount + ' character-rate session' + (metricOnlyCount === 1 ? '' : 's'));
-      return name + ' has completed ' + allSessions.length + ' practice session' + (allSessions.length === 1 ? '' : 's') + ' (' + excludedParts.join(' and ') + '). These runs remain in practice history, but no comparable keyboard-performance session is available yet.';
+    var intro = state.reportScope ? 'Selected practice · ' + state.reportScope + '. ' : '';
+    if (allSessions.length && sessions.length === 0) {
+      return intro + name + ' completed ' + allSessions.length + ' practice session' + (allSessions.length === 1 ? '' : 's') +
+        '. There are no comparable typing speeds in these sessions.';
     }
+    if (state.reportScope && !allSessions.length) return intro + 'No practice sessions match these filters.';
 
     // Empty-state — theme-voiced so parents get the same personality
     if (sessions.length === 0) {
@@ -29813,18 +30955,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
     var now = Date.now();
     var sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
-    var thisWeek = sessions.filter(function(s) { return new Date(s.date).getTime() >= sevenDaysAgo; });
+
     var practiceThisWeek = allSessions.filter(function(s) { return new Date(s.date).getTime() >= sevenDaysAgo; });
     var bestWpm = sessions.reduce(function(m, s) { return Math.max(m, s.wpm || 0); }, 0);
-    var bestWpmThisWeek = thisWeek.reduce(function(m, s) { return Math.max(m, s.wpm || 0); }, 0);
     var uniqueDays = {};
-    practiceThisWeek.forEach(function(s) { uniqueDays[new Date(s.date).toLocaleDateString()] = true; });
+    practiceThisWeek.forEach(function(s) { uniqueDays[typingPracticeSessionStamp(s.date)] = true; });
     var daysThisWeek = Object.keys(uniqueDays).length;
 
     var parts = [];
 
     // Opener — effort + cadence (per-theme voice)
-    if (practiceThisWeek.length > 0) {
+    if (state.reportScope) {
+      parts.push(name + ' completed ' + allSessions.length + ' practice session' + (allSessions.length === 1 ? '' : 's') + ' in this selection.');
+    } else if (practiceThisWeek.length > 0) {
       if (tm === 'steampunk') {
         parts.push(name + ' logged ' + practiceThisWeek.length + ' practice session' + (practiceThisWeek.length === 1 ? '' : 's') +
           ' in the workshop this week, across ' + daysThisWeek + ' distinct day' + (daysThisWeek === 1 ? '' : 's') + '.');
@@ -29858,79 +31001,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
     }
 
-    // Personal best (per-theme voice)
-    if (bestWpmThisWeek > 0 && bestWpmThisWeek >= bestWpm - 2) {
-      var isPB = (bestWpm === bestWpmThisWeek);
-      if (tm === 'steampunk') {
-        parts.push('Their finest velocity this week was ' + bestWpmThisWeek + ' WPM' + (isPB ? ' — a new entry in the record book.' : '.'));
-      } else if (tm === 'cyberpunk') {
-        parts.push('[PEAK 7D] ' + bestWpmThisWeek + ' WPM' + (isPB ? ' :: NEW RECORD' : '') + '.');
-      } else if (tm === 'kawaii') {
-        parts.push('✨ Their best speed this week was ' + bestWpmThisWeek + ' WPM' + (isPB ? ' — a brand-new personal best! 🎉💕' : '.'));
-      } else if (tm === 'oceanic') {
-        parts.push('Their peak this week was ' + bestWpmThisWeek + ' WPM' + (isPB ? ' — a new high-water mark.' : '.'));
-      } else if (tm === 'neutral') {
-        parts.push('Best WPM this week: ' + bestWpmThisWeek + (isPB ? ' (personal best).' : '.'));
-      } else {
-        parts.push('Their best speed this week was ' + bestWpmThisWeek + ' WPM' + (isPB ? ' — a personal best.' : '.'));
-      }
-    } else if (bestWpm > 0) {
-      if (tm === 'steampunk') {
-        parts.push('Their all-time peak stands at ' + bestWpm + ' WPM.');
-      } else if (tm === 'cyberpunk') {
-        parts.push('[ALL-TIME PEAK] ' + bestWpm + ' WPM.');
-      } else if (tm === 'kawaii') {
-        parts.push('🌟 All-time best: ' + bestWpm + ' WPM — that\'s amazing! 💖');
-      } else if (tm === 'oceanic') {
-        parts.push('All-time high-water mark: ' + bestWpm + ' WPM.');
-      } else if (tm === 'neutral') {
-        parts.push('All-time best WPM: ' + bestWpm + '.');
-      } else {
-        parts.push('Their all-time best is ' + bestWpm + ' WPM.');
-      }
+    if (bestWpm > 0) {
+      var prefix = state.reportScope ? 'In this selection, their' : 'Their';
+      parts.push(prefix + ' fastest recorded practice speed was ' + bestWpm + ' words per minute.');
     }
 
-    // IEP goal progress (per-theme voice)
-    // Goal progress comes from benchmark checks only (net WPM).
+    // Use the same benchmark window and goal rule as the progress view.
     var parentGoal = typingPracticeNormalizeIepGoal(state.iepGoal);
     var parentProbes = typingPracticeProbeSessions(allSessions, typingPracticeProbeBand(state, null));
-    if (state.iepGoal && state.iepGoal.targetWpm && parentProbes.length > 0) {
-      var lastN = Math.min(10, parentProbes.length);
-      var lastSlice = parentProbes.slice(-lastN);
-      var metCount = lastSlice.filter(function(s) { return typingPracticeProbeMeetsGoal(s, parentGoal); }).length;
-      if (metCount > 0) {
-        if (tm === 'steampunk') {
-          parts.push('Their appointed goal is ' + state.iepGoal.targetWpm + ' WPM at ' + state.iepGoal.targetAccuracy + '% accuracy, met in ' + metCount + ' of the last ' + lastN + ' attempt' + (lastN === 1 ? '' : 's') + '.');
-        } else if (tm === 'cyberpunk') {
-          parts.push('[GOAL] ' + state.iepGoal.targetWpm + ' WPM @ ' + state.iepGoal.targetAccuracy + '% :: hit ' + metCount + '/' + lastN + ' recent runs.');
-        } else if (tm === 'kawaii') {
-          parts.push('🎯 They\'re working toward ' + state.iepGoal.targetWpm + ' WPM at ' + state.iepGoal.targetAccuracy + '% and reached it in ' + metCount + ' of the last ' + lastN + ' session' + (lastN === 1 ? '' : 's') + ' — go go go! 💪✨');
-        } else if (tm === 'oceanic') {
-          parts.push('IEP target: ' + state.iepGoal.targetWpm + ' WPM at ' + state.iepGoal.targetAccuracy + '%. Reached on ' + metCount + ' of the last ' + lastN + ' dive' + (lastN === 1 ? '' : 's') + '.');
-        } else if (tm === 'neutral') {
-          parts.push('IEP goal: ' + state.iepGoal.targetWpm + ' net WPM / ' + state.iepGoal.targetAccuracy + '%. Met ' + metCount + '/' + lastN + ' recent benchmark checks.');
-        } else {
-          parts.push('Working toward their goal of ' + state.iepGoal.targetWpm + ' net WPM at ' +
-            state.iepGoal.targetAccuracy + '% on benchmark checks, they met it on ' + metCount +
-            ' of the last ' + lastN + ' check' + (lastN === 1 ? '' : 's') + '.');
-        }
-      } else {
-        // Latest benchmark check (net WPM), never practice sessions.
-        var currentAvg = typingPracticeProbeNet(parentProbes[parentProbes.length - 1]);
-        if (tm === 'steampunk') {
-          parts.push('The goal of ' + state.iepGoal.targetWpm + ' WPM stands ahead — they average ' + currentAvg + ' WPM at present, and steady practice shall close the distance.');
-        } else if (tm === 'cyberpunk') {
-          parts.push('[GOAL] ' + state.iepGoal.targetWpm + ' WPM :: [CURRENT AVG] ' + currentAvg + ' WPM :: delta closing with session volume.');
-        } else if (tm === 'kawaii') {
-          parts.push('🌱 Goal: ' + state.iepGoal.targetWpm + ' WPM. Right now they\'re averaging ' + currentAvg + ' — every session gets them closer! 💕');
-        } else if (tm === 'oceanic') {
-          parts.push('IEP target: ' + state.iepGoal.targetWpm + ' WPM. Current average: ' + currentAvg + '. The current is closing the gap.');
-        } else if (tm === 'neutral') {
-          parts.push('IEP goal: ' + state.iepGoal.targetWpm + ' WPM. Current avg: ' + currentAvg + ' WPM.');
-        } else {
-          parts.push('They are working toward a goal of ' + state.iepGoal.targetWpm + ' WPM and currently averaging ' + currentAvg + ' WPM — steady practice will close that gap.');
-        }
-      }
+    if (parentGoal && parentGoal.netWpm !== null) {
+      var checks = typingPracticeRecentChecks(parentProbes);
+      var targetText = parentGoal.netWpm + ' net words per minute' + (parentGoal.accuracy === null ? '' : ' at ' + parentGoal.accuracy + '% accuracy');
+      if (checks) {
+        var decision = typingPracticeGoalStatus(parentProbes, parentGoal);
+        var checkSummary = checks.count === 1 ? 'The latest check was ' : 'The median of the last ' + checks.count + ' checks was ';
+        parts.push(checkSummary + checks.netWpm + ' net words per minute at ' + checks.accuracy + '% accuracy.');
+        var outcome = decision.status === 'met' ? 'met' : decision.status === 'not-yet' ? 'still in progress' : 'more checks needed';
+        parts.push('Their goal of ' + targetText + ' (' + parentGoal.criterion + ') ' + (decision.status === 'not-enough' ? 'needs more checks' : 'is ' + outcome) + '.');
+      } else parts.push('No benchmark checks are available for the goal of ' + targetText + '.');
     }
 
     // Mastery or drill-variety note (per-theme voice)
@@ -29973,42 +31061,39 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var assistedCount = allSessions.filter(function(s) { return s && s.measurementComparable === false; }).length;
     var metricOnlyCount = allSessions.filter(function(s) { return s && s.measurementComparable !== false && s.metricComparable === false; }).length;
     if (assistedCount > 0) {
-      parts.push(assistedCount + ' pasted practice session' + (assistedCount === 1 ? ' remains' : 's remain') + ' in the practice history and ' + (assistedCount === 1 ? 'is' : 'are') + ' excluded from performance comparisons.');
+      parts.push('Practice only: ' + assistedCount + '. These sessions stay in the history and are excluded from speed comparisons.');
     }
     if (metricOnlyCount > 0) {
       parts.push(metricOnlyCount + ' character-rate session' + (metricOnlyCount === 1 ? ' remains' : 's remain') + ' in the practice history with CPM shown separately from WPM comparisons.');
     }
 
-    return parts.join(' ');
+    return intro + parts.join(' ');
   }
 
   function buildIEPReport(state, opts) {
     var allSessions = state.sessions || [];
-    var sessions = opts ? applySessionFilters(allSessions, opts) : allSessions;
+    var filtered = !!(opts && (opts.startDate || opts.endDate || opts.drillId));
+    if (filtered) state = typingPracticeSelectedReport(state, opts);
+    var sessions = state.sessions || [];
     var comparableSessions = typingPracticeComparableSessions(sessions);
     var excludedAssisted = sessions.filter(function(s) { return s && s.measurementComparable === false; }).length;
     var metricOnlySessions = sessions.filter(function(s) { return s && s.measurementComparable !== false && s.metricComparable === false; }).length;
     var pb = state.personalBest || {};
     var badges = state.accommodationBadges || [];
     var accommodations = state.accommodations || {};
-    var filtered = sessions.length !== allSessions.length;
 
     var lines = [];
     lines.push('TYPING PRACTICE — PROGRESS SUMMARY');
     if (state.studentName) lines.push('Student: ' + state.studentName);
     lines.push('Generated: ' + new Date().toLocaleDateString());
     if (filtered && opts) {
-      var rangeBits = [];
-      if (opts.startDate) rangeBits.push('from ' + opts.startDate);
-      if (opts.endDate)   rangeBits.push('to ' + opts.endDate);
-      if (opts.drillId)   rangeBits.push('drill = ' + (DRILLS[opts.drillId] ? DRILLS[opts.drillId].name : opts.drillId));
-      lines.push('Report filter: ' + rangeBits.join(', '));
+      lines.push('Report filter: ' + state.reportScope);
       lines.push('Sessions in range: ' + sessions.length + ' of ' + allSessions.length + ' total');
     } else {
       lines.push('Total sessions: ' + sessions.length);
     }
     if (excludedAssisted > 0) {
-      lines.push('Measurement note: ' + excludedAssisted + ' pasted practice session' + (excludedAssisted === 1 ? ' was' : 's were') + ' retained in history and excluded from comparative performance metrics.');
+      lines.push('Practice only: ' + excludedAssisted + '. These sessions stay in the history and are excluded from speed comparisons.');
     }
     if (metricOnlySessions > 0) {
       lines.push('Metric note: ' + metricOnlySessions + ' character-rate session' + (metricOnlySessions === 1 ? ' was' : 's were') + ' retained in history with CPM shown separately from WPM comparisons.');
@@ -30020,18 +31105,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
     // Growth and goal decisions use benchmark checks only (SECTION 9).
     var probeBand = typingPracticeProbeBand(state, null);
-    var probeRange = opts ? applySessionFilters(allSessions, { startDate: opts.startDate, endDate: opts.endDate }) : allSessions;
-    var probes = typingPracticeProbeSessions(probeRange, probeBand);
+    var probes = typingPracticeProbeSessions(sessions, probeBand);
     var probeBase = typingPracticeProbeBaseline(state, probeBand);
     var probeGoal = typingPracticeNormalizeIepGoal(state.iepGoal);
     if (probeBase) {
-      lines.push('BASELINE (first benchmark check)');
-      lines.push('  Date: ' + new Date(probeBase.date).toLocaleDateString() + '   Form: ' + probeBase.formId + '   Band: ' + probeBase.band);
+      lines.push(filtered ? 'FIRST BENCHMARK IN SELECTION' : 'BASELINE (first benchmark check)');
+      lines.push('  Date: ' + typingPracticeSessionStamp(probeBase.date) + '   Form: ' + probeBase.formId + '   Band: ' + probeBase.band);
       lines.push('  Net WPM: ' + (probeBase.netWpm !== undefined && probeBase.netWpm !== null ? probeBase.netWpm : probeBase.wpm) + '   Gross WPM: ' + probeBase.wpm + '   Accuracy: ' + probeBase.accuracy + '%');
       lines.push('');
     } else if (state.baseline) {
       lines.push('FIRST PRACTICE SESSION (not a benchmark)');
-      lines.push('  Date: ' + new Date(state.baseline.date).toLocaleDateString());
+      lines.push('  Date: ' + typingPracticeSessionStamp(state.baseline.date));
       lines.push('  WPM: ' + state.baseline.wpm + '   Accuracy: ' + state.baseline.accuracy + '%');
       lines.push('  Drill: ' + (DRILLS[state.baseline.drillId] ? DRILLS[state.baseline.drillId].name : state.baseline.drillId));
       lines.push('  No benchmark check yet, so growth is not measured.');
@@ -30040,9 +31124,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
     lines.push('CURRENT PERFORMANCE (benchmark checks, band ' + probeBand + ')');
     if (probes.length > 0) {
-      var lastProbes = probes.slice(-3);
-      var mid = function(values) { var v = values.slice().sort(function(a, b) { return a - b; }); var m = Math.floor(v.length / 2); return v.length % 2 ? v[m] : Math.round((v[m - 1] + v[m]) / 2); };
-      lines.push('  Median of the latest ' + lastProbes.length + ' check' + (lastProbes.length === 1 ? '' : 's') + ': ' + mid(lastProbes.map(typingPracticeProbeNet)) + ' net WPM, ' + mid(lastProbes.map(function(p) { return Number(p.accuracy) || 0; })) + '% accuracy');
+      var recent = typingPracticeRecentChecks(probes);
+      lines.push('  Median of the latest ' + recent.count + ' check' + (recent.count === 1 ? '' : 's') + ': ' + recent.netWpm + ' net WPM, ' + recent.accuracy + '% accuracy.');
       var probeTrend = typingPracticeTrend(probes);
       if (probeTrend) lines.push('  Trend: ' + (probeTrend.perWeek > 0 ? '+' : '') + probeTrend.perWeek + ' net WPM per week (' + probeTrend.n + ' checks)');
       var probeAim = typingPracticeAimLine(probeBase, probeGoal);
@@ -30059,7 +31142,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     lines.push('');
 
     if (comparableSessions.length > 0) {
-      lines.push('PRACTICE SESSIONS (last 5 comparable sessions, all drills; not used for growth)');
+      lines.push('PRACTICE SESSIONS (up to 5 recent comparable sessions)');
       lines.push('  Average WPM: ' + getRecentAvg(comparableSessions, 'wpm'));
       lines.push('  Average accuracy: ' + getRecentAvg(comparableSessions, 'accuracy') + '%');
       lines.push('');
@@ -30074,7 +31157,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       Object.keys(pb).forEach(function(drillId) {
         var drill = DRILLS[drillId];
         var best = pb[drillId];
-        lines.push('  ' + (drill ? drill.name : drillId) + (drillId === 'lesson' ? ' (older record, all lessons together)' : '') + ': ' + best.wpm + ' WPM, ' + best.accuracy + '% (' + new Date(best.date).toLocaleDateString() + ')');
+        lines.push('  ' + (drill ? drill.name : drillId) + (drillId === 'lesson' ? ' (older record, all lessons together)' : '') + ': ' + best.wpm + ' WPM, ' + best.accuracy + '% (' + typingPracticeSessionStamp(best.date) + ')');
       });
       lines.push('');
     }
@@ -30083,7 +31166,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       lines.push('LESSON PATH PERSONAL BESTS (per lesson)');
       TYPING_PRACTICE_LESSONS.forEach(function(lesson) {
         var lb = lessonBestMap[lesson.id];
-        if (lb) lines.push('  ' + (lesson.index + 1) + '. ' + lesson.name + ': ' + lb.wpm + ' WPM, ' + lb.accuracy + '% (' + new Date(lb.date).toLocaleDateString() + ')');
+        if (lb) lines.push('  ' + (lesson.index + 1) + '. ' + lesson.name + ': ' + lb.wpm + ' WPM, ' + lb.accuracy + '% (' + typingPracticeSessionStamp(lb.date) + ')');
       });
       lines.push('');
     }
@@ -30092,7 +31175,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var agg = state.aggregateErrors || {};
     var sortedErrorKeys = Object.keys(agg).sort(function(a, b) { return agg[b] - agg[a]; }).slice(0, 5);
     if (sortedErrorKeys.length > 0 && agg[sortedErrorKeys[0]] > 0) {
-      lines.push('TOP ERROR-PRONE KEYS (keyboard and touch practice; pasted or dictated sessions excluded)');
+      lines.push('KEYS TO PRACTICE (comparable keyboard and touch sessions only)');
       sortedErrorKeys.forEach(function(k) {
         if (agg[k] > 0) lines.push('  ' + (k === ' ' ? 'SPACE' : k.toUpperCase()) + ': ' + agg[k] + ' error' + (agg[k] === 1 ? '' : 's'));
       });
@@ -30163,48 +31246,49 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       lines.push('');
     }
 
-    lines.push('MASTERY PROGRESSION');
-    lines.push('  Current tier: ' + state.masteryLevel + ' / 7');
-    TIER_ORDER.forEach(function(drillId) {
-      var drill = DRILLS[drillId];
-      if (!drill) return;
-      var status = state.masteryLevel > drill.tier ? 'cleared'
-                 : state.masteryLevel === drill.tier ? 'in progress'
-                 : 'not yet reached';
-      lines.push('  Tier ' + drill.tier + ' — ' + drill.name + ': ' + status);
-    });
-    if (state.placement && typeof state.placement === 'object') {
-      lines.push('  Placement check (' + new Date(state.placement.date).toLocaleDateString() + '): placed at tier ' + state.placement.placedLevel +
-        '; tier was ' + state.placement.previousLevel + ', now ' + state.placement.appliedLevel + ' (placement never lowers progress)');
-    }
-    (Array.isArray(state.teacherUnlocks) ? state.teacherUnlocks : []).forEach(function(u) {
-      if (!u || typeof u !== 'object') return;
-      lines.push('  Teacher unlock (' + new Date(u.date).toLocaleDateString() + '): tier ' + u.fromLevel + ' to tier ' + u.toLevel + ' (unlocked by a teacher, not earned in drills)');
-    });
-    if (state.lifetime && state.lifetime.totalSessions) {
-      lines.push('  Lifetime sessions (all completed practice): ' + state.lifetime.totalSessions);
-      lines.push('  Lifetime characters typed: ' + state.lifetime.totalCharsTyped);
-      // Completion rate — completed sessions vs abandoned starts. Useful signal
-      // for whether drill difficulty is calibrated right; a low rate suggests
-      // the student is getting stuck and bailing.
-      var ab = state.lifetime.abandonments || 0;
-      var totalStarts = state.lifetime.totalSessions + ab;
-      if (totalStarts > 0) {
-        var rate = Math.round((state.lifetime.totalSessions / totalStarts) * 100);
-        lines.push('  Drill completion rate: ' + rate + '% (' + state.lifetime.totalSessions + ' completed, ' + ab + ' abandoned)');
+    if (!filtered) {
+      lines.push('MASTERY PROGRESSION');
+      lines.push('  Current tier: ' + state.masteryLevel + ' / 7');
+      TIER_ORDER.forEach(function(drillId) {
+        var drill = DRILLS[drillId];
+        if (!drill) return;
+        var status = state.masteryLevel > drill.tier ? 'cleared'
+                   : state.masteryLevel === drill.tier ? 'in progress'
+                   : 'not yet reached';
+        lines.push('  Tier ' + drill.tier + ' — ' + drill.name + ': ' + status);
+      });
+      if (state.placement && typeof state.placement === 'object') {
+        lines.push('  Placement check (' + typingPracticeSessionStamp(state.placement.date) + '): placed at tier ' + state.placement.placedLevel +
+          '; tier was ' + state.placement.previousLevel + ', now ' + state.placement.appliedLevel + ' (placement never lowers progress)');
       }
+      (Array.isArray(state.teacherUnlocks) ? state.teacherUnlocks : []).forEach(function(u) {
+        if (!u || typeof u !== 'object') return;
+        lines.push('  Teacher unlock (' + typingPracticeSessionStamp(u.date) + '): tier ' + u.fromLevel + ' to tier ' + u.toLevel + ' (unlocked by a teacher, not earned in drills)');
+      });
+      if (state.lifetime && state.lifetime.totalSessions) {
+        lines.push('  Lifetime sessions (all completed practice): ' + state.lifetime.totalSessions);
+        lines.push('  Lifetime characters typed: ' + state.lifetime.totalCharsTyped);
+        // Completion rate — completed sessions vs abandoned starts. Useful signal
+        // for whether drill difficulty is calibrated right; a low rate suggests
+        // the student is getting stuck and bailing.
+        var ab = state.lifetime.abandonments || 0;
+        var totalStarts = state.lifetime.totalSessions + ab;
+        if (totalStarts > 0) {
+          var rate = Math.round((state.lifetime.totalSessions / totalStarts) * 100);
+          lines.push('  Drill completion rate: ' + rate + '% (' + state.lifetime.totalSessions + ' completed, ' + ab + ' abandoned)');
+        }
+      }
+      lines.push('');
     }
-    lines.push('');
 
-    var accUsed = Object.keys(accommodations).filter(function(k) {
-      var v = accommodations[k];
-      return v === true || (v !== false && v !== null && v !== 0 && v !== '' && typeof v !== 'undefined');
+    var accUsed = typingPracticeActiveSupports(accommodations).filter(function(k) {
+      return typingPracticeAccommodationLabels([k]).length > 0;
     });
     var motorLabels = { ignoreKeyRepeat: 'ignore held-key repeats', bounceMs: 'bounce keys (ignore quick double presses)', acceptDelayMs: 'slow keys (hold to accept)', stickyShift: 'sticky Shift' };
     if (accUsed.length > 0 || badges.length > 0) {
       lines.push('ACCOMMODATIONS IN USE');
       accUsed.forEach(function(k) {
-        var label = motorLabels[k] || k.replace(/([A-Z])/g, ' $1').toLowerCase();
+        var label = motorLabels[k] || typingPracticeAccommodationLabels([k])[0];
         var detail = (k === 'paceTargetWpm' && accommodations[k]) ? ' (' + accommodations[k] + ' WPM)'
           : ((k === 'bounceMs' || k === 'acceptDelayMs') && accommodations[k]) ? ' (' + accommodations[k] + ' ms)' : '';
         lines.push('  - ' + label + detail);
@@ -30217,13 +31301,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
     // Per-accommodation efficacy: compare sessions WITH vs WITHOUT each
     // accommodation key. Only includes accommodations the student has tried
-    // both ways. Delta = WPM (with) - WPM (without). Positive = helped speed.
+    // both ways. Delta is the observed difference between group averages.
     // NOTE: aggregates across all drill types; drill mix can confound.
     var efficacy = computeAccommodationEfficacy(comparableSessions);
     if (efficacy.length > 0) {
-      lines.push('ACCOMMODATION EFFICACY — AGGREGATE (data-only, no clinical interpretation)');
-      lines.push('  Comparable sessions only; pasted practice excluded.');
-      lines.push('  Format: with-vs-without sessions; actual averages; WPM delta; accuracy delta');
+      lines.push('PRACTICE WITH AND WITHOUT SUPPORTS');
+      lines.push('  Only comparable sessions with recorded supports are included.');
+      lines.push('  Each row lists session counts, average speeds and accuracy with and without a support.');
       efficacy.forEach(function(row) {
         lines.push('  ' + row.label + ': ' +
           row.sessionsWith + ' with / ' + row.sessionsWithout + ' without · ' +
@@ -30232,7 +31316,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           row.avgAccWith + '% vs ' + row.avgAccWithout + '% acc (' +
           (row.accDelta >= 0 ? '+' : '') + row.accDelta + ' points)');
       });
-      lines.push('  Caveat: aggregate across drill types. Drill mix may confound.');
+      lines.push('  Task difficulty, other supports and practice time can also affect scores.');
       lines.push('');
 
       // Per-drill efficacy matrix — same analysis but within each drill type.
@@ -30240,7 +31324,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // Only emit rows where at least one accommodation has comparable data.
       var perDrillMatrix = computePerDrillEfficacy(comparableSessions);
       if (perDrillMatrix.length > 0) {
-        lines.push('ACCOMMODATION EFFICACY — PER DRILL (less confounded than aggregate)');
+        lines.push('SUPPORT COMPARISONS BY DRILL');
         lines.push('  Only drill+accommodation pairs with 2+ sessions both with and without appear.');
         perDrillMatrix.forEach(function(drillRow) {
           lines.push('  ' + drillRow.drillName + ':');
@@ -30265,9 +31349,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         lines.push('  Status: ' + goalLabel + (goalState.metCount !== undefined ? ' (' + goalState.metCount + ' of the latest ' + goalState.windowSize + ' checks meet both targets)' : '') +
           (goalState.medianNet !== undefined ? ' (median ' + goalState.medianNet + ' net WPM, ' + goalState.medianAccuracy + '%)' : ''));
         var firstMet = probes.filter(function(s) { return s.firstGoalMet; })[0];
-        if (firstMet) lines.push('  First met: ' + new Date(firstMet.date).toLocaleDateString());
+        if (firstMet) lines.push('  First met: ' + typingPracticeSessionStamp(firstMet.date));
       }
-      if (state.iepGoal.notes) lines.push('  Notes: ' + state.iepGoal.notes);
+      if (!filtered && state.iepGoal.notes) lines.push('  Notes: ' + state.iepGoal.notes);
       lines.push('');
     }
 
@@ -30285,8 +31369,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       lines.push('SESSION NOTES (most recent first, up to 10)');
       notedSessions.slice(-10).reverse().forEach(function(s) {
         var reflTag = s.reflection ? ' · felt: ' + s.reflection : '';
-        lines.push('  ' + new Date(s.date).toLocaleDateString() + ' · ' + (s.drillName || s.drillId) +
-                   ' (' + s.wpm + ' WPM, ' + s.accuracy + '%' + reflTag + ')');
+        var measure = typingPracticeMetricDisplay(s);
+        var observed = s.measurementComparable === false || (s.probe && s.probe.counted === false)
+          ? 'practice only' : measure.value + ' ' + measure.unit;
+        if (s.accuracy != null && isFinite(s.accuracy)) observed += ', ' + s.accuracy + '%';
+        lines.push('  ' + typingPracticeSessionStamp(s.date) + ' · ' + (s.drillName || s.drillId) +
+                   ' (' + observed + reflTag + ')');
         lines.push('    ' + s.note);
       });
       lines.push('');
@@ -30322,8 +31410,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     lines.push('  (characters typed / 5) / minutes. Net WPM = WPM minus uncorrected');
     lines.push('  errors per minute, never below 0. Accuracy = correct keystrokes /');
     lines.push('  total keystrokes. A benchmark check is one fixed passage typed once,');
-    lines.push('  with no time limit and live scores hidden; pasted or dictated input');
-    lines.push('  does not count. Student worked without peer comparison, timer');
+    lines.push('  with no time limit and live scores hidden. Paste, speech input and');
+    lines.push('  batch entry count as practice only. Student worked without peer comparison, timer');
     lines.push('  pressure, or streak punishments by design.');
 
     return lines.join('\n');
@@ -30511,7 +31599,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         'aria-label': (isFavorite ? __alloTPT('stem.typingpractice.a11y_drill_unpin_aria', 'Unpin {name} as favorite') : __alloTPT('stem.typingpractice.a11y_drill_pin_aria', 'Pin {name} as favorite')).replace('{name}', function () { return drill.name; }),
         'aria-pressed': isFavorite ? 'true' : 'false',
         onClick: toggleFavorite,
-        title: isFavorite ? 'Unpin from favorites' : 'Pin as favorite',
+        title: isFavorite ? __alloTPT('stem.typingpractice.a11y_unpin_favorite', 'Unpin from favorites') : __alloTPT('stem.typingpractice.a11y_pin_favorite', 'Pin as favorite'),
         style: {
           position: 'absolute',
           top: '6px',
@@ -30576,7 +31664,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         display: 'inline-flex',
         alignItems: 'center'
       }
-    }, '← Menu');
+    }, '← ' + __alloTPT('stem.typingpractice.menu', 'Menu'));
   }
 
   function typingPracticeControlId(prefix, label) {
@@ -30597,25 +31685,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return h('div', {
       className: 'tp-toggle-row',
       style: {
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '14px',
-        padding: '12px 0',
-        borderBottom: '1px solid ' + palette.border
+        display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto',
+        columnGap: '12px', rowGap: '3px', alignItems: 'center',
+        padding: '12px 0', borderBottom: '1px solid ' + palette.border
       }
     },
-      h('div', { className: 'tp-toggle-copy', style: { flex: '1 1 240px', minWidth: 0 } },
-        h('div', {
-          id: idBase + '-label',
-          style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' }
-        }, title),
-        h('div', {
-          id: idBase + '-description',
-          style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4' }
-        }, descr)
-      ),
+      h('div', {
+        id: idBase + '-label', className: 'tp-toggle-copy',
+        style: { alignSelf: 'center', minWidth: 0, fontSize: '0.94rem', fontWeight: 650, color: palette.text, lineHeight: 1.35, overflowWrap: 'anywhere' }
+      }, title),
+      h('div', {
+        id: idBase + '-description',
+        style: { gridColumn: '1 / -1', gridRow: 2, fontSize: '0.875rem', color: palette.textDim, lineHeight: 1.45, overflowWrap: 'anywhere' }
+      }, descr),
       h('button', {
         type: 'button',
         className: 'tp-toggle-switch',
@@ -30625,17 +31707,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         'aria-labelledby': idBase + '-label',
         'aria-describedby': idBase + '-description',
         style: {
-          width: '80px',
-          minWidth: '80px',
-          height: '44px',
-          minHeight: '44px',
+          gridColumn: 2, gridRow: 1, alignSelf: 'center', boxSizing: 'border-box',
+          minWidth: '80px', minHeight: '44px', padding: '6px 7px',
+          display: 'flex', flexDirection: isOn ? 'row' : 'row-reverse',
+          alignItems: 'center', justifyContent: 'space-between', gap: '6px',
           borderRadius: '999px',
           background: isOn ? palette.success : palette.surface2,
           border: '1px solid ' + palette.border,
           cursor: 'pointer',
-          position: 'relative',
           transition: 'background 120ms ease',
-          flexShrink: 0,
           marginLeft: 'auto'
         }
       },
@@ -30643,29 +31723,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           className: 'tp-toggle-state',
           'aria-hidden': 'true',
           style: {
-            position: 'absolute',
-            top: '50%',
-            left: isOn ? '9px' : '43px',
-            transform: 'translateY(-50%)',
+            padding: '0 2px', whiteSpace: 'nowrap',
             color: isOn ? palette.bg : palette.text,
             fontSize: '12px',
             fontWeight: 800,
             lineHeight: 1,
             pointerEvents: 'none'
           }
-        }, isOn ? 'On' : 'Off'),
+        }, isOn ? __alloTPT('stem.typingpractice.switch_on', 'On') : __alloTPT('stem.typingpractice.switch_off', 'Off')),
         h('span', {
           className: 'tp-toggle-thumb',
           'aria-hidden': 'true',
           style: {
-            position: 'absolute',
-            top: '7px',
-            left: isOn ? '45px' : '7px',
+            flexShrink: 0,
             width: '28px',
             height: '28px',
             borderRadius: '50%',
-            background: '#ffffff',
-            transition: 'left 120ms ease',
+            background: isOn ? palette.bg : palette.textDim,
             display: 'block'
           }
         })

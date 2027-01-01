@@ -9,7 +9,6 @@
 // picking the FIRST quiz option was read back as "unanswered" (`|| -1` on index 0).
 import { describe, it, expect, beforeEach } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
-import { sliceBetween } from './helpers/anchored_slice.js';
 
 const FILE = 'stem_lab/stem_tool_moonmission.js';
 const ID = 'moonMission';
@@ -74,26 +73,35 @@ describe('Moon Mission saved state', () => {
   });
 
   it('Tourist is selectable: the stored choice is the one checked', () => {
-    for (const mode of ['tourist', 'pilot', 'commander']) {
-      const html = render({ missionPhase: 0, difficulty: mode });
-      const checked = html.match(/<[^>]*role="radio"[^>]*aria-checked="true"[^>]*>[\s\S]*?<\/button>/g) || [];
-      const difficultyChecked = checked.filter((b) => /Tourist|Pilot|Commander/.test(b));
-      expect(difficultyChecked.length, mode + ': one difficulty checked').toBe(1);
-      expect(difficultyChecked[0], mode + ' is not the checked difficulty').toMatch(new RegExp(mode, 'i'));
+    for (const mode of ['tourist', 'pilot', 'commander', 'godmode']) {
+      const page = document.createElement('div');
+      page.innerHTML = render({ missionPhase: 0, difficulty: mode });
+      const radios = Array.from(page.querySelectorAll('input[type="radio"][name="mm-difficulty"]'));
+      expect(radios.map(radio => radio.value)).toEqual(['tourist', 'pilot', 'commander']);
+      const checked = radios.filter(radio => radio.checked);
+      const expected = mode === 'godmode' ? 'pilot' : mode;
+      expect(checked, mode + ': one difficulty checked').toHaveLength(1);
+      expect(checked[0].value).toBe(expected);
+      expect(checked[0].labels[0].textContent.trim().toLowerCase()).toBe(expected);
     }
-    // An unknown value still falls back to Pilot rather than to nothing.
-    const fallback = render({ missionPhase: 0, difficulty: 'godmode' });
-    const checked = (fallback.match(/<[^>]*role="radio"[^>]*aria-checked="true"[^>]*>[\s\S]*?<\/button>/g) || [])
-      .filter((b) => /Tourist|Pilot|Commander/.test(b));
-    expect(checked.length).toBe(1);
-    expect(checked[0]).toMatch(/Pilot/);
   });
 
   it('answering with the FIRST option is recorded, not read as unanswered', () => {
-    const html = render({ missionPhase: 2, showQuiz: true, quizIdx: 0, quizAnswered: true, quizSelectedAnswer: 0 });
-    const quiz = sliceBetween(html, 'mm-quiz-prompt', null, { label: 'quiz prompt' });
-    const options = quiz.match(/<[^>]*role="radio"[^>]*>/g) || [];
-    expect(options.length).toBeGreaterThanOrEqual(2);
-    expect(options[0], 'option 0 was picked but is not aria-checked').toContain('aria-checked="true"');
+    const page = document.createElement('div');
+    page.innerHTML = render({ missionPhase: 2, showQuiz: true, quizIdx: 0, quizAnswered: true, quizSelectedAnswer: 0 });
+    const answers = Array.from(page.querySelectorAll('[data-mm-quiz] input[type="radio"]'));
+    expect(answers.length).toBeGreaterThanOrEqual(2);
+    expect(answers.filter(a => a.checked).map(a => a.value)).toEqual(['0']);
+    expect(answers.every(a => a.disabled)).toBe(true);
+    expect(page.querySelector('[data-mm-quiz-feedback]').textContent.length).toBeGreaterThan(10);
+  });
+
+  it('keeps a pending answer editable and ungraded on reload', () => {
+    const page = document.createElement('div');
+    page.innerHTML = render({ missionPhase: 3, showQuiz: true, quizIdx: 0, quizSelectedAnswer: 0 });
+    expect(page.querySelector('[data-mm-quiz] input:checked').value).toBe('0');
+    expect(page.querySelector('[data-mm-quiz-check]').disabled).toBe(false);
+    expect(page.querySelector('[data-mm-quiz-feedback]')).toBeNull();
+    expect(page.querySelector('[data-mm-quiz-next]')).toBeNull();
   });
 });

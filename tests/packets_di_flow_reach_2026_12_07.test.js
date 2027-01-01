@@ -33,10 +33,11 @@ describe('Dynamic check can be found from the pages a teacher starts on', () => 
     const doc = parse(HUB);
     const first = doc.querySelector('.goal-picker > .goal-grid > .goal-item');
     expect(first.querySelector('.goal-btn').getAttribute('href')).toBe('packets-make.html#help=standard');
-    expect([...first.querySelectorAll('a.goal-pack')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['Or start from a ready pack', 'packets-packs.html#pack=oer_phonics_cvc_k2'],
-      ['Or teach on a miss: Dynamic check with a Teacher script', DEEP_LINK], // 2026-12-09: Dynamic check name (owner)
-      ['Play Story Trail · Choose from nine settings, from the beach to dinosaur country and outer space', 'packets-story-trail.html'],
+    expect([...first.querySelectorAll('.goal-links > a.goal-pack')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Start with a phonics pack', 'packets-packs.html#pack=oer_phonics_cvc_k2'],
+      ['Dynamic check with a teacher script', DEEP_LINK],
+      ['Play Story Trail', 'packets-story-trail.html'],
+      ['Compare tools in the Literacy Hub', 'packets-literacy.html'],
     ]);
     // Still nine goals: the link sits inside the Word Sounds goal, in the style the other goals already use.
     expect(doc.querySelectorAll('.goal-picker > .goal-grid > .goal-item')).toHaveLength(9);

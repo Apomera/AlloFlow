@@ -69,6 +69,48 @@ function mountPage(htmlFile, { preload = [], seedStorage = null } = {}) {
 }
 
 describe('Wave 128: Present & Export Check Integrity, Multilingual Study Cards, & Starter Pack HTML RTL Parity', () => {
+  it('exports the selected word parts, all cards beyond twelve and blank prompts for a check', async () => {
+    const { w, d } = mountPage('packets-present-export.html', {
+      preload: ['packets_literacy_desk_cards.js'],
+      seedStorage: { 'alloflow-packets-vocab/1': { title: 'Check', mode: 'check', words: 'habitat, erosion' } },
+    });
+    const pe = w.AlloPacketsPresentExport;
+    const type = d.getElementById('pe-sheet-type');
+    let last;
+    w.Blob = class { constructor(pieces) { this.text = pieces.join(''); } };
+    w.URL.createObjectURL = (blob) => { last = blob.text; return 'blob:cards'; };
+    const download = async () => {
+      last = '';
+      type.value = 'frayer-cards';
+      type.dispatchEvent(new w.Event('change'));
+      d.getElementById('pe-sheet-download').click();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(last).toContain("script-src 'none'");
+      return new w.DOMParser().parseFromString(last, 'text/html');
+    };
+    pe.applyStarter('multisyllabic-roots');
+    const roots = await download();
+    expect(roots.querySelectorAll('.fr-card')).toHaveLength(12);
+    expect(roots.body.textContent).toContain('aqua · aquarium');
+    expect(roots.body.textContent).toContain('Living or growing in water.');
+    const word = pe.buildSheetDocxSpec('frayer-cards');
+    expect(word.filename).toMatch(/-frayer-cards\.docx$/);
+    expect(word.model.sections).toHaveLength(12);
+    expect(word.model.sections[0].items[1].detail).toBe('aqua · aquarium');
+    const words = Array.from({ length: 16 }, (_, i) => ({ word: 'term' + (i + 1), definition: 'meaning' + i }));
+    pe.getController().setPack({ title: 'Long list', words, options: { mode: 'vocabulary' } });
+    const list = await download();
+    expect(list.querySelectorAll('.fr-card')).toHaveLength(16);
+    expect(list.body.textContent).toContain('term16');
+    await pe.loadVocabMakerWords({ quiet: true });
+    const check = await download();
+    expect(check.querySelectorAll('.fr-card')).toHaveLength(2);
+    expect(check.querySelectorAll('.fr-quad:first-child p')).toHaveLength(0);
+    const blank = pe.buildSheetDocxSpec('frayer-cards', { mode: 'check', words });
+    expect(blank.model.sections).toHaveLength(16);
+    expect(blank.model.sections[15].items[0].detail).toBe('');
+  });
+
   it('omits glossaries and worked examples in Present & Export when printing Check drafts and adds Practice RTL glossaries to Flashcards and Word Wall cards', async () => {
     const gloss = {
       habitat: { es: 'h\u00e1bitat', ar: '\u0645\u0648\u0637\u0646' },

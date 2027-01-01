@@ -197,8 +197,8 @@
         <select id="wc-preset"></select>
       </div>
       <div class="field">
-        <label for="wc-words">Word chain (comma-separated or one per line, 3–16 words in sequence)</label>
-        <textarea id="wc-words" rows="3" spellcheck="true" placeholder="cat, chat, chap, chip, ship, shop, chop, chin"></textarea>
+        <label for="wc-words">Word chain (2–16 words, separated by commas or new lines)</label>
+        <textarea id="wc-words" rows="3" spellcheck="true" placeholder="cat, chat, chap, chop, shop, ship, chip, chin"></textarea>
         <p id="wc-words-hint" class="hint" role="status" aria-live="polite"></p>
       </div>
       <details id="wc-custom-builder" class="field">
@@ -265,10 +265,20 @@
       </div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="wc-start">Start live word chain</button>
-        <button type="button" class="btn" id="wc-export-student-refresher">Download student refresher + practice (.html)</button>
         <button type="button" class="btn" id="wc-print-sheet">Download printable chain script &amp; tiles (.html)</button>
         <button type="button" class="btn" id="wc-open-offline-quiz">Offline / paper exit ticket</button>
       </div>
+      <details class="more practice-downloads" id="wc-at-home">
+        <summary>Save independent practice</summary>
+        <div class="more-body">
+          <p class="hint">The refresher models each word. Tile practice asks students to swap one letter or letter group at a time.</p>
+          <div class="actions">
+            <button type="button" class="btn" id="wc-export-student-refresher">Save guided refresher (.html)</button>
+            <button type="button" class="btn" id="wc-save-student-chain" aria-describedby="wc-swap-note">Save tile practice (.html)</button>
+          </div>
+          <p class="hint" id="wc-swap-note"></p>
+        </div>
+      </details>
       <p id="wc-setup-status" class="hint" role="status" aria-live="polite"></p>
     </section>
 

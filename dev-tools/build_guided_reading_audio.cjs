@@ -133,6 +133,11 @@ function createMedia(cache, root = ROOT) {
 function picturePlan() {
   const rows = require('../packets_pathway_expanded_modes.js').PICTURE_SOUND_ITEMS;
   const parts = { lines: new Set(), words: new Set(), sounds: new Set() };
+  // Sound boxes and pictures share the early reading recording bundle.
+  for (const item of require('../packets_pathway_deep_banks.js').ELKONIN_SOUND_TAP_ITEMS) {
+    parts.words.add(item.targetWord);
+    for (const sound of item.modelSounds) parts.sounds.add(sound);
+  }
   for (const item of rows) {
     const c = item.listening;
     for (const text of [item.prompt, item.guidedHint, item.microLesson.checkPrompt]) parts.lines.add(text);

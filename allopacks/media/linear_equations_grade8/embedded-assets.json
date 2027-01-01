@@ -155,11 +155,15 @@
   {
     "id": "lex-sort-2",
     "kind": "sort",
-    "file": "lex-sort-2.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A falling teal graph line crosses the vertical axis at 100; 0 red points are marked.",
-    "altHash": "img-fjr-9f7e4f9a"
+    "file": "current-sort/lex-sort-2.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "Water flows from an open tap near the bottom of a partly filled tank.",
+    "altHash": "img-227-5778a311",
+    "itemId": "le2",
+    "source": "embedded-webp",
+    "supersedes": "lex-sort-2.webp",
+    "review": "educator review pending"
   },
   {
     "id": "lex-sort-3",
@@ -182,20 +186,28 @@
   {
     "id": "lex-sort-5",
     "kind": "sort",
-    "file": "lex-sort-5.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A falling teal graph line crosses the vertical axis at 10; 0 red points are marked.",
-    "altHash": "img-fjr-9f7e4f9a"
+    "file": "current-sort/lex-sort-5.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A burning coral pillar candle rests on a pale saucer with melted wax dripping down its sides beneath a glowing flame.",
+    "altHash": "img-1zz-7143c293",
+    "itemId": "le5",
+    "source": "embedded-webp",
+    "supersedes": "lex-sort-5.webp",
+    "review": "educator review pending"
   },
   {
     "id": "lex-sort-6",
     "kind": "sort",
-    "file": "lex-sort-6.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A falling teal graph line crosses the vertical axis at 100; 0 red points are marked.",
-    "altHash": "img-fjr-9f7e4f9a"
+    "file": "current-sort/lex-sort-6.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A dark cylindrical battery icon stands beside a softly glowing amber bulb above a horizontal bar that is less than a third filled.",
+    "altHash": "img-1uj-af99e4a9",
+    "itemId": "le6",
+    "source": "embedded-webp",
+    "supersedes": "lex-sort-6.webp",
+    "review": "educator review pending"
   },
   {
     "id": "lex-sort-7",

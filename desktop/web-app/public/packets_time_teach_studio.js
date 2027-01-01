@@ -776,6 +776,8 @@
   function mount(doc, win) {
     if (!doc || !doc.getElementById('tm-start')) return;
     var $ = function (id) { return doc.getElementById(id); };
+    var initialPreset = CORE && CORE.initialStudioPreset
+      ? CORE.initialStudioPreset(PRESETS, win.location && win.location.hash) : PRESETS[0];
     var presetSel = $('tm-preset');
     var langSel = $('tm-home-lang');
     var firmUpStore = normalizeFirmUpStore(null);
@@ -987,7 +989,8 @@
       }, function () { $('tm-setup-status').textContent = 'Could not read that firm-up file.'; });
     });
 
-    applyPreset(PRESETS[0].id);
+    presetSel.value = initialPreset.id;
+    applyPreset(initialPreset.id);
     loadLocalFirmUp();
 
     function stopWaitTimer() {

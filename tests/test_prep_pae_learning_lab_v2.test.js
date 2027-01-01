@@ -51,7 +51,12 @@ describe('PAE Learning Lab v2 Integration Suite', () => {
 
     expect(data.i18n.order).toEqual(['en', 'fr', 'pt', 'es', 'ar', 'so', 'sw', 'ht', 'vi', 'zh', 'ln', 'rw', 'km', 'rn', 'ps', 'fa']);
     expect(data.civics).toHaveLength(100);
-    expect(data.civics.filter(c => c.is6520)).toHaveLength(20);
+    for (const [version, size] of [['2008', 100], ['2025', 128]]) {
+      const numbered = data.civicsEditions[version];
+      expect(numbered.map(c => c.number)).toEqual(Array.from({ length: size }, (_, i) => i + 1));
+      expect(new Set(numbered.map(c => c.id)).size).toBe(size);
+      expect(numbered.filter(c => c.is6520)).toHaveLength(20);
+    }
     expect(data.uscisPrep.readingSentences).toHaveLength(24);
     expect(data.uscisPrep.writingSentences).toHaveLength(24);
     expect(data.uscisPrep.n400Practice).toHaveLength(18);
@@ -97,6 +102,7 @@ describe('PAE Learning Lab v2 Integration Suite', () => {
 
     // Save offline copy and reopen -> Arabic RTL is restored cleanly
     click('save');
+    click('confirm-private-file');
     const savedHtml = await downloads[0].text();
     const reopened = openV2({ html: savedHtml });
     expect(reopened.win.document.documentElement.lang).toBe('ar');
@@ -160,9 +166,9 @@ describe('PAE Learning Lab v2 Integration Suite', () => {
     expect(createdAudios.at(-1).src).toBe('./pae_audio/uscis-write-write-01.mp3');
     expect(createdAudios.at(-1).playbackRate).toBe(0.75);
 
-    // 4. NMRC Interview Question -> ./pae_audio/nmrc-nmrc-hc-01.mp3
+    // 4. NMRC Interview Question -> ./pae_bridge_audio/nmrc-q-nmrc-hc-01.mp3 (Phase 22 Spoken Hiring Manager)
     click('nmrc-play-normal');
-    expect(createdAudios.at(-1).src).toBe('./pae_audio/nmrc-nmrc-hc-01.mp3');
+    expect(createdAudios.at(-1).src).toBe('./pae_bridge_audio/nmrc-q-nmrc-hc-01.mp3');
 
     // 5. ESOL lesson -> ./pae_audio/esol-<lesson.id>.mp3
     const firstEsolMod = data.esol.modules[0];
@@ -181,12 +187,17 @@ describe('PAE Learning Lab v2 Integration Suite', () => {
   it('runs the full 4-part USCIS Naturalization Suite: 65/20 filter, Reading flashcards, deterministic Writing dictation diff, and zero-PII N-400 Q&As', () => {
     const { win, $, click } = openV2();
 
-    // 1. 65/20 special consideration oral round -> strictly 20 core is6520 questions
+    // General practice has no special list. A selection follows the learner across all three panels.
+    expect($('civics-6520').disabled).toBe(true);
+    $('civics-version').value = '2025';
+    $('civics-version').dispatchEvent(new win.Event('change'));
+    expect($('civics-6520').disabled).toBe(false);
     $('civics-6520').checked = true;
     $('civics-6520').dispatchEvent(new win.Event('change'));
     expect($('uscis-6520-sync').checked).toBe(true);
     click('oral20');
-    const coreIds = new Set(data.civics.filter(c => c.is6520).map(c => c.q));
+    const coreIds = new Set(data.civicsEditions['2025'].filter(c => c.is6520)
+      .map(c => c.q || data.civics.find(recorded => recorded.id === c.id).q));
     const seen = new Set();
     for (let i = 0; i < 20; i += 1) {
       const prompt = $('prompt').textContent;

@@ -995,7 +995,13 @@
             ],
             "correctAnswer": "It arrived at about the same time each year, so people could plan",
             "conceptLabel": "predictability beats size",
-            "studyKey": "question-59b4a5ef4d"
+            "studyKey": "question-59b4a5ef4d",
+            "optionFeedback": [
+              "Would a very large flood help if no one knew when it was coming? Think about when farmers planted.",
+              "The flood usually came in the same season. Farmers could plan work around the rise and fall of the water.",
+              "Look for the word “silt.” What did the flood leave behind that helped crops grow?",
+              "Farmers planted over many seasons. Which pattern could they use again each year?"
+            ]
           },
           {
             "type": "mcq",
@@ -1008,7 +1014,13 @@
             ],
             "correctAnswer": "It let some people stop farming and do one thing instead",
             "conceptLabel": "surplus makes specialists",
-            "studyKey": "question-83acb8ef93"
+            "studyKey": "question-83acb8ef93",
+            "optionFeedback": [
+              "Extra grain could feed people who spent their days making tools, keeping records or doing other jobs.",
+              "Think beyond the farmer's own meals. Who else could eat if more food was grown than the family needed?",
+              "Floodwater left material on the fields. A surplus came after the harvest. Which change happened next?",
+              "Try following the food from a full storehouse. Which new kinds of work could it support?"
+            ]
           },
           {
             "type": "mcq",
@@ -1021,7 +1033,13 @@
             ],
             "correctAnswer": "Records and receipts: lists of grain and who owed what",
             "conceptLabel": "writing began as accounting",
-            "studyKey": "question-593a0d23bc"
+            "studyKey": "question-593a0d23bc",
+            "optionFeedback": [
+              "Stories tell us about beliefs. What might a person managing a storehouse need to write down every day?",
+              "Think about a town collecting grain from many farms. Which information would people need to keep track of?",
+              "Lists helped people keep track of goods, payments and debts. Many early texts served this practical purpose.",
+              "Lessons can help new writers learn. What work did the writers do with their skills?"
+            ]
           },
           {
             "type": "mcq",
@@ -1034,7 +1052,13 @@
             ],
             "correctAnswer": "Tombs and official records were made by and for the powerful",
             "conceptLabel": "whose evidence survived",
-            "studyKey": "question-fb84e8a128"
+            "studyKey": "question-fb84e8a128",
+            "optionFeedback": [
+              "Being able to read a record does not tell us whose lives it describes. Who could afford to leave records?",
+              "Would records have to be destroyed for one group to be less visible? Think about who made them in the first place.",
+              "The question asks whose voices are easiest to find. Would the year of discovery tell us that?",
+              "People with wealth and power could pay for lasting monuments and records. Everyday life on farms is harder to see in those sources."
+            ]
           },
           {
             "type": "mcq",
@@ -1047,7 +1071,13 @@
             ],
             "correctAnswer": "somebody else was growing enough food for them",
             "conceptLabel": "surplus makes specialists",
-            "studyKey": "question-6b0835314e"
+            "studyKey": "question-6b0835314e",
+            "optionFeedback": [
+              "Even a chosen worker needed meals. What made it possible to spend the day away from the fields?",
+              "Enough extra food let some people spend their time on one job, such as pottery or record keeping.",
+              "Think of a potter. Which need would that worker share with a scribe even without reading or writing?",
+              "A failed harvest means less food to share. Would that make it easier to feed people who worked off the farm?"
+            ]
           },
           {
             "type": "shortAnswer",

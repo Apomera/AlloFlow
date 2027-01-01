@@ -1025,18 +1025,18 @@
       "difficulty": "intermediate",
       "prompt": "In an organizational psychology study, shift nurses who took two brief fifteen-minute screen-free rest breaks during twelve-hour hospital shifts recorded 22 percent fewer charting errors than peers who scrolled smartphones during breaks. What can be reasonably inferred?",
       "choices": [
-        "Smartphones cause permanent memory loss among all licensed healthcare professionals.",
-        "Twelve-hour nursing shifts completely eliminate charting errors when snacks are served.",
-        "Nurses who work eight-hour shifts never experience workplace mental fatigue.",
-        "Screen-free rest breaks appear to support sharper cognitive accuracy during long shifts."
+        "Adding two more screen-free breaks would bring a similar reduction in charting errors.",
+        "During eight-hour shifts, screen-free breaks would have a similar effect on charting.",
+        "The nurses who used phones spent less time resting than the other nurses.",
+        "The nurses taking screen-free breaks tended to make fewer charting errors."
       ],
       "answerIndex": 3,
-      "rationale": "A 22 percent drop in charting errors among nurses taking screen-free breaks reasonably supports the cautious inference that unplugging during breaks aids mental focus.",
+      "rationale": "The study reports an association between the type of break and charting errors in this group. It does not tell us what would happen with more breaks, different shift lengths or a different group of workers.",
       "choiceRationales": [
-        "Claiming permanent memory loss exaggerates a single shift-level charting study far beyond its data.",
-        "The study measured a 22 percent reduction, not total elimination, and never mentioned snacks.",
-        "Nothing in the passage addresses eight-hour shifts or claims those nurses never feel tired.",
-        "Cautiously linking screen-free breaks to improved accuracy matches the study evidence without overstating."
+        "The study compared screen use during breaks and did not vary the number of breaks.",
+        "The study observed twelve-hour shifts, so results for shorter shifts remain unknown.",
+        "The groups differed in screen use. The study reports no difference in time spent resting.",
+        "This stays within the group, the type of break and the outcome the study measured."
       ],
       "references": [
         "https://accuplacer.collegeboard.org/students/prepare-for-accuplacer/whats-on-tests",

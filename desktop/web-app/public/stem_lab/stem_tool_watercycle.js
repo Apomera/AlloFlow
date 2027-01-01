@@ -17942,7 +17942,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                           precipModel.relativeIntensity + ' out of 100')),
                       h('button', { type: 'button', className: 'wc-precip-pause', 'aria-pressed': precipConfig.paused,
                         'aria-disabled': precipMotionReduced,
-                        'aria-label': precipMotionReduced ? 'Animation is static because reduced motion is enabled' : (precipConfig.paused ? 'Resume precipitation animation' : 'Pause precipitation animation'),
+                        'aria-label': precipMotionReduced ? t('stem.watercycle.precip_anim_static_aria', 'Animation is static because reduced motion is enabled') : (precipConfig.paused ? t('stem.watercycle.precip_anim_resume_aria', 'Resume precipitation animation') : t('stem.watercycle.precip_anim_pause_aria', 'Pause precipitation animation')),
                         onClick: function() { if (!precipMotionReduced) setIQ({ paused: !precipConfig.paused }); } },
                         precipMotionReduced ? 'Static' : (precipConfig.paused ? 'Resume' : 'Pause'))
                     )
@@ -44787,7 +44787,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 }),
                 React.createElement("button", {
                   type: "button",
-                  "aria-label": d.hydrologistLoading ? "Waiting for Hydrologist Tutor response" : "Ask Hydrologist Tutor",
+                  "aria-label": d.hydrologistLoading ? t('stem.watercycle.hydrologist_waiting_aria', "Waiting for Hydrologist Tutor response") : t('stem.watercycle.hydrologist_ask_aria', "Ask Hydrologist Tutor"),
                   disabled: d.hydrologistLoading,
                   onClick: askHydrologist,
                   className: "px-3 py-1.5 bg-sky-700 text-white rounded-lg text-xs font-bold hover:bg-sky-800 transition-all motion-reduce:transition-none disabled:opacity-50 focus:ring-2 focus:ring-yellow-500 focus:outline-none active:scale-[0.97]"

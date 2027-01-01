@@ -29,11 +29,11 @@ function extractFunction(name) {
 
 describe('Typing Practice announcement quality', () => {
   it('suppresses rapid repeats of the same mistake without hiding a new mistake', () => {
-    const keyName = Function('return (' + extractFunction('typingPracticeKeyName') + ')')();
+    const keyName = Function('__alloTPT', 'return (' + extractFunction('typingPracticeKeyName') + ')')((key, fallback) => fallback);
     const mistakeMessage = Function(
-      'typingPracticeKeyName',
+      'typingPracticeKeyName', '__alloTPT',
       'return (' + extractFunction('typingPracticeMistakeMessage') + ')'
-    )(keyName);
+    )(keyName, (key, fallback) => fallback);
     const fingerCue = () => '';
     const policy = Function(
       'typingPracticeMistakeMessage',
@@ -43,7 +43,7 @@ describe('Typing Practice announcement quality', () => {
 
     const first = policy(null, { expected: 'a', actual: 's', advanced: false, attempt: 1 }, 1000, 1400);
     expect(first.shouldAnnounce).toBe(true);
-    expect(first.message).toBe('Expected A; you pressed S. Try A again.');
+    expect(first.message).toBe('Expected A. You pressed S. Try A again.');
 
     const repeated = policy(first.next, { expected: 'a', actual: 's', advanced: false, attempt: 2 }, 1200, 1400);
     expect(repeated.shouldAnnounce).toBe(false);
@@ -64,10 +64,13 @@ describe('Typing Practice announcement quality', () => {
     expect(source).toContain('if (battleMistakeAnnouncement.shouldAnnounce) setAnnounceText(battleMistakeAnnouncement.message)');
   });
 
-  it('remounts the live status node for repeated messages', () => {
-    expect(source).toContain('var announceNonceTuple = useState(0)');
-    expect(source).toContain('setAnnounceTextState(nextText)');
-    expect(source).toContain("key: 'tp-announcement-' + announceNonce");
+  it('alternates two persistent status regions for repeated messages', () => {
+    expect(source).toContain("var announceSlotsTuple = useState(['', ''])");
+    expect(source).toContain('var nextSlot = announceSlotIdxRef.current === 0 ? 1 : 0');
+    expect(source).toContain('announceSlotIdxRef.current = nextSlot');
+    expect(source).toContain("setAnnounceSlots(nextSlot === 0 ? [msg, ''] : ['', msg])");
+    expect(source).toContain("key: 'tp-announcement-slot-' + slotIdx");
+    expect(source).toContain("announceSlots[slotIdx] || ''");
   });
 
   it('uses one persistent alert for fallback print and export failures', () => {

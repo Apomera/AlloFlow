@@ -641,6 +641,14 @@
     if (!clean) return [];
     var hw = getWord(clean);
     if (hw && Array.isArray(hw.graphemes) && hw.graphemes.length) return hw.graphemes.slice();
+    // In these chains and mini-books a silent e shares the preceding box.
+    // Keep the written word in order without asking for a sound of its own.
+    if (/^(?:cake|lake|make|mate|late|line|ride|hide|side|wide|wipe|ripe|rope|kate|rode|bike|dave|kite)$/.test(clean)) {
+      return [clean[0], clean[1], clean.slice(2)];
+    }
+    if (clean === 'notebook') return ['n', 'o', 'te', 'b', 'oo', 'k'];
+    if (clean === 'gentle') return ['g', 'e', 'n', 't', 'le'];
+    if (clean === 'maple') return ['m', 'a', 'p', 'le'];
     return clean.match(SBD_GRAPHEME_RE) || clean.split('');
   }
 
@@ -704,7 +712,7 @@
         if (transferItems.length >= 4 || !it.sentence) return;
         var re = new RegExp('\\b' + it.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
         if (!re.test(it.sentence)) return;
-        var blanked = it.sentence.replace(re, '___');
+        var blanked = it.sentence.replace(new RegExp(re.source, 'gi'), '___');
         var distractors = taughtWords.filter(function (w) { return w !== it.word; }).slice(0, 3);
         var fallbackPool = ['said', 'from', 'have', 'they', 'ship', 'chat', 'rain', 'boat'];
         for (var fi = 0; fi < fallbackPool.length && distractors.length < 3; fi++) {
@@ -714,11 +722,11 @@
         var rot = idx % choices.length;
         choices = choices.slice(rot).concat(choices.slice(0, rot));
         var prepTr = loader.CHECK_ADAPTERS.decodable_transfer.prepare({
-          title: 'Connected Sentence Transfer',
-          patternFocus: 'Read the sentence and choose the mapped word',
+          title: 'Complete the sentence',
           sentences: [blanked],
-          focusWords: [it.word],
-          checkPrompt: 'Pick the word you just mapped that completes this sentence: "' + blanked + '"',
+          // The story adapter lists focus words above the choices. A cloze item must keep its missing word hidden.
+          focusWords: [],
+          checkPrompt: 'Which word fits the blank?',
           checkChoices: choices,
           checkAnswer: it.word,
         });
@@ -728,7 +736,7 @@
       });
       if (transferItems.length) {
         blocks.push({ activity: 'decodable_transfer', items: transferItems });
-        activityTitles.decodable_transfer = 'Connected Sentence Transfer';
+        activityTitles.decodable_transfer = 'Choose the missing word';
         transferCount = transferItems.length;
       }
     }
@@ -753,7 +761,15 @@
       lesson.check = { measure: 'sound_box_dictation_items', scoreUnit: 'items_correct', scoringVersion: 1, formVersion: 1, allowSkip: false };
       if (needCheckReadAloud) lesson.check.readAloudAccommodation = true;
     }
-    var html = loader.buildHtml(lesson, { readAloud: !isCheck || needCheckReadAloud, core: isCheck ? undefined : { soundAnswerMatches: function (g, a) { return String(g).toLowerCase() === String(a).toLowerCase(); } } });
+    var silentE = items.some(function (it) { return it.boxes && it.boxes.length === 3 && /^[a-z]e$/.test(it.boxes[2]); });
+    var labels = silentE ? { sound_box_dictation_prompt: 'Type one sound per box. Put a silent e with the consonant before it.' } : {};
+    if (transferCount) {
+      labels.decodable_transfer_directions = 'Read each sentence. Try each choice in the blank.';
+      labels.decodable_transfer_correct = 'Yes. That word makes sense in the sentence.';
+      labels.decodable_transfer_retry = 'Read it with another word. Which one makes sense?';
+      labels.decodable_transfer_missed = 'Read the whole sentence with the missing word.';
+    }
+    var html = loader.buildHtml(lesson, { labels: labels, readAloud: !isCheck || needCheckReadAloud, core: isCheck ? undefined : { soundAnswerMatches: function (g, a) { return String(g).toLowerCase() === String(a).toLowerCase(); } } });
     return { html: html, lesson: lesson, wordCount: items.length, transferCount: transferCount, audioClipCount: Object.keys(audio).length };
   }
 

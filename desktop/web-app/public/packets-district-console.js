@@ -130,13 +130,13 @@
     11: 'packets-number-line-teach.html',
     12: 'packets-area-model-teach.html',
     13: 'packets-balance-teach.html',
-    14: 'packets-balance-teach.html',
-    15: 'packets-balance-teach.html',
-    16: 'packets-math-teach.html',
-    17: 'packets-balance-teach.html',
-    18: 'packets-word-problem-teach.html',
-    19: 'packets-word-problem-teach.html',
-    20: 'packets-word-problem-teach.html',
+    14: 'packets-coord-teach.html#preset=slope_two_points_g78',
+    15: 'packets-coord-teach.html#preset=linear_systems_g89',
+    16: 'packets-math-secondary.html#strand=rational&unit=ms_rat_u9&mode=practice',
+    17: 'packets-math-secondary.html#strand=algebra&unit=ms_alg_u10&mode=practice',
+    18: 'packets-geom-teach.html#preset=geom_pythagorean_g89',
+    19: 'packets-data-teach.html#preset=dot-center',
+    20: 'packets-ratio-teach.html#preset=percent_of_qty_g67',
   };
 
   function safeParseJsonObj(raw) {
@@ -176,6 +176,18 @@
   }
 
   function resolveMathDiStudio(step, skillCode, skillName, preferredHref) {
+    var level = Number(step);
+    if (Number.isInteger(level) && level >= 14 && level <= 20) {
+      return { href: MATH_STEP_STUDIO[level], label: [
+        'Find slope from two points',
+        'Graph the intersection of two lines',
+        'Exponents and scientific notation',
+        'Quadratics and factoring',
+        'Use the Pythagorean theorem',
+        'Find the mean and median on a dot plot',
+        'Find a percent of a quantity'
+      ][level - 14] };
+    }
     var pref = String(preferredHref || '').split('#')[0];
     if (pref && Object.prototype.hasOwnProperty.call(MATH_DI_STUDIOS, pref)) {
       return { href: pref, label: MATH_DI_STUDIOS[pref] };
@@ -424,8 +436,8 @@
       if (s === 5 || s === 6 || s === 12) return ['area_model', 'word_problem', 'area_model', 'math', 'math_check'];
       if (s === 7 || s === 8) return ['fractions', 'number_line', 'fractions', 'word_problem', 'math_check'];
       if (s === 9) return ['time', 'number_line', 'time', 'word_problem', 'math_check'];
-      if (s === 10 || s === 13 || s === 14 || s === 15 || s === 17) return ['balance', 'number_line', 'balance', 'word_problem', 'math_check'];
-      if (s === 16) return ['math', 'area_model', 'math', 'word_problem', 'math_check'];
+      if (s === 10 || s === 13) return ['balance', 'number_line', 'balance', 'word_problem', 'math_check'];
+      if (s >= 14 && s <= 20) return ['math_model:' + s, 'math_pathway:' + s, 'math_practice:' + s, 'math_pathway:' + s, 'math_check:' + s];
       return ['word_problem', 'balance', 'word_problem', 'number_line', 'math_check'];
     }
     if (s <= 2) return ['phonics', 'chain', 'phonics', 'fluency', 'block:literacy_k3_20'];
@@ -856,9 +868,51 @@
     var accommParts = [];
     if (student.untimedMode) accommParts.push('Untimed fluency enabled');
     if (student.homeLanguage && student.homeLanguage !== 'en') accommParts.push('Home-language L1 support (' + String(student.homeLanguage).toUpperCase() + ')');
+    var recordedAccomm = Array.isArray(student.accommodationsUsed) ? student.accommodationsUsed : [];
+    recordedAccomm.forEach(function (a) {
+      var cleanA = cleanSingleLine(a, 64);
+      if (cleanA && accommParts.indexOf(cleanA) < 0) accommParts.push(cleanA);
+    });
     var accommRowHtml = accommParts.length
       ? ('<tr><th>IEP / Language Accommodations</th><td>' + escH(accommParts.join(' · ')) + '</td></tr>')
       : '';
+    var settToolsDesc = accommParts.length
+      ? accommParts.join(', ')
+      : 'Standard AlloFlow instructional supports (read-aloud, pacing, visual cues)';
+    var settSectionHtml = '';
+    if (root && root.AlloPacketsAtReport && typeof root.AlloPacketsAtReport.analyzeLearnerSessions === 'function' && typeof root.AlloPacketsAtReport.buildSettSnippetHtml === 'function') {
+      try {
+        var synthSettSessions = Array.isArray(student.typingSessions) && student.typingSessions.length
+          ? student.typingSessions.map(function (ts) {
+              return {
+                learner: code,
+                date: ts.date || dateStr,
+                wpm: ts.wpm,
+                accuracyPct: ts.accuracyPct,
+                accommodationsUsed: (Array.isArray(ts.accommodationsUsed) && ts.accommodationsUsed.length) ? ts.accommodationsUsed : accommParts,
+              };
+            })
+          : [{ learner: code, date: dateStr, accommodationsUsed: accommParts }];
+        var settAnalysis = root.AlloPacketsAtReport.analyzeLearnerSessions(code, synthSettSessions, {
+          studentNeeds: 'Criterion-referenced progress monitoring profile for ' + code,
+          environment: className || 'Classroom / independent practice station',
+          taskDemand: 'Reading, writing, STEM inquiry, and accessible keyboarding',
+        });
+        settSectionHtml = '<h2>5. SETT Assistive Technology &amp; Accommodations Profile</h2>\n' + root.AlloPacketsAtReport.buildSettSnippetHtml(settAnalysis);
+      } catch (_) { settSectionHtml = ''; }
+    }
+    if (!settSectionHtml) {
+      settSectionHtml = [
+        '<h2>5. SETT Assistive Technology &amp; Accommodations Profile</h2>',
+        '<table class="kv"><tbody>',
+        '<tr><th>S — Student</th><td>' + escH('Learner ' + code + ' (' + stepLabel + ')') + '</td></tr>',
+        '<tr><th>E — Environment</th><td>' + escH(className || 'Classroom / independent practice station') + '</td></tr>',
+        '<tr><th>T — Task</th><td>Reading, writing, STEM inquiry, and accessible keyboarding</td></tr>',
+        '<tr><th>T — Tools Evaluated</th><td>' + escH(settToolsDesc) + '</td></tr>',
+        '</tbody></table>',
+        '<p class="muted"><strong>PLAAFP Consideration:</strong> Review recorded supports alongside classroom observation and paired unsupported/supported trials during IEP / 504 team meetings.</p>',
+      ].join('\n');
+    }
 
     return [
       '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">',
@@ -902,6 +956,7 @@
       '<table><thead><tr><th>Window</th><th>Active Minutes</th><th>Highest Step</th><th>Oral WCPM</th></tr></thead><tbody>',
       trendRowsHtml,
       '</tbody></table>',
+      settSectionHtml,
       '<p class="disc"><strong>Measurement Note:</strong> Criterion-referenced classroom progress monitoring for IEP progress updates and MTSS data-team planning — not a standardized norm, course grade, or formal diagnosis. Contains pseudonymous learner code only; zero third-party network connections.</p>',
       '<p class="sigs">Educator / Specialist: ___________________________ &nbsp;&nbsp; MTSS / IEP Review Date: ______________</p>',
       '</main></body></html>',
@@ -1436,7 +1491,7 @@
           id: g.id, domain: 'math', step: g.step, skillCode: g.skillCode, skillName: g.skillName,
           students: g.students, words: g.words,
           diStudioHref: mathStudio.href,
-          diStudioLabel: 'Launch 5-min Math DI (' + mathStudio.label + ' · Step ' + g.step + ')',
+          diStudioLabel: g.step >= 14 ? mathStudio.label + ' · Step ' + g.step : 'Launch 5-min Math DI (' + mathStudio.label + ' · Step ' + g.step + ')',
           skillBuilderHref: 'packets-math-pathway.html#step=' + g.step + '&builder=1',
           oralCheckHref: 'packets-check.html',
           weekPlannerHref: buildWeekPlannerHrefForGroup(g),
@@ -1478,6 +1533,11 @@
     };
   }
 
+  function typingResultTime(session) {
+    var stamp = Date.parse(session.finishedLocal || session.startedLocal || session.date || '');
+    return Number.isFinite(stamp) ? stamp : Number(session.start) || 0;
+  }
+
   function isTypingResult(session) {
     return session.domain === 'typing' || session.activity === 'typing_practice';
   }
@@ -1489,22 +1549,93 @@
   function buildLocalBoardFromSessions(sessions) {
     var readingSessions = [];
     var mathSessions = [];
+    var extraByCode = Object.create(null);
+    function ensureExtra(code) {
+      if (!extraByCode[code]) {
+        extraByCode[code] = {
+          code: code,
+          stemLabs: [],
+          stemSeen: Object.create(null),
+          typingSessions: [],
+          accommodationsUsed: [],
+          accommSeen: Object.create(null),
+          slowestKeyMap: Object.create(null),
+        };
+      }
+      return extraByCode[code];
+    }
     (sessions || []).forEach(function (rawS) {
       if (!rawS || typeof rawS !== 'object') return;
       var s = normalizeDroppedBackpack(rawS) || rawS;
-      if (isStemResult(s) || isTypingResult(s)) return;
+      var learnerCode = String(s.learner || s.learnerCode || '').trim();
+      if (isStemResult(s)) {
+        if (learnerCode) {
+          var exStem = ensureExtra(learnerCode);
+          var sm = (s.stemMetrics && typeof s.stemMetrics === 'object') ? s.stemMetrics : {};
+          var tid = cleanSingleLine(sm.toolId || String(s.activity || '').replace(/^stem_/, '') || 'stem', 32);
+          var tTitle = cleanSingleLine(sm.toolTitle || s.title || tid || 'STEM Lab', 64);
+          var cerObj = (sm.cer && typeof sm.cer === 'object') ? sm.cer : ((s.cer && typeof s.cer === 'object') ? s.cer : null);
+          var dedupeK = tid.toLowerCase() + '|' + cleanSingleLine((cerObj && cerObj.claim) || sm.summary || '', 80);
+          if (!exStem.stemSeen[dedupeK]) {
+            exStem.stemSeen[dedupeK] = true;
+            exStem.stemLabs.push({
+              toolId: tid,
+              toolTitle: tTitle,
+              milestonesDone: Number(sm.milestonesDone) || 0,
+              milestonesTotal: Number(sm.milestonesTotal) || 0,
+              summary: cleanSingleLine(sm.summary || '', 120),
+              cer: cerObj,
+            });
+          }
+        }
+        return;
+      }
+      if (isTypingResult(s)) {
+        if (learnerCode) {
+          var exTp = ensureExtra(learnerCode);
+          if (!exTp.latestDrill || typingResultTime(s) >= typingResultTime(exTp.latestDrill)) exTp.latestDrill = s;
+          var tm = (s.typingMetrics && typeof s.typingMetrics === 'object') ? s.typingMetrics : {};
+          var accList = Array.isArray(tm.accommodationsUsed) ? tm.accommodationsUsed : (Array.isArray(s.accommodationsUsed) ? s.accommodationsUsed : []);
+          accList.forEach(function (a) {
+            var ca = cleanSingleLine(a, 64);
+            if (ca && !exTp.accommSeen[ca.toLowerCase()]) {
+              exTp.accommSeen[ca.toLowerCase()] = true;
+              exTp.accommodationsUsed.push(ca);
+            }
+          });
+          var skList = Array.isArray(tm.slowestKeys) ? tm.slowestKeys : (Array.isArray(s.slowestKeys) ? s.slowestKeys : []);
+          skList.forEach(function (sk) {
+            var k = (sk && typeof sk === 'object') ? String(sk.key || '') : String(sk || '');
+            k = k.trim().toLowerCase().slice(0, 4);
+            if (!k) return;
+            var ms = (sk && typeof sk === 'object') ? (Number(sk.medianMs || sk.ewmaMs) || 300) : 300;
+            if (!exTp.slowestKeyMap[k] || ms > exTp.slowestKeyMap[k]) exTp.slowestKeyMap[k] = ms;
+          });
+          exTp.typingSessions.push({
+            date: s.finishedLocal || s.startedLocal || '',
+            wpm: Number(tm.wpm) || 0,
+            accuracyPct: Number(tm.accuracyPct) || 0,
+            tierLabel: cleanSingleLine(tm.tierLabel || '', 48),
+            accommodationsUsed: accList.slice(),
+            slowestKeys: skList.slice(),
+          });
+        }
+        return;
+      }
       if (detectSessionDomain(s) === 'math') mathSessions.push(s);
       else readingSessions.push(s);
     });
 
     var hasMath = mathSessions.length > 0;
-    var hasReading = readingSessions.length > 0 || !hasMath;
+    var hasExtraOnly = Object.keys(extraByCode).length > 0;
+    var typingOnly = sessions.length > 0 && sessions.every(isTypingResult);
+    var hasReading = readingSessions.length > 0 || !hasMath || hasExtraOnly;
     var readingBucket = hasReading
       ? buildLocalDomainBucket(
         readingSessions,
         'reading',
         'local_drop',
-        'My class · Reading',
+        typingOnly ? 'My class · Typing' : 'My class · Reading',
         hasMath ? 'Reading (Steps 1–16)' : 'Local'
       )
       : null;
@@ -1517,6 +1648,70 @@
         'Math (Steps 1–20)'
       )
       : null;
+
+    if (readingBucket && hasExtraOnly) {
+      var byCode = Object.create(null);
+      readingBucket.students.forEach(function (st) { byCode[st.code] = st; });
+      var typingGroupStudents = [];
+      var typingKeyScores = Object.create(null);
+      Object.keys(extraByCode).sort().forEach(function (code) {
+        var ex = extraByCode[code];
+        var st = byCode[code];
+        if (!st) {
+          st = {
+            code: code, displayAlias: code, classId: 'local_drop',
+            domain: ex.latestDrill && !ex.stemLabs.length ? 'typing' : 'reading', maxStep: 16,
+            currentStep: 1, weeklyMinutes: 0, weeklyGoalMin: 45, weeklySeries: [null, null, null, 0],
+            usagePct: 0, usageStatus: ex.latestDrill && !ex.stemLabs.length ? 'practice' : 'needs_minutes',
+            firstTryPct: null, latestWcpm: null, latestOralAccuracy: null,
+            latestUntimedAccuracy: null, oralObservations: [],
+            needsTeacherAlerts: [],
+          };
+          readingBucket.students.push(st);
+          byCode[code] = st;
+        }
+        st.stemLabs = ex.stemLabs.slice();
+        st.typingSessions = ex.typingSessions.slice();
+        if (ex.latestDrill) {
+          var latestMetrics = ex.latestDrill.typingMetrics || {};
+          st.typingSummary = {
+            sessionsCount: ex.typingSessions.length,
+            latestFinished: ex.latestDrill.date || ex.latestDrill.finishedLocal || '',
+            latestWpm: latestMetrics.wpm,
+            latestComparable: latestMetrics.metricComparable !== false,
+            latestAccuracyPct: latestMetrics.accuracyPct
+          };
+        }
+        st.accommodationsUsed = ex.accommodationsUsed.slice();
+        var sKeys = Object.keys(ex.slowestKeyMap).sort(function (a, b) { return ex.slowestKeyMap[b] - ex.slowestKeyMap[a]; });
+        st.slowestKeys = sKeys.map(function (k) { return { key: k, medianMs: ex.slowestKeyMap[k] }; });
+        if (sKeys.length) {
+          typingGroupStudents.push({ code: st.code, displayAlias: st.displayAlias || st.code });
+          sKeys.slice(0, 4).forEach(function (k) {
+            typingKeyScores[k] = (typingKeyScores[k] || 0) + ex.slowestKeyMap[k];
+          });
+        }
+      });
+      if (typingGroupStudents.length) {
+        var topFocusKeys = Object.keys(typingKeyScores).sort(function (a, b) { return typingKeyScores[b] - typingKeyScores[a]; }).slice(0, 4);
+        var upperKeys = topFocusKeys.map(function (k) { return k.toUpperCase(); });
+        readingBucket.skillGroups.push({
+          id: 'typing_focus_keys',
+          domain: 'typing',
+          step: 1,
+          skillCode: 'typing_slowest_keys',
+          skillName: 'Focused Typing Fluency (Slowest Keys)',
+          students: typingGroupStudents,
+          words: upperKeys,
+          diStudioLabel: 'Assign Focused Typing Practice',
+          diStudioHref: 'packets-typing.html#focusKeys=' + encodeURIComponent(topFocusKeys.join(',')),
+          skillBuilderHref: 'packets-typing.html',
+          oralCheckHref: 'packets-typing.html',
+        });
+      }
+      readingBucket.dashboard.studentCount = readingBucket.students.length;
+      readingBucket.classSummary.studentCount = readingBucket.students.length;
+    }
 
     var emptyReadingDist = {};
     for (var rd = 1; rd <= 16; rd += 1) emptyReadingDist[rd] = 0;
@@ -2296,6 +2491,23 @@
         } catch (_) {}
       }
       if (host.hidden || heading.parentNode !== host || openedDataset !== state.dataset) return;
+      if (st.domain === 'typing') {
+        var summary = (detail && detail.student && detail.student.typingSummary) || st.typingSummary || {};
+        var total = Number(summary.sessionsCount) || 0;
+        var latest = summary.latestFinished ? [String(summary.latestFinished).slice(0, 10)] : [];
+        if (Number.isFinite(summary.latestAccuracyPct)) latest.push(summary.latestAccuracyPct + '% accuracy');
+        if (summary.latestComparable === false) latest.push('Practice only');
+        else if (Number.isFinite(summary.latestWpm)) latest.push(summary.latestWpm + ' WPM');
+        host.appendChild(el('h3', '', 'Typing practice'));
+        host.appendChild(el('p', '', total + (total === 1 ? ' drill' : ' drills') + ' completed'));
+        if (latest.length) host.appendChild(el('p', '', 'Latest drill · ' + latest.join(' · ')));
+        var practice = el('a', 'dc-btn dc-btn-primary', 'Open typing practice');
+        practice.href = buildStudentLaunchUrl(st);
+        host.appendChild(practice);
+        announce('Opened typing details for ' + (st.displayAlias || st.code) + '.');
+        scrollIntoViewRespectingMotion(host, { block: 'nearest' });
+        return;
+      }
       if (root.AlloPlaafp && openedDataset) {
         var group = openedDataset.classDashboards[state.activeClassId];
         root.AlloPlaafp.mount(host, {
@@ -2708,6 +2920,33 @@
         });
         actions.appendChild(briefBtn);
       }
+      var stemLabsList = Array.isArray(st.stemLabs) ? st.stemLabs.slice(0, 12) : [];
+      if (stemLabsList.length) {
+        var stemBox = el('div', 'dc-drawer-writing');
+        stemBox.setAttribute('data-dc-stem-labs', 'true');
+        stemBox.appendChild(el('strong', '', 'Standalone STEM Labs & CER Evidence (' + stemLabsList.length + ')'));
+        stemLabsList.forEach(function (lab) {
+          if (!lab || typeof lab !== 'object') return;
+          var card = el('div', 'dc-writing-sample-item');
+          card.setAttribute('data-dc-stem-lab-id', cleanSingleLine(lab.toolId || 'stem', 32));
+          var metaParts = [cleanSingleLine(lab.toolTitle || lab.toolId || 'STEM Lab', 64)];
+          if (lab.milestonesTotal > 0) {
+            metaParts.push((Number(lab.milestonesDone) || 0) + '/' + Number(lab.milestonesTotal) + ' milestones');
+          }
+          if (lab.summary) metaParts.push(cleanSingleLine(lab.summary, 120));
+          card.appendChild(el('p', 'dc-writing-sample-meta', metaParts.join(' · ')));
+          if (lab.cer && typeof lab.cer === 'object') {
+            var cerClaim = cleanSingleLine(lab.cer.claim || '', 300);
+            var cerEvidence = cleanSingleLine(lab.cer.evidence || '', 400);
+            var cerReasoning = cleanSingleLine(lab.cer.reasoning || '', 400);
+            if (cerClaim) card.appendChild(el('p', 'dc-writing-sample-text', 'Claim: ' + cerClaim));
+            if (cerEvidence) card.appendChild(el('p', 'dc-writing-sample-text', 'Evidence: ' + cerEvidence));
+            if (cerReasoning) card.appendChild(el('p', 'dc-writing-sample-text', 'Reasoning: ' + cerReasoning));
+          }
+          stemBox.appendChild(card);
+        });
+        host.appendChild(stemBox);
+      }
       var oralA = el('a', 'dc-btn', isMath ? 'Math Quick Check' : '1-Min Oral Reading Check');
       oralA.href = isMath ? 'packets-check.html' : 'packets-literacy-cbm.html';
       actions.appendChild(oralA);
@@ -2734,7 +2973,7 @@
         var roster = group.students || [];
         var count = function (status, fallback) {
           return String(roster.length === group.studentCount
-            ? roster.filter(function (student) { return student.usageStatus === status; }).length
+            ? roster.filter(function (student) { return student.domain !== 'typing' && student.usageStatus === status; }).length
             : fallback || 0);
         };
         kpis = [
@@ -2852,7 +3091,7 @@
         var words = (g.words && g.words.length) ? escH(g.words.join(', ')) : '—';
         var l1 = (Array.isArray(g.l1Notes) && g.l1Notes.length) ? ('<br><small>L1 transfer: ' + escH(g.l1Notes[0]) + '</small>') : '';
         var stepPrefix = g.domain === 'math' ? 'Math Step ' : 'Step ';
-        return '<tr><td>' + stepPrefix + escH(g.step) + '</td><td><strong>' + escH(g.skillName) + '</strong>' + l1 + '</td><td>' + learners + '</td><td>' + words + '</td><td>&#9744;</td></tr>';
+        return '<tr><td>' + (g.domain === 'typing' ? 'Typing' : stepPrefix + escH(g.step)) + '</td><td><strong>' + escH(g.skillName) + '</strong>' + l1 + '</td><td>' + learners + '</td><td>' + words + '</td><td>&#9744;</td></tr>';
       }).join('\n');
       var cvdOnSheet = !!state.cvdPalette;
       var sheetCvdCss = cvdOnSheet
@@ -2919,8 +3158,8 @@
           var lines = ['5-Min Small-Group DI Queue — ' + classLabel];
           groups.forEach(function (g) {
             var who = g.students.map(function (x) { return x.displayAlias || x.code; }).join(', ');
-            var wPart = (g.words && g.words.length) ? ((g.domain === 'math' ? ' · Focus: ' : ' · Words: ') + g.words.join(', ')) : '';
-            lines.push('- ' + (g.domain === 'math' ? 'Math Step ' : 'Step ') + g.step + ' — ' + g.skillName + ': ' + who + wPart);
+            var wPart = (g.words && g.words.length) ? ((g.domain === 'typing' ? ' \u00b7 Keys: ' : g.domain === 'math' ? ' · Focus: ' : ' · Words: ') + g.words.join(', ')) : '';
+            lines.push('- ' + (g.domain === 'typing' ? 'Typing' : (g.domain === 'math' ? 'Math Step ' : 'Step ') + g.step) + ' — ' + g.skillName + ': ' + who + wPart);
           });
           var txt = lines.join('\n');
           if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -2943,6 +3182,16 @@
           var isMathGroup = g.domain === 'math';
           var card = el('div', 'dc-group-card');
           card.setAttribute('data-skill-group', g.id);
+          if (g.domain === 'typing') {
+            card.setAttribute('data-domain', 'typing');
+            card.appendChild(el('strong', '', 'Typing \u00b7 ' + (g.words || []).join(', ')));
+            card.appendChild(el('p', '', g.students.map(function (x) { return x.displayAlias || x.code; }).join(', ')));
+            var drillLink = el('a', 'dc-btn dc-btn-primary', 'Practice these keys');
+            drillLink.href = g.diStudioHref || 'packets-typing.html';
+            card.appendChild(drillLink);
+            grpHost.appendChild(card);
+            return;
+          }
           card.setAttribute('data-cvd-cue', isMathGroup ? 'math-di' : 'reading-di');
           card.setAttribute('data-dc-group-cue', isMathGroup ? 'math-di' : 'reading-di');
           if (isMathGroup) card.setAttribute('data-domain', 'math');
@@ -2996,8 +3245,8 @@
           if (hay.indexOf(qStr) < 0) return false;
         }
         if (fMode === 'di') return Array.isArray(st.needsTeacherAlerts) && st.needsTeacherAlerts.length > 0;
-        if (fMode === 'minutes') return st.usageStatus === 'needs_minutes';
-        if (fMode === 'met') return st.usageStatus === 'met';
+        if (fMode === 'minutes') return st.domain !== 'typing' && st.usageStatus === 'needs_minutes';
+        if (fMode === 'met') return st.domain !== 'typing' && st.usageStatus === 'met';
         return true;
       });
       var sortMode = state.rosterSort || 'code';
@@ -3028,30 +3277,38 @@
         name.scope = 'row';
         tr.appendChild(name);
         var isMathRow = st.domain === 'math';
-        var stepText = (isMathRow ? 'Math Step ' : 'Step ') + st.currentStep + (st.secondaryTrack ? (' (' + st.secondaryTrack + ')') : '');
-        tr.appendChild(el('td', '', stepText));
-        tr.appendChild(el('td', '', st.weeklyMinutes + ' / ' + st.weeklyGoalMin + ' min'));
-        var badgeTd = el('td');
-        var bCls = st.usageStatus === 'met' ? 'dc-badge dc-badge-met' : (st.usageStatus === 'on_track' ? 'dc-badge dc-badge-track' : 'dc-badge dc-badge-need');
-        var bLbl = st.usageStatus === 'met' ? 'Goal met' : (st.usageStatus === 'on_track' ? 'On track' : 'Needs minutes');
-        var bSym = st.usageStatus === 'met' ? '\u2713 ' : (st.usageStatus === 'on_track' ? '\u25D0 ' : '\u25B2 ');
-        var bCue = st.usageStatus === 'met' ? 'met' : (st.usageStatus === 'on_track' ? 'on_track' : 'needs_minutes');
-        var badgeSpan = el('span', bCls);
-        badgeSpan.setAttribute('data-cvd-cue', bCue);
-        badgeSpan.setAttribute('data-dc-status-cue', bCue);
-        var cueSpan = el('span', 'dc-cue', bSym);
-        cueSpan.setAttribute('aria-hidden', 'true');
-        badgeSpan.appendChild(cueSpan);
-        badgeSpan.appendChild(document.createTextNode(bLbl));
-        badgeTd.appendChild(badgeSpan);
-        tr.appendChild(badgeTd);
-        tr.appendChild(el('td', '', st.firstTryPct != null ? (st.firstTryPct + '%') : '—'));
-        var recentOral = st.oralObservations && st.latestWcpm != null
-          ? st.latestWcpm + ' WCPM' + (st.latestOralAccuracy != null ? ' (' + st.latestOralAccuracy + '%)' : '') +
-            (st.latestWcpm === 0 ? ' · review' : '') : (st.latestWcpm != null ? 'Verify timing' : '—');
-        if (st.latestUntimedAccuracy != null) recentOral += ' · ' + st.latestUntimedAccuracy + '% untimed';
-        tr.appendChild(el('td', '', recentOral));
-        tr.appendChild(el('td', '', st.needsTeacherAlerts && st.needsTeacherAlerts.length ? st.needsTeacherAlerts.map(function (a) { return (a.domain === 'math' || isMathRow ? 'Math Step ' : 'Step ') + a.step + ' — ' + (a.skillName || ''); }).join('; ') : 'None'));
+        if (st.domain === 'typing') {
+          var drills = Number(st.typingSummary && st.typingSummary.sessionsCount) || 0;
+          tr.appendChild(el('td', '', 'Typing'));
+          tr.appendChild(el('td', '', '\u2014'));
+          tr.appendChild(el('td', '', drills + (drills === 1 ? ' drill' : ' drills')));
+          for (var blank = 0; blank < 3; blank++) tr.appendChild(el('td', '', '\u2014'));
+        } else {
+          var stepText = (isMathRow ? 'Math Step ' : 'Step ') + st.currentStep + (st.secondaryTrack ? (' (' + st.secondaryTrack + ')') : '');
+          tr.appendChild(el('td', '', stepText));
+          tr.appendChild(el('td', '', st.weeklyMinutes + ' / ' + st.weeklyGoalMin + ' min'));
+          var badgeTd = el('td');
+          var bCls = st.usageStatus === 'met' ? 'dc-badge dc-badge-met' : (st.usageStatus === 'on_track' ? 'dc-badge dc-badge-track' : 'dc-badge dc-badge-need');
+          var bLbl = st.usageStatus === 'met' ? 'Goal met' : (st.usageStatus === 'on_track' ? 'On track' : 'Needs minutes');
+          var bSym = st.usageStatus === 'met' ? '\u2713 ' : (st.usageStatus === 'on_track' ? '\u25D0 ' : '\u25B2 ');
+          var bCue = st.usageStatus === 'met' ? 'met' : (st.usageStatus === 'on_track' ? 'on_track' : 'needs_minutes');
+          var badgeSpan = el('span', bCls);
+          badgeSpan.setAttribute('data-cvd-cue', bCue);
+          badgeSpan.setAttribute('data-dc-status-cue', bCue);
+          var cueSpan = el('span', 'dc-cue', bSym);
+          cueSpan.setAttribute('aria-hidden', 'true');
+          badgeSpan.appendChild(cueSpan);
+          badgeSpan.appendChild(document.createTextNode(bLbl));
+          badgeTd.appendChild(badgeSpan);
+          tr.appendChild(badgeTd);
+          tr.appendChild(el('td', '', st.firstTryPct != null ? (st.firstTryPct + '%') : '—'));
+          var recentOral = st.oralObservations && st.latestWcpm != null
+            ? st.latestWcpm + ' WCPM' + (st.latestOralAccuracy != null ? ' (' + st.latestOralAccuracy + '%)' : '') +
+              (st.latestWcpm === 0 ? ' · review' : '') : (st.latestWcpm != null ? 'Verify timing' : '—');
+          if (st.latestUntimedAccuracy != null) recentOral += ' · ' + st.latestUntimedAccuracy + '% untimed';
+          tr.appendChild(el('td', '', recentOral));
+          tr.appendChild(el('td', '', st.needsTeacherAlerts && st.needsTeacherAlerts.length ? st.needsTeacherAlerts.map(function (a) { return (a.domain === 'math' || isMathRow ? 'Math Step ' : 'Step ') + a.step + ' — ' + (a.skillName || ''); }).join('; ') : 'None'));
+        }
 
         var actTd = el('td', 'dc-no-print');
         var actWrap = el('div', 'dc-row-actions');
@@ -3062,8 +3319,8 @@
         inspBtn.setAttribute('aria-controls', 'dc-student-drawer');
         inspBtn.addEventListener('click', function () { openStudentDrawer(st); });
         actWrap.appendChild(inspBtn);
-        var openA = el('a', 'dc-btn', isMathRow ? 'Math Pathway' : 'Pathway');
-        openA.href = (isMathRow ? 'packets-math-pathway.html' : 'packets-pathway.html') + '#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code);
+        var openA = el('a', 'dc-btn', st.domain === 'typing' ? 'Typing practice' : isMathRow ? 'Math Pathway' : 'Pathway');
+        openA.href = buildStudentLaunchUrl(st);
         openA.setAttribute('aria-label', openA.textContent + ' for ' + name.textContent);
         actWrap.appendChild(openA);
         actTd.appendChild(actWrap);
@@ -3232,23 +3489,39 @@
       if (keepFocus && !pulseBtn.disabled && !bar.hidden) pulseBtn.focus({ preventScroll: true });
     }
 
-    function renderTyping(sessions, expanded) {
+    function renderTyping(sessions, expanded, hubStudents) {
       var panel = $('dc-typing'), body = $('dc-typing-rows');
       if (!panel || !body) return;
       clear(body);
-      panel.hidden = !sessions.length;
-      panel.open = !!(expanded && sessions.length);
       var students = new Map();
+      (hubStudents || []).forEach(function (st) {
+        var summary = st.typingSummary;
+        if (!summary || !summary.sessionsCount) return;
+        students.set(st.code, {
+          label: st.displayAlias || st.code,
+          count: summary.sessionsCount,
+          latest: {
+            date: summary.latestFinished && String(summary.latestFinished).slice(0, 10),
+            typingMetrics: {
+              metricComparable: summary.latestComparable,
+              wpm: summary.latestWpm,
+              accuracyPct: summary.latestAccuracyPct
+            }
+          }
+        });
+      });
       sessions.forEach(function (session) {
         var row = students.get(session.learner) || { count: 0, latest: session };
         row.count++;
-        if (session.start >= row.latest.start) row.latest = session;
+        if (typingResultTime(session) >= typingResultTime(row.latest)) row.latest = session;
         students.set(session.learner, row);
       });
+      panel.hidden = !students.size;
+      panel.open = !!(expanded && students.size);
       $('dc-typing-title').textContent = 'Typing practice · ' + students.size + (students.size === 1 ? ' student' : ' students');
       students.forEach(function (entry, learner) {
         var session = entry.latest, metrics = session.typingMetrics || {};
-        var row = el('tr'), label = el('th', '', learner);
+        var row = el('tr'), label = el('th', '', entry.label || learner);
         label.scope = 'row';
         row.appendChild(label);
         row.appendChild(el('td', '', entry.count));
@@ -3307,6 +3580,10 @@
       if (hubSummary && !state.liveMode) hubSummary.textContent = hubPrompt;
       renderKpis();
       renderClassPanel(activeCls);
+      if (ds.source === 'live') {
+        var students = activeCls && activeCls.students || [];
+        renderTyping([], students.length > 0 && students.every(function (s) { return s.domain === 'typing'; }), students);
+      }
       renderSchoolPanel(ds.schoolBoard);
       renderDistrictPanel(ds.districtBoard);
       renderGrowthPanel(ds);
@@ -3315,6 +3592,9 @@
     function buildStudentLaunchUrl(st, syncInfo) {
       var page = st && st.domain === 'math' ? 'packets-math-pathway.html' : 'packets-pathway.html';
       var rel = page + '#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code);
+      if (st.domain === 'typing') {
+        rel = 'packets-typing.html#student=' + encodeURIComponent(st.code) + '&zen=1';
+      }
       if (syncInfo && syncInfo.hub && syncInfo.token) {
         rel += '&hub=' + encodeURIComponent(syncInfo.hub) + '&syncToken=' + encodeURIComponent(syncInfo.token);
       }
@@ -3335,7 +3615,10 @@
       var includeSync = Boolean($('dc-qr-include-sync') && $('dc-qr-include-sync').checked && state.liveMode && syncClient && syncClient.isConfigured());
       var cfg = includeSync ? syncClient.getConfig() : null;
       var isMathClass = activeCls.domain === 'math';
-      host.appendChild(el('p', 'hint', includeSync
+      var isTypingClass = (activeCls.students || []).length > 0 && activeCls.students.every(function (st) { return st.domain === 'typing'; });
+      host.appendChild(el('p', 'hint', isTypingClass
+        ? ('Scan a card to open Typing Practice for that learner.' + (includeSync ? ' This card includes Hub sync.' : ''))
+        : includeSync
         ? 'Cut out cards so learners scan their QR badge to open their step with a 7-day ingest-only Hub sync token (write-only, revocable in Learner Deep-Dive).'
         : (isMathClass
           ? 'Cut out cards so learners scan their QR badge on any Chromebook or tablet to open their exact Guided Math Pathway step without passwords.'
@@ -3362,7 +3645,7 @@
         var qrSvg = buildQrSvg(launchUrl);
         if (qrSvg) card.appendChild(qrSvg);
         card.appendChild(el('p', '', 'Code: ' + st.code));
-        var startStepLabel = st.domain === 'math'
+        var startStepLabel = st.domain === 'typing' ? 'Start typing practice' : st.domain === 'math'
           ? ('Start: Math Step ' + st.currentStep + (st.currentStep >= 11 ? ' (Secondary / HS RTI)' : ''))
           : ('Start: Step ' + st.currentStep + (st.currentStep >= 11 ? ' (Reading Studio)' : ''));
         card.appendChild(el('p', 'hint', startStepLabel + (syncInfo ? ' · Hub sync' : '')));
@@ -3398,6 +3681,39 @@
       if (!state.dataset) return;
       var activeCls = state.dataset.classDashboards[state.activeClassId];
       if (!activeCls || !Array.isArray(activeCls.students) || !activeCls.students.length) return;
+      if (activeCls.students.some(function (st) { return st.domain === 'typing'; })) {
+        // A pathway roster encodes only step numbers. Pick here so each new tab
+        // gets one learner code and the correct activity, including mixed classes.
+        var picker = el('dialog', 'dc-card');
+        picker.setAttribute('role', 'dialog');
+        picker.setAttribute('aria-labelledby', 'dc-pick-learner-title');
+        var title = el('h2', '', 'Choose a learner');
+        title.id = 'dc-pick-learner-title';
+        picker.appendChild(title);
+        var choices = el('div', 'dc-actions');
+        activeCls.students.forEach(function (st) {
+          var link = el('a', 'dc-btn', st.displayAlias || st.code);
+          link.href = buildStudentLaunchUrl(st);
+          link.target = '_blank';
+          link.rel = 'noopener';
+          var activity = st.domain === 'typing' ? 'typing practice' : st.domain === 'math' ? 'math' : 'reading';
+          link.setAttribute('aria-label', link.textContent + ', open ' + activity + ' in a new tab');
+          choices.appendChild(link);
+        });
+        picker.appendChild(choices);
+        var close = el('button', 'dc-btn', 'Back to class');
+        close.type = 'button';
+        close.addEventListener('click', function () { picker.close(); });
+        picker.appendChild(close);
+        picker.addEventListener('close', function () { picker.remove(); });
+        if (typeof picker.showModal !== 'function') {
+          announce('Use the activity link next to each learner in the class list.');
+          return;
+        }
+        document.body.appendChild(picker);
+        picker.showModal();
+        return;
+      }
       var rosterParam = activeCls.students.map(function (st) {
         return encodeURIComponent(st.code) + ':' + Number(st.currentStep || 1);
       }).join(',');
@@ -3412,6 +3728,10 @@
       var header = ['learner_code', 'class_id', 'current_step', 'secondary_track', 'weekly_minutes', 'weekly_goal_min', 'usage_status', 'first_try_pct', 'needs_teacher_count', 'domain'];
       var lines = [header.join(',')];
       (activeCls.students || []).forEach(function (st) {
+        if (st.domain === 'typing') {
+          lines.push([st.code, st.classId, '', '', '', '', 'practice', '', '', 'typing'].map(csvCell).join(','));
+          return;
+        }
         lines.push([st.code, st.classId, st.currentStep, st.secondaryTrack || '', st.weeklyMinutes, st.weeklyGoalMin, st.usageStatus, st.firstTryPct == null ? '' : st.firstTryPct, (st.needsTeacherAlerts || []).length, st.domain || activeCls.domain || 'reading'].map(csvCell).join(','));
       });
       downloadBlob('district-console-' + (state.activeClassId || 'class') + '.csv', lines.join('\n') + '\n', 'text/csv;charset=utf-8');
@@ -4021,7 +4341,9 @@
         var incoming = parsed.bundle ? parsed.bundle.sessions : parsed.sessions;
         var rawIsMath = Boolean(rawObj && detectSessionDomain(rawObj) === 'math');
         for (var s of incoming) {
-          if (!s.sessionId || s.integrity === 'changed' || !String(s.learner || '').trim()) { omitted++; continue; }
+          var sid = s && (s.sessionId || s.sid);
+          if (!sid || s.integrity === 'changed' || !String(s.learner || '').trim()) { omitted++; continue; }
+          if (!s.sessionId) s = Object.assign({}, s, { sessionId: sid });
           if (rawIsMath) {
             s = Object.assign({}, s, {
               domain: 'math',
@@ -4053,13 +4375,13 @@
       state.liveMode = false;
       syncQrOptionAvailability();
       clearRoster();
-      // Typing has its own metrics. Never count it toward a pathway's weekly minutes.
+      // Typing and STEM have their own metrics. Never count them toward a pathway's weekly minutes.
       var typing = sessions.filter(isTypingResult);
       var pathways = sessions.filter(function (s) { return !isTypingResult(s) && !isStemResult(s); });
-      var localBoard = pathways.length ? buildLocalBoardFromSessions(pathways) : null;
+      var localBoard = sessions.length ? buildLocalBoardFromSessions(sessions) : null;
       state.activeClassId = localBoard && localBoard.classes.length ? localBoard.classes[0].id : '';
       renderDataset(localBoard);
-      if (typing.length) renderTyping(typing, !localBoard);
+      if (typing.length) renderTyping(typing, !pathways.length);
       showLocalExports(sessions);
       var localMsg = 'Loaded ' + sessions.length + (sessions.length === 1 ? ' session' : ' sessions') + ' offline.' + (omitted ? ' Skipped ' + omitted + ' invalid, uncoded, changed or duplicate entries.' : '') +
         (loadedResults ? '' : ' Keep the original Backpacks to reopen these results.') +

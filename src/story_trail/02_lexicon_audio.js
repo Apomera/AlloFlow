@@ -11,8 +11,16 @@
     listening: 'packets_story_trail_listening.js',
     listening_ext: 'packets_story_trail_listening_ext.js',
     passages_ext: 'packets_story_trail_passages_ext.js',
+    packet_shared: 'packets_story_trail_packet_shared.js',
+    plain_early: 'packets_story_trail_plain_early.js',
+    plain_growing: 'packets_story_trail_plain_growing.js',
+    plain_fluent: 'packets_story_trail_plain_fluent.js',
+    packet_early: 'packets_story_trail_packet_early.js',
+    packet_growing: 'packets_story_trail_packet_growing.js',
+    packet_fluent: 'packets_story_trail_packet_fluent.js',
     books: 'packets_story_trail_books.js',
     harbor: 'packets_story_trail_harbor.js',
+    worlds: 'packets_story_trail_worlds.js',
     oren: 'packets_story_trail_oren.js',
     oren_phonics: 'packets_story_trail_oren_phonics.js',
     oren_vocab: 'packets_story_trail_oren_vocab.js',
@@ -8326,6 +8334,36 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     if (!list.length) return null;
     return { rime: '-' + matchedRime, friends: list };
   }
+  // The general spelling classifier can guess a pattern from letters alone.
+  // In a reading packet, require the word's recorded spelling-to-sound map.
+  // A longer word can still show its explicit syllable breaks and clap activity.
+  function packetWordSupport(word) {
+    var tiles = soundTiles(word), vowels = [], mouth = null;
+    var matches = { th: 'dh', oo: 'oo_short', ck: 'k', ai: 'ay', ea: 'ee', oi: 'oy', ph: 'f' };
+    tiles.forEach(function (tile) {
+      if (tile.sounds.length !== 1) return;
+      var sound = tile.sounds[0], spelling = tile.text;
+      if (/^(a|e|i|o|u|ee|ay|ie|oa|oo|oo_short|aw|ow|oy|ar|or|er|ir|ur|air|ear|schwa)$/.test(sound)) vowels.push(tile);
+      if (!mouth && spelling.length > 1 && (sound === spelling || matches[spelling] === sound)) {
+        var key = sound === 'dh' || sound === 'oo_short' ? sound : spelling;
+        mouth = lookupArticulationCue('', key);
+      }
+    });
+    var types = [];
+    if (vowels.length === 1 && !getWordSyllables(word) && /^[a-z]+$/.test(word)) {
+      var vowel = vowels[0], sound = vowel.sounds[0], spelling = vowel.text;
+      var type = classifySyllableType(word), longVowel = { a: 'ay', e: 'ee', i: 'ie', o: 'oa', u: 'oo', y: 'ee' };
+      if (type && (
+        (type.type === 'closed' && /^[aeiou]$/.test(sound) && spelling === sound) ||
+        ((type.type === 'open' || type.type === 'vce') && longVowel[spelling] === sound) ||
+        (type.type === 'r-controlled' && /^(ar|er|ir|or|ur)$/.test(spelling) && /^(ar|er|ir|or|ur)$/.test(sound)) ||
+        (type.type === 'vowel-team' && spelling.length > 1 && !/r|schwa/.test(sound))
+      )) types.push({ part: word, type: type.type, label: type.label });
+    }
+    var family = getWordFamilyFriends(word, 4);
+    var members = family && WORD_FAMILY_BANKS[family.rime.slice(1)];
+    return { mouth: mouth, types: types, family: members && members.indexOf(word) >= 0 ? family : null };
+  }
   function buildWordFamilyStripEl(doc, familyInfo, opts) {
     if (!doc || !familyInfo || !Array.isArray(familyInfo.friends) || !familyInfo.friends.length) return null;
     var o = opts && typeof opts === 'object' ? opts : {};
@@ -8337,6 +8375,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     var lbl = htmlEl(doc, 'span', 'st-rhyme-label', 'Rhyming friends (' + String(familyInfo.rime || '') + '):');
     strip.appendChild(lbl);
     familyInfo.friends.forEach(function (fw) {
+      if (o.canHear && !o.canHear('words', fw)) {
+        strip.appendChild(htmlEl(doc, 'span', 'st-word-example', fw));
+        return;
+      }
       var chip = htmlEl(doc, 'button', 'st-rhyme-chip', fw);
       chip.type = 'button';
       chip.setAttribute('data-st-rhyme-word', fw);
@@ -8563,6 +8605,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       row.setAttribute('data-st-web-group', grp.kind);
       row.appendChild(htmlEl(doc, 'span', 'st-rhyme-label', grp.label + ':'));
       grp.items.forEach(function (term) {
+        if (o.canHear && !o.canHear('words', term)) {
+          row.appendChild(htmlEl(doc, 'span', 'st-word-example', term));
+          return;
+        }
         var chip = htmlEl(doc, 'button', 'st-web-chip', term);
         chip.type = 'button';
         chip.setAttribute('data-st-web-kind', grp.kind);
@@ -9606,6 +9652,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
         seedsEarned: earnedArr
       };
     }
+    var fluencyRewardedDates = [];
+    var fSeen = Object.create(null);
+    if (hasRaw && Array.isArray(raw.fluencyRewardedDates)) {
+      raw.fluencyRewardedDates.forEach(function (tag) {
+        var cleanT = cleanStr(tag || '', 40).trim();
+        if (cleanT && /^[a-z0-9_-]+@\d{4}-\d{2}-\d{2}$/i.test(cleanT) && !fSeen[cleanT]) {
+          fSeen[cleanT] = true;
+          fluencyRewardedDates.push(cleanT);
+        }
+      });
+      if (fluencyRewardedDates.length > 40) fluencyRewardedDates = fluencyRewardedDates.slice(-40);
+    }
     return {
       seeds: seeds,
       plots: plots,
@@ -9613,7 +9671,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       hearts: hearts,
       noticesClaimed: noticesClaimed,
       crafted: crafted,
-      lastWalkSummary: lastWalkSummary
+      lastWalkSummary: lastWalkSummary,
+      fluencyRewardedDates: fluencyRewardedDates
     };
   }
   function isStoryGardenDefault(raw) {
@@ -9627,6 +9686,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     if (g.noticesClaimed.length > 0) return false;
     if (g.crafted.length > 0) return false;
     if (g.lastWalkSummary) return false;
+    if (g.fluencyRewardedDates.length > 0) return false;
     return true;
   }
   function mergeStoryGardens(localRaw, remoteRaw) {
@@ -9663,6 +9723,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     loc.crafted.concat(rem.crafted).forEach(function (rid) {
       if (mergedCrafted.indexOf(rid) < 0) mergedCrafted.push(rid);
     });
+    var mergedFluencyDates = [];
+    loc.fluencyRewardedDates.concat(rem.fluencyRewardedDates).forEach(function (tag) {
+      if (mergedFluencyDates.indexOf(tag) < 0) mergedFluencyDates.push(tag);
+    });
+    if (mergedFluencyDates.length > 40) mergedFluencyDates = mergedFluencyDates.slice(-40);
     return {
       seeds: seeds,
       plots: plots,
@@ -9670,8 +9735,33 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       hearts: hearts,
       noticesClaimed: claimed,
       crafted: mergedCrafted,
-      lastWalkSummary: rem.lastWalkSummary || loc.lastWalkSummary || null
+      lastWalkSummary: rem.lastWalkSummary || loc.lastWalkSummary || null,
+      fluencyRewardedDates: mergedFluencyDates
     };
+  }
+  function rewardGardenFromFluency(rawGarden, passageId, dateStr) {
+    var g = normalizeStoryGarden(rawGarden);
+    var pid = cleanStr(passageId || 'read', 24).trim().toLowerCase() || 'read';
+    var day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : new Date().toISOString().slice(0, 10);
+    var tag = pid + '@' + day;
+    if (g.fluencyRewardedDates.indexOf(tag) >= 0) {
+      return { garden: g, awarded: false, kind: 'already', cropName: '' };
+    }
+    var nextDates = g.fluencyRewardedDates.concat([tag]).slice(-40);
+    g.fluencyRewardedDates = nextDates;
+    for (var i = 0; i < g.plots.length; i++) {
+      if (g.plots[i] && g.plots[i].stage < 3) {
+        g.plots[i] = { cropId: g.plots[i].cropId, stage: g.plots[i].stage + 1 };
+        var cropInfo = GARDEN_CROP_BY_ID[g.plots[i].cropId];
+        return { garden: g, awarded: true, kind: 'watered', cropName: cropInfo ? cropInfo.name : 'garden plant' };
+      }
+    }
+    var seedPool = ['clover', 'honeybell', 'lantern-fern'];
+    var pickIdx = hashSeed('fluency-' + pid + '-' + day) % seedPool.length;
+    var seedId = seedPool[pickIdx];
+    g.seeds[seedId] = Math.min(99, (g.seeds[seedId] || 0) + 1);
+    var seedInfo = GARDEN_CROP_BY_ID[seedId];
+    return { garden: g, awarded: true, kind: 'seed', cropName: seedInfo ? seedInfo.name : 'Story Seed' };
   }
   function getStoryGardenReadyCounts(garden) {
     var g = normalizeStoryGarden(garden);
@@ -9726,7 +9816,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     'garden:craft:pressed-garland': 'Your Pressed Flower Garland brightens the cottage rafters with dried valley blooms from your garden.',
     'garden:craft:herbal-kettle': 'Your copper Herbal Tea Kettle is steeping warm valley herbs right on the cottage shelf.',
     'garden:craft:starlight-bouquet': 'Your Starlight Lantern Bouquet glows softly beside the bookshelf with harvested blossoms.',
-    'garden:blend_rail': 'Slide the bead smoothly from left to right to hear each sound and blend them into one whole word.'
+    'garden:blend_rail': 'Slide the bead smoothly from left to right to hear each sound and blend them into one whole word.',
+    'garden:fluency_howto': 'Take a calm breath, tap Start reading aloud, and read at your own natural voice. When you finish, tap Finished reading to see your pace and check off how smooth it felt.'
   };
   var GARDEN_KEEPSAKE_NOTES = {
     'pressed-garland': 'Pressed Flower Garland · Woven from your harvested valley blooms and hung across the cottage rafters.',
@@ -9880,6 +9971,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     }
     return { bandId: 'steady', label: 'Steady & Careful', tip: 'Careful decoding comes first! Tap any tricky word or use Echo reading, then try again.' };
   }
+  // This timer knows only the displayed word count and elapsed time. Older
+  // backups stored that same estimate as "wcpm" without checking accuracy.
+  function readingPaceEstimate(words, seconds) {
+    if (!Number.isInteger(words) || words < 1 || words > 600 || !Number.isFinite(seconds) ||
+        seconds < 2 || seconds > 1800) return 0;
+    var wpm = Math.round(words * 60 / seconds);
+    return wpm > 0 && wpm <= 320 ? wpm : 0;
+  }
   function normalizeFluencyChecks(raw) {
     if (!Array.isArray(raw)) return [];
     var out = [];
@@ -9887,22 +9986,24 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       var item = raw[i];
       if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
       var pid = cleanStr(item.passageId || '', 32);
-      if (!pid || PROTO_BLOCK[pid]) continue;
+      if (ALL_READ_IDS.indexOf(pid) < 0 && !isCustomReadId(pid)) continue;
       var title = cleanStr(item.title || pid, 80);
-      var wordsRead = Math.max(1, Math.min(600, Math.round(Number(item.wordsRead) || 0)));
-      var elapsedSec = Math.max(2, Math.min(1800, Number((Number(item.elapsedSec) || 0).toFixed(1))));
-      var wcpm = Math.max(1, Math.min(320, Math.round(Number(item.wcpm) || Math.round((wordsRead / elapsedSec) * 60))));
-      var paceBand = cleanStr(item.paceBand || computeFluencyPaceBand(wcpm, item.band).label, 40);
-      var attempt = Math.max(1, Math.min(20, Math.floor(Number(item.attempt) || 1)));
+      var wordsRead = Number(item.wordsRead);
+      if (!Number.isInteger(wordsRead) || wordsRead < 1 || wordsRead > 600) wordsRead = 0;
+      var elapsedSec = Number(Number(item.elapsedSec).toFixed(1));
+      var wpm = readingPaceEstimate(wordsRead, elapsedSec);
+      if (!wpm) elapsedSec = 0;
+      var attempt = Math.max(1, Math.min(31, Math.floor(Number(item.attempt) || 1)));
       var rubric = [];
       if (Array.isArray(item.rubric)) {
         item.rubric.forEach(function (rk) {
           var k = String(rk || '').trim().toLowerCase();
-          if (VALID_FLUENCY_RUBRIC[k] && rubric.indexOf(k) < 0) rubric.push(k);
+          if (VALID_FLUENCY_RUBRIC[k] === true && rubric.indexOf(k) < 0) rubric.push(k);
         });
       }
       var dateStr = cleanStr(item.date || '', 24);
-      out.push({ passageId: pid, title: title, wordsRead: wordsRead, elapsedSec: elapsedSec, wcpm: wcpm, paceBand: paceBand, attempt: attempt, rubric: rubric, date: dateStr });
+      out.push({ passageId: pid, title: title, wordsRead: wordsRead, elapsedSec: elapsedSec, wpm: wpm,
+        simpler: item.simpler === true, attempt: attempt, rubric: rubric, date: dateStr });
     }
     return out;
   }
@@ -9916,6 +10017,43 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     var nextList = [nextItem].concat(list).slice(0, 30);
     if (cottageState && typeof cottageState === 'object') cottageState.fluencyChecks = nextList;
     return { ok: true, entry: nextItem, previous: prevForPassage[0] || null, fluencyChecks: nextList };
+  }
+  function normalizeRetoldPassages(raw) {
+    if (!Array.isArray(raw)) return [];
+    var out = [], seen = Object.create(null);
+    for (var i = 0; i < raw.length && out.length < 96; i++) {
+      var id = cleanStr(raw[i] || '', 32).trim();
+      if (!id || PROTO_BLOCK[id] || seen[id]) continue;
+      if (ALL_READ_IDS.indexOf(id) < 0 && !isCustomReadId(id)) continue;
+      seen[id] = true;
+      out.push(id);
+    }
+    return out;
+  }
+  function markPassageRetold(cottageState, passageId) {
+    var list = normalizeRetoldPassages(cottageState && cottageState.retoldPassages);
+    var norm = normalizeRetoldPassages([passageId]);
+    if (!norm.length) return { ok: false, added: false, retoldPassages: list };
+    var pid = norm[0];
+    if (list.indexOf(pid) >= 0) {
+      if (cottageState && typeof cottageState === 'object') cottageState.retoldPassages = list;
+      return { ok: true, added: false, retoldPassages: list };
+    }
+    var nextList = list.concat([pid]).slice(-96);
+    if (cottageState && typeof cottageState === 'object') cottageState.retoldPassages = nextList;
+    return { ok: true, added: true, retoldPassages: nextList };
+  }
+  function buildShelfMasterySummary(taskId, cottageState) {
+    if (!taskId || !cottageState) return '';
+    var parts = [];
+    var checks = normalizeFluencyChecks(cottageState.fluencyChecks).filter(function (c) { return c.passageId === taskId; });
+    if (checks.length) {
+      if (checks[0].wpm) parts.push('Est. ' + checks[0].wpm + ' WPM');
+      parts.push(checks.length + (checks.length === 1 ? ' read' : ' reads'));
+    }
+    var retolds = normalizeRetoldPassages(cottageState.retoldPassages);
+    if (retolds.indexOf(taskId) >= 0) parts.push('Retold \u2713');
+    return parts.join(' \u00b7 ');
   }
   function plantGardenSeed(garden, plotIdx, cropId) {
     var g = normalizeStoryGarden(garden);

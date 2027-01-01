@@ -64,6 +64,39 @@ describe('Pillar 3 — Grammar & Academic Syntax Bank + Builder', () => {
     }
   });
 
+  it('keeps the worked example outside the question limit and uses the same fresh items in preview, file and print', () => {
+    const opts = { unitId: 'gram_z1_pos', itemCount: 12, formats: ['gram_spot'], loader };
+    const plan = gramBuilder.questionPlan(opts);
+    const built = gramBuilder.buildHtml(opts);
+    const rows = built.lesson.blocks.slice(1).flatMap(b => b.items);
+    const paper = gramBuilder.buildDocxModel(opts).sections[0].items;
+    expect(built.itemCount).toBe(plan.available.gram_spot);
+    expect(rows).toHaveLength(built.itemCount);
+    expect(built.itemCount).toBeLessThan(opts.itemCount);
+    expect(gramBuilder.reopenFromHtml(built.html, verifyCore).itemCount).toBe(12);
+    expect(plan.example.segments.join(' ')).not.toBe(rows[0].segments.join(' '));
+    expect(rows[0].id).not.toBe(plan.example.id);
+    expect(rows.map(r => r.id)).toEqual(plan.items.map(i => i.id));
+    expect(paper).toHaveLength(rows.length);
+    for (const [i, row] of rows.entries()) {
+      expect(paper[i].prompt).toContain(row.segments.join(' '));
+      expect(paper[i].answer).toContain(row.targetFix);
+      expect(row.fixChoices).toContain(row.targetFix);
+    }
+    expect(gramBuilder.questionPlan({ ...opts, formats: ['gram_clause_tag'] }).items).toHaveLength(0);
+    expect(() => gramBuilder.buildHtml({ ...opts, formats: ['gram_clause_tag'] })).toThrow(/format/);
+  });
+
+  it('preserves the first teacher-written question without showing its answer as the example', () => {
+    const options = { customText: 'Choose the best revision. | It rain. | It rains. | It rain.', formats: ['gram_spot'], loader };
+    const { lesson, itemCount } = gramBuilder.buildHtml(options);
+    expect(itemCount).toBe(1);
+    expect(lesson.blocks.map(b => b.activity)).toEqual(['gram_choice']);
+    expect(lesson.blocks[0].items[0].practice).toBeFalsy();
+    expect(lesson.blocks[0].items[0].original).toBe('It rain.');
+    expect(() => gramBuilder.buildLesson({ customText: 'Incomplete draft' })).toThrow(/custom/);
+  });
+
   it('builds deterministic Practice and Check packets with strict CSP, reopen round-trip, and DOCX model', () => {
     const p1 = gramBuilder.buildHtml({ unitId: 'gram_z2_bbs', itemCount: 10, mode: 'practice', loader });
     const p2 = gramBuilder.buildHtml({ unitId: 'gram_z2_bbs', itemCount: 10, mode: 'practice', loader });

@@ -418,6 +418,57 @@ describe('W6-4. Secondary Math interactive pure-DOM SVG widgets, Form B, scratch
     startBtn.click();
   }
 
+  it('keeps the original answer history when a student uses a guided example after two misses', () => {
+    const built = sec.buildHtml({ unitId: 'ms_rat_u1', mode: 'practice', loader: takeHome, mathRender, stationBilingual });
+    const w = openOfflineHtml(built.html);
+    startStudent(w);
+    const doc = w.document;
+    const q = (selector) => doc.querySelector(selector);
+    const key = 'alloflow-take-home:' + built.lesson.lessonId + ':' + built.lesson.revision;
+    const current = () => JSON.parse(w.localStorage.getItem(key)).items[0];
+    const item = built.lesson.blocks[0].items[0];
+    const field = q('[data-sec-answer-input]');
+    const enter = (input, value) => {
+      input.value = value;
+      input.dispatchEvent(new w.Event('input', { bubbles: true }));
+      input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', cancelable: true, bubbles: true }));
+    };
+    expect(doc.querySelector('label[for="' + field.id + '"]').textContent).toMatch(/answer/i);
+    enter(field, ' ');
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(doc.activeElement).toBe(field);
+    enter(field, '101');
+    expect(field.hasAttribute('aria-invalid')).toBe(false);
+    expect(current().responses).toEqual(['101']);
+    const help = q('[data-sec-rescue]');
+    expect(help.hidden).toBe(true);
+    enter(field, '102');
+    expect(current().responses).toEqual(['101', '102']);
+    expect(help.hidden).toBe(false);
+    expect(doc.activeElement).toBe(help.querySelector('h3'));
+    const step = [...help.querySelectorAll('[data-rescue-stage="2"] button')];
+    const correct = item.rescue.microCheck.answer;
+    step.find((b) => b.textContent !== correct).click();
+    expect(help.querySelector('[role="status"]').hidden).toBe(false);
+    step.find((b) => b.textContent === correct).click();
+    const transfer = q('[data-rescue-transfer-input]');
+    expect(doc.activeElement).toBe(transfer);
+    enter(transfer, '');
+    expect(doc.activeElement).toBe(transfer);
+    enter(transfer, String(item.rescue.transfer.target));
+    expect(doc.activeElement).toBe(field);
+    expect(help.hidden).toBe(true);
+    expect(field.disabled).toBe(false);
+    enter(field, String(item.target));
+    expect(current()).toMatchObject({
+      done: true, firstTry: false, correct: true, attempts: 3,
+      responses: ['101', '102', String(item.target)],
+    });
+    expect(current().practice).toBeFalsy();
+    expect(q('[data-sec-math-item]').hasAttribute('data-ms-finished')).toBe(true);
+    expect(q('[data-next]').hidden).toBe(false);
+  });
+
   it('provides 33 disjoint Form B units (99 items) without altering Form A prompts, plus AB 6-packet bundle & maker controls', () => {
     expect(sec.UNITS.length).toBe(33);
     expect(sec.allBuiltInPrompts().length).toBe(99);

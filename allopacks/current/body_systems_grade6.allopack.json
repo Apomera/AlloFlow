@@ -997,7 +997,13 @@
             ],
             "correctAnswer": "The respiratory system",
             "conceptLabel": "respiratory function",
-            "studyKey": "question-7943f784c6"
+            "studyKey": "question-7943f784c6",
+            "optionFeedback": [
+              "Trace a bite of food and a breath of air. Which path takes air to tiny sacs next to blood vessels?",
+              "The ribs protect the lungs. Which system contains the surfaces where gases cross into blood?",
+              "Air reaches tiny sacs in the lungs. Oxygen crosses their thin walls into nearby blood vessels.",
+              "Muscles help move air in and out. Where does the oxygen itself cross into the blood?"
+            ]
           },
           {
             "type": "mcq",
@@ -1010,7 +1016,13 @@
             ],
             "correctAnswer": "Oxygen crosses from lung air sacs into blood; glucose is absorbed from the small intestine into blood",
             "conceptLabel": "circulatory teamwork",
-            "studyKey": "question-292daa08de"
+            "studyKey": "question-292daa08de",
+            "optionFeedback": [
+              "Begin with what you breathe and what you eat. Which of those travels to the lungs?",
+              "Oxygen arrives in a breath. Think about where the body gets sugar after a meal.",
+              "The heart pumps blood carrying oxygen. Trace that blood back to the place where it picks up oxygen.",
+              "The lungs pass oxygen into blood. The small intestine absorbs glucose from digested food, so the two routes meet in the bloodstream."
+            ]
           },
           {
             "type": "mcq",
@@ -1023,7 +1035,13 @@
             ],
             "correctAnswer": "The nervous system",
             "conceptLabel": "nervous coordination",
-            "studyKey": "question-904ce1b8c3"
+            "studyKey": "question-904ce1b8c3",
+            "optionFeedback": [
+              "A reflex sends signals through nerves and the spinal cord to muscles. Your hand can move before you consciously decide to move it.",
+              "Breaking down food supplies materials over time. What carries the fast warning from your skin?",
+              "Oxygen helps muscles work. What tells a particular muscle to move at that instant?",
+              "Bones move when muscles pull on them. Which system carries a message from skin to muscle?"
+            ]
           },
           {
             "type": "mcq",
@@ -1036,7 +1054,13 @@
             ],
             "correctAnswer": "Because the systems constantly work together and hand materials to each other",
             "conceptLabel": "systems interaction",
-            "studyKey": "question-fa8ff413a0"
+            "studyKey": "question-fa8ff413a0",
+            "optionFeedback": [
+              "Trace oxygen from air to a leg muscle. Could one system handle every part of the trip on its own?",
+              "Different systems do different jobs and rely on one another. For example, blood carries the oxygen picked up in the lungs.",
+              "The heart and lungs have different jobs. What links those jobs in one working body?",
+              "Follow a nutrient from food to a cell. Which systems help each other get it there?"
+            ]
           },
           {
             "type": "mcq",
@@ -1049,7 +1073,13 @@
             ],
             "correctAnswer": "Your muscles need more oxygen, so respiratory and circulatory systems ramp up together",
             "conceptLabel": "systems interaction",
-            "studyKey": "question-067dfae9b6"
+            "studyKey": "question-067dfae9b6",
+            "optionFeedback": [
+              "Compare the job of the lungs with the job of the heart. How can two different jobs meet the same need?",
+              "The question reports two changes. What does taking more breaths make available for the blood to carry?",
+              "Bones provide support. Think about what the working muscles need delivered to them.",
+              "Hard-working muscles use oxygen faster. Breathing brings in more oxygen, and the heart pumps blood to deliver it."
+            ]
           },
           {
             "type": "shortAnswer",

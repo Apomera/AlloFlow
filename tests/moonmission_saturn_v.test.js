@@ -140,7 +140,14 @@ describe('Moon Mission launch loop', () => {
   it('flies the stack in pieces, burns kerosene only on the first stage, and names each separation long enough to read', () => {
     const profile = P.launchProfile();
     const frames = flyLaunch(flightFrames());
-    const last = frames[frames.length - 1];
+    // The clock runs for two more seconds after cutoff. The canvas retains
+    // its last drawing while the animation callbacks continue without paint.
+    const idle = frames[frames.length - 1];
+    expect(Number(idle.dataset.launchTime)).toBeCloseTo(profile.summary.duration, 5);
+    expect(idle.text).toHaveLength(0);
+    expect(idle.grads).toHaveLength(0);
+    const last = frames.findLast((frame) => frame.text.length || frame.grads.length);
+    expect(last.dataset.launchTime).toBe(idle.dataset.launchTime);
     expect(last.text.some((s) => /ORBIT ACHIEVED/.test(s)), 'the ascent should reach orbit within the frames run').toBe(true);
 
     // On the pad: S-IVB, adapter, S-II, interstage, S-IC. In orbit: the S-IVB alone.

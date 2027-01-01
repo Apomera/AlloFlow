@@ -1332,10 +1332,8 @@
     var lang = cleanLang(o.lang || 'en');
     var isEn = /^en(?:-|$)/i.test(lang);
     var isEs = /^es(?:-|$)/i.test(lang);
-    var isFr = /^fr(?:-|$)/i.test(lang);
-    var isPt = /^pt(?:-|$)/i.test(lang);
     var glossLangOpt = normalizeGlossLang(o.glossLang || (o.frGloss === true ? 'fr' : (o.ptGloss === true ? 'pt' : (o.esGloss === true ? 'es' : ''))));
-    var romanceLang = isEs ? 'es' : (isFr ? 'fr' : (isPt ? 'pt' : glossLangOpt));
+    var romanceLang = glossLangOpt || normalizeGlossLang(lang);
     var pageMode = cleanPageMode(o.pageMode);
     var posExtended = isEn && o.posExtended === true;
     var posScheme = cleanPosScheme(o.posScheme);
@@ -1349,7 +1347,7 @@
     var posLookup = isEn && typeof o.posLookup === 'function' ? o.posLookup : null;
     var posFn = !isEn ? null : (typeof o.partsOfSpeech === 'function' ? o.partsOfSpeech : (o.partsOfSpeech === true ? function (s) { return posText(s, posLookup, { extended: posExtended }); } : null));
     var romanceGlossFn = romanceLang === 'fr' ? frGlossFor : (romanceLang === 'pt' ? ptGlossFor : (romanceLang === 'es' ? esGlossFor : null));
-    var wantRomanceGloss = !!(romanceGlossFn && (o.dictionary === true || o.esGloss === true || o.frGloss === true || o.ptGloss === true || !!glossLangOpt));
+    var wantRomanceGloss = !!(romanceGlossFn && o.dictionary !== false && (o.dictionary === true || o.esGloss === true || o.frGloss === true || o.ptGloss === true || !!glossLangOpt));
     var dictFn = isEn && typeof o.dictionary === 'function' ? o.dictionary
       : (romanceLang && typeof o.dictionary === 'function' ? o.dictionary
         : (wantRomanceGloss ? romanceGlossFn : null));
@@ -1618,7 +1616,8 @@
       posExtended: posExtended,
       defaultTools: defaultTools,
       questions: questions,
-      dictionary: dictCount ? { words: dictCount, source: (text(o.dictionarySource) || (isEs ? 'Built-in Spanish-English K-12 glossary (on-device)' : '')).replace(/\s+/g, ' ').trim().slice(0, 300) } : null,
+      glossLang: dictCount ? glossLangOpt : '',
+      dictionary: dictCount ? { words: dictCount, source: (text(o.dictionarySource) || (romanceLang ? 'Built-in ' + ({ es: 'Spanish', fr: 'French', pt: 'Portuguese' })[romanceLang] + '-English K-12 glossary (on-device)' : '')).replace(/\s+/g, ' ').trim().slice(0, 300) } : null,
       pictures: picCount ? { count: picCount, wordCount: wordPicCount, sets: Object.keys(picSets), credits: picCredits } : null,
       customSupports: supCount,
       supportRecordings: supRecorded,
@@ -1751,6 +1750,7 @@
     if (lang !== 'en') readAlongMeta.lang = lang;
     if (made.partsOfSpeech) readAlongMeta.sentencesWithPos = made.partsOfSpeech.sentences;
     if (made.dictionary) readAlongMeta.dictionaryWords = made.dictionary.words;
+    if (made.dictionary && normalizeGlossLang(made.glossLang)) readAlongMeta.glossLang = normalizeGlossLang(made.glossLang);
     if (made.pictures && (made.pictures.wordCount != null ? made.pictures.wordCount > 0 : made.pictures.count > 0)) {
       readAlongMeta.pictureWords = made.pictures.wordCount != null ? made.pictures.wordCount : made.pictures.count;
     }
@@ -1952,6 +1952,7 @@
       phase: typeof lesson.phase === 'string' ? clipKey(lesson.phase).slice(0, 60) : '',
       questions: savedQuestions,
       dictionary: Boolean(raMeta.dictionaryWords || hasDefEntries),
+      glossLang: normalizeGlossLang(raMeta.glossLang),
       pictures: Boolean(raMeta.pictureWords || hasWordPics),
       studentMic: Boolean(lesson.studentMic === true || raMeta.studentMic === true),
       deviceVoice: Boolean(lesson.deviceVoice === true || raMeta.deviceVoice === true),

@@ -321,6 +321,7 @@ describe('expanded header', () => {
       mount(TEACHER, {}, true);
       const compactBtn = host.querySelector('[data-header-command-palette]');
       expect(compactBtn).not.toBeNull();
+      expect(host.querySelectorAll('[data-header-command-palette], [data-help-key="header_quick_jump"]')).toHaveLength(1);
       expect(compactBtn.getAttribute('data-help-key')).toBe('header_command_palette');
       expect(compactBtn.getAttribute('aria-keyshortcuts')).toBe('Control+K Meta+K');
       act(() => compactBtn.click());

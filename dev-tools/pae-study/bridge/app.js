@@ -1,4 +1,35 @@
 const $ = id => document.getElementById(id);
+// Parse only this app's templates. Translations and learner text are escaped at
+// the call sites. Keep markup inert until its tags, attributes and URLs pass
+// the same narrow checks for every screen, including the offline receipt.
+const screenTags = new Set((
+  'a article aside bdi button details div dl dt dd h1 h2 i img input label li nav ol option optgroup ' +
+  'p progress section select small span strong summary ul svg circle ellipse g path rect text'
+).split(' '));
+const screenAttributes = new Set((
+  'alt autocomplete class data-do data-download data-leave data-save-note data-slow dir for height hidden ' +
+  'id inputmode label lang max maxlength role selected tabindex title type value width ' +
+  'cx cy d fill focusable font-family font-size font-weight r rx ry stroke stroke-linecap stroke-linejoin ' +
+  'stroke-width text-anchor transform viewBox x y xmlns'
+).split(' '));
+function screenFragment(markup) {
+  const parsed = new DOMParser().parseFromString('<template>' + markup + '</template>', 'text/html');
+  const template = parsed.querySelector('template');
+  if (!template || parsed.body.hasChildNodes()) throw Error('Invalid study template');
+  for (const el of template.content.querySelectorAll('*')) {
+    const tag = el.localName;
+    if (!screenTags.has(tag)) throw Error('Unexpected study element: ' + tag);
+    for (const { name, value } of el.attributes) {
+      if (screenAttributes.has(name) || name.startsWith('aria-')) continue;
+      if (tag === 'details' && name === 'open' && value === '') continue;
+      if (tag === 'a' && name === 'href' && value.startsWith('./pae-library.html?')) continue;
+      if (tag === 'img' && name === 'src' && value.startsWith('data:image/svg+xml,')) continue;
+      throw Error('Unexpected study attribute: ' + name);
+    }
+  }
+  return document.importNode(template.content, true);
+}
+
 const { cards, sets, byGoal, languages } = course;
 const params = new URLSearchParams(location.search);
 const requestedLanguage = (params.get('lang') || new URLSearchParams(location.hash.slice(1)).get('lang') || '').toLowerCase().split(/[-_]/)[0];
@@ -18,7 +49,8 @@ const incomingTheme = (params.get('theme') || '').toLowerCase();
 const initialContrast = incomingTheme === 'contrast';
 const initialNight = incomingTheme === 'night';
 const initialLarge = params.get('large') === '1';
-const initialQuiet = params.get('quiet') === '1';
+const initialQuiet = params.get('quiet') === '1' || document.documentElement.dataset.udlSrQuiet === '1' ||
+  window.AlloPacketUdl?.isScreenReaderQuiet?.() === true;
 const incomingGoal = (params.get('goal') || '').toLowerCase();
 const initialGoal = model.goals.includes(incomingGoal) ? incomingGoal : '';
 const localKit = location.protocol === 'file:';
@@ -32,8 +64,9 @@ function applyIncomingComfort(target) {
 }
 let p = applyIncomingComfort(model.fresh(preferred));
 let screen = 'language', previous = [], currentError = '', busy = false, attempt = -1;
-let pinTask, pendingImport, pendingAction, lastTime = null, bannerTimer, lastBadge = 0, closingVisit;
+let pinTask, pendingImport, pendingAction, pendingLanguage, lastTime = null, bannerTimer, lastBadge = 0, closingVisit;
 let testResult = '', testLanguage = '', libraryNotice = false;
+let libraryActivity = '';
 let shownPhrase = '', phraseFilter = '', pickerLanguage = '';
 const t = key => course.ui[p.lang][key];
 const today = () => model.toDate(new Date());
@@ -41,16 +74,23 @@ const state = () => model.path(p);
 const lesson = () => model.lesson(p);
 const vault = profiles(window, model, key => {
   currentError = key;
-  notify(t(key));
-  document.querySelectorAll('[data-save-note]').forEach(n => n.textContent = t(key));
+  showSaveProblem();
+  if (!$('save-problem')) notify(t(key));
 });
 const sound = createSound((button, text, code) => {
+  // A missing narration voice must never reveal a listening exercise's caption.
+  if (button?.id === 'step-say') { $('step-missing').hidden = false; return; }
   if (screen === 'learn') {
     const caption = $('caption');
-    if (caption) caption.hidden = false;
+    if (caption) {
+      caption.hidden = false;
+      const reveal = $('stage').querySelector('[data-do="reveal"]');
+      // Keep keyboard focus if the audio failed just as the learner reached Show the words.
+      if (reveal && reveal !== document.activeElement) reveal.hidden = true;
+    }
   }
   if (button?.dataset.do.startsWith('play:preview-')) notify(text + ' · ' + course.ui[code].soundHelp, code, button);
-  else notify(t('soundHelp'));
+  else notify(t('soundHelp'), p.lang, button);
 }, () => p.slow);
 let echoTimer = null, echoToken = 0, echoBtn = null;
 function stopEcho() {
@@ -71,6 +111,7 @@ const audio = {
   hasVoice: lang => sound.hasVoice(lang)
 };
 const downloads = offlineCopies(updateDownloadStatus);
+const stepsReader = createPageReader();
 function escapeText(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
@@ -99,10 +140,10 @@ function announce(text, code = p.lang, region = $('announcer')) {
   region.dir = language(code).dir;
   region.textContent = text;
 }
-function notify(message, code, preview) {
+function notify(message, code, trigger) {
   clearTimeout(bannerTimer);
   const note = $('message');
-  const prior = note.closest('.pick');
+  const prior = note.closest('.pick, .learning');
   if (prior) {
     prior.querySelector('[aria-describedby="message"]')?.removeAttribute('aria-describedby');
     note.hidden = true;
@@ -111,12 +152,19 @@ function notify(message, code, preview) {
   // Keep instructions above the language choices and a missing greeting
   // just below its row. Let the learner read until they choose again.
   const pick = message && screen === 'language' && $('stage').querySelector('.pick');
-  const tile = preview?.closest('.language-tile');
-  const source = pick && (tile ? preview : pick.querySelector('.listen'));
+  const tile = trigger?.closest('.language-tile');
+  const source = pick && (tile ? trigger : pick.querySelector('.listen'));
+  const task = message && screen === 'learn' && $('stage').querySelector('.learning > .question, .learning > .example');
   if (pick) {
     if (tile) tile.after(note);
     else pick.querySelector('.language-grid').prepend(note);
     source.setAttribute('aria-describedby', note.id);
+  } else if (task) {
+    // A floating notice can cover all the picture answers on a short phone.
+    // Put it next to the task and keep it available until the next action.
+    const group = trigger?.closest('.choices, .tip, .tools');
+    (group || task).after(note);
+    trigger?.setAttribute('aria-describedby', note.id);
   }
   announce(message, code, note);
   note.hidden = !message;
@@ -124,17 +172,20 @@ function notify(message, code, preview) {
   if (pick) {
     note.scrollIntoView?.({ block: 'nearest' });
     (tile || source).scrollIntoView?.({ block: 'nearest' });
+  } else if (task) {
+    const focus = document.activeElement;
+    if (focus?.matches('.learning button')) focus.scrollIntoView?.({ block: 'nearest' });
   } else {
     bannerTimer = setTimeout(() => { note.hidden = true; }, 6000);
   }
 }
 function routeLibrary() {
   const hash = location.hash;
-  if (!/^#(?:coach(?:$|[?&;])|playlist=|path=|library$|tab-|studio-tab-|tvm-lab|playlist-lab|prelit-lab|waitlist-welcome-card)/i.test(hash) &&
-      !/[&?;](?:playlist=|path=|coach(?:[&?;]|$))/i.test(hash)) return false;
+  const station = /^#(?:library|(?:studio-)?tab-[a-z]+|tvm-lab|playlist-lab|prelit-lab|waitlist-welcome-card|diagnostic-lab|pae-takehome-packet)(?:$|[?&;])/i;
+  if (!station.test(hash) && !/[#&?;](?:(?:playlist|path|tab|sub|lesson)=|coach(?:[&?;]|$))/i.test(hash)) return false;
   const url = new URL('./pae-library.html', location.href);
   if (fromLink) url.searchParams.set('lang', fromLink);
-  if (initialShared) url.searchParams.set('shared', '1');
+  if (onLoaner()) url.searchParams.set('shared', '1');
   if (initialGoal) url.searchParams.set('goal', initialGoal);
   if (initialContrast) url.searchParams.set('theme', 'contrast');
   else if (initialNight) url.searchParams.set('theme', 'night');
@@ -144,16 +195,30 @@ function routeLibrary() {
   location.replace(url.href);
   return true;
 }
-function libraryHref() {
+function libraryHref(activity) {
   const query = new URLSearchParams();
   query.set('lang', p.lang);
-  if (initialShared || vault.shared()) query.set('shared', '1');
+  if (onLoaner()) query.set('shared', '1');
   if (p.goal && model.goals.includes(p.goal)) query.set('goal', p.goal);
+  if (activity) query.set('activity', activity);
   if (p.contrast) query.set('theme', 'contrast');
   else if (p.night) query.set('theme', 'night');
   if (p.large) query.set('large', '1');
   if (p.quiet) query.set('quiet', '1');
   return './pae-library.html?' + query.toString();
+}
+function nextPractice() {
+  const local = language(p.lang);
+  const [id, label] = {
+    english: ['read-along-stories', local.stories],
+    school: ['diglit-typing', local.typing],
+    citizen: ['uscis-civics', t('civics')],
+    drive: ['career-road-signs', t('road')],
+    health: ['maine-forms-lab', local.clinicForm],
+    job: ['career-nmrc-interview', t('interview')]
+  }[p.goal];
+  return '<a class="next-practice" href="' + escapeText(libraryHref(id)) + '">' + icon('book') +
+    '<span><small>' + escapeText(t('library')) + '</small>' + escapeText(label) + '</span>' + icon('next') + '</a>';
 }
 function linkLibrary(css = '') {
   const note = language(p.lang).libraryNote;
@@ -188,7 +253,32 @@ function available() {
   return downloads.state.ready ? 'ready' : !navigator.onLine ? 'disconnected' : 'online';
 }
 function saveNote() {
-  return '<p class="note" data-save-note>' + escapeText(t(currentError || (!vault.name ? 'volatile' : 'saved'))) + '</p>';
+  return currentError ? '' : '<p class="note" data-save-note>' + escapeText(t(!vault.name ? 'volatile' : 'saved')) + '</p>';
+}
+function backupChoice() {
+  return '<p class="note">' + escapeText(t('private')) + '</p>' + control('backup', 'backup', 'download', 'outline');
+}
+function showSaveProblem() {
+  if (!currentError || !p.goal || $('save-problem') ||
+      !['home', 'learn', 'result', 'menu', 'privacy', 'phrases', 'focus'].includes(screen)) return;
+  const panel = $('stage').querySelector('.compact');
+  if (!panel) return;
+  panel.querySelector('[data-save-note]')?.remove();
+  // The first failed save may coincide with opening a lesson. Keep recovery
+  // available even after the temporary message is dismissed or the page redraws.
+  panel.prepend(screenFragment('<div class="tip no-print" id="save-problem"><strong role="status">' +
+    escapeText(t(currentError)) + '</strong>' + (screen === 'privacy' ? '' : backupChoice()) + '</div>'));
+}
+function onLoaner() {
+  return initialShared || vault.shared();
+}
+function visitChoice() {
+  if (p.goal || onLoaner() || previous.includes('people')) return '';
+  return '<div class="visit-choice">' + control('people', 'shared', 'people', 'outline') +
+    '<span>' + escapeText(t(vault.name ? 'saved' : 'guest')) + '</span></div>';
+}
+function visitSwitch() {
+  return p.goal && onLoaner() && !['pin', 'confirm', 'menu', 'people', 'privacy'].includes(screen);
 }
 function bar() {
   if (screen === 'show') return '<div class="bar">' + button('back', icon('back'), 'round back', t('back')) + '</div>';
@@ -198,7 +288,8 @@ function bar() {
   return '<div class="bar">' + left + '<div class="right">' +
     button('offline', '<span id="connection">' + connection() + '</span>', 'connection', '', 'aria-describedby="offline-description"') +
     '<span id="offline-description" class="sr-only">' + escapeText(t('offline')) + '</span>' +
-    button('menu', icon('menu'), 'round menu', t('more')) + '</div></div>';
+    button('menu', icon('menu'), 'round menu', t('more')) + '</div></div>' +
+    (visitSwitch() ? control('people', 'switch', 'people', 'subtle visit-switch') : '');
 }
 function connection() {
   const key = downloads.state.verifying ? 'checking' : downloads.state.busy ? (downloads.state.removing ? 'remove' : 'downloading') : available();
@@ -217,13 +308,13 @@ function startScreen() {
     play('preview-' + item.code, course.ui[item.code].preview + ' · ' + item.name) + '</div>').join('');
   return '<div class="start"><div class="welcome"><div><p class="eyebrow" lang="en">Learning Lab</p>' +
     '<h1 tabindex="-1">' + escapeText(t('intro')) + '</h1></div>' + coast + '</div>' +
-    '<section class="pick" aria-labelledby="language-heading"><div class="between">' +
+    '<section class="pick" aria-labelledby="language-heading">' + visitChoice() + '<div class="between">' +
     '<h2 id="language-heading">' + escapeText(t('language')) + '</h2>' + listenButton() + '</div>' +
     '<div class="language-grid">' + tiles + '</div></section></div>';
 }
 function goalScreen() {
   return '<div class="compact"><div class="between">' + control('language', 'languageChange', 'globe') +
-    listenButton() + '</div>' + header('goal') + '<div class="goal-grid">' +
+    listenButton() + '</div>' + header('goal') + visitChoice() + '<div class="goal-grid' + (p.quiet ? '' : ' with-audio') + '">' +
     model.goals.map(goal => '<div class="goal-option">' +
       button('goal:' + goal, art(goal) + '<span>' + escapeText(t(goal)) + '</span>',
         'goal-card goal-' + goal, '', 'lang="' + p.lang + '"') +
@@ -231,7 +322,7 @@ function goalScreen() {
         t('listen') + ' · ' + t(goal))) + '</div>').join('') +
     '</div><div class="between tools">' + control('help', 'help', 'help', 'help',
       'id="help-choose" aria-controls="help-box" aria-expanded="false"') + quiet() + '</div>' +
-    '<div id="help-box" hidden></div>' + saveNote() + '</div>';
+    '<div id="help-box" hidden></div>' + (visitChoice() ? '' : saveNote()) + '</div>';
 }
 // A learner can try the actual greeting in both languages before choosing
 // a goal. This preview is outside the lesson, timer and progress record.
@@ -239,7 +330,7 @@ function openSample(narrate) {
   const box = $('help-box');
   const button = $('help-choose');
   button.setAttribute('aria-expanded', 'true');
-  box.innerHTML = '<p>' + escapeText(t('helpText')) + '</p>' + contentCard('pol-09', true) + primary('try-english', 'english');
+  box.replaceChildren(screenFragment('<p>' + escapeText(t('helpText')) + '</p>' + contentCard('pol-09', true) + primary('try-english', 'english')));
   box.hidden = false;
   box.scrollIntoView?.({ block: 'nearest' });
   if (!narrate) return;
@@ -265,9 +356,9 @@ function homeScreen() {
     (step ? ' · <bdi>' + step + '</bdi>' : '') + '</p><h1 tabindex="-1">' + escapeText(t(unit.skill)) + '</h1>' +
     (pills ? '<div class="home-pills">' + pills + '</div>' : '') + '</div></div>' +
     '<div class="stack">' + primary('continue', 'continue') +
-    control('length', p.short ? 'full' : 'short', 'timer', 'outline') + '</div>' +
+    control('length', p.short ? 'switchFull' : 'switchShort', 'timer', 'outline') + '</div>' +
     '<div class="between tools">' + control('focus', 'focus', 'target') + (p.phrases.length ? control('phrases', 'myPhrases', 'kept') : '') + '</div>' +
-    '<div class="between tools">' + control('record', 'record', 'record') + quiet() + '</div>' + saveNote() + '</div>';
+    '<div class="between tools">' + control('record', 'record', 'record') + quiet() + '</div>' + nextPractice() + saveNote() + '</div>';
 }
 function active() {
   const l = lesson();
@@ -346,7 +437,7 @@ function lessonScreen() {
   const focus = l.focus === 'normal' ? '' : '<span class="adapt">' + escapeText(t(l.focus)) + '</span>';
   return '<div class="compact learning">' +
     '<div class="between"><span class="eyebrow">' + escapeText(t(earlier ? 'revisit' : 'today')) + '</span>' +
-    control('length', p.short ? 'full' : 'short', 'timer') + '</div>' +
+    control('length', p.short ? 'switchFull' : 'switchShort', 'timer') + '</div>' +
     '<div class="unit-line"><strong>' + escapeText(t(unit.skill)) + '</strong><bdi>' + step + '</bdi></div>' +
     '<progress aria-label="' + escapeText(t('today')) + '" value="' + (l.step + 1) + '" max="' + list.length + '"></progress>' +
     (earlier ? '<p class="revisit-note">' + icon('replay') + escapeText(t('revisitNote')) + '</p>' : '') +
@@ -362,12 +453,15 @@ function followUp() {
   const notes = [];
   const last = p.evidence[p.evidence.length - 1];
   if (last && last.first < last.checks && vault.name && !vault.failed) notes.push('reviewLater');
-  if (downloads.state.supported && !downloads.state.ready && !downloads.state.busy && navigator.onLine &&
+  if (!localKit && !onLoaner() && downloads.state.supported && !downloads.state.ready && !downloads.state.busy && navigator.onLine &&
       model.summary(p).lessons === 1) notes.push('offlineInvite');
   return notes;
 }
 function resultScreen() {
   const row = p.evidence[p.evidence.length - 1];
+  const notes = followUp();
+  const invite = notes.includes('offlineInvite') ? button('offline', icon('download') + '<span>' +
+    escapeText(t('offlineInvite')) + ' <bdi>~' + packSize('guided') + ' MB</bdi></span>', 'invite') : '';
   const next = sets[model.currentSet(p)];
   const total = byGoal[p.goal].length;
   const done = new Set(p.evidence.filter(item => item.goal === p.goal).map(item => item.id)).size;
@@ -376,14 +470,14 @@ function resultScreen() {
     escapeText(t(p.goal) + ' · ' + fmt(done) + ' / ' + fmt(total)) + '" value="' + done + '" max="' + total + '"></progress></div>';
   return '<div class="compact done"><div class="between"><p class="eyebrow">' + escapeText(t(p.goal)) + '</p>' +
     listenButton() + '</div><div class="medal">' + icon('star') + '</div>' + header('done') +
-    '<h2>' + escapeText(t(row.skill)) + '</h2>' + goalProgress +
+    '<h2>' + escapeText(t(row.skill)) + '</h2>' + goalProgress + invite +
     (lastBadge ? '<p class="badge">' + escapeText(t('milestone') + ' · ' + period(lastBadge * 60000)) + '</p>' : '') +
     '<p>' + escapeText(t('upNext')) + ' · ' + escapeText(t(next.skill)) + '</p>' +
     '<div class="stack">' + primary('continue', 'another') + control('unit:' + row.id, 'revisit', 'replay', 'outline') +
     control('record', 'record', 'record', 'outline') +
     control('home', 'home', 'home') + '</div>' +
-    followUp().map(key => key === 'offlineInvite' ? control('offline', key, 'download', 'invite') :
-      '<p class="note">' + escapeText(t(key)) + '</p>').join('') + saveNote() + '</div>';
+    nextPractice() + (notes.includes('reviewLater') ? '<p class="note">' + escapeText(t('reviewLater')) + '</p>' : '') +
+    saveNote() + '</div>';
 }
 function menuScreen() {
   let actions = '';
@@ -462,7 +556,7 @@ function keepPhrase(key, trigger) {
   save();
   if (screen === 'learn') {
     // Keep the lesson audio and the position of the Next button intact.
-    trigger.outerHTML = bookmark(key);
+    trigger.replaceWith(screenFragment(bookmark(key)));
   } else {
     const expanded = $('more-phrases')?.open;
     draw(false);
@@ -637,7 +731,7 @@ document.addEventListener('change', event => {
 });
 function updateDownloadStatus() {
   const status = $('connection');
-  if (status) status.innerHTML = connection();
+  if (status) status.replaceChildren(screenFragment(connection()));
   const region = $('progress-region');
   if (!region) return;
   const d = downloads.state;
@@ -657,30 +751,33 @@ function updateDownloadStatus() {
   $('audio-test-label').textContent = t(testResult ? 'replay' : 'audioTest');
   $('audio-test-quiet').hidden = !p.quiet;
   $('audio-test-label').parentElement.hidden = p.quiet;
-  if (localKit) return;
+  if (d.library) libraryNotice = false;
+  $('library-notice').hidden = !libraryNotice;
+  if (localKit || !d.supported) return;
   $('resume-pack').hidden = key !== 'missing';
   $('saved-languages').hidden = !d.available.length || d.busy;
-  $('installed-names').innerHTML = d.available.map(code => {
+  $('installed-names').replaceChildren(screenFragment(d.available.map(code => {
     const name = language(code).name;
     return '<span class="saved-chip"><bdi lang="' + code + '">' + escapeText(name) + '</bdi>' +
       button('remove-lang:' + code, icon('close'), 'chip-remove', t('remove') + ' · ' + name, 'data-download') + '</span>';
-  }).join('');
+  }).join('')));
   const est = $('storage-estimate');
   if (est) {
     const mb = bytes => fmt(bytes >= 1e7 ? Math.round(bytes / 1e6) : Math.ceil(bytes / 1e5) / 10);
     const show = d.storageQuota > 0;
     est.hidden = !show;
-    est.innerHTML = show ? '<bdi>~' + mb(d.storageUsed || 0) + ' MB / ' + mb(d.storageQuota) + ' MB</bdi>' : '';
+    const usage = document.createElement('bdi');
+    usage.textContent = '~' + mb(d.storageUsed || 0) + ' MB / ' + mb(d.storageQuota) + ' MB';
+    est.replaceChildren(...(show ? [usage] : []));
   }
-  if (d.library) libraryNotice = false;
-  $('library-notice').hidden = !libraryNotice;
   const meter = $('download-meter');
   meter.hidden = !d.busy;
   if (d.total) { meter.max = d.total; meter.value = d.current; }
   else meter.removeAttribute('value');
   $('count-files').textContent = d.busy && d.total ? fmt(d.current) + ' / ' + fmt(d.total) : '';
   document.querySelectorAll('[data-download]').forEach(b => b.disabled = d.busy || !d.supported);
-  $('check-download').hidden = $('clear-downloads').hidden = !d.present;
+  $('check-download').hidden = !d.present || d.trackOnly;
+  $('clear-downloads').hidden = !d.present;
   $('guided-badge').hidden = !d.ready;
   $('library-badge').hidden = !d.library;
   $('guided-save').hidden = d.ready && !d.stale;
@@ -712,17 +809,19 @@ function testSavedAudio(button) {
   };
   next();
 }
+function packSize(mode) {
+  return (Math.ceil(course.sizes[p.lang][mode] / 100000) / 10).toLocaleString(p.lang);
+}
 function downloadScreen() {
-  const sizes = course.sizes[p.lang];
   function panel(mode, title) {
-    const size = (Math.ceil(sizes[mode] / 100000) / 10).toLocaleString(p.lang);
+    const size = packSize(mode);
     return '<section class="download"><div><h2>' + escapeText(t(title)) + '</h2><p dir="auto">' +
       escapeText(language(p.lang).name) + ' · <bdi>~' + size + ' MB</bdi></p><span id="' + mode +
       '-badge" class="badge" hidden>' + icon('check') + escapeText(t('ready')) + '</span></div>' +
       control('download:' + mode, 'download', 'download', mode === 'guided' ? 'primary' : 'outline',
         'data-download id="' + mode + '-save"') + '</section>';
   }
-  const transfers = localKit ? '' : '<p class="tip" id="resume-pack" hidden>' + escapeText(t('resumePack')) +
+  const transfers = localKit ? '' : !downloads.state.supported ? backupChoice() : '<p class="tip" id="resume-pack" hidden>' + escapeText(t('resumePack')) +
     '</p><div class="stack">' + control('verify', 'verify', 'check', 'outline', 'data-download id="check-download" hidden') +
     control(p.goal ? 'continue' : 'back', p.goal ? 'continue' : 'back', p.goal ? 'next' : 'back', 'primary', 'id="saved-return" hidden') +
     '</div>' + panel('guided', 'guide') + panel('library', 'library') +
@@ -794,8 +893,21 @@ function confirmScreen() {
       (vault.supported && vault.vacant() ? primary('confirmed', 'protect') : '') + control('read-guest', 'guest', 'people', 'outline') +
       control('back', 'cancel', '', 'subtle') + '</div></div>';
   }
+  if (pendingAction === 'leaveLibrary' || pendingAction === 'guestEnd') {
+    const leave = pendingAction === 'leaveLibrary'
+      ? '<a class="library" data-leave href="' + escapeText(libraryHref(libraryActivity)) + '">' + icon('book') + escapeText(t('library')) + '</a>'
+      : control('confirmed', 'switch', 'people');
+    return '<div class="compact">' + header('exitGuest') + '<div class="stack">' +
+      control('back', 'cancel', 'back', 'primary') + backupChoice() + leave + '</div></div>';
+  }
+  if (pendingAction === 'remove-lang') {
+    const name = language(pendingLanguage).name;
+    return '<div class="compact">' + header('remove') + '<p><bdi lang="' + pendingLanguage + '">' + escapeText(name) +
+      '</bdi></p><div class="stack">' + control('back', 'cancel', 'back', 'primary') +
+      button('confirmed', escapeText(t('remove')) + ' · <bdi>' + escapeText(name) + '</bdi>', 'danger') + '</div></div>';
+  }
   const [title, label] = {
-    delete: ['confirm', 'delete'], remove: ['clearAll', 'remove'], guestEnd: ['exitGuest', 'switch'], import: ['saveAs', 'restore']
+    delete: ['confirm', 'delete'], remove: ['clearAll', 'remove'], import: ['saveAs', 'restore']
   }[pendingAction];
   return '<div class="compact">' + header(title) + '<div class="stack">' + primary('confirmed', label) +
     control('back', 'cancel', '', 'outline') + '</div></div>';
@@ -804,8 +916,9 @@ function footer() {
   if (['pin', 'confirm', 'menu', 'show'].includes(screen)) return '';
   if (screen === 'people') return '<div class="foot-actions">' + linkLibrary() + '</div>';
   const local = p.goal && vault.name ? art(vault.name) : icon('people');
-  return '<div class="foot-actions">' + linkLibrary() + button('people', local +
-    '<span>' + escapeText(t(p.goal ? 'switch' : 'shared')) + '</span>', 'subtle') + '</div>' +
+  const hideSwitch = visitSwitch() || (['language', 'goal'].includes(screen) && visitChoice());
+  return '<div class="foot-actions">' + linkLibrary() + (hideSwitch ? '' : button('people', local +
+    '<span>' + escapeText(t(p.goal ? 'switch' : 'shared')) + '</span>', 'subtle')) + '</div>' +
     (screen === 'language' || screen === 'home' ? '<p>' + escapeText(t('lab')) + '</p>' : '');
 }
 function draw(focus = true) {
@@ -825,9 +938,11 @@ function draw(focus = true) {
     people: peopleScreen, focus: focusScreen, pin: pinScreen, confirm: confirmScreen, offline: downloadScreen,
     phrases: phrasesScreen, show: showScreen
   }[screen];
-  $('mast').innerHTML = bar();
-  $('stage').innerHTML = render();
-  $('foot').innerHTML = footer();
+  $('mast').replaceChildren(screenFragment(bar()));
+  $('stage').replaceChildren(screenFragment(render()));
+  showSaveProblem();
+  $('foot').replaceChildren(screenFragment(footer()));
+  stepsReader.offer();
   updateDownloadStatus();
   document.title = (screen === 'show' ? t('myPhrases') : $('stage').querySelector('h1')?.textContent) + ' · AlloFlow';
   if (focus) {
@@ -879,8 +994,9 @@ function begin() {
   go('learn', true);
   autoPlay();
 }
-function pending(action) {
+function pending(action, code = '') {
   pendingAction = action;
+  pendingLanguage = code;
   go('confirm');
 }
 function pin(action, name) {
@@ -1005,7 +1121,16 @@ function playEcho(key, button) {
     cue.hidden = false;
     cue.dataset.phase = phase;
     cue.classList.toggle('is-speaking', phase === 'say');
-    cue.innerHTML = '<span>' + escapeText(text) + '</span>' + (phase === 'say' ? '<span class="echo-bar" aria-hidden="true"><i></i></span>' : '');
+    const label = document.createElement('span');
+    label.textContent = text;
+    cue.replaceChildren(label);
+    if (phase === 'say') {
+      const bar = document.createElement('span');
+      bar.className = 'echo-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      bar.append(document.createElement('i'));
+      cue.append(bar);
+    }
   };
   const done = () => { if (token === echoToken) stopEcho(); };
   show('listen', t('listen'));
@@ -1193,6 +1318,10 @@ async function confirmed() {
   if (pendingAction === 'delete') {
     if (await vault.erase()) await endVisit();
     else notify(t('lost'));
+  } else if (pendingAction === 'remove-lang') {
+    const code = pendingLanguage;
+    back();
+    if (supported(code) && downloads.state.available.includes(code)) await downloads.removeLang(code);
   } else if (pendingAction === 'remove') {
     back();
     downloads.run(p.lang, 'remove');
@@ -1222,7 +1351,7 @@ $('backup-file').addEventListener('change', async event => {
 function refreshTask(focusAnswer = false) {
   draw(false);
   const next = $('stage').querySelector('[data-do=next]');
-  const tip = $('stage').querySelector('.tip');
+  const tip = $('stage').querySelector('.learning .tip:not(#save-problem)');
   const target = next || (focusAnswer && $('stage').querySelector('.answer:not(.wrong-answer)'));
   if (target) target.focus({ preventScroll: true });
   if (next) next.scrollIntoView?.({ block: 'nearest' });
@@ -1249,9 +1378,6 @@ async function dispatch(action, value, button) {
         notify('');
         return instruction('intro', button, ['language']);
       }
-      // Let the learner repeat one spoken option without selecting it or
-      // waiting through the whole list again. Keep the initial grid simple.
-      if (screen === 'goal' && !p.quiet) $('stage').querySelector('.goal-grid').classList.add('with-audio');
       return instruction(instructions(), button, screen === 'goal' ? model.goals : screen === 'result' ? followUp() : []);
     case 'hear-goal':
       if (screen === 'goal' && model.goals.includes(value)) return instruction(value, button);
@@ -1404,20 +1530,27 @@ async function dispatch(action, value, button) {
     case 'verify': audio.stop(); return downloads.check(p.lang, true);
     case 'download': audio.stop(); return downloads.run(p.lang, value);
     case 'remove-lang':
-      if (supported(value) && downloads.state.available.includes(value)) {
-        audio.stop();
-        return downloads.removeLang(value);
-      }
+      if (supported(value) && downloads.state.available.includes(value)) return pending('remove-lang', value);
       return;
     case 'remove': case 'delete': return pending(action);
     case 'confirmed': return confirmed();
     case 'people':
+      if (!p.goal && !onLoaner() && !vault.locked && ['language', 'goal'].includes(screen)) {
+        // Selecting the kind of device is still part of this visitor's setup.
+        // Keep their language and reading choices, without opening a profile.
+        pickerLanguage = screen === 'goal' ? p.lang : '';
+        vault.setShared(true);
+        vault.reset();
+        return go('people', true);
+      }
       if (p.goal && (!vault.name || vault.failed)) return pending('guestEnd');
       return endVisit();
-    case 'guest': return startVisit('');
+    case 'guest':
+      vault.setShared(true);
+      return startVisit('');
     case 'personal':
       if (!canUsePersonalDevice()) return;
-      vault.setShared(false);
+      if (!vault.setShared(false)) return notify(t('volatile'));
       if (p.goal && vault.name) { await save(); return go('home', true); }
       return startVisit(vault.vacant());
     case 'new': {
@@ -1453,6 +1586,7 @@ async function dispatch(action, value, button) {
 async function activate(button) {
   if (!button || busy || closingVisit || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
   const [action, value] = button.dataset.do.split(':');
+  if (screen === 'learn' && $('message').closest('.learning')) notify('');
   checkpoint();
   if (screen === 'learn' && !['next', 'answer', 'length'].includes(action)) save();
   busy = true;
@@ -1464,16 +1598,29 @@ document.addEventListener('click', event => {
   if (closingVisit) { event.preventDefault(); return; }
   // Keep the current activity, including guest work, in this tab when the
   // optional library is missing. File kits already contain both pages.
-  if (event.target.closest('a.library') && location.protocol !== 'file:' && !navigator.onLine && !downloads.state.library) {
+  const library = event.target.closest('a.library, a.next-practice');
+  if (library && location.protocol !== 'file:' && !navigator.onLine && !downloads.state.library) {
     event.preventDefault();
     if (busy) return;
     checkpoint();
     if (screen === 'learn') save();
     return explainMissingLibrary();
   }
+  if (library && !library.hasAttribute('data-leave') && p.goal && (!vault.name || vault.failed) &&
+      !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    if (busy) return;
+    checkpoint();
+    libraryActivity = new URL(library.href).searchParams.get('activity') || '';
+    return pending('leaveLibrary');
+  }
   activate(event.target.closest('button[data-do]'));
 });
 document.addEventListener('keydown', event => {
+  if (stepsReader.open()) {
+    if (event.key === 'Escape') { event.preventDefault(); stepsReader.close(); }
+    return;
+  }
   if (event.key === 'Enter' && screen === 'pin') {
     if (event.target === $('code') && $('repeat-code')) $('repeat-code').focus();
     else if (event.target === $('code') || event.target === $('repeat-code')) activate(document.querySelector('[data-do=submit-code]'));
@@ -1499,7 +1646,7 @@ document.addEventListener('keydown', event => {
     const echoing = !!echoBtn;
     audio.stop();
     if (echoing) return;
-    if (screen === 'language' && $('stage').contains($('message')) && !$('message').hidden) {
+    if ((screen === 'language' || screen === 'learn') && $('stage').contains($('message')) && !$('message').hidden) {
       const trigger = $('stage').querySelector('[aria-describedby="message"]');
       notify('');
       trigger?.focus({ preventScroll: true });
@@ -1543,7 +1690,12 @@ document.addEventListener('visibilitychange', () => {
     downloads.check(p.lang);
   }
 });
-window.addEventListener('pagehide', hideVisit);
+window.addEventListener('pagehide', event => {
+  hideVisit();
+  // A shared guest must not reappear when the next visitor uses Back.
+  // A normal tab switch stays resumable.
+  if (event.persisted && p.goal && onLoaner() && !vault.name) endVisit();
+});
 function changedElsewhere() {
   if (!vault.changed()) return false;
   // The former view can be unlocked even though the *new* copy is private.

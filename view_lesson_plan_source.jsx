@@ -1875,7 +1875,7 @@ function LessonPlanView(props) {
                                <button
                                  type="button"
                                  data-lesson-plan-open-block="true"
-                                 title="Open a zero-AI timed small-group intervention block in AlloFlow Packets pre-filled from this lesson plan."
+                                 title={t('lesson_plan.open_offline_block_title') || 'Open a zero-AI timed small-group intervention block in AlloFlow Packets pre-filled from this lesson plan.'}
                                  onClick={() => {
                                    const rawTitle = String(generatedContent.data.title || sourceTopic || 'Small-Group Lesson Block').trim().slice(0, 100);
                                    const blobText = [rawTitle, sourceTopic, ...(objectives || []).map(o => _lessonPlanText(o))].join(' ').toLowerCase();

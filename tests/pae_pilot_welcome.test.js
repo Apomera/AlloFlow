@@ -72,6 +72,7 @@ describe('Waitlist Bridge take-home invitations', () => {
       for (const href of links.filter(href => href.startsWith('#'))) expect(doc.getElementById(href.slice(1))).toBeTruthy();
       expect([...new Set(local)].sort()).toEqual([
         'site/pae-study.html', 'site/pae-library.html', 'site/pae-library.html#tour=1', 'site/pae-study.html?shared=1',
+        'site/pae-library.html#tab=diagnostic',
         'staff/pae-director-brief.html', 'staff/pae-language-review.html',
         'staff/pae-welcome-cards.html', 'staff/pae-listening-cards.html',
         'staff/pae-waitlist-bridge-observation.html', 'staff/pae-waitlist-bridge-totals.html',
@@ -83,7 +84,7 @@ describe('Waitlist Bridge take-home invitations', () => {
           'staff/PAE-Lobby-Poster.pdf', 'staff/PAE-Director-Executive-Brief.pdf'
         ] : [])
       ].sort());
-      expect(local.filter(href => href.includes('?'))).toEqual(['site/pae-study.html?shared=1']);
+      expect([...new Set(local.filter(href => href.includes('?')))]).toEqual(['site/pae-study.html?shared=1']);
       expect(doc.querySelector('nav.preview a[href*="shared"]')).toBeNull();
       expect(doc.querySelector('nav.preview a[href="site/pae-library.html"]').textContent).toContain('16 languages');
       expect(doc.querySelector('nav.links a[href="site/pae-library.html#tour=1"]').textContent).toContain('2-Minute Director & Staff Tour');
@@ -92,62 +93,46 @@ describe('Waitlist Bridge take-home invitations', () => {
       expect(doc.querySelector('nav.links a[href="staff/pae-welcome-cards.html"]').textContent).toContain('16-language recorded sound board');
       expect(doc.querySelector('nav.links a[href="staff/pae-device-check.html"]').textContent).toContain('Multi-Device Pilot Readiness Matrix');
       expect(doc.querySelector('nav.links a[href="staff/pae-listening-cards.html"]').textContent).toContain('0.75× Slow');
+      expect(doc.querySelector('nav.links a[href="staff/pae-language-review.html"]').textContent).toContain('Compare 16 languages with a fluent speaker');
       expect(doc.querySelector('nav.links a[href="staff/pae-waitlist-bridge-totals.html"]').textContent).toContain('working totals (.json)');
       expect(doc.querySelector('nav.links a[href="staff/pae-waitlist-bridge-totals.html"]').textContent).toContain('QR code (PAE1|)');
+      expect(doc.querySelector('nav.links a[href="staff/pae-waitlist-bridge-totals.html"]').textContent).toContain('practice summary CSV');
       expect(doc.querySelector('nav.links a[href*="shared"]').textContent).toContain('turns off automatic return');
       expect(doc.querySelector('nav.links a[href="staff/pae-everyday-phrases.html"]').textContent).toContain('six printable packs');
       expect(doc.querySelector('nav.links a[href="staff/pae-tutor-companion.html"]').textContent).toContain('1-on-1 Tutor Companion');
       expect(doc.querySelector('nav.links a[href="staff/pae-desk-tents.html"]').textContent).toContain('QR table tents');
       expect(doc.querySelector('nav.links a[href="staff/pae-lobby-poster.html"]').textContent).toContain('14 Locust St');
       expect(doc.querySelector('nav.links a[href="staff/pae-it-privacy-brief.html"]').textContent).toContain('WCAG 2.1 AA');
-      expect(startHtml).toContain('4,719');
-      expect(startHtml).toContain('3,234 bridge + 237 core + 720 multilingual + 528 pre-literate');
-      expect(startHtml).toContain('2,123 library-only studio recordings');
-      expect(startHtml).toContain('128 spoken 16-language library orientation guides');
-      expect(startHtml).toContain('375 bilingual LESLLA Survival Numeracy prompts');
-      expect(startHtml).toContain('292 localized UI keys');
-      expect(startHtml).toContain('PPS Parent &amp; Family Digital Bridge');
-      expect(startHtml).toContain('Pre → Post Diagnostic Growth Chart');
-      expect(startHtml).toContain('Point, Tap &amp; Speak');
-      expect(startHtml).toContain('PPS ClassLink / AppTrack &amp; NDPA/FERPA Readiness Checklist');
-      expect(startHtml).toContain('984 audited MCQs');
-      expect(startHtml).toContain('20 banks');
-      expect(startHtml).toContain('152 Test Prep Hub packs');
-      expect(startHtml).toContain('7 printable PDFs');
-      expect(startHtml).toContain('~134 MB');
-      expect(startHtml).toContain('~8–9 MB');
-      expect(startHtml).toContain('~9–39 MB');
-      expect(startHtml).toContain('~87 MB');
-      expect(startHtml).toContain('Quick-Find');
-      expect(startHtml).toContain('PAE Director Executive Brief');
-      expect(startHtml).toContain('12 Leveled Read-Along Portland Stories (EFL 1–4)');
-      expect(startHtml).toContain('60-Term Track Vocabulary Flashcard Deck');
-      expect(startHtml).toContain('CASAS Listening STEPS Audio-First Studio');
-      expect(startHtml).toContain('HiSET Science &amp; Social Studies Data &amp; Experiment Lab');
-      expect(startHtml).toContain('HiSET Annotated Score 2 · 4 · 6 Model Essays');
-      expect(startHtml).toContain('Maine Career Resume &amp; Cover Letter Workshop');
-      expect(startHtml).toContain('Maine Paycheck, Overtime &amp; Monthly Budget Simulator');
-      expect(startHtml).toContain('10-Question USCIS Oral Officer Mock (6/10 pass gate)');
-      expect(startHtml).toContain('Language Bridge &amp; Cognates');
-      expect(startHtml).toContain('4 interactive Visual Math Manipulatives');
-      expect(startHtml).toContain('Projector Mode');
-      expect(startHtml).toContain('PAE1|');
-      expect(startHtml).toContain('Goal Launcher');
-      expect(startHtml).toContain('Focus Mode');
-      expect(startHtml).toContain('Zero-PII Printable Milestone Certificates');
-      expect(startHtml).toContain('Reading Ruler');
-      expect(startHtml).toContain('Soft Night');
-      expect(startHtml).toContain('Dyslexia-Friendly Spacing');
-      expect(startHtml).toContain('2-Minute Director &amp; Staff Showcase Tour');
-      expect(startHtml).toContain('LESLLA Survival Numeracy');
-      expect(startHtml).toContain('Pronunciation &amp; Voice Lab');
-      expect(startHtml).toContain('Sentence Builder &amp; Grammar');
-      expect(startHtml).toContain('30 Domain Quick Lessons');
-      expect(startHtml).toContain('Exam Toolkit');
-      expect(startHtml).toContain('My Personal Study Plan');
-      expect(startHtml).toContain('Waitlist Study Summary Slip');
-      expect(startHtml).toContain('PAE-XXXX-XXXX');
-      expect(startHtml).not.toMatch(/3,?290|3,?972|3,?997|4,?092|4,?104|4,?180|4,?216|4,?344|710 library-only|1,?392 library-only|1,?417 library-only|1,?512 library-only|1,?524 library-only|1,?584 library-only|1,?620 library-only|1,?748 library-only|832 audited|857 audited|912 audited|936 audited|~63 MB|~73–75 MB|~80 MB|~9–35 MB|~9–36 MB|~113 MB|~115 MB|~120 MB|~35 MB|~10 MB/i);
+      const groups = [...doc.querySelectorAll('#materials details')];
+      expect(groups).toHaveLength(4);
+      for (const group of groups) {
+        const summary = group.querySelector('summary');
+        expect(summary.id).toBeTruthy();
+        expect(group.querySelector('nav.links')?.getAttribute('aria-labelledby')).toBe(summary.id);
+        expect(group.querySelectorAll('a').length).toBeGreaterThan(0);
+      }
+      const check = doc.querySelector('#practice-tools + nav a[href="site/pae-library.html#tab=diagnostic"]');
+      expect(check?.textContent).toContain('Practice A');
+      expect(doc.querySelector('#device-tools + nav a[href*="shared"]')).toBeTruthy();
+      expect(doc.querySelector('#pilot-tools + nav a[href*="bridge-totals"]')).toBeTruthy();
+      expect(doc.querySelector('#welcome-tools + nav a[href*="welcome-cards"]')).toBeTruthy();
+      if (kit) expect(doc.querySelector('a[href$="Lobby-Poster.pdf"]').textContent).toContain('Placeholder only');
+      const staffText = doc.body.textContent;
+      for (const cue of ['4,866', '3,381 bridge + 237 core + 720 multilingual + 528 pre-literate',
+        '2,284 library-only recordings', '984 multiple-choice questions across 20 banks',
+        '7 printable PDFs', '5–7 MB', '12–45 MB', '91–94 MB', 'Quick-Find',
+        'Study areas', 'Save private copy', 'Practice A · 5/15', 'first unanswered question',
+        'Waitlist Study Summary Slip', 'PAE1|', 'PAE-XXXX-XXXX', 'self-reported practice',
+        'Count slips, never unique learners', 'review', 'Practice without saving', 'End visit',
+        'The stock poster PDF contains a placeholder', 'October 20, 2025',
+        '2008 study list', '2025 study list', 'a separate set of 20 marked questions',
+        'six correct or five missed', '12 correct or nine missed']) {
+        expect(staffText, cue).toContain(cue);
+      }
+      expect(staffText).not.toMatch(/TVM-Ready|pass gate|LACES|WIOA|Zero.PII|zero.risk|zero.cost|100% 16-language/i);
+      expect(doc.querySelector('#choose-one-useful-activity + table tbody').rows).toHaveLength(6);
+      expect(doc.querySelector('a[href*="uscis.gov/policymanual"]')?.rel).toBe('noreferrer');
+      expect(startHtml).not.toMatch(/3,?290|3,?972|3,?997|4,?092|4,?104|(?<!RFC-)4,?180|4,?216|4,?344|4,?719|3,?234 bridge|710 library-only|1,?392 library-only|1,?417 library-only|1,?512 library-only|1,?524 library-only|1,?584 library-only|1,?620 library-only|1,?748 library-only|2,?123 library-only|292 localized UI keys|832 audited|857 audited|912 audited|936 audited|~63 MB|~73–75 MB|~80 MB|~87 MB|~9–35 MB|~9–36 MB|~9–39 MB|~113 MB|~115 MB|~120 MB|~134 MB|~35 MB|~10 MB/i);
       expect(doc.querySelectorAll('#evaluate-the-pilot ~ table')[0].querySelectorAll('tbody tr')).toHaveLength(7);
     }
   });
@@ -1313,17 +1298,25 @@ describe('1-on-1 Volunteer Tutor Companion sheets', () => {
       const txt = sheet.textContent;
       expect(txt).toContain('15-Minute 1-on-1 Learning Lab Routine');
       expect(txt).toContain('Waitlist Study Summary Slip');
-      expect(txt).toContain('Review due items');
-      expect(txt).toContain('Strike out');
-      expect(txt).toContain('About your choice');
-      expect(txt).toContain('Clear all');
-      expect(txt).toMatch(/~(?:8–9|9–10|13–15|19–21|21–22|34–36)\s*MB/);
+      if (sheet.dataset.track === 'uscis') {
+        for (const cue of ['2008', '2025', '65/20', 'each has its own 20 questions', '12 correct', '9 missed']) {
+          expect(txt.toLowerCase()).toContain(cue);
+        }
+        expect(txt).not.toMatch(/eligibility note|all 100 Civics|pass gate/i);
+      } else {
+        expect(txt).toContain('Review due items');
+        expect(txt).toContain('Strike out');
+        expect(txt).toContain('About your choice');
+      }
+      expect(txt).toContain('Next Student');
+      expect(txt).toContain('Switch learner');
+      expect(txt).toMatch(/~(?:5–7|12–13|16–18|24–25|25–27|42–45)\s*MB/);
       expect(txt).toContain('Keep off public site/ folder');
     }
     expect(doc.getElementById('sheet-leslla').textContent).toContain('LESLLA Survival Numeracy');
     expect(doc.getElementById('sheet-esol').textContent).toContain('Read-Along Portland Story');
     expect(doc.getElementById('sheet-casas').textContent).toContain('Listening STEPS');
-    expect(doc.getElementById('sheet-hiset').textContent).toMatch(/~80\s*MB/);
+    expect(doc.getElementById('sheet-hiset').textContent).toMatch(/~25–27\s*MB/);
     expect(doc.getElementById('sheet-hiset').textContent).toContain('Score 2 · 4 · 6 Model Essays');
     expect(doc.getElementById('sheet-workforce').textContent).toContain('Paycheck & Budget Simulator');
   });
@@ -1414,7 +1407,7 @@ describe('Learning Lab QR table tents', () => {
 });
 
 describe('1-Page IT Security, Privacy & Accessibility Brief', () => {
-  it('stays script-free and form-free with strict SHA-256 CSP and documents zero-PII, CSP, WCAG 2.1 AA, and verification commands', () => {
+  it('keeps IT guidance script-free and distinguishes local progress, downloads, host review and access checks', () => {
     const briefHtml = makeItBrief();
     const { window } = new JSDOM(briefHtml);
     open.push(window);
@@ -1431,18 +1424,13 @@ describe('1-Page IT Security, Privacy & Accessibility Brief', () => {
     const sheets = [...doc.querySelectorAll('section.sheet')];
     expect(sheets).toHaveLength(1);
     const txt = sheets[0].textContent;
-    expect(txt).toContain('Zero PII');
-    expect(txt).toContain('Zero localStorage');
-    expect(txt).toContain("connect-src 'none'");
-    expect(txt).toContain('Permissions-Policy: microphone=()');
-    expect(txt).toContain('WCAG 2.1 AA');
-    expect(txt).toContain('4,719');
-    expect(txt).toContain('984');
-    expect(txt).toContain('PPS ClassLink / AppTrack');
-    expect(txt).toContain('NDPA / FERPA');
-    expect(txt).toContain('0 Accounts / 0 Roster Sync');
-    expect(txt).toContain('0 Third-Party Network Calls');
-    expect(txt).toContain('0 Backend Server / 100% Self-Hostable');
+    for (const cue of ['localStorage', 'guest visit', 'End visit', 'Next Student', 'Switch learner',
+      'Downloaded files', 'private HTML', 'server access logs', 'WCAG 2.1 AA', 'cannot certify',
+      'site/_headers', 'PPS ClassLink / AppTrack', 'NDPA / FERPA', 'timer minutes', 'self-reported',
+      'random visit code', 'Review same-visit updates', 'local pilot review only']) {
+      expect(txt.toLowerCase(), cue).toContain(cue.toLowerCase());
+    }
+    expect(txt).not.toMatch(/Zero PII|Zero localStorage|0 Errors|LACES CSV|100% self-hostable|zero.cost/i);
     expect(txt).toContain('verify_pae_host_bundle.cjs');
     expect(txt).toContain('package_pae_pilot.cjs --check-extracted');
     expect(txt).toContain('audit_pae_mcq_quality.cjs');
@@ -1535,7 +1523,7 @@ describe('Waiting-Room Lobby QR Poster', () => {
 });
 
 describe('1-Page PAE Director Executive Brief & 3-Minute Demo Script', () => {
-  it('stays script-free and form-free with strict SHA-256 CSP and presents proof points, Essential Ed/BurlingtonEnglish context, 3-minute demo script, and 6-week pilot checklist', () => {
+  it('gives leadership a script-free demo and a proposed pilot with explicit limits and costs', () => {
     const briefHtml = makeDirectorBrief();
     const { window } = new JSDOM(briefHtml);
     open.push(window);
@@ -1554,25 +1542,12 @@ describe('1-Page PAE Director Executive Brief & 3-Minute Demo Script', () => {
     const txt = sheets[0].textContent;
     expect(txt).toContain('PAE Director Executive Brief & 3-Minute Demo Script');
     expect(txt).toContain('16 Languages');
-    expect(txt).toContain('4,719');
-    expect(txt).toContain('128 tab guides');
-    expect(txt).toContain('375 bilingual LESLLA');
-    expect(txt).toContain('292 UI keys');
-    expect(txt).toContain('PPS Parent Bridge');
-    expect(txt).toContain('ClassLink/AppTrack');
-    expect(txt).toContain('984 Audited MCQs');
-    expect(txt).toContain('20 Banks');
-    expect(txt).toContain('7 Staff PDFs');
-    expect(txt).toContain('Essential Education');
-    expect(txt).toContain('BurlingtonEnglish');
-    expect(txt).toContain('3-Minute Live Demo Script');
-    expect(txt).toContain('site/pae-library.html#tour=1');
-    expect(txt).toContain('Airplane Mode');
-    expect(txt).toContain('~87 MB');
-    expect(txt).toContain('~9–39 MB');
-    expect(txt).toContain('PAE1|');
-    expect(txt).toContain('Clear all');
-    expect(txt).toContain('6-Week Pilot Launch Checklist');
-    expect(txt).toContain('14 Locust St');
+    for (const cue of ['16 Languages', '7 Staff PDFs', 'voluntary practice', '6-Week Pilot Launch Checklist',
+      'Room 2', '14 Locust St', '3-Minute Live Demo Script', 'Airplane Mode', 'End visit',
+      'Switch learner', 'Budget for hosting', 'Counts describe slips', 'a temporary guest visit',
+      'personal phone', 'self-reported practice', 'before hanging a poster']) {
+      expect(txt.toLowerCase(), cue).toContain(cue.toLowerCase());
+    }
+    expect(txt).not.toMatch(/zero (?:cost|PII|IT delay)|zero.risk|LACES|WIOA|TVM|<60s|FERPA ready/i);
   });
 });

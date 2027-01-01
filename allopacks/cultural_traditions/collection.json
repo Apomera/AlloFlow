@@ -661,52 +661,434 @@
         "Nordic Studies / Old Norse Cultural & Linguistic Reviewer",
         "Native Irish (Gaeilge) Translator"
       ]
-    }
-  ],
-  "plannedTraditions": [
+    },
     {
-      "tradition": "Southeast Asian Monsoon Calendars, Puppets & Scripts (Vietnamese, Thai, Indonesian)",
+      "slug": "southeast_asian_tet_songkran_shadow_puppets_grade3_6",
+      "path": "allopacks/cultural_traditions/southeast_asian_tet_songkran_shadow_puppets_grade3_6.allopack.json",
+      "title": "Tết, Songkran & Shadow Puppets — Southeast Asian Scripts, Tones & River Festivals",
+      "grade_level": "3-6",
+      "traditionGroup": "southeast-asian",
+      "tradition": "Southeast Asian Cultural, Linguistic & Performing Arts Traditions (Vietnamese, Thai, Indonesian)",
       "languages": [
         "English",
         "Vietnamese",
         "Thai"
       ],
+      "scripts": [
+        "Latin (Vietnamese Tones)",
+        "Thai Abugida"
+      ],
+      "artStyle": "Indonesian Wayang Shadow-Puppetry Silhouette & Vietnamese Silk-Painting Watercolor",
       "udlFeatures": [
         "thai-abugida-script",
-        "vietnamese-tone-diacritics",
-        "shadow-puppetry-storytelling"
+        "vietnamese-6-tone-diacritics",
+        "shadow-puppetry-storytelling",
+        "transliteration-toggle",
+        "offline-concept-sort-why"
       ],
       "pedagogicalFraming": "comparative-academic",
-      "proposedTopic": "Tết, Songkran & Shadow Puppets — Southeast Asian Scripts, Tones & River Festivals (Grades 3-6)"
+      "publicSchoolGuidance": "100% objective cultural, linguistic, and geographic study aligned with NCSS C3 Framework and NGSS seasonal weather patterns; explicitly honors Vietnam, Thailand, and Indonesia as distinct nations and living traditions.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Vietnamese Cultural Broker & Native Vietnamese Translator",
+        "Thai Cultural Broker & Native Thai Translator",
+        "Southeast Asian Performing Arts / Indonesian Wayang Educator"
+      ]
     },
     {
-      "tradition": "Slavic & Eastern European Folk Arts, Cyrillic Script & Musical Storytelling",
+      "slug": "slavic_pysanky_cyrillic_folk_songs_grade3_6",
+      "path": "allopacks/cultural_traditions/slavic_pysanky_cyrillic_folk_songs_grade3_6.allopack.json",
+      "title": "Pysanky, Cyrillic & Folk Songs — Slavic Geometry, Seasons & Alphabet Bridges",
+      "grade_level": "3-6",
+      "traditionGroup": "slavic",
+      "tradition": "Slavic & Eastern European Folk Arts, Cyrillic Script & Musical Traditions (Ukrainian & Polish)",
       "languages": [
         "English",
         "Ukrainian",
         "Polish"
       ],
+      "scripts": [
+        "Cyrillic (Ukrainian)",
+        "Latin (Polish Diacritics)"
+      ],
+      "artStyle": "Ukrainian Pysanky Wax-Resist Geometric Folk-Art & Polish Wycinanki Symmetrical Papercut",
       "udlFeatures": [
         "cyrillic-alphabet-bridge",
         "slavic-root-cognates",
-        "geometric-folk-symmetry"
+        "geometric-folk-symmetry",
+        "transliteration-toggle",
+        "offline-concept-sort-why"
       ],
       "pedagogicalFraming": "comparative-academic",
-      "proposedTopic": "Pysanky, Cyrillic & Folk Songs — Slavic Geometry, Seasons & Alphabet Bridges (Grades 3-6)"
+      "publicSchoolGuidance": "100% objective cultural, mathematical, and linguistic study aligned with NCSS C3 World Cultures and CCSS Geometry (rotational & reflective folk-art symmetry); clearly distinguishes Ukrainian and Polish languages and histories.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Ukrainian Cultural Broker & Native Ukrainian Translator",
+        "Polish Cultural Broker & Native Polish Translator"
+      ]
     },
     {
-      "tradition": "Mesoamerican & Andean Calendars, Mathematics & Living Indigenous Languages (Quechua, Nahuatl, Maya)",
+      "slug": "mesoamerican_andean_quipu_maya_zero_grade4_7",
+      "path": "allopacks/cultural_traditions/mesoamerican_andean_quipu_maya_zero_grade4_7.allopack.json",
+      "title": "Quipu Knots, Maya Zero & Living Words — Andean & Mesoamerican Math, Astronomy & Loanwords",
+      "grade_level": "4-7",
+      "traditionGroup": "mesoamerican-andean",
+      "tradition": "Mesoamerican & Andean Mathematical, Astronomical & Living Indigenous Linguistic Traditions (Maya, Nahua, Quechua)",
       "languages": [
         "English",
         "Spanish (Latin America)"
       ],
+      "scripts": [
+        "Latin"
+      ],
+      "artStyle": "Mesoamerican Codex Mural & Andean Woven Textile Geometry",
       "udlFeatures": [
-        "base-20-zero-math-bridge",
-        "quipu-knotted-records",
-        "english-loanwords-chocolate-tomato"
+        "base-20-maya-zero-bridge",
+        "quipu-base-10-knots",
+        "nahuatl-maya-quechua-loanwords",
+        "living-indigenous-nations",
+        "offline-concept-sort-why"
       ],
       "pedagogicalFraming": "comparative-academic",
-      "proposedTopic": "Quipu Knots, Maya Zero & Living Words — Andean & Mesoamerican Math, Astronomy & Loanwords (Grades 4-7)"
+      "publicSchoolGuidance": "100% objective historical, mathematical, astronomical, and linguistic study aligned with NCSS C3 World History, CCSS Math Place Value, NGSS Astronomy, and CCSS ELA Etymology; emphasizes living Maya, Nahua, and Quechua peoples in the present tense.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Maya & Nahua Cultural Broker / Mesoamerican Historian",
+        "Andean Quechua Cultural Broker & Quipu / Textile Educator",
+        "Native Latin American Spanish Translator & Math/STEM Educator"
+      ]
+    },
+    {
+      "slug": "caucasus_armenian_georgian_alphabets_songs_grade4_7",
+      "path": "allopacks/cultural_traditions/caucasus_armenian_georgian_alphabets_songs_grade4_7.allopack.json",
+      "title": "Mesrop, Mkhedruli & Mountain Songs — Armenian & Georgian Alphabets & Silk Road Crossroads",
+      "grade_level": "4-7",
+      "traditionGroup": "caucasus",
+      "tradition": "Caucasus Crossroads Cultural, Alphabet & Musical Traditions (Armenian & Georgian)",
+      "languages": [
+        "English",
+        "Armenian",
+        "Georgian"
+      ],
+      "scripts": [
+        "Armenian",
+        "Georgian (Mkhedruli)"
+      ],
+      "artStyle": "Illuminated Caucasus Manuscript Gouache & Botanical Stone-Relief Art",
+      "udlFeatures": [
+        "armenian-alphabet",
+        "georgian-mkhedruli-unicameral",
+        "unesco-polyphonic-heritage",
+        "transliteration-toggle",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective cultural, linguistic, musical, and geographic study aligned with NCSS C3 World Cultures and UNESCO Heritage literacy; clearly honors Armenia and Georgia as distinct nations and separate language families.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Armenian Cultural Broker & Native Armenian Translator",
+        "Georgian Cultural Broker & Native Georgian Translator"
+      ]
+    },
+    {
+      "slug": "himalayan_tibetan_mandala_geometry_ecology_grade4_7",
+      "path": "allopacks/cultural_traditions/himalayan_tibetan_mandala_geometry_ecology_grade4_7.allopack.json",
+      "title": "Mandalas, Mountain Streams & Syllables — Himalayan Geometry, Tibetan Script & High-Altitude Ecology",
+      "grade_level": "4-7",
+      "traditionGroup": "himalayan",
+      "tradition": "Himalayan & Tibetan Cultural, Script, Geometric & Ecological Traditions",
+      "languages": [
+        "English",
+        "Tibetan"
+      ],
+      "scripts": [
+        "Tibetan Abugida"
+      ],
+      "artStyle": "Himalayan Mineral-Pigment Mandala Geometry & Alpine Botanical Gouache",
+      "udlFeatures": [
+        "tibetan-abugida-tsheg-dots",
+        "radial-mandala-symmetry",
+        "watershed-glacier-ecology",
+        "transliteration-toggle",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective cultural, mathematical, geographic, and ecological study aligned with NCSS C3 World Cultures, CCSS Radial Symmetry, and NGSS Earth’s Water Systems — descriptive academic study about Himalayan traditions, never devotional instruction.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Tibetan / Himalayan Cultural Broker & Community Educator",
+        "Native Tibetan Translator & Script Specialist"
+      ]
+    },
+    {
+      "slug": "first_nations_australian_songlines_seasons_sky_grade3_6",
+      "path": "allopacks/cultural_traditions/first_nations_australian_songlines_seasons_sky_grade3_6.allopack.json",
+      "title": "Songlines, Six Seasons & Sky Stories — First Nations Australian Ecology, Calendars & Astronomy",
+      "grade_level": "3-6",
+      "traditionGroup": "first-nations-au",
+      "tradition": "First Nations Australian Ecological Calendars, Languages & Sky Knowledge (Noongar Six Seasons & Named Living Nations)",
+      "languages": [
+        "English",
+        "Noongar"
+      ],
+      "scripts": [
+        "Latin (Noongar)"
+      ],
+      "artStyle": "Contemporary Australian Botanical Watercolor & Southern-Sky Indigo Gouache",
+      "udlFeatures": [
+        "noongar-six-season-calendar",
+        "dark-sky-milky-way-astronomy",
+        "icip-respectful-protocols",
+        "present-tense-named-nations",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective cultural, linguistic, ecological, and astronomical study aligned with NCSS C3 Geography and NGSS Seasonal Patterns; honors Australia’s 250+ distinct First Nations languages in the present tense and strictly observes Indigenous Cultural and Intellectual Property (ICIP) protocols.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Noongar Elder / Language Custodian & Cultural Broker (Southwest WA)",
+        "First Nations Australian Education & Cultural Protocols Advisor"
+      ]
+    },
+    {
+      "slug": "yiddish_ladino_diaspora_proverbs_music_grade4_7",
+      "path": "allopacks/cultural_traditions/yiddish_ladino_diaspora_proverbs_music_grade4_7.allopack.json",
+      "title": "Proverbs, Lullabies & Bridges — Yiddish & Ladino Diaspora Languages, Folktales & Music",
+      "grade_level": "4-7",
+      "traditionGroup": "hebrew",
+      "tradition": "Ashkenazi Yiddish & Sephardic Ladino (Judeo-Spanish) Diaspora Heritage",
+      "languages": [
+        "English",
+        "Yiddish",
+        "Spanish (Latin America)"
+      ],
+      "scripts": [
+        "Hebrew (Yiddish Full Vowels)",
+        "Latin (Ladino / Spanish)"
+      ],
+      "artStyle": "Klezmer Woodcut Printmaking & Sephardic Mediterranean Ceramic Tile Folk-Art",
+      "udlFeatures": [
+        "yiddish-rtl-full-vowels",
+        "sephardic-ashkenazi-pluralism",
+        "diaspora-proverbs-music",
+        "transliteration-toggle",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic-and-heritage",
+      "publicSchoolGuidance": "Uses objective, descriptive third-person framing aligned with NCSS C3 World History and Linguistics — exploring how diaspora languages blend scripts, trade-route vocabulary, proverbs, and folk music across Ashkenazi and Sephardic communities.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Yiddish Educator / Cultural Broker & Native Yiddish Translator (YIVO orthography)",
+        "Sephardic / Ladino (Judeo-Spanish) Cultural Broker & Linguist"
+      ]
+    },
+    {
+      "slug": "turkish_ebru_marbling_vowel_harmony_grade4_7",
+      "path": "allopacks/cultural_traditions/turkish_ebru_marbling_vowel_harmony_grade4_7.allopack.json",
+      "title": "Ebru Marbling, Vowel Harmony & Silk Road Bridges — Turkish Arts, Science & Language",
+      "grade_level": "4-7",
+      "traditionGroup": "turkish",
+      "tradition": "Turkish & Anatolian Silk Road Arts, Science & Linguistic Traditions",
+      "languages": [
+        "English",
+        "Turkish"
+      ],
+      "scripts": [
+        "Latin (Turkish Dotted/Dotless i)"
+      ],
+      "artStyle": "Traditional Turkish Ebru Water-Marbling Swirls & Iznik Cobalt-Coral Ceramic Tilework",
+      "udlFeatures": [
+        "turkish-vowel-harmony",
+        "ebru-surface-tension-physics",
+        "karagoz-shadow-theater",
+        "transliteration-toggle",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective cultural, scientific, and linguistic study aligned with NCSS C3 World History and NGSS Properties of Matter (surface tension & pigments in Ebru marbling).",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Turkish / Anatolian Cultural Broker & Arts Educator",
+        "Native Turkish Translator & Linguistics Reviewer"
+      ]
+    },
+    {
+      "slug": "caribbean_haitian_creole_proverbs_ecology_grade3_6",
+      "path": "allopacks/cultural_traditions/caribbean_haitian_creole_proverbs_ecology_grade3_6.allopack.json",
+      "title": "Krik? Krak! — Haitian Creole & Caribbean Proverbs, Storytelling & Island Ecology",
+      "grade_level": "3-6",
+      "traditionGroup": "caribbean",
+      "tradition": "Haitian Creole (Kreyòl Ayisyen) & Caribbean Oral Literature, Art & Ecology",
+      "languages": [
+        "English",
+        "Haitian Creole"
+      ],
+      "scripts": [
+        "Latin (100% Phonetic Kreyòl)"
+      ],
+      "artStyle": "Vibrant Haitian Folk-Art Gouache & Cut-Metal Botanical Relief",
+      "udlFeatures": [
+        "kreyol-100-percent-phonetic",
+        "krik-krak-storytelling",
+        "konbit-cooperative-teamwork",
+        "caribbean-island-ecology",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective cultural, literary, linguistic, and ecological study aligned with NCSS C3 World Cultures, CCSS ELA Proverbs & Folklore, and NGSS Island Ecosystems — affirming a major living heritage language spoken across U.S. K–12 classrooms.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Haitian / Caribbean Cultural Broker & Community Educator",
+        "Native Haitian Creole (Kreyòl Ayisyen) Translator & Linguist"
+      ]
+    },
+    {
+      "slug": "yoruba_igbo_proverbs_talking_drums_ethics_grade3_6",
+      "path": "allopacks/cultural_traditions/yoruba_igbo_proverbs_talking_drums_ethics_grade3_6.allopack.json",
+      "title": "Àṣẹ, Ọmọlúàbí & Talking Drums — Yoruba & Igbo Proverbs, Rhythm & Community Ethics",
+      "grade_level": "3-6",
+      "traditionGroup": "west-african",
+      "tradition": "West African Yoruba & Igbo Tonal Languages, Talking Drums & Community Ethics",
+      "languages": [
+        "English",
+        "Yoruba",
+        "Igbo"
+      ],
+      "scripts": [
+        "Latin (Yoruba Tones & Igbo Sub-Dots)"
+      ],
+      "artStyle": "Yoruba Adire Indigo Resist-Dye Textile & Igbo Uli Flowing Linear Wall-Art",
+      "udlFeatures": [
+        "yoruba-3-tone-diacritics",
+        "talking-drum-acoustics",
+        "igbo-proverb-wisdom",
+        "transliteration-toggle",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective cultural, linguistic, and acoustics study aligned with NCSS C3 World Cultures, CCSS ELA Proverbs, and NGSS Sound Waves (how hourglass tension cords shift drum pitch to mirror tonal speech).",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Yoruba Cultural Broker & Native Yoruba Translator (tone marks & sub-dots)",
+        "Igbo Cultural Broker & Native Igbo Translator (standard Igbo orthography)"
+      ]
+    },
+    {
+      "slug": "tamil_kolam_geometry_sangam_poetry_pongal_grade4_7",
+      "path": "allopacks/cultural_traditions/tamil_kolam_geometry_sangam_poetry_pongal_grade4_7.allopack.json",
+      "title": "Kolam Geometry, Pongal & Sangam Nature Poetry — Tamil Script, Math & Harvest Traditions",
+      "grade_level": "4-7",
+      "traditionGroup": "south-asian",
+      "tradition": "South Indian & Global Tamil Classical Literature, Kolam Math & Harvest Traditions",
+      "languages": [
+        "English",
+        "Tamil"
+      ],
+      "scripts": [
+        "Tamil Abugida (15th Script!)"
+      ],
+      "artStyle": "South Indian Rice-Flour Kolam Geometric Folk-Art & Warm Bronze-Turmeric Botanical Gouache",
+      "udlFeatures": [
+        "tamil-abugida-script",
+        "kolam-geometric-algorithms",
+        "classical-sangam-tinai-ecology",
+        "transliteration-toggle",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective cultural, mathematical, literary, and ecological study aligned with NCSS C3 World History, CCSS Math Symmetry/Graph Patterns, and NGSS Biomes (the five Sangam Tinai landscapes).",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Tamil Cultural Broker & Heritage Educator (Tamil Nadu / Sri Lankan / Diaspora Tamil)",
+        "Native Tamil Translator & Script Linguist (Tamil Abugida)"
+      ]
+    },
+    {
+      "slug": "brazilian_portuguese_capoeira_choro_amazon_ecology_grade3_6",
+      "path": "allopacks/cultural_traditions/brazilian_portuguese_capoeira_choro_amazon_ecology_grade3_6.allopack.json",
+      "title": "Roda, Samba & Floresta — Brazilian Portuguese, Afro-Brazilian Arts & Amazon Ecology",
+      "grade_level": "3-6",
+      "traditionGroup": "latin-american",
+      "tradition": "Brazilian Portuguese, Afro-Brazilian Music & Amazonian Indigenous Ecology",
+      "languages": [
+        "English",
+        "Portuguese (Brazil)"
+      ],
+      "scripts": [
+        "Latin (Brazilian Portuguese ã/ç)"
+      ],
+      "artStyle": "Brazilian Cordel Folk-Woodcut Print & Vibrant Tropical Gouache",
+      "udlFeatures": [
+        "bilingual-en-pt-br",
+        "tupi-guarani-loanwords",
+        "afro-brazilian-capoeira-berimbau",
+        "amazon-flying-rivers",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective cultural, linguistic, musical, and earth-science study aligned with NCSS C3 World Cultures, ACTFL World Languages (pt-BR), and NGSS Water Cycle / Rainforest Ecosystems.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Brazilian / Afro-Brazilian Cultural Broker & Educator",
+        "Native Brazilian Portuguese (pt-BR) Translator & Linguist"
+      ]
+    }
+  ],
+  "plannedTraditions": [
+    {
+      "tradition": "Filipino / Tagalog Bayanihan Community Ethics, Austronesian Roots & Baybayin Script History",
+      "languages": [
+        "English",
+        "Tagalog"
+      ],
+      "udlFeatures": [
+        "bilingual-en-tl",
+        "austronesian-root-bridges",
+        "bayanihan-community-ethics"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "proposedTopic": "Bayanihan, Kapwa & Island Voyages — Tagalog Roots, Baybayin Script & Philippine Ecology (Grades 3–6)"
+    },
+    {
+      "tradition": "Mongolian & Central Asian Steppe Hospitality, Morin Khuur Acoustics & Nomadic Sky Calendars",
+      "languages": [
+        "English",
+        "Mongolian"
+      ],
+      "udlFeatures": [
+        "mongolian-cyrillic-and-vertical-script-note",
+        "overtone-singing-acoustics",
+        "steppe-grassland-ecology"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "proposedTopic": "Ger, Morin Khuur & Steppe Skies — Mongolian Hospitality, Overtone Acoustics & Grassland Science (Grades 4–7)"
+    },
+    {
+      "tradition": "Balkan & Romani Multilingual Crossroads, Odd-Meter Folk Rhythms & Shared Trade Vocabulary",
+      "languages": [
+        "English",
+        "Romani",
+        "Greek"
+      ],
+      "udlFeatures": [
+        "odd-meter-music-math",
+        "indo-aryan-to-european-etymology",
+        "multilingual-crossroads"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "proposedTopic": "Caravans of Song & Shared Words — Balkan & Romani Music Math & Linguistic Bridges (Grades 4–7)"
     }
   ],
   "reviewStatus": "draft-awaiting-cultural-broker-and-translator",

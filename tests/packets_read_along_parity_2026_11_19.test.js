@@ -69,6 +69,73 @@ async function openMakerPage() {
   return page;
 }
 
+describe('Word meanings in saved Read-Along files', () => {
+  it('saves complete sentences from this passage with matching phrase marks on the family sheet', async () => {
+    const page = await openMakerPage();
+    try {
+      const { w, $ } = page;
+      const sentence = 'After the last bell rang, our class walked to the garden.';
+      const sheets = [];
+      w.eval(read('packets_family_note.js'));
+      const build = w.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml;
+      w.AlloPacketFamilyNote = { buildFamilyPracticeNoteHtml(opts) {
+        const html = build(opts);
+        sheets.push({ opts, html });
+        return html;
+      } };
+      w.HTMLAnchorElement.prototype.click = function () {};
+      page.type('f-text', sentence + ' A bee rested on a leaf.');
+      await page.until(() => !$('download-family-echo-slip').hidden, 'family export ready');
+      $('download-family-echo-slip').click();
+      await page.until(() => $('ra-print-status').textContent.includes('Download started'), 'family sheet downloaded');
+      expect(sheets).toHaveLength(1);
+      const { opts, html } = sheets[0];
+      expect(opts.literacySkill).toBe('phrase_fluency');
+      expect(opts.items).toHaveLength(2);
+      expect(opts.items[0].secondary).toBe(RA.phraseCueText(sentence));
+      expect(html).toContain('our class');
+      expect(html).not.toMatch(/<script\b/i);
+    } finally { page.dom.window.close(); }
+  }, 30000);
+
+  it('honors the teacher switch and keeps a mixed passage dictionary separate from the reading voice', async () => {
+    const page = await openMakerPage();
+    try {
+      const { state, reopen } = page.w.AlloPacketReadAlongPage;
+      const change = (id, value) => {
+        const el = page.$(id);
+        if (el.type === 'checkbox') el.checked = value;
+        else el.value = value;
+        el.dispatchEvent(new page.w.Event('change', { bubbles: true }));
+      };
+      for (const [lang, text, pick, word, meaning] of [
+        ['es', 'El gato juega.', '', 'gato', 'cat'],
+        ['fr', 'Le chat joue.', '', 'chat', 'cat'],
+        ['pt', 'O livro caiu.', '', 'livro', 'book'],
+        ['es', 'El chat juega.', 'fr', 'chat', 'cat'],
+      ]) {
+        change('f-lang', lang);
+        page.type('f-text', text);
+        await page.until(() => state.made && state.sentences[0]?.text === text && state.baseHtml, 'new passage');
+        expect(page.$('f-gloss-lang-wrap').hidden).toBe(true);
+        expect(RA.readBack(VERIFY.readParts(state.baseHtml)).dictionary).toBe(false);
+        change('f-dict', true);
+        expect(page.$('f-gloss-lang-wrap').hidden).toBe(false);
+        change('f-gloss-lang', pick);
+        expect(state.made.lesson.blocks[0].items[0].glossary[word].d).toBe(meaning);
+        expect(page.$('dict-said').textContent).toMatch(/word meaning/);
+        expect(reopen(state.baseHtml, 'sample.html')).toBe(true);
+        expect(page.$('f-dict').checked).toBe(true);
+        expect(page.$('f-gloss-lang').value).toBe(pick);
+        expect(page.$('f-lang').value).toBe(lang);
+        change('f-dict', false);
+        expect(page.$('dict-said').textContent).toBe('');
+        expect(RA.readBack(VERIFY.readParts(state.baseHtml)).dictionary).toBe(false);
+      }
+    } finally { page.dom.window.close(); }
+  }, 30000);
+});
+
 describe('Wave 1: One-page scroll, custom page breaks, reopen round-trip, and smooth teacher voice recording', () => {
   it('supports scroll mode up to 120 sentences, custom --- page breaks, and readBack round-trip', () => {
     const raw = 'First sentence. Second sentence.\n---\nThird sentence.\n\n---\n\nFourth sentence.';
@@ -439,6 +506,17 @@ describe('Wave 4: Karaoke word sweep, live 1.5x speed, POS filters, Bold start, 
 
       // Sentence counter shows 1 of 3.
       expect(d.querySelector('[data-read-along-sentence]').textContent).toBe('Sentence 1 of 3');
+
+      const slider = d.querySelector('[data-read-along-progress]');
+      expect(slider.getAttribute('role')).toBe('slider');
+      expect(slider.getAttribute('aria-valuemax')).toBe('3');
+      slider.focus();
+      for (const [key, n] of [['End', 3], ['ArrowLeft', 2], ['Home', 1]]) {
+        slider.dispatchEvent(new dom1.window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        expect(slider.getAttribute('aria-valuenow')).toBe(String(n));
+        expect(slider.getAttribute('aria-valuetext')).toBe('Sentence ' + n + ' of 3');
+        expect(d.activeElement).toBe(slider);
+      }
 
       // Start reading sentence 1, simulate time progress -> word-by-word karaoke highlight moves forward!
       d.querySelector('[data-read-along-line="1"]').click();

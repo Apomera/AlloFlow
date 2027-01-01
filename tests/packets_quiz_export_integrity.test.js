@@ -229,6 +229,29 @@ describe('Quiz export integrity', () => {
     } finally { window.close(); }
   });
 
+  it('wraps written answers, saves line breaks in CSV and keeps the full response for teacher review', async () => {
+    const html = quiz.buildOfflineStudentQuizHtml('Unit costs', 'Explain why.', { learnerCode:'Spruce', verifyCore:core });
+    const posted = [];
+    const { window } = new JSDOM(html, { runScripts:'dangerously', beforeParse(w) {
+      Object.defineProperty(w, 'parent', { value:{ postMessage:item=>posted.push(item) } });
+    }});
+    try {
+      const doc = window.document;
+      const answer = doc.querySelector('textarea.q-text');
+      expect(answer.maxLength).toBe(240);
+      const remaining = doc.getElementById(answer.getAttribute('aria-describedby'));
+      answer.value = 'Unit cost is $2.\nI divided the total by four.';
+      answer.dispatchEvent(new window.Event('input'));
+      expect(remaining.textContent).toBe((240-answer.value.length)+' characters left');
+      doc.getElementById('q-check').click();
+      doc.getElementById('q-save').click();
+      const csv = posted.find(m => m.kind === 'alloflow-packet-save').text;
+      expect(csv).toContain(answer.value);
+      const result = await results.read(csv, { name:'explanation.csv' });
+      expect(result.sessions[0].items[0]).toMatchObject({ responses:[answer.value.replace(/\s+/g, ' ')], practice:true });
+    } finally { window.close(); }
+  });
+
   it('uses one result for CSV and QR, preserving manual work without counting it as correct', async () => {
     const qr=require('../packets_qr_crypto.js');
     const kp=qr.generateKeyPair();
@@ -243,7 +266,7 @@ describe('Quiz export integrity', () => {
       }});
       try {
         const get=id=>window.document.getElementById('q-'+id);
-        const response=window.document.querySelector('input.q-text');
+        const response=window.document.querySelector('textarea.q-text');
         window.document.querySelector('input[value="Sun"]').click();
         response.value='It emits light';
         get('check').click();

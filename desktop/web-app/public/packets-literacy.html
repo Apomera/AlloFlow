@@ -10,8 +10,10 @@
 <meta name="description" content="Find the right offline K–12 and adult reading, phonics, vocabulary, fluency, comprehension, and writing tool in seconds: Guided Reading Pathway (Steps 1–16), 3 screeners, 6 live teaching studios, 6–12 word study and syntax makers, and Story Trail. Runs without AI. No accounts.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-guided-reader.css">
 <link rel="stylesheet" href="packets-literacy.css">
 <script src="packets-page.js" defer></script>
+<script src="packets_guided_reader.js" defer></script>
 <script src="packets-literacy.js" defer></script>
 </head>
 <body>
@@ -147,7 +149,7 @@
     </summary>
     <div class="wrap proof-body">
       <ul>
-        <li>This page loads six files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-literacy.css</code>), two small scripts (<code>packets-page.js</code>, <code>packets-literacy.js</code>), and the icon in the browser tab. It loads no fonts, no trackers, and nothing from another site.</li>
+        <li>This page loads eight files from this site. They include this page, three stylesheets (<code>packets.css</code>, <code>packets-guided-reader.css</code> and <code>packets-literacy.css</code>), three scripts (<code>packets-page.js</code>, <code>packets_guided_reader.js</code> and <code>packets-literacy.js</code>) and the icon in the browser tab. It loads no fonts, no trackers, and nothing from another site.</li>
         <li>Filtering and searching happen locally in this browser tab. Nothing you type or select is sent anywhere.</li>
         <li>There are no cookies and nothing to sign in to.</li>
       </ul>
@@ -174,22 +176,23 @@
       <a href="packets-grammar.html">Grammar &amp; Writing</a>
     </nav>
 
-    <section class="lh-hero" aria-labelledby="lh-title">
-      <p class="lh-kicker">K–12 &amp; Adult Offline Literacy · No accounts</p>
-      <h1 id="lh-title">Literacy Hub &amp; Tool Chooser</h1>
-      <p class="lead">Every offline reading pathway, phonics and vocabulary maker, literacy screener, live teaching studio, and 6–12 word study, comprehension, and writing tool in one place—organized by what you need to do right now.</p>
-      <p class="scope">For classroom instruction, reading intervention, and checking progress. Not a standardized test.</p>
+    <section class="lh-hero" aria-labelledby="lh-title" data-udl-comfort-host>
+      <h1 id="lh-title">Literacy Hub</h1>
+      <p class="lead">Find a skill, then choose practice, a check or a live lesson.</p>
+      <p class="scope">K–12 and adult learners · Not a standardized test.</p>
       <noscript><p class="note">JavaScript is turned off. All literacy tools and the comparison guide below are ready to browse and open.</p></noscript>
     </section>
 
     <section class="lh-controls pw-no-print" role="search" aria-label="Filter literacy tools">
       <div class="lh-search-row">
         <label class="sr-only" for="lh-search">Search literacy tools, skills, or screeners</label>
-        <input type="search" id="lh-search" class="lh-search-input" placeholder="Search a skill or tool (e.g., phonics, fluency, ORF, maze, morphology, comprehension, writing, typing, adult)…" autocomplete="off">
+        <input type="search" id="lh-search" class="lh-search-input" placeholder="Try short vowels or main idea" autocomplete="off">
         <kbd class="lh-kbd" aria-hidden="true" title="Press / to search">/</kbd>
         <button type="button" class="btn btn-small" id="lh-copy-link" hidden>Copy link</button>
         <button type="button" class="btn btn-small" id="lh-clear" hidden>Clear filters</button>
       </div>
+      <details data-skill-filter open>
+      <summary>Filter by goal or grade</summary>
       <div class="lh-chip-groups">
         <div class="lh-chip-row" role="group" aria-label="Filter by goal">
           <span class="lh-chip-label">Goal:</span>
@@ -208,6 +211,7 @@
           <button type="button" class="lh-chip" data-lh-grade="912" aria-pressed="false">9–12 / Adult</button>
         </div>
       </div>
+      </details>
       <p id="lh-status" class="lh-status" role="status" aria-live="polite"></p>
       <nav class="lh-jump no-print" aria-label="Jump to a literacy section">
         <span class="lh-jump-label">Jump to:</span>
@@ -296,7 +300,7 @@
     <section class="lh-section" id="sec-student" data-lh-section="student" aria-labelledby="sec-student-title">
       <div class="lh-section-head">
         <h2 id="sec-student-title">1. Self-Paced Student Practice</h2>
-        <p class="lh-section-desc">Students open directly in a browser (no setup file needed) and work independently with audio, visual supports, and instant coaching.</p>
+        <p class="lh-section-desc">Start guided reading in this browser. For a take-home activity, choose a set and save the student file.</p>
       </div>
       <div class="lh-grid">
         <article class="lh-card" data-lh-card data-role="student" data-grades="k2 35 68 912" data-keywords="guided reading pathway steps 1 16 phonics decoding fluency comprehension vocabulary morphology syntax adaptive placement spiral review rti secondary studio">
@@ -309,7 +313,7 @@
           <p class="lh-card-when"><strong>Best when:</strong> You want daily independent progression with informal placement, fading clues, and teacher check-ins.</p>
           <div class="lh-card-actions">
             <a class="btn btn-primary btn-small" href="packets-pathway.html#zen=1">Start Student View</a>
-            <a class="btn btn-small" href="packets-pathway.html">Teacher RTI View</a>
+            <a class="btn btn-small" href="packets-pathway.html#mode=teacher">Teacher RTI View</a>
           </div>
         </article>
 
@@ -582,7 +586,7 @@
           <p class="lh-card-when"><strong>Best when:</strong> Screening silent reading comprehension across a whole class or tracking progress with parallel forms.</p>
           <div class="lh-card-actions">
             <a class="btn btn-primary btn-small" href="packets-maze.html#check-mode">Make a Maze Check</a>
-            <a class="btn btn-small" href="packets-maze.html">Practice Mode</a>
+            <a class="btn btn-small" href="packets-maze.html#practice-mode">Practice Mode</a>
           </div>
         </article>
 

@@ -32,7 +32,10 @@
     "scannedPeerPacks": [
       "ged_complete_foundation_pilot.json",
       "casas_nrs_efl_foundation_pilot.json",
-      "uscis_citizenship_foundation_pilot.json"
+      "uscis_citizenship_foundation_pilot.json",
+      "maine_cna_medical_foundation_pilot.json",
+      "maine_driver_cdl_b_foundation_pilot.json",
+      "accuplacer_college_transitions_foundation_pilot.json"
     ],
     "blueprintCoreStatus": "pass"
   },
@@ -100,7 +103,7 @@
     "testWiseness": {
       "keyedItemCount": 100,
       "keyCycleSharePercent": 19.2,
-      "keyLongestSharePercent": 32,
+      "keyLongestSharePercent": 30,
       "keyLongerByQuarterSharePercent": 0,
       "distractorRationaleCount": 300,
       "distinctDistractorRationaleCount": 300,

@@ -106,7 +106,11 @@ describe('the Packets Present page uses the shared setup', () => {
     // (~16.6 KB), presentation + UDL options (~12.6 KB), home-language glossary (~5 KB), maker words (~5 KB), built-in pictures (~4.7 KB).
     // Re-pinned 2026-12-14 from 115000 (131,705 B): still features, not builder copies. 12-12/13 releases (fa4ff5a8f9, 311a3ff572,
     // 47369aed58) added the DI word-card script, the Drive .docx handoff and the Sound Teach / Symbol Runner / vocab and spelling live links.
-    expect(Buffer.byteLength(SCRIPT)).toBeLessThan(138500);
+    // 2027-01-01: the existing page was 141,685 bytes before the roots deck and
+    // Frayer export fixes. Keep card markup in the shared literacy card builder.
+    expect(SCRIPT).toContain('dcApi.buildFrayerVocabCardsHtml(');
+    expect(SCRIPT).not.toContain('class="fr-card"');
+    expect(Buffer.byteLength(SCRIPT)).toBeLessThan(147000);
   });
 });
 

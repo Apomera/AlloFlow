@@ -39,21 +39,21 @@ describe('Typing Practice active drill accessibility', () => {
   });
 
   it('creates concise spoken labels for letters, spaces, and punctuation', () => {
-    const keyName = Function('return (' + extractFunction('typingPracticeKeyName') + ')')();
-    const mistakeMessage = Function('typingPracticeKeyName', 'return (' + extractFunction('typingPracticeMistakeMessage') + ')')(keyName);
+    const keyName = Function('__alloTPT', 'return (' + extractFunction('typingPracticeKeyName') + ')')((key, fallback) => fallback);
+    const mistakeMessage = Function('typingPracticeKeyName', '__alloTPT', 'return (' + extractFunction('typingPracticeMistakeMessage') + ')')(keyName, (key, fallback) => fallback);
     expect(keyName(' ')).toBe('space');
     expect(keyName('?')).toBe('question mark');
     expect(keyName('a')).toBe('A');
     expect(mistakeMessage({ expected: 'a', actual: 's', advanced: false, attempt: 1 }))
-      .toBe('Expected A; you pressed S. Try A again.');
+      .toBe('Expected A. You pressed S. Try A again.');
     expect(mistakeMessage({ expected: ' ', actual: 'x', advanced: true, attempt: 1 }))
-      .toBe('Expected space; you pressed X. Keep going moved ahead and saved this difference for the end review.');
+      .toBe('Expected space. You pressed X. Keep going. Review this key at the end.');
     expect(mistakeMessage({ expected: 'a', actual: 's', advanced: false, attempt: 3 }))
-      .toContain('Attempt 3 at this character.');
+      .toContain('Attempt 3.');
   });
 
   it('exposes the full target and provides a quiet repeat-next-key shortcut', () => {
-    const keyName = Function('return (' + extractFunction('typingPracticeKeyName') + ')')();
+    const keyName = Function('__alloTPT', 'return (' + extractFunction('typingPracticeKeyName') + ')')((key, fallback) => fallback);
     const normalize = Function('return (' + extractFunction('typingPracticeNormalizeText') + ')')();
     const graphemes = Function(
       'typingPracticeNormalizeText',
@@ -63,9 +63,9 @@ describe('Typing Practice active drill accessibility', () => {
       'typingPracticeKeyName',
       'typingPracticeGraphemes',
       'findKeyMeta',
-      'fingerLabel',
+      'fingerLabel', '__alloTPT',
       'return (' + extractFunction('typingPracticeTargetCue') + ')'
-    )(keyName, graphemes, () => null, () => '');
+    )(keyName, graphemes, () => null, () => '', (key, fallback) => fallback);
     expect(targetCue('a b', 0)).toBe('Next key: A. Character 1 of 3.');
     expect(targetCue('a b', 1)).toBe('Next key: space. Character 2 of 3.');
     expect(targetCue('a b', 3)).toBe('Typing target complete.');
@@ -111,7 +111,8 @@ describe('Typing Practice active drill accessibility', () => {
     expect(source).toContain("'aria-label': __alloTPT('stem.typingpractice.a11y_session_actions', 'Session actions'");
     expect(source).toContain('a11y_retry_same_aria');
     expect(source).toContain('a11y_practice_missed_aria');
-    expect(source).toContain("'Drill exited without saving. Returning to Typing Practice home.'");
+    expect(source).toContain("isWarmup ? __alloT('stem.typingpractice.exit_warm_done', 'Warmup closed. Nothing was saved.')");
+    expect(source).toContain('setAnnounceText(exitAnnouncement);');
     expect(source).toContain("'Session discarded. Returning to Typing Practice home.'");
   });
 
@@ -121,7 +122,7 @@ describe('Typing Practice active drill accessibility', () => {
     expect(source).toContain("'aria-keyshortcuts': 'Escape F2'");
     expect(source).toContain("'aria-disabled': paused || sightReadLeft > 0 ? 'true' : 'false'");
     expect(source).toContain("'aria-busy': sightReadLeft > 0 ? 'true' : 'false'");
-    expect(source).toContain("? 'Typing paused. Use Resume to continue. '");
+    expect(source).toContain("? __alloT('stem.typingpractice.capture_paused', 'Typing paused. Use Resume to continue. '");
     expect(source).toContain("id: 'tp-capture-help'");
     expect(source).toContain("id: 'tp-capture-progress-text'");
   });
@@ -155,6 +156,6 @@ describe('Typing Practice active drill accessibility', () => {
     expect(source).toContain("pauseForInterruption('this window lost focus')");
     expect(source).toContain("pauseForInterruption('this page moved to the background')");
     expect(source).toContain("setAnnounceText('Typing paused because ' + reason");
-    expect(source).toContain('Consider a short break. Your WPM will not be affected.');
+    expect(source).toContain('A 30-second wrist and eye stretch card is ready. Your WPM will not be affected.');
   });
 });

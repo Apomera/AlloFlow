@@ -122,6 +122,26 @@ describe('Typing Practice lesson curriculum', () => {
     expect(texts.size).toBeGreaterThanOrEqual(18);
   });
 
+  it('reports exact step boundaries and honest phase labels (pattern-only F and J never claims Real words)', () => {
+    const fj = core.typingPracticeLessonById('lesson-fj');
+    const fjPlan = core.typingPracticeLessonRunPlan(fj, 3, 'medium');
+    expect(fjPlan.text).toBe(core.typingPracticeLessonRunText(fj, 3, 'medium'));
+    expect(fjPlan.hasRealWords).toBe(false);
+    expect(fjPlan.stages.length).toBeGreaterThanOrEqual(2);
+    expect(fjPlan.stages.some((st) => st.phase === 'words')).toBe(false);
+    expect(fjPlan.stages[0].phase).toBe('find');
+    expect(fjPlan.stages[fjPlan.stages.length - 1].end).toBe(fjPlan.text.length);
+
+    const ei = core.typingPracticeLessonById('lesson-ei');
+    const eiPlan = core.typingPracticeLessonRunPlan(ei, 3, 'medium');
+    expect(eiPlan.text).toBe(core.typingPracticeLessonRunText(ei, 3, 'medium'));
+    expect(eiPlan.hasRealWords).toBe(true);
+    const wordsStage = eiPlan.stages.find((st) => st.phase === 'words');
+    expect(wordsStage).toBeTruthy();
+    expect(wordsStage.start).toBeGreaterThan(0);
+    expect(wordsStage.end).toBe(eiPlan.text.length);
+  });
+
   it('honours the sample length setting: short 3-5 words, standard 40-64, long 120-180 characters', () => {
     const lesson = core.typingPracticeLessonById('lesson-all-letters');
     for (let seed = 0; seed < 40; seed += 1) {
@@ -177,10 +197,14 @@ describe('Typing Practice lesson curriculum', () => {
     });
   });
 
-  it('replaces the fixed sample pools with generated text in the drill catalog', () => {
+  it('generates lesson, tier and one-handed drills independently of the specialty sample lists', () => {
     const catalog = source.slice(indexOfOrThrow(source, '  var DRILLS = {'), indexOfOrThrow(source, '  var TIER_ORDER = ['));
-    expect(catalog).not.toMatch(/samples: \[/);
-    expect(catalog).toContain("'lesson': {");
+    const entries = catalog.split(/(?=^    '[^']+': \{)/m);
+    for (const id of ['lesson', ...TIER_ORDER, 'one-hand-left', 'one-hand-right', 'focus-errors']) {
+      const drill = entries.find(entry => entry.startsWith("    '" + id + "': {"));
+      expect(drill, id).toBeTruthy();
+      expect(drill, id).not.toMatch(/samples:\s*\[/);
+    }
     expect(source).toContain('function typingPracticeDrillText(state, drill)');
     expect(source).not.toContain('function buildFocusedPracticeText(');
   });
@@ -249,9 +273,12 @@ describe('Typing Practice lesson screens render', () => {
     expect(html).toMatch(/Q, Z|Z, Q/);
   });
 
-  it('suggests the first lesson to a new student and shows the Lesson path button', () => {
+  it('offers direct first practice, guided preparation and the practice library', () => {
     const html = render({});
-    expect(html).toContain('Lesson: F and J');
-    expect(html).toContain('Lesson path');
+    expect(html).toContain('data-tp-primary="true"');
+    expect(html).toContain('Start F and J');
+    expect(html).toContain('Show me how');
+    expect(html).toContain('Choose practice');
+    expect(html).not.toContain('data-tp-timed-test-bar');
   });
 });

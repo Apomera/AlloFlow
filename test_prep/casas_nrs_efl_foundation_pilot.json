@@ -1599,18 +1599,18 @@
       "difficulty": "foundational",
       "prompt": "On a retail job application, the section labeled \"Shift Availability (Check all you can work)\" lists: [ ] Morning (6 a.m.–2 p.m.), [ ] Afternoon (2 p.m.–10 p.m.), [ ] Overnight (10 p.m.–6 a.m.), [ ] Weekends. Elena attends ESOL class from 9:00 a.m. to 12:00 p.m. Monday through Thursday, and is free all other hours including Saturdays and Sundays. Which boxes should she check?",
       "choices": [
-        "Morning, Afternoon, and Weekends.",
-        "Morning and Overnight only.",
-        "Weekends only.",
-        "Afternoon, Overnight, and Weekends."
+        "Monday–Friday mornings, Monday–Friday afternoons and weekends.",
+        "Monday–Friday afternoons and Monday–Friday overnights.",
+        "Monday–Friday mornings, Monday–Friday overnights and weekends.",
+        "Monday–Friday afternoons, Monday–Friday overnights and weekends."
       ],
       "answerIndex": 3,
-      "rationale": "Because Elena has weekday morning ESOL classes from 9:00 a.m. to 12:00 p.m., she cannot work the 6 a.m.–2 p.m. Morning shift. She is free for Afternoon, Overnight, and Weekend shifts, so checking those three boxes accurately reports her availability.",
+      "rationale": "For this practice form, a weekday box means being available for that entire shift every weekday. Elena can work Friday morning, but class overlaps the other four mornings. Afternoons, overnights and weekends fit. She can tell the employer about Friday separately.",
       "choiceRationales": [
-        "Incorrect: Checking Morning conflicts directly with her 9:00 a.m.–12:00 p.m. ESOL class Monday through Thursday.",
-        "Incorrect: Checking Morning creates a class conflict while omitting Afternoon and Weekends hides hours when she is actually available.",
-        "Incorrect: Checking only Weekends fails to follow \"Check all you can work\" and unnecessarily hides her Afternoon and Overnight availability.",
-        "Correct: Afternoon, Overnight, and Weekends avoid her 9:00 a.m.–12:00 p.m. weekday class and reflect all shifts she can truly work."
+        "A morning shift overlaps class on four days. Elena could also work overnight.",
+        "Both weekday choices fit, but Elena can also work on Saturdays and Sundays.",
+        "Morning shifts overlap class from Monday through Thursday, and afternoons are missing.",
+        "The afternoon and overnight shifts fit around class, and Elena is free on weekends."
       ],
       "references": [
         "https://www.casas.org/product-overviews/curriculum-management-instruction/casas-competencies",
@@ -5535,18 +5535,18 @@
       "difficulty": "advanced",
       "prompt": "A health plan summary states: \"In-Network MRI: $75 copay after prior authorization from insurer. Out-of-Network MRI: Not covered except in life-threatening emergencies. Without required prior authorization, claims may be denied even at in-network hospitals.\" Before scheduling a non-emergency knee MRI, what two verifications protect the patient from a surprise $2,200 bill?",
       "choices": [
-        "Schedule at the nearest hospital immediately and mail the bill to the insurer afterward.",
-        "Pay $75 in cash at check-in without checking whether the doctor requested authorization.",
-        "Use an out-of-network imaging clinic because copays always cap out-of-network costs.",
-        "Confirm the imaging center is in-network and verify insurer prior authorization is approved."
+        "Confirm the center accepts the insurance card and the doctor has ordered the MRI.",
+        "Confirm the center is in the plan’s network and the doctor sent the request for approval.",
+        "Confirm the insurer approved the scan and the center can collect a $75 copay.",
+        "Confirm the center is in the plan’s network and the insurer approved the MRI in advance."
       ],
       "answerIndex": 3,
-      "rationale": "Because the plan refuses out-of-network non-emergency MRIs and may deny even in-network claims lacking prior authorization, confirming both in-network status and approved prior authorization before the scan prevents full out-of-pocket liability.",
+      "rationale": "The sample plan lists two conditions for the $75 copay. The center must be in the network and the insurer must have approved the scan. An order or a pending request leaves one of those checks unfinished.",
       "choiceRationales": [
-        "Incorrect: Scanning first without confirming network status or authorization risks a denied claim and the full $2,200 charge.",
-        "Incorrect: Paying a $75 desk copay does not override a missing prior authorization required by the insurance policy.",
-        "Incorrect: The policy explicitly states that non-emergency out-of-network MRIs are not covered, so the $75 copay will not apply.",
-        "Correct: Verifying both in-network participation and approved prior authorization beforehand secures the $75 copay protection."
+        "Accepting a card does not confirm network status. A medical order cannot confirm insurer approval.",
+        "Sending the request starts the process. The plan requires approval before the scan.",
+        "Collecting a payment does not establish that the center belongs to the network.",
+        "The sample plan has two conditions for the copay, and this checks both."
       ],
       "references": [
         "https://www.casas.org/product-overviews/curriculum-management-instruction/casas-competencies",
@@ -5781,18 +5781,18 @@
       "difficulty": "advanced",
       "prompt": "A public housing and benefits policy bulletin states: \"Households receiving SNAP or housing vouchers must report a sustained increase in gross monthly earned income within 10 calendar days of the end of the month in which the change occurred, or by the specific reporting tier printed on your approval letter.\" Why does reporting a wage raise on time protect the household?",
       "choices": [
-        "Timely reporting prevents large overpayment bills or benefit disqualification penalties later.",
-        "Reporting a raise immediately causes an automatic 100 percent loss of all household income.",
-        "Reporting changes late allows a household to keep extra benefits permanently without repayment.",
-        "Benefits agencies require reporting only when a household income decreases, never when it rises."
+        "It lets the agency update the benefit and reduces the risk of a later repayment bill.",
+        "It keeps the benefit at its previous level until the household’s next annual review.",
+        "It lets the agency use take-home pay in place of the gross pay on the wage statement.",
+        "It gives the household a longer reporting period for the next change in earnings."
       ],
       "answerIndex": 0,
-      "rationale": "Failing to report a required income change on time can trigger retroactive overpayment claims (requiring repayment of months of excess benefits) or sanctions; timely reporting adjusts benefits smoothly and keeps compliance intact.",
+      "rationale": "In this practice example, an agency using an old wage figure might pay more than the household qualifies for. Reporting a change helps it update the amount. For a real deadline, check your own notice or ask the program.",
       "choiceRationales": [
-        "Correct: Reporting within the 10-day rule keeps the account compliant and prevents unexpected retroactive overpayment repayment bills.",
-        "Incorrect: Earning higher wages increases total net household resources even if benefits gradually adjust; it never erases all income.",
-        "Incorrect: Unreported income changes are caught via state wage databases and result in mandatory repayment rather than free funds.",
-        "Incorrect: The policy bulletin explicitly requires reporting sustained increases in gross monthly earned income within 10 days."
+        "Updating the income figure helps the agency calculate payments using current information.",
+        "The sample bulletin sets a reporting deadline without promising a fixed benefit amount.",
+        "The sample asks about gross earnings, which are measured before payroll deductions.",
+        "The sample refers to the approval letter. A report does not extend the next deadline."
       ],
       "references": [
         "https://www.casas.org/product-overviews/curriculum-management-instruction/casas-competencies",

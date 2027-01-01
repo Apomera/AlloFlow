@@ -50,7 +50,7 @@ The core UI, state management, and primary interaction tools live in the single 
 Yes, that is a very large file, and it is a deliberate trade rather than neglect. See the rules below.
 
 **Rules:**
-- **Keep the Canvas entry point self-contained.** The complete contents of `AlloFlowANTI.txt` are pasted into Gemini Canvas. That host cannot import local React files. To move a feature out of the core, extract a [CDN module](#2-spoke-modules) and retain its registered loader in the single file.
+- **Keep the Canvas entry point self-contained.** Gemini Canvas cannot import local React files. Use the [verified Canvas export](./README.md#preparing-a-gemini-canvas-paste) for the published app. A local `AlloFlowANTI.txt` can require scripts that only exist on your machine. To move a feature out of the core, extract a [CDN module](#2-spoke-modules) and retain its registered loader in the single file.
 - **Navigate by symbol.** The old `// @section` markers are essentially gone (two remain) — search for the component/const name directly (e.g. `AlloFlowContent`, `GEMINI_MODELS`, `export default function WrappedApp`).
 
 **Finding code:**

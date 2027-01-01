@@ -45,7 +45,7 @@ const applyTextInput = Function(
 const accuracy = Function('return (' + extractFunction('typingPracticeAccuracy') + ')')();
 const attemptCount = Function('return (' + extractFunction('typingPracticeAttemptCount') + ')')();
 const groupMistakes = Function('return (' + extractFunction('typingPracticeGroupMistakes') + ')')();
-const keyName = Function('return (' + extractFunction('typingPracticeKeyName') + ')')();
+const keyName = Function('__alloTPT', 'return (' + extractFunction('typingPracticeKeyName') + ')')((key, fallback) => fallback);
 const mistakeReviewText = Function(
   'typingPracticeGroupMistakes',
   'typingPracticeKeyName',

@@ -11,7 +11,8 @@ describe('Typing Practice interruption recovery', () => {
     expect(source).toContain('interruptedDrill: null');
     expect(source).toContain('var saveInterruptedDrill = function(reason)');
     expect(source).toContain("upd('interruptedDrill', null);");
-    expect(source).toContain('it will not count as a completed session');
+    expect(source).toContain('You can resume in this tab. Closing it clears this draft. No session will be counted.');
+    expect(source).toContain('You can resume on this device as the same learner. No session will be counted.');
   });
 
   it('rehydrates a saved target and typed prefix for resume', () => {
@@ -25,7 +26,8 @@ describe('Typing Practice interruption recovery', () => {
     expect(source).toContain("'aria-label': __alloTPT('stem.typingpractice.a11y_resume_saved_practice', 'Resume saved practice'");
     expect(source).toContain('not counted yet');
     expect(source).toContain('Discard saved practice?');
-    expect(source).toContain("setAnnounceText('Resuming saved '");
+    expect(source).toContain('if (draft) { resumePractice(draft); return; }');
+    expect(source).toContain("if (resumeDraft) setAnnounceText(__alloTPT('stem.typingpractice.sr_saved_typing_draft_restored_continue_when_you_are'");
   });
 
   it('validates interrupted drafts in full-backup restores', () => {

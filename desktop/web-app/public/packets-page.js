@@ -18,6 +18,301 @@
     var open = at.host + at.pathname.replace(/[^/]*$/, '') + 'packets-open.html';
     Array.prototype.forEach.call(document.querySelectorAll('[data-open-address]'), function (node) { node.textContent = open; });
   }
+  // One vocabulary for Quick Find and both hubs. Only an explicit skill
+  // selects a starter. General searches keep the full catalog available.
+  function skillRoutes(query, grade) {
+    var q = String(query || '').toLowerCase().replace(/[-–—/.,?!]+/g, ' ').replace(/\s+/g, ' ').trim();
+    var routes = [];
+    function add(page, label, hash, check) {
+      var file = 'packets-' + page + '.html';
+      routes.push({ file: file, label: label, href: file + (hash ? '#' + hash : ''), check: check ? file + '#' + check : '' });
+    }
+    function reading(page, label, genre) {
+      var band = page === 'comprehension' ? { '35': 'elem', '68': 'ms', '912': 'hs' }[grade] : grade === '35' ? 'elem' : '';
+      var extra = genre ? 'genre=' + genre + '&' : band ? 'zone=' + band + '&' : '';
+      add(page, label, extra + 'mode=practice', extra + 'mode=check');
+    }
+    function visual(starter, label) {
+      add('manipulatives', label, 'starter=' + starter + '&mode=practice', 'starter=' + starter + '&mode=check');
+    }
+    if (/^(?:main idea|central idea|key details?|summary|summarize|text evidence|inference|inferencing|drawing conclusions|reading comprehension)$/.test(q)) {
+      reading('comprehension', 'Choose a reading passage');
+    } else if (/^(?:compare texts|paired texts|paired passages|compare and contrast)$/.test(q)) {
+      reading('comprehension', 'Compare two passages', 'paired_synthesis');
+    } else if (/^(?:word parts?|prefixes|prefix|suffixes|suffix|roots?|morphemes|long words|multisyllabic(?: words)?)$/.test(q)) {
+      reading('morphology', 'Practice word parts');
+      add('morphology-teach', 'Teach word parts');
+    } else if (/^(?:b and d|b d|d b|b vs d|letter reversals?|confusable letters)$/.test(q)) {
+      add('symbol-runner', 'Practice similar letters', 'practice-mode&mode=confusable_letters', 'check-mode&mode=confusable_letters');
+    } else if (/^(?:sight words?|high frequency words?)$/.test(q)) {
+      var wordList = grade === '35' ? 'sight_words_g2_3' : 'sight_words';
+      add('symbol-runner', 'Practice sight words', 'practice-mode&mode=' + wordList, 'check-mode&mode=' + wordList);
+    } else if (/^(?:read aloud|listen and read|read along)$/.test(q)) {
+      add('read-along', 'Make a read-along passage');
+    } else if (/^(?:reading level|word reading check)$/.test(q)) {
+      add('cat', 'Check word reading patterns');
+    } else if (/^(?:sentence writing|write a sentence|writing sentences)$/.test(q)) {
+      add('choice', 'Set up a writing activity', 'mode=writing');
+      add('sentence-teach', 'Teach sentence building');
+    } else if (/^(?:short (?:vowels?|[aeiou])|cvc words?|sound it out|sounding out|sh|ch|th|digraphs?|blend sounds|blending|phonics|decoding)$/.test(q)) {
+      add('make', 'Choose a phonics set', 'help=standard');
+      add('chain-teach', 'Teach sound swaps');
+      add('pathway', 'Start guided reading', 'zen=1');
+    } else if (/^(?:spelling test|spell words|dictation)$/.test(q)) {
+      add('spelling-teach', 'Lead a spelling activity');
+      add('make', 'Choose spelling words', 'help=standard');
+    } else if (q === 'dyslexia') {
+      add('sound-skills-guide', 'Explore sound and decoding skills');
+      add('make', 'Choose a phonics set', 'help=standard');
+    } else if (/^(?:compare|comparing|equivalent|add|adding|ordering) fractions?$|^fraction (?:comparison|equivalence|addition|bars)$/.test(q)) {
+      if (/equiv|bars/.test(q)) visual('frac_equiv_g4', 'Build equivalent fractions');
+      else visual('frac_compare_add_g5', 'Compare and add fractions');
+      if (!/add/.test(q)) add('fraction-teach', 'Teach fraction comparison');
+    } else if (/^(?:make (?:10|ten)|pairs to (?:10|ten)|number bonds to (?:10|ten))$/.test(q)) {
+      add('symbol-runner', 'Practice making 10', 'practice-mode&mode=math_make_10', 'check-mode&mode=math_make_10');
+      add('math-teach', 'Teach making 10', 'family=add-make-10');
+    } else if (/^(?:adding|addition|subtracting|subtraction|math facts?|times tables?|multiply|multiplying|multiplication facts?|fact fluency)$/.test(q)) {
+      add('math-practice', 'Choose a math fact set');
+      add('math-teach', 'Teach math facts');
+      add('check', 'Choose a timed math check');
+    } else if (/^(?:solve|solving|one step|two step|1 step|2 step) equations?$/.test(q)) {
+      add('math-secondary', 'Solve one- and two-step equations', 'unit=ms_alg_u5&mode=practice', 'unit=ms_alg_u5&mode=check');
+      add('balance-teach', 'Teach equations with a balance');
+    } else if (/^(?:slope|rise over run|find slope)$/.test(q)) {
+      add('math-secondary', 'Find slope on a graph', 'unit=ms_geo_u2&mode=practice', 'unit=ms_geo_u2&mode=check');
+      add('coord-teach', 'Teach on a coordinate grid');
+    } else if (/^(?:story problems?|word problems?)$/.test(q)) {
+      add('word-problem-teach', 'Teach a word problem');
+    } else if (/^(?:negative numbers?|signed numbers?|integers?|adding negatives)$/.test(q)) {
+      add('math-secondary', 'Practice signed integers', 'unit=ms_rat_u1&mode=practice', 'unit=ms_rat_u1&mode=check');
+      visual('nl_integers_fracs_g6', 'Use a number line');
+      add('number-line-teach', 'Teach integers on a number line');
+    } else if (/^(?:borrowing|regrouping|carrying|tens and ones|place value|base ten)$/.test(q)) {
+      if (q === 'borrowing') visual('b10_regroup_sub_g3', 'Regroup to subtract');
+      else if (/regroup|carrying/.test(q)) visual('b10_regroup_add_g3', 'Regroup to add');
+      else visual('b10_place_value_g2', 'Build tens and ones');
+      add('place-value-teach', 'Teach place value');
+    } else if (/^(?:telling time|tell time|read (?:a )?clock|elapsed time)$/.test(q)) {
+      visual(q === 'elapsed time' ? 'clk_elapsed_time_g3' : 'clk_tell_time_g2', q === 'elapsed time' ? 'Practice elapsed time' : 'Practice telling time');
+      add('time-teach', 'Teach with a clock');
+    }
+    return routes;
+  }
+
+  // This helper runs on the hubs only. Keep links and focus in sync with
+  // the filtered list without replacing a shareable search with a section ID.
+  function hubSearch(input, entries) {
+    var controls = input.closest('[role="search"]');
+    var jumps = document.querySelectorAll('a[href^="#sec-"], a[href="#compare"]');
+    var recommendation = document.createElement('div');
+    recommendation.className = 'packet-suggestion';
+    recommendation.hidden = true;
+    var row = input.parentNode;
+    row.after(recommendation);
+    var actions = row.querySelectorAll('button');
+    var actionRow = document.createElement('div');
+    actionRow.className = 'packet-filter-actions';
+    Array.prototype.forEach.call(actions, function (action) { actionRow.appendChild(action); });
+    recommendation.after(actionRow);
+    var narrow = window.matchMedia && window.matchMedia('(max-width: 640px)');
+    var filter = controls.querySelector('[data-skill-filter]');
+    if (filter && narrow && narrow.matches) filter.open = false;
+    entries.forEach(function (entry) {
+      var primary = entry.el.querySelector('h3 a[href], a[href]');
+      if (primary) {
+        entry.address = primary.getAttribute('href');
+        entry.file = entry.address.split(/[?#]/)[0];
+      }
+    });
+    Array.prototype.forEach.call(jumps, function (a) {
+      a.addEventListener('click', function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+        var target = document.getElementById(a.hash.slice(1));
+        if (!target || target.hidden) return;
+        e.preventDefault();
+        if (target.tagName === 'DETAILS') target.open = true;
+        var title = target.querySelector('summary, h2, h3') || target;
+        if (title.tagName !== 'SUMMARY') title.tabIndex = -1;
+        title.focus({ preventScroll: true });
+        if (target.scrollIntoView) target.scrollIntoView({ block: 'start' });
+      });
+    });
+    function link(label, address, primary) {
+      var a = document.createElement('a');
+      a.className = 'btn btn-small' + (primary ? ' btn-primary' : '');
+      a.textContent = label;
+      a.href = address;
+      recommendation.appendChild(a);
+    }
+    return function (state, tokens) {
+      var routes = skillRoutes(state.q, state.grade);
+      var best;
+      entries.forEach(function (entry) {
+        var route = routes.find(function (r) {
+          if (r.file !== entry.file) return false;
+          if (r.file === 'packets-make.html' || r.file === 'packets-choice.html') return r.href === entry.address;
+          if (r.file === 'packets-symbol-runner.html') return /math_make_10/.test(r.href) === (input.id === 'mh-search');
+          return true;
+        });
+        var matches = route || tokens.every(function (t) {
+          if (t.length <= 2 && routes.length) return entry.haystack.split(/[^a-z0-9]+/).indexOf(t) >= 0;
+          return entry.haystack.indexOf(t) >= 0;
+        });
+        entry.found = !!matches;
+        if (!route || (state.role !== 'all' && entry.roles.indexOf(state.role) < 0) ||
+            (state.grade !== 'all' && entry.grades.indexOf(state.grade) < 0)) return;
+        if (!best || routes.indexOf(route) < routes.indexOf(best)) best = route;
+      });
+      recommendation.textContent = '';
+      recommendation.hidden = !best;
+      actionRow.hidden = !(tokens.length || state.role !== 'all' || state.grade !== 'all');
+      if (best) {
+        link(best.label, best.href, true);
+        if (best.check && state.role !== 'student') link('Make a check', best.check, false);
+      }
+      if (filter) {
+        var active = Array.prototype.map.call(filter.querySelectorAll('button[aria-pressed="true"]'), function (btn) {
+          return btn.textContent.trim();
+        });
+        filter.querySelector('summary').textContent = (state.role === 'all' && state.grade === 'all') ? 'Filter by goal or grade' : active.join(' · ');
+      }
+      return function () {
+        Array.prototype.forEach.call(jumps, function (a) {
+          var target = document.getElementById(a.hash.slice(1));
+          a.hidden = !target || target.hidden;
+        });
+      };
+    };
+  }
+  if (document.getElementById('lh-search') || document.getElementById('mh-search')) window.AlloPacketHubSearch = hubSearch;
+
+  // Keep the chosen work, the actual mode controls and the next step together.
+  // Each maker still owns selection, drafts, filtering, validation and export.
+  function mountPicker(host, choice) {
+    var library = host.closest('.block');
+    var step = document.getElementById('step-1');
+    var mode = step && step.querySelector('input[name="mode"]');
+    var fieldset = mode && mode.closest('fieldset');
+    var next = document.getElementById('next-1');
+    if (!library || !fieldset || !next) return;
+    function node(tag, css, text) {
+      var el = document.createElement(tag);
+      if (css) el.className = css;
+      if (text) el.textContent = text;
+      return el;
+    }
+    var summary = node('div', 'packet-pick');
+    var heading = node('h3', 'packet-pick-title');
+    heading.tabIndex = -1;
+    var note = node('p', 'packet-pick-note');
+    var fold = node('details', 'packet-pick-library');
+    var browse = node('summary');
+    var editor = document.getElementById(choice.editor);
+    var actions = next.parentNode;
+    actions.classList.add('packet-pick-actions');
+    next.textContent = choice.next;
+    library.before(summary);
+    summary.appendChild(heading);
+    summary.appendChild(note);
+    summary.appendChild(fold);
+    fold.appendChild(browse);
+    fold.appendChild(library);
+    if (editor && editor.tagName === 'DETAILS') {
+      summary.appendChild(editor);
+    } else if (editor) {
+      var alternate = node('details', 'packet-pick-library');
+      alternate.appendChild(node('summary', '', choice.edit));
+      alternate.appendChild(editor.closest('.block') || editor);
+      summary.appendChild(alternate);
+    }
+    summary.appendChild(fieldset);
+    if (choice.editor === 'f-passage') {
+      var mazeOptions = node('details', 'packet-pick-library');
+      mazeOptions.appendChild(node('summary', '', 'Timer, warm-up and reading support'));
+      ['practice-opts', 'check-opts'].forEach(function (id) {
+        var opts = document.getElementById(id);
+        if (opts) mazeOptions.appendChild(opts);
+      });
+      summary.appendChild(mazeOptions);
+    }
+    summary.appendChild(actions);
+    step.addEventListener('click', function (e) {
+      var problem = document.getElementById('step-1-problem');
+      if (e.target !== next || !problem || !problem.textContent.trim()) return;
+      if (mazeOptions) mazeOptions.open = true;
+      if (alternate && choice.editor === 'f-passage') alternate.open = true;
+      if (editor && editor.tagName === 'DETAILS') editor.open = true;
+    });
+    // Maze has its own full-text search across all bands.
+    var search;
+    if (!document.getElementById('mz-passage-filter-count')) {
+      var label = node('label', 'packet-pick-search', 'Find ' + choice.plural);
+      search = node('input');
+      search.type = 'search';
+      search.autocomplete = 'off';
+      search.placeholder = choice.example;
+      search.setAttribute('aria-controls', host.id);
+      label.appendChild(search);
+      host.before(label);
+      search.addEventListener('input', function () { display(false); });
+    }
+    var count = node('p', 'packet-pick-count');
+    count.setAttribute('role', 'status');
+    host.before(count);
+    var more = node('button', 'btn packet-pick-more');
+    more.type = 'button';
+    host.after(more);
+    var rows = [], selecting = false;
+    host.addEventListener('click', function (event) {
+      selecting = !!event.target.closest('button[aria-pressed]');
+    }, true);
+    var limit = 6;
+    function display(all) {
+      var words = (search ? search.value : '').toLowerCase().trim().split(/\s+/);
+      var matches = rows.filter(function (row) {
+        return words.every(function (word) { return row.text.indexOf(word) >= 0; });
+      });
+      rows.forEach(function (row) { row.card.hidden = true; });
+      var visible = all ? matches : matches.slice(0, limit);
+      visible.forEach(function (row) { row.card.hidden = false; });
+      more.hidden = all || matches.length <= limit;
+      more.textContent = 'Show all ' + matches.length + ' ' + choice.plural;
+      count.textContent = !matches.length ? 'No matches. Clear your search or change a filter.' :
+        (visible.length === matches.length ? matches.length + ' available' : 'Showing ' + visible.length + ' of ' + matches.length);
+      if (all && matches[limit]) matches[limit].card.focus();
+    }
+    more.addEventListener('click', function () { display(true); });
+    return function update(current) {
+      rows = Array.prototype.map.call(host.querySelectorAll('button[aria-pressed]'), function (card) {
+        var text = Array.prototype.map.call(card.querySelectorAll('span'), function (part) { return part.textContent; });
+        return { card: card, text: text.join(' ').toLowerCase() };
+      });
+      heading.textContent = current.title || 'Choose a ' + current.singular;
+      note.textContent = current.note || '';
+      note.hidden = !current.note;
+      if (mazeOptions) mazeOptions.querySelector('summary').textContent = current.options;
+      browse.textContent = (current.title ? 'Change ' : 'Browse ') + (current.title ? current.singular : current.plural);
+      if (!current.title) fold.open = true;
+      display(false);
+      if (selecting) {
+        // The maker recreated the button. Put keyboard and screen reader
+        // users at the new selection instead of dropping them onto the body.
+        selecting = false;
+        fold.open = false;
+        if (editor && editor.tagName === 'DETAILS') editor.open = false;
+        heading.focus({ preventScroll: true });
+        if (summary.scrollIntoView) summary.scrollIntoView({ block: 'start' });
+      }
+    };
+  }
+  if (document.getElementById('next-1')) {
+    var activePicker;
+    window.AlloPacketPicker = function (host, choice) {
+      if (!activePicker) activePicker = mountPicker(host, choice);
+      if (activePicker) activePicker(choice);
+    };
+  }
+
   // One set of routes for the home questions and the links back from makers.
   function guideSteps() {
     // Give subject choices the same order under every goal. Where there is
@@ -53,7 +348,7 @@
         ['Guided Math Pathway (K–12 visual CRA, Steps 1–20 · visual models & spiral review)', 'packets-math-pathway.html'],
         ['Practice math facts', 'packets-math-practice.html'],
         ['Story Trail · Make 10 in an illustrated adventure', 'packets-story-trail.html#subject=math'],
-        ['Build with visual math manipulatives', 'packets-manipulatives.html'],
+        ['Build with visual math manipulatives', 'packets-manipulatives.html#practice-mode'],
         ['Find the number that makes 10', 'packets-symbol-runner.html#mode=math_make_10'],
         ['Explore STEM math quick checks', 'packets-stem-lab.html'],
         ['Explore the STEM labs', 'packets-stem-suite.html'],
@@ -61,16 +356,16 @@
       ], shortcut: ['Grades 6–12 math and life skills', '#math-practice-more'] },
       'math-practice-more': { parent: 'math-practice', title: 'Grades 6–12 math and life skills', choices: [
         ['Find a starting point with the Math Practice-Track Check', 'packets-math-placement.html'],
-        ['Make secondary math practice', 'packets-math-secondary.html'],
+        ['Make secondary math practice', 'packets-math-secondary.html#practice-mode'],
         ['Practice money, schedules and life skills', 'packets-life-skills.html'],
         ['Open Math Hub & Tool Chooser', 'packets-math.html']
       ] },
       'math-checks': { parent: 'progress', title: 'Which math check do you need?', choices: [
         ['Timed Math Check (K–5 · Quantity, Missing Number & Fluency)', 'packets-check.html'],
         ['Math Practice-Track Check (Grades 6–12 · 3 Strands)', 'packets-math-placement.html'],
-        ['Secondary Math Unit Checks (Grades 6–12 · Form A/B)', 'packets-math-secondary.html'],
-        ['Visual Math Manipulative Checks (K–8 · 6 models)', 'packets-manipulatives.html'],
-        ['1-Minute Quick Naming Math Check (0–9, Make 10, Squares, Dots)', 'packets-symbol-runner.html#check-mode']
+        ['Secondary Math Unit Checks (Grades 6–12 · Form A/B)', 'packets-math-secondary.html#check-mode'],
+        ['Visual Math Manipulative Checks (K–8 · 6 models)', 'packets-manipulatives.html#check-mode'],
+        ['1-Minute Quick Naming Math Check (Make 10, 0–9, Squares, Dots)', 'packets-symbol-runner.html#check-mode&mode=math_make_10']
       ], shortcut: ['Compare all math tools in the Math Hub', 'packets-math.html'] },
       'math-together': { parent: 'teach', title: 'What math skill are you teaching?', choices: [
         ['Teach a math fact step by step (on screen)', 'packets-math-teach.html'],
@@ -109,9 +404,9 @@
         ['Compare all literacy tools in the Literacy Hub', 'packets-literacy.html']
       ], shortcut: ['Middle & High School reading checks, Grades 6–12 (Morphology, Comprehension, Grammar, Placement)', '#reading-checks-hs'] },
       'reading-checks-hs': { parent: 'reading-checks', title: 'Which Middle or High School reading check?', choices: [
-        ['Multisyllabic words & morphology', 'packets-morphology.html'],
-        ['Guided reading comprehension', 'packets-comprehension.html'],
-        ['Grammar & academic syntax', 'packets-grammar.html'],
+        ['Multisyllabic words & morphology', 'packets-morphology.html#check-mode'],
+        ['Guided reading comprehension', 'packets-comprehension.html#check-mode'],
+        ['Grammar & academic syntax', 'packets-grammar.html#check-mode'],
         ['3-Strand Reading Placement Check (Grades 6–12)', 'packets-packs.html#path=path_912_reading']
       ], shortcut: ['Compare all literacy tools in the Literacy Hub', 'packets-literacy.html'] },
       'reading-together': { parent: 'teach', title: 'What would help your class?', choices: [
@@ -383,7 +678,6 @@
       label: 'Packs & playlists',
       links: [
         ['packets-class.html', 'Make for my class'],
-        ['packets-desk-cards.html', 'Multi-Tool QR Desk Cards'],
         ['packets-lesson-block.html', 'Small-Group Lesson Block'],
         ['packets-projector.html', 'Classroom Projector'],
         ['packets-desk-cards.html', 'Multi-Tool QR Desk Cards'],
@@ -414,19 +708,26 @@
         ['packets-qr.html', 'Collect results by QR code'],
       ],
     },
-    {
-      label: 'Zero-AI District & Pilot Suite',
-      links: [
-        ['packets-typing.html', 'Accessible Typing Practice (K–12)'],
-        ['packets-stem-suite.html', '10-Lab NGSS STEM Hub (Grades 6–12)'],
-        ['packets-projector.html', 'Classroom Projector Launch Wall'],
-        ['packets-desk-cards.html', 'Multi-Tool QR Desk Cards'],
-        ['packets-pilot-kit.html', '6-Week District Pilot-in-a-Box'],
-        ['packets-vpat.html', 'WCAG 2.1 AA VPAT & IT Brief'],
-      ],
-    },
   ];
+
+  // Keep the pilot names searchable without listing a destination twice
+  // or assigning more than one "current page" in the tools menu.
+  var pilotTerms = {
+    label: 'Zero-AI District & Pilot Suite',
+    links: {
+      'packets-typing.html': 'Accessible Typing Practice (K–12)',
+      'packets-stem-suite.html': '10-Lab NGSS STEM Hub (Grades 6–12)',
+      'packets-projector.html': 'Classroom Projector Launch Wall',
+      'packets-desk-cards.html': 'Multi-Tool QR Desk Cards',
+      'packets-pilot-kit.html': '6-Week District Pilot-in-a-Box',
+      'packets-vpat.html': 'WCAG 2.1 AA VPAT & IT Brief',
+    },
+  };
   var currentFile = String((at && at.pathname) || '').split('/').pop().toLowerCase();
+  // A Packets site can serve its front door as / or /index.html.
+  if ((!currentFile || currentFile === 'index.html') && document.querySelector('main .hero [data-udl-comfort-host]')) currentFile = 'packets.html';
+  if (currentFile === 'literacy' && document.querySelector('main .lh-hero')) currentFile = 'packets-literacy.html';
+  var studyHref = 'pae-study.html';
   // The standalone site serves /packets and its tools with or without .html.
   if (/^packets(?:-[a-z0-9-]+)?$/.test(currentFile)) currentFile += '.html';
   function showGuideTrail(id) {
@@ -622,6 +923,8 @@
     }
     var quickNaming = sheet.querySelector('#open-symbol-runner');
     if (quickNaming) extras.appendChild(quickNaming);
+    var typingPractice = sheet.querySelector('#open-typing-practice');
+    if (typingPractice) extras.appendChild(typingPractice);
     more.appendChild(extras);
     row.appendChild(more);
     // 2026-12-15: on a phone the Save row sits below these options. Repeat Save under "The file is ready".
@@ -1263,6 +1566,7 @@
       };
       var trailNames = {dino:'Dinosaurs',forest:'Rainforest'};
       var fileTerms = {
+        'pae-study.html': 'adult education learning lab waitlist waiting list esol english hiset diploma citizenship jobs work digital skills',
         'packets-literacy.html': 'literacy hub reading hub chooser compare all literacy reading tools K-12 adult phonics decoding fluency orf nwf lnf ran sound skills word reading cat maze vocabulary comprehension morphology grammar syntax writing spelling read-along story trail',
         'packets-literacy-cbm.html': 'reading fluency checks 1-minute cbm orf oral reading fluency nwf nonsense word fluency lnf letter naming ran rapid automatized naming',
         'packets-math.html': 'math hub chooser compare all math tools K-12 AP fractions equations place value clocks area model slope geometry statistics calculus make 10 subitizing money',
@@ -1299,12 +1603,14 @@
         var key = href.toLowerCase();
         if (seenHref[key]) return;
         seenHref[key] = true;
-        catalog.push({ href: href, title: title, group: group, haystack: (title + ' ' + group + ' ' + href + ' ' + (fileTerms[key] || '')).toLowerCase() });
+        var alias = pilotTerms.links[key] ? pilotTerms.label + ' ' + pilotTerms.links[key] : '';
+        catalog.push({ href: href, title: title, group: group, haystack: (title + ' ' + group + ' ' + href + ' ' + (fileTerms[key] || '') + ' ' + alias).toLowerCase() });
       }
       pushCatalog('packets-literacy.html', 'Literacy Hub & Tool Chooser', 'Reading & sounds');
       pushCatalog('packets-math.html', 'Math Hub & Tool Chooser', 'Math & STEM');
       pushCatalog('packets-choice.html#mode=writing', 'Structured Writing Studio', 'Vocabulary & writing');
       pushCatalog('packets-typing.html', 'Typing Practice', 'Vocabulary & writing');
+      pushCatalog('pae-study.html', 'Adult Study · Start learning while you wait', 'Adult education');
       pushCatalog('packets-math-pathway.html', 'Guided Math Pathway (Steps 1\u201320)', 'Math & STEM');
       TOP_MENU_GROUPS.forEach(function (g) {
         g.links.forEach(function (pair) { pushCatalog(pair[0], pair[1], g.label); });
@@ -1357,10 +1663,20 @@
             return !/^(a|an|the|and|or|to|at|in|into|on|with|for|of|under|out|about|i|we|my|me|please|can|want|would|like|love|let|lets|go|going|take|visit|visiting|do|try|explore|exploring|play|game|practice)$/.test(t);
           });
         }
-        var hits = catalog.filter(function (item) {
+        var skills = skillRoutes(q);
+        var suggested = [];
+        skills.forEach(function (route) {
+          var tool = catalog.find(function (item) { return item.href.split(/[?#]/)[0] === route.file; });
+          if (tool) suggested.push({ href: route.href, title: route.label, group: tool.group });
+        });
+        var hits = suggested.concat(catalog.filter(function (item) {
+          if (skills.some(function (route) { return route.file === item.href.split(/[?#]/)[0]; })) return false;
           var words = item.href === 'packets-story-trail.html' ? storyTokens : tokens;
-          return words.length > 0 && words.every(function (tk) { return item.haystack.indexOf(tk) >= 0; });
-        }).slice(0, 10);
+          return words.length > 0 && words.every(function (tk) {
+            if (tk.length <= 2 && skills.length) return item.haystack.split(/[^a-z0-9]+/).indexOf(tk) >= 0;
+            return item.haystack.indexOf(tk) >= 0;
+          });
+        })).slice(0, 10);
         if (!hits.length) {
           qfList.hidden = true;
           qfStatus.hidden = false;
@@ -1372,6 +1688,10 @@
           var a = document.createElement('a');
           a.className = 'home-quick-find-link';
           a.href = item.href;
+          if (item.href === 'pae-study.html') {
+            a.setAttribute('data-study-comfort', '1');
+            a.setAttribute('href', studyHref);
+          }
           var t = document.createElement('strong');
           t.textContent = item.title;
           var resultGroup = item.group;
@@ -1752,7 +2072,28 @@
       });
     }
 
+    // The adult entry is standalone. Pass only its three supported comfort
+    // flags, leaving assignment links and the learner's language choice alone.
+    function syncStudyLinks() {
+      if (currentFile !== 'packets.html' && currentFile !== 'packets-literacy.html' && currentFile) return;
+      var flags = [];
+      if (prefs.srQuiet) flags.push('quiet=1');
+      if (prefs.large) flags.push('large=1');
+      if (prefs.hc) flags.push('theme=contrast');
+      var next = 'pae-study.html' + (flags.length ? '?' + flags.join('&') : '');
+      if (next === studyHref) return;
+      var links = document.querySelectorAll('a[href="pae-study.html"], a[data-study-comfort]');
+      Array.prototype.forEach.call(links, function (a) {
+        var href = a.getAttribute('href');
+        if (href !== 'pae-study.html' && href !== studyHref) return;
+        a.setAttribute('data-study-comfort', '1');
+        a.setAttribute('href', next);
+      });
+      studyHref = next;
+    }
+
     function applyPrefs() {
+      syncStudyLinks();
       if (rootEl) {
         if (prefs.large) rootEl.setAttribute('data-udl-large', '1'); else rootEl.removeAttribute('data-udl-large');
         if (prefs.spacing) rootEl.setAttribute('data-udl-spacing', '1'); else rootEl.removeAttribute('data-udl-spacing');
@@ -2050,9 +2391,11 @@
     var rulerOn = false;
     var rulerSize = '3';
     var rulerBand = 4;
+    var rulerPercent = 38;
     var activeFont = 'default';
     var activeTheme = 'default';
     var displayMenu = null;
+    var panel = null;
     var focusBtn = null;
     var rulerBtn = null;
     var rulerSizeBtns = [];
@@ -2109,18 +2452,25 @@
       if (!opts || opts.persist !== false) saveDisplayPrefs();
     }
 
-    function setRulerBand(band) {
-      var next = Math.max(0, Math.min(12, Math.round(Number(band))));
-      if (!isFinite(next)) next = 4;
-      rulerBand = next;
-      document.documentElement.setAttribute('data-packets-ruler-band', String(rulerBand));
+    // Keep the public 0–12 band for callers but position the visible
+    // guide precisely enough for one line, including the viewport edges.
+    function placeRuler(pct) {
+      rulerPercent = Math.max(0, Math.min(99, Math.round(pct)));
+      var pos = ('0' + rulerPercent).slice(-2);
+      if (rulerTop && rulerTop.getAttribute('data-at') !== pos) {
+        rulerTop.setAttribute('data-at', pos);
+        rulerBottom.setAttribute('data-at', pos);
+      }
+      var band = Math.max(0, Math.min(12, Math.round((rulerPercent - 14) / 6)));
+      if (rulerBand !== band || !document.documentElement.hasAttribute('data-packets-ruler-band')) {
+        rulerBand = band;
+        document.documentElement.setAttribute('data-packets-ruler-band', String(band));
+      }
     }
 
     function updateRulerY(y) {
-      if (!rulerOn) return;
-      var vh = (window.innerHeight || 768);
-      var pct = Math.max(14, Math.min(86, Math.round(((Number(y) || (vh * 0.38)) / vh) * 100)));
-      setRulerBand(Math.round((pct - 14) / 6));
+      if (!rulerOn || !isFinite(y)) return;
+      placeRuler((y / (window.innerHeight || 768)) * 100);
     }
 
     function syncRulerSizeUI() {
@@ -2157,7 +2507,7 @@
         if (rulerTop) rulerTop.hidden = false;
         if (rulerBottom) rulerBottom.hidden = false;
         document.documentElement.setAttribute('data-packets-ruler-size', rulerSize);
-        setRulerBand(rulerBand);
+        placeRuler(rulerPercent);
       } else {
         if (rulerTop) rulerTop.hidden = true;
         if (rulerBottom) rulerBottom.hidden = true;
@@ -2202,54 +2552,60 @@
       var rect = e.target.getBoundingClientRect();
       if (rect && rect.height > 0) updateRulerY(rect.top + rect.height / 2);
     });
+    function showDisplay(open) {
+      var returnFocus = !open && panel.contains(document.activeElement);
+      displayMenu.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+      if (returnFocus) displayMenu.focus();
+    }
+
     document.addEventListener('keydown', function (e) {
-      if (!e || e.isComposing || e.keyCode === 229) return;
+      if (!e || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
       if (rulerOn && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
         if (typeof e.preventDefault === 'function') e.preventDefault();
-        setRulerBand(rulerBand + (e.key === 'ArrowUp' ? -1 : 1));
+        var line = parseFloat(window.getComputedStyle(document.body).lineHeight) || 27;
+        var step = Math.max(1, Math.round(100 * line / (window.innerHeight || 768)));
+        placeRuler(rulerPercent + (e.key === 'ArrowUp' ? -step : step));
         return;
       }
       if (e.key === 'Escape' || e.key === 'Esc') {
-        if (displayMenu && displayMenu.open) {
-          var sum = displayMenu.querySelector('summary');
-          var inside = displayMenu.contains(document.activeElement);
-          displayMenu.open = false;
-          if (inside && sum && typeof sum.focus === 'function') sum.focus();
-          if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (displayMenu && !panel.hidden && (panel.contains(e.target) || displayMenu === e.target || panel.contains(document.activeElement))) {
+          showDisplay(false);
+          e.preventDefault();
           return;
         }
         if (rulerOn) setReadingRuler(false);
-      }
-    });
-    document.addEventListener('click', function (e) {
-      if (displayMenu && displayMenu.open && e && !displayMenu.contains(e.target)) {
-        displayMenu.open = false;
       }
     });
 
     // Mount compact Display & Focus control in .top-row on standard Packets pages (skip Typing which has its own bar and Open sandbox).
     var topRow = document.querySelector('header.top .top-row');
     if (topRow && pageName !== 'packets-typing.html' && pageName !== 'packets-open.html' && !document.getElementById('packets-display-menu')) {
-      displayMenu = document.createElement('details');
+      displayMenu = document.createElement('button');
+      displayMenu.type = 'button';
       displayMenu.id = 'packets-display-menu';
       displayMenu.className = 'packets-display-menu no-print';
-      var summary = document.createElement('summary');
-      summary.textContent = 'Display & focus';
-      var panel = document.createElement('div');
-      panel.className = 'packets-display-panel';
+      displayMenu.textContent = 'Display & focus';
+      displayMenu.setAttribute('aria-expanded', 'false');
+      panel = document.createElement('div');
+      panel.id = 'packets-display-panel';
+      panel.className = 'packets-display-panel no-print';
       panel.setAttribute('role', 'region');
       panel.setAttribute('aria-label', 'Display and focus supports');
-
-      var heading = document.createElement('p');
-      heading.className = 'packets-display-panel-title';
-      heading.textContent = 'Reading & focus supports';
+      panel.hidden = true;
+      displayMenu.setAttribute('aria-controls', panel.id);
+      displayMenu.addEventListener('click', function () { showDisplay(panel.hidden); });
+      var quick = document.createElement('div');
+      quick.className = 'packets-display-buttons';
+      var choices = document.createElement('div');
+      choices.className = 'packets-display-selects';
 
       focusBtn = document.createElement('button');
       focusBtn.type = 'button';
       focusBtn.id = 'packets-focus-toggle';
       focusBtn.className = 'packets-display-btn';
       focusBtn.setAttribute('aria-pressed', 'false');
-      focusBtn.textContent = 'Focus view (hide extra chrome)';
+      focusBtn.textContent = 'Focus view (hide extra menus)';
       focusBtn.addEventListener('click', function () { setFocusView(!focusOn); });
 
       rulerBtn = document.createElement('button');
@@ -2287,7 +2643,7 @@
       });
       var rulerHint = document.createElement('p');
       rulerHint.className = 'packets-display-hint';
-      rulerHint.textContent = 'Move ruler with pointer, touch drag, or Alt+Up/Down. Esc turns off.';
+      rulerHint.textContent = 'Move by touch, mouse or Alt + ↑ or ↓. Esc closes the menu, then the ruler.';
       rulerSizeWrap.append(rulerSizeLabel, rulerSizeGroup, rulerHint);
 
       var fontLabel = document.createElement('label');
@@ -2298,10 +2654,10 @@
       fontSel = document.createElement('select');
       fontSel.id = 'packets-font-select';
       fontSel.className = 'packets-display-select';
-      var fontOptions = [['default', 'Default system font'], ['spaced', 'Spaced reading text (WCAG 1.4.12)']];
+      var fontOptions = [['default', 'Default system font'], ['spaced', 'Wider spacing']];
       if (supportsLocalFonts) {
-        fontOptions.push(['lexend', 'Lexend (local dyslexia-friendly)']);
-        fontOptions.push(['atkinson', 'Atkinson Hyperlegible (local low-vision)']);
+        fontOptions.push(['lexend', 'Lexend']);
+        fontOptions.push(['atkinson', 'Atkinson Hyperlegible']);
       }
       fontOptions.forEach(function (pair) {
         var opt = document.createElement('option');
@@ -2326,7 +2682,7 @@
         ['sepia', 'Sepia paper'],
         ['dim', 'Dim gray (soft contrast)'],
         ['dark', 'Dark mode'],
-        ['contrast', 'High contrast (black / yellow)'],
+        ['contrast', 'High contrast'],
       ].forEach(function (pair) {
         var opt = document.createElement('option');
         opt.value = pair[0];
@@ -2336,8 +2692,14 @@
       themeSel.addEventListener('change', function () { setReadingTheme(themeSel.value); });
       themeLabel.appendChild(themeSel);
 
-      panel.append(heading, focusBtn, rulerBtn, rulerSizeWrap, fontLabel, themeLabel);
-      displayMenu.append(summary, panel);
+      var done = document.createElement('button');
+      done.type = 'button';
+      done.className = 'packets-display-done';
+      done.textContent = 'Done';
+      done.addEventListener('click', function () { showDisplay(false); });
+      quick.append(focusBtn, rulerBtn);
+      choices.append(fontLabel, themeLabel);
+      panel.append(quick, rulerSizeWrap, choices, done);
 
       exitFocusBtn = document.createElement('button');
       exitFocusBtn.type = 'button';
@@ -2345,9 +2707,12 @@
       exitFocusBtn.className = 'packets-focus-exit no-print';
       exitFocusBtn.hidden = true;
       exitFocusBtn.textContent = 'Exit focus view';
-      exitFocusBtn.addEventListener('click', function () { setFocusView(false); });
+      exitFocusBtn.addEventListener('click', function () {
+        setFocusView(false);
+        displayMenu.focus();
+      });
 
-      topRow.append(displayMenu, exitFocusBtn);
+      topRow.append(exitFocusBtn, displayMenu, panel);
     }
 
     // Restore tab-scoped preferences from sessionStorage without writing when empty.
@@ -2356,8 +2721,9 @@
       if (savedPrefs.theme) setReadingTheme(savedPrefs.theme, { persist: false });
       if (savedPrefs.font) setReadingFont(savedPrefs.font, { persist: false });
       if (savedPrefs.rulerSize) setRulerSize(savedPrefs.rulerSize, { persist: false });
-      if (savedPrefs.ruler) setReadingRuler(true, { persist: false });
-      if (savedPrefs.focus) setFocusView(true, { persist: false });
+      // Do not carry a shade or a hidden header into an activity with no way to switch it off.
+      if (savedPrefs.ruler && displayMenu) setReadingRuler(true, { persist: false });
+      if (savedPrefs.focus && displayMenu) setFocusView(true, { persist: false });
     }
 
     // Apply URL hash parameters (#zen=1, #ruler=1, #rulerSize=1|3|5, #font=lexend|atkinson|spaced, #theme=warm|sepia|dim|dark|contrast) non-destructively.

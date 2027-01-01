@@ -9,7 +9,7 @@ const script = readFileSync(resolve(root, 'pae-offline-sw.js'), 'utf8');
 
 // Real generated worker and actual release bytes. The harness substitutes only
 // the CacheStorage and event plumbing missing from jsdom.
-export function paeWorker({ online = true, stores = new Map(), source = script, alter, clients = [] } = {}) {
+export function paeWorker({ online = true, stores = new Map(), source = script, alter, clients = [], onReply } = {}) {
   const listeners = {}, requests = [];
   const urlOf = req => new URL(typeof req === 'string' ? req : req.url, origin).href;
   const caches = {
@@ -57,7 +57,10 @@ export function paeWorker({ online = true, stores = new Map(), source = script, 
       let work;
       const replies = [];
       listeners.message({
-        origin: from, source: { id, url: new URL(path, from).href, postMessage: msg => replies.push(msg) },
+        origin: from, source: { id, url: new URL(path, from).href, postMessage(msg) {
+          replies.push(msg);
+          onReply?.(msg);
+        } },
         data, waitUntil(promise) { work = promise; }
       });
       await work;

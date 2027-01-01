@@ -729,7 +729,13 @@
             ],
             "correctAnswer": "Keeping what worked and fixing the one part that did not",
             "conceptLabel": "revise the part that broke",
-            "studyKey": "question-dc74a9e75b"
+            "studyKey": "question-dc74a9e75b",
+            "optionFeedback": [
+              "Some parts may already help you. What would you lose by replacing the whole routine?",
+              "The check is about how the system fits your week. What could you change without labeling yourself?",
+              "A check lets you keep useful routines and adjust one trouble spot. Then you can see whether the change helps.",
+              "If a routine stopped working, what could you learn from noticing it? Think beyond showing success."
+            ]
           },
           {
             "type": "mcq",
@@ -742,7 +748,13 @@
             ],
             "correctAnswer": "Students who check their system and fix it",
             "conceptLabel": "the ones who check",
-            "studyKey": "question-49e4d769b7"
+            "studyKey": "question-49e4d769b7",
+            "optionFeedback": [
+              "Schedules and needs change during a term. Checking and adjusting a routine helps it keep working.",
+              "Even a strong plan can run into a schedule change. What helps a student respond?",
+              "Family help can be useful. Which habit can someone use to find and adjust a problem in any routine?",
+              "Working later may finish today's task. What could help someone spot a problem before it repeats?"
+            ]
           },
           {
             "type": "mcq",
@@ -755,7 +767,13 @@
             ],
             "correctAnswer": "The 8 pm check collided with the puppy's walk",
             "conceptLabel": "it broke for a reason",
-            "studyKey": "question-414429cd5b"
+            "studyKey": "question-414429cd5b",
+            "optionFeedback": [
+              "Look for something new in Marcus's evening. Did he choose to drop the check or did his schedule change?",
+              "Find the part of the story about the new routine at home. Is there evidence that the app broke?",
+              "Look back to week four. What was Marcus doing successfully before the change?",
+              "The puppy needed a walk at the same time as the check. The timing of the routine no longer fit."
+            ]
           },
           {
             "type": "mcq",
@@ -768,7 +786,13 @@
             ],
             "correctAnswer": "Use it alongside observations, context and support needs",
             "conceptLabel": "count beats feeling",
-            "studyKey": "question-41d6e456c9"
+            "studyKey": "question-41d6e456c9",
+            "optionFeedback": [
+              "The same count could come from very different weeks. What else would help you understand the reason?",
+              "A count shows how often something happened. Notes on what was happening and what help was available give the count meaning.",
+              "A feeling can matter. What could a simple count add if you want to compare two weeks?",
+              "A useful review can stay private. Would another person's count explain what got in the way of your routine?"
+            ]
           },
           {
             "type": "mcq",
@@ -781,7 +805,13 @@
             ],
             "correctAnswer": "Check if the goal, support and timeline still fit",
             "conceptLabel": "goal or wish",
-            "studyKey": "question-6e958dee5f"
+            "studyKey": "question-6e958dee5f",
+            "optionFeedback": [
+              "Think about what might have changed since the term began. Does the original plan still meet today's needs?",
+              "Reviewing the goal, available help and time left lets you decide what to keep and what to adjust.",
+              "Before replacing the goal, what could you learn from the progress you have already made?",
+              "If a support is missing, when could you adjust it so it helps during this term?"
+            ]
           },
           {
             "type": "shortAnswer",

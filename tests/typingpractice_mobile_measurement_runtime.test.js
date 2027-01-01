@@ -38,7 +38,8 @@ function between(startMarker, endMarker) {
 }
 
 const classifyInputType = Function(
-  'return (' + extractFunction('typingPracticeInputKindFromType') + ')'
+  extractFunction('typingPracticeNormalizeText') + '\n' +
+  extractFunction('typingPracticeGraphemes') + '\nreturn (' + extractFunction('typingPracticeInputKindFromType') + ')'
 )();
 const inputContext = Function(
   'return (' + extractFunction('typingPracticeInputContext') + ')'
@@ -57,6 +58,20 @@ describe('Typing Practice mobile measurement and runtime integrity', () => {
     expect(classifyInputType('')).toBe(null);
   });
 
+  it('preserves one grapheme and distinguishes ambiguous batches from explicit input events', () => {
+    expect(classifyInputType('insertText', 'e\u0301')).toBe('text-input');
+    expect(classifyInputType('insertText', '🧑‍💻')).toBe('text-input');
+    expect(classifyInputType('insertReplacementText', 'word')).toBe('batch');
+    expect(classifyInputType('insertText', 'two', 'paste')).toBe('paste');
+    expect(classifyInputType('insertText', '日本語', 'ime')).toBe('ime');
+    expect(classifyInputType('insertFromSpeech', 'ab', 'ime')).toBe('dictation');
+    const context = inputContext({ batch: 1 }, { batch: 4 });
+    expect(context.measurementComparable).toBe(false);
+    expect(context.measurementExclusionReasons).toEqual(['batch']);
+    expect(context.inputGraphemeCounts.batch).toBe(4);
+    expect(context.measurementNote).not.toMatch(/paste|dictation|speech/i);
+  });
+
   it('keeps event and grapheme counts distinct for a batched dictation event', () => {
     const context = inputContext(
       { keyboard: 2, dictation: 1 },
@@ -68,7 +83,7 @@ describe('Typing Practice mobile measurement and runtime integrity', () => {
     expect(context.inputGraphemeCounts).toMatchObject({ keyboard: 2, dictation: 14 });
     expect(context.measurementComparable).toBe(false);
     expect(context.measurementNote).toMatch(/dictation|speech/i);
-    expect(context.measurementNote).toMatch(/retained as practice/i);
+    expect(context.measurementNote).toMatch(/counts as practice/i);
   });
 
   it('records multi-character IME composition without treating language input as assistance', () => {
@@ -93,8 +108,10 @@ describe('Typing Practice mobile measurement and runtime integrity', () => {
   });
 
   it('uses the shared classifier and persists applied-grapheme counts in drills and Battle', () => {
-    const classifierUses = source.match(/typingPracticeInputKindFromType\(inputType\)/g) || [];
-    expect(classifierUses.length).toBeGreaterThanOrEqual(3);
+    const classifierUses = source.match(/typingPracticeInputKindFromType\(inputType[,)]/g) || [];
+    expect(classifierUses.length).toBeGreaterThanOrEqual(4);
+    expect(source).toContain("typingPracticeRememberInput(battlePendingInputKindRef, 'paste')");
+    expect(source).toContain('typingPracticeInputKindFromType(inputType, value, battlePendingInputKindRef.current)');
     expect(source).toContain('inputMethodGraphemeCountsRef');
     expect(source).toContain('inputGraphemeCounts');
     expect(source).toContain('result.steps.length');
@@ -114,7 +131,7 @@ describe('Typing Practice mobile measurement and runtime integrity', () => {
     expect(focusAt).toBeLessThan(unpauseAt);
     expect(resumeBranch).not.toContain('setTimeout');
 
-    const capture = between("id: 'tp-typing-capture'", "h('p', { id: 'tp-input-method-help'");
+    const capture = between("id: 'tp-typing-capture'", "id: 'tp-capture-help'");
     const blur = sliceBetween(capture, 'onBlur:', 'style:', { file: FILE });
     expect(blur).not.toContain('setTimeout');
     expect(blur).not.toContain('captureRef.current.focus');
@@ -123,13 +140,13 @@ describe('Typing Practice mobile measurement and runtime integrity', () => {
   it('offers a coarse-pointer Show keyboard control after intentional dismissal', () => {
     expect(source).toContain("matchMedia('(pointer: coarse)')");
     expect(source).toContain('captureNeedsTap');
-    expect(source).toMatch(/h\('button',[\s\S]{0,1000}'Show keyboard'/);
-
-    const showKeyboardAt = indexOfOrThrow(source, "'Show keyboard'", { file: FILE });
-    expect(showKeyboardAt).toBeGreaterThanOrEqual(0);
-    const cta = source.slice(Math.max(0, showKeyboardAt - 1000), showKeyboardAt + 100);
-    expect(cta).toContain("type: 'button'");
-    expect(cta).toContain('captureRef.current.focus()');
+    const cta = between("className: 'tp-touch-keyboard-action'", "'Show keyboard'");
+    const start = indexOfOrThrow(source, "className: 'tp-touch-keyboard-action'", { file: FILE });
+    expect(source.slice(start - 108, start)).toContain("type: 'button'");
+    expect(cta).toContain("'aria-controls': 'tp-typing-capture'");
+    expect(cta).toContain("field.setAttribute('inputmode', 'text')");
+    expect(cta).toContain('field.focus()');
+    expect(cta).not.toContain('setTimeout');
   });
 
   it('scopes visualViewport work to active play and removes every listener and CSS variable', () => {
@@ -164,6 +181,6 @@ describe('Typing Practice mobile measurement and runtime integrity', () => {
   });
 
   it('keeps the deployed desktop mirror byte-identical', () => {
-    expect(fs.readFileSync(mirrorPath)).toEqual(fs.readFileSync(sourcePath));
+    expect(fs.readFileSync(mirrorPath).equals(fs.readFileSync(sourcePath))).toBe(true);
   }, 15_000);
 });

@@ -427,6 +427,13 @@
       try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (_) {}
       out[k] = v;
     });
+    // Packets search can start a sample in a particular setting. An assigned
+    // lesson or a teacher's adventure always takes precedence over a shortcut.
+    var stories = window.AlloPacketStoryTrail;
+    if (stories && typeof stories.trailWorld === 'function' && stories.trailWorld(out.setting) &&
+        Object.keys(out).every(function (key) { return key === 'setting' || key === 'subject'; })) {
+      out.adventure = JSON.stringify({world:out.setting});
+    }
     if (!out.pathway && !out.step && !out.skill && !out.adventure && !out.words && !out.subject && !out.title && !out.seed && !out.homelang && !out.route && !out.stop3 && !out.classic && !out.listening && !out.story && !out.soundbook && !out['lite-turnin'] && !out.mb && !out.practice && !out.mailbox && !out.student && !out.learner) return null;
     return out;
   }
@@ -440,13 +447,13 @@
     } catch (_) {}
   }
 
-  function createAdventureEditor(host, onChange) {
+  function createAdventureEditor(host, onChange, tryActivity) {
     var doc = host.ownerDocument;
     var api = (doc.defaultView && doc.defaultView.AlloPacketStoryTrail) || {};
     var fields = {};
     var context = {};
     var active = 0;
-    var keys = ['goal', 'setup', 'question', 'finale', 'retell', 'routePolicy', 'style'];
+    var keys = ['goal', 'setup', 'question', 'finale', 'retell', 'routePolicy', 'style', 'world'];
     var supports = {
       largePrint: 'Large print', wideSpacing: 'Extra text spacing', calm: 'Calm view',
       reducedMotion: 'Reduced motion', readAloud: 'Read aloud'
@@ -512,6 +519,72 @@
       onChange(value, '');
     }
 
+    var settingRow = add(host,'div','st-setting-row');
+    // Keep native option labels short at phone widths. The preview below
+    // has room to wrap the story and activity for the selected place.
+    var settingNames = { '': 'Village' };
+    if (typeof api.storySettings === 'function') {
+      api.storySettings().forEach(function (place) {
+        settingNames[place.id === 'village' ? '' : place.id] = place.label;
+      });
+    }
+    var worldSelect = field(settingRow, 'world', 'Starting setting', 0, settingNames);
+    var settingGuide = add(settingRow, 'p', 'st-field-help', 'Students can pick another setting before they start. Their practice list stays the same.');
+    worldSelect.setAttribute('aria-describedby', settingGuide.id = 'st-setting-help');
+    // The public picker is for the current learner. Adopting that setting
+    // for the next assignment is a separate, explicit educator action.
+    var adopt = button(settingRow,'',function () {
+      worldSelect.value=context.liveWorld || '';
+      changed('world');
+      worldSelect.focus();
+    });
+    adopt.classList.add('st-adopt-preview'); adopt.id='st-use-preview';
+    var sampler=add(settingRow,'div','st-setting-sampler');
+    var sketch=add(sampler,'div','st-adv-picture');
+    var script=add(sampler,'div','st-setting-copy');
+    var samplerTitle=add(script,'strong');
+    var samplerMission=add(script,'p');
+    var actions=add(sampler,'div','st-setting-actions');
+    actions.setAttribute('role','group');
+    actions.setAttribute('aria-label','Story and activity preview');
+    var samplerAction=button(actions,'',function () {
+      if (typeof tryActivity==='function') tryActivity(worldSelect.value,samplerAction);
+    });
+    samplerAction.id='st-preview-activity';
+    samplerAction.setAttribute('aria-haspopup','dialog');
+    var together=button(actions,'Read together · No score',function () {
+      if (typeof tryActivity==='function') tryActivity(worldSelect.value,together,true);
+    });
+    together.id='st-preview-reading';
+    together.setAttribute('aria-haspopup','dialog');
+    var singlePage=button(actions,'Save one activity page',function () {
+      var id=worldSelect.value;
+      if (!api.trailWorld(id)) return;
+      var file=api.buildStudioSheetsHtml(doc,id);
+      var name='Packets-'+id+'-activity.html';
+      var ok=file && downloadText(name,file,'text/html;charset=utf-8');
+      write(singleStatus,ok?'Saved '+name+'. Open it in your browser to print.':'Download unavailable in this browser.');
+    });
+    singlePage.id='st-save-activity';
+    var singleStatus=add(sampler,'p','st-field-help');
+    singleStatus.setAttribute('role','status');
+    function updateSampler(plan) {
+      var live=context.liveWorld, world=api.trailWorld && api.trailWorld(live);
+      adopt.hidden=live===undefined || (live||'')===worldSelect.value;
+      if (!adopt.hidden) write(adopt,'Use '+(world?world.label:'Village')+' from the student preview');
+      var activity=api.studioActivity && api.studioActivity(plan.world);
+      sampler.hidden=!activity;
+      if (!activity) return;
+      together.hidden=!!plan.custom || plan.retell!==api.trailWorld(plan.world).retell;
+      if (sketch.getAttribute('data-st-sample')!==plan.world) {
+        write(singleStatus,'');
+        sketch.setAttribute('data-st-sample',plan.world); sketch.textContent='';
+        sketch.appendChild(api.buildWorldScene(doc,plan.world,'opening','',0));
+      }
+      write(samplerTitle,plan.title);
+      write(samplerMission,plan.setup);
+      write(samplerAction,'Preview · '+activity.action);
+    }
     var panel = fold(host, 'Plan a story adventure', 'st-setup-fold st-adv-editor');
     var summary = add(panel.firstElementChild, 'span', 'st-adv-badge');
     var body = add(panel, 'div', 'st-adv-body');
@@ -691,12 +764,13 @@
         var show = panel.open && !!id;
         var cue = index && activeChoice && !activeChoice.custom ? activeChoice.id : '';
         var phase = ['fog', 'signal', 'answer'][index];
-        var key = [id,phase,plan.episode,cue,plan.custom,fields.calm.checked].join('/');
+        var key = [id,plan.world,phase,plan.episode,cue,plan.custom,fields.calm.checked].join('/');
         box.hidden = !show;
         if (!show || box.getAttribute('data-st-picture') === key) return;
         box.setAttribute('data-st-picture', key);
         box.textContent = '';
-        box.appendChild(id === 'mina' ? api.buildMinaHarborScene(doc, {
+        box.appendChild(plan.world ? api.buildWorldScene(doc,plan.world,['opening','choice','home'][index],cue,index/2) :
+          id === 'mina' ? api.buildMinaHarborScene(doc, {
           stage: phase, episode: plan.episode, signal: cue, progress: index / 3, calm: fields.calm.checked
         }) : api.buildVillageScene(doc, {
           visitorId:id, stage:['opening','choice','reply'][index], episode:plan.episode, branchId:cue,
@@ -718,7 +792,7 @@
       }
       var episode = (id && api.getVisitorEpisode && api.getVisitorEpisode(id, {})) || {};
       var liveChapter = context.episode || 1;
-      visits.hidden = !id;
+      visits.hidden = !id || !!value.world;
       write(current,'This cottage · ' + (chapters[liveChapter - 1] || chapters[0]).textContent);
       var plan = (api.resolveStoryPlan && api.resolveStoryPlan(context.story, Number(visit.value) || liveChapter, value)) || {};
       var branch = (id && api.STORY_BRANCH_CHOICES && api.STORY_BRANCH_CHOICES[id]) || {};
@@ -735,12 +809,13 @@
         });
       });
       var edited = Object.keys(value).some(function (k) { return k !== 'routePolicy' || value[k] !== 'choice'; });
-      write(summary, edited ? 'Custom plan' : '6 neighbors · 18 lessons');
+      updateSampler(plan);
+      write(summary, plan.world ? plan.title : edited ? 'Custom plan' : '6 neighbors · 18 lessons');
       write(heading, context.title || episode.title || 'Three-stop preview');
       write(practice, [value.goal || skill, words.slice(0, 3).join(' · ') + (words.length > 3 ? ' …' : '')].filter(Boolean).join('  •  '));
       places.forEach(function (place, i) {
         var key = route[i] || (i === 2 && route.length === 2 ? 'lantern' : '');
-        write(place, Object.prototype.hasOwnProperty.call(labels, key) ? labels[key] : 'Auto');
+        write(place, plan.world ? plan.jobs[i] : Object.prototype.hasOwnProperty.call(labels, key) ? labels[key] : 'Auto');
       });
       write(opening, plan.setup || value.setup || episode.invite || 'A neighbor asks for help. The first challenge opens the trail.');
       write(question, plan.question || value.question || branch.prompt || 'Which way will you help your neighbor?');
@@ -798,6 +873,1159 @@
     return { get: get, set: set, refresh: refresh };
   }
 
+  // Use one order for the planner and every edition of the printed books.
+  var READING_BOOKS = [
+    { key: 'early', band: 'Early', name: 'Little adventures', ink: '#174b3e', accent: '#a75a28', paper: '#eef6ef' },
+    { key: 'growing', band: 'Growing', name: 'Exploring how things work', ink: '#17465e', accent: '#96611c', paper: '#ecf4f8' },
+    { key: 'fluent', band: 'Fluent', name: 'Questions about our world', ink: '#453856', accent: '#955027', paper: '#f4f0f7' }
+  ];
+  function packetCatalog(api, shorter) {
+    return api.listeningIds('read-all').map(function (id) {
+      var task = api.listeningTask(id);
+      var lines = shorter && api.SIMPLE_READ_SENTENCES[id] || api.passageSentencesOf(task);
+      return { id: id, title: task.title, task: task, lines: lines, band: api.READ_PASSAGE_META[id].band,
+        words: api.passageWordCount(lines) };
+    }).sort(function (a, b) {
+      var aa = api.READ_PASSAGE_META[a.id], bb = api.READ_PASSAGE_META[b.id];
+      return aa.bookNumber - bb.bookNumber || aa.readingNumber - bb.readingNumber ||
+        a.words - b.words || a.title.localeCompare(b.title, 'en');
+    });
+  }
+  function packetPicture(api, task) {
+    var frame = api.readingFrame(document, task, api.coverLine(task.data.picture));
+    if (!frame || !frame.svg) return null;
+    frame.still();
+    frame.svg.setAttribute('aria-hidden', 'true');
+    frame.svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    return frame.svg;
+  }
+
+
+  // Reuse each single reading's printable pages so the text, keys, large-print
+  // breaks and source notes stay aligned. Parse only the app's built-in output.
+  function buildReadingBook(api, index, edition, shorter) {
+    var book = READING_BOOKS[index];
+    if (!book || ['student', 'large', 'teacher'].indexOf(edition) < 0) return null;
+    var large = edition === 'large', teacher = edition === 'teacher';
+    var label = 'Book ' + (index + 1);
+    var version = teacher ? 'Teaching guide' : (large ? 'Large print' : 'Student readings');
+    if (shorter) version += ' · Simpler wording';
+    var title = label + ' · ' + book.name + ' · ' + version;
+    var readings = packetCatalog(api, shorter).filter(function (item) { return item.band === book.key; });
+    var perPage = large ? 8 : 15, count = Math.ceil(readings.length / perPage);
+    var parser = new window.DOMParser(), output, main, nav, head, nextPage = count + 1;
+    function append(parent, tag, cls, text) {
+      var el = output.createElement(tag);
+      if (cls) el.className = cls;
+      if (text !== undefined) el.textContent = text;
+      parent.appendChild(el);
+      return el;
+    }
+    function contents(n) {
+      var first = (n - 1) * perPage + 1, last = Math.min(n * perPage, readings.length);
+      var section = append(main, 'section', 'sheet book-index');
+      section.id = 'contents-' + n;
+      var top = append(section, 'p', 'section-name');
+      append(top, 'span', '', 'Story Trail  /  ' + label);
+      append(top, 'span', '', version + (count > 1 ? ' · ' + n + ' of ' + count : ''));
+      append(section, n === 1 ? 'h1' : 'h2', 'book-name', book.name);
+      append(section, 'p', 'book-intro', teacher ?
+        'Choose a reading by length. Match its number to the student book. Each guide includes the question, a cue to try first and the words that support one possible answer.' :
+        n > 1 ? 'Keep reading in any order. Each reading has its own questions and space for a response.' :
+        'Pick a reading. Find the lines that help you answer three questions. Then tell the story or explain the idea in your own way.');
+      var links = append(section, 'nav');
+      links.setAttribute('aria-label', 'Readings ' + first + ' to ' + last);
+      var header = append(links, 'div', 'book-label book-grid');
+      header.setAttribute('aria-hidden', 'true');
+      append(header, 'span', 'name', 'Reading');
+      append(header, 'span', 'length', 'Words');
+      append(header, 'span', 'pg', teacher ? 'Page' : 'Pages');
+      append(section, 'p', 'book-tip', teacher ?
+        'For a new reading, ask which words helped. Wait for an explanation before offering a hint. Accept other ideas that the reading supports.' :
+        n > 1 ? 'You can point, sign, speak, draw or write. Ask someone to read with you if you like.' :
+        'On screen, select a title to go to that reading. Select the title again on its page to come back here.');
+      return links;
+    }
+    readings.forEach(function (reading, i) {
+      var source = api.buildPrintableAnthologyHtml('read-set-' + reading.id.slice(4), document, {
+        audience: teacher ? 'teacher' : 'student', largePrint: large, simpleWording: !!shorter
+      });
+      // Parse only the printable body. The editor never needs to load the
+      // print styles, which belong to the downloaded document's policy.
+      var bodyStart = source.indexOf('<body>');
+      if (bodyStart < 0) throw new Error('Missing printable reading body');
+      var doc = parser.parseFromString(source.slice(bodyStart), 'text/html');
+      var sheets = Array.prototype.slice.call(doc.querySelectorAll('main > .sheet:not(.anthology-cover)'));
+      if (!sheets.length || (teacher ? !sheets[0].matches('[data-st-anthology-key-item]') :
+        !sheets[0].matches('[data-st-anthology-page]') || doc.querySelector('[data-st-anthology-key-item],[data-st-anthology-key]'))) {
+        throw new Error('Missing reading pages for ' + reading.id);
+      }
+      if (!output) {
+        output = doc;
+        // Preserve the original policy and CSS as HTML. XML serialization would
+        // turn CSS child combinators into character references in raw style text.
+        var end = source.indexOf('</head>');
+        if (end < 0) throw new Error('Missing reading book header');
+        head = source.slice(0, end).replace(/<title>[^<]*<\/title>/, '<title>' + title + '</title>') +
+          '<style>' + readingBookStyles(book, label, version, large) + '</style></head><body>';
+        main = output.querySelector('main');
+        main.textContent = '';
+        main.setAttribute('data-st-anthology-count', readings.length);
+        nav = [];
+        for (var n = 1; n <= count; n++) nav.push(contents(n));
+      }
+      var unit = i + 1, page = Math.floor(i / perPage);
+      var range = nextPage + (sheets.length > 1 ? '–' + (nextPage + sheets.length - 1) : '');
+      nextPage += sheets.length;
+      var row = append(nav[page], 'a', 'book-grid to-text');
+      row.setAttribute('href', '#text-' + unit);
+      row.setAttribute('aria-label', unit + '. ' + reading.title + ' · ' + reading.words + ' words · ' +
+        (sheets.length === 1 ? 'page ' : 'pages ') + range);
+      append(row, 'span', 'no', unit);
+      var art = append(row, 'span', 'mini');
+      art.setAttribute('aria-hidden', 'true');
+      var picture = packetPicture(api, reading.task);
+      if (picture) art.appendChild(picture);
+      append(row, 'span', 'name', reading.title);
+      append(row, 'span', 'length', reading.words);
+      append(row, 'span', 'pg', range);
+      sheets.forEach(function (sheet, k) {
+        if (!k) sheet.id = 'text-' + unit;
+        if (teacher) {
+          sheet.querySelector('.eyebrow span').textContent = label + ' · Teacher guide' + (shorter ? ' · Simpler wording' : '');
+        } else if (!k) {
+          sheet.setAttribute('data-st-anthology-page', i);
+          var scene = sheet.querySelector('[data-st-anthology-art]');
+          if (scene) scene.setAttribute('data-st-anthology-art', i);
+        }
+        var old = sheet.querySelector('header h1, header h2');
+        var heading = output.createElement('h2');
+        var link = append(heading, 'a', 'back', unit + '. ' + old.textContent.replace(/^1\. /, ''));
+        link.setAttribute('href', '#contents-' + (page + 1));
+        link.setAttribute('aria-label', link.textContent + ' · Back to contents');
+        old.parentNode.replaceChild(heading, old);
+        main.appendChild(sheet);
+      });
+    });
+    if (!output) return null;
+    var body = new window.XMLSerializer().serializeToString(main);
+    return { title: title, html: head + body + '</body></html>' };
+  }
+
+  function readingBookStyles(book, label, version, large) {
+    return [
+      // Keep book labels and page numbers above the printer's unprintable edge.
+      "@page{margin-bottom:.65in;",
+      "@bottom-left{vertical-align:top;padding-top:3pt;content:\"Story Trail   /   @@book@@   /   @@version@@\";color:@@ink@@;font:600 @@foot@@pt \"Segoe UI\",Arial,sans-serif}",
+      "@bottom-right{vertical-align:top;padding-top:3pt;content:\"Page \" counter(page) \" of \" counter(pages);font:600 @@foot@@pt \"Segoe UI\",Arial,sans-serif;color:@@ink@@}",
+      "}",
+      ":root{-webkit-print-color-adjust:exact;print-color-adjust:exact}",
+      "main .sheet.book-index{font:11.4pt/1.32 \"Segoe UI\",Arial,sans-serif;color:#253c35;padding:0;border:0;border-top:5px solid @@ink@@;background:#fff;border-radius:0;box-sizing:border-box}",
+      ".book-index *{box-sizing:border-box}",
+      ".book-index p,.book-index h1,.book-index h2{margin:0;padding:0}",
+      ".book-index .section-name{display:flex;justify-content:space-between;gap:.5rem;align-items:center;font-size:.85em;letter-spacing:.045em;text-transform:uppercase;color:@@ink@@;font-weight:700;margin:9px 0 12px}",
+      ".book-index .book-name{font:700 28pt/1.13 Georgia,serif;letter-spacing:-.45pt;color:@@ink@@;margin:0 0 9px;text-align:left}",
+      ".book-index .book-intro{margin:.25em 0 .85em;font-size:1em;line-height:1.36;color:#263933}",
+      ".book-index .book-grid{display:grid;grid-template-columns:1.85em 4.1em minmax(0,1fr) 5.45em 3.6em;column-gap:.68em;align-items:center;padding:.17em .58em}",
+      ".book-index .book-label{background:@@ink@@;color:white;margin:0;font-weight:600;padding-top:.39em;padding-bottom:.39em}",
+      ".book-label .name{grid-column:1/4}.book-label .length{text-align:right}",
+      ".book-index .to-text{border-bottom:1px solid #c9d4cf;min-height:.455in;color:@@ink@@;font-weight:650;line-height:1.23;text-decoration:none}",
+      ".book-index .to-text:nth-child(odd){background:@@paper@@}",
+      ".book-index .no{color:@@accent@@;font-weight:750;font-variant-numeric:tabular-nums}",
+      ".book-index .length{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}",
+      ".book-index .pg{text-align:right;font-variant-numeric:tabular-nums}",
+      ".book-index .mini{display:block;width:100%;border-radius:5px;overflow:hidden;height:.359in}",
+      ".book-index .mini svg{display:block;width:100%;height:100%;max-width:100%;overflow:hidden}",
+      ".book-index .book-tip{background:@@paper@@;border-left:4px solid @@accent@@;font-size:.96em;margin:14px 0 0;padding:.62em .9em;color:@@ink@@}",
+      "a.back{font:inherit;line-height:inherit;text-decoration:none;color:inherit}",
+      "main.large .sheet.book-index{font-size:17pt}",
+      "main.large .book-index .section-name{font-size:.85em;letter-spacing:0}",
+      "main.large .book-index .book-name{font-size:28pt}",
+      "main.large .book-index .book-grid{grid-template-columns:1.4em 4.35em minmax(0,1fr) 3.5em;column-gap:.5em}",
+      "main.large .book-index .length{display:none}",
+      "main.large .book-index .to-text{min-height:.785in;padding:.22em .28em}",
+      "main.large .book-index .mini{height:.565in}",
+      "main.large .book-index .book-tip{font-size:16pt}",
+      "main .book-index .book-grid>span{min-width:0}",
+      "main .book-index .name{overflow-wrap:anywhere}",
+      "@media screen and (max-width:680px){",
+      "main .sheet.book-index{padding:8px}",
+      "main .book-index .section-name{flex-wrap:wrap}",
+      "main .book-index .book-grid,main.large .book-index .book-grid{grid-template-columns:1.6em minmax(0,1fr) 3.3em;padding:.55em .22em;gap:.28em}",
+      "main .book-index .book-label .name{grid-column:1/3}",
+      "main .book-index .length,main .book-index .mini{display:none}",
+      "main .book-index .book-name,main.large .book-index .book-name{font-size:1.45em;overflow-wrap:anywhere}",
+      "main .sheet,main.large .sheet{max-width:100%;min-width:0;overflow-wrap:anywhere}",
+      "main .sheet img,main .sheet svg{max-width:100%;height:auto}",
+      "main .sheet .head-top,main .sheet .eyebrow{flex-wrap:wrap}",
+      "}",
+      "@media (forced-colors:active){.book-index .to-text:focus-visible,a.back:focus-visible{outline:3px solid LinkText}}",
+      "@media print{main .sheet+.sheet{page-break-before:always;break-before:page}.book-index a{color:inherit}}",
+      "@media screen{main .sheet.book-index{padding:18px}.book-index a:hover,a.back:hover{text-decoration:underline}a:focus-visible{outline:3px solid @@accent@@}}",
+      ""
+    ].join('\n').replace(/@@ink@@/g, book.ink).replace(/@@accent@@/g, book.accent).replace(/@@paper@@/g, book.paper)
+      .replace(/@@book@@/g, label).replace(/@@version@@/g, version).replace(/@@foot@@/g, large ? '12' : '9');
+  }
+
+  // Teacher references provide context for the examples. See docs/story-packet-source-review.md.
+  var PACKET_CLAIM_PAGES = [
+    {
+      name: "Language", title: "Look closely at a word",
+      opening: "Ask for a line that supports the reader’s answer. Read the note together, then try the follow-up. Readers can point, sign, draw, speak or write.",
+      transfer: "Read the sentence twice, each time substituting a possible meaning. Which reading fits the rest of the paragraph?",
+      readings: [
+        {
+          id: "read6", lines: "5–6", question: "What kind of water returns?",
+          info: "The tide brings in a new supply of seawater. Here “fresh” means the water has just arrived. It could mislead a reader who knows the term “freshwater” from a lesson about lakes.",
+          prompt: "Replace “fresh water” with two or three words that keep the ocean setting clear. What clues support the change?",
+          sources: [
+            ["NOAA Ocean Service · How tide pools form","https://oceanservice.noaa.gov/facts/tide-pool.html"]
+          ]
+        },
+        {
+          id: "read9", lines: "2–4", question: "Which features can you see?",
+          info: "In a great horned owl, the points on its head are feathers. The openings used for hearing are hidden under feathers. The story does not identify an owl species.",
+          prompt: "Which part of the scene could you draw from the text alone? What would you check in a field guide first?",
+          sources: [
+            ["Audubon · Great horned owl features","https://www.audubon.org/magazine/10-fun-facts-about-great-horned-owl"]
+          ]
+        },
+        {
+          id: "read24", lines: "2–3", question: "Why does the room sound quieter?",
+          info: "A chair scraping the floor makes a sound. Reverberation is sound that persists as it reflects around a room. Soft feet on chairs can reduce scraping. A sound-absorbing surface addresses a different part of the problem.",
+          prompt: "Compare a moving chair with a voice that seems to linger. Which change would you try for each? Why?",
+          sources: [
+            ["American Speech-Language-Hearing Association · Classroom acoustics","https://www.asha.org/public/hearing/classroom-acoustics"]
+          ]
+        }
+      ]
+    },
+    {
+      name: "Evidence", title: "Ask where a number came from",
+      opening: "Treat the numbers in these three passages as practice examples. The linked sources give real comparisons. They do not establish the unnamed results in the stories.",
+      transfer: "Choose one number. Name its unit, the group or place, the comparison and the time period. Mark any information the text leaves out.",
+      readings: [
+        {
+          id: "read17", lines: "1–2", question: "Ten degrees on what scale?",
+          info: "Tree shade can cool surfaces. Leaves also release water vapor, which helps cool the air. The passage gives no temperature scale, time of day or comparison site. A sidewalk reading and an air reading answer different questions.",
+          prompt: "What would you write at the top of a data table? Include the place, surface, time, unit and a spot for comparison.",
+          sources: [
+            ["US Environmental Protection Agency · Trees and cooling","https://www.epa.gov/heatislands/benefits-trees-and-vegetation"]
+          ]
+        },
+        {
+          id: "read18", lines: "3–4", question: "Was the return observed or predicted?",
+          info: "The story reports fish returning within five seasons without naming the stream. In Maine, NOAA describes young fish observed leaving a lake and a separate estimate of future adult returns. A forecast and a count support different statements.",
+          prompt: "Show the words that make the return sound like an observation. How would you write it if it were a prediction?",
+          sources: [
+            ["NOAA Fisheries · Fish passage projects in Maine","https://www.fisheries.noaa.gov/feature-story/projects-maine-improve-lake-and-stream-habitat-fish"]
+          ]
+        },
+        {
+          id: "read25", lines: "1–4", question: "Who are Source A and Source B?",
+          info: "The labels in the passage give no authors, titles or dates. San Francisco Public Library distinguishes overdue fines from charges for lost materials. Its policy illustrates that distinction. It cannot verify the story’s 22% change across twelve towns.",
+          prompt: "Which claim could you check in the policy? What starting count, ending count and dates would you need to check the percentage?",
+          sources: [
+            ["San Francisco Public Library · Fine-free policy","https://sfpl.org/about-us/fine-free-library"]
+          ]
+        }
+      ]
+    },
+    {
+      name: "Measurement", title: "Find the measure that matters",
+      opening: "Ask what was measured and what the number is being used to claim. Let the reader notice when a second measurement would be needed.",
+      transfer: "Ask a partner to finish this thought. “The author measured ___ and concluded ___. To check the connection I would need ___.”",
+      readings: [
+        {
+          id: "read20", lines: "2–4", question: "Height or energy?",
+          info: "The text moves from wave height to a percentage of energy absorbed. Those quantities differ. Morris and colleagues found that changes in wave height varied with how long the reef was under water. Their study cannot confirm the story’s percentage.",
+          prompt: "Point to the words that describe the measurement. Which words describe a different quantity? What information would connect them?",
+          sources: [
+            ["Morris and colleagues · Wave height and oyster reefs, NOAA archive","https://repository.library.noaa.gov/view/noaa/42536"]
+          ]
+        },
+        {
+          id: "read41", lines: "5–8", question: "What does “nearly half” mean?",
+          info: "The passage leaves the sound measure unclear. In a study near southern resident killer whales, researchers reported a 1.2 decibel drop in median broadband noise for the unfiltered data. They calculated a 24% drop in sound intensity. This is a separate example.",
+          prompt: "Which result was measured at the listening site? What would you need to know before comparing two different trials?",
+          sources: [
+            ["Frontiers in Marine Science · Vessel slowdown study","https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00344/full"]
+          ]
+        },
+        {
+          id: "read42", lines: "4, 7–9", question: "Does one timing error always mean one mile?",
+          info: "A time difference helps estimate longitude. Lines of longitude draw closer toward the poles. The same angular error therefore represents different distances at different latitudes. A voyage result cannot guarantee a fixed distance error everywhere.",
+          prompt: "Trace two meridians on a globe. Compare their spacing at the equator and farther north. What changes?",
+          sources: [
+            ["NOAA Ocean Service · Longitude","https://oceanservice.noaa.gov/facts/longitude.html"],
+            ["Smithsonian · Navigation at sea","https://timeandnavigation.si.edu/navigating-at-sea/longitude-problem/solving-longitude-problem/innovation-in-england"]
+          ]
+        }
+      ]
+    },
+    {
+      name: "Explanations", title: "Test another explanation",
+      opening: "A good answer can honor what the author says and still leave room for a competing explanation. Ask for one extra observation that could help choose between ideas.",
+      transfer: "Try replacing “always” with a condition. Ask which part of the claim the evidence still supports and what would make it less certain.",
+      readings: [
+        {
+          id: "read19", lines: "1–3", question: "Can one narrow ring prove a drought?",
+          info: "A narrow ring can suggest a dry year where water limits growth. A cold season can also leave a narrow ring where temperature limits growth. Scientists compare patterns across trees and consider the growing conditions at the site.",
+          prompt: "Two places show narrow rings in the same year. What could you check about the weather in each place?",
+          sources: [
+            ["NOAA National Centers for Environmental Information · Tree rings and climate","https://www.ncei.noaa.gov/news/how-can-tree-rings-teach-us-about-climate"]
+          ]
+        },
+        {
+          id: "read38", lines: "3–7", question: "Is a more flexible bridge always safer?",
+          info: "The passage uses a dry twig to picture stiffness. Historical bridge failures show why engineers also study how the deck interacts with wind. Very flexible decks can move dangerously. A single property cannot explain the behavior of a bridge.",
+          prompt: "What can the model in the reading show that the twig comparison leaves out? Find a line that describes a test.",
+          sources: [
+            ["Washington State Department of Transportation · Tacoma Narrows lessons","https://www.wsdot.wa.gov/TNBhistory/bridges-failure.htm"]
+          ]
+        },
+        {
+          id: "read43", lines: "5–9", question: "Does all the water end up clean?",
+          info: "Permeable pavement can store water below a path. A planted channel can slow runoff and filter some pollutants. The passage gives no measurement of water quality at the river or evidence that the park protects an entire watershed in every storm.",
+          prompt: "Draw a path for one drop. Where would you compare water quality before and after it moved through the park?",
+          sources: [
+            ["US Environmental Protection Agency · Types of green infrastructure","https://www.epa.gov/green-infrastructure/types-green-infrastructure"]
+          ]
+        }
+      ]
+    },
+    {
+      name: "Scope", title: "Check how far a claim applies",
+      opening: "A story about one place, event or population can show a pattern. Ask which words would need to change before applying it somewhere else.",
+      transfer: "Let the reader revise one sentence. Keep the part the evidence supports and name the place, time or group it describes.",
+      readings: [
+        {
+          id: "read40", lines: "2, 4, 6–7", question: "Which monarchs take this route?",
+          info: "A journey to cool mountain forests fits the eastern route to Mexico. The National Park Service describes eastern and western migration patterns, including western monarchs that winter along the California coast. The routes and distances can differ.",
+          prompt: "Sketch a western route alongside the one in the story. Which parts of the journey might both groups share?",
+          sources: [
+            ["National Park Service · Monarch migration","https://www.nps.gov/subjects/pollinators/migratingmonarchs.htm"]
+          ]
+        },
+        {
+          id: "read44", lines: "4–8", question: "Does a connection prove a benefit?",
+          info: "Fungi can link roots. Researchers debate how often those links move carbon between trees and improve seedling survival. Treat the explanation about young trees as a claim to examine.",
+          prompt: "Find the step between detecting carbon and showing that a seedling survives. What else could affect its growth?",
+          sources: [
+            ["University of Alberta · Evidence for fungal networks","https://www.ualberta.ca/en/folio/2023/02/do-trees-really-talk-to-each-other-through-underground-fungal-networks.html"],
+            ["Karst and colleagues · Review in Nature Ecology & Evolution","https://www.nature.com/articles/s41559-023-01986-1"]
+          ]
+        },
+        {
+          id: "read45", lines: "1, 3, 6–8", question: "Whose account would you seek?",
+          info: "Hale Zukas recalled the Rolling Quads seeking accessible curbs in Berkeley in 1969. The movement extended across several years. One local history cannot establish what almost every city sidewalk looked like at the same time.",
+          prompt: "Compare the account with the story. Who helped design the change? Whose experience would you want to hear next?",
+          sources: [
+            ["UC Berkeley · Hale Zukas’s oral history","https://revolution.berkeley.edu/hale-zukas-oral-history-city-berkeleys-first-curb-cuts/"]
+          ]
+        }
+      ]
+    }
+  ];
+
+  function packetClaimFor(id) {
+    for (var i = 0; i < PACKET_CLAIM_PAGES.length; i++) {
+      var list = PACKET_CLAIM_PAGES[i].readings;
+      for (var j = 0; j < list.length; j++) if (list[j].id === id) return list[j];
+    }
+    return null;
+  }
+
+  function packetSources(parent, entry) {
+    entry.sources.forEach(function (source) {
+      if (!/^https:\/\//.test(source[1])) return;
+      var a = parent.ownerDocument.createElement('a');
+      a.textContent = source[0];
+      a.href = source[1];
+      a.rel = 'noopener noreferrer';
+      a.target = '_blank';
+      parent.appendChild(a);
+    });
+  }
+
+  function buildPacketClaimGuide(api) {
+    var output = document.implementation.createHTMLDocument('Story Trail | Checking claims with readers');
+    function add(parent, tag, cls, text) {
+      var el = output.createElement(tag);
+      if (cls) el.className = cls;
+      if (text) el.textContent = text;
+      parent.appendChild(el);
+      return el;
+    }
+    function meta(name, content) {
+      var el = add(output.head, 'meta');
+      el.setAttribute('name', name);
+      el.content = content;
+    }
+    output.documentElement.lang = 'en';
+    output.head.insertBefore(output.createElement('meta'), output.head.firstChild).setAttribute('charset', 'utf-8');
+    meta('viewport', 'width=device-width, initial-scale=1');
+    meta('referrer', 'no-referrer');
+    var csp = add(output.head, 'meta');
+    csp.httpEquiv = 'Content-Security-Policy';
+    csp.content = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'";
+    // Attach print rules only to the saved file. The live teacher page uses external CSS.
+    var css = [
+      "@page {margin:.45in .5in}",
+      "*{box-sizing:border-box}",
+      ":root{font:11pt/1.37 \"Segoe UI\",Arial,sans-serif;background:#eeeade;color:#263f39;print-color-adjust:exact;-webkit-print-color-adjust:exact}",
+      "body{max-width:820px;margin:0 auto}",
+      "section{display:flex;flex-direction:column;min-height:9.78in;padding:30px;margin:20px 0;background:white;border-top:5px solid #176752}",
+      "header,footer,.meta{display:flex;gap:.7em 1.1em;align-items:center;justify-content:space-between;flex-wrap:wrap}",
+      "header,footer{font-size:9.5pt;line-height:1.3;color:#22594d}",
+      "header{padding:10px 0 12px;text-transform:uppercase;font-weight:650;letter-spacing:.04em}",
+      "h1,h2,h3,h4,p{margin:0}",
+      "h1,h2,h3{font-family:Georgia,serif;line-height:1.15;color:#16463c}",
+      "h1,h2{font-size:25pt;letter-spacing:-.65pt}",
+      ".opening{margin:8px 0 13px;color:#314d47;font-size:11.5pt;line-height:1.36}",
+      "article{border-top:1px solid #9cb7ae;padding:12px 0}",
+      ".lead{display:flex;align-items:center;gap:14px}",
+      ".scene{border-radius:5px;overflow:hidden;flex:none;width:81px}",
+      "svg{display:block;width:100%;height:auto}",
+      "article .question{font-size:15.5pt;margin-top:2px;letter-spacing:normal}",
+      ".meta{font-size:9.7pt;line-height:1.32;color:#395950;justify-content:flex-start;font-weight:600}",
+      ".meta span{color:#80421d;font-weight:700}",
+      ".evidence{margin:7px 0 5px}",
+      ".prompt{font-weight:600;color:#154e40}",
+      ".refs{font-size:9.65pt;line-height:1.29;margin-top:5px;display:flex;gap:.25em 1.35em;flex-wrap:wrap}",
+      "a{color:#185078;text-underline-offset:.18em}",
+      "a:focus-visible{outline:2px solid #994800;outline-offset:2px}",
+      ".transfer{background:#f9f2e3;border-left:4px solid #b16b30;padding:10px 14px;margin:4px 0 11px}",
+      ".transfer strong{color:#73411d}",
+      "footer{margin-top:auto;border-top:1px solid #aabdb6;padding:8px 0 2px}",
+      "@media print{body{max-width:none}:root{background:white}section{padding:0;margin:0}section+section{break-before:page}section>*{flex-shrink:0}article{break-inside:avoid}}",
+      "@media screen and (max-width:625px){section{padding:16px}.lead{align-items:flex-start;flex-direction:column;gap:.45em}.meta{gap:0 1em}.scene{width:112px}.refs{gap:1.1em;margin-top:.8em}article{padding:1.1em 0}.opening{font-size:11.5pt}}"
+    ].join('\n');
+    var main = add(output.body, 'main');
+    PACKET_CLAIM_PAGES.forEach(function (page, i) {
+      var section = add(main, 'section'), header = add(section, 'header');
+      section.setAttribute('aria-labelledby', 'page-' + i);
+      add(header, 'span', '', 'Story Trail \u00a0 / \u00a0 Checking claims');
+      add(header, 'span', '', page.name);
+      add(section, i ? 'h2' : 'h1', '', page.title).id = 'page-' + i;
+      add(section, 'p', 'opening', page.opening);
+      page.readings.forEach(function (entry) {
+        var task = api.listeningTask(entry.id), pos = api.READ_PASSAGE_META[entry.id];
+        var article = add(section, 'article'), lead = add(article, 'div', 'lead');
+        var picture = packetPicture(api, task);
+        if (picture) {
+          var scene = add(lead, 'div', 'scene');
+          scene.setAttribute('aria-hidden', 'true');
+          scene.appendChild(output.importNode(picture, true));
+        }
+        var label = add(lead, 'div'), info = add(label, 'div', 'meta');
+        add(info, 'span', '', 'Book ' + pos.bookNumber + ' · Reading ' + pos.readingNumber + ' · Lines ' + entry.lines);
+        info.appendChild(output.createTextNode(task.title));
+        add(label, i ? 'h3' : 'h2', 'question', entry.question);
+        add(article, 'p', 'evidence', entry.info);
+        add(article, 'p', 'prompt', entry.prompt);
+        packetSources(add(article, 'div', 'refs'), entry);
+      });
+      var next = add(add(section, 'div', 'transfer'), 'p');
+      add(next, 'strong', '', 'Try another text \u00a0 ');
+      next.appendChild(output.createTextNode(page.transfer));
+      var footer = add(section, 'footer');
+      add(footer, 'span', '', 'For teachers \u00a0 / \u00a0 The blue links open online sources in a new tab.');
+      add(footer, 'span', '', (i + 1) + ' of ' + PACKET_CLAIM_PAGES.length);
+    });
+    // The detached document still inherits the editor's inline-style restrictions.
+    var markup = new window.XMLSerializer().serializeToString(output.documentElement);
+    return '<!doctype html>' + markup.replace('</head>', function () {
+      return '<style>' + css + '</style></head>';
+    });
+  }
+
+  // Deliberately take only the built-in library, never a teacher's assignments or private drafts.
+  function buildStoryPacketPlanner(api) {
+    var sections = [];
+    var pairs = api.READING_PAIRS.map(planFor).sort(byLength);
+    var comparison = Object.create(null);
+    pairs.forEach(function (pair) {
+      pair.readings.forEach(function (reading) {
+        if (!comparison[reading.id]) comparison[reading.id] = pair.key;
+      });
+    });
+    function esc(value) {
+      return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function page(label, title, intro, content) {
+      sections.push({ label: label, title: title, intro: intro, content: content });
+    }
+    function planFor(item) { return api.readingPacketPlan(item.key); }
+    function titles(plan, separator) {
+      return plan.readings.map(function (reading) {
+        return '<a href="#list-' + reading.id + '">' + esc(reading.title) + '</a>';
+      }).join(separator);
+    }
+    function heading(plan) {
+      return '<h3>' + esc(plan.title) + ' <span class="pace">' + plan.words + ' words</span></h3>';
+    }
+    function cover(id) {
+      var picture = packetPicture(api, api.listeningTask(id));
+      return picture ? new window.XMLSerializer().serializeToString(picture) : '';
+    }
+    var routes = api.STORY_PACKET_STARTERS.map(planFor).map(function (plan) {
+      return '<article class="route"><div>' + cover(plan.readings[0].id) + '</div><div>' +
+        heading(plan) + '<p class="texts">' + titles(plan, ' &nbsp; › &nbsp; ') + '</p>' +
+        '<p class="prompt">' + esc(plan.prompt) + '</p></div></article>';
+    });
+    page('Planning a lesson', 'Choose a story packet',
+      'Start with the question you want readers to explore. Each packet includes three illustrated readings, recorded narration, nine evidence questions and a comparison.',
+      routes.join('') +
+      '<p class="note"><b>Build your own.</b> In Story Trail, open <b>Build a story packet</b>. Search by title or topic, filter by question focus and add one to five readings. Check the evidence and preview the first question before sharing.</p>' +
+      '<div class="steps"><p><b>Reading lists</b>Select a title to find its book number, skills and vocabulary.</p>' +
+      '<p><b>Suggested pairs</b>Pick two readings that invite a useful comparison.</p>' +
+      '<p><b>Conversation notes</b>Keep a brief record of how a reader explained a clue.</p></div>');
+
+    var focus = {
+      detail: 'Detail', cause: 'Cause and effect', infer: 'Inference', sequence: 'Sequence',
+      meaning: 'Word meaning', evidence: 'Evidence', main: 'Main idea'
+    };
+    var readings = packetCatalog(api).map(function (reading) {
+      var task = reading.task, id = reading.id, lines = reading.lines;
+      var bank = api.collectPassageGlossaryEntries(lines, 5, id);
+      var counts = Object.create(null);
+      (task.data.coaching || []).forEach(function (cue) {
+        counts[cue[0]] = (counts[cue[0]] || 0) + 1;
+      });
+      var skills = Object.keys(counts).map(function (name) {
+        return esc(focus[name] || api.READING_SKILLS[name]) + (counts[name] > 1 ? ' ×' + counts[name] : '');
+      });
+      return { id: id, title: reading.title, band: reading.band, words: reading.words,
+        skills: skills.join(' · '), bank: bank.map(function (entry) { return esc(entry.word); }).join(', ') };
+    });
+    function byLength(a, b) { return a.words - b.words || a.title.localeCompare(b.title); }
+    function range(items) { return items[0].words + '–' + items[items.length - 1].words + ' words'; }
+    function band(id, title, intro, tip) {
+      var list = readings.filter(function (item) { return item.band === id; });
+      var bookNumber = READING_BOOKS.map(function (book) { return book.key; }).indexOf(id) + 1;
+      for (var i = 0; i < list.length; i += 15) {
+        var group = list.slice(i, i + 15);
+        var rows = group.map(function (item, position) {
+          var link = comparison[item.id];
+          var name = link ? '<a href="#pair-' + link + '">' + esc(item.title) + '</a>' : esc(item.title);
+          return '<tr id="list-' + item.id + '" tabindex="-1"><td>' + (i + position + 1) +
+            '</td><th scope="row">' + name + '</th><td>' + item.words + '</td>' +
+            '<td>' + item.skills + '</td><td>' + item.bank + '</td></tr>';
+        }).join('');
+        page('Book ' + bookNumber + ' · ' + group.length + ' readings · ' + range(group), title, intro,
+          '<div class="shelf" role="region" aria-label="' + title + ' by word count" tabindex="0">' +
+          '<table aria-label="Reading titles, word counts and question focus"><colgroup><col class="number"><col class="title"><col class="words"><col class="skill"><col class="bank"></colgroup>' +
+          '<thead><tr><th scope="col">No.</th><th scope="col">Title</th><th scope="col">Words</th><th scope="col">Question focus</th>' +
+          '<th scope="col">Words to preview</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          '<p class="band-caption">Select a title to see a suggested pair. <b>Detail ×2</b> means two of the three questions ask about a detail.</p><p class="note">' + tip + '</p>');
+      }
+    }
+    band('early', 'Early readings',
+      'Start with a character, action or detail a reader can point to. Read one line together, pause and let the reader choose what to show next.',
+      'Try <b>Pip and the big tan map</b> for a short reading. Use <b>Lanterns in the night</b> to ask how you know a signal has been answered.');
+    band('growing', 'Growing readings',
+      'Look for a process or a change. Ask what happened first, what caused the change and which words make that connection clear.',
+      'Try <b>The trail builders</b> (Book 3, reading 1) before <b>Bridges that bend with the wind</b>. Both teams face a crossing problem and choose different materials.');
+    band('fluent', 'Fluent readings',
+      'Some short texts are dense with academic language. Introduce one unfamiliar word and ask what the text lets the reader conclude.',
+      'In <b>Libraries without late fines</b>, ask what each source contributes and what remains unknown. Treat the figures as examples for reading practice.');
+
+    for (var i = 0; i < pairs.length; i += 12) {
+      var group = pairs.slice(i, i + 12);
+      var cards = group.map(function (pair) {
+        return '<li id="pair-' + pair.key + '" tabindex="-1">' + heading(pair) + '<p class="titles">' + titles(pair, ' + ') +
+          '</p><p>' + esc(pair.prompt) + '</p></li>';
+      });
+      page('Two readings · ' + range(group), i ? 'Compare across topics' : 'Read two stories together',
+        i ? 'Let a reader choose which text to revisit. Invite them to show one clue from each and explain what the two clues help them understand.' :
+          'Find either title in the packet builder and choose <b>Use this pair</b>. Start with the discussion question. Each word count combines both readings.',
+        '<ul class="double">' + cards.join('') + '</ul>');
+    }
+    function conversation(n) {
+      var questions = ['What words did the reader choose? Include the line number.',
+        'How did they connect that clue to the question?', 'What did they do independently? What helped?',
+        'What could they try in a different reading?'];
+      return '<article class="conf"><h3>Reading conversation ' + n + '</h3>' +
+        '<div class="info"><span>Title ___________________________________</span><span>Question _____</span><span>Date ____________</span></div>' +
+        '<div class="modes">Response &nbsp; □ Pointed &nbsp; □ Signed &nbsp; □ Spoke &nbsp; □ Drew &nbsp; □ Wrote &nbsp; □ Other ______________</div>' +
+        questions.map(function (q) { return '<p class="line-label">' + q + '</p><div class="rule"></div>'; }).join('') + '</article>';
+    }
+    page('Reusable notes', 'Listen for the reasoning',
+      'Ask “Which words helped you decide?” Let the reader point, sign, say, draw or write. If they repeat a line, try “I think ___ because the text says ___.” Wait before offering a cue.',
+      conversation(1) + conversation(2) + '<p class="checklist">Use the explanation to plan the next reading. Keep notes with the reader or teacher.</p>');
+    var pages = sections.map(function (section, index) {
+      var h = index ? 'h2' : 'h1';
+      return '<section class="sheet"><header><div class="kicker"><span>Story Trail &nbsp; / &nbsp; AlloFlow</span><span>' +
+        esc(section.label) + '</span></div><' + h + '>' + esc(section.title) + '</' + h +
+        '><p class="intro">' + section.intro + '</p></header>' + section.content +
+        '<footer class="folio"><span>Story packet planner &nbsp; · &nbsp; ' + esc(section.label) + '</span><span>' +
+        (index + 1) + ' &nbsp; / &nbsp; ' + sections.length + '</span></footer></section>';
+    });
+    var css = [
+      "@page{margin:.44in .48in}",
+      "*{box-sizing:border-box}",
+      ":root{font:11pt/1.36 'Segoe UI',Arial,sans-serif;color:#1c3631;background:#eeece2}",
+      "body{overflow-wrap:break-word;margin:0 auto;max-width:790px} .sheet{margin:26px 0;background:white;padding:28px;border-top:5px solid #156754;display:flex;flex-direction:column}",
+      "h1,h2,h3,p,ol,ul,dd,dt{margin:0}",
+      "h1,h2,h3{font-family:Georgia,serif;line-height:1.1;color:#123f36}",
+      "h1,h2{font-size:27pt;letter-spacing:-.55pt}",
+      "h3{font-size:15pt}",
+      ".kicker,.folio{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:9pt;color:#225d52;letter-spacing:.65pt}",
+      ".kicker{padding:10px 0 13px;text-transform:uppercase}",
+      ".folio{margin-top:auto;padding-top:7px;border-top:1px solid #a9bcb2;letter-spacing:.1pt;font-weight:500}",
+      ".intro{font-size:11.4pt;line-height:1.38;margin:9px 0 13px;color:#2e4841}",
+      "b{color:#154e42}",
+      ".note{background:#f9f3e5;padding:10px 14px;border-left:4px solid #b5782d}",
+      ".route{display:grid;grid-template-columns:184px auto;align-items:center;gap:17px;border-top:1px solid #c9d5ca;padding:16px 0}",
+      "svg{max-width:100%}.route svg{display:block;width:100%;height:auto;border-radius:8px;border:1px solid #cfcebe}",
+      ".route h3{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:16pt}",
+      ".pace{font:600 10pt/1.2 'Segoe UI',Arial,sans-serif;color:#71451b}",
+      ".route .texts{color:#314f45;font-size:10.25pt;margin:6px 0}",
+      ".route .prompt{font-weight:600}",
+      ".steps{margin:14px 0 18px;display:flex;gap:18px;font-size:10.4pt}",
+      ".steps p{flex:1}.steps b{display:block;margin-bottom:3px}",
+      "table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:10.35pt;line-height:1.26;margin-top:6px}",
+      "col.number{width:6%}col.title{width:29%}col.words{width:10%}col.skill{width:27%}col.bank{width:28%}",
+      "a{color:inherit;text-underline-offset:.18em}a:focus-visible,:target{outline:3px solid #99531d;outline-offset:-2px}",
+      "@media print{a{text-decoration:none}:target,:focus{outline:0}}",
+      "th,td{padding:3px 6px;text-align:left;vertical-align:middle;border-bottom:1px solid #ccd7cf;overflow-wrap:break-word}",
+      "thead th{color:#fff;background:#1c5e50;font-weight:650;font-size:10pt}",
+      "tbody th{font-weight:650;color:#143f35}tbody tr{height:.395in}",
+      "tbody tr:nth-child(even){background:#f4f8f5}",
+      "tr>:first-child,tr>:nth-child(3){text-align:center;font-variant-numeric:tabular-nums}",
+      ".band-caption{margin:11px 0 10px;font-size:10.4pt}",
+      ".double{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;row-gap:4px;list-style:none;padding:0;font-size:10.3pt;line-height:1.28}",
+      ".double li{border-top:1px solid #9fb9ab;min-height:1.13in;padding:9px 0 8px;break-inside:avoid}",
+      ".double h3{font-size:12.9pt;display:flex;gap:10px;justify-content:space-between;align-items:baseline}",
+      ".double .pace{font-size:9.4pt;white-space:nowrap}",
+      ".titles{font-size:9.95pt;margin:5px 0 3px;font-weight:600;color:#26594d}",
+      ".conf{border:1.5px solid #b1c3b9;margin-top:12px;padding:12px 14px;border-radius:8px}",
+      ".conf h3{font-size:13.4pt}",
+      ".conf .info{font-size:10.6pt;margin:9px 0 5px;display:flex;justify-content:space-between}",
+      ".conf .modes{padding:7px 9px;font-size:10pt;background:#f4f8f5}",
+      ".conf .line-label{display:block;font-size:10.35pt;color:#234f44;font-weight:650;margin-top:9px}",
+      ".rule{height:28px;border-bottom:1px solid #91ada3}",
+      ".checklist{margin-top:14px;font-size:10.35pt}",
+      "@media print{",
+      ":root{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}",
+      "body{max-width:none}.sheet{padding:0;margin:0;min-height:9.8in}.sheet>*{flex-shrink:0}.sheet .note,.sheet .checklist{margin-bottom:10px}",
+      ".sheet+.sheet{break-before:page}.shelf{overflow:visible}",
+      "}",
+      "@media screen and (max-width:570px){",
+      ".sheet{padding:13px}.route,.double{grid-template-columns:1fr}.route svg{max-width:300px}",
+      "table{font-size:10pt;min-width:620px}.shelf{overflow:auto}.kicker,.info,.folio{flex-wrap:wrap;gap:.5em}.conf{padding:12px}.info span{overflow-wrap:anywhere}.route h3,.double h3{flex-wrap:wrap}",
+      ".steps{display:block}.steps p+p{margin-top:13px}",
+      "}"
+    ].join('\n');
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<title>Story packet planner · AlloFlow</title><style>' + css + '</style></head><body><main>' + pages.join('') + '</main></body></html>';
+  }
+
+  // Optional spoken rephrasings for teachers, keyed by reading ID and printed
+  // question number. The student's question, recording and evidence stay paired.
+  var SHORT_QUESTION_PROMPTS = {
+    read12: { 2: 'When did the kite fly high?', 3: 'What shows Kate and Dave had fun?' },
+    read4: { 1: 'What helps the seed get bigger?', 2: 'What holds the plant in place?', 3: 'What kind of flower opens?' },
+    read1: { 2: 'How did the splash change the water?' },
+    read5: { 1: 'When do the beetles climb?', 2: 'How does the second firefly answer?', 3: 'Why do fireflies flash?' },
+    read35: { 3: 'Where did Maya put her drawing?' },
+    read14: { 2: 'How does the keeper use light?' },
+    read15: { 2: 'How do planets look from the dome?' },
+    read29: { 2: 'What does the designer do as others play?' },
+    read3: { 2: 'What makes the glacier move?' },
+    read37: { 1: 'How are the grains like “liquid sandpaper”?', 3: 'What widens canyon cracks in winter?' },
+    read9: { 1: 'What helps the owl fly quietly?' },
+    read8: { 1: 'The sun warms the lake. What happens next?', 3: 'How does the water get back where it started?' },
+    read45: { 2: 'Who used the ramps? Why was that surprising?' }
+  };
+
+  function createReadingPacketBuilder(api, listening, onPreview) {
+    function get(id) { return document.getElementById('st-packet-' + id); }
+    var panel = get('builder');
+    if (!panel || !listening || !api.readingPacketPlan) return null;
+    var search = get('search'), band = get('band'), pick = get('pick'), sample = get('sample');
+    var skill = get('skill'), skills = api.READING_SKILLS || {};
+    Object.keys(skills).forEach(function (id) {
+      if (skill) add(skill, 'option', skills[id]).value = id;
+    });
+    if (skill && !Object.keys(skills).length) skill.parentNode.hidden = true;
+    var addBtn = get('add'), list = get('list'), note = get('note'), library = null;
+    var ids = [], lastKey = null, previousChoice = null;
+    // Keep a family's download choice separate from the shared language
+    // preference on this teacher device. "Auto" follows the teacher setting.
+    var language = get('language'), setupLang = document.getElementById('st-home-lang');
+    var directions = api.PACKET_DIRECTIONS || {};
+    function packetLanguage() {
+      var code = language && language.value !== 'auto' ? language.value : setupLang && setupLang.value;
+      return Object.prototype.hasOwnProperty.call(directions, code) ? code : '';
+    }
+    function showLanguage() {
+      if (!language || !setupLang || !api.HOME_ENCOURAGEMENT) return;
+      var code = packetLanguage(), line = get('language-preview'), pack = api.HOME_ENCOURAGEMENT[code];
+      var setting = api.HOME_ENCOURAGEMENT[setupLang.value];
+      language.options[0].textContent = 'Use teacher setting · ' + (setting ? setting.label : 'English');
+      get('language-name').textContent = pack ? pack.label : 'English';
+      line.hidden = !code;
+      line.lang = code || 'en';
+      line.dir = pack && pack.dir === 'rtl' ? 'rtl' : 'ltr';
+      line.textContent = code ? directions[code] : '';
+    }
+    if (language && setupLang && api.HOME_ENCOURAGEMENT) {
+      Array.prototype.forEach.call(setupLang.options, function (option) {
+        if (!option.value || directions[option.value]) language.appendChild(option.cloneNode(true));
+      });
+      language.value = 'auto';
+      language.addEventListener('change', showLanguage);
+      showLanguage();
+    }
+    function add(parent, tag, text, cls) {
+      var el = document.createElement(tag);
+      if (text) el.textContent = text;
+      if (cls) el.className = cls;
+      parent.appendChild(el);
+      return el;
+    }
+    function button(parent, label, fn, aria) {
+      var btn = add(parent, 'button', label, 'btn btn-small');
+      btn.type = 'button';
+      if (aria) btn.setAttribute('aria-label', aria);
+      btn.addEventListener('click', fn);
+      return btn;
+    }
+    function updateAddButton() {
+      var included = ids.indexOf(pick.value) >= 0, full = ids.length >= api.MAX_PACKET_READS;
+      addBtn.disabled = included || full || !pick.value;
+      addBtn.textContent = included ? 'Already in packet' : full ? 'Packet full · remove a reading to add one' : 'Add to packet';
+    }
+    function showPairs() {
+      var panel = get('pairs'), selected = ids[0] || pick.value;
+      if (!panel) return;
+      panel.textContent = '';
+      panel.hidden = true;
+      if (ids.length > 1 || !selected) return;
+      (api.READING_PAIRS || []).forEach(function (pair) {
+        var two = api.readingPacketIds(pair.key);
+        if (two.indexOf(selected) < 0) return;
+        var other = two[0] === selected ? two[1] : two[0];
+        var companion = api.listeningTask(other), plan = api.readingPacketPlan(pair.key);
+        if (panel.hidden) {
+          panel.hidden = false;
+          add(panel, 'h4', 'Pair with “' + api.listeningTask(selected).title + '”');
+        }
+        var row = add(panel, 'div', '', 'st-pair-card');
+        var top = add(row, 'div', '', 'st-pair-top');
+        var frame = api.readingFrame(document, companion, api.coverLine(companion.data.picture));
+        if (frame && frame.svg) {
+          frame.still();
+          frame.svg.setAttribute('aria-hidden', 'true');
+          top.appendChild(frame.svg);
+        }
+        var title = add(top, 'div');
+        button(title, companion.title, function () { inspect(other); }, 'Preview ' + companion.title).className = 'st-packet-inspect';
+        add(title, 'span', api.READ_PASSAGE_META[other].bandLabel + ' · ' + plan.words + ' words together', 'hint');
+        add(row, 'p', pair.prompt);
+        var use = button(row, ids.length ? 'Add this reading' : 'Use this pair', function () {
+          commit([selected, other]);
+          clearFilters(selected);
+          get('heading').focus();
+          note.textContent = 'Added the pair. You can change the order or add more readings.';
+        });
+        use.setAttribute('data-st-use-pair', other);
+        use.setAttribute('aria-label', use.textContent + ' · ' + pair.title);
+      });
+    }
+    function showMix(plan) {
+      var mix = get('mix');
+      if (!mix) return;
+      var counts = Object.create(null), labels = mix.querySelector('ul');
+      labels.textContent = '';
+      if (plan) ids.forEach(function (id) {
+        (api.listeningTask(id).data.coaching || []).forEach(function (cue) {
+          counts[cue[0]] = (counts[cue[0]] || 0) + 1;
+        });
+      });
+      var keys = Object.keys(counts);
+      mix.hidden = !keys.length;
+      mix.querySelector('summary').textContent = 'Question mix · ' + keys.length + (keys.length === 1 ? ' skill' : ' skills');
+      keys.forEach(function (key) { add(labels, 'li', skills[key] + ' · ' + counts[key]); });
+      if (plan) add(labels, 'li', 'Optional big ideas · ' + ids.length);
+    }
+    var compareWording = false, reviewing = false;
+    function normalizeSearch(s) {
+      return s.toLowerCase().replace(/[’‘]/g, "'").replace(/[‐‑–—]/g, '-').replace(/\s+/g, ' ').trim();
+    }
+    function showSample() {
+      var previous = sample.querySelector('details');
+      if (previous) reviewing = previous.open;
+      sample.textContent = '';
+      updateAddButton();
+      showPairs();
+      var task = api.listeningTask(pick.value);
+      if (!task) return;
+      var sentences = api.passageSentencesOf(task), meta = api.READ_PASSAGE_META[task.id];
+      var picture = packetPicture(api, task);
+      if (picture) sample.appendChild(picture);
+      add(sample, 'h4', task.title);
+      var unit = api.readingUnit(task.id);
+      add(sample, 'p', meta.bandLabel + ' · ' + meta.sub.replace('sentences', unit + 's'), 'hint');
+      var simpler = api.SIMPLE_READ_SENTENCES[task.id];
+      var term = normalizeSearch(search.value);
+      function hit(lines) {
+        return term && lines.find(function (s) { return normalizeSearch(s).indexOf(term) >= 0; });
+      }
+      var originalHit = hit(sentences), simplerHit = !originalHit && hit(simpler);
+      add(sample, 'p', (simplerHit ? 'Simpler wording · ' : '') + (originalHit || simplerHit || sentences[0]), 'st-packet-excerpt');
+      var fold = add(sample, 'details');
+      if (reviewing) fold.open = true;
+      add(fold, 'summary', 'Read the text and check the questions');
+      var prompts = task.data.teacherPrompts || [];
+      if (prompts[0]) add(fold, 'p', 'Before reading · ' + prompts[0]);
+      if (task.data.sourceNote) add(fold, 'p', task.data.sourceNote, 'hint');
+      var shorterPrompts = SHORT_QUESTION_PROMPTS[task.id], promptRows = [];
+      var compare = button(fold, 'Compare wording', function () {
+        compareWording = compare.getAttribute('aria-pressed') !== 'true';
+        showWording(compareWording);
+      });
+      compare.setAttribute('data-st-compare-wording', '1');
+      var comparisonNote = add(fold, 'p', api.passageWordCount(sentences) + ' words in the original · ' +
+        api.passageWordCount(simpler) + ' in simpler wording', 'hint');
+      var askNote = shorterPrompts ? add(comparisonNote, 'span') : null;
+      var lines = add(fold, 'ol');
+      var terms = add(fold, 'div');
+      function wordHelp(text, caption) {
+        var entries = api.collectPassageGlossaryEntries(text, 5, task.id);
+        if (entries.length) add(terms, 'p', caption + entries.map(function (entry) { return entry.word; }).join(', ') + '.');
+      }
+      function showWording(both) {
+        compare.setAttribute('aria-pressed', String(both));
+        if (askNote) askNote.textContent = both
+          ? '. Shorter questions are for you to ask. The student copy keeps the original questions.'
+          : '. Compare wording to see shorter questions you can ask aloud.';
+        promptRows.forEach(function (row) { row.hidden = !both; });
+        lines.textContent = terms.textContent = '';
+        sentences.forEach(function (s, i) {
+          var row = add(lines, 'li', s);
+          if (both) {
+            var alternate = add(row, 'span', '', 'st-packet-alternate');
+            add(alternate, 'strong', 'Simpler · ');
+            alternate.appendChild(document.createTextNode(simpler[i]));
+          }
+        });
+        wordHelp(sentences, both ? 'Original word help · ' : 'Word help includes ');
+        if (both) wordHelp(simpler, 'Simpler word help · ');
+      }
+      task.data.questions.forEach(function (q, index) {
+        var cue = task.data.coaching && task.data.coaching[index];
+        var target = cue && skill && skill.value === cue[0];
+        var item = add(fold, 'p', q[1] + ' ', target ? 'st-packet-target' : '');
+        var support = api.packetClue(task.data, index, unit);
+        add(item, 'strong', (unit === 'line' ? 'Line ' : 'Sentence ') + (q[0] + 1) +
+          (support.other ? '. ' + support.other : ''));
+        if (shorterPrompts && shorterPrompts[index + 1]) {
+          var row = add(item, 'span');
+          row.setAttribute('data-st-ask-aloud', String(index + 1));
+          var spoken = add(row, 'span', '', 'st-packet-coach');
+          add(spoken, 'strong', 'Ask aloud · ');
+          spoken.appendChild(document.createTextNode(shorterPrompts[index + 1]));
+          promptRows.push(row);
+        }
+        if (cue) add(item, 'span', skills[cue[0]] + ' · ' + cue[1], 'st-packet-coach');
+        Object.keys(support.related || {}).forEach(function (line) {
+          add(item, 'span', 'If the reader tries ' + unit + ' ' + line + ' · ' + support.related[line], 'st-packet-coach');
+        });
+        add(item, 'span', 'One way to explain it · ' + support.answer, 'st-packet-coach');
+      });
+      showWording(compareWording || !!simplerHit);
+      add(fold, 'p', task.data.packetRetell || task.data.retell);
+      if (task.data.bigIdea && task.data.ideaModel) {
+        var model = task.data.ideaModel;
+        var idea = add(fold, 'p', '');
+        add(idea, 'strong', 'Big idea · ' + task.data.bigIdea);
+        add(idea, 'span', 'One possibility from ' + unit + 's ' + model[0] + ' and ' + model[1] + ' · ' + model[2], 'st-packet-coach');
+      }
+      if (prompts[1]) add(fold, 'p', 'Try next · ' + prompts[1]);
+      var entry = packetClaimFor(task.id);
+      if (entry) {
+        var check = add(fold, 'div', '', 'st-packet-claim');
+        add(check, 'strong', 'Check the claim · Lines ' + entry.lines);
+        add(check, 'p', entry.question + ' ' + entry.info);
+        add(check, 'p', entry.prompt);
+        add(check, 'span', 'Teacher references open online in a new tab.', 'hint');
+        packetSources(check, entry);
+      }
+    }
+    function filter(wanted) {
+      if (!library) library = api.listeningIds('read-all').map(function (id) {
+        var task = api.listeningTask(id), meta = api.READ_PASSAGE_META[id];
+        var text = api.passageSentencesOf(task).join(' ');
+        return { id: id, band: meta.band, label: task.title + ' · ' + api.passageWordCount(text) + ' words',
+          skills: (task.data.coaching || []).map(function (entry) { return entry[0]; }),
+          haystack: normalizeSearch(task.title + ' ' + meta.sub + ' ' + text + ' ' + api.SIMPLE_READ_SENTENCES[id].join(' ')) };
+      });
+      var query = normalizeSearch(search.value), prev = wanted || pick.value;
+      pick.textContent = '';
+      library.forEach(function (row) {
+        if ((!band.value || row.band === band.value) && (!skill || !skill.value || row.skills.indexOf(skill.value) >= 0) &&
+            row.haystack.indexOf(query) >= 0) {
+          add(pick, 'option', row.label).value = row.id;
+        }
+      });
+      var count = pick.options.length;
+      pick.disabled = !count;
+      if (count) {
+        pick.value = prev;
+        if (!pick.value) pick.selectedIndex = 0;
+      }
+      get('results').textContent = count ? count + ' of ' + library.length + ' readings' : 'No matches. Try a shorter word or another level.';
+      get('reset').hidden = !query && !band.value && !(skill && skill.value);
+      showSample();
+    }
+    function clearFilters(id) {
+      search.value = '';
+      band.value = '';
+      if (skill) skill.value = '';
+      filter(id);
+    }
+    function inspect(id) {
+      clearFilters(id);
+      pick.focus();
+    }
+    function commit(next, focusIndex, action) {
+      var key = next.length ? api.readingPacketChoice(next) : '';
+      if (next.length && !key) return;
+      var before = listening.value;
+      if (before === key) return;
+      setChoice(key);
+      listening.dispatchEvent(new window.Event('change', { bubbles: true }));
+      previousChoice = before;
+      get('undo').hidden = false;
+      if (focusIndex != null) {
+        var target = list.children[Math.min(focusIndex, next.length - 1)];
+        var move = target && target.querySelector('[data-st-packet-move="' + action + '"]:not(:disabled)');
+        (move || (target && target.querySelector('button')) || pick).focus();
+      }
+    }
+    function setChoice(key) {
+      var plan = api.readingPacketPlan(key), opt = listening.querySelector('[data-st-packet-option]');
+      if (plan) {
+        if (!opt) {
+          opt = document.createElement('option');
+          opt.setAttribute('data-st-packet-option', '1');
+          listening.insertBefore(opt, listening.options[1]);
+        }
+        opt.value = key;
+        opt.textContent = 'Story packet · ' + api.listeningBundleLabel(key);
+      } else if (opt) opt.remove();
+      listening.value = key;
+      sync();
+    }
+    function sync() {
+      showLanguage();
+      var key = listening.value;
+      if (key === lastKey) return;
+      lastKey = key;
+      previousChoice = null;
+      get('undo').hidden = true;
+      ids = api.readingPacketIds(key);
+      var plan = api.readingPacketPlan(key);
+      note.textContent = '';
+      get('count').textContent = plan ? ' · ' + plan.title + ' (' + ids.length + ')' : '';
+      get('heading').textContent = plan ? plan.title : 'Your packet';
+      get('jump').hidden = !plan;
+      get('jump').textContent = 'Review & share (' + ids.length + ') ↓';
+      get('actions').hidden = !plan;
+      get('prompt').hidden = !plan;
+      get('prompt').textContent = plan ? plan.prompt : '';
+      get('summary').textContent = plan ? (ids.length + ' of ' + api.MAX_PACKET_READS + ' readings · ' + plan.questions + ' questions · ' +
+        plan.words + ' words in the original · ' + api.readingPacketPlan(key, true).words + ' in simpler wording')
+        : 'Pick a ready-made packet or add a reading from the library.';
+      showPairs();
+      showMix(plan);
+      Array.prototype.forEach.call(get('starters').children, function (b) {
+        b.setAttribute('aria-pressed', String(!!plan && b.getAttribute('data-st-packet-starter') === plan.starterKey));
+      });
+      list.textContent = '';
+      if (plan) plan.readings.forEach(function (r, i) {
+        var row = add(list, 'li');
+        row.setAttribute('data-st-packet-id', r.id);
+        var name = add(row, 'div');
+        button(name, r.title, function () { inspect(r.id); }, 'Preview ' + r.title).className = 'st-packet-inspect';
+        var meta = api.READ_PASSAGE_META[r.id];
+        var ref = meta.readingNumber ? ' · Book ' + meta.bookNumber + ', reading ' + meta.readingNumber : '';
+        add(name, 'span', meta.bandLabel + ' · ' + r.words + ' words' + ref, 'hint');
+        var tools = add(row, 'div', '', 'st-packet-move');
+        [-1, 1].forEach(function (delta) {
+          var dest = i + delta, dir = delta < 0 ? 'up' : 'down';
+          var move = button(tools, delta < 0 ? '↑' : '↓', function () {
+            var next = ids.slice();
+            next.splice(i, 1);
+            next.splice(dest, 0, r.id);
+            commit(next, dest, dir);
+            note.textContent = r.title + ' moved to position ' + (dest + 1) + '.';
+          }, 'Move ' + r.title + ' ' + dir);
+          move.setAttribute('data-st-packet-move', dir);
+          move.disabled = dest < 0 || dest >= ids.length;
+        });
+        button(tools, 'Remove', function () {
+          commit(ids.filter(function (id) { return id !== r.id; }), i, 'remove');
+          note.textContent = 'Removed ' + r.title + '.';
+        }, 'Remove ' + r.title).setAttribute('data-st-packet-move', 'remove');
+      });
+      updateAddButton();
+    }
+    api.STORY_PACKET_STARTERS.forEach(function (s) {
+      var b = button(get('starters'), s.title, function () {
+        commit(api.readingPacketIds(s.key));
+        clearFilters(ids[0]);
+      });
+      b.setAttribute('data-st-packet-starter', s.key);
+      var texts = api.readingPacketPlan(s.key).readings;
+      add(b, 'span', texts.every(function (r) { return r.band === texts[0].band; }) ? api.READ_PASSAGE_META[texts[0].id].bandLabel : 'Mixed levels');
+    });
+    panel.addEventListener('toggle', function () { if (panel.open && !library) filter(ids[0]); });
+    search.addEventListener('input', function () { filter(); });
+    band.addEventListener('change', function () { filter(); });
+    if (skill) skill.addEventListener('change', function () { filter(); });
+    pick.addEventListener('change', showSample);
+    get('reset').addEventListener('click', function () { inspect(''); });
+    addBtn.addEventListener('click', function () {
+      var id = pick.value;
+      commit(ids.concat(id));
+      note.textContent = 'Added ' + api.listeningTask(id).title + '.';
+      if (ids.length >= api.MAX_PACKET_READS) get('preview').focus();
+      else pick.focus();
+    });
+    get('clear').addEventListener('click', function () { commit([], 0); });
+    get('undo').addEventListener('click', function () {
+      if (previousChoice === null) return;
+      setChoice(previousChoice);
+      listening.dispatchEvent(new window.Event('change', { bubbles: true }));
+      if (ids.length) clearFilters(ids[0]);
+      get('heading').focus();
+      note.textContent = 'Restored the previous selection.';
+    });
+    get('jump').addEventListener('click', function () {
+      var heading = get('heading');
+      heading.focus({ preventScroll: true });
+      if (heading.scrollIntoView) heading.scrollIntoView({ block: 'start' });
+    });
+    var volume = get('volume');
+    if (volume) {
+      READING_BOOKS.forEach(function (item, index) {
+        add(volume, 'option', 'Book ' + (index + 1) + ' · ' + item.band).value = item.key;
+      });
+      var bookStatus = get('book-status'), groups = get('groups'), catalog = null;
+      var shortBook = get('book-simple');
+      function showBook() {
+        bookStatus.textContent = '';
+        var choice = READING_BOOKS[volume.selectedIndex];
+        if (!choice) return;
+        if (!catalog) catalog = packetCatalog(api, shortBook.checked);
+        var rows = catalog.filter(function (item) { return item.band === choice.key; });
+        var name = get('book-name');
+        name.textContent = choice.name;
+        groups.textContent = '';
+        if (!rows.length) return;
+        var lengths = rows.map(function (item) { return item.words; });
+        add(name, 'span', rows.length + ' readings · ' + Math.min.apply(null, lengths) + '–' + Math.max.apply(null, lengths) + ' words each');
+        function showPart(part, first) {
+          var box = add(groups, 'section'), range = (first + 1) + '–' + (first + part.length);
+          var use = button(box, 'Use readings ' + range, function () {
+            commit(part.map(function (row) { return row.id; }));
+            clearFilters(ids[0]);
+            get('heading').focus();
+            note.textContent = 'Selected ' + choice.name + ', readings ' + range + '. Preview or download your packet.';
+          });
+          use.setAttribute('data-st-book-group', first + 1);
+          var titles = add(box, 'ol');
+          titles.start = first + 1;
+          part.forEach(function (row) { add(titles, 'li', row.title); });
+        }
+        for (var i = 0; i < rows.length; i += api.MAX_PACKET_READS) {
+          showPart(rows.slice(i, i + api.MAX_PACKET_READS), i);
+        }
+      }
+      volume.addEventListener('change', showBook);
+      shortBook.addEventListener('change', function () { catalog = null; showBook(); });
+      get('books').addEventListener('toggle', function () {
+        if (this.open && this.isConnected && typeof document !== 'undefined' && !catalog) showBook();
+      });
+      ['student', 'large', 'teacher'].forEach(function (edition) {
+        get('book-' + edition).addEventListener('click', function () {
+          var choice = volume.selectedIndex;
+          try {
+            var book = buildReadingBook(api, choice, edition, shortBook.checked);
+            if (book && downloadText('Story-Trail-Book-' + (choice + 1) + '-' + edition + (shortBook.checked ? '-shorter' : '') + '.html', book.html, 'text/html;charset=utf-8')) {
+              bookStatus.textContent = 'Saved ' + book.title + '. Open the file to select a reading or print. ' +
+                (edition === 'teacher' ? 'Keep the answers with the teacher.' : 'Check the page breaks in print preview.');
+              return;
+            }
+          } catch (_) {}
+          bookStatus.textContent = 'This book could not download. Try a smaller packet using Student pages or Teacher guide.';
+        });
+      });
+    }
+    var planner = get('planner');
+    if (planner) planner.addEventListener('click', function () {
+      var status = get('planner-status');
+      try {
+        var html = buildStoryPacketPlanner(api);
+        if (downloadText('Story-packet-planner.html', html, 'text/html;charset=utf-8')) {
+          status.textContent = 'Saved the reading lists, suggested pairs and conversation sheet. Open the file to print.';
+          return;
+        }
+      } catch (_) {}
+      status.textContent = 'The planner could not download. You can still preview a reading and its questions here.';
+    });
+    var claimGuide = get('claims');
+    if (claimGuide) claimGuide.addEventListener('click', function () {
+      var status = get('planner-status');
+      try {
+        if (downloadText('Story-packet-checking-claims.html', buildPacketClaimGuide(api), 'text/html;charset=utf-8')) {
+          status.textContent = 'Saved the teacher notes for 15 readings. The questions work offline. The reference links need an internet connection.';
+          return;
+        }
+      } catch (_) {}
+      status.textContent = 'The notes could not download. Open the text preview for the references that go with a reading.';
+    });
+    get('preview').addEventListener('click', function () { onPreview(get('preview'), get('simple').checked); });
+    get('share').addEventListener('click', function () {
+      var target = document.getElementById('st-copy-link');
+      target.focus({ preventScroll: true });
+      var section = target.closest('section');
+      if (section && section.scrollIntoView) section.scrollIntoView({ block: 'start' });
+    });
+    ['print', 'large', 'guide'].forEach(function (mode) {
+      get(mode).addEventListener('click', function () {
+        var key = listening.value, plan = api.readingPacketPlan(key);
+        if (!plan) return;
+        var guide = mode === 'guide', large = mode === 'large';
+        var shorter = get('simple').checked;
+        var html = api.buildPrintableAnthologyHtml(key, document, {
+          homeLang: packetLanguage(), audience: guide ? 'teacher' : 'student', largePrint: large, simpleWording: shorter
+        });
+        var kind = guide ? 'teacher' : large ? 'large-print' : 'student';
+        if (!guide && packetLanguage()) kind += '-' + packetLanguage();
+        if (shorter) kind += '-shorter';
+        var ok = html && downloadText('Story-' + key + '-' + kind + '.html', html, 'text/html;charset=utf-8');
+        note.textContent = !ok ? 'Download unavailable in this browser.' :
+          guide ? 'Saved the teacher guide with answers.' :
+          large ? 'Saved large-print student pages without answers.' : 'Saved student pages without answers.';
+        if (ok && shorter) note.textContent += ' These pages use simpler wording.';
+      });
+    });
+    document.getElementById('st-open-packet').addEventListener('click', function (ev) {
+      ev.preventDefault();
+      document.getElementById('st-teacher-setup').open = panel.open = true;
+      if (!library) filter(ids[0]);
+      panel.querySelector('summary').focus({ preventScroll: true });
+      if (panel.scrollIntoView) panel.scrollIntoView({ block: 'start' });
+    });
+    return { setChoice: setChoice, sync: sync, language: packetLanguage, showLanguage: showLanguage };
+  }
+
   function init() {
     var jump = document.getElementById('st-open-setup');
     var setup = document.getElementById('st-teacher-setup');
@@ -812,6 +2040,21 @@
     if (!api || !mount || mount.getAttribute('data-st-mounted') === '1') return;
     mount.setAttribute('data-st-mounted', '1');
 
+    // Reading the page and playing a student recording share one speaker.
+    // Leave the reader's position intact so the learner can return to it.
+    var reader = window.AlloPacketGuidedReader;
+    if (reader) {
+      window.addEventListener('alloflow:guided-reader-speech', function () { api.stopKokoroVoice(window); });
+      function stopPageVoice() {
+        var state = reader.getState();
+        if (state.speaking || state.paused) reader.stopSpeech();
+      }
+      mount.addEventListener('click', stopPageVoice, true);
+      mount.addEventListener('keydown', function (event) {
+        if (!event.altKey && !event.ctrlKey && !event.metaKey && /^[1-9hH]$/.test(event.key)) stopPageVoice();
+      }, true);
+    }
+
     var statusEl = document.getElementById('st-teacher-status');
     var subjectEl = document.getElementById('st-subject');
     var wordsEl = document.getElementById('st-words');
@@ -822,7 +2065,23 @@
     var listeningEl = document.getElementById('st-listening');
     var defaultRateEl = document.getElementById('st-default-rate');
     var defaultFontEl = document.getElementById('st-default-font');
-    if (listeningEl) api.fillListeningOptions(document, listeningEl);
+    if (listeningEl) {
+      api.fillListeningOptions(document, listeningEl);
+      var listenCount = document.getElementById('st-listening-count');
+      if (listenCount) listenCount.textContent = '(' + api.LISTENING_TASKS.length + ' activities)';
+      ['read-all', 'read-early', 'read-growing', 'read-fluent'].forEach(function (key) {
+        var opt = listeningEl.querySelector('option[value="' + key + '"]');
+        if (opt) opt.textContent = api.listeningBundleLabel(key);
+      });
+    }
+    var packetBuilder = createReadingPacketBuilder(api, listeningEl, function (opener, simple) {
+      if (trail && typeof trail.previewReadingPacket === 'function') trail.previewReadingPacket(opener, listeningEl.value, simple);
+    });
+    function setListeningChoice(key) {
+      if (packetBuilder) packetBuilder.setChoice(key);
+      else if (listeningEl) listeningEl.value = key;
+      syncPrintPassageButton();
+    }
     var soundBookEl = document.getElementById('st-sound-book');
     if (soundBookEl) Object.keys(api.SOUND_STORIES).forEach(function (id) {
       var book = api.SOUND_STORIES[id], option = document.createElement('option');
@@ -854,6 +2113,10 @@
     var customAudioStatusEl = document.getElementById('st-custom-audio-status');
     var customAudioDataUri = '';
     var activeRecorder = null;
+    var audioRevision = 0;
+    var useCustomBtn = document.getElementById('st-use-custom');
+    var customValidation = document.getElementById('st-custom-validation');
+    var customSentences = document.getElementById('st-custom-sentences');
     var printPassageBtn = document.getElementById('st-print-passage-btn');
     var printZineBtn = document.getElementById('st-print-zine-btn');
     var printAnthologyBtn = document.getElementById('st-print-anthology-btn');
@@ -863,10 +2126,15 @@
     var exportCustomLibBtn = document.getElementById('st-export-custom-lib');
     var importCustomLibInput = document.getElementById('st-import-custom-lib');
     var customLibStatusEl = document.getElementById('st-custom-lib-status');
-    var VALID_CUSTOM_SCENES = { pond: 1, bee: 1, ice: 1, seed: 1, firefly: 1, tidepool: 1, beaver: 1, watercycle: 1, owl: 1,
-      redhen: 1, pinetrail: 1, kite: 1, rainbay: 1, lighthouse: 1, observatory: 1, trailcrew: 1, cityblocks: 1, alewife: 1, treerings: 1, oysterreef: 1,
-      sunnymat: 1, treasuremap: 1, shipshop: 1, quietroom: 1, library: 1,
-      skatepark: 1, foodtruck: 1, goalkeeper: 1, gamelevel: 1, firstrun: 1 };
+    var VALID_CUSTOM_SCENES = Object.create(null);
+    (api.VALID_PASSAGE_SCENES || ['pond']).forEach(function (scene) {
+      VALID_CUSTOM_SCENES[scene] = 1;
+      if (!customSceneEl || customSceneEl.querySelector('option[value="' + scene + '"]')) return;
+      var option = document.createElement('option');
+      option.value = scene;
+      option.textContent = api.SCENE_LABELS[scene];
+      customSceneEl.appendChild(option);
+    });
     var scenePreviewCtrl = null;
     var titleEl = document.getElementById('st-title');
     var exportBtn = document.getElementById('st-export-result');
@@ -954,14 +2222,18 @@
           cues.push({ word: word, picture: image || old.picture ? media.add('picture', word + ' — picture', image) : -1,
             clip: clip || old.clip ? media.add('recording', word + ' — pronunciation', clip) : -1 });
         });
-        var passages = cfg.listening === 'custom-all' ? (cfg.customPassages || []).slice(cfg.customPassage ? 1 : 0) : [];
-        return { stop: hashStop3 || '', listening: listeningEl ? listeningEl.value : '', cues: cues,
+        var passages = cfg.listening === 'custom-all' ? (cfg.customPassages || []) : [];
+        if (customAudioDataUri) media.omit('Local passage narration. Attach it again in the passage editor.');
+        return { stop: hashStop3 || '', world: cfg.adventure.world || '', listening: listeningEl ? listeningEl.value : '', cues: cues, savedOnly: true,
           passages: passages.map(function (p) { return h.pick(p, 'title scene text question answerLine'); }) };
       }
       function valid(s, refs) {
-        if (!h.exact(s, 'stop listening cues passages') || typeof s.stop !== 'string' ||
+        var expected = 'stop listening cues passages' + (s && s.savedOnly !== undefined ? ' savedOnly' : '') + (s && s.world !== undefined ? ' world' : '');
+        if (!h.exact(s, expected) || (s.savedOnly !== undefined && s.savedOnly !== true) ||
+            (s.world !== undefined && s.world !== '' && !api.trailWorld(s.world)) || typeof s.stop !== 'string' ||
             (s.stop && !Object.prototype.hasOwnProperty.call(SHORT_STOP_LABELS, s.stop)) ||
             typeof s.listening !== 'string' || (s.listening && !/^(?:custom-all|custom-read)$/.test(s.listening) &&
+              !(api.readingPacketIds && api.readingPacketIds(s.listening).length) &&
               !Array.prototype.some.call(listeningEl.options, function (opt) { return opt.value === s.listening; })) ||
             !Array.isArray(s.passages) || s.passages.length > 5 || (s.passages.length && s.listening !== 'custom-all') ||
             !s.passages.every(function (p) {
@@ -992,14 +2264,21 @@
         imported = clean;
         imported.subject = next.subject;
         draftGaps = gaps;
-        draftPassages = s.passages.map(sanitizeCustomPassageHost);
+        resetCustomAudio();
+        draftPassages = s.listening === 'custom-all' ? s.passages.map(sanitizeCustomPassageHost) : null;
+        // Earlier drafts kept the first passage in the editor fields.
+        if (draftPassages && !s.savedOnly) {
+          var first = readCustomPassageFromForm();
+          if (first) draftPassages = api.sanitizeCustomPassagesList([first].concat(draftPassages));
+        }
         draftDefaults = true;
         linkedLesson = null;
         hashStop3 = s.stop;
+        var setting = document.getElementById('st-adv-world');
+        if (setting) setting.value = s.world || '';
         if (customPassageFold && customTextEl) customPassageFold.open = !!customTextEl.value;
         updateCustomPassageUi();
-        if (listeningEl) listeningEl.value = s.listening;
-        syncPrintPassageButton();
+        setListeningChoice(s.listening);
         syncRouteComposer();
         markStarter();
         updateWordCount();
@@ -1007,7 +2286,7 @@
         setStatus('Review the trail. Choose Apply to use it in the activity.');
       }
       h.mount({ editor: 'story-trail', host: 'st-teacher-setup', fields: controls, clear: 'st-learner',
-        note: 'Only the selected adventure, its words, chosen reading passages and attached cues are included. Nicknames, student progress, mailboxes and other saved trails stay out.',
+        note: 'Teacher drafts include the editor text, selected passages and word cues. Remove any private draft text before sharing. Passage narration and student progress stay out.',
         capture: capture, validate: valid, apply: apply });
     }
 
@@ -1144,6 +2423,14 @@
 
     function updateWordCount() {
       if (!wordsCountEl || !wordsEl) return;
+      var error = document.getElementById('st-list-error');
+      if (error && !error.hidden) {
+        if (statusEl && statusEl.textContent === error.textContent) setStatus('');
+        error.hidden = true;
+        error.textContent = '';
+      }
+      wordsEl.removeAttribute('aria-invalid');
+      wordsEl.removeAttribute('aria-errormessage');
       var subj = subjectEl ? subjectEl.value : 'phonics';
       var raw = String(wordsEl.value || '');
       var input = api.lessonItems(subj, raw);
@@ -1193,6 +2480,9 @@
       }
       var vocabHelp = document.getElementById('st-vocab-help');
       if (vocabHelp) vocabHelp.hidden = subj !== 'vocab';
+      var mathHelp = document.getElementById('st-math-help');
+      if (mathHelp) mathHelp.hidden = subj !== 'math';
+      wordsEl.setAttribute('aria-describedby', 'st-list-help' + (subj === 'vocab' ? ' st-vocab-help' : subj === 'math' ? ' st-math-help' : ''));
       if (paperChoice) {
         var noSounds = subj === 'math' || !items.some(api.hasRecording);
         paperChoice.querySelector('[value="lesson"]').disabled = noSounds;
@@ -1201,20 +2491,33 @@
     }
 
     function checkItems(cfg) {
+      if (listeningEl && listeningEl.value === 'custom-read' && customValidation && !customValidation.hidden) {
+        setStatus(customValidation.textContent);
+        customPassageFold.open = true;
+        customTextEl.focus();
+        return false;
+      }
+      function explain(message) {
+        setStatus(message);
+        var error = document.getElementById('st-list-error');
+        if (error && wordsEl) {
+          error.textContent = message;
+          error.hidden = false;
+          wordsEl.setAttribute('aria-invalid', 'true');
+          wordsEl.setAttribute('aria-errormessage', error.id);
+        }
+        if (wordsEl) wordsEl.focus();
+        return false;
+      }
       var ok = api.lessonItems(cfg.subject, cfg.words).length > 0;
       if (cfg.subject === 'math' && /:/.test(cfg.words) && !api.clockList(cfg.words).length) {
-        setStatus('Use only clock times such as 4:00 or 7:30, from 1 through 12. Put other math problems in a separate lesson.');
-        if (wordsEl) wordsEl.focus();
-        return false;
+        return explain('Use only clock times such as 4:00 or 7:30, from 1 through 12. Put other math problems in a separate lesson.');
       }
       if (cfg.subject === 'math' && String(cfg.words).split(/[\r\n,;]+/).some(api.trailFraction) && !api.fractionList(cfg.words).length) {
-        setStatus('For an equivalent fraction trail, enter only proper fractions with denominators 2 through 8. Save whole-number facts for a separate lesson.');
-        if (wordsEl) wordsEl.focus();
-        return false;
+        return explain('For an equivalent fraction trail, enter only proper fractions with denominators 2 through 8. Save whole-number facts for a separate lesson.');
       }
       if (!ok) {
-        setStatus('Choose a preset or enter a valid item first. Your previous trail is still available.');
-        if (wordsEl) wordsEl.focus();
+        return explain('Choose a preset or enter a valid item first. Your previous trail is still available.');
       }
       return ok;
     }
@@ -1246,7 +2549,12 @@
         step('Listen for', practice.explanation);
       }
       api.adventureTeachingNotes(runObj).forEach(function (row) { step(row[0], row[1]); });
-      if (runObj.visitor) {
+      var destination = api.trailWorld(runObj.adventure && runObj.adventure.world);
+      if (destination) {
+        step('Read and retell', destination.title + '. ' + (runObj.adventure.retell || destination.retell));
+        var activity=api.studioActivity && api.studioActivity(runObj.adventure.world);
+        if (activity) step('Creative follow-up',activity.task+' '+activity.example+' This activity is ungraded.');
+      } else if (runObj.visitor) {
         var story = runObj.visitor.id, moment = api.STORY_MOMENTS && api.STORY_MOMENTS[story];
         if (moment) step('Read and retell', 'Open “' + api.storyTitle(story) + '” in Storybooks. On page two, choose Act it out. ' +
           moment.predict + ' After the change, invite the reader to finish “' + moment.say + '”');
@@ -1300,7 +2608,7 @@
       (Array.isArray(runObj.scenes) ? runObj.scenes : []).forEach(function (scene, sIdx) {
         var head = document.createElement('p');
         head.className = 'st-preview-stop';
-        head.textContent = 'Stop ' + (sIdx + 1) + ': ' + scene.title + ' (' + (scene.trials ? scene.trials.length : 0) + ' items)';
+        head.textContent = 'Stop ' + (sIdx + 1) + ': ' + (destination ? destination.jobs[sIdx] : scene.title) + ' (' + (scene.trials ? scene.trials.length : 0) + ' items)';
         previewBody.appendChild(head);
         var ul = document.createElement('ul');
         ul.className = 'st-preview-list';
@@ -1310,7 +2618,7 @@
           if (!mask && scene.id === 'crates' && tr.word && String(tr.prompt || '').toLowerCase().indexOf(String(tr.word).toLowerCase()) === -1) {
             mask = 'Crate "' + tr.word + '" · ';
           }
-          li.appendChild(document.createTextNode(mask + tr.prompt));
+          li.appendChild(document.createTextNode(mask + api.trailPrompt(tr, runObj.adventure && runObj.adventure.world)));
           var previewTag = '';
           if (runObj.subject === 'phonics' && typeof api.detectPhonicsPattern === 'function') {
             previewTag = api.detectPhonicsPattern(tr.word);
@@ -1374,14 +2682,18 @@
       return fallback();
     }
 
-    function exportResult(res) {
+    function exportResult(res, run, report) {
       if (!res) {
         setStatus('Finish one trail errand first to save a results file.');
         return;
       }
       var name = 'Packets-story-trail-' + todayIso() + '.json';
       var ok = downloadText(name, JSON.stringify(res, null, 2), 'application/json;charset=utf-8');
-      setStatus(ok ? ('Saved ' + name + '. Open Add up results to inspect it.') : 'Download unavailable in this browser.');
+      if (typeof report === 'function') {
+        report(ok ? ('Check your downloads for ' + name + '.') : 'Download unavailable in this browser.');
+      } else {
+        setStatus(ok ? ('Saved ' + name + '. Open Add up results to inspect it.') : 'Download unavailable in this browser.');
+      }
     }
 
     var hashStrNow = (window.location && window.location.hash) || '';
@@ -1390,6 +2702,9 @@
     function readAdventure(raw) {
       try { return api.normalizeAdventure(JSON.parse(String(raw || '{}').slice(0, 6000))); }
       catch (_) { return {}; }
+    }
+    function invalidListeningLink(params) {
+      return !!(params && params.listening && !api.listeningChoice(params.listening, null, []));
     }
     function checkLaunch(params) {
       if (resolver) {
@@ -1410,10 +2725,13 @@
       var wrongFractions = params.skill === 'equivalent-fractions' && (params.subject !== 'math' || !api.fractionList(params.words).length);
       var wrongTimes = ((params.subject === 'math' && /:/.test(params.words)) || params.skill === 'clock-half-hours') &&
         (params.subject !== 'math' || !api.clockList(params.words).length);
-      if (needsResolver || invalidWords || noAssignment || wrongFractions || mixedMath || wrongTimes) {
+      if (needsResolver || invalidListeningLink(params) || invalidWords || noAssignment || wrongFractions || mixedMath || wrongTimes) {
         var issue = document.createElement('p');
         issue.setAttribute('role', 'status');
         issue.textContent = needsResolver ? 'The Pathway lesson could not load. Reopen the lesson from the Pathway.' :
+          invalidListeningLink(params) ? (/^custom-/.test(params.listening)
+            ? 'Custom readings stay in the downloaded student file. Ask your teacher for that file.'
+            : 'This link has an incomplete or invalid reading selection. Ask your teacher for a new link.') :
           wrongTimes ? 'Ask for a clock lesson with whole hours and half hours only.' :
           mixedMath ? 'This link mixes fraction bars with other practice. Ask for a separate fraction lesson or math fact list.' :
           'This link has no usable practice items. Ask for the complete lesson link or choose another trail.';
@@ -1450,13 +2768,26 @@
     }
     var linkedLesson = hashCfg.pathway ? hashCfg : null;
     var startAdventure = readAdventure(hashCfg.adventure);
+    // Optional previews are standalone links. They cannot override an
+    // assignment, an import or mailbox parameters.
+    function activityLink(hash) {
+      var match=/^#(make|read)=([a-z]+)$/.exec(hash);
+      return match && api.trailWorld(match[2]) ? {reading:match[1]==='read',id:match[2]} : null;
+    }
+    function startActivity(link,match) {
+      if (link.reading) trail.openReadTogether(link.id);
+      else trail.openPostcardActivity(link.id,match);
+    }
+    var warmup=activityLink(hashStrNow);
+    if (warmup) startAdventure={world:warmup.id};
     var adventureEditor = null;
     var startSubject = (hashCfg && (hashCfg.subject === 'math' || hashCfg.subject === 'vocab' || hashCfg.subject === 'phonics'))
       ? hashCfg.subject : 'phonics';
-    var startWords = (hashCfg && hashCfg.words)
-      ? hashCfg.words
-      : (startSubject === 'math' ? PRESETS.make10.words : (startSubject === 'vocab' ? PRESETS.scienceVocab.words : PRESETS.digraphs.words));
-    var defaults = startSubject === 'math' ? PRESETS.make10 : (startSubject === 'vocab' ? PRESETS.scienceVocab : PRESETS.digraphs);
+    function defaultPractice(subject) {
+      return subject === 'math' ? PRESETS.make10 : (subject === 'vocab' ? PRESETS.scienceVocab : PRESETS.digraphs);
+    }
+    var defaults = defaultPractice(startSubject);
+    var startWords = hashCfg.words || defaults.words;
     var startTitle = (hashCfg && hashCfg.title) ? hashCfg.title.slice(0, 64) : (hashCfg && hashCfg.words ? 'My practice trail' : defaults.title);
     var startSeed = (hashCfg && hashCfg.seed) ? hashCfg.seed.slice(0, 40) : defaults.seed;
     var startLearner = (hashCfg && (hashCfg.learner || hashCfg.student)) ? String(hashCfg.learner || hashCfg.student).slice(0, 40) : 'Explorer';
@@ -1495,30 +2826,15 @@
     function loadSavedCustomList() {
       return typeof api.loadSavedCustomPassages === 'function' ? api.loadSavedCustomPassages(window) : [];
     }
-    function collectActiveCustomPassages(activeEditorCp) {
-      var editorCp = arguments.length >= 1 ? activeEditorCp : readCustomPassageFromForm();
-      var saved = draftPassages || loadSavedCustomList();
-      var combined = [];
-      if (editorCp) combined.push(editorCp);
-      for (var i = 0; i < saved.length; i++) combined.push(saved[i]);
-      if (typeof api.sanitizeCustomPassagesList === 'function') {
-        return api.sanitizeCustomPassagesList(combined, editorCp);
-      }
-      var out = [], seen = Object.create(null);
-      combined.forEach(function (item) {
-        var clean = sanitizeCustomPassageHost(item);
-        if (!clean || out.length >= 5) return;
-        var key = clean.title.toLowerCase();
-        if (seen[key]) return;
-        seen[key] = true;
-        out.push(clean);
-      });
-      return out;
+    function collectActiveCustomPassages() {
+      // "All saved" must never replace one of the five texts with an unsaved
+      // draft or a private recording from the editor.
+      return api.sanitizeCustomPassagesList(draftPassages || loadSavedCustomList());
     }
     function syncCustomListeningOption(cp) {
       if (!listeningEl) return;
       var existing = listeningEl.querySelector('option[value="custom-read"]');
-      if (cp) {
+      if (cp || (existing && listeningEl.value === 'custom-read' && customTextEl.value.trim())) {
         if (!existing) {
           existing = document.createElement('option');
           existing.value = 'custom-read';
@@ -1526,12 +2842,12 @@
           if (firstGroup) listeningEl.insertBefore(existing, firstGroup);
           else listeningEl.appendChild(existing);
         }
-        existing.textContent = 'Custom passage: ' + cp.title;
+        existing.textContent = cp ? 'Custom passage: ' + cp.title : 'Custom passage · check text';
       } else if (existing) {
         if (listeningEl.value === 'custom-read') listeningEl.value = '';
         existing.remove();
       }
-      var allCustom = collectActiveCustomPassages(cp);
+      var allCustom = collectActiveCustomPassages();
       var allOpt = listeningEl.querySelector('option[value="custom-all"]');
       if (allCustom.length) {
         if (!allOpt) {
@@ -1541,7 +2857,7 @@
           if (insertBeforeNode) listeningEl.insertBefore(allOpt, insertBeforeNode);
           else listeningEl.appendChild(allOpt);
         }
-        allOpt.textContent = 'All saved custom passages (' + allCustom.length + ')';
+        allOpt.textContent = (draftPassages ? 'Passages in this saved trail' : 'All saved custom passages') + ' (' + allCustom.length + ')';
       } else if (allOpt) {
         if (listeningEl.value === 'custom-all') listeningEl.value = '';
         allOpt.remove();
@@ -1590,9 +2906,9 @@
       var direct = id && typeof api.listeningTask === 'function' ? api.listeningTask(id) : null;
       if (direct && (direct.kind === 'math' || direct.kind === 'sentence')) return direct;
       if (id === 'custom-all') {
-        var cList = collectActiveCustomPassages(cp);
-        if (cList.length) cp = cList[0];
+        cp = collectActiveCustomPassages()[0];
       }
+      if (isCustomListeningSelection(id) && !cp) return null;
       if ((id === 'custom-read' || id === 'custom-all' || (!id && cp)) && cp) {
         if (typeof api.buildCustomPassageTask === 'function') return api.buildCustomPassageTask(cp);
         var sents = Array.isArray(cp.sentences) && cp.sentences.length ? cp.sentences : [cp.text];
@@ -1605,22 +2921,26 @@
           data: { id: 'custom-read', title: cp.title, picture: cp.scene || 'pond', band: 'custom', bandLabel: 'Custom', isCustom: true, sentences: sents, questions: qs, retell: 'Tell what happened in your own words.' }
         };
       }
-      var mappedId = (id === 'read-all' || id === 'read-early') ? 'read1'
-        : (id === 'read-growing' ? 'read2'
-          : (id === 'read-fluent' ? 'read7' : id));
+      var mappedId = isMultiPassageListeningId(id) ? api.listeningIds(id)[0] : id;
       var t = mappedId && typeof api.listeningTask === 'function' ? api.listeningTask(mappedId) : null;
-      if (t && t.kind === 'read') return t;
+      if (t) return t;
       var fb = typeof api.listeningTask === 'function' ? api.listeningTask('read1') : null;
       return (fb && fb.kind === 'read') ? fb : null;
     }
     function isMultiPassageListeningId(val) {
+      if (api.isMultiPassageBundle) return api.isMultiPassageBundle(val);
       return val === 'read-all' || val === 'read-early' || val === 'read-growing' || val === 'read-fluent' || val === 'custom-all' ||
         val === 'math-all' || val === 'math-combine' || val === 'math-change' || val === 'math-compare' || val === 'math-equal' || val === 'math-multistep' ||
         val === 'sentence-all' || val === 'sentence-evidence';
     }
     function syncPrintPassageButton() {
+      if (packetBuilder) packetBuilder.sync();
       var listenVal = listeningEl ? listeningEl.value : '';
       var cpNow = readCustomPassageFromForm();
+      if (useCustomBtn) {
+        useCustomBtn.disabled = !cpNow || listenVal === 'custom-read';
+        useCustomBtn.textContent = cpNow && listenVal === 'custom-read' ? 'Selected for the offline student file' : 'Use this passage in the student file';
+      }
       if (printPassageBtn) {
         var task = resolvePrintablePassageTask(listenVal, cpNow);
         if (task && task.kind === 'math') {
@@ -1642,8 +2962,8 @@
       }
       if (printAnthologyBtn) {
         var canAnthology = isMultiPassageListeningId(listenVal) && (typeof api.buildPrintableListeningPackHtml === 'function' || typeof api.buildPrintableAnthologyHtml === 'function');
-        var cList = canAnthology ? collectActiveCustomPassages(cpNow) : [];
-        var bundleIds = canAnthology && typeof api.listeningIds === 'function' ? api.listeningIds(listenVal, cpNow, cList) : [];
+        var cList = listenVal === 'custom-all' ? collectActiveCustomPassages() : [];
+        var bundleIds = canAnthology && typeof api.listeningIds === 'function' ? api.listeningIds(listenVal, null, cList) : [];
         if (canAnthology && bundleIds.length > 0) {
           printAnthologyBtn.hidden = false;
           printAnthologyBtn.disabled = false;
@@ -1659,9 +2979,7 @@
           else if (listenVal === 'sentence-all') printAnthologyBtn.textContent = 'Print sentence pack: All 15 sentence sheets (.html)';
           else if (listenVal === 'sentence-evidence') printAnthologyBtn.textContent = 'Print sentence pack: Cause, contrast & evidence (6 · .html)';
           else if (listenVal === 'read-all') {
-            printAnthologyBtn.textContent = cList.length
-              ? ('Print reading pack: All ' + readCount('read-all') + ' + ' + cList.length + ' custom passages (.html)')
-              : 'Print reading pack: All ' + readCount('read-all') + ' animated passages (.html)';
+            printAnthologyBtn.textContent = 'Print reading pack: All ' + readCount('read-all') + ' animated passages (.html)';
           } else if (listenVal === 'custom-all') {
             printAnthologyBtn.textContent = 'Print reading pack: All ' + bundleIds.length + ' saved custom passage' + (bundleIds.length === 1 ? '' : 's') + ' (.html)';
           } else {
@@ -1675,6 +2993,37 @@
     }
     function updateCustomPassageUi() {
       var cp = readCustomPassageFromForm();
+      var error = api.inspectCustomPassageText && customTextEl ? api.inspectCustomPassageText(customTextEl.value).error : '';
+      if (!error && !cp && customTextEl && customTextEl.value.trim()) error = 'Enter at least one sentence of plain text.';
+      if (customValidation) {
+        customValidation.textContent = error;
+        customValidation.hidden = !error;
+        customTextEl.setAttribute('aria-invalid', String(!!error));
+        customTextEl.setAttribute('aria-describedby', 'st-custom-count st-custom-validation');
+      }
+      if (saveCustomLibBtn) saveCustomLibBtn.disabled = !!error;
+      if (customSentences) {
+        customSentences.textContent = '';
+        customSentences.hidden = !cp;
+      }
+      if (customAnswerLineEl) {
+        Array.prototype.forEach.call(customAnswerLineEl.options, function (opt, i) {
+          var sentence = cp && cp.sentences[i];
+          opt.disabled = !sentence;
+          opt.textContent = 'Sentence ' + (i + 1) + (sentence ? ' · ' + sentence.slice(0, 48) + (sentence.length > 48 ? '…' : '') : '');
+          if (sentence && customSentences) {
+            var li = document.createElement('li');
+            li.textContent = sentence;
+            if (cp.question && cp.answerLine === i) {
+              var badge = document.createElement('strong');
+              badge.textContent = ' · Answer';
+              li.appendChild(badge);
+            }
+            customSentences.appendChild(li);
+          }
+        });
+        if (cp) customAnswerLineEl.value = String(cp.answerLine);
+      }
       syncCustomScenePills();
       syncCustomListeningOption(cp);
       syncPrintPassageButton();
@@ -1694,7 +3043,8 @@
     }
     function normalizeListeningChoice(val, cp, customList) {
       var customObj = arguments.length >= 2 ? cp : readCustomPassageFromForm();
-      var list = Array.isArray(customList) ? customList : collectActiveCustomPassages(customObj);
+      var list = Array.isArray(customList) ? customList : collectActiveCustomPassages();
+      if (val === 'custom-all') customObj = null;
       if (typeof api.listeningChoice === 'function') return api.listeningChoice(val, customObj, list);
       if (val === 'read-all' || val === 'read-early' || val === 'read-growing' || val === 'read-fluent') return val;
       if (val === 'custom-all') return list.length ? 'custom-all' : '';
@@ -1703,7 +3053,8 @@
     }
     function listeningSummaryLabel(val, cp, customList) {
       var customObj = arguments.length >= 2 ? cp : readCustomPassageFromForm();
-      var list = Array.isArray(customList) ? customList : collectActiveCustomPassages(customObj);
+      var list = Array.isArray(customList) ? customList : collectActiveCustomPassages();
+      if (val === 'custom-all') customObj = null;
       if (isMultiPassageListeningId(val) || (typeof val === 'string' && val.indexOf('custom-read') === 0)) {
         if (typeof api.listeningBundleLabel === 'function') {
           var lbl = api.listeningBundleLabel(val, customObj, list);
@@ -1725,12 +3076,19 @@
       var lt = val && typeof api.listeningTask === 'function' ? api.listeningTask(val) : null;
       return lt && lt.title ? lt.title : '';
     }
-    var startListening = hashCfg ? normalizeListeningChoice(hashCfg.listening, null) : '';
-    if (listeningEl) listeningEl.value = startListening;
+    var startListening = hashCfg ? normalizeListeningChoice(hashCfg.listening, null, []) : '';
+    setListeningChoice(startListening);
     var startSoundBook = api.soundBookChoice(hashCfg && hashCfg.soundbook);
     if (soundBookEl) soundBookEl.value = startSoundBook;
     var startStory = api.storyChoice(hashCfg && hashCfg.story);
     if (storyEl) storyEl.value = startStory;
+    // An adventure supplies a visitor for that lesson only. Remember the
+    // teacher's choice separately so a skill change can restore it.
+    var chosenStory = browsing ? '' : startStory;
+    function chooseStory(value) {
+      chosenStory = api.storyChoice(value);
+      if (storyEl) storyEl.value = chosenStory;
+    }
     var startStop3 = (hashCfg && (hashCfg.stop3 === 'lantern' || hashCfg.stop3 === 'lighthouse')) ? hashCfg.stop3 : '';
     var startRouteKey = (hashCfg && hashCfg.route) ? resolveRouteKey(hashCfg.route, startStop3) : '';
     var startRouteSpec = startRouteKey ? ROUTE_CHOICES[startRouteKey] : null;
@@ -1770,6 +3128,7 @@
           hc: patch.hc !== undefined ? !!patch.hc : !!cur.hc,
           font: patch.font !== undefined ? !!patch.font : !!cur.font,
           slow: patch.slow !== undefined ? !!patch.slow : !!cur.slow,
+          srQuiet: !!cur.srQuiet,
           lang: patch.lang !== undefined ? String(patch.lang || 'en') : String(cur.lang || 'en'),
         };
         window.localStorage.setItem(SHARED_UDL_KEY, JSON.stringify(next));
@@ -1804,6 +3163,12 @@
       return 1;
     }
     var initialSharedUdl = readSharedPacketUdl();
+    var lastSharedLang = (initialSharedUdl && initialSharedUdl.lang) || 'en';
+    function updateEncouragement() {
+      if (packetBuilder) packetBuilder.showLanguage();
+      if (trail && trail.setHomeLanguage) trail.setHomeLanguage(homeLangEl.value);
+      updateExportSummary();
+    }
     if (initialSharedUdl) {
       applySharedUdlAttrs(initialSharedUdl);
       if ((!startHomeLang || startHomeLang === 'none' || startHomeLang === 'en') && initialSharedUdl.lang && initialSharedUdl.lang !== 'en' && homeLangEl && homeLangEl.querySelector('option[value="' + initialSharedUdl.lang + '"]')) {
@@ -1814,6 +3179,7 @@
       homeLangEl.addEventListener('change', function () {
         var val = String(homeLangEl.value || '').trim().toLowerCase();
         var mapped = (!val || val === 'none') ? 'en' : val;
+        lastSharedLang = mapped;
         if (readSharedPacketUdl() || mapped !== 'en') {
           syncSharedPacketUdl({ lang: mapped });
         }
@@ -1843,11 +3209,12 @@
           try { trail.setUdlPrefs(patch); } finally { syncingTrailFromShared = false; }
         }
       }
-      if (homeLangEl && typeof prefs.lang === 'string') {
-        var nextHome = (prefs.lang === 'en' || !prefs.lang) ? 'none' : prefs.lang.toLowerCase();
-        if ((nextHome === 'none' || homeLangEl.querySelector('option[value="' + nextHome + '"]')) && homeLangEl.value !== nextHome) {
+      if (homeLangEl && typeof prefs.lang === 'string' && prefs.lang !== lastSharedLang) {
+        lastSharedLang = prefs.lang;
+        var nextHome = (!prefs.lang || prefs.lang === 'en') ? '' : prefs.lang.toLowerCase();
+        if ((!nextHome || Object.prototype.hasOwnProperty.call(homePackMap, nextHome)) && homeLangEl.value !== nextHome) {
           homeLangEl.value = nextHome;
-          if (typeof applyForm === 'function') applyForm();
+          updateEncouragement();
         }
       }
     };
@@ -1870,6 +3237,7 @@
     if (seedEl) seedEl.value = startSeed;
     if (learnerEl) learnerEl.value = startLearner;
     if (homeLangEl) homeLangEl.value = startHomeLang;
+    if (packetBuilder) packetBuilder.showLanguage();
     if (routeEl) routeEl.value = startRouteKey;
     if (classicMechEl) classicMechEl.checked = startClassic;
     if (hashCfg && (hashCfg.words || hashCfg.learner || hashCfg.student || hasMailbox(hashCfg))) scrubSensitiveHash(rememberLesson(hashCfg, browsing));
@@ -1969,14 +3337,13 @@
       onExportResult: exportResult,
       onListeningChange: function (id) {
         var cp = readCustomPassageFromForm();
-        var cList = collectActiveCustomPassages(cp);
+        var cList = collectActiveCustomPassages();
         var normId = normalizeListeningChoice(id, cp, cList);
         syncCustomListeningOption(cp);
-        if (listeningEl) listeningEl.value = normId;
-        syncPrintPassageButton();
-        var label = listeningSummaryLabel(normId, cp, cList);
+        setListeningChoice(normId);
+        var label = listeningSummaryLabel(normId, isCustomListeningSelection(normId) ? cp : null, isCustomListeningSelection(normId) ? cList : []);
         updateExportSummary();
-        if (normId === 'read-all') setStatus(cList.length ? ('Added all ' + readCount('read-all') + ' animated passages plus ' + cList.length + ' custom passage(s) to the next student file.') : 'Added all ' + readCount('read-all') + ' animated passages (Early + Growing + Fluent) to the next student file.');
+        if (normId === 'read-all') setStatus('Added all ' + readCount('read-all') + ' built-in passages to the next student file.');
         else if (normId === 'read-early') setStatus('Added Early animated passages (' + readCount('read-early') + ' · Gr 1–2) to the next student file.');
         else if (normId === 'read-growing') setStatus('Added Growing animated passages (' + readCount('read-growing') + ' · Gr 3–5) to the next student file.');
         else if (normId === 'read-fluent') setStatus('Added Fluent animated passages (' + readCount('read-fluent') + ' · Gr 4–6) to the next student file.');
@@ -2008,6 +3375,7 @@
         var go = mount.querySelector('[data-st-action="start-trail"]');
         if (go) go.focus();
       },
+      onSettingChange: function () { updateExportSummary(); },
       onRunChange: function (activeRun) {
         renderPreviewStops(activeRun);
         updateExportSummary();
@@ -2016,7 +3384,7 @@
         if (exportBtn) exportBtn.disabled = false;
         if (trail && typeof trail.getCurrentRun === 'function') renderPreviewStops(trail.getCurrentRun());
         updateWordCount();
-        setStatus('Errand complete! Place your new piece in its room. You can save the results as a JSON file.');
+        setStatus('Trail complete. Review practice or save the results as a JSON file.');
       },
       onNextDay: function (ready, finished) {
         // A teacher may be editing a different list while the pupil finishes.
@@ -2047,7 +3415,8 @@
         live.harborStudy ? 'mina-pilot' : live.harborVocab ? 'mina-signal' :
         live.visitor.id === 'mina' && live.skill === 'equivalent-fractions' ? 'mina-fractions' : '';
       return { story: live.visitor.id, episode: api.getVisitorEpisode(live.visitor.id, state || {}).episode, title: cfg.title,
-        subject: cfg.subject, words: cfg.words, route: live.route, skill: live.goal, preset: preset };
+        subject: cfg.subject, words: cfg.words, route: live.route, skill: live.goal, preset: preset,
+        liveWorld: trail && trail.getCurrentRun().adventure.world || '' };
     }
     var starterRoute = browsing ? startRouteKey : '';
     function setAdventureStarter(action, fromMap) {
@@ -2066,6 +3435,8 @@
       seedEl.value = lesson ? lesson.seed : math ? 'ferry-flags-1' : vocab ? 'ferry-signal-1' : 'ferry-rescue-1';
       titleEl.value = lesson ? lesson.title : math ? 'Mina’s signal flags' : vocab ? 'Mina’s harbor log' : 'Mina and the last ferry';
       storyEl.value = lesson ? lesson.story : 'mina';
+      var setting = document.getElementById('st-adv-world');
+      if (setting) setting.value = '';
       freePlayLesson = fromMap ? { subject: subjectEl.value, title: titleEl.value, words: wordsEl.value, story: storyEl.value } : null;
       // Respect an explicit route, custom story and support choices.
       var policy = document.getElementById('st-adv-routePolicy');
@@ -2083,10 +3454,14 @@
       adventureEditor = createAdventureEditor(planner, function (value, action) {
         if (action) setAdventureStarter(action);
         else updateExportSummary();
+      },function (id,opener,reading) {
+        if (reading) trail.openReadTogether(id,opener);
+        else trail.previewWorldStudio(id,opener);
       });
       adventureEditor.set(startAdventure, adventureContext(readConfigFromForm(), trail.getCurrentRun()));
     }
     updateExportSummary();
+    if (warmup) startActivity(warmup,false);
 
     if (hashStrNow === '#import-draft' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.takeDraft === 'function') {
       scrubSensitiveHash();
@@ -2118,6 +3493,7 @@
           if (typeof dUdl.reducedMotion === 'boolean') udlPatch.reducedMotion = dUdl.reducedMotion;
           if (typeof dUdl.duskMode === 'boolean') udlPatch.duskMode = dUdl.duskMode;
           if (typeof dUdl.autoAsk === 'boolean') udlPatch.autoAsk = dUdl.autoAsk;
+          if (typeof dUdl.autoWord === 'boolean') udlPatch.autoWord = dUdl.autoWord;
           if (typeof dUdl.sound === 'boolean') udlPatch.sound = dUdl.sound;
           if (Object.keys(udlPatch).length) {
             trail.setUdlPrefs(udlPatch);
@@ -2149,8 +3525,9 @@
       if (!lang || !Object.prototype.hasOwnProperty.call(homePackMap, lang)) lang = '';
       var rKey = routeEl ? resolveRouteKey(routeEl.value, '') : '';
       var rSpec = rKey ? ROUTE_CHOICES[rKey] : null;
-      var cp = readCustomPassageFromForm();
-      var customList = collectActiveCustomPassages(cp);
+      var selection = listeningEl ? listeningEl.value : '';
+      var cp = selection === 'custom-read' ? readCustomPassageFromForm() : null;
+      var customList = selection === 'custom-all' ? collectActiveCustomPassages() : [];
       var cfg = {
         subject: subj,
         words: wordsEl ? wordsEl.value : PRESETS.digraphs.words,
@@ -2158,7 +3535,7 @@
         learner: learnerEl && learnerEl.value.trim() ? learnerEl.value.trim() : 'Explorer',
         title: titleEl && titleEl.value.trim() ? titleEl.value.trim() : 'Trail Errand',
         homeLang: lang,
-        listening: listeningEl ? normalizeListeningChoice(listeningEl.value, cp, customList) : '',
+        listening: normalizeListeningChoice(selection, cp, customList),
         customPassage: cp || undefined,
         customPassages: customList.length ? customList : undefined,
         story: api.storyChoice(storyEl && storyEl.value),
@@ -2200,6 +3577,8 @@
       if (prefs.sound === false) labels.push('Quiet sound');
       if (prefs.autoAsk === true) labels.push('Auto-read questions');
       else if (prefs.autoAsk === false) labels.push('Manual question audio');
+      if (prefs.autoWord === true) labels.push('Auto-play word');
+      else if (prefs.autoWord === false) labels.push('Manual word audio');
       if (prefs.readAloud) labels.push('Read aloud');
       return labels;
     }
@@ -2217,7 +3596,10 @@
         }
       }
       if (cfg.customPassage || (Array.isArray(cfg.customPassages) && cfg.customPassages.length)) {
-        warnings.push('Custom reading passages are omitted from short Station Links and QR codes — download the offline student file or printable pack to include them.');
+        warnings.push('Custom reading passages are omitted from short Station Links and QR codes. Download the offline student file or printable pack to include them.');
+        if (cfg.listening === 'custom-all') warnings.push('The bundle includes saved text only. To include an attached recording, select its passage in the editor.');
+      } else if (customTextEl && customTextEl.value.trim()) {
+        warnings.push('The passage in the editor is outside this selection. Choose “Use this passage” to add it to the student file. Custom reading passages are omitted from short Station Links and QR codes.');
       }
       if (cfg.subject !== 'math' && list.length) {
         var voiceFile = window.AlloPacketStoryTrailVoices;
@@ -2264,10 +3646,12 @@
       if (adventureEditor) adventureEditor.refresh(adventureContext(cfg));
       var subjLabel = cfg.skill === 'clock-half-hours' ? 'clock times' : cfg.skill === 'equivalent-fractions' ? 'fraction models' : cfg.subject === 'math' ? 'math facts' : (cfg.subject === 'vocab' ? 'vocabulary words' : 'phonics words');
       var parts = [items.length + ' ' + subjLabel];
-      if (cfg.story && typeof api.storyTitle === 'function') parts.push('Story: ' + api.storyTitle(cfg.story));
+      var world = api.trailWorld(cfg.adventure.world);
+      if (world) parts.push(world.label + ' · ' + world.title);
+      else if (cfg.story && typeof api.storyTitle === 'function') parts.push('Story: ' + api.storyTitle(cfg.story));
       if (cfg.soundBook) parts.push('Sound stories: ' + (cfg.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[cfg.soundBook] && api.SOUND_STORIES[cfg.soundBook].title) || cfg.soundBook)));
       if (cfg.listening) {
-        var ltLabel = listeningSummaryLabel(cfg.listening, cfg.customPassage, cfg.customPassages);
+        var ltLabel = listeningSummaryLabel(cfg.listening, cfg.customPassage, cfg.customPassages || []);
         if (ltLabel) parts.push('Listening: ' + ltLabel);
       }
       if (cfg.customPassage && cfg.listening !== 'custom-read' && cfg.listening !== 'custom-all') {
@@ -2291,7 +3675,13 @@
       var udlPrefs = (trail && typeof trail.getUdlPrefs === 'function') ? trail.getUdlPrefs() : null;
       var udlLabels = formatActiveUdlLabels(Object.assign({}, udlPrefs, api.lessonSupport(cfg, null)));
       if (udlLabels.length) parts.push('Default supports: ' + udlLabels.join(', '));
-      exportSummaryEl.textContent = 'Next offline student file: ' + parts.join(' · ') + '.';
+      exportSummaryEl.textContent = 'Next offline student file: Full trail · ' + parts.join(' · ') + '.';
+      var skipped = document.getElementById('st-just-trail-skip');
+      if (skipped) {
+        var extras = !!(cfg.soundBook || cfg.listening || cfg.customPassage || (cfg.customPassages && cfg.customPassages.length));
+        skipped.hidden = !extras;
+        skipped.textContent = extras ? 'Your selected reading or listening activity needs the full file. Choose Download offline student trail above to include it.' : '';
+      }
     }
 
     function applyForm() {
@@ -2308,9 +3698,11 @@
       updateExportSummary();
       var extras = [];
       if (cfg.soundBook) extras.push('sound book: ' + (cfg.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[cfg.soundBook] && api.SOUND_STORIES[cfg.soundBook].title) || cfg.soundBook)));
-      if (cfg.story && typeof api.storyTitle === 'function') extras.push('story: ' + api.storyTitle(cfg.story));
+      var world = api.trailWorld(cfg.adventure.world);
+      if (world) extras.push(world.label + ' · ' + world.title);
+      else if (cfg.story && typeof api.storyTitle === 'function') extras.push('story: ' + api.storyTitle(cfg.story));
       if (cfg.listening) {
-        var ltApp = listeningSummaryLabel(cfg.listening, cfg.customPassage, cfg.customPassages);
+        var ltApp = listeningSummaryLabel(cfg.listening, cfg.customPassage, cfg.customPassages || []);
         if (ltApp) extras.push('listening: ' + ltApp);
       }
       if (cfg.customPassage && cfg.listening !== 'custom-read' && cfg.listening !== 'custom-all') {
@@ -2321,7 +3713,9 @@
         var qrRes = renderQrPanel(cfg, true);
         qrNotice = qrRes.ok ? ' · QR updated' : (' · QR closed (' + qrRes.reason + ')');
       }
-      setStatus('Applied "' + run.title + '" (' + run.words.length + ' items, seed ' + run.seedRaw + ', weather: ' + run.weather.label + (extras.length ? (' · ' + extras.join(' · ')) : '') + ')' + qrNotice + '.');
+      var details=world ? ' · ' + world.jobs.join(' → ') : ', weather: ' + run.weather.label;
+      setStatus('Applied "' + run.title + '" (' + run.words.length + ' items' + (extras.length ? (' · ' + extras.join(' · ')) : '') + details + ')' + qrNotice + '.');
+      return true;
     }
 
     var STARTER_KEYWORDS = {
@@ -2482,7 +3876,8 @@
       if (seedEl) seedEl.value = p.seed;
       if (titleEl) titleEl.value = p.title;
       if (soundBookEl) soundBookEl.value = p.soundBook ? api.soundBookChoice(p.soundBook) : '';
-      if (storyEl) storyEl.value = p.story ? api.storyChoice(p.story) : '';
+      // Discard a visitor supplied by the previous adventure.
+      if (storyEl) storyEl.value = p.story ? api.storyChoice(p.story) : chosenStory;
       if (routeEl) routeEl.value = p.route ? resolveRouteKey(p.route, '') : '';
       hashStop3 = '';
       starterRoute = '';
@@ -2560,8 +3955,13 @@
     }
 
     var applyBtn = document.getElementById('st-apply-config');
-    if (applyBtn) applyBtn.addEventListener('click', applyForm);
-    if (homeLangEl) homeLangEl.addEventListener('change', applyForm);
+    if (applyBtn) applyBtn.addEventListener('click', function () {
+      if (!applyForm()) return;
+      var target = mount.querySelector('[data-st-action="resume-trail"],[data-st-action="start-trail"],[data-st-action="place-pending"]');
+      if (target) target.focus({ preventScroll:true });
+      if (mount.scrollIntoView) mount.scrollIntoView({ block:'start' });
+    });
+    if (homeLangEl) homeLangEl.addEventListener('change', updateEncouragement);
     function syncAccomPreviewBar() {
       if (!accomPreviewBarEl || !trail || typeof trail.getUdlPrefs !== 'function') return;
       var curP = trail.getUdlPrefs() || {};
@@ -2630,6 +4030,12 @@
       });
     }
     if (listeningEl) listeningEl.addEventListener('change', function () { syncPrintPassageButton(); applyForm(); });
+    if (useCustomBtn) useCustomBtn.addEventListener('click', function () {
+      if (!readCustomPassageFromForm()) return;
+      setListeningChoice('custom-read');
+      applyForm();
+      setCustomLibStatus('Selected this passage for the offline file. Station links and QR codes only carry built-in readings.');
+    });
     if (printPassageBtn) {
       printPassageBtn.addEventListener('click', function () {
         var cfg = readConfigFromForm();
@@ -2680,74 +4086,178 @@
         setStatus(ok ? ('Saved 4-panel Family Read-Together pocket mini-book ' + name + ' (no student name included).') : 'Download unavailable in this browser.');
       });
     }
+    var audioLimit = 350 * 1024;
+    var pendingCustomAudio = null;
     function syncCustomAudioUi(msg) {
-      if (customAudioClearBtn) customAudioClearBtn.hidden = !customAudioDataUri;
+      if (customAudioRecordBtn) {
+        customAudioRecordBtn.disabled = !!pendingCustomAudio && !activeRecorder;
+        customAudioRecordBtn.textContent = activeRecorder ? 'Stop recording' : 'Record local read-aloud (optional)';
+      }
+      if (customAudioClearBtn) {
+        customAudioClearBtn.hidden = !customAudioDataUri && !pendingCustomAudio;
+        customAudioClearBtn.textContent = pendingCustomAudio ? 'Cancel audio' : 'Remove audio';
+      }
       if (customAudioStatusEl && typeof msg === 'string') customAudioStatusEl.textContent = msg;
     }
-    if (customAudioClearBtn) {
-      customAudioClearBtn.addEventListener('click', function () {
-        customAudioDataUri = '';
-        if (customAudioFileEl) customAudioFileEl.value = '';
-        syncCustomAudioUi('Local voice clip removed.');
-        updateCustomPassageUi();
-        applyForm();
-      });
+    function cancelCustomAudio() {
+      audioRevision++;
+      var pending = pendingCustomAudio;
+      pendingCustomAudio = activeRecorder = null;
+      if (pending && pending.cancel) pending.cancel();
+      if (customAudioFileEl) customAudioFileEl.value = '';
+      syncCustomAudioUi('');
     }
-    if (customAudioFileEl) {
-      customAudioFileEl.addEventListener('change', function () {
-        var f = customAudioFileEl.files && customAudioFileEl.files[0];
-        if (!f) return;
-        if (f.size > 360000) { syncCustomAudioUi('Keep local audio clips under 350 KB so offline files stay small.'); customAudioFileEl.value = ''; return; }
+    function resetCustomAudio() {
+      customAudioDataUri = '';
+      cancelCustomAudio();
+    }
+    function beginCustomAudio(msg) {
+      cancelCustomAudio();
+      pendingCustomAudio = {};
+      syncCustomAudioUi(msg);
+      return audioRevision;
+    }
+    function failCustomAudio(revision, msg) {
+      if (revision !== audioRevision) return;
+      cancelCustomAudio();
+      syncCustomAudioUi(msg + (customAudioDataUri ? ' Your previous clip is still attached.' : ''));
+    }
+    function attachCustomAudio(blob, revision) {
+      if (revision !== audioRevision) return;
+      if (!blob || !blob.size) return failCustomAudio(revision, 'The audio was empty. Try again.');
+      if (blob.size > audioLimit) return failCustomAudio(revision, 'Use a clip up to 350 KB or try a shorter recording.');
+      var mime = String(blob.type || '').toLowerCase().split(';')[0];
+      if (mime === 'audio/x-m4a' || mime === 'audio/m4a') mime = 'audio/mp4';
+      if (!/^audio\/(?:wav|x-wav|wave|mpeg|mp3|ogg|webm|mp4)$/.test(mime)) {
+        return failCustomAudio(revision, 'Choose an MP3, M4A, WAV, OGG or WebM audio clip.');
+      }
+      function failed() { failCustomAudio(revision, 'Could not read the audio. Try another file.'); }
+      try {
         var fr = new FileReader();
+        pendingCustomAudio.cancel = function () { if (fr.readyState === 1) fr.abort(); };
+        fr.onerror = fr.onabort = failed;
         fr.onload = function () {
+          if (revision !== audioRevision) return;
           var uri = String(fr.result || '');
-          if (!/^data:audio\//i.test(uri)) { syncCustomAudioUi('Choose an MP3, WAV, OGG, or WebM audio clip.'); return; }
+          if (!api.sanitizeCustomPassage({ text: 'Audio.', audioDataUri: uri }).audioDataUri) return failed();
+          pendingCustomAudio = null;
           customAudioDataUri = uri;
-          syncCustomAudioUi('Local read-aloud attached (' + Math.round(f.size / 1024) + ' KB, stays offline on this device).');
+          syncCustomAudioUi('Read-aloud attached (' + Math.ceil(blob.size / 1024) + ' KB). It travels with this passage in the offline student file.');
           updateCustomPassageUi();
-          applyForm();
+          if (listeningEl.value === 'custom-read') applyForm();
+          else updateExportSummary();
         };
-        fr.readAsDataURL(f);
-      });
+        fr.readAsDataURL(blob.type === mime ? blob : new Blob([blob], { type: mime }));
+      } catch (_) { failed(); }
     }
-    if (customAudioRecordBtn) {
-      customAudioRecordBtn.addEventListener('click', function () {
-        if (activeRecorder && activeRecorder.state === 'recording') {
-          activeRecorder.stop();
-          return;
-        }
-        if (!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function' && typeof window.MediaRecorder === 'function')) {
-          syncCustomAudioUi('Microphone recording is unavailable in this browser — attach a local audio file instead.');
-          return;
-        }
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-          var chunks = [];
-          var rec = new window.MediaRecorder(stream);
-          activeRecorder = rec;
-          customAudioRecordBtn.textContent = 'Stop recording';
-          syncCustomAudioUi('Recording local read-aloud… click Stop when done (stays offline).');
-          rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
-          rec.onstop = function () {
-            stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (_) {} });
-            activeRecorder = null;
-            customAudioRecordBtn.textContent = 'Record local read-aloud (optional)';
-            var blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
-            if (blob.size > 360000) { syncCustomAudioUi('Recording was over 350 KB — try a shorter clip.'); return; }
-            var fr = new FileReader();
-            fr.onload = function () {
-              customAudioDataUri = String(fr.result || '');
-              syncCustomAudioUi('Local recording attached (' + Math.round(blob.size / 1024) + ' KB, stays offline).');
-              updateCustomPassageUi();
-              applyForm();
-            };
-            fr.readAsDataURL(blob);
-          };
-          rec.start();
-        }, function () {
-          syncCustomAudioUi('Microphone permission was not granted.');
-        });
-      });
+    if (customAudioClearBtn) customAudioClearBtn.addEventListener('click', function () {
+      if (pendingCustomAudio) {
+        failCustomAudio(audioRevision, 'Cancelled.');
+        return;
+      }
+      resetCustomAudio();
+      syncCustomAudioUi('Local voice clip removed.');
+      updateCustomPassageUi();
+      applyForm();
+    });
+    if (customAudioFileEl) customAudioFileEl.addEventListener('change', function () {
+      var file = customAudioFileEl.files && customAudioFileEl.files[0];
+      if (file) attachCustomAudio(file, beginCustomAudio('Checking the audio file…'));
+    });
+    function pickPortableRecMime() {
+      if (typeof window.MediaRecorder.isTypeSupported !== 'function') return '';
+      var prefs = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+      return prefs.find(function (mime) {
+        try { return window.MediaRecorder.isTypeSupported(mime); } catch (_) { return false; }
+      }) || '';
     }
+    // Short WebM recordings can be shared as uncompressed mono WAV files.
+    // Keep the original when converting would exceed the offline audio budget.
+    function encodeMonoWav16k(audio) {
+      var rate = Math.min(16000, audio.sampleRate);
+      var ratio = audio.sampleRate / rate;
+      var length = Math.floor(audio.length / ratio);
+      if (!length || 44 + length * 2 > audioLimit) return null;
+      var bytes = new ArrayBuffer(44 + length * 2), view = new DataView(bytes);
+      function label(offset, text) {
+        for (var i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+      }
+      label(0, 'RIFF'); view.setUint32(4, 36 + length * 2, true); label(8, 'WAVE');
+      label(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+      view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      label(36, 'data'); view.setUint32(40, length * 2, true);
+      var left = audio.getChannelData(0), right = audio.numberOfChannels > 1 ? audio.getChannelData(1) : left;
+      for (var i = 0; i < length; i++) {
+        var start = Math.floor(i * ratio), end = Math.floor((i + 1) * ratio), sum = 0;
+        for (var j = start; j < end; j++) sum += (left[j] + right[j]) / 2;
+        var sample = Math.max(-1, Math.min(1, sum / (end - start)));
+        view.setInt16(44 + i * 2, sample < 0 ? sample * 32768 : sample * 32767, true);
+      }
+      return new Blob([bytes], { type: 'audio/wav' });
+    }
+    async function toPortableAudioBlob(blob) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!/^audio\/(?:ogg|webm)\b/i.test(blob.type) || !Ctx || !blob.arrayBuffer) return blob;
+      var ctx;
+      try {
+        ctx = new Ctx();
+        return encodeMonoWav16k(await ctx.decodeAudioData(await blob.arrayBuffer())) || blob;
+      } catch (_) { return blob; }
+      finally { if (ctx) try { await ctx.close(); } catch (_) {} }
+    }
+    if (customAudioRecordBtn) customAudioRecordBtn.addEventListener('click', function () {
+      if (activeRecorder) {
+        try { activeRecorder.stop(); } catch (_) { failCustomAudio(audioRevision, 'Could not finish recording. Try again.'); }
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof window.MediaRecorder !== 'function') {
+        syncCustomAudioUi('Microphone recording is unavailable. Attach a local audio file instead.');
+        return;
+      }
+      var revision = beginCustomAudio('Waiting for microphone permission…');
+      function unavailable() { failCustomAudio(revision, 'Recording unavailable. Attach a local file instead.'); }
+      var request;
+      try { request = navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch (_) { unavailable(); return; }
+      request.then(function (stream) {
+        var released = false, rec, mime = pickPortableRecMime(), chunks = [], size = 0;
+        function release() {
+          if (released) return;
+          released = true;
+          stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (_) {} });
+        }
+        if (revision !== audioRevision) { release(); return; }
+        pendingCustomAudio.cancel = function () {
+          if (rec && rec.state === 'recording') try { rec.stop(); } catch (_) {}
+          release();
+        };
+        try { rec = mime ? new window.MediaRecorder(stream, { mimeType: mime }) : new window.MediaRecorder(stream); }
+        catch (_) { try { rec = new window.MediaRecorder(stream); } catch (err) { unavailable(); return; } }
+        activeRecorder = rec;
+        syncCustomAudioUi('Recording… Choose Stop recording when finished.');
+        rec.ondataavailable = function (ev) {
+          if (revision !== audioRevision || !ev.data || !ev.data.size) return;
+          size += ev.data.size;
+          if (size > audioLimit) { failCustomAudio(revision, 'Recording reached 350 KB. Try a shorter clip.'); return; }
+          chunks.push(ev.data);
+        };
+        rec.onerror = function () { failCustomAudio(revision, 'Recording stopped early. Try again.'); };
+        rec.onstop = function () {
+          release();
+          if (revision !== audioRevision) return;
+          activeRecorder = null;
+          if (!chunks.length) { failCustomAudio(revision, 'No audio was recorded. Try again.'); return; }
+          syncCustomAudioUi('Preparing the recording…');
+          var type = (chunks[0] && chunks[0].type) || rec.mimeType || mime || 'audio/webm';
+          toPortableAudioBlob(new Blob(chunks, { type: type })).then(function (blob) {
+            attachCustomAudio(blob, revision);
+          }, unavailable);
+        };
+        try { rec.start(1000); } catch (_) { unavailable(); }
+      }, function () { failCustomAudio(revision, 'Microphone permission was not granted.'); });
+    });
+    window.addEventListener('pagehide', function () { if (pendingCustomAudio) cancelCustomAudio(); });
     if (printAnthologyBtn) {
       printAnthologyBtn.addEventListener('click', function () {
         if (typeof api.buildPrintableAnthologyHtml !== 'function') {
@@ -2777,7 +4287,10 @@
         setStatus(ok ? ('Saved printable classroom pack ' + name + ' (no student name included).') : 'Download unavailable in this browser.');
       });
     }
-    if (storyEl) storyEl.addEventListener('change', applyForm);
+    if (storyEl) storyEl.addEventListener('change', function () {
+      chooseStory(storyEl.value);
+      applyForm();
+    });
     if (soundBookEl) soundBookEl.addEventListener('change', applyForm);
     if (routeEl) routeEl.addEventListener('change', function () { hashStop3 = ''; syncRouteComposer(); applyForm(); });
     if (classicMechEl) classicMechEl.addEventListener('change', applyForm);
@@ -2815,6 +4328,7 @@
     }
     if (clearCustomBtn) {
       clearCustomBtn.addEventListener('click', function () {
+        resetCustomAudio();
         if (customTitleEl) customTitleEl.value = '';
         if (customTextEl) customTextEl.value = '';
         if (customSceneEl) customSceneEl.value = 'pond';
@@ -2874,16 +4388,14 @@
         loadB.setAttribute('data-st-custom-lib-load', item.id);
         loadB.setAttribute('aria-label', 'Load saved custom passage ' + item.title);
         loadB.addEventListener('click', function () {
+          resetCustomAudio();
           if (customTitleEl) customTitleEl.value = item.title || '';
           if (customSceneEl) customSceneEl.value = Object.prototype.hasOwnProperty.call(VALID_CUSTOM_SCENES, item.scene) ? item.scene : 'pond';
           if (customTextEl) customTextEl.value = item.text || '';
           if (customQuestionEl) customQuestionEl.value = item.question || '';
           if (customAnswerLineEl) customAnswerLineEl.value = String(typeof item.answerLine === 'number' ? item.answerLine : 0);
           updateCustomPassageUi();
-          if (listeningEl && (!listeningEl.value || listeningEl.value === 'custom-read')) {
-            listeningEl.value = 'custom-read';
-            syncPrintPassageButton();
-          }
+          setListeningChoice('custom-read');
           applyForm();
           setCustomLibStatus('Loaded “' + item.title + '” into the editor and preview.');
         });
@@ -2914,6 +4426,7 @@
           setCustomLibStatus('Save at least one custom passage to bundle your custom library offline.');
           return;
         }
+        draftPassages = null;
         syncCustomListeningOption(readCustomPassageFromForm());
         if (listeningEl) listeningEl.value = 'custom-all';
         syncPrintPassageButton();
@@ -2939,7 +4452,7 @@
         renderCustomPassageLibrary();
         updateExportSummary();
         if (res && res.ok && res.entry) {
-          setCustomLibStatus('Saved “' + res.entry.title + '” to this browser (' + res.list.length + ' of 5 saved).');
+          setCustomLibStatus('Saved “' + res.entry.title + '” to this browser (' + res.list.length + ' of 5 saved).' + (customAudioDataUri ? ' The text library excludes recordings. Download the student file now to include this clip.' : ''));
         } else {
           setCustomLibStatus((res && res.error) || 'Enter a title and at least one short sentence first.');
         }
@@ -2976,12 +4489,15 @@
             importCustomLibInput.value = '';
             return;
           }
+          var importedCount = 0;
           for (var i = res.passages.length - 1; i >= 0; i--) {
-            api.saveCustomPassageToLibrary(window, res.passages[i]);
+            var saved = api.saveCustomPassageToLibrary(window, res.passages[i]);
+            if (saved && saved.ok) importedCount++;
           }
           renderCustomPassageLibrary();
           updateExportSummary();
-          setCustomLibStatus('Imported ' + res.passages.length + ' custom passage' + (res.passages.length === 1 ? '' : 's') + ' (up to 5 kept in this browser).');
+          setCustomLibStatus('Imported ' + importedCount + ' of ' + res.passages.length + ' custom passages. ' +
+            (importedCount < res.passages.length ? 'Browser storage could not save all the passages. Keep the original file.' : 'This browser keeps up to 5 passages.'));
           importCustomLibInput.value = '';
         };
         if (typeof file.text === 'function') {
@@ -2997,7 +4513,25 @@
     updateCustomPassageUi();
     renderCustomPassageLibrary();
     if (wordsEl) wordsEl.addEventListener('input', function () { cancelClipRequest(); updateWordCount(); markStarter(); updateExportSummary(); });
-    if (subjectEl) subjectEl.addEventListener('change', function () { cancelClipRequest(); updateWordCount(); markStarter(); updateExportSummary(); });
+    if (subjectEl) subjectEl.addEventListener('change', function () {
+      cancelClipRequest();
+      // A different kind of practice needs a suitable example. Leave a
+      // teacher's own list, title and seed alone when switching the menu.
+      var untouched = wordsEl && Object.keys(PRESETS).some(function (key) {
+        var p = PRESETS[key];
+        return p.subject !== subjectEl.value && p.words === wordsEl.value &&
+          (!titleEl || titleEl.value === p.title) && (!seedEl || seedEl.value === p.seed);
+      });
+      if (untouched) {
+        var next = defaultPractice(subjectEl.value);
+        wordsEl.value = next.words;
+        if (titleEl) titleEl.value = next.title;
+        if (seedEl) seedEl.value = next.seed;
+      }
+      updateWordCount();
+      markStarter();
+      updateExportSummary();
+    });
     if (typeof window.addEventListener === 'function') window.addEventListener('st:voices-loaded', function () {
       updateWordCount();
       updateExportSummary();
@@ -3146,14 +4680,20 @@
       '@media (forced-colors:active){.poster,.roster,.roster-table th,.roster-table td,.pin-tag,.qr-frame,.qr-miss,.chip,.bilingual-note,.url-box{border-color:CanvasText;}.qr-frame svg{forced-color-adjust:none;}}';
     function formatReadingExtras(it) {
       var tags = [];
-      if (it && it.story && typeof api.storyTitle === 'function') {
+      var setting = it && it.adventure && api.trailWorld && api.trailWorld(it.adventure.world);
+      if (setting) {
+        tags.push(setting.label + ' · ' + setting.title);
+      } else if (it && it.story && typeof api.storyTitle === 'function') {
         var stT = api.storyTitle(it.story);
         if (stT) tags.push('story: ' + stT);
       }
       if (it && it.soundBook) {
         tags.push('sound: ' + (it.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[it.soundBook] && api.SOUND_STORIES[it.soundBook].title) || it.soundBook)));
       }
-      if (it && it.listening === 'read-all') {
+      if (it && api.readingPacketIds && api.readingPacketIds(it.listening).length) {
+        var packet = api.readingPacketPlan(it.listening);
+        tags.push(packet.title + ' · ' + packet.readings.map(function (r) { return r.title; }).join(' → '));
+      } else if (it && it.listening === 'read-all') {
         var cCnt = Array.isArray(it.customPassages) ? it.customPassages.length : (it.customPassage ? 1 : 0);
         tags.push(cCnt > 1 ? ('listen: ' + readCount('read-all') + ' + ' + cCnt + ' custom passages') : (cCnt === 1 ? 'listen: ' + readCount('read-all') + ' + custom passages' : 'listen: ' + readCount('read-all') + ' animated passages'));
       } else if (it && it.listening === 'read-early') {
@@ -3182,7 +4722,8 @@
       var rKey = resolveRouteKey(cfg.route, cfg.stop3);
       var routeCfg = rKey ? Object.assign({}, cfg, ROUTE_CHOICES[rKey]) : cfg;
       var runPreview = api.createStoryRun(Object.assign({}, routeCfg, { previousRoute: trail.getCottageState().lastRoute }));
-      var routeLabel = (runPreview.scenes || []).map(function (s) { return s.title || s.id; }).join(' \u2192 ');
+      var setting = api.trailWorld(runPreview.adventure.world);
+      var routeLabel = (setting ? setting.jobs : (runPreview.scenes || []).map(function (s) { return s.title || s.id; })).join(' \u2192 ');
       var shown = items.slice(0, 16);
       var chips = shown.map(function (it) { return '<span class="chip">' + escPosterHtml(it) + '</span>'; }).join('') +
         (items.length > 16 ? ('<span class="chip chip-more">+' + (items.length - 16) + ' more</span>') : '');
@@ -3269,8 +4810,8 @@
         '<li><kbd>Esc</kbd> Close open dialogs/QR or clear search</li>' +
         '</ul></section>' +
         '<section class="box"><h2>Reading &amp; comfort toggles</h2><ul>' +
-        '<li><strong>Sound:</strong> Gentle progress chimes</li>' +
-        '<li><strong>Kokoro voice:</strong> Spoken directions &amp; feedback</li>' +
+        '<li><strong>Screen reader mode</strong> pauses automatic sound and letter shortcuts. Listen buttons still work.</li>' +
+        '<li>Turn on <strong>Chimes</strong> to hear your progress. Choose <strong>Read aloud</strong> for spoken directions and feedback.</li>' +
         '<li><strong>0.8&times; pace:</strong> Slower playback speed</li>' +
         '<li><strong>Calm paper:</strong> Quieter layout, fewer visuals</li>' +
         '<li><strong>Reduced motion:</strong> Stops animations (honors OS)</li>' +
@@ -3286,7 +4827,8 @@
         '<li>Print <strong>Prep sheet</strong> for the key &amp; listening tip, <strong>Family card</strong> to send home, <strong>Week strip</strong> for 5-day plans, or <strong>Certificate</strong> (reading shelf + cumulative mastered words) to celebrate effort.</li>' +
         '</ol></section>' +
         '<section class="box"><h2>Privacy &amp; offline guarantees</h2><ul>' +
-        '<li>Zero network calls (<code>connect-src \'none\'</code>); zero AI.</li>' +
+        '<li>The downloaded student file works without a connection (<code>connect-src \'none\'</code>).</li>' +
+        '<li>The website loads recordings locally. A connected student can send results by pressing Turn in with a teacher mailbox link.</li>' +
         '<li>No accounts, cookies, or trackers.</li>' +
         '<li>Student code names are omitted from station links, QR codes, saved trails, and all printables.</li>' +
         '<li>Printable HTML sheets disable all scripts (<code>script-src \'none\'</code>) and send <code>no-referrer</code>.</li>' +
@@ -3310,8 +4852,9 @@
         buildQrPosterArticleHtml(cfg, svgMarkup, url, "Wordwright's Cottage & Story Trail", false) +
         '</main></body></html>';
     }
-    function shortRouteText(scenes) {
-      return (scenes || []).map(function (s) { return SHORT_STOP_LABELS[s.id] || s.title || s.id; }).join(' \u2192 ');
+    function shortRouteText(run) {
+      var setting = api.trailWorld(run.adventure && run.adventure.world);
+      return (setting ? setting.jobs : (run.scenes || []).map(function (s) { return SHORT_STOP_LABELS[s.id] || s.title || s.id; })).join(' \u2192 ');
     }
     function buildBatchQrPacketHtml(list) {
       var skipped = 0;
@@ -3335,7 +4878,7 @@
           if (item.homeLang && Object.prototype.hasOwnProperty.call(homePackMap, item.homeLang)) rTagsI.push('lang: ' + item.homeLang);
           if (item.classicMechanics) rTagsI.push('classic choices');
           var extrasSub = rTagsI.length ? ('<br><span data-st-roster-reading="1">' + escPosterHtml(rTagsI.join(' \u00b7 ')) + '</span>') : '';
-          rosterRows.push('<tr><td>' + (idx + 1) + '</td><td><strong>' + escPosterHtml(item.title || 'Story Trail') + '</strong>' + (item.pinned ? '<span class="pin-tag">Pinned</span>' : '') + extrasSub + '</td><td>' + escPosterHtml(subjI) + '</td><td>' + escPosterHtml(shortRouteText(rPrevI.scenes)) + '</td><td><code>' + escPosterHtml(item.seed || '') + '</code></td><td>' + cntI + (built.svg ? '' : ' (URL only)') + '</td></tr>');
+          rosterRows.push('<tr><td>' + (idx + 1) + '</td><td><strong>' + escPosterHtml(item.title || 'Story Trail') + '</strong>' + (item.pinned ? '<span class="pin-tag">Pinned</span>' : '') + extrasSub + '</td><td>' + escPosterHtml(subjI) + '</td><td>' + escPosterHtml(shortRouteText(rPrevI)) + '</td><td><code>' + escPosterHtml(item.seed || '') + '</code></td><td>' + cntI + (built.svg ? '' : ' (URL only)') + '</td></tr>');
         }
         return buildQrPosterArticleHtml(item, markup, url, "Wordwright's Cottage & Story Trail · Station " + (idx + 1) + ' of ' + list.length, true);
       });
@@ -3344,7 +4887,7 @@
           '<p class="eyebrow">Wordwright\'s Cottage &amp; Story Trail &middot; Teacher Clipboard Index</p>' +
           '<h1 class="roster-title">Saved Station Roster (' + list.length + ' stations)</h1>' +
           '<p class="meta">Print this cover sheet for your clipboard, then post each QR station page around the room. No student names, accounts, or audio files are included.</p>' +
-          '<table class="roster-table"><thead><tr><th scope="col">#</th><th scope="col">Station</th><th scope="col">Subject</th><th scope="col">Route</th><th scope="col">Seed</th><th scope="col">Items</th></tr></thead><tbody>' +
+          '<table class="roster-table" aria-label="Saved Story Trail stations"><thead><tr><th scope="col">#</th><th scope="col">Station</th><th scope="col">Subject</th><th scope="col">Route</th><th scope="col">Seed</th><th scope="col">Items</th></tr></thead><tbody>' +
           rosterRows.join('') +
           '</tbody></table>' +
           '<p class="foot">Offline printable station roster made with zero AI and zero student identifiers.</p>' +
@@ -3379,6 +4922,7 @@
       svg.setAttribute('height', String(sizePx));
       svg.setAttribute('class', 'st-qr-svg');
       svg.setAttribute('role', 'img');
+      svg.setAttribute('focusable', 'false');
       svg.setAttribute('aria-label', ariaLabel);
       var bg = document.createElementNS(QR_SVG_NS, 'rect');
       bg.setAttribute('width', String(size));
@@ -3475,7 +5019,7 @@
           for (var fi = 0; fi < 4; fi++) focus.push(allWords[(offset + fi) % allWords.length]);
         }
         var chips = focus.map(function (w) { return '<span class="chip">' + escPosterHtml(w) + '</span>'; }).join('');
-        var rText = shortRouteText(dRun.scenes);
+        var rText = shortRouteText(dRun);
         var keepsake = (dRun.reward && dRun.reward.name) ? dRun.reward.name : 'Cottage Piece';
         dayCards.push(
           '<section class="day" data-st-qr-day="' + d + '">' +
@@ -3845,13 +5389,98 @@
       }
     })();
 
-    if (studentHtmlBtn) {
-      studentHtmlBtn.addEventListener('click', function () {
+    var offlinePacketBtn = document.getElementById('st-packet-offline');
+    if (offlinePacketBtn) offlinePacketBtn.addEventListener('click', function () {
+      var plan = api.readingPacketPlan(listeningEl.value);
+      if (!plan || offlinePacketBtn.disabled) return;
+      var note = document.getElementById('st-packet-note');
+      var wording = document.getElementById('st-packet-simple');
+      var cfg = { packetOnly: true, listening: plan.key, homeLang: packetBuilder.language(), simpleWording: wording.checked,
+        defaultUdl: trail && trail.getUdlPrefs ? trail.getUdlPrefs() : null };
+      var incomplete = false, shorterByWord = 0, helperByWord = false;
+      cfg.onPacketAudioCheck = function (missing, shorterCount, fallback) {
+        helperByWord = !!fallback;
+        incomplete = missing.length > 0;
+        shorterByWord = shorterCount || 0;
+        // A failed fetch is cached during practice. A new download should
+        // recheck just the clips that this packet needs.
+        var missed = window.__stShardMissedWords;
+        if (missed) missing.forEach(function (word) { delete missed[word]; });
+      };
+      var need = api.lessonRecordings(cfg);
+      var file = 'Story-' + plan.key + (cfg.simpleWording ? '-shorter' : '') + (cfg.homeLang ? '-' + cfg.homeLang : '') + '-offline.html';
+      function finish(bank, grouped) {
+        offlinePacketBtn.disabled = false;
+        if (listeningEl.value !== plan.key) {
+          note.textContent = 'The reading list changed. Download again to use the new order.';
+          return;
+        }
+        if (cfg.homeLang !== packetBuilder.language() || cfg.simpleWording !== wording.checked) {
+          note.textContent = 'The wording or family directions changed. Download again to use the current choices.';
+          return;
+        }
+        if (!bank || !api.voiceClipsReady(window, grouped ? [] : need.words, need.sections) || !api.packetRecordingsReady(bank, plan.key)) {
+          note.textContent = 'Some recordings could not load. Retry when the files are available or use Student pages.';
+          return;
+        }
+        try {
+          var html = api.buildStandaloneStoryTrailHtml(cfg);
+          if (grouped && incomplete) { loadWords(); return; }
+          var ok = html && downloadText(file, html, 'text/html;charset=utf-8');
+          if (!ok) {
+            note.textContent = 'Could not save the packet. Check the browser’s download settings or use Student pages.';
+            return;
+          }
+          var size = (html.length / 1000000).toFixed(1);
+          note.textContent = 'Saved ' + plan.title + ' (about ' + size + ' MB). ' + (incomplete
+            ? 'The original readings have narration. A partner may need to read some prompts, meanings or simpler lines aloud. Download again to retry the missing audio.'
+            : 'Open the HTML file in a browser to read, listen and save a reading log.');
+          if (cfg.simpleWording) note.textContent += ' This copy opens with simpler wording.';
+          if (cfg.homeLang) note.textContent += ' Family directions · ' + api.HOME_ENCOURAGEMENT[cfg.homeLang].label + '.';
+          if (!incomplete && (shorterByWord || helperByWord)) {
+            if (shorterByWord) note.textContent += ' Simpler wording will play ' + shorterByWord +
+              (shorterByWord === 1 ? ' line' : ' lines') + ' word by word.';
+            if (helperByWord) note.textContent += ' Some prompts or definitions use separate word recordings.';
+            note.textContent += ' Download again to retry the full recordings.';
+          }
+        } catch (_) {
+          note.textContent = 'The packet could not be prepared. Try a smaller selection or use Student pages.';
+        }
+      }
+      // Older banks and incomplete downloads can still use individual clips.
+      function loadWords() {
+        offlinePacketBtn.disabled = true;
+        var required = need.sections.filter(function (s) { return !/^(packet|plain)_/.test(s); });
+        api.ensureKokoroVoices(document, window, need.words, required).then(finish, function () { finish(null); });
+      }
+      var current = window.AlloPacketStoryTrailVoices;
+      if (!window.__stLoadWordClips && !(current && current.packetRevision) &&
+          api.voiceClipsReady(window, need.words, need.sections)) { finish(current); return; }
+      offlinePacketBtn.disabled = true;
+      note.textContent = 'Gathering the reading recordings…';
+      // First fetch the assigned books. Avoid hundreds of word-shard requests
+      // unless a recording really is missing from those books.
+      api.ensureKokoroVoices(document, window, [], need.sections).then(function (bank) {
+        if (listeningEl.value !== plan.key || !bank) { finish(null); return; }
+        if (api.packetWordsReady(bank, plan.key)) finish(bank, true);
+        else loadWords();
+      }, function () { finish(null); });
+    });
+
+    var focusedHtmlBtn = document.getElementById('st-export-focus-trail');
+    [studentHtmlBtn, focusedHtmlBtn].forEach(function (download) {
+      if (!download) return;
+      download.addEventListener('click', function () {
         if (typeof api.buildStandaloneStoryTrailHtml !== 'function') return;
         var cfg = readConfigFromForm();
         if (!checkItems(cfg)) return;
-        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'trail';
-        var name = 'Packets-story-trail-' + slug + '-' + todayIso() + '.html';
+        var focused = download === focusedHtmlBtn;
+        if (focused) {
+          cfg = Object.assign({}, cfg, { focusTrail: true, listening: '', soundBook: '', customPassage: null, customPassages: [] });
+        }
+        var packet = api.readingPacketPlan(cfg.listening);
+        var slug = packet ? packet.key : String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'trail';
+        var name = 'Packets-story-trail-' + (focused ? 'one-' : '') + slug + '-' + todayIso() + '.html';
         cfg.previousRoute = trail.getCottageState().lastRoute;
         if (typeof trail.getUdlPrefs === 'function') cfg.defaultUdl = trail.getUdlPrefs();
         var exportNow = function () {
@@ -3860,15 +5489,15 @@
           var udlLabels = formatActiveUdlLabels(cfg.defaultUdl);
           var ok = downloadText(name, html, 'text/html;charset=utf-8');
           setStatus(ok
-            ? ('Saved standalone offline student file ' + name + (hasVoices ? ' (with embedded Kokoro voices and narration).' : '.') + (udlLabels.length ? ' Includes default supports: ' + udlLabels.join(', ') + '.' : ''))
+            ? ((focused ? 'Saved just this trail in ' : 'Saved standalone offline student file ') + name + (hasVoices ? ' with recorded speech for offline use.' : '.') + (udlLabels.length ? ' Starts with ' + udlLabels.join(', ') + '.' : ''))
             : 'Download unavailable in this browser.');
         };
         var need = api.lessonRecordings(cfg);
         if (!api.voiceClipsReady(window, need.words, need.sections)) {
-          studentHtmlBtn.disabled = true;
+          download.disabled = true;
           setStatus('Gathering the recordings for this lesson…');
           function finish(bank) {
-            studentHtmlBtn.disabled = false;
+            download.disabled = false;
             if (bank && api.voiceClipsReady(window, need.words, need.sections)) exportNow();
             else setStatus('A local recording file could not load. Retry the download when all the Story Trail files are available.');
           }
@@ -3877,7 +5506,7 @@
         }
         exportNow();
       });
-    }
+    });
 
     function buildDifferentiationTrioConfigs(baseCfg, baseUdl) {
       var udl = Object.assign({}, baseUdl || {});
@@ -4139,7 +5768,7 @@
         + '<h1>' + escSlipHtml(titleText) + '</h1>\n'
         + '<p class="meta"><strong>Focus:</strong> ' + escSlipHtml(subjLabel) + ' (' + items.length + (items.length === 1 ? ' item' : ' items') + ') &middot; <strong>Companion:</strong> ' + escSlipHtml(compLabel) + ' &middot; <strong>UDL Supports:</strong> ' + escSlipHtml(udlText) + '</p>\n'
         + '<p class="meta"><strong>Target items:</strong> ' + escSlipHtml(itemPreview) + '</p>\n'
-        + '<table><tbody>' + rowsHtml + '</tbody></table>\n'
+        + '<table aria-label="Five days of Story Trail practice"><tbody>' + rowsHtml + '</tbody></table>\n'
         + '<p class="foot">Offline 5-day classroom plan &middot; Zero student names or identifiers.</p>\n'
         + '</main>\n</body>\n</html>';
     }
@@ -5294,6 +6923,7 @@
       ['readAloud', 'slowAudio', 'calm', 'duskMode', 'largePrint', 'textSpacing', 'reducedMotion', 'focusGuide', 'vowelTint', 'switchScan', 'cpaFade'].forEach(function (k) {
         if (rawUdl && rawUdl[k]) udlOut[k] = true;
       });
+      if (rawUdl && typeof rawUdl.autoWord === 'boolean') udlOut.autoWord = rawUdl.autoWord;
       if (rawUdl && (rawUdl.audioRate === 0.75 || rawUdl.audioRate === 0.8 || rawUdl.audioRate === 1 || rawUdl.audioRate === 1.15) && rawUdl.audioRate !== 1) {
         udlOut.audioRate = rawUdl.audioRate;
       }
@@ -5349,6 +6979,7 @@
       ['readAloud', 'slowAudio', 'calm', 'duskMode', 'largePrint', 'textSpacing', 'reducedMotion', 'focusGuide', 'vowelTint', 'switchScan', 'cpaFade'].forEach(function (k) {
         if (typeof udlIn[k] === 'boolean') udlOut[k] = udlIn[k];
       });
+      if (typeof udlIn.autoWord === 'boolean') udlOut.autoWord = udlIn.autoWord;
       var rNum = Number(udlIn.audioRate);
       if (rNum === 0.75 || rNum === 0.8 || rNum === 1 || rNum === 1.15) udlOut.audioRate = rNum;
       if (udlIn.readFont === 'sans' || udlIn.readFont === 'serif' || udlIn.readFont === 'friendly') udlOut.readFont = udlIn.readFont;
@@ -5401,7 +7032,11 @@
         setupCodeRow.appendChild(copyCodeBtn);
         setupCodeRow.appendChild(codeInput);
         setupCodeRow.appendChild(importCodeBtn);
-        actionsParent.parentNode.insertBefore(setupCodeRow, actionsParent.nextSibling);
+        var transfer = document.getElementById('st-transfer-setup');
+        if (transfer) {
+          codeInput.setAttribute('aria-describedby', 'st-setup-code-hint');
+          transfer.appendChild(setupCodeRow);
+        } else actionsParent.parentNode.insertBefore(setupCodeRow, actionsParent.nextSibling);
 
         copyCodeBtn.addEventListener('click', function () {
           var cfg = readConfigFromForm();
@@ -5425,9 +7060,9 @@
           if (titleEl) titleEl.value = decoded.title;
           if (wordsEl) wordsEl.value = decoded.words;
           if (seedEl) seedEl.value = decoded.seed;
-          if (storyEl) storyEl.value = decoded.story || '';
+          chooseStory(decoded.story);
           if (soundBookEl) soundBookEl.value = decoded.soundBook || '';
-          if (listeningEl) listeningEl.value = decoded.listening || '';
+          setListeningChoice(normalizeListeningChoice(decoded.listening, null, []));
           if (classicMechEl) classicMechEl.checked = !!decoded.classicMechanics;
           if (cozyGardenToggleEl) cozyGardenToggleEl.checked = !decoded.hideCozyGarden;
           if (trail && typeof trail.setUdlPrefs === 'function' && decoded.defaultUdl && Object.keys(decoded.defaultUdl).length) {
@@ -5482,13 +7117,16 @@
         var words = kind === 'lesson' ? current.words : null;
         var cards = kind === 'sounds' || kind === 'lesson';
         var pencil = kind.indexOf('pencil-')===0 && api.soundBookChoice(kind.slice(7));
-        var file = pencil ? api.buildSoundStoriesHtml(pencil,document) :
-          cards ? api.buildSoundCardsHtml(document,words) : api.buildStoryReaderHtml(current,state,document,kind === 'stories');
+        var file = kind === 'activities' ? api.buildStudioSheetsHtml(document) :
+          kind === 'settings' ? api.buildSettingBoardHtml(document) : pencil ? api.buildSoundStoriesHtml(pencil,document) :
+          cards ? api.buildSoundCardsHtml(document,words) : api.buildStoryReaderHtml(current,state,document,kind === 'worlds' ? 'worlds' : kind === 'stories');
         if (!file) {
           setStatus('No sound cards match these words. Choose the full deck or enter a recorded word.');
           return;
         }
-        var name = 'Packets-' + (pencil ? 'sound-stories-' + pencil : cards ? 'sound-cards' : 'read-and-retell') + '-' + todayIso() + '.html';
+        var name = 'Packets-' + (kind === 'activities' ? 'creative-activities' :
+          kind === 'settings' ? 'story-choices' : kind === 'worlds' ? 'eight-adventures' :
+          pencil ? 'sound-stories-' + pencil : cards ? 'sound-cards' : 'read-and-retell') + '-' + todayIso() + '.html';
         var ok = downloadText(name,file,'text/html;charset=utf-8');
         setStatus(ok ? 'Saved ' + name + '. Open it in your browser to print.' : 'Download unavailable in this browser.');
       });
@@ -6061,9 +7699,11 @@
         loadBtn.addEventListener('click', function () {
           if (renamingId) { renamingId = ''; renderSavedTrails(); }
           cancelClipRequest();
-          draftPassages = draftGaps = null;
-      draftDefaults = false;
-      imported = { subject: '', pictures: {}, audioClips: {} };
+          draftPassages = item.listening === 'custom-all' ? (item.customPassages || []).slice() : null;
+          draftGaps = null;
+          draftDefaults = false;
+          resetCustomAudio();
+          imported = { subject: '', pictures: {}, audioClips: {} };
           if (subjectEl) subjectEl.value = item.subject;
           if (wordsEl) wordsEl.value = item.words;
           if (titleEl) titleEl.value = item.title;
@@ -6082,9 +7722,8 @@
             renderCustomPassageLibrary();
           }
           updateCustomPassageUi();
-          if (listeningEl) listeningEl.value = item.listening;
-          syncPrintPassageButton();
-          if (storyEl) storyEl.value = item.story;
+          setListeningChoice(item.listening);
+          chooseStory(item.story);
           linkedLesson = item.pathway ? item : null;
           if (adventureEditor) adventureEditor.set(item.adventure || {}, adventureContext(item));
           if (soundBookEl) soundBookEl.value = item.soundBook;
@@ -6266,7 +7905,7 @@
             var udlLabels = formatActiveUdlLabels(saCfg.defaultUdl);
             var ok = downloadText(name, html, 'text/html;charset=utf-8');
             setSavedStatus(ok
-              ? ('Saved offline student file ' + name + (hasVoices ? ' (with embedded Kokoro voices; no student code name).' : ' (no student code name).') + (udlLabels.length ? ' Includes default supports: ' + udlLabels.join(', ') + '.' : ''))
+              ? ('Saved offline student file ' + name + (hasVoices ? ' with recorded speech for offline use.' : '.') + ' No student code name included.' + (udlLabels.length ? ' Starts with ' + udlLabels.join(', ') + '.' : ''))
               : 'Download unavailable in this browser.');
           };
           var need = typeof api.lessonRecordings === 'function' ? api.lessonRecordings(saCfg) : null;
@@ -6409,11 +8048,12 @@
         if (!checkItems(cfg)) return;
         var rawRoute = routeEl ? resolveRouteKey(routeEl.value, '') : '';
         var existingList = loadSavedTrails();
-        var trailId = 't-' + api.hashSeed(cfg.title + '|' + cfg.subject + '|' + cfg.seed + '|' + cfg.words);
+        var trailId = 't-' + api.hashSeed(cfg.title + '|' + cfg.subject + '|' + cfg.seed + '|' + cfg.words + (cfg.listening ? '|' + cfg.listening : ''));
         var existingMatch = existingList.filter(function (x) { return x.id === trailId; })[0];
         var udlSave = (trail && typeof trail.getUdlPrefs === 'function') ? trail.getUdlPrefs() : null;
         var saveRate = defaultRateEl ? Number(defaultRateEl.value) : (udlSave && typeof udlSave.audioRate === 'number' ? udlSave.audioRate : 1);
         var saveFont = defaultFontEl ? String(defaultFontEl.value || 'sans') : ((udlSave && udlSave.readFont) || 'sans');
+        var savedPassage = cfg.customPassage || (!cfg.listening && readCustomPassageFromForm()) || undefined;
         var entry = sanitizeSavedTrail({
           id: trailId,
           title: cfg.title,
@@ -6422,8 +8062,8 @@
           seed: cfg.seed,
           homeLang: cfg.homeLang,
           listening: cfg.listening,
-          customPassage: cfg.customPassage || undefined,
-          customPassages: cfg.customPassages && cfg.customPassages.length ? cfg.customPassages : undefined,
+          customPassage: savedPassage,
+          customPassages: cfg.customPassages && cfg.customPassages.length ? cfg.customPassages : (savedPassage ? [savedPassage] : undefined),
           story: cfg.story,
           soundBook: cfg.soundBook,
           route: rawRoute,
@@ -6535,9 +8175,11 @@
     if (typeof window.addEventListener === 'function') window.addEventListener('hashchange', function () {
       var hNow = (window.location && window.location.hash) || '';
       if (!hNow || hNow === '#import-draft') return;
+      var activity=activityLink(hNow);
+      if (activity) { startActivity(activity,true); return; }
       var parsed = parseHashParams(hNow);
       if (!parsed) return;
-      if (hasMailbox(parsed) || parsed.pathway || parsed.adventure || parsed.skill || linkedLesson || (resolver && resolver.resolve(parsed))) {
+      if (invalidListeningLink(parsed) || hasMailbox(parsed) || parsed.pathway || parsed.adventure || parsed.skill || linkedLesson || (resolver && resolver.resolve(parsed))) {
         window.location.reload(); return;
       }
       if (adventureEditor && (parsed.words || parsed.subject)) adventureEditor.set({});
@@ -6545,11 +8187,17 @@
       if (parsed.subject || parsed.words) {
         cancelClipRequest();
         draftPassages = draftGaps = null;
-      draftDefaults = false;
-      imported = { subject: '', pictures: {}, audioClips: {} };
+        draftDefaults = false;
+        imported = { subject: '', pictures: {}, audioClips: {} };
       }
       if (parsed.subject === 'math' || parsed.subject === 'vocab' || parsed.subject === 'phonics') {
+        // Same-tab shortcuts must load the same list as a fresh page. An
+        // explicit assignment below takes precedence over the starter.
+        var starter = defaultPractice(parsed.subject);
         if (subjectEl) subjectEl.value = parsed.subject;
+        if (wordsEl && !parsed.words) wordsEl.value = starter.words;
+        if (titleEl && !parsed.title) titleEl.value = parsed.words ? 'My practice trail' : starter.title;
+        if (seedEl && !parsed.seed) seedEl.value = starter.seed;
       }
       if (parsed.words && wordsEl) wordsEl.value = parsed.words;
       if (parsed.title && titleEl) titleEl.value = parsed.title.slice(0, 64);
@@ -6568,15 +8216,14 @@
       if (typeof parsed.classic === 'string' && classicMechEl) {
         classicMechEl.checked = (parsed.classic === '1' || parsed.classic === 'true');
       }
-      if (typeof parsed.listening === 'string' && listeningEl) {
-        listeningEl.value = normalizeListeningChoice(parsed.listening, readCustomPassageFromForm());
-        syncPrintPassageButton();
+      if (listeningEl && (typeof parsed.listening === 'string' || parsed.words || parsed.subject)) {
+        setListeningChoice(normalizeListeningChoice(parsed.listening, null, []));
       }
       if (typeof parsed.soundbook === 'string' && soundBookEl) {
         soundBookEl.value = api.soundBookChoice(parsed.soundbook);
       }
       if (typeof parsed.story === 'string' && storyEl) {
-        storyEl.value = api.storyChoice(parsed.story);
+        chooseStory(parsed.story);
       }
       if (parsed.words || parsed.learner || parsed.student) scrubSensitiveHash(rememberLesson(parsed));
       markStarter();

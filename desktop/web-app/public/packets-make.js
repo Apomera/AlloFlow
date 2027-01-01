@@ -1292,7 +1292,7 @@
     for (var i = 0; i < sortedA.length; i++) if (sortedA[i] !== sortedB[i]) return false;
     return true;
   }
-  function applyRecipe(id) {
+  function applyRecipe(id, classroom) {
     var spec = QUICK_RECIPES[id];
     if (!spec) return;
     var acts = order.filter(function (act) { return spec.activities.indexOf(act) >= 0; });
@@ -1304,7 +1304,22 @@
     state.multiStage = false;
     state.stages = [];
     state.stage = spec.stage || '';
-    setShapes(spec.shapes || []);
+    // A named word count is the size of the whole word list. A saved
+    // "different words per activity" setting must not multiply that count.
+    if (classroom) {
+      state.splitWords = false;
+      state.splitFor = null;
+      state.length = 'custom';
+      state.count = classroom.count;
+      // Sound shapes alone cannot select a spelling pattern. For example,
+      // ship and cat both have the CVC sound shape. Use the editable word
+      // list for spelling-specific starters, with the usual availability checks.
+      if (classroom.words) {
+        state.chosen = classroom.words.filter(function (w) { return allowAutomaticWord(w) && usable(w); }).slice(0, classroom.count);
+        state.hand = true;
+      }
+    }
+    setShapes(classroom && classroom.words ? [] : spec.shapes || []);
     state.sound = '';
     state.position = 'any';
     state.groups = [];
@@ -1324,7 +1339,9 @@
     var stages = activeStages(), shapes = activeShapes();
     var levelText = stages.length >= 2 ? stages.length + ' mixed levels' : stages.length === 1 ? stageName(stages[0]) : 'Any level';
     var shapeText = shapes.length >= 2 ? ', ' + shapes.join(' + ') : shapes.length === 1 ? ', ' + shapes[0] : '';
-    var words = state.mode === 'own' ? 'Your own words' : state.hand ? 'The words you chose' : levelText + shapeText + ', ' + count(fileCount(state.length), 'word');
+    var available = state.mode === 'own' || state.hand || currentPick() ? fileWords().length : fileCount(state.length);
+    var words = state.mode === 'own' ? 'Your own words' : state.hand ? handWords().slice(0, 4).join(', ') + (available > 4 ? '…' : '') : levelText + shapeText;
+    if (available && acts.length) words += ' · ' + estimate(available, acts.length, state.mode === 'pick' && !state.hand ? wordsFor(state.length) : 0);
     setText('quick-activities', acts.length ? listed(acts) : 'Choose at least one activity first.');
     setText('quick-words', acts.length ? words : '');
     Array.prototype.forEach.call(doc.querySelectorAll('#quick [data-recipe]'), function (btn) {
@@ -4892,6 +4909,7 @@
     if (state.mode === 'pick' && !state.hand) drawPick();
     drawPictures();
     drawLengths();
+    drawQuick();
     makeSoon(delay);
   }
 
@@ -6366,10 +6384,16 @@
     var tpLink = $('open-typing-practice');
     if (tpLink) {
       var tpWords = usedNow.map(function (w) { return String(w || '').trim(); }).filter(Boolean).slice(0, 40);
-      var tpJoined = tpWords.join(' ').slice(0, 500).trim();
+      var tpJoined = tpWords.join(' ');
+      // Keep the last word whole within the typing link limit.
+      while (tpJoined.length > 500 && tpWords.length) {
+        tpWords.pop();
+        tpJoined = tpWords.join(' ');
+      }
       if (tpWords.length >= 2 && tpJoined.length >= 5) {
-        var tpLabel = String(($('f-title') && $('f-title').value) || 'Word Sounds words').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Word Sounds words';
+        var tpLabel = practiceLinkTitle(($('f-title') && $('f-title').value) || '', 60) || 'Word Sounds words';
         tpLink.setAttribute('href', 'packets-typing.html#custom=' + encodeURIComponent(tpJoined) + '&customLabel=' + encodeURIComponent(tpLabel) + '&zen=1');
+        setText('typing-practice-label', 'Practice typing · ' + tpWords.length + ' words');
         tpLink.hidden = false;
       } else {
         tpLink.setAttribute('href', 'packets-typing.html');
@@ -6931,6 +6955,15 @@
     }
   }
 
+  // A title can end on half an emoji at either length limit. Keep complete
+  // pairs and omit lone surrogates before encoding a practice link.
+  function practiceLinkTitle(value, limit) {
+    return String(value).replace(/\s+/g, ' ').trim().slice(0, limit)
+      .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, function (part) {
+        return part.length === 2 ? part : '';
+      }).trim();
+  }
+
   function syncStoryTrailLink() {
     var tryEl = $('try');
     if (!tryEl || !tryEl.parentNode) return;
@@ -6978,7 +7011,7 @@
       if (tryEl.nextSibling) tryEl.parentNode.insertBefore(link, tryEl.nextSibling);
       else tryEl.parentNode.appendChild(link);
     }
-    var titleStr = (built && built.title) || (state && state.title) || 'Phonics Practice';
+    var titleStr = practiceLinkTitle((built && built.title) || (state && state.title) || '', 64) || 'Phonics Practice';
     var audioClips = {}, pictures = {};
     if (lastLesson && typeof collectLessonPools === 'function') {
       try {
@@ -7002,8 +7035,8 @@
         }
       });
     }
-    link._storyTrailDraft = { title: String(titleStr).slice(0, 64), words: words, pictures: pictures, audioClips: audioClips };
-    link.href = 'packets-story-trail.html#subject=phonics&title=' + encodeURIComponent(String(titleStr).slice(0, 64)) + '&words=' + encodeURIComponent(words.join(','));
+    link._storyTrailDraft = { title: titleStr, words: words, pictures: pictures, audioClips: audioClips };
+    link.href = 'packets-story-trail.html#subject=phonics&title=' + encodeURIComponent(titleStr) + '&words=' + encodeURIComponent(words.join(','));
     link.hidden = false;
   }
 
@@ -8247,8 +8280,10 @@
       if (!step1 || !quickBox || $('make-quick-recipes')) return;
       var CLASSROOM_RECIPES = [
         { id: 'cvc-blending-10', label: 'K–1 CVC Blending (10 words)', base: 'blending-cvc', helpMode: 'standard', count: 10 },
-        { id: 'digraphs-dynamic-script', label: 'Gr 1–2 Digraphs Dynamic Check + Script', base: 'digraphs-blends', helpMode: 'dynamic', count: 10 },
-        { id: 'silent-e-spelling', label: 'Gr 2–3 Silent-E Spelling', base: 'spelling-practice', helpMode: 'standard', count: 10 },
+        { id: 'digraphs-dynamic-script', label: 'Gr 1–2 Digraphs Dynamic Check + Script', base: 'digraphs-blends', helpMode: 'dynamic', count: 10,
+          words: ['ship', 'chin', 'thin', 'fish', 'much', 'bath', 'shop', 'rich', 'path', 'dish', 'shut', 'chip', 'thick', 'rash', 'cash'] },
+        { id: 'silent-e-spelling', label: 'Gr 2–3 Silent-E Spelling', base: 'spelling-practice', helpMode: 'standard', count: 10,
+          words: ['make', 'like', 'home', 'game', 'bike', 'rope', 'cake', 'kite', 'bone', 'name', 'lake', 'time', 'nose', 'ride', 'wave'] },
         { id: 'quick-5-word-check', label: 'Quick 5-Word Check', base: 'blending-cvc', helpMode: 'check', count: 5 },
       ];
       var wrap = doc.createElement('div');
@@ -8307,7 +8342,7 @@
         btn.setAttribute('aria-pressed', 'false');
         btn.textContent = rec.label;
         btn.addEventListener('click', function () {
-          applyRecipe(rec.base);
+          applyRecipe(rec.base, rec);
           var radio = doc.querySelector('input[name="help-mode"][value="' + rec.helpMode + '"]');
           if (radio) {
             radio.checked = true;
@@ -8316,12 +8351,13 @@
           var countEl = $('f-count');
           if (countEl) {
             countEl.value = String(rec.count);
+            if (state.hand) drawPick();
             countEl.dispatchEvent(new Event('input', { bubbles: true }));
           }
           buttons.forEach(function (other) {
             other.setAttribute('aria-pressed', String(other === btn));
           });
-          var rMsg = 'Applied recipe: ' + rec.label + '. Press Make this file to build, or adjust options below.';
+          var rMsg = 'Applied ' + rec.label + '. Choose Make this file or adjust the settings below.';
           status.textContent = rMsg;
           announce(rMsg);
         });
@@ -9483,6 +9519,83 @@
     });
 
     // Wave 6 + Wave 10 (2026-12-26): Lazy-loaded Heart Words, Word Chaining & Decodable Mini-Book 1-click downloads.
+    // These shortcuts make their own files. Leave the regular three-step draft alone.
+    var sorKind = $('f-sor-kind');
+    var sorBody = $('sor-tools-body');
+    var sorMode = function () { return $('f-sor-hw-mode') && $('f-sor-hw-mode').value === 'check' ? 'check' : 'practice'; };
+    var sorChoices = {
+      'heart-words': 'Find the unexpected spelling in each of eight common words.',
+      'word-chain': 'Change one sound at a time to make each new word.',
+      'dictation': 'Listen to each word, then type the letters for each sound.',
+      'decodable-book': 'Read and listen to a short book, then try a question about it.',
+      'cognate-bridge': 'Compare words that look alike. Some have different meanings.',
+      'hw-flashcards': 'Print and cut apart the cards. Each marks the unexpected part of the spelling.',
+      'print-minibook': 'Print the pages, cut them apart and staple them into a book.',
+      'sound-wall': 'Print two desk cards with sound spellings and examples from this set.',
+      'family-slip': 'Print a short word chain to practice together at home.'
+    };
+    function syncSorChoice() {
+      var kind = sorKind.value;
+      var practice = sorMode() === 'practice';
+      Array.prototype.forEach.call(sorBody.querySelectorAll('[data-sor-for]'), function (group) {
+        group.hidden = group.getAttribute('data-sor-for').split(' ').indexOf(kind) < 0;
+      });
+      $('sor-add-story').hidden = kind !== 'word-chain' || !practice;
+      var description = $('sor-file-description');
+      description.textContent = sorChoices[kind] || '';
+      if (kind === 'decodable-book' || kind === 'print-minibook') {
+        var books = $('f-sor-book');
+        description.textContent = books.options[books.selectedIndex].text + '. ' + description.textContent;
+      }
+      if (kind === 'dictation' && /^vce_/.test($('f-sor-chain-stage').value)) {
+        description.textContent += ' Put the silent e in the same box as the final consonant.';
+      }
+      description.hidden = !kind;
+      Array.prototype.forEach.call(sorBody.querySelectorAll('.sor-downloads button'), function (btn) {
+        btn.hidden = btn.id !== 'btn-sor-' + kind;
+        btn.setAttribute('aria-describedby', 'sor-file-description');
+      });
+      setText('sor-tools-status', '');
+    }
+    function setSorBusy(on) {
+      if (!sorBody) return;
+      Array.prototype.forEach.call(sorBody.querySelectorAll('select, input, button'), function (field) {
+        field.disabled = on;
+      });
+    }
+    if (sorKind && sorBody) {
+      sorBody.addEventListener('change', syncSorChoice);
+      syncSorChoice();
+    }
+    // Real contexts distinguish homophones and make the follow-up sentence
+    // choices meaningful. The activity masks the target before the response.
+    var dictationContexts = {
+      cat: 'The cat chased a mouse.', hat: 'I put a hat on my head.', hit: 'We hit the ball with a bat.',
+      sit: 'Please sit in this chair.', sip: 'I took a sip of water.', map: 'The map shows every road.',
+      bug: 'A tiny bug crawled up my arm.', big: 'An elephant is very big.', bag: 'We carry books in a bag.',
+      bat: 'A bat can fly at night.', bet: 'I bet you can guess my name.', bed: 'I sleep in my bed.',
+      ship: 'The ship sailed across the sea.', chip: 'I ate a crunchy potato chip.', chop: 'We chop the carrots into pieces.',
+      shop: 'You can buy toys at the toy shop.', shot: 'The ball went in on the first shot.', shut: 'Please shut the door.',
+      cake: 'We ate a slice of birthday cake.', lake: 'We paddled across the lake.', make: 'We can make a kite.',
+      mate: 'The bird called to its mate.', late: 'We ran so we would not be late.', line: 'Draw a straight line.',
+      rain: 'The rain fell from the clouds.', pain: 'The sore tooth caused pain.', paid: 'I paid for the book with coins.',
+      raid: 'The ants raid the picnic basket.', road: 'Cars drive on the road.', toad: 'The bumpy toad hopped away.',
+      load: 'We put a load of clothes in the washer.', slip: 'Be careful or you might slip on the ice.',
+      slap: 'The waves slap against the rocks.', clap: 'We clap our hands after the show.',
+      clip: 'A paper clip holds the pages together.', flip: 'I can flip a pancake.', flop: 'I did a belly flop in the pool.',
+      barn: 'The farmer stores hay in the barn.', born: 'The baby was born in June.', corn: 'We ate yellow corn on the cob.',
+      cord: 'The lamp has a long power cord.', card: 'I sent a birthday card.', cart: 'I put the groceries in a cart.',
+      boil: 'Heat the water until it starts to boil.', soil: 'Plants grow in soil.', coil: 'Wind the rope into a coil.',
+      toil: 'To work very hard is to toil.', foil: 'Wrap the potato in silver foil.', foul: 'The trash has a foul smell.',
+      back: 'I carry my bag on my back.', pack: 'I will pack my suitcase.', sack: 'The farmer filled a sack with grain.',
+      sock: 'A sock goes on your foot.', lock: 'Use the key to open the lock.', luck: 'I wish you good luck.',
+      ride: 'We can ride our bikes.', hide: 'Let us play hide and seek.', side: 'I stood by your side.',
+      wide: 'The river is too wide to jump across.', wipe: 'Use a cloth to wipe the table.',
+      ripe: 'The peach is ripe and ready to eat.', rope: 'We play jump rope.'
+    };
+    function dictationEntry(word) {
+      return { word: word, sentence: dictationContexts[word] || '' };
+    }
     var loadSorScript = function (src) {
       return new Promise(function (resolve, reject) {
         var existing = doc.querySelector('script[src="' + src + '"]');
@@ -9557,14 +9670,13 @@
       return loadSorScript(rel).then(function () { return window.AlloPathwayBookAudio || null; }).catch(function () { return null; });
     };
     if ($('btn-sor-heart-words')) $('btn-sor-heart-words').addEventListener('click', function () {
-      var btn = $('btn-sor-heart-words');
-      btn.disabled = true;
-      setText('sor-tools-status', 'Loading bundled Heart Words audio & building packet...');
+      setSorBusy(true);
+      setText('sor-tools-status', 'Preparing the file…');
       loadSorScript('packets_heart_words_en.js').then(function () {
         var hwApi = window.AlloPacketHeartWords;
         if (!hwApi || typeof hwApi.buildHeartWordsPacket !== 'function') throw new Error('Heart Words builder did not load.');
         var tier = ($('f-sor-hw-tier') && $('f-sor-hw-tier').value) || 'k';
-        var mode = ($('f-sor-hw-mode') && $('f-sor-hw-mode').value) || 'practice';
+        var mode = sorMode();
         var useL1 = !!($('f-sor-l1-warmup') && $('f-sor-l1-warmup').checked);
         var l1Code = ($('f-l1-lang') && $('f-l1-lang').value) || '';
         var hwWords = hwApi.getTier(tier).slice(0, 8).map(function (h) { return h.word; });
@@ -9580,19 +9692,19 @@
           });
           var fname = 'heart-words-set-' + tier + '-' + mode + '.html';
           triggerSorDownload(fname, res.html);
-          setText('sor-tools-status', 'Downloaded ' + fname + ' (' + res.wordCount + ' Heart Words, ' + (res.audioClipCount || 0) + ' bundled word clips, 100% offline).');
+          setText('sor-tools-status', 'Saved ' + fname + ' with ' + res.wordCount + ' words.');
         });
       }).catch(function (err) {
-        setText('sor-tools-status', 'Could not build Heart Words packet: ' + String((err && err.message) || err));
-      }).finally(function () { btn.disabled = false; });
+        setText('sor-tools-status', 'Could not save this file. ' + String((err && err.message) || err));
+      }).finally(function () { setSorBusy(false); });
     });
     if ($('btn-sor-word-chain')) $('btn-sor-word-chain').addEventListener('click', function () {
-      var btn = $('btn-sor-word-chain');
-      btn.disabled = true;
-      setText('sor-tools-status', 'Loading bundled audio & building Word Chain packet...');
-      var addDec = !!($('f-sor-chain-decodable') && $('f-sor-chain-decodable').checked);
+      setSorBusy(true);
+      setText('sor-tools-status', 'Preparing the file…');
+      var mode = sorMode();
+      var addDec = mode === 'practice' && !!($('f-sor-chain-decodable') && $('f-sor-chain-decodable').checked);
       var stage = ($('f-sor-chain-stage') && $('f-sor-chain-stage').value) || 'cvc_short_a';
-      var stepMap = { cvc_short_a: 3, cvc_mixed: 3, digraph_sh_ch: 4, final_digraph_ck_ng: 4, blend_st_tr: 5, vce_long_a: 6, vce_long_i_o: 6, vowel_team_ea_oa: 7, r_controlled_ar_or: 8, diphthong_oi_ou: 9 };
+      var stepMap = { cvc_short_a: 3, cvc_mixed: 3, digraph_sh_ch: 4, final_digraph_ck_ng: 4, blend_st_tr: 5, vce_long_a: 6, vce_long_i_o: 6, vowel_team_ea_oa: 7, r_controlled_ar_or: 8, diphthong_oi_ou: 8 };
       var decStep = stepMap[stage] || 3;
       var loads = [loadSorScript('packets_heart_words_en.js')];
       if (addDec) { loads.push(loadSorScript('packets_pathway_minibooks.js')); loads.push(loadSorMiniBookAudio(decStep)); }
@@ -9603,60 +9715,59 @@
         var wList = [];
         (chainData.items || []).forEach(function (it) { wList.push(it.fromWord, it.word); });
         return fetchSorWordClips(wList).then(function (clips) {
+          if (wList.some(function (w) { return !clips[w]; })) throw new Error('Some word recordings are missing. Check your connection and save again.');
           var res = hwApi.buildWordChainPacket({
             loader: loader,
             chainId: stage,
+            mode: mode,
             clips: clips,
             bookAudio: window.AlloPathwayBookAudio || null,
             includeDecodableTransfer: addDec,
             decodableStep: decStep,
             minibooks: window.AlloReadingPathwayMiniBooks || null,
           });
-          var fname = 'word-chain-' + stage.replace(/_/g, '-') + '.html';
+          var fname = 'word-chain-' + stage.replace(/_/g, '-') + '-' + mode + '.html';
           triggerSorDownload(fname, res.html);
-          setText('sor-tools-status', 'Downloaded ' + fname + ' (' + res.stepCount + ' sound swaps, ' + (res.audioClipCount || 0) + ' bundled clips' + (addDec ? ' + connected decodable mini-story' : '') + ').');
+          setText('sor-tools-status', 'Saved ' + fname + ' with ' + res.stepCount + ' sound changes' + (addDec ? ' and a short reading activity.' : '.'));
         });
       }).catch(function (err) {
-        setText('sor-tools-status', 'Could not build Word Chain packet: ' + String((err && err.message) || err));
-      }).finally(function () { btn.disabled = false; });
+        setText('sor-tools-status', 'Could not save this file. ' + String((err && err.message) || err));
+      }).finally(function () { setSorBusy(false); });
     });
     if ($('btn-sor-dictation')) $('btn-sor-dictation').addEventListener('click', function () {
-      var btn = $('btn-sor-dictation');
-      btn.disabled = true;
-      setText('sor-tools-status', 'Loading bundled word audio & building Sound-Box Dictation packet...');
+      setSorBusy(true);
+      setText('sor-tools-status', 'Preparing the file…');
       loadSorScript('packets_heart_words_en.js').then(function () {
         var hwApi = window.AlloPacketHeartWords;
         if (!hwApi || typeof hwApi.buildSoundBoxDictationPacket !== 'function') throw new Error('Sound-Box Dictation builder did not load.');
         var stage = ($('f-sor-chain-stage') && $('f-sor-chain-stage').value) || 'cvc_short_a';
-        var mode = ($('f-sor-sbd-mode') && $('f-sor-sbd-mode').value) || 'practice';
+        var mode = sorMode();
         var resolvedStage = (hwApi.CHAIN_ALIASES && hwApi.CHAIN_ALIASES[stage]) || stage;
         var chainObj = (hwApi.CURATED_CHAINS && hwApi.CURATED_CHAINS[resolvedStage]) || (hwApi.CURATED_CHAINS && hwApi.CURATED_CHAINS.cvc_short_a);
         var chainWords = (chainObj && Array.isArray(chainObj.steps) && chainObj.steps.length
           ? chainObj.steps.map(function (st) { return st && st.word; }).filter(Boolean)
           : (chainObj && Array.isArray(chainObj.words) ? chainObj.words : ['ship', 'chip', 'chop', 'shop', 'shot', 'shut'])).slice(0, 8);
         return fetchSorWordClips(chainWords).then(function (clips) {
+          if (chainWords.some(function (w) { return !clips[w]; })) throw new Error('Some word recordings are missing. Check your connection and save again.');
           var res = hwApi.buildSoundBoxDictationPacket({
             loader: loader,
-            title: (chainObj && chainObj.title ? (chainObj.title + ' — Sound-Box Dictation') : 'Elkonin Sound-Box Dictation'),
-            words: chainWords.map(function (w) { return { word: w, sentence: 'Read and spell the word ' + w + ' cleanly.' }; }),
+            title: 'Spelling · ' + $('f-sor-chain-stage').options[$('f-sor-chain-stage').selectedIndex].text,
+            entries: chainWords.map(dictationEntry),
             clips: clips,
             mode: mode,
           });
           var fname = 'sound-box-dictation-' + stage.replace(/_/g, '-') + '-' + mode + '.html';
           triggerSorDownload(fname, res.html);
-          setText('sor-tools-status', 'Downloaded ' + fname + ' (' + res.wordCount + ' Elkonin sound-box words, ' + (res.audioClipCount || 0) + ' bundled clips' + (res.transferCount ? ' + connected sentence transfer' : '') + ').');
+          setText('sor-tools-status', 'Saved ' + fname + ' with ' + res.wordCount + ' words' + (res.transferCount ? ' and ' + res.transferCount + ' sentence questions.' : '.'));
         });
       }).catch(function (err) {
-        setText('sor-tools-status', 'Could not build Sound-Box Dictation packet: ' + String((err && err.message) || err));
-      }).finally(function () { btn.disabled = false; });
+        setText('sor-tools-status', 'Could not save this file. ' + String((err && err.message) || err));
+      }).finally(function () { setSorBusy(false); });
     });
     if ($('btn-sor-decodable-book')) $('btn-sor-decodable-book').addEventListener('click', function () {
-      var btn = $('btn-sor-decodable-book');
-      btn.disabled = true;
-      setText('sor-tools-status', 'Loading mini-book & word audio & building Decodable Mini-Book packet...');
-      var stage = ($('f-sor-chain-stage') && $('f-sor-chain-stage').value) || 'cvc_short_a';
-      var stepMap = { cvc_short_a: 3, cvc_mixed: 3, digraph_sh_ch: 4, digraphs: 4, final_digraph_ck_ng: 4, blend_st_tr: 5, vce_long_a: 6, silent_e: 6, vce_long_i_o: 6, vowel_team_ea_oa: 7, vowel_teams: 7, r_controlled_ar_or: 8, diphthong_oi_ou: 9 };
-      var mbStep = stepMap[stage] || 3;
+      setSorBusy(true);
+      setText('sor-tools-status', 'Preparing the file…');
+      var mbStep = Number($('f-sor-book').value) || 3;
       Promise.all([
         loadSorScript('packets_heart_words_en.js'),
         loadSorScript('packets_pathway_minibooks.js'),
@@ -9666,7 +9777,7 @@
       ]).then(function () {
         var decApi = window.AlloPacketDecodableStudio;
         if (!decApi || typeof decApi.buildDecodableMiniBookPacket !== 'function') throw new Error('Decodable Mini-Book builder did not load.');
-        var book = decApi.getBook(stage, window.AlloReadingPathwayMiniBooks || null);
+        var book = decApi.getBook(mbStep, window.AlloReadingPathwayMiniBooks || null);
         var fullText = book && Array.isArray(book.pages) ? book.pages.map(function (p) { return p.text || ''; }).join(' ') : '';
         var hwWords = decApi.extractStoryHeartWords(fullText, window.AlloPacketHeartWords || null, 4).map(function (h) { return h.word; });
         var focusW = [];
@@ -9674,7 +9785,7 @@
         return fetchSorWordClips(hwWords.concat(focusW.slice(0, 6))).then(function (clips) {
           var res = decApi.buildDecodableMiniBookPacket({
             loader: loader,
-            chainId: stage,
+            step: mbStep,
             clips: clips,
             bookAudio: window.AlloPathwayBookAudio || null,
             minibooks: window.AlloReadingPathwayMiniBooks || null,
@@ -9682,16 +9793,15 @@
             readAlongBuilder: window.AlloPacketReadAlong || null,
           });
           triggerSorDownload(res.fileName, res.html);
-          setText('sor-tools-status', 'Downloaded ' + res.fileName + ' ("' + res.book.title + '", ' + res.book.pages + ' pages + ' + (res.audioClipCount || 0) + ' bundled audio clips + ' + (res.encodingCount || 0) + ' Sound-Box spellings).');
+          setText('sor-tools-status', 'Saved ' + res.fileName + ' with ' + res.book.pages + ' pages and ' + (res.encodingCount || 0) + ' spelling words.');
         });
       }).catch(function (err) {
-        setText('sor-tools-status', 'Could not build Decodable Mini-Book packet: ' + String((err && err.message) || err));
-      }).finally(function () { btn.disabled = false; });
+        setText('sor-tools-status', 'Could not save this file. ' + String((err && err.message) || err));
+      }).finally(function () { setSorBusy(false); });
     });
     if ($('btn-sor-print-minibook')) $('btn-sor-print-minibook').addEventListener('click', function () {
-      var btn = $('btn-sor-print-minibook');
-      btn.disabled = true;
-      setText('sor-tools-status', 'Building printable Cut-and-Staple Paper Mini-Book...');
+      setSorBusy(true);
+      setText('sor-tools-status', 'Preparing the file…');
       Promise.all([
         loadSorScript('packets_heart_words_en.js'),
         loadSorScript('packets_pathway_minibooks.js'),
@@ -9699,22 +9809,20 @@
       ]).then(function () {
         var decApi = window.AlloPacketDecodableStudio;
         if (!decApi || typeof decApi.buildPrintableMiniBookHtml !== 'function') throw new Error('Printable Mini-Book builder did not load.');
-        var stage = ($('f-sor-chain-stage') && $('f-sor-chain-stage').value) || 'cvc_short_a';
         var res = decApi.buildPrintableMiniBookHtml({
-          chainId: stage,
+          step: Number($('f-sor-book').value) || 3,
           minibooks: window.AlloReadingPathwayMiniBooks || null,
           heartWords: window.AlloPacketHeartWords || null,
         });
         triggerSorDownload(res.fileName, res.html);
-        setText('sor-tools-status', 'Downloaded ' + res.fileName + ' (printable cut-and-staple "' + res.book.title + '", ' + res.panelCount + ' panels, zero scripts).');
+        setText('sor-tools-status', 'Open ' + res.fileName + ' and print the pages. Cut and staple the book.');
       }).catch(function (err) {
-        setText('sor-tools-status', 'Could not build printable Mini-Book: ' + String((err && err.message) || err));
-      }).finally(function () { btn.disabled = false; });
+        setText('sor-tools-status', 'Could not save this file. ' + String((err && err.message) || err));
+      }).finally(function () { setSorBusy(false); });
     });
     if ($('btn-sor-hw-flashcards')) $('btn-sor-hw-flashcards').addEventListener('click', function () {
-      var btn = $('btn-sor-hw-flashcards');
-      btn.disabled = true;
-      setText('sor-tools-status', 'Building printable Heart-Word Orthographic Flashcards...');
+      setSorBusy(true);
+      setText('sor-tools-status', 'Preparing the file…');
       Promise.all([
         loadSorScript('packets_heart_words_en.js'),
         loadSorScript('packets_literacy_desk_cards.js'),
@@ -9728,15 +9836,14 @@
           count: 18,
         });
         triggerSorDownload(res.fileName, res.html);
-        setText('sor-tools-status', 'Downloaded ' + res.fileName + ' (' + res.cardCount + ' cut-apart Heart-Word flashcards with sound boxes & heart markers, zero scripts).');
+        setText('sor-tools-status', 'Open ' + res.fileName + ' and print the ' + res.cardCount + ' flashcards.');
       }).catch(function (err) {
-        setText('sor-tools-status', 'Could not build Heart-Word flashcards: ' + String((err && err.message) || err));
-      }).finally(function () { btn.disabled = false; });
+        setText('sor-tools-status', 'Could not save this file. ' + String((err && err.message) || err));
+      }).finally(function () { setSorBusy(false); });
     });
     if ($('btn-sor-sound-wall')) $('btn-sor-sound-wall').addEventListener('click', function () {
-      var btn = $('btn-sor-sound-wall');
-      btn.disabled = true;
-      setText('sor-tools-status', 'Building printable Sound-Wall & Heart-Word Desk Card...');
+      setSorBusy(true);
+      setText('sor-tools-status', 'Preparing the file…');
       Promise.all([
         loadSorScript('packets_heart_words_en.js'),
         loadSorScript('packets_sound_wall_card.js'),
@@ -9750,15 +9857,14 @@
           heartWordCount: 24,
         });
         triggerSorDownload(res.fileName, res.html);
-        setText('sor-tools-status', 'Downloaded ' + res.fileName + ' (2-up printable Sound-Wall + ' + res.heartWordCount + ' highlighted Heart Words, zero scripts).');
+        setText('sor-tools-status', 'Open ' + res.fileName + ' and print two desk cards per page.');
       }).catch(function (err) {
-        setText('sor-tools-status', 'Could not build Sound-Wall desk card: ' + String((err && err.message) || err));
-      }).finally(function () { btn.disabled = false; });
+        setText('sor-tools-status', 'Could not save this file. ' + String((err && err.message) || err));
+      }).finally(function () { setSorBusy(false); });
     });
     if ($('btn-sor-family-slip')) $('btn-sor-family-slip').addEventListener('click', function () {
-      var btn = $('btn-sor-family-slip');
-      btn.disabled = true;
-      setText('sor-tools-status', 'Building 2-up Family Phonics Slip...');
+      setSorBusy(true);
+      setText('sor-tools-status', 'Preparing the file…');
       Promise.all([
         loadSorScript('packets_heart_words_en.js'),
         loadSorScript('packets_family_note.js'),
@@ -9767,18 +9873,14 @@
         var hwApi = window.AlloPacketHeartWords;
         if (!fnApi || typeof fnApi.buildFamilyPracticeNoteHtml !== 'function') throw new Error('Family note builder did not load.');
         var stage = ($('f-sor-chain-stage') && $('f-sor-chain-stage').value) || 'cvc_short_a';
-        var resolvedStage = (hwApi && hwApi.CHAIN_ALIASES && hwApi.CHAIN_ALIASES[stage]) || stage;
-        var chainObj = (hwApi && hwApi.CURATED_CHAINS && hwApi.CURATED_CHAINS[resolvedStage]) || null;
-        var words = (chainObj && Array.isArray(chainObj.steps) && chainObj.steps.length
-          ? chainObj.steps.map(function (st) { return st && st.word; }).filter(Boolean)
-          : (chainObj && Array.isArray(chainObj.words) ? chainObj.words : ['cat', 'hat', 'hit', 'sit', 'sip', 'sap'])).slice(0, 8);
-        var items = words.map(function (w, idx) {
-          var nextW = words[idx + 1];
-          return { primary: w, secondary: nextW ? ('Change 1 sound -> ' + nextW) : 'Blend smoothly left to right' };
+        var chain = hwApi.buildWordChainItems(stage);
+        var items = chain.items.map(function (pair) {
+          return { primary: pair.fromWord, secondary: 'Change one sound to make ' + pair.word + '.' };
         });
+        if (items.length) items.push({ primary: chain.items[items.length - 1].word, secondary: 'Blend the sounds. Read the word.' });
         var l1Sel = ($('f-l1-lang') && $('f-l1-lang').value) || 'en';
         var html = fnApi.buildFamilyPracticeNoteHtml({
-          title: (chainObj && chainObj.title) ? chainObj.title : 'Phonics & Word Chaining Practice',
+          title: chain.title || 'Phonics & Word Chaining Practice',
           studioLabel: 'AlloFlow Phonics & Sounds',
           homeLang: l1Sel || 'en',
           literacySkill: 'word_chain',
@@ -9787,22 +9889,21 @@
         });
         var fname = 'family-phonics-slip-' + stage.replace(/_/g, '-') + '.html';
         triggerSorDownload(fname, html);
-        setText('sor-tools-status', 'Downloaded ' + fname + ' (2-up zero-script Family Phonics Slip).');
+        setText('sor-tools-status', 'Open ' + fname + ' and print two family slips per page.');
       }).catch(function (err) {
-        setText('sor-tools-status', 'Could not build Family Phonics Slip: ' + String((err && err.message) || err));
-      }).finally(function () { btn.disabled = false; });
+        setText('sor-tools-status', 'Could not save this file. ' + String((err && err.message) || err));
+      }).finally(function () { setSorBusy(false); });
     });
     if ($('btn-sor-cognate-bridge')) $('btn-sor-cognate-bridge').addEventListener('click', function () {
-      var btn = $('btn-sor-cognate-bridge');
-      btn.disabled = true;
-      setText('sor-tools-status', 'Loading bundled Cognate Bridge audio & building packet...');
+      setSorBusy(true);
+      setText('sor-tools-status', 'Preparing the file…');
       loadSorScript('packets_cognate_bridge.js').then(function () {
         var cbApi = window.AlloPacketCognateBridge;
         if (!cbApi || typeof cbApi.buildCognateBridgePacket !== 'function') throw new Error('Cognate Bridge builder did not load.');
         var rawLang = ($('f-sor-cognate-lang') && $('f-sor-cognate-lang').value) || 'es';
         var lang = (rawLang === 'fr' || rawLang === 'pt') ? rawLang : 'es';
-        var mode = ($('f-sor-hw-mode') && $('f-sor-hw-mode').value) || 'practice';
-        var pool = Array.isArray(cbApi.COGNATES) ? cbApi.COGNATES.slice(0, 8).map(function (c) { return c.en; }) : [];
+        var mode = sorMode();
+        var pool = cbApi.COGNATES.slice(0, 6).concat(cbApi.FALSE_FRIENDS_BY_LANG[lang].slice(0, 2)).map(function (c) { return c.en; });
         return fetchSorWordClips(pool).then(function (clips) {
           var res = cbApi.buildCognateBridgePacket({
             loader: loader,
@@ -9812,11 +9913,11 @@
           });
           var fname = 'cognate-bridge-' + lang + '-' + mode + '.html';
           triggerSorDownload(fname, res.html);
-          setText('sor-tools-status', 'Downloaded ' + fname + ' (' + (res.itemCount || 0) + ' cognate bridge items in ' + lang.toUpperCase() + ', 100% offline).');
+          setText('sor-tools-status', 'Saved ' + fname + ' with ' + res.itemCount + ' word pairs.');
         });
       }).catch(function (err) {
-        setText('sor-tools-status', 'Could not build Cognate Bridge packet: ' + String((err && err.message) || err));
-      }).finally(function () { btn.disabled = false; });
+        setText('sor-tools-status', 'Could not save this file. ' + String((err && err.message) || err));
+      }).finally(function () { setSorBusy(false); });
     });
   }
 

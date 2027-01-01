@@ -218,20 +218,28 @@
   {
     "id": "clx-sort-8",
     "kind": "sort",
-    "file": "clx-sort-8.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "An oval cell outlined in teal contains a purple nucleus, orange folded mitochondria, small dark ribosomes and a small blue compartment.",
-    "altHash": "img-nav-16e1eae1"
+    "file": "current-sort/clx-sort-8.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "Pale blue-green material fills the space around structures inside a cell.",
+    "altHash": "img-3kv-27c317ca",
+    "itemId": "c8",
+    "source": "embedded-webp",
+    "supersedes": "clx-sort-8.webp",
+    "review": "educator review pending"
   },
   {
     "id": "clx-sort-9",
     "kind": "sort",
-    "file": "clx-sort-9.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "An oval cell outlined in teal contains a purple nucleus, orange folded mitochondria, small dark ribosomes and a small blue compartment.",
-    "altHash": "img-nav-16e1eae1"
+    "file": "current-sort/clx-sort-9.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A thin, wavy line surrounds a rounded cell with a nucleus near the center.",
+    "altHash": "img-2d3-0243cf83",
+    "itemId": "c9",
+    "source": "embedded-webp",
+    "supersedes": "clx-sort-9.webp",
+    "review": "educator review pending"
   },
   {
     "id": "clx-sort-10",
@@ -241,6 +249,18 @@
     "height": 1000,
     "alt": "Purple folded membranes connect by a vesicle and arrows to gold curved stacks and a small outgoing vesicle.",
     "altHash": "img-dkn-257cf101"
+  },
+  {
+    "id": "clx-sort-11",
+    "kind": "sort",
+    "file": "current-sort/clx-sort-11.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "The inside of a cell shows a purple nucleus, pink folded membranes and orange mitochondria.",
+    "altHash": "img-dzn-1cba3e31",
+    "itemId": "c11",
+    "source": "embedded-webp",
+    "review": "educator review pending"
   },
   {
     "id": "clx-lesson-1",

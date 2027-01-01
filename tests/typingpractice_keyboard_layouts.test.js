@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { React, ReactDOMClient, loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Keyboard layouts in Typing Practice (SECTION 2b physical model, SECTION 2d
@@ -139,9 +140,9 @@ describe('Typing Practice Shift and symbol guides', () => {
     expect(core.typingPracticeTargetCue('ui', 0, 'dvorak')).toBe('Next key: U. Character 1 of 2. Use your left index finger.');
     expect(core.typingPracticeTargetCue('a', 0)).toBe('Next key: A. Character 1 of 1. Use your left pinky.');
     expect(core.typingPracticeMistakeFingerCue({ expected: '@', attempt: 3, advanced: false, layoutId: 'qwerty-us' }))
-      .toBe(' Finger guide: use your left ring finger. Hold the right Shift with your right pinky.');
+      .toBe(' Use your left ring finger. Hold the right Shift with your right pinky.');
     expect(core.typingPracticeMistakeFingerCue({ expected: 'f', attempt: 3, advanced: false, layoutId: 'dvorak' }))
-      .toBe(' Finger guide: use your right index finger.');
+      .toBe(' Use your right index finger.');
   });
 
   it('applies Sticky Shift as the real layout does', () => {
@@ -362,6 +363,17 @@ describe('Typing Practice posture card and coaching', () => {
     expect(core.typingPracticePostureCard('qwerty-us', 'left').find((t) => t.id === 'home').text).toContain('pinky on F');
   });
 
+  it('keeps isolated slips available for review without judging hand position', () => {
+    const one = core.analyzeErrorPatterns({ j: 1 });
+    expect(one.totalErrors).toBe(1);
+    expect(one.topKeys).toEqual(['j']);
+    expect(one.hints).toEqual([]);
+    expect(one.recommendedDrill).toBeUndefined();
+    const repeated = core.analyzeErrorPatterns({ j: 2, f: 1 });
+    expect(repeated.recommendedDrill.id).toBe('home-row');
+    expect(repeated.recommendedDrill.reason).not.toMatch(/positioning looks off/i);
+  });
+
   it('keeps US coaching hints word for word and names the layout\'s keys elsewhere', () => {
     const top = { q: 5, w: 5, e: 5, r: 5, t: 5 };
     expect(core.analyzeErrorPatterns(top, null).hints).toContain('A lot of your errors are on the top row (q-p). After reaching up, let your fingers come back to home row (asdf jkl;) before the next keystroke. Anchoring helps accuracy.');
@@ -420,13 +432,42 @@ describe('Typing Practice keyboard screens render', () => {
   it('runs a one-hand stage in the drill with that hand\'s resting keys', () => {
     const html = render({ view: 'drill', currentDrill: 'one-hand-left', drillRunId: 5, oneHandLesson: { left: 'lesson-fj', right: null }, accommodations: { showKeyboard: true } });
     expect(html).toContain('Home row · US QWERTY');
-    expect(html).toMatch(/Next key: [FJ] · use your left (pinky|index finger)/);
+    expect(html).toMatch(/Next key: (?:F · left pinky|J · left index finger)/);
   });
 
   it('offers the fade setting and the one-handed Dvorak layouts in Settings', () => {
-    const html = render({ view: 'settings' });
-    expect(html).toContain('Fade keys I know');
-    expect(html).toContain('Dvorak, left hand');
-    expect(html).toContain('Dvorak, right hand');
+    loadTool('stem_lab/stem_tool_typingpractice.js', 'typingPractice');
+    const require = createRequire(import.meta.url);
+    const { flushSync } = require(path.resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom'));
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = ReactDOMClient.createRoot(host);
+    try {
+      const cfg = window.StemLab._registry.typingPractice;
+      const noop = () => {};
+      const ctx = {
+        React,
+        toolData: { typingPractice: { view: 'settings' } },
+        setToolData: noop,
+        labToolData: {},
+        setLabToolData: noop,
+        update: noop,
+        updateMulti: noop,
+        addToast: noop,
+        announceToSR: noop,
+        t: (k, fb) => fb || k,
+      };
+      const Comp = () => cfg.render(ctx);
+      flushSync(() => root.render(React.createElement(Comp)));
+      const btn = host.querySelector('[data-tp-settings-group="tp-s-toggles"]');
+      expect(btn).toBeTruthy();
+      flushSync(() => btn.click());
+      expect(host.innerHTML).toContain('Fade keys I know');
+      expect(host.innerHTML).toContain('Dvorak, left hand');
+      expect(host.innerHTML).toContain('Dvorak, right hand');
+    } finally {
+      flushSync(() => root.unmount());
+      host.remove();
+    }
   });
 });

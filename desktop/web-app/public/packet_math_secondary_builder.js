@@ -4245,7 +4245,19 @@
   // Embedded CSS for Offline Secondary Math Student Packets
   // ===========================================================================
   var EXTRA_CSS = [
-    '.ms-wrap{display:grid;gap:14px;min-width:0;max-width:100%}',
+    '.ms-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;max-width:100%;overflow-wrap:anywhere}',
+    '.ms-wrap>*{min-width:0}',
+    '.ms-helper{border:1px solid var(--line);border-radius:10px;padding:0 12px;min-width:0}',
+    '.ms-helper>summary{padding:10px 0;min-height:44px;box-sizing:border-box;font-weight:700;cursor:pointer}',
+    '.ms-helper[open]{padding-bottom:12px}',
+    '.ms-coaching{display:grid;gap:8px}.ms-coaching>.ms-widget-bar{margin-top:0}.ms-coaching button{flex:1 1 auto}',
+    '.ms-wrap[data-ms-finished]>details:not([open]),.ms-wrap[data-ms-finished]>.ms-coaching,.ms-wrap[data-ms-finished]>.ms-rescue,.ms-rescue[hidden]{display:none}',
+    '.ms-final{display:grid;gap:5px;min-width:0}',
+    '.ms-final-label{font-weight:700}',
+    '.ms-final .ms-input{box-sizing:border-box;min-width:0;width:100%;flex:1 1 8rem}',
+    '.ms-final button{flex:1 1 auto;min-height:46px}',
+    '.ms-input[aria-invalid=true]{border-color:#b45309}',
+    '@media(max-width:35rem){.ms-wrap{gap:10px}.ms-wrap .ms-visual{padding:7px}.ms-visual .math-model-table-disclosure{margin-top:4px}.ms-wrap .ms-prompt{font-size:1.08rem}}',
     '.ms-meta-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}',
     '.ms-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1.5px solid var(--accent);background:var(--soft);color:var(--ink);font-size:.84rem;font-weight:700}',
     '.ms-speak-btn{min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}',
@@ -4275,7 +4287,7 @@
     '.ms-ray-btn{min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}',
     '.ms-ray-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}',
     '.ms-input-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
-    '.ms-input{flex:1 1 160px;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:1.05rem}',
+    '.ms-input{flex:1 1 160px;min-width:0;max-width:100%;box-sizing:border-box;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:1.05rem}',
     '.ms-keypad{display:flex;flex-wrap:wrap;gap:6px}',
     '.ms-pad-btn{min-width:44px;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}',
     '.ms-hint-box{padding:10px 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);font-size:.92rem;line-height:1.45}',
@@ -4293,7 +4305,7 @@
     '.ms-area-svg-wrap{margin-bottom:8px;overflow-x:auto;min-width:0;max-width:100%}',
     '.ms-scratch-fold,.ms-sketch-fold,.ms-glossary-drawer,.ms-error-analysis,.ms-faded-example{border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:8px 12px;min-width:0;max-width:100%;box-sizing:border-box}',
     '.ms-faded-example{border-color:var(--accent);background:var(--soft)}',
-    '.ms-scratch-fold summary,.ms-sketch-fold summary,.ms-glossary-drawer summary,.ms-error-analysis summary,.ms-faded-example summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}',
+    '.ms-scratch-fold summary,.ms-sketch-fold summary,.ms-glossary-drawer summary,.ms-error-analysis summary,.ms-faded-example summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding-block:9px;box-sizing:border-box}',
     '.ms-sketch-body{display:grid;gap:8px;padding-top:8px}.ms-sketch-canvas{display:block;width:100%;max-width:520px;height:auto;border:1.5px solid var(--line);border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}',
     '.ms-faded-body{display:grid;gap:8px;padding-top:8px;min-width:0}',
     '.ms-faded-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
@@ -4318,7 +4330,7 @@
     '.ms-perf-part.is-right{border-color:#065f46;background:#ecfdf5;color:#064e3b}',
     '.ms-perf-part.is-wrong{border-color:#991b1b;background:#fef2f2;color:#7f1d1d}',
     '.math-model-table-disclosure{margin-top:10px;text-align:start;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:6px 10px;color:var(--ink)}',
-    '.math-model-table-disclosure summary{cursor:pointer;font-weight:700;font-size:.9rem;min-height:44px;display:flex;align-items:center;color:var(--ink)}',
+    '.math-model-table-disclosure summary{cursor:pointer;font-weight:700;font-size:.9rem;min-height:44px;display:list-item;padding:10px 0;box-sizing:border-box;color:var(--ink)}',
     '.math-model-table-disclosure summary:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
     '.math-model-table-body{padding:6px 0 4px;display:grid;gap:8px}',
     '.math-model-text-summary{margin:0;font-size:.9rem;line-height:1.45;color:var(--ink)}',
@@ -4332,7 +4344,7 @@
     '.ms-svg-hit{cursor:pointer}',
     '.ms-svg-hit:focus{outline:2px solid var(--accent)}',
     '@media (forced-colors:active){.ms-step-box,.ms-rescue,.ms-choice,.ms-ray-btn[aria-pressed="true"],.ms-widget-btn[aria-pressed="true"],.ms-area-cell,.ms-worked-panel,.ms-error-analysis,.ms-ea-feedback,.math-model-table-disclosure{forced-color-adjust:none;border:2px solid Highlight}}',
-    '@media print{.ms-actions,.ms-keypad,.ms-speak-btn,.ms-widget-bar,.ms-scratch-fold{display:none!important}.ms-visual,.ms-rescue,.ms-worked-panel{break-inside:avoid}}',
+    '@media print{.ms-actions,.ms-keypad,.ms-speak-btn,.ms-widget-bar,.ms-scratch-fold,.ms-helper{display:none!important}.ms-visual,.ms-rescue,.ms-worked-panel{break-inside:avoid}}',
   ].join('\n');
 
   // ===========================================================================
@@ -4699,7 +4711,13 @@
 
     var wrap = el('div', { class: 'ms-wrap', 'data-sec-math-item': item.id || '', 'data-sec-kind': item.kind || 'constructed' });
 
-    // Top row: Unit/Strand tag + Read Aloud button
+    // The player header already names the unit. Keep the attempt rule by the question.
+    function helperFold(label, body) {
+      var fold = el('details', { class: 'ms-helper' });
+      fold.appendChild(el('summary', { text: label }));
+      fold.appendChild(body);
+      return fold;
+    }
     var speakBtn = el('button', {
       type: 'button',
       class: 'ms-speak-btn',
@@ -4707,7 +4725,7 @@
       on: { click: function () { ctx.support('readaloud'); speakPrompt(item.prompt || '', speakBtn); } },
     });
     wrap.appendChild(el('div', { class: 'ms-meta-row' }, [
-      el('span', { class: 'ms-tag', text: item.unitTitle || 'Secondary Math Practice' }),
+      el('span', { class: 'ms-tag', text: isCheck ? 'Check · One try' : 'Practice' }),
       speakBtn,
     ]));
 
@@ -4720,7 +4738,7 @@
     function appendVisualModelDisclosure(parent, spec) {
       if (!parent || !spec || typeof spec !== 'object') return null;
       var disc = el('details', { class: 'math-model-table-disclosure', 'data-math-model-disclosure': String(spec.kind || 'visual') });
-      disc.appendChild(el('summary', { text: 'Show visual model as text and table' }));
+      disc.appendChild(el('summary', { text: 'View as text and table' }));
       var body = el('div', { class: 'math-model-table-body' });
       if (spec.summary) body.appendChild(el('p', { class: 'math-model-text-summary', text: String(spec.summary) }));
       var rows = Array.isArray(spec.rows) ? spec.rows : [];
@@ -4760,28 +4778,34 @@
     if (item.kind === 'number_line_signed' && item.nl) {
       var nl = item.nl;
       var vBox = el('div', { class: 'ms-visual' });
-      var svg = svgNode('svg', { viewBox: '0 0 380 86', width: '380', height: '86', role: 'img', focusable: 'false', 'aria-label': nl.label || 'Open number line' });
-      svg.appendChild(svgNode('line', { x1: '24', y1: '54', x2: '356', y2: '54', stroke: 'currentColor', 'stroke-width': '2.5' }));
+      var jump = Number(nl.jump);
+      var lineCue = 'Start at ' + nl.start + '.';
+      if (!isCheck && jump) lineCue += ' Move ' + Math.abs(jump) + (jump > 0 ? ' right.' : ' left.');
+      var svg = svgNode('svg', { viewBox: '0 0 380 86', width: '380', height: '86', role: 'img', focusable: 'false', 'aria-label': 'Number line from ' + nl.min + ' to ' + nl.max + '. ' + lineCue });
+      svg.appendChild(svgNode('line', { x1: '24', y1: '40', x2: '356', y2: '40', stroke: 'currentColor', 'stroke-width': '2.5' }));
       var span = Math.max(1, (nl.max - nl.min));
       var xOf = function (v) { return 28 + ((v - nl.min) / span) * 324; };
-      var step = span > 16 ? 2 : 1;
+      // Mark every integer on the unit's lines, including odd starting values.
+      var step = Math.max(1, Math.ceil(span / 32));
       for (var t = nl.min; t <= nl.max; t += step) {
         var tx = xOf(t);
-        svg.appendChild(svgNode('line', { x1: tx.toFixed(1), y1: '48', x2: tx.toFixed(1), y2: '60', stroke: 'currentColor', 'stroke-width': t === 0 ? '2.5' : '1.4' }));
-        if (t === 0 || t === nl.start || t === nl.min || t === nl.max) {
-          svg.appendChild(svgNode('text', { x: tx.toFixed(1), y: '76', 'text-anchor': 'middle', 'font-size': '12', fill: 'currentColor', 'font-weight': t === 0 ? '700' : '400' }, String(t)));
+        var major = t === 0 || t === nl.min || t === nl.max;
+        svg.appendChild(svgNode('line', { x1: tx.toFixed(1), y1: major ? '29' : '34', x2: tx.toFixed(1), y2: major ? '51' : '46', stroke: 'currentColor', 'stroke-width': major ? '2.5' : '1.6' }));
+        if (major) {
+          svg.appendChild(svgNode('text', { x: tx.toFixed(1), y: '76', 'text-anchor': 'middle', 'font-size': '21', fill: 'currentColor', 'font-weight': t === 0 ? '700' : '500' }, String(t)));
         }
       }
       var sx = xOf(nl.start);
-      svg.appendChild(svgNode('circle', { cx: sx.toFixed(1), cy: '54', r: '6', fill: '#124e45' }));
-      svg.appendChild(svgNode('text', { x: '190', y: '22', 'text-anchor': 'middle', 'font-size': '13', 'font-weight': '700', fill: 'currentColor' }, nl.label || ''));
+      svg.appendChild(svgNode('circle', { cx: sx.toFixed(1), cy: '40', r: '8', fill: 'currentColor' }));
+      svg.appendChild(svgNode('text', { x: sx.toFixed(1), y: '21', 'text-anchor': 'middle', 'font-size': '22', 'font-weight': '700', fill: 'currentColor' }, String(nl.start)));
+      vBox.appendChild(el('p', { class: 'ms-widget-readout', text: lineCue }));
       vBox.appendChild(svg);
       appendVisualModelDisclosure(vBox, {
         kind: 'number-line',
-        caption: nl.label || 'Open number line stimulus',
-        summary: 'Open number line from ' + nl.min + ' to ' + nl.max + ' starting at ' + nl.start + '. Result is not shown in the visual.',
+        caption: 'Number line',
+        summary: 'The dot marks the start. Each tick is ' + step + (step === 1 ? ' unit.' : ' units.'),
         headers: ['Feature', 'Shown value'],
-        rows: [['Scale range', nl.min + ' to ' + nl.max], ['Starting mark', String(nl.start)], ['Label', nl.label || 'Open number line']],
+        rows: [['Scale range', nl.min + ' to ' + nl.max], ['Starting mark', String(nl.start)], ['Directions', lineCue]],
       });
       wrap.appendChild(vBox);
 
@@ -4836,7 +4860,7 @@
       chipsMat.appendChild(chipsSvg);
       chipsMat.appendChild(el('div', { class: 'ms-widget-bar' }, [addPosBtn, addNegBtn, zeroBtn, resetChipsBtn]));
       chipsMat.appendChild(chipsReadout);
-      wrap.appendChild(chipsMat);
+      wrap.appendChild(helperFold('Use positive and negative chips', chipsMat));
     }
 
     if (item.kind === 'ratio_table' && item.table) {
@@ -6071,9 +6095,12 @@
       class: 'ms-input',
       'data-sec-answer-input': '1',
       'aria-label': 'Your final math answer',
-      placeholder: item.kind === 'inequality_ray' ? 'e.g. x > 4' : 'Type your final answer',
+      autocomplete: 'off',
+      autocapitalize: 'off',
+      spellcheck: 'false',
+      placeholder: item.kind === 'inequality_ray' ? 'e.g. x > 4' : '',
     });
-    var submitBtn = el('button', { type: 'button', class: 'primary', 'data-sec-submit': '1', text: 'Check answer' });
+    var submitBtn = el('button', { type: 'button', class: 'primary', 'data-sec-submit': '1', text: isCheck ? 'Submit answer' : 'Check answer' });
     var keypad = el('div', { class: 'ms-keypad', role: 'group', 'aria-label': 'Math helper keypad' });
     var insertAtCaret = function (inpEl, token, caretBack) {
       var v = String(inpEl.value || '');
@@ -6122,6 +6149,7 @@
           click: function () {
             if (locked || ansInput.disabled) return;
             insertAtCaret(ansInput, spec[1], spec[3]);
+            if (ansInput.value.trim()) clearEmptyAnswer();
           },
         },
       });
@@ -6129,14 +6157,31 @@
       keypad.appendChild(kb);
     });
 
-    wrap.appendChild(el('div', { class: 'ms-input-row' }, [ansInput, submitBtn]));
-    wrap.appendChild(keypad);
+    var finalRow = el('div', { class: 'ms-final' });
+    var answerLabel = el('label', { class: 'ms-final-label', text: 'Your final math answer' });
+    ansInput.id = 'ms-final-answer';
+    answerLabel.setAttribute('for', ansInput.id);
+    finalRow.appendChild(answerLabel);
+    finalRow.appendChild(el('div', { class: 'ms-input-row' }, [ansInput, submitBtn]));
+    wrap.appendChild(finalRow);
     wrap.appendChild(diagBox);
+    var rescueHost = el('div', { class: 'ms-rescue', 'data-sec-rescue': '1', hidden: '' });
+    var coaching = el('div', { class: 'ms-coaching' });
+    if (!isCheck && item.rescue) wrap.appendChild(rescueHost);
+    if (!isCheck && (item.hint || (item.parallelExample && item.parallelExample.problem))) wrap.appendChild(coaching);
+    wrap.appendChild(helperFold('Math symbols and fractions', keypad));
+    function clearEmptyAnswer() {
+      if (ansInput.getAttribute('aria-invalid') !== 'true') return;
+      ansInput.removeAttribute('aria-invalid');
+      ansInput.removeAttribute('aria-describedby');
+      diagBox.hidden = true;
+    }
+    ansInput.addEventListener('input', clearEmptyAnswer);
 
     // Offline Interactive Scratch Canvas (strictly local, zero network, never persisted/exported as PII)
     (function mountScratchCanvas() {
       var skFold = el('details', { class: 'ms-sketch-fold', 'data-ms-sketch': '1' });
-      skFold.appendChild(el('summary', { text: 'Scratch Pad (Draw / Grid)' }));
+      skFold.appendChild(el('summary', { text: 'Draw on a grid' }));
       var skBody = el('div', { class: 'ms-sketch-body' });
       var skTool = 'pen', skGrid = true, skStrokes = [], skDrawing = false, skCur = null;
       var penBtn = el('button', { type: 'button', class: 'ms-widget-btn', 'data-ms-sketch-tool': 'pen', 'aria-pressed': 'true', text: 'Pen' });
@@ -6217,7 +6262,7 @@
     if (!isCheck) {
       // 1. Multi-Line Equation Scratchpad (step equivalence checker + Wave 17A diagnostic step error coach, Practice mode only)
       var scratchFold = el('details', { class: 'ms-scratch-fold', 'data-ms-scratchpad': '1' });
-      scratchFold.appendChild(el('summary', { text: 'Show my steps (multi-line equation scratchpad)' }));
+      scratchFold.appendChild(el('summary', { text: 'Write out my steps' }));
       var scratchBody = el('div', { class: 'ms-scratch-body' });
       var scratchRows = el('div', { class: 'ms-scratch-body' });
       var scratchLineCount = 0;
@@ -6364,16 +6409,19 @@
       // 2. Non-Spoiling Isomorphic Parallel Worked-Example Reveal + Strategy Hint
       var supportRow = [];
       if (item.hint) {
-        hintBox = el('div', { class: 'ms-hint-box', hidden: '', text: 'Strategy hint: ' + item.hint });
+        hintBox = el('div', { class: 'ms-hint-box', id: 'ms-hint', hidden: '', text: item.hint });
         hintBtn = el('button', {
           type: 'button',
           class: 'ms-speak-btn',
-          text: 'Show strategy hint',
+          text: 'Show hint',
+          'aria-expanded': 'false',
+          'aria-controls': 'ms-hint',
           on: {
             click: function () {
-              ctx.support('hint');
-              hintBox.hidden = false;
-              hintBtn.disabled = true;
+              hintBox.hidden = !hintBox.hidden;
+              hintBtn.setAttribute('aria-expanded', String(!hintBox.hidden));
+              hintBtn.textContent = hintBox.hidden ? 'Show hint' : 'Hide hint';
+              if (!hintBox.hidden) ctx.support('hint');
             },
           },
         });
@@ -6382,8 +6430,8 @@
       var workedPanel = null;
       if (item.parallelExample && item.parallelExample.problem) {
         var pe = item.parallelExample;
-        workedPanel = el('div', { class: 'ms-worked-panel', 'data-ms-worked-panel': '1', hidden: '' });
-        workedPanel.appendChild(el('p', { class: 'ms-step-title', text: pe.heading || 'Parallel Worked Example (Different Numbers)' }));
+        workedPanel = el('div', { class: 'ms-worked-panel', id: 'ms-example', 'data-ms-worked-panel': '1', hidden: '' });
+        workedPanel.appendChild(el('p', { class: 'ms-step-title', text: 'Example with different numbers' }));
         var peProb = el('p');
         appendMathText(peProb, pe.problem);
         workedPanel.appendChild(peProb);
@@ -6400,13 +6448,14 @@
           class: 'ms-speak-btn',
           'data-ms-worked-toggle': '1',
           'aria-expanded': 'false',
-          text: 'See a parallel worked example',
+          'aria-controls': 'ms-example',
+          text: 'See an example',
           on: {
             click: function () {
               var openNow = workedPanel.hidden;
               workedPanel.hidden = !openNow;
               workedBtn.setAttribute('aria-expanded', openNow ? 'true' : 'false');
-              workedBtn.textContent = openNow ? 'Hide parallel worked example' : 'See a parallel worked example';
+              workedBtn.textContent = openNow ? 'Hide example' : 'See an example';
               if (openNow) ctx.support('worked_example');
             },
           },
@@ -6414,16 +6463,16 @@
         stepControls.push(workedBtn);
         supportRow.push(workedBtn);
       }
-      if (supportRow.length) wrap.appendChild(el('div', { class: 'ms-widget-bar' }, supportRow));
-      if (hintBox) wrap.appendChild(hintBox);
-      if (workedPanel) wrap.appendChild(workedPanel);
+      if (supportRow.length) coaching.appendChild(el('div', { class: 'ms-widget-bar' }, supportRow));
+      if (hintBox) coaching.appendChild(hintBox);
+      if (workedPanel) coaching.appendChild(workedPanel);
 
       // 2a. Wave 16A: IES Worked-Example Fading (Item 1 Practice ONLY; strictly OFF in Check mode)
       if (item.fadedExample && Array.isArray(item.fadedExample.workedSteps) && item.fadedExample.workedSteps.length) {
         var fe = item.fadedExample;
         var fePassed = false;
         var feFold = el('details', { class: 'ms-faded-example', 'data-ms-faded-example': '1' });
-        feFold.appendChild(el('summary', { text: fe.heading || 'Faded Example (Finish the Last Step)' }));
+        feFold.appendChild(el('summary', { text: 'Finish the last step of an example' }));
         var feBody = el('div', { class: 'ms-faded-body' });
         if (fe.problem) {
           var feProb = el('p', { class: 'ms-step-title' });
@@ -6492,7 +6541,7 @@
         var ea = item.errorAnalysis;
         var eaPassed = false;
         var eaFold = el('details', { class: 'ms-error-analysis', 'data-ms-error-analysis': '1', 'data-ea-code': ea.code || '' });
-        eaFold.appendChild(el('summary', { text: 'Spot the mistake (worked-example check)' }));
+        eaFold.appendChild(el('summary', { text: 'Spot the mistake' }));
         var eaBody = el('div', { class: 'ms-ea-body' });
         if (ea.title) eaBody.appendChild(el('p', { class: 'ms-step-title', text: ea.title }));
         var eaWorkP = el('p', { class: 'ms-ea-work', 'data-ea-work': '1' });
@@ -6567,9 +6616,6 @@
       }
     }
 
-    var rescueHost = el('div', { class: 'ms-rescue', 'data-sec-rescue': '1', hidden: '' });
-    wrap.appendChild(rescueHost);
-
     function openAdaptiveRescue() {
       if (isCheck || rescueOpen || rescueDone || !item.rescue) return;
       rescueOpen = true;
@@ -6578,7 +6624,8 @@
       rescueHost.hidden = false;
 
       var r = item.rescue;
-      rescueHost.appendChild(el('p', { class: 'ms-rescue-head', text: 'Step-Down Rescue (1 of 3): Worked Step Model' }));
+      var firstStep = el('h3', { class: 'ms-rescue-head', tabindex: '-1', text: '1 of 3 · Look at the steps' });
+      rescueHost.appendChild(firstStep);
       if (r.modelProblem) rescueHost.appendChild(el('p', { text: r.modelProblem }));
       var ol = el('ol', { class: 'ms-rescue-steps' });
       (r.workedSteps || []).forEach(function (st) { ol.appendChild(el('li', { text: st })); });
@@ -6586,8 +6633,8 @@
 
       // Stage 2: Guided 1-Step Micro-Check
       var mcBox = el('div', { 'data-rescue-stage': '2' });
-      mcBox.appendChild(el('p', { class: 'ms-rescue-head', text: 'Step-Down Rescue (2 of 3): Quick 1-Step Micro-Check' }));
-      mcBox.appendChild(el('p', { text: r.microCheck.prompt }));
+      mcBox.appendChild(el('h3', { class: 'ms-rescue-head', text: '2 of 3 · Try one step' }));
+      mcBox.appendChild(el('p', { text: String(r.microCheck.prompt).replace(/^Quick step check:\s*/i, '') }));
       var mcNote = el('p', { class: 'ms-diag-note', role: 'status', hidden: '' });
       var mcBtns = [];
       var trBox = el('div', { 'data-rescue-stage': '3', hidden: '' });
@@ -6600,6 +6647,7 @@
           text: ch,
           on: {
             click: function () {
+              if (locked || ctx.isDone()) return;
               if (ch === r.microCheck.answer) {
                 mb.className = 'ms-choice is-right';
                 mcBtns.forEach(function (x) { x.disabled = true; });
@@ -6616,6 +6664,7 @@
           },
         });
         mcBtns.push(mb);
+        stepControls.push(mb);
         mcList.appendChild(mb);
       });
       mcBox.appendChild(mcList);
@@ -6623,39 +6672,55 @@
       rescueHost.appendChild(mcBox);
 
       // Stage 3: Fresh Parametric Isomorphic Transfer Reset (new numbers!)
-      trBox.appendChild(el('p', { class: 'ms-rescue-head', text: 'Step-Down Rescue (3 of 3): Fresh Transfer Check (New Numbers)' }));
-      var trPromptP = el('p', { class: 'ms-prompt', 'data-rescue-transfer-prompt': '1' });
-      appendMathText(trPromptP, r.transfer.prompt);
+      trBox.appendChild(el('h3', { class: 'ms-rescue-head', text: '3 of 3 · Try a new problem' }));
+      var trPromptP = el('p', { class: 'ms-prompt', id: 'ms-new-prompt', 'data-rescue-transfer-prompt': '1' });
+      appendMathText(trPromptP, String(r.transfer.prompt).replace(/^Transfer check:\s*/i, ''));
       trBox.appendChild(trPromptP);
-      var trInput = el('input', { type: 'text', class: 'ms-input', 'data-rescue-transfer-input': '1', 'aria-label': 'Fresh transfer answer', placeholder: 'Enter answer with the new numbers' });
+      var trInput = el('input', { type: 'text', class: 'ms-input', 'data-rescue-transfer-input': '1', 'aria-label': 'Answer to the new problem', 'aria-describedby': 'ms-new-prompt', placeholder: 'Your answer' });
       var trNote = el('p', { class: 'ms-diag-note', role: 'status', hidden: '' });
       var trSubmit = el('button', {
         type: 'button',
         class: 'primary',
         'data-rescue-transfer-submit': '1',
-        text: 'Check transfer answer',
+        text: 'Check this answer',
         on: {
           click: function () {
-            if (locked) return;
+            if (locked || rescueDone || ctx.isDone()) return;
+            if (!String(trInput.value || '').trim()) {
+              trNote.textContent = 'Type an answer for the new problem.';
+              trNote.hidden = false;
+              trInput.focus();
+              return;
+            }
             if (matchVal(trInput.value, r.transfer.target, [], r.transfer.answerKind || 'number')) {
               rescueDone = true;
-              locked = true;
               trInput.disabled = true;
               trSubmit.disabled = true;
-              ansInput.disabled = true;
-              submitBtn.disabled = true;
               ctx.support('rescue_transfer_pass');
-              ctx.practice(String(trInput.value || '').trim(), 'Fresh transfer mastered (' + r.transfer.target + ') after step-down rescue.', { advance: true });
+              // Only answers to the original problem belong in its scored response history.
+              rescueHost.hidden = true;
+              diagBox.textContent = 'You solved the new problem. Now try the original one again.';
+              diagBox.hidden = false;
+              ansInput.focus();
+              ansInput.select();
+              if (typeof promptP.scrollIntoView === 'function') promptP.scrollIntoView({ block: 'start' });
             } else {
               trNote.textContent = (r.transfer.steps && r.transfer.steps[0]) ? ('Hint: ' + r.transfer.steps[0]) : 'Check your steps and try again.';
               trNote.hidden = false;
+              trInput.focus();
+              trInput.select();
             }
           },
         },
       });
+      trInput.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); trSubmit.click(); }
+      });
+      stepControls.push(trInput, trSubmit);
       trBox.appendChild(el('div', { class: 'ms-input-row' }, [trInput, trSubmit]));
       trBox.appendChild(trNote);
       rescueHost.appendChild(trBox);
+      firstStep.focus();
     }
 
     function diagnoseWrong(rawVal) {
@@ -6685,13 +6750,17 @@
       if (locked || ctx.isDone()) return;
       var raw = String(ansInput.value || '').trim();
       if (!raw) {
+        diagBox.id = 'ms-answer-note';
+        diagBox.textContent = 'Type your answer before you submit it.';
+        diagBox.hidden = false;
+        ansInput.setAttribute('aria-invalid', 'true');
+        ansInput.setAttribute('aria-describedby', diagBox.id);
         ansInput.focus();
         return;
       }
+      clearEmptyAnswer();
       if (isCheck) {
-        locked = true;
-        ansInput.disabled = true;
-        submitBtn.disabled = true;
+        lockAll();
         ctx.answer(raw);
         return;
       }
@@ -6718,6 +6787,7 @@
       }
       if (!isRight) {
         missCount += 1;
+        diagBox.hidden = true;
         if (rayNotPlotted) {
           diagBox.textContent = 'Your inequality text is right, but plot the matching ray on the number line too (set the boundary value, open/closed circle, and left/right arrow).';
           diagBox.hidden = false;
@@ -6731,9 +6801,7 @@
         }
       }
       if (isRight) {
-        locked = true;
-        ansInput.disabled = true;
-        submitBtn.disabled = true;
+        lockAll();
         diagBox.hidden = true;
         if ((item.kind === 'order_ops' || item.kind === 'equation_steps') && stepGateComplete && typeof ctx.support === 'function') {
           ctx.support('step_scaffold_completed');
@@ -6744,27 +6812,32 @@
         ctx.answer(raw, true, { correctText: 'Correct (' + item.target + ').' + extraCheck });
         return;
       }
-      // Practice mode miss: trigger 3-stage adaptive rescue on 2nd miss before locking out!
-      if (missCount >= 2 && item.rescue && !rescueOpen) {
-        openAdaptiveRescue();
-        return;
-      }
+      // Record the second attempt before offering guided practice. Keep retry feedback by the field.
+      var retryText = !diagBox.hidden ? diagBox.textContent : item.hint
+        ? 'Try again. You can use a hint below.' : 'Check your steps and try again.';
       var outcome = ctx.answer(raw, false, {
-        retryText: rayNotPlotted
-          ? 'Plot the boundary, circle type, and ray direction on the number line above, then submit again.'
-          : 'Not quite yet. Check your step or use a strategy hint, then try again.',
+        retryText: retryText,
         missedText: 'The answer is ' + item.target + '. Review the steps and continue.',
       });
       if (outcome === 'missed') {
-        locked = true;
-        ansInput.disabled = true;
-        submitBtn.disabled = true;
+        diagBox.hidden = true;
+        lockAll();
+        return;
+      }
+      if (typeof ctx.feedback === 'function') ctx.feedback('');
+      if (missCount >= 2 && item.rescue && !rescueOpen) {
+        openAdaptiveRescue();
+      } else {
+        diagBox.textContent = retryText;
+        diagBox.hidden = false;
+        ansInput.focus();
+        ansInput.select();
       }
     }
 
     submitBtn.addEventListener('click', checkSubmission);
     ansInput.addEventListener('keydown', function (ev) {
-      if (ev && ev.key === 'Enter' && !ev.shiftKey) {
+      if (ev && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
         ev.preventDefault();
         checkSubmission();
       }
@@ -6773,6 +6846,7 @@
     ctx.root.appendChild(wrap);
     var lockAll = function () {
       locked = true;
+      wrap.setAttribute('data-ms-finished', '1');
       ansInput.disabled = true;
       submitBtn.disabled = true;
       if (hintBtn) hintBtn.disabled = true;

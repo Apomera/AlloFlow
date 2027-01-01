@@ -419,7 +419,12 @@ module.exports = {
     var sentCounter = showMultiSent ? ctx.el('p', { class: 'muted', style: 'margin:0 0 4px', 'data-read-along-sentence': '', text: ctx.fmt(L.read_along_sentence || 'Sentence {n} of {total}', { n: 1, total: item.lines.length }) }) : null;
     var initPct = Math.round(100 / Math.max(1, item.lines.length));
     var progFill = showMultiSent ? ctx.el('span', { class: 'ra-progress-fill', style: 'width:' + initPct + '%' }) : null;
-    var progBar = progFill ? ctx.el('div', { class: 'ra-progress', role: 'progressbar', tabindex: '0', 'aria-label': 'Reading progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(initPct), 'aria-valuetext': ctx.fmt(L.read_along_sentence || 'Sentence {n} of {total}', { n: 1, total: item.lines.length }) + ' (' + initPct + '%)', title: 'Click or use arrow keys to jump to any sentence', 'data-read-along-progress': '' }, [progFill]) : null;
+    // This control seeks to a sentence. Its position is not a completion score.
+    var canSeek = item.lines.length > 1;
+    var progBar = progFill && canSeek ? ctx.el('div', { class: 'ra-progress', role: 'slider', tabindex: '0', 'aria-label': 'Go to sentence', 'aria-valuemin': '1', 'aria-valuemax': String(item.lines.length), 'aria-valuenow': '1', 'aria-valuetext': sentCounter.textContent, title: 'Click or use arrow keys to jump to any sentence', 'data-read-along-progress': '' }, [progFill]) : null;
+    var pointToSentence = function () {
+      if (!chunkMode && ctx.root.isConnected && typeof mark === 'function') mark(from);
+    };
     if (progBar) {
       progBar.addEventListener('click', function (ev) {
         if (guardMic() || !item.lines.length || !progBar.getBoundingClientRect) return;
@@ -431,6 +436,7 @@ module.exports = {
         var targetIdx = Math.min(item.lines.length - 1, Math.floor(ratio * item.lines.length));
         halt(false);
         setActiveSentence(targetIdx, true);
+        pointToSentence();
       });
       progBar.addEventListener('keydown', function (ev) {
         if (ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -450,10 +456,12 @@ module.exports = {
         ev.stopPropagation();
         halt(false);
         setActiveSentence(next, true);
+        pointToSentence();
       });
     }
     var dock = ctx.el('div', { class: 'ra-dock' + (item.lines.length > 6 ? ' is-sticky' : ''), 'data-read-along-dock': '' });
-    if (sentCounter) dock.appendChild(sentCounter);
+    var sentenceRow = sentCounter ? ctx.el('div', { style: 'display:flex;align-items:center;gap:8px;justify-content:space-between', 'data-read-along-position': '' }) : null;
+    if (sentenceRow) dock.appendChild(sentenceRow);
     if (progBar) dock.appendChild(progBar);
     ctx.root.appendChild(dock);
     var overlayJumpBar = null, overlayJumpText = null, overlayJumpGo = null, overlayJumpTarget = -1;
@@ -815,8 +823,8 @@ module.exports = {
         var sentPct = Math.round(((from + 1) / Math.max(1, item.lines.length)) * 100);
         progFill.style.width = sentPct + '%';
         if (progBar) {
-          progBar.setAttribute('aria-valuenow', String(sentPct));
-          progBar.setAttribute('aria-valuetext', ctx.fmt(L.read_along_sentence || 'Sentence {n} of {total}', { n: from + 1, total: item.lines.length }) + ' (' + sentPct + '%)');
+          progBar.setAttribute('aria-valuenow', String(from + 1));
+          progBar.setAttribute('aria-valuetext', sentCounter.textContent);
         }
       }
       if (savePlace !== false && typeof ctx.place === 'function') ctx.place(from);
@@ -1484,8 +1492,15 @@ module.exports = {
       ctx.root.appendChild(defBox);
     }
     if (showMultiSent) {
-      sentPrevBtn = B({ 'data-read-along-sent-prev': '', text: L.read_along_sent_prev || 'Previous sentence' });
-      sentNextBtn = B({ 'data-read-along-sent-next': '', text: L.read_along_sent_next || 'Next sentence' });
+      var prevLabel = L.read_along_sent_prev || 'Previous sentence';
+      var nextLabel = L.read_along_sent_next || 'Next sentence';
+      var moveStyle = 'min-width:44px;min-height:44px;padding:4px 9px;line-height:1;font-size:1.3rem';
+      var rtlSent = win.getComputedStyle && win.getComputedStyle(dock).direction === 'rtl';
+      sentPrevBtn = B({ 'data-read-along-sent-prev': '', 'aria-label': prevLabel, title: prevLabel, style: moveStyle, text: rtlSent ? '\u2192' : '\u2190' });
+      sentNextBtn = B({ 'data-read-along-sent-next': '', 'aria-label': nextLabel, title: nextLabel, style: moveStyle, text: rtlSent ? '\u2190' : '\u2192' });
+      sentenceRow.appendChild(sentPrevBtn);
+      sentenceRow.appendChild(sentCounter);
+      sentenceRow.appendChild(sentNextBtn);
       chunkAutoBtn = B({ 'data-chunk-auto-timer': '', text: 'Auto pace' });
       press(chunkAutoBtn, false);
       var chunkPaceOut = ctx.el('span', { class: 'muted', 'data-chunk-pace-out': '', text: (chunkPaceMs / 1000).toFixed(1) + 's' });
@@ -1497,8 +1512,16 @@ module.exports = {
         ctx.el('option', { value: 'pulse', text: 'Pulse' }),
       ]);
       chunkMoodSel.value = chunkMood;
-      sentPrevBtn.addEventListener('click', function () { if (guardMic()) return; own(); halt(false); stepChunk(-1, false); });
-      sentNextBtn.addEventListener('click', function () { if (guardMic()) return; own(); halt(false); stepChunk(1, false); });
+      var moveSentence = function (dir) {
+        if (guardMic()) return;
+        own();
+        halt(false);
+        if (!stepChunk(dir, false) || !ctx.root.isConnected) return;
+        pointToSentence();
+        if (typeof ctx.announce === 'function') ctx.announce(sentCounter.textContent);
+      };
+      sentPrevBtn.addEventListener('click', function () { moveSentence(-1); });
+      sentNextBtn.addEventListener('click', function () { moveSentence(1); });
       chunkAutoBtn.addEventListener('click', function () {
         if (guardMic()) return;
         chunkAutoOn = !chunkAutoOn;
@@ -1518,7 +1541,7 @@ module.exports = {
         applyChunkView();
       });
       chunkNav = ctx.el('div', { class: 'ra-ov-controls', style: 'margin:8px 0', 'data-read-along-chunk-nav': '', hidden: !chunkMode }, [
-        sentPrevBtn, sentNextBtn, chunkAutoBtn,
+        chunkAutoBtn,
         ctx.el('label', { class: 'ra-ov-range' }, ['Pace ', chunkPaceIn, chunkPaceOut]),
         ctx.el('label', { class: 'ra-ov-range' }, ['Style ', chunkMoodSel]),
       ]);

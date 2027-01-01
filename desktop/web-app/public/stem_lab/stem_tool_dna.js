@@ -7837,7 +7837,7 @@ window.StemLab = window.StemLab || {
                 "data-dna-repl-mode": "okazaki",
                 "aria-pressed": d.replForkMode === 'okazaki',
                 onClick: function() { upd('replForkMode', 'okazaki'); },
-                className: "px-2.5 py-1 text-xs font-bold rounded-lg border " + (d.replForkMode === 'okazaki' ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-slate-700 border-slate-300')
+                className: "px-2.5 py-1 text-xs font-bold rounded-lg border " + (d.replForkMode === 'okazaki' ? 'bg-orange-700 text-white border-orange-700' : 'bg-white text-slate-700 border-slate-300')
               }, "Leading vs. Lagging (Okazaki 5\u2032\u21923\u2032)")
             )
           ),

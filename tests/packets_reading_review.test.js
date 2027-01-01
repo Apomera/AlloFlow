@@ -230,10 +230,18 @@ describe('Word and syntax materials in print and on screen', () => {
       const opts = { unitId: unit.id, itemCount: 15 };
       const built = grammar.buildLesson(opts);
       expect(built.revision).toBe(3);
-      expect(built.blocks[1].items[0]).toMatchObject({ practice: true, modeledInLesson: true });
+      const example = built.blocks[0].items[0];
+      expect(example).toMatchObject({ sourceId: unit.items[0].id, practice: true });
+      const questions = built.blocks.slice(1).flatMap(b => b.items);
+      expect(new Set(questions.map(q => q.id)).size).toBe(15);
+      expect(questions.some(q => q.id === example.sourceId || q.practice || q.modeledInLesson)).toBe(false);
+      expect(questions[0].ruleTitle).toBe(example.ruleTitle);
+      expect(questions[0].itemAudioKey).toBeUndefined();
       const only = grammar.buildLesson({ ...opts, formats: ['gram_choice'] });
-      if (unit.items[0].type !== 'gram_choice') expect(only.blocks[0].items[0].modelAudioKeys).toBeUndefined();
+      expect(only.blocks[0].items[0]).toMatchObject({ sourceId: example.sourceId, beforeText: example.beforeText, afterText: example.afterText });
+      expect(only.blocks.slice(1).every(b => b.activity === 'gram_choice')).toBe(true);
       const check = grammar.buildLesson({ ...opts, mode: 'check' });
+      expect(check.blocks[0].items[0].id).toBe(unit.items[0].id);
       expect(check.blocks.flatMap(b => b.items).some(q => q.practice || q.modeledInLesson)).toBe(false);
     }
   });

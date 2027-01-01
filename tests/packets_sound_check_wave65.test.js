@@ -140,7 +140,7 @@ describe('Item 2.9 — Adaptive Sound Skills Check & Teacher Guide', () => {
     expect(read('_redirects')).toContain('/sound-skills-guide /packets-sound-skills-guide.html 302');
   });
 
-  it('maps every Sound Skills Check level to buildable Word Sounds activities, parses #activities= in packets-make.js, and syncs all 22 Switch maker menus', async () => {
+  it('maps Sound Skills Check levels to buildable Word Sounds activities, parses #activities= and keeps all maker menus in sync', async () => {
     const fs = await import('node:fs');
     const tool = require('../dev-tools/make_word_sounds_packet.cjs');
     const { builder, core, loader } = tool.loadParts();
@@ -156,10 +156,16 @@ describe('Item 2.9 — Adaptive Sound Skills Check & Teacher Guide', () => {
 
     const pages = fs.readdirSync('.').filter((f) => /^packets[\w-]*\.html$/.test(f)).sort();
     let menuCount = 0;
+    let expectedLinks;
     for (const p of pages) {
       const m = read(p).match(/<details class="top-menu">[\s\S]*?<\/details>/);
       if (!m) continue;
       menuCount++;
+      const links = [...m[0].matchAll(/href="([^"]+)"/g)].map((hit) => hit[1]);
+      expect(links, p).toHaveLength(79);
+      expect(new Set(links).size, p).toBe(links.length);
+      if (!expectedLinks) expectedLinks = links;
+      expect(links, p).toEqual(expectedLinks);
       expect(m[0], p).toContain('packets-sound-check.html');
       expect(m[0], p).toContain('packets-cat.html');
       expect(m[0], p).toContain('>Maze Reading</a>');
@@ -171,7 +177,7 @@ describe('Item 2.9 — Adaptive Sound Skills Check & Teacher Guide', () => {
     // 2026-12-01 (Decision 1): packets-literacy-cbm.html also includes the shared Switch maker menu (25 pages).
     // 2026-12-13 (Wave 26): packets-rti.html synced with the shared Switch maker menu (26 pages).
     // 2026-12-30 (90-page parity merge): includes guided pathways, secondary reading/math, STEM labs, typing, and district pages (76 pages).
-    expect(menuCount).toBe(76);
+    expect(menuCount).toBe(80);
   });
 
   it('supports Sealed QR result return and bilingual RTL/LTR directions with zero banned words', async () => {

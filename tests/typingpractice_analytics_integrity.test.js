@@ -93,6 +93,26 @@ describe('Typing Practice analytics integrity', () => {
     });
   });
 
+  it('keeps unknown settings and unrecorded scores out of both support comparisons', () => {
+    const explicit = [
+      session({ wpm: '40', accuracy: '96', accommodationsUsed: ['readingRuler'] }),
+      session({ wpm: '36', accuracy: '90', accommodationsUsed: ['readingRuler'] }),
+      session({ wpm: '30', accuracy: '90' }),
+      session({ wpm: '32', accuracy: '88' }),
+    ];
+    const unknown = [
+      session({ accommodationsUsed: undefined, wpm: 210 }), session({ wpm: null }),
+      session({ accuracy: 112 }), session({ accuracy: '' }), session({ wpm: 75, isWarmup: true }),
+      session({ wpm: 99, probe: { counted: false } }), session({ wpm: 42, metricUnit: 'CPM' }),
+    ];
+    for (const results of [efficacy([...explicit, ...unknown]), perDrillEfficacy([...explicit, ...unknown])[0].rows]) {
+      expect(results.find(row => row.key === 'readingRuler')).toMatchObject({
+        sessionsWith: 2, sessionsWithout: 2, avgWpmWith: 38, avgWpmWithout: 31, avgAccWith: 93, avgAccWithout: 89,
+      });
+    }
+    expect(efficacy([...explicit.slice(0, 2), ...unknown])).toEqual([]);
+  });
+
   it('keeps per-drill efficacy comparable and exposes its real averages', () => {
     const rows = perDrillEfficacy([
       session({ wpm: 40, accuracy: 96, accommodationsUsed: ['largeKeys'] }),
@@ -153,11 +173,11 @@ describe('Typing Practice analytics integrity', () => {
 
   it('separates participation credit from comparative performance evidence', () => {
     expect(source).toContain('var practiceThisWeek = allSessions.filter');
-    expect(source).toContain('var bestWpmThisWeek = thisWeek.reduce');
+    expect(source).toContain('var bestWpm = sessions.reduce');
     expect(source).toContain('var performanceSessions = typingPracticeComparableSessions(sessions)');
     expect(source).toContain('var recent3 = performanceSessions.filter');
-    expect(source).toContain('Comparable sessions only; pasted practice excluded.');
-    expect(source).toContain('keyboard and touch practice; pasted or dictated sessions excluded');
+    expect(source).toContain('Only comparable sessions with recorded supports are included.');
+    expect(source).toContain('KEYS TO PRACTICE (comparable keyboard and touch sessions only)');
     expect(source).not.toContain('all completed practice, including assisted sessions');
   });
 });

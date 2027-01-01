@@ -188,11 +188,15 @@
       <a href="packets-math-secondary.html" aria-current="page">Secondary Maker</a>
       <a href="packets-stem-suite.html">Math Labs</a>
     </nav>
-    <p class="kicker">Grades 6–12 · 3 Strands · 33 Developmental Units (+ 7 Performance Tasks) · Offline Tier 1 Practice &amp; Checks</p>
-    <h1>Secondary Math Practice Maker</h1>
+    <p class="kicker">Grades 6–12 · 33 units · Works offline</p>
+    <h1>Secondary Math</h1>
     <noscript><p class="note note-problem">This page needs JavaScript to assemble offline student packets, Word handouts, and class bundles. Nothing is sent anywhere.</p></noscript>
-    <p class="lead">Build single-file offline math practice packets with interactive order-of-operations evaluators, line-by-line equation solvers, distributive area-model boxes, open/closed inequality ray plotters, slope triangles, and 3-stage adaptive step-down rescue.</p>
-    <p class="scope">Informal practice and skill checks only — not a standardized test or school grade. Student screens stay calm and free of grade labels. For open-ended graphing, algebra CAS, statistics, or calculus exploration, open <a href="packets-stem-suite.html">Math &amp; STEM Labs</a>; for self-paced visual progression, open <a href="packets-math-pathway.html">Guided Math Pathway</a>.</p>
+    <p class="lead">Choose a unit, preview the questions and download one student file.</p>
+    <nav class="ms-links" aria-label="More ways to make math materials">
+      <a href="#ms-custom-heading">Use my own problems</a>
+      <a href="#ms-bundle-heading">Make a bundle</a>
+      <a href="#ms-study-heading">Get a study guide</a>
+    </nav>
 
     <p id="ms-live" class="sr-only" role="status" aria-live="polite"></p>
     <div id="from-results-banner" class="ms-from-banner" hidden></div>
@@ -233,8 +237,31 @@
     </section>
 
     <section class="sheet" aria-labelledby="ms-unit-heading">
-      <h2 id="ms-unit-heading" tabindex="-1">1. Choose a strand and developmental unit</h2>
-
+      <h2 id="ms-unit-heading" tabindex="-1">Make a student packet</h2>
+      <div class="group-fields ms-settings">
+        <div class="field">
+          <label for="ms-mode">Packet mode</label>
+          <select id="ms-mode" aria-describedby="ms-mode-note">
+            <option value="practice">Practice with help</option>
+            <option value="probe">One-try check</option>
+          </select>
+          <span id="ms-mode-note" class="hint"></span>
+        </div>
+        <div class="field">
+          <label for="ms-form">Question set</label>
+          <select id="ms-form" aria-describedby="ms-form-note">
+            <option value="A">Form A</option>
+            <option value="B">Form B</option>
+          </select>
+          <span id="ms-form-note" class="hint"></span>
+        </div>
+      </div>
+      <details class="more ms-unit-picker" id="ms-unit-picker">
+        <summary>Find or change a unit</summary>
+        <label for="ms-unit-search">Search all 33 units</label>
+        <input type="search" id="ms-unit-search" placeholder="Try slope, percent or equations" autocomplete="off" aria-controls="ms-unit-grid">
+        <p id="ms-unit-count" class="hint" role="status"></p>
+        <div id="ms-unit-filters">
       <div class="ms-tabs" role="tablist" aria-label="Secondary math strands">
         <button type="button" class="ms-tab" role="tab" id="ms-tab-rational" data-strand="rational" aria-selected="true" aria-controls="ms-unit-panel">Rational &amp; Integers (11)</button>
         <button type="button" class="ms-tab" role="tab" id="ms-tab-algebra" data-strand="algebra" aria-selected="false" aria-controls="ms-unit-panel" tabindex="-1">Proportions &amp; Algebra (11)</button>
@@ -248,32 +275,17 @@
         <button type="button" class="ms-zone-btn" data-zone="stretch" aria-pressed="false">Zone 3 · Stretch</button>
       </div>
 
+        </div>
       <div id="ms-unit-panel" role="tabpanel" aria-labelledby="ms-tab-rational">
         <div id="ms-unit-grid" class="ms-unit-grid" role="group" aria-label="Units in selected strand"></div>
       </div>
+      </details>
 
-      <div id="ms-unit-preview" class="ms-preview-box" aria-live="polite"></div>
-
-      <div class="group-fields">
-        <div class="field">
-          <label for="ms-mode">Packet mode</label>
-          <select id="ms-mode">
-            <option value="practice">Practice (interactive steps, hints, 3-stage step-down rescue &amp; fresh transfer)</option>
-            <option value="probe">Check (single-try, neutral, sealed answer key, no hints)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="ms-form">Parallel form</label>
-          <select id="ms-form">
-            <option value="A">Form A (Primary — with recorded audio)</option>
-            <option value="B">Form B (Parallel — disjoint numbers for retake or progress)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="ms-learner">Student code name (optional)</label>
-          <span class="hint" id="ms-learner-hint">Use a code name or first name only, never a full name.</span>
-          <input type="text" id="ms-learner" maxlength="40" autocomplete="off" placeholder="e.g. SilverFox4" aria-describedby="ms-learner-hint">
-        </div>
+      <div id="ms-unit-preview" class="ms-preview-box"></div>
+      <div class="field">
+        <label for="ms-learner">Student code name (optional)</label>
+        <span class="hint" id="ms-learner-hint">Leave blank to share the file. Avoid full names.</span>
+        <input type="text" id="ms-learner" maxlength="40" autocomplete="off" placeholder="e.g. SilverFox4" aria-describedby="ms-learner-hint">
       </div>
 
       <details class="more" id="ms-bilingual-fold">
@@ -307,11 +319,13 @@
         </div>
       </details>
 
+      <details class="more" id="ms-extra-options">
+      <summary>Performance task and Word handout options</summary>
       <div class="group-fields" role="group" aria-label="Performance task, Word handout accessibility and answer-key options">
         <div class="field">
           <label class="radio" for="ms-include-perf-task">
             <input type="checkbox" id="ms-include-perf-task">
-            <span>Include connected 3-Part Performance Task (Part A Model &rarr; Part B Equation &rarr; Part C Real-World Evaluation)</span>
+            <span>Add a three-part task. Model the problem, write an equation and apply it.</span>
           </label>
         </div>
         <div class="field">
@@ -328,18 +342,20 @@
         </div>
       </div>
 
+      </details>
       <div class="actions">
-        <button type="button" class="btn btn-primary" id="ms-download-unit">Download offline student packet (.html)</button>
+        <button type="button" class="btn btn-primary" id="ms-download-unit">Download student file (.html)</button>
+        <button type="button" class="btn" id="ms-try-unit">Try as a student</button>
         <button type="button" class="btn" id="ms-present-board">Present on classroom board</button>
-        <button type="button" class="btn" id="ms-try-unit">Try in preview</button>
         <button type="button" class="btn" id="ms-download-unit-docx">Editable Word handout (.docx)</button>
         <button type="button" class="btn" id="ms-download-unit-key">Teacher answer key (.html)</button>
       </div>
       <p id="ms-unit-status" class="hint" role="status"></p>
+      <p class="scope">For informal practice and skill checks only. These scores are not standardized or intended for grades. Share only the student file. Keep the answer key with the teacher.</p>
     </section>
 
     <section class="sheet" aria-labelledby="ms-custom-heading">
-      <h2 id="ms-custom-heading" tabindex="-1">2. Custom Tier 1 Problem-Set Paste-In (Offline Auto-Solver)</h2>
+      <h2 id="ms-custom-heading" tabindex="-1">Use your own problems</h2>
       <p class="hint">Paste up to 24 problems from today's lesson (one per line). Standard linear equations, variables on both sides, inequalities, proportions, 2&times;2 systems, square roots, percent-of, absolute value, and arithmetic expressions auto-solve offline with worked steps, or add <code>| ans: 12 | steps: Step 1; Step 2</code> for any custom word problem.</p>
 
       <div class="ms-sample-row" role="group" aria-label="Load sample Tier 1 problem sets">
@@ -382,7 +398,7 @@
     </section>
 
     <section class="ms-bundle-bar" aria-labelledby="ms-bundle-heading">
-      <h2 id="ms-bundle-heading" tabindex="-1">3. One-Click 3-Strand Tier 1 Math Bundle (.zip)</h2>
+      <h2 id="ms-bundle-heading" tabindex="-1">Make a three-strand bundle (.zip)</h2>
       <p class="hint">Packages one offline student file from each of the 3 strands (plus your pasted custom set if filled in), an editable Word worked-steps handout (<code>.docx</code>), a detached Teacher Answer Key (<code>.html</code>), and a plain-text <code>00-README.txt</code>.</p>
       <div class="ms-bundle-selects">
         <div class="field">
@@ -413,7 +429,7 @@
     </section>
 
     <section class="sheet ms-study-bar" aria-labelledby="ms-study-heading">
-      <h2 id="ms-study-heading" tabindex="-1">4. Calm Student Study Guide &amp; Formula Reference</h2>
+      <h2 id="ms-study-heading" tabindex="-1">Student study guide and formulas</h2>
       <p class="hint">Download a printable, grade-free student study sheet covering all three math strands' core formulas, step-by-step worked models, and the selected home-language math glossary (offline HTML or editable Word document).</p>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="ms-download-study-guide-html">Student study guide &amp; formulas (.html)</button>

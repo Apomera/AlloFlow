@@ -62,6 +62,31 @@ describe('Step 3 progress in the Lesson Map', () => {
     expect(caption().textContent).toContain('2 of 6 recommended ready (+1 extra)');
   });
 
+  it('names a last offline blocker beside progress and clears it when AI or the resource is available', () => {
+    const history = ['simplified', 'glossary', 'quiz', 'sentence-frames', 'faq'].map(type => ({ id: type, type }));
+    const offline = { ...viewProps(null, history), aiTextAvailable: false };
+    mount(Mod.LessonMapView, offline);
+    const hint = () => host.querySelector('#lesson-map-remaining-tool');
+    expect(hint().textContent).toBe('Lesson Plan (Needs AI)');
+    expect(bar().getAttribute('aria-describedby')).toBe(hint().id);
+    expect(bar().getAttribute('aria-valuenow')).toBe('5');
+    const update = props => act(() => root.render(React.createElement(Mod.LessonMapView, props)));
+    update({ ...offline, aiTextAvailable: true });
+    expect(hint()).toBeNull();
+    expect(bar().hasAttribute('aria-describedby')).toBe(false);
+    update({ ...offline, history: [...history, { id: 'plan', type: 'lesson-plan' }] });
+    expect(hint()).toBeNull();
+    expect(fill()).toBe('100%');
+  });
+
+  it('keeps an offline dictionary action available when only the glossary is missing', () => {
+    const history = ['simplified', 'quiz', 'sentence-frames', 'faq', 'lesson-plan'].map(type => ({ id: type, type }));
+    mount(Mod.LessonMapView, { ...viewProps(null, history), aiTextAvailable: false });
+    expect(bar().getAttribute('aria-valuenow')).toBe('5');
+    expect(host.querySelector('#lesson-map-remaining-tool')).toBeNull();
+    expect(host.querySelector('[data-lesson-map-next-coach]').textContent).toContain('Built-in Dictionary');
+  });
+
   it('fills the bar when every step of a built Blueprint is ready', () => {
     mount(Mod.LessonMapView, viewProps({ s1: landed('simplified', 'a1'), s2: landed('glossary', 'g1'), s3: landed('timeline', 't1') }));
     expect(bar().getAttribute('aria-valuenow')).toBe('3');

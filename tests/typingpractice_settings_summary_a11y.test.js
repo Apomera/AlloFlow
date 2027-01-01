@@ -46,12 +46,18 @@ describe('Typing Practice settings and summary structure', () => {
   });
 
   it('uses a consistent 44px switch geometry and zoom-safe wrapping', () => {
-    expect(source).toContain("width: '64px'");
-    expect(source).toContain("height: '44px'");
-    expect(source).toContain("width: '28px'");
-    expect(source).toContain("top: '7px'");
+    const start = source.indexOf("className: 'tp-toggle-switch'");
+    expect(start).toBeGreaterThan(0);
+    const toggle = source.slice(start, start + 1850);
+    expect(toggle).toContain("minWidth: '80px'");
+    expect(toggle).toContain("minHeight: '44px'");
+    expect(toggle).toContain("isOn ? __alloTPT('stem.typingpractice.switch_on', 'On') : __alloTPT('stem.typingpractice.switch_off', 'Off')");
+    expect(toggle).toContain("width: '28px'");
+    expect(toggle).toContain("flexDirection: isOn ? 'row' : 'row-reverse'");
+    expect(toggle).not.toContain("position: 'absolute'");
     expect(source).toContain("flexWrap: 'wrap'");
-    expect(source).toContain("'  .tp-root .tp-toggle-row { align-items: flex-start !important; }'");
+    expect(source).toContain("gridTemplateColumns: 'minmax(0, 1fr) auto'");
+    expect(source).toContain("gridColumn: '1 / -1', gridRow: 2");
   });
 
   it('represents summary and progress metrics as definition lists', () => {

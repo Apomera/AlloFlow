@@ -52,7 +52,18 @@ describe('Guided Reader on the Wave 1 Packets pages', () => {
     try {
       expect(d.querySelectorAll('link[rel="stylesheet"][href="packets-guided-reader.css"]')).toHaveLength(1);
       expect(d.querySelectorAll('script[src="packets_guided_reader.js"]')).toHaveLength(1);
-      expect(d.querySelectorAll('main h1 + [data-udl-comfort-host] #udl-comfort-bar')).toHaveLength(1);
+      expect(d.querySelectorAll('main [data-udl-comfort-host] #udl-comfort-bar')).toHaveLength(1);
+      if (name === 'typing') {
+        // Typing places session controls first. Keep reading options ahead of teacher tools and the practice app.
+        const bar = byId('udl-comfort-bar');
+        expect(bar.closest('.tp-practice-options').firstElementChild).toBe(bar.parentElement);
+        expect(d.querySelector('main h1').compareDocumentPosition(bar) & w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        for (const id of ['tp-teacher-link-builder', 'typing-app-root']) {
+          expect(bar.compareDocumentPosition(byId(id)) & w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        }
+      } else {
+        expect(d.querySelector('main h1 + [data-udl-comfort-host] #udl-comfort-bar')).toBe(byId('udl-comfort-bar'));
+      }
       expect(d.querySelectorAll('#gr-launch-btn')).toHaveLength(1);
       expect(reader.isEnabled()).toBe(false);
       expect(speech.speak).not.toHaveBeenCalled();
@@ -171,6 +182,37 @@ describe('Guided Reader on the Wave 1 Packets pages', () => {
         }
       }
       expect(d.querySelectorAll('[data-reading-copy]')).toHaveLength(3);
+    } finally { w.close(); }
+  });
+
+  it('hands speech between Story Trail and the page reader, leaving quiet mode in control', async () => {
+    const { w, d, reader, byId, speech } = await open('story-trail', { maker: true });
+    try {
+      expect(speech.speak).not.toHaveBeenCalled();
+      expect(reader.isEnabled()).toBe(false);
+      byId('udl-comfort-bar').open = true;
+      byId('gr-launch-btn').click();
+      byId('gr-btn-next').click();
+      const voice = { pause: vi.fn() };
+      w.__stActiveVoice = voice;
+      byId('gr-btn-speak').click();
+      expect(voice.pause).toHaveBeenCalledOnce();
+      expect(reader.getState().speaking).toBe(true);
+      expect(speech.speak).toHaveBeenCalledOnce();
+      const wall = d.querySelector('[data-st-action="open-word-wall"]');
+      wall.click();
+      expect(reader.getState().speaking).toBe(false);
+      const dialog = d.querySelector('[role="dialog"]');
+      expect(dialog).not.toBeNull();
+      const before = d.activeElement;
+      dialog.dispatchEvent(new w.KeyboardEvent('keydown', {
+        key: 'g', altKey: true, shiftKey: true, bubbles: true
+      }));
+      expect(d.activeElement).toBe(before);
+      w.AlloPacketUdl.setPref('srQuiet', true);
+      expect(reader.enable()).toBe(false);
+      expect(byId('gr-launch-btn').hidden).toBe(true);
+      expect(speech.speak).toHaveBeenCalledOnce();
     } finally { w.close(); }
   });
 

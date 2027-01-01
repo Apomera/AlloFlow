@@ -312,17 +312,21 @@ test('Launch atmosphere follows viewing altitude and preserves recorded flight t
     await new Promise<void>(done => setTimeout(done, 180));
     return { field: cv._mmLaunchAtmosphere === field, pixels: cv._mmLaunchAtmosphere.pixels === pixels,
       cache: cv._mmLaunchAtmosphereRaster === cache, canvas: cv._mmLaunchAtmosphereRaster.canvas === cache.canvas,
-      observedDraws: (cv.__mm75AtmosphereDrawCount || 0) - beforeDraws };
+      beforeDraws, observedDraws: (cv.__mm75AtmosphereDrawCount || 0) - beforeDraws };
   });
   expect({ field: reuse.field, pixels: reuse.pixels, cache: reuse.cache, canvas: reuse.canvas })
     .toEqual({ field: true, pixels: true, cache: true, canvas: true });
-  expect(reuse.observedDraws).toBeGreaterThan(0);
+  // The first frame must be painted. Idle playback keeps those exact pixels
+  // until the student moves the time cursor.
+  expect(reuse.beforeDraws).toBeGreaterThan(0);
+  expect(reuse.observedDraws).toBe(0);
   const still = await scene(page); expect(still.checksum).toBe(paused.checksum); expect(still.data).toEqual(paused.data);
   await page.getByRole('combobox', { name: 'Launch playback speed' }).selectOption('1'); const slow = await scene(page);
   await page.getByRole('combobox', { name: 'Launch playback speed' }).selectOption('60'); const fast = await scene(page);
   expect(slow.checksum).toBe(paused.checksum); expect(fast.checksum).toBe(paused.checksum);
   await page.locator('[data-launch-seek]').focus(); await page.keyboard.press('ArrowRight');
   await expect.poll(async () => Number((await launch(page)).launchTime)).toBeGreaterThan(paused.time);
+  expect(await page.locator('[data-launch-canvas]').evaluate((cv: any) => cv.__mm75AtmosphereDrawCount)).toBeGreaterThan(reuse.beforeDraws);
   const beforeReload = await scene(page), reloadSave = await saved(page);
   await mount(page, reloadSave); const reloaded = await scene(page); checkScene(reloaded);
   expect(reloaded.data).toEqual(beforeReload.data); expect(reloaded.checksum).toBe(beforeReload.checksum); expect(await saved(page)).toEqual(reloadSave);

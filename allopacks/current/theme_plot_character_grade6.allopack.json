@@ -938,7 +938,13 @@
             ],
             "correctAnswer": "Stepping up to help a rival can build trust and change both people",
             "conceptLabel": "distinguishing theme from topic, plot, and review",
-            "studyKey": "question-559461820a"
+            "studyKey": "question-559461820a",
+            "optionFeedback": [
+              "You found several topics. What might the story say about how people treat one another?",
+              "That tells what Maya did. What lesson might also fit another story with different characters?",
+              "This connects a choice to its effect on people. You could look for that idea in more than one story.",
+              "Stars give a rating. Look for an idea that the characters' actions help show."
+            ]
           },
           {
             "type": "mcq",
@@ -951,7 +957,13 @@
             ],
             "correctAnswer": "Facing the thief head-on on the stormy rooftop in Chapter 11",
             "conceptLabel": "identifying the climax turning point",
-            "studyKey": "question-7da00a3a3b"
+            "studyKey": "question-7da00a3a3b",
+            "optionFeedback": [
+              "The opening introduces the setting. Has the main problem reached a turning point yet?",
+              "Early questions build the mystery. When does the detective have to face the main danger?",
+              "Putting the painting back shows the result. Which moment just before that decided how things would turn out?",
+              "The rooftop meeting brings the main conflict to a turning point. Returning the painting comes afterward."
+            ]
           },
           {
             "type": "mcq",
@@ -964,7 +976,13 @@
             ],
             "correctAnswer": "A dynamic character who changes in a real way through plot events",
             "conceptLabel": "dynamic vs static character change",
-            "studyKey": "question-ac5e383fb8"
+            "studyKey": "question-ac5e383fb8",
+            "optionFeedback": [
+              "Compare who gets credit at the start with who presents at the end. Is Mateo's view the same?",
+              "Mateo goes from protecting his own place to sharing the spotlight. That is a change in his thinking.",
+              "The science room is the setting. Who makes a different choice by the end?",
+              "A summary retells events. This question asks how the person in those events develops."
+            ]
           },
           {
             "type": "mcq",
@@ -977,7 +995,13 @@
             ],
             "correctAnswer": "After a flood wrecks the bridge, Elena leads neighbors to ferry food across",
             "conceptLabel": "objective summary free of personal opinion",
-            "studyKey": "question-db492b2adf"
+            "studyKey": "question-db492b2adf",
+            "optionFeedback": [
+              "Look at “wasted” and “dull.” Would every reader have to agree with those judgments?",
+              "This sentence names the problem and tells what Elena does about it. A reader can check both in the story.",
+              "“Bravest” and “coolest” rate the character. Which choice lets her actions speak for themselves?",
+              "A recommendation tells someone what to read. What could you report about the events instead?"
+            ]
           },
           {
             "type": "mcq",
@@ -990,7 +1014,13 @@
             ],
             "correctAnswer": "They must pick inside their own mind between loyalty to a friend and the truth",
             "conceptLabel": "internal vs external conflict",
-            "studyKey": "question-3894729840"
+            "studyKey": "question-3894729840",
+            "optionFeedback": [
+              "The two sides of this struggle are values held by the same person. The decision happens within them.",
+              "Where does the trouble come from here, the weather or a struggle between two feelings?",
+              "A goalie is another person. Which choice has two competing ideas inside one person?",
+              "A broken boat is an obstacle outside the travelers. Look for a decision someone struggles with in their own mind."
+            ]
           },
           {
             "type": "mcq",
@@ -1002,7 +1032,18 @@
               "Because a strong theme must rest on real character choices and text proof"
             ],
             "correctAnswer": "Because a strong theme must rest on real character choices and text proof",
-            "conceptLabel": "supporting theme claims with textual evidence"
+            "conceptLabel": "supporting theme claims with textual evidence",
+            "optionFeedback": [
+              "A story can explore several ideas. How could another reader check which one you mean?",
+              "A full chapter includes many details. Which few lines would actually support your claim?",
+              "Writers often let readers figure out an idea from events. Where else could you look besides the first page?",
+              "A specific action or line lets another reader see why the story supports your theme."
+            ],
+            "transferPrompt": "Mira and Sol compete for a solo. Mira shares her practice notes, and later Sol helps her work through a hard passage. State a possible theme and support it with a detail.",
+            "transferCriteria": [
+              "I wrote a theme that could fit more than one story.",
+              "I explained how a specific choice in this scene supports my idea."
+            ]
           },
           {
             "type": "shortAnswer",

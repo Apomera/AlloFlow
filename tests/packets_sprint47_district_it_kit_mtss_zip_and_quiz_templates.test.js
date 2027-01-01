@@ -192,16 +192,29 @@ describe('Sprint 47 — Complete District IT Kit ZIP, MTSS Evidence Packet ZIP, 
     expect(doc.getElementById('lb-done-status').textContent).toContain('Packets-MTSS-evidence-');
   });
 
-  it('populates K-8 Quick-Check Starter Templates and ships a verified High-Contrast student toggle inside offline student quizzes', () => {
+  it('populates K-12 Quick-Check Starter Templates and ships a verified High-Contrast student toggle inside offline student quizzes', () => {
     const QuizExport = require(path.join(ROOT, 'packets_quiz_export.js'));
     const VerifyCore = require(path.join(ROOT, 'packets_verify_core.js'));
 
-    expect(QuizExport.STARTER_TEMPLATES.length).toBe(4);
+    const ids = QuizExport.STARTER_TEMPLATES.map((t) => t.id);
+    expect(ids.length).toBe(16);
+    expect(new Set(ids).size).toBe(16);
+    expect(ids).toEqual(expect.arrayContaining([
+      'k2_phonics', 'g35_fractions', 'g36_morphology', 'g68_equations',
+      'k2_make_ten', 'g35_place_value', 'g68_unit_rates', 'g912_linear_models',
+    ]));
     for (const tpl of QuizExport.STARTER_TEMPLATES) {
       const sum = QuizExport.summarizeFormDraft(tpl.text);
       expect(sum.total).toBe(4);
       expect(sum.autoGradedCount).toBe(3);
       expect(sum.shortCount).toBe(1);
+      const mc = QuizExport.parseFormLines(tpl.text).slice(0, 3);
+      for (const item of mc) {
+        expect(new Set(item.options).size, tpl.id).toBe(item.options.length);
+        expect(item.options.filter((value) => value === item.correct), tpl.id).toHaveLength(1);
+      }
+      const file = QuizExport.buildOfflineStudentQuizHtml(tpl.title, tpl.text, { verifyCore: VerifyCore });
+      expect(VerifyCore.verifyPacket(file).result, tpl.id).toBe('closed');
     }
 
     // Build real student quiz from starter template and verify HEADLINE.closed + 0 warnings
@@ -241,5 +254,21 @@ describe('Sprint 47 — Complete District IT Kit ZIP, MTSS Evidence Packet ZIP, 
     expect(pDoc.getElementById('qe-title').value).toBe('Grades 6–8 Equations Quick Check');
     expect(pDoc.getElementById('qe-items').value).toContain('2x + 5 = 17');
     expect(pDoc.getElementById('qe-parse-hint').textContent).toContain('4 questions ready');
+    expect(sel.querySelectorAll('optgroup')).toHaveLength(2);
+    const items = pDoc.getElementById('qe-items');
+    items.value = 'A question I wrote';
+    items.dispatchEvent(new pageDom.window.Event('input'));
+    const choose = (id) => { sel.value = id; sel.dispatchEvent(new pageDom.window.Event('change')); };
+    choose('k2_sound_boxes');
+    expect(items.value).toBe('A question I wrote');
+    expect(pDoc.getElementById('qe-replace').hidden).toBe(false);
+    pDoc.getElementById('qe-keep-draft').click();
+    expect(items.value).toBe('A question I wrote');
+    expect(pDoc.activeElement).toBe(sel);
+    choose('g68_unit_rates');
+    pDoc.getElementById('qe-use-template').click();
+    expect(items.value).toContain('notebooks');
+    expect(pDoc.getElementById('qe-replace').hidden).toBe(true);
+    expect(pDoc.activeElement).toBe(pDoc.getElementById('qe-title'));
   });
 });

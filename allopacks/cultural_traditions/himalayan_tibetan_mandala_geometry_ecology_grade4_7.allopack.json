@@ -1,0 +1,777 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Mandalas, Mountain Streams & Syllables — Himalayan Geometry, Tibetan Script & High-Altitude Ecology",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 4–7 Himalayan & Tibetan cultural, geometric & ecological UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "4th–7th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Geography (honoring Himalayan & Tibetan cultural, linguistic & ecological heritage objectively); CCSS Math Radial Symmetry & Concentric Geometry (Mandala design); NGSS Watersheds & Glaciers (Asia’s \"Water Tower\"); UDL Guidelines 3.0",
+    "createdAt": "2027-01-01T01:00:55.256Z",
+    "updatedAt": "2027-01-01T01:00:55.256Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Tibetan or Himalayan cultural brokers and a native Tibetan translator. Before classroom or community distribution, confirm Unicode Tibetan stacking, tsheg syllable punctuation, pronunciation guides, and respectful cultural framing.",
+      "requiredReviewers": [
+        "Tibetan / Himalayan Cultural Broker & Community Educator",
+        "Native Tibetan Translator & Script Specialist"
+      ],
+      "verificationChecklist": [
+        "Confirm accurate Unicode Tibetan spelling, stacked consonant clusters, tsheg (་) syllable dots, and natural Grade 4–7 definitions.",
+        "Verify accessible pronunciation guides (noting classical Tibetan spelling vs. Lhasa/spoken pronunciation).",
+        "Confirm objective, descriptive NCSS C3 framing of mandala geometry (kyil khor), compassion (nying je), and Himalayan watershed ecology.",
+        "Review upcoming Himalayan Mineral-Pigment Mandala artwork brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Connects CCSS radial geometry (Mandala / Kyil Khor concentric symmetry) and NGSS glacier-watershed science (the Himalayan \"Third Pole\" feeding Asia’s major rivers) with the graceful Tibetan abugida script and its unmistakable tsheg (་) syllable dots!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Himalayan & Tibetan Cultural, Script, Geometric & Ecological Traditions",
+    "languages": [
+      "English",
+      "Tibetan"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Himalayan Mineral-Pigment Mandala Geometry & Alpine Botanical Gouache (turquoise, cinnabar coral, saffron marigold, glacier lapis, snow-white peaks, radial concentric borders, zero Tibetan or English text)",
+    "publicSchoolGuidance": "100% objective cultural, mathematical, geographic, and ecological study aligned with NCSS C3 World Cultures, CCSS Radial Symmetry, and NGSS Earth’s Water Systems — descriptive academic study about Himalayan traditions, never devotional instruction."
+  },
+  "sourceTopic": "Mandalas, Mountain Streams & Syllables: Himalayan Geometry, Tibetan Script & High-Altitude Ecology",
+  "history": [
+    {
+      "id": "bo-directions",
+      "type": "directions",
+      "title": "Explore Tibetan Syllables, Radial Mandala Math & Himalayan Rivers",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nHigh on the **Tibetan Plateau and Himalaya** — Earth’s highest mountain plateau, nicknamed the **\"Water Tower of Asia\"** because its glaciers feed rivers sustaining over a billion people — scholars and artists created concentric **mandala geometry** and a graceful horizontal-bar script punctuated by tiny floating **syllable dots** (`་`, called *tsheg*)!\n\n1. Read or listen to **Syllable Dots, Concentric Geometry & the Water Tower of Asia**.\n2. Explore **Tibetan & Himalayan Word Bank** — spot the tiny *tsheg* (`་`) syllable dots separating every syllable, toggle **Transliteration On/Off**, and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword in Tibetan**!\n3. Keep **Three Himalayan Wonders: Tsheg Syllables, Radial Mandalas & Glaciers** open as a quick decoder.\n4. Sort the cultural, math, and ecological clues in **Sort Tibetan Script, Mandala Math & Mountain Ecology** and click **Why?**.\n5. Practice **Himalayan Geometry & Ecology Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Radial Symmetry & Mountain Watershed Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Tibetan/Himalayan cultural brokers and a native Tibetan translator before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "bo-goal-match",
+            "label": "Win Matching in Tibetan or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "bo-glossary"
+          },
+          {
+            "id": "bo-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "bo-glossary"
+          },
+          {
+            "id": "bo-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "bo-goal-tsheg",
+            "label": "I explained how the Tibetan tsheg dot (་) divides syllables and how mandalas show radial symmetry",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "bo-reading"
+          },
+          {
+            "resourceRef": "bo-glossary"
+          },
+          {
+            "resourceRef": "bo-anchor"
+          },
+          {
+            "resourceRef": "bo-sort"
+          },
+          {
+            "resourceRef": "bo-frames"
+          },
+          {
+            "resourceRef": "bo-memory"
+          },
+          {
+            "resourceRef": "bo-quiz"
+          },
+          {
+            "resourceRef": "bo-faq"
+          },
+          {
+            "resourceRef": "bo-challenge"
+          },
+          {
+            "resourceRef": "bo-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • Tibetan abugida, radial mandala geometry & glacier watersheds"
+    },
+    {
+      "id": "bo-reading",
+      "type": "simplified",
+      "title": "Syllable Dots, Concentric Geometry & the Water Tower of Asia",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": "## Syllable Dots, Concentric Geometry & the Water Tower of Asia\n\nStretching above 4,000 meters across the **Himalaya and Tibetan Plateau**, snow-covered peaks (**Gang Ri**, `གངས་རི`) store vast alpine glaciers that melt gently into the Indus, Ganges, Brahmaputra, Mekong, and Yangtze rivers — earning the region its scientific nickname: the **\"Water Tower of Asia.\"** Across these high valleys, Tibetan, Sherpa, Ladakhi, and Bhutanese communities built distinctive architecture, alpine ecology, geometric art, and one of Asia’s most elegant writing systems!\n\n### Tibetan Script & the Floating Tsheg Syllable Dot\nCreated in the 7th century inspired by North Indian Brahmic scripts (making it a historical cousin of Devanagari and Thai!), **Tibetan script (`བོད་ཡིག`)** reads **left to right (→)** along crisp horizontal top strokes. Look closely at **Tashi Delek (`བཀྲ་ཤིས་བདེ་ལེགས`)** and you will spot its signature visual signpost: tiny floating dots called **tsheg (`་`)** mark the boundary between **every single syllable** — so even beginners can immediately count how many syllables a Tibetan phrase contains (`བཀྲ་` + `ཤིས་` + `བདེ་` + `ལེགས` = 4 syllables!).\n\n### Mandala Geometry: Center and Circumference\nIn Himalayan art and architecture, a **Mandala** (Tibetan **Kyil Khor**, `དཀྱིལ་འཁོར`, literally *\"center and circumference\"*) is a masterwork of **mathematical precision**! Using chalked string compasses, straightedges, and fine funnels of mineral-colored sand, artists construct concentric circles, nested squares, and four-fold or eight-fold **radial symmetry** — then carefully sweep the finished sand mandala into a flowing mountain stream to symbolize impermanence and sharing beauty with the natural world.\n\n### Warm Greetings & Nobility of Heart\nEveryday Tibetan greetings like **Tashi Delek** (`བཀྲ་ཤིས་བདེ་ལེགས` — wishing auspicious goodness and well-being) and values like **Nying Je** (`སྙིང་རྗེ` — compassion, literally *\"nobility of the heart\"*) reflect how neighbors across harsh, high-altitude mountain passes rely on hospitality, butter tea, and steady mutual care.",
+      "meta": "Grades 4–7 • Tibetan script, mandala symmetry & Himalayan ecology"
+    },
+    {
+      "id": "bo-glossary",
+      "type": "glossary",
+      "title": "Tibetan & Himalayan Word Bank",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": [
+        {
+          "term": "Tashi Delek (Warm Blessing)",
+          "def": "A joyful, everyday Tibetan and Himalayan greeting wishing auspicious goodness, health, and well-being.",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "tah-SHEE deh-LEK",
+          "syllables": [
+            "tah",
+            "shee",
+            "deh",
+            "lek"
+          ],
+          "stressedSyllable": 1,
+          "example": "Neighbors greet one another warmly with \"Tashi Delek!\" at Losar (Tibetan New Year) and throughout the year.",
+          "translations": {
+            "Tibetan": {
+              "term": "བཀྲ་ཤིས་བདེ་ལེགས",
+              "definition": "བདེ་སྐྱིད་དང་བཀྲ་ཤིས་པའི་སྨོན་འདུན་ཞུ་བའི་བོད་ཀྱི་འཚམས་འདྲི།",
+              "transliteration": "tah-SHEE deh-LEK"
+            }
+          },
+          "etymology": "Count the three tsheg dots (་) separating four clear syllables: bkra · shis · bde · legs!"
+        },
+        {
+          "term": "Mandala (Kyil Khor)",
+          "def": "A concentric geometric composition of circles, squares, and radial symmetry — called Kyil Khor (\"center and circumference\") in Tibetan.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "kyeel-KHOR",
+          "syllables": [
+            "kyeel",
+            "khor"
+          ],
+          "stressedSyllable": 1,
+          "example": "Artists measure angles with string compasses so every quadrant of a mandala displays exact four-fold radial symmetry.",
+          "translations": {
+            "Tibetan": {
+              "term": "དཀྱིལ་འཁོར",
+              "definition": "དབུས་དང་མཐའ་འཁོར་གྱི་ཆ་སྙོམས་དབྱིབས་རྩིས་ལྡན་པའི་སྒྱུ་རྩལ་རི་མོ།",
+              "transliteration": "kyeel-KHOR"
+            }
+          },
+          "etymology": "Tibetan དཀྱིལ (kyil, center) + འཁོར (khor, circle/circumference) translates Sanskrit maṇḍala (\"circle\")!",
+          "roots": [
+            {
+              "root": "དཀྱིལ་ + འཁོར",
+              "lang": "Tibetan",
+              "meaning": "center + circumference (radial geometry)"
+            }
+          ]
+        },
+        {
+          "term": "Compassion (Nying Je)",
+          "def": "Deep active compassion and care for every living being — literally \"nobility / lord of the heart.\"",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "nying-JEH",
+          "syllables": [
+            "nying",
+            "jeh"
+          ],
+          "stressedSyllable": 1,
+          "example": "Tibetan Nying Je echoes Sanskrit Karuṇā and highlights caring action alongside warm empathy.",
+          "translations": {
+            "Tibetan": {
+              "term": "སྙིང་རྗེ",
+              "definition": "སེམས་ཅན་ཐམས་ཅད་ལ་བརྩེ་བ་དང་རོགས་རམ་བྱེད་འདོད་པའི་སྙིང་སྟོབས།",
+              "transliteration": "nying-JEH"
+            }
+          },
+          "etymology": "Combines སྙིང (nying, heart) + རྗེ (je, noble/foremost) — literally \"nobility of the heart\"!",
+          "roots": [
+            {
+              "root": "སྙིང་ + རྗེ",
+              "lang": "Tibetan",
+              "meaning": "heart + noble (compassion)"
+            }
+          ]
+        },
+        {
+          "term": "Gratitude (Thuk Je Che)",
+          "def": "Polite, heartfelt \"Thank you\" in Tibetan — literally honoring a person’s generous heart.",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "took-jeh CHEH",
+          "syllables": [
+            "took",
+            "jeh",
+            "cheh"
+          ],
+          "stressedSyllable": 2,
+          "example": "Saying \"Thuk je che!\" with warm respect thanks a host, teacher, or mountain trail guide.",
+          "translations": {
+            "Tibetan": {
+              "term": "ཐུགས་རྗེ་ཆེ",
+              "definition": "གཞན་གྱི་དྲིན་དང་རོགས་རམ་ལ་བཀའ་དྲིན་ཆེ་ཞུ་བའི་གུས་ཞབས་ཀྱི་ཚིག",
+              "transliteration": "took-jeh CHEH"
+            }
+          },
+          "etymology": "Notice three crisp syllables divided cleanly by two floating tsheg dots (་)!"
+        },
+        {
+          "term": "Snow Mountain (Gang Ri)",
+          "def": "High glacier-capped Himalayan peaks whose seasonal snowpack sustains rivers across all of Asia.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "gahng-REE",
+          "syllables": [
+            "gahng",
+            "ree"
+          ],
+          "stressedSyllable": 1,
+          "example": "Gang (\"snow/glacier\") + Ri (\"mountain\") literally describes the towering white peaks of the Himalaya.",
+          "translations": {
+            "Tibetan": {
+              "term": "གངས་རི",
+              "definition": "ལོ་འཁོར་མོར་གངས་ཀྱིས་གཡོགས་པའི་ཧི་མ་ལ་ཡའི་རི་བོ་མཐོན་པོ།",
+              "transliteration": "gahng-REE"
+            }
+          },
+          "etymology": "Tibetan གངས (gang, snow/glacier) + རི (ri, mountain) — parallel to Sanskrit Himālaya (\"abode of snow\")!"
+        },
+        {
+          "term": "River (Chu Bo)",
+          "def": "A great flowing river fed by high-altitude glacial snowmelt descending from mountain valleys to distant plains.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "choo-WOH",
+          "syllables": [
+            "choo",
+            "woh"
+          ],
+          "stressedSyllable": 1,
+          "example": "Major rivers including the Yarlung Tsangpo / Brahmaputra and Mekong begin as clear alpine Chu Bo streams.",
+          "translations": {
+            "Tibetan": {
+              "term": "ཆུ་བོ",
+              "definition": "གངས་རི་ནས་འབབ་ཅིང་ཡུལ་གྲུ་མང་པོར་འཚོ་བ་སྦྱིན་པའི་ཆུ་ཆེན།",
+              "transliteration": "choo-WOH"
+            }
+          },
+          "etymology": "Built from ཆུ (chu, water) — connecting mountain glaciers directly to downstream ecosystems."
+        },
+        {
+          "term": "Peace & Calm (Zhi De)",
+          "def": "Peaceful harmony, safety, and quiet balance within communities and across regions.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "zhee-DEH",
+          "syllables": [
+            "zhee",
+            "deh"
+          ],
+          "stressedSyllable": 1,
+          "example": "In Tibetan, Zhi (\"calm/peace\") + De (\"well-being\") pairs quiet serenity with community safety.",
+          "translations": {
+            "Tibetan": {
+              "term": "ཞི་བདེ",
+              "definition": "མི་རྣམས་མཐུན་སྒྲིལ་དང་བག་ཕེབས་ངང་འཚོ་བའི་ཞི་འཇགས།",
+              "transliteration": "zhee-DEH"
+            }
+          },
+          "etymology": "Spot the exact same syllable བདེ (de, well-being) inside both ཞི་བདེ (Zhi De) and བཀྲ་ཤིས་བདེ་ལེགས (Tashi Delek)!"
+        },
+        {
+          "term": "Wisdom (She Rab)",
+          "def": "Deep insight, careful discernment, and curiosity gained through study, dialogue, and reflection.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "sheh-RAHP",
+          "syllables": [
+            "sheh",
+            "rahp"
+          ],
+          "stressedSyllable": 1,
+          "example": "Tibetan She Rab (\"highest knowing\") connects study and logic with compassionate action.",
+          "translations": {
+            "Tibetan": {
+              "term": "ཤེས་རབ",
+              "definition": "སློབ་སྦྱོང་དང་བསམ་གཞིག་ལས་བྱུང་བའི་བློ་གྲོས་དང་རྟོགས་པ།",
+              "transliteration": "sheh-RAHP"
+            }
+          },
+          "etymology": "Combines ཤེས (she, to know) + རབ (rab, supreme/deep) — echoing Greek Sophía and Persian Dānesh!"
+        },
+        {
+          "term": "Friend & Companion (Drok Po)",
+          "def": "A supportive friend, teammate, or traveling companion who helps carry shared responsibilities across mountain trails.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "drok-POH",
+          "syllables": [
+            "drok",
+            "poh"
+          ],
+          "stressedSyllable": 1,
+          "example": "A trusted Drok Po makes steep climbs and classroom projects brighter and easier.",
+          "translations": {
+            "Tibetan": {
+              "term": "གྲོགས་པོ",
+              "definition": "དགའ་སྡུག་མཉམ་མྱོང་དང་རོགས་རམ་བྱེད་མཁན་གྱི་མཛའ་བཤེས།",
+              "transliteration": "drok-POH"
+            }
+          },
+          "etymology": "Notice how the stacked subjoined letter ྲ under ག in གྲོགས shifts the sound cleanly!"
+        },
+        {
+          "term": "Sky & Open Space (Nam Kha)",
+          "def": "The vast, crystal-clear high-altitude sky arching above Himalayan peaks — symbol of openness and clarity.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "nahm-KHAH",
+          "syllables": [
+            "nahm",
+            "khah"
+          ],
+          "stressedSyllable": 1,
+          "example": "At 4,000 meters above sea level, the Himalayan Nam Kha sparkles with vivid deep-blue daylight and brilliant night stars.",
+          "translations": {
+            "Tibetan": {
+              "term": "ནམ་མཁའ",
+              "definition": "རི་བོའི་སྟེང་ན་ཡངས་ཤིང་དྭངས་བའི་བར་སྣང་ཆེན་པོ།",
+              "transliteration": "nahm-KHAH"
+            }
+          },
+          "etymology": "Clean two-syllable word showing how Tibetan marks syllable boundaries right with the tsheg dot (་)."
+        }
+      ],
+      "meta": "10 concepts • English & Tibetan abugida with tsheg syllables & transliteration"
+    },
+    {
+      "id": "bo-anchor",
+      "type": "anchor-chart",
+      "title": "Three Himalayan Wonders: Tsheg Syllables, Radial Mandalas & Glaciers",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "title": "Three Himalayan Wonders: Tsheg Syllables, Radial Mandalas & Glaciers",
+        "layout": "columns",
+        "sections": [
+          {
+            "label": "1. TIBETAN ABUGIDA & TSHEG DOTS (་)",
+            "bullets": [
+              "Reads left-to-right; historical cousin of Devanagari & Thai scripts",
+              "Tiny floating tsheg dot (་) marks every syllable boundary cleanly (e.g., ཞི་·བདེ = 2 syllables!)"
+            ]
+          },
+          {
+            "label": "2. RADIAL MANDALA GEOMETRY (དཀྱིལ་འཁོར)",
+            "bullets": [
+              "Kyil Khor means \"center and circumference\" — built with compasses & straightedges",
+              "Showcases concentric circles, nested squares, and 4-fold or 8-fold rotational symmetry"
+            ]
+          },
+          {
+            "label": "3. WATER TOWER OF ASIA ECOLOGY",
+            "bullets": [
+              "Himalayan glaciers (Gang Ri) feed Asia’s great rivers (Indus, Ganges, Brahmaputra, Mekong)",
+              "Protecting alpine snowpack safeguards freshwater for over a billion downstream neighbors!"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Tibetan tsheg script, radial symmetry & alpine watersheds"
+    },
+    {
+      "id": "bo-sort",
+      "type": "concept-sort",
+      "title": "Sort Tibetan Script, Mandala Math & Mountain Ecology",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "categories": [
+          {
+            "id": "bo-cat-script",
+            "label": "Tibetan Script & Syllables",
+            "color": "bg-indigo-500"
+          },
+          {
+            "id": "bo-cat-math",
+            "label": "Mandala Geometry & Values",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "bo-cat-eco",
+            "label": "Himalayan Glaciers & Rivers",
+            "color": "bg-emerald-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "bo-s1",
+            "content": "Counting floating tsheg dots (་) to spot four clean syllables in Tashi Delek (བཀྲ་ཤིས་བདེ་ལེགས).",
+            "categoryId": "bo-cat-script",
+            "explanation": "Tibetan tsheg dots act like built-in syllable separators for every word!"
+          },
+          {
+            "id": "bo-s2",
+            "content": "Spotting the shared syllable བདེ (de, well-being) inside both Zhi De (peace) and Tashi Delek.",
+            "categoryId": "bo-cat-script",
+            "explanation": "Recognizing recurring Tibetan syllables unlocks new compound meanings fast."
+          },
+          {
+            "id": "bo-s3",
+            "content": "Tracing how 7th-century Tibetan script shares Brahmic abugida roots with Devanagari and Thai.",
+            "categoryId": "bo-cat-script",
+            "explanation": "Tibetan, Devanagari, and Thai all belong to the ancient Brahmic abugida family."
+          },
+          {
+            "id": "bo-s4",
+            "content": "Using chalked string compasses to divide a Mandala (Kyil Khor) into eight symmetric wedges.",
+            "categoryId": "bo-cat-math",
+            "explanation": "Mandalas apply precise concentric geometry and radial symmetry."
+          },
+          {
+            "id": "bo-s5",
+            "content": "Practicing Nying Je (སྙིང་རྗེ, \"nobility of the heart\") by caring actively for classmates and living creatures.",
+            "categoryId": "bo-cat-math",
+            "explanation": "Nying Je unites warm empathy with helpful everyday action."
+          },
+          {
+            "id": "bo-s6",
+            "content": "Joining Wisdom (She Rab / ཤེས་རབ) with friendship (Drok Po) to solve tricky problems collaboratively.",
+            "categoryId": "bo-cat-math",
+            "explanation": "Himalayan learning traditions pair reasoned inquiry with steady community kindness."
+          },
+          {
+            "id": "bo-s7",
+            "content": "Tracking snowmelt from high Gang Ri (གངས་རི) glaciers as it flows down into Asia’s major rivers.",
+            "categoryId": "bo-cat-eco",
+            "explanation": "Himalayan snowpack and glaciers act as the Water Tower of Asia."
+          },
+          {
+            "id": "bo-s8",
+            "content": "Keeping alpine Chu Bo (ཆུ་བོ) streams clean so downstream farms and forests stay healthy.",
+            "categoryId": "bo-cat-eco",
+            "explanation": "Mountain headwaters connect high-altitude ecosystems directly to lowland valleys."
+          },
+          {
+            "id": "bo-s9",
+            "content": "Observing vivid stars through thin, clear high-altitude skies above 4,000 meters (Nam Kha / ནམ་མཁའ).",
+            "categoryId": "bo-cat-eco",
+            "explanation": "High-altitude mountain air creates famously clear daytime and nighttime skies."
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "bo-frames",
+      "type": "sentence-frames",
+      "title": "Himalayan Geometry & Ecology Talk Frames",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "Even before I memorize every Tibetan letter, the floating tsheg dot (་) helps me see ____.",
+            "studyKey": "tsheg-syllables"
+          },
+          {
+            "text": "The Tibetan name Kyil Khor (\"____\") fits mandala art mathematically because artists construct ____.",
+            "studyKey": "mandala-math"
+          },
+          {
+            "text": "Scientists call the Himalaya and Tibetan Plateau the \"Water Tower of Asia\" because ____.",
+            "studyKey": "water-tower"
+          },
+          {
+            "text": "Comparing Tibetan Nying Je (\"nobility of the heart\") with Thai Nam Jai (\"water of the heart\") shows ____.",
+            "studyKey": "compassion-bridge"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Global STEM & Culture Scholar |\n|---|---|---|---|\n| Script & Geometry | Spots tsheg dot or circle | Explains tsheg syllable boundaries & mandala radial symmetry accurately | Connects Brahmic abugida family & rotational symmetry angles |\n| Watershed Ecology | Mentions snow/rivers | Explains why Himalayan glaciers sustain downstream Asian rivers | Links alpine snowpack conservation to watershed interdependence |"
+      },
+      "meta": "4 Grades 4–7 geometry & ecology talk frames"
+    },
+    {
+      "id": "bo-memory",
+      "type": "memory-aid",
+      "title": "Remember Tsheg Dots, Kyil Khor & Shared Syllables",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Tsheg Dots, Kyil Khor & Shared Syllables",
+        "instructions": "Two visual math & decoding cues for Tibetan syllables and radial mandala geometry!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Tibetan uses floating tsheg dots (་) to mark every syllable boundary. Kyil Khor (mandala) means \"center and circumference\" and displays radial symmetry.",
+        "lessonRef": {
+          "resourceId": "bo-reading",
+          "title": "Syllable Dots, Concentric Geometry & the Water Tower of Asia"
+        },
+        "cards": [
+          {
+            "id": "bo-ma-tsheg",
+            "target": "Counting Tibetan syllables instantly using the tsheg dot (་)",
+            "essentialFacts": [
+              "A tiny floating dot (་) sits right after each Tibetan syllable.",
+              "Spotting repeated syllables like བདེ (de, well-being) unlocks multiple words."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Look for the tiny floating stepping-stone dot (་) between syllables: གངས་ ་ རི = Gang · Ri (snow · mountain)!",
+            "mapping": "Treating tsheg dots as visual stepping stones makes an unfamiliar script immediately structured and welcoming.",
+            "scaffoldStarter": "In Tibetan script, the tiny floating dot (་) tells the reader where each ____ ends!",
+            "scaffoldSteps": [
+              "Count the syllables in བཀྲ་ཤིས་བདེ་ལེགས using the tsheg dots.",
+              "Spot the matching syllable བདེ inside both Zhi De and Tashi Delek!"
+            ],
+            "coachPrompts": [
+              "How does the tsheg dot help compared to Thai, which writes without spaces between words?"
+            ],
+            "studentPrompt": "Write your own name in English separated by tiny dots between syllables (like Al·lo·Flow)!",
+            "reasoningPrompt": "Why do different writing systems invent different visual punctuation helpers for readers?",
+            "hookFact": {
+              "text": "Tiny floating dots called tsheg (་) mark the boundary between every Tibetan syllable.",
+              "sourceTitle": "Syllable Dots, Concentric Geometry & the Water Tower of Asia"
+            }
+          },
+          {
+            "id": "bo-ma-mandala",
+            "target": "Linking Mandala geometry (Kyil Khor) and the Water Tower of Asia",
+            "essentialFacts": [
+              "Kyil Khor = center + circumference (concentric radial symmetry).",
+              "Himalayan Gang Ri glaciers feed Asia’s largest rivers (Chu Bo)."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "C-C-W: Center + Circumference (Kyil Khor radial math) + Water Tower of Asia (Himalayan glaciers feeding Chu Bo rivers)!",
+            "mapping": "Pairing radial math with watershed flow links classroom geometry directly to real Earth science.",
+            "scaffoldStarter": "Kyil Khor means \"____ and ____,\" and artists build it using ____ symmetry!",
+            "scaffoldSteps": [
+              "Sketch a quick 4-fold concentric circle + square mandala.",
+              "Check how many lines of reflective symmetry pass through the center!"
+            ],
+            "coachPrompts": [
+              "Why do artists traditionally sweep a finished sand mandala into a flowing river?"
+            ],
+            "studentPrompt": "Name two major Asian rivers that receive snowmelt from Himalayan glaciers.",
+            "reasoningPrompt": "How does caring for mountain watersheds protect communities thousands of kilometers downstream?",
+            "hookFact": {
+              "text": "Himalayan snowpack and glaciers feed major rivers sustaining over a billion downstream people.",
+              "sourceTitle": "Syllable Dots, Concentric Geometry & the Water Tower of Asia"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • 2 UDL script & geometry memory cues"
+    },
+    {
+      "id": "bo-quiz",
+      "type": "quiz",
+      "title": "Tibetan Script, Mandala Math & Ecology Check-In",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "What is the purpose of the tiny floating dot called a tsheg (་) in written Tibetan (such as གངས་རི)?",
+            "options": [
+              "It tells musicians to double the volume of a wooden drum",
+              "It marks the exact boundary between individual syllables",
+              "It reverses the reading direction from left-to-right to right-to-left",
+              "It replaces all vowels with silent mathematical zero placeholders"
+            ],
+            "correctAnswer": "It marks the exact boundary between individual syllables",
+            "conceptLabel": "Tibetan tsheg punctuation",
+            "studyKey": "tsheg-syllables",
+            "optionFeedback": [
+              "The tsheg dot is a helpful reading and spelling separator rather than a music symbol.",
+              "Yes! Counting tsheg dots lets even brand-new learners spot every Tibetan syllable cleanly!",
+              "Tibetan always reads horizontally from left to right.",
+              "Tibetan encodes vowels clearly with marks above and below consonant stacks."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What mathematical concepts do Himalayan artists apply when laying out a Kyil Khor (mandala) with chalked strings and straightedges?",
+            "options": [
+              "Base-20 vigesimal shell placeholders stacked in tall columns",
+              "Random asymmetrical splatters with no repeating patterns",
+              "Concentric circles, nested squares, and exact 4-fold or 8-fold radial symmetry",
+              "Measuring ocean wave intervals beneath double-hulled wooden canoes"
+            ],
+            "correctAnswer": "Concentric circles, nested squares, and exact 4-fold or 8-fold radial symmetry",
+            "conceptLabel": "Mandala radial symmetry",
+            "studyKey": "mandala-math",
+            "optionFeedback": [
+              "Base-20 shell placeholders belong to Maya mathematics.",
+              "Mandalas are famous for extraordinary geometric symmetry and careful compass construction!",
+              "Yes! Kyil Khor literally means \"center and circumference\" and displays crisp radial symmetry.",
+              "Ocean swell measurement belongs to Pacific wayfinding."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Why do Earth scientists nickname the Himalaya and Tibetan Plateau the \"Water Tower of Asia\"?",
+            "options": [
+              "Because the region sits completely below ocean sea level",
+              "Because it is the only continent on Earth that receives winter rain",
+              "Because wooden aqueducts carry water uphill from coastal coral reefs",
+              "Because its high-altitude glaciers and snowpack feed major rivers sustaining over a billion downstream people"
+            ],
+            "correctAnswer": "Because its high-altitude glaciers and snowpack feed major rivers sustaining over a billion downstream people",
+            "conceptLabel": "Himalayan glacial watersheds",
+            "studyKey": "water-tower",
+            "optionFeedback": [
+              "The Tibetan Plateau is Earth’s highest plateau (over 4,000 meters above sea level!).",
+              "Rain falls across all inhabited continents; the nickname reflects massive alpine glacial storage.",
+              "Rivers flow naturally downhill by gravity from melting mountain snowpack.",
+              "Yes! Rivers like the Indus, Ganges, Brahmaputra, Mekong, and Yangtze all begin in these high peaks!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What does the Tibetan compound Nying Je (སྙིང་རྗེ, compassion) literally mean when broken into its two syllables?",
+            "options": [
+              "Nobility / lord of the heart — active empathy and care for living beings",
+              "Lantern of autumn rice fields shining along coastal lagoons",
+              "Braided loaf of salted wheat bread set beside a garden well",
+              "Star compass carved into polished basalt rock along a harbor"
+            ],
+            "correctAnswer": "Nobility / lord of the heart — active empathy and care for living beings",
+            "conceptLabel": "Tibetan Nying Je compound",
+            "studyKey": "compassion-bridge",
+            "optionFeedback": [
+              "Yes! སྙིང (nying = heart) + རྗེ (je = noble) paints compassion as nobility of the heart.",
+              "Lanterns over rice fields connect to East and Southeast Asian festivals.",
+              "Bread and salt is a classic Slavic hospitality custom.",
+              "Star compasses are central to Pacific Ocean wayfinding."
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "If you designed a geometric mandala representing the watershed and community where you live, what natural elements would sit at the center and around the symmetrical rings?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • CCSS Geometry & NGSS Earth Science check"
+    },
+    {
+      "id": "bo-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Tibetan Script & the Himalaya",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": [
+        {
+          "question": "Why does Tibetan spelling look longer than its pronunciation (like bkra-shis sounding like \"Tah-shee\")?",
+          "answer": "Tibetan preserves classical 7th-century spelling — a lot like how English still spells \"knight\" with silent k and gh! Those silent prefix and suffix letters actually help linguists trace ancient word families across Himalayan languages."
+        },
+        {
+          "question": "Why do Himalayan sand mandalas get swept up after days of careful work?",
+          "answer": "Releasing the colored sand gently into a flowing stream symbolizes impermanence, non-attachment, and sharing beauty back with nature — reminding viewers that the skill and care matter more than keeping an object forever."
+        },
+        {
+          "question": "Which other scripts in AlloFlow are historical cousins of Tibetan?",
+          "answer": "Devanagari (in our Dharmic/Hindi pack) and Thai (in our Southeast Asian pack) are both fellow members of the ancient Brahmic abugida family!"
+        }
+      ],
+      "meta": "3 Himalayan linguistics & ecology FAQs"
+    },
+    {
+      "id": "bo-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Radial Mandala & Watershed\" STEM Card",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Radial Mandala & Watershed\" STEM Card",
+        "instructions": "Construct a 4-fold or 8-fold radially symmetrical mandala sketch incorporating ONE Tibetan term (with accurate tsheg syllable dots + pronunciation) and a short watershed connection explaining how mountain snowpack sustains downstream communities.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Constructing radial symmetry with compass/grid tools connects abstract geometry directly to Himalayan art and Earth science.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your STEM and World Geography classes are curating a \"Geometry & Water Across Mountains\" display.",
+          "role": "Geometry & Alpine Ecology Designer",
+          "audience": "Grades 4–7 peers and families",
+          "drivingQuestion": "How do Himalayan mandala symmetry and watershed science show the connection between center and surroundings?",
+          "seedDirection": "Draw a compass-built concentric circle & square with 4-fold or 8-fold symmetry, feature one Tibetan term with its tsheg dot(s) labeled, and add a 2-sentence watershed fact.",
+          "lockedLessonFacts": [
+            "Tibetan tsheg dots (་) mark every syllable boundary.",
+            "Kyil Khor (mandala) means \"center and circumference\" and uses concentric radial symmetry.",
+            "Himalayan glaciers (Gang Ri) feed major Asian rivers sustaining over a billion people."
+          ],
+          "openQuestions": [
+            "How many degrees separate each wedge in an 8-fold mandala (360° ÷ 8 = 45°)?",
+            "What river feeds the community where you live?"
+          ],
+          "stakeholders": [
+            "Students studying geometry and Earth’s water systems",
+            "Himalayan and Tibetan heritage communities"
+          ],
+          "criteria": [
+            "Accurate 4-fold or 8-fold radial symmetry",
+            "Accurate Tibetan script with tsheg dot(s) + pronunciation",
+            "Explains 1 glacier-to-river watershed link"
+          ],
+          "constraints": [
+            "One card, compass drawing, or digital diagram"
+          ],
+          "deliverable": "One \"Radial Mandala & Watershed\" STEM Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 5th grader created an 8-wedge turquoise-and-gold mandala for ཆུ་བོ (Chu Bo, river).",
+            "move": "They measured 45° wedges from a central glacier peak radiating outward into eight blue rivers, labeled the tsheg dot separating ཆུ and བོ, and noted how alpine snowmelt feeds downstream farms.",
+            "whyItHelps": "Classmates see 360° ÷ 8 math, Tibetan syllable structure, and Earth science united in one memorable card."
+          },
+          "frameStarter": "My ____-fold symmetrical mandala highlights Tibetan ____ (____) and shows how ____.",
+          "frameChoices": [
+            "དཀྱིལ་འཁོར (Kyil Khor)",
+            "གངས་རི (Gang Ri)",
+            "ཆུ་བོ (Chu Bo)"
+          ],
+          "coachPrompts": [
+            "Did you check your symmetry angles carefully?",
+            "Did you highlight the tsheg syllable dot(s)?"
+          ]
+        },
+        "coachHint": "45° or 90° radial symmetry + 1 Tibetan term with tsheg dot + 1 Himalayan watershed fact!",
+        "sourceExcerpt": "Kyil Khor means \"center and circumference,\" and Himalayan glaciers act as the Water Tower of Asia.",
+        "lessonRef": {
+          "resourceId": "bo-reading",
+          "title": "Syllable Dots, Concentric Geometry & the Water Tower of Asia"
+        }
+      },
+      "meta": "Grades 4–7 • Mandala geometry & watershed challenge"
+    },
+    {
+      "id": "bo-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 & CCSS Geometry Himalayan UDL Guide",
+      "timestamp": "2027-01-01T01:00:55.256Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Tibetan / Himalayan Cultural Broker & Community Educator; Native Tibetan Translator & Script Specialist**.\n> **Before classroom use, confirm:**\n> - Verify Unicode Tibetan stacking, tsheg punctuation, and pronunciation guides.\n> - Confirm respectful, objective NCSS C3 framing of mandala art and Himalayan ecology.\n> - Review upcoming Himalayan Mineral-Pigment Mandala artwork brief before generating illustrations.\n\n## Educator Guide — Himalayan Geometry, Script & Watersheds (Grades 4–7)\n\n- **Math + Earth Science bridge:** Students compute 360° ÷ 4 = 90° and 360° ÷ 8 = 45° angles while constructing radial mandalas and trace Asia’s glacier-fed rivers alongside our Pacific *Ahupuaʻa* and Indigenous *Watershed* packs!",
+      "meta": "NCSS C3 + Tibetan UDL teacher note"
+    }
+  ]
+}

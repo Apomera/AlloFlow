@@ -696,7 +696,13 @@
             ],
             "correctAnswer": "The explanation your brain writes, fast, for what someone did",
             "conceptLabel": "story is a guess",
-            "studyKey": "question-c63f22d4a7"
+            "studyKey": "question-c63f22d4a7",
+            "optionFeedback": [
+              "In this reading, a story is the quick meaning you give an action before you know the other person's reasons.",
+              "A person can believe a first impression in good faith. Does the reading say anyone has to lie?",
+              "“No reply arrived” is something you can check. What part would you be adding if you guessed why?",
+              "A question helps you check an explanation. Which option describes the explanation you already have?"
+            ]
           },
           {
             "type": "mcq",
@@ -709,7 +715,13 @@
             ],
             "correctAnswer": "He decided her silence meant she thought his model was bad",
             "conceptLabel": "a story felt like a fact",
-            "studyKey": "question-4d66147e77"
+            "studyKey": "question-4d66147e77",
+            "optionFeedback": [
+              "Look back at the chat. Did Priya send a criticism, or did Dev have to guess what she thought?",
+              "Who chose to sit elsewhere? Look for what Dev thought just before the move.",
+              "Dev took the lack of a reply as criticism of his model. His own interpretation shaped his next choice.",
+              "Check the sequence of events. What happened in the chat before Dev changed seats?"
+            ]
           },
           {
             "type": "mcq",
@@ -722,7 +734,13 @@
             ],
             "correctAnswer": "Explaining others by who they are and ourselves by the situation",
             "conceptLabel": "the attribution gap",
-            "studyKey": "question-2dcf41288f"
+            "studyKey": "question-2dcf41288f",
+            "optionFeedback": [
+              "Different plans can be discussed. How might you turn a disagreement into a judgment about a person?",
+              "We might explain our own late reply by a busy day but call another person rude for the same delay. That uneven judgment can start conflict.",
+              "Dev and Priya did not need a long history of dislike to have a misunderstanding. How did Dev explain one action?",
+              "A chat was the setting. Could the same kind of guess cause a problem in a face-to-face conversation?"
+            ]
           },
           {
             "type": "mcq",
@@ -735,7 +753,13 @@
             ],
             "correctAnswer": "Hold it loosely and ask one question",
             "conceptLabel": "ask before you decide",
-            "studyKey": "question-0752c6399e"
+            "studyKey": "question-0752c6399e",
+            "optionFeedback": [
+              "The reading treats quick explanations as common. What can you do once you notice one forming?",
+              "What might go wrong if the explanation you act on turns out to be incomplete?",
+              "A friend might have the same guess. Who could tell you what was actually happening?",
+              "Treating your first thought as a possibility leaves room for an answer. A neutral question can reveal what you missed."
+            ]
           },
           {
             "type": "mcq",
@@ -748,7 +772,13 @@
             ],
             "correctAnswer": "Now you know, and a real problem can be fixed; a made-up one cannot",
             "conceptLabel": "a real problem can be fixed",
-            "studyKey": "question-512f0cba9b"
+            "studyKey": "question-512f0cba9b",
+            "optionFeedback": [
+              "An awkward answer can still give useful information. What do you know now that you did not know before?",
+              "Now you can ask what happened and discuss the actual concern. That gives both people something specific to work on.",
+              "What would help you understand the effect of your actions before deciding how to respond?",
+              "This time you checked one guess. Does that tell you whether a future guess about someone else will be accurate?"
+            ]
           },
           {
             "type": "shortAnswer",

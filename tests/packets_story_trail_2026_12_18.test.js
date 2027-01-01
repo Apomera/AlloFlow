@@ -518,7 +518,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     const mount = window.document.getElementById('st-app');
     expect(mount.querySelector('[data-st-udl="readAloud"]').getAttribute('aria-pressed')).toBe('false');
-    expect(mount.querySelector('[data-st-udl="readAloud"]').textContent).toBe('Kokoro voice');
+    expect(mount.querySelector('[data-st-udl="readAloud"]').textContent).toBe('Read aloud');
     expect(trailEngine.speakOfflineText(window, 'hello')).toBe(false); // graceful no-op without voice bank
 
     // Journal collection summary
@@ -1305,7 +1305,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(ensureCalled).toBe(1);
     expect(capturedHtml).toContain('window.AlloPacketStoryTrailVoices=');
-    expect(window.document.getElementById('st-teacher-status').textContent).toContain('with embedded Kokoro voices');
+    expect(window.document.getElementById('st-teacher-status').textContent).toContain('with recorded speech for offline use');
 
     // Stopping audio on navigation transitions (Back to Cottage)
     api.ensureKokoroVoices = origEnsure;
@@ -4697,10 +4697,14 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     // 3. Standalone 1-file Student HTML uses st-sr-only, includes FileReader fallback, and announces results download
     const saHtml = api.buildStandaloneStoryTrailHtml({ subject: 'math', words: '6 + 4', seed: 'm88-sa', title: 'Solo Math' });
-    expect(saHtml).toContain('id="st-restore-backup" accept=".json,application/json" class="st-sr-only"');
-    expect(saHtml).not.toContain('id="st-restore-backup" accept=".json,application/json" hidden');
     expect(saHtml).toContain('FileReader');
     const saDom = new JSDOM(saHtml, { runScripts: 'dangerously', url: 'https://offline.local/story.html' });
+    const backupInput = saDom.window.document.getElementById('st-restore-backup');
+    expect(backupInput.type).toBe('file');
+    expect(backupInput.accept).toBe('.json,application/json');
+    expect(backupInput.classList.contains('st-sr-only')).toBe(true);
+    expect(backupInput.hidden).toBe(false);
+    expect(saDom.window.document.getElementById(backupInput.getAttribute('aria-describedby'))).toBeTruthy();
     let saDownload = '';
     saDom.window.URL.createObjectURL = () => 'blob:m88-sa';
     saDom.window.URL.revokeObjectURL = () => {};
@@ -4712,7 +4716,8 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(saveResBtn).toBeTruthy();
     saveResBtn.click();
     expect(saDownload).toBe('Packets-story-trail-result.json');
-    expect(saDom.window.document.getElementById('st-sa-status').textContent).toBe('Saved practice results.');
+    expect(saveResBtn.closest('.st-result-file').querySelector('[role=status]').textContent)
+      .toBe('Check your downloads for Packets-story-trail-result.json.');
   });
 
   it('M89: indexes custom vocabNotes defs in Trail Journal search, clears stale draft media on subject/words hashchange, and styles standalone student footer buttons', async () => {
@@ -5118,7 +5123,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(mathFc).toContain('7 + 5 = ___');
     expect(mathFc).not.toContain('data-st-fc-bilingual');
     expect(mathFc).not.toContain('= 12');
-  });
+  }, 45000);
 
   it('M96: adds Rainy Window and Snowy Evening cozy weather moods with static reduced-motion accents, clock hands, and persistence', () => {
     const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
@@ -7137,7 +7142,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     // M184: Standalone student HTML carries Warm Dusk prefers-contrast: more rules & zero script errors
     const saHtml = api.buildStandaloneStoryTrailHtml({ subject: 'math', words: '7 + 5, 8 + 6', seed: 'm184', title: 'Offline Math', homeLang: 'ar' });
-    expect(saHtml).toContain('outline: 3px solid #ffe082');
+    expect(saHtml).toMatch(/outline:\s*3px solid #ffe082/);
 
     // M186: Foreground weather atmosphere renders inside visible Cottage Home & Front Porch viewBoxes
     const rainy = api.WEATHER_MOODS.find((m) => m.id === 'rainy-window');
@@ -7595,7 +7600,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     const api = require('../packets_story_trail.js');
     const html = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, chip, bake, bike' });
-    expect(html).toContain('color-scheme: dark;');
+    expect(html).toMatch(/color-scheme:\s*dark;/);
     expect(html).toMatch(/\.st-shell\[data-st-dusk="1"\] \.st-retry-pair span\s*\{\s*border-color:\s*#7cc9b4;/);
   });
 

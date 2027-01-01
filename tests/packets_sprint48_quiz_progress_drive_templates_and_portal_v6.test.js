@@ -44,7 +44,7 @@ describe('Sprint 48 — Student Quiz Progress/Reset/#learner Pre-Fill, Drive Hub
     expect(doc.getElementById('q-progress').textContent).toBe('Answered 1 of 4');
     expect(doc.getElementById('q-progress-bar').value).toBe(1);
 
-    const textIn = doc.querySelector('input.q-text');
+    const textIn = doc.querySelector('textarea.q-text');
     textIn.value = 'top';
     textIn.dispatchEvent(new dom.window.Event('input'));
     expect(doc.getElementById('q-progress').textContent).toBe('Answered 2 of 4');

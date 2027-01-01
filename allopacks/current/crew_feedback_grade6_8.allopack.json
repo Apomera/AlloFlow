@@ -692,7 +692,13 @@
             ],
             "correctAnswer": "Information about the gap between the work and the target",
             "conceptLabel": "feedback is information",
-            "studyKey": "question-c75d328e9e"
+            "studyKey": "question-c75d328e9e",
+            "optionFeedback": [
+              "A label about a person gives little direction. What could someone point to in a piece of work that would help you revise it?",
+              "Feedback shows how the work compares with a goal. That comparison helps you choose what to improve.",
+              "Effort and meeting a criterion are different. What evidence in the work could help you take the next step?",
+              "A rating in words can still leave you wondering what to change. What information would guide a revision?"
+            ]
           },
           {
             "type": "mcq",
@@ -705,7 +711,13 @@
             ],
             "correctAnswer": "It turned the comments from a judgment into a map",
             "conceptLabel": "rubric as map",
-            "studyKey": "question-a69be601db"
+            "studyKey": "question-a69be601db",
+            "optionFeedback": [
+              "Look at how Leila used the comment. Was she checking for an error or figuring out what to revise?",
+              "Did the score change when she opened the rubric? Think about what she understood afterward.",
+              "Matching a comment to a rubric criterion helped Leila see which part of the explanation to improve.",
+              "Look for the parts of the work that already met the target. Would she need to replace them too?"
+            ]
           },
           {
             "type": "mcq",
@@ -718,7 +730,13 @@
             ],
             "correctAnswer": "To compare ratings and evidence and clarify any differences",
             "conceptLabel": "self-assess first",
-            "studyKey": "question-ce721e1b4d"
+            "studyKey": "question-ce721e1b4d",
+            "optionFeedback": [
+              "Who gets to compare two views of the same work after the comments arrive? Think about what the learner gains.",
+              "Different ratings can lead to a useful question. What evidence could you discuss before deciding on a score?",
+              "A second reader may notice something you missed. How could you use their comments alongside your own notes?",
+              "Rating your work first gives you an independent view. You can then compare the evidence and ask about any difference."
+            ]
           },
           {
             "type": "mcq",
@@ -731,7 +749,13 @@
             ],
             "correctAnswer": "Revising keeps what works and changes what the target says to change",
             "conceptLabel": "revise not redo",
-            "studyKey": "question-9bf9f642df"
+            "studyKey": "question-9bf9f642df",
+            "optionFeedback": [
+              "Revision builds on the parts that meet the criteria. You can change one weak part without replacing the whole piece.",
+              "A missing example is about ideas. Could you add one and keep the rest of the explanation?",
+              "A large project might need one small change. What part of the work needs attention?",
+              "Imagine keeping two strong paragraphs and changing one. How does that differ from starting with a blank page?"
+            ]
           },
           {
             "type": "mcq",
@@ -744,7 +768,13 @@
             ],
             "correctAnswer": "A cue to try another strategy, practice or help",
             "conceptLabel": "yet as a planning cue",
-            "studyKey": "question-b9c96e9d60"
+            "studyKey": "question-b9c96e9d60",
+            "optionFeedback": [
+              "Encouragement can help, but look for what the learner can do after saying the word.",
+              "Listen to the difference between “I can't” and “I can't yet.” Which one leaves the door open?",
+              "“Yet” leaves room for progress. Pair it with a next move, such as trying an example or asking for help.",
+              "Think about a skill you are still learning. At what point would a new strategy be useful?"
+            ]
           },
           {
             "type": "shortAnswer",

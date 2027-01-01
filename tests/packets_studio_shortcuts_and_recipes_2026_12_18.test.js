@@ -214,6 +214,10 @@ describe('Phonics Maker Quick-Start Classroom Recipes strip', () => {
     ]);
 
     // Click Digraphs Dynamic Check + Script
+    strip.querySelector('[data-class-recipe="cvc-blending-10"]').click();
+    expect(d.getElementById('quick-words').textContent).toContain('10 words, about 30 questions, about 15 minutes');
+    strip.querySelector('[data-class-recipe="silent-e-spelling"]').click();
+    expect(d.getElementById('quick-words').textContent).toMatch(/\be?\w+e, \w+e, \w+e, \w+e… · 10 words/);
     strip.querySelector('[data-class-recipe="digraphs-dynamic-script"]').click();
     expect(d.querySelector('input[name="help-mode"][value="dynamic"]').checked).toBe(true);
     expect(d.getElementById('f-count').value).toBe('10');
@@ -224,6 +228,7 @@ describe('Phonics Maker Quick-Start Classroom Recipes strip', () => {
     strip.querySelector('[data-class-recipe="quick-5-word-check"]').click();
     expect(d.querySelector('input[name="help-mode"][value="check"]').checked).toBe(true);
     expect(d.getElementById('f-count').value).toBe('5');
+    expect(d.getElementById('quick-words').textContent).toContain('5 words, about 15 questions, about 8 minutes');
     expect(strip.querySelector('[data-class-recipe="digraphs-dynamic-script"]').getAttribute('aria-pressed')).toBe('false');
     expect(strip.querySelector('[data-class-recipe="quick-5-word-check"]').getAttribute('aria-pressed')).toBe('true');
   }, 30000);

@@ -897,18 +897,20 @@ describe('Suite-wide VPAT 2.5, Shared Display/Focus Supports, and Cross-Domain S
     expect(buildJs).toContain("'packets_qr_crypto.js'");
   });
 
-  it('verifies Track F upgrades: windowed long-drill rendering, 3-step lesson stages, full-parity take-home HTML, and check:typing-vpat-wcag npm script', () => {
+  it('verifies Track F upgrades: windowed long-drill rendering, exact lesson progress, full-parity take-home HTML, and check:typing-vpat-wcag npm script', () => {
     // 1. Permanent npm script in package.json
     const pkg = JSON.parse(read('package.json'));
     expect(pkg.scripts['check:typing-vpat-wcag']).toBe('node dev-tools/check_typing_and_vpat_wcag.cjs');
 
-    // 2. Windowed long-drill rendering & 3-step guided lesson stages in stem_tool_typingpractice.js
+    // 2. Windowed rendering, exact progress & staged lesson content in stem_tool_typingpractice.js
     const tpToolJs = read('stem_lab/stem_tool_typingpractice.js');
     expect(tpToolJs).toContain('data-tp-windowed');
     expect(tpToolJs).toContain('data-tp-lesson-stage');
-    expect(tpToolJs).toContain('Meet Keys');
-    expect(tpToolJs).toContain('Guided Reach');
-    expect(tpToolJs).toContain('Real Words');
+    expect(tpToolJs).toContain('typingPracticeLessonName(typingPracticeActiveLesson(state))');
+    expect(tpToolJs).toContain("Math.min(typedLength, targetLength) + ' / ' + targetLength");
+    expect(tpToolJs).toContain("['newKeyReps', 'bigrams', 'words', 'sentence']");
+    expect(tpToolJs).toContain('typingPracticeLessonStepText(lesson, step, seed, step');
+    expect(tpToolJs).not.toContain('lessonPct < 65');
 
     // 3. Full-parity offline take-home HTML packet (Backspace, errorMode, IEP goals, tp-qr/1 copy, JSON export)
     const dom = new JSDOM(read('packets-typing.html'), {
@@ -921,7 +923,7 @@ describe('Suite-wide VPAT 2.5, Shared Display/Focus Supports, and Cross-Domain S
       'packets-page.js',
       'vendor/react.production.min.js',
       'vendor/react-dom.production.min.js',
-      'stem_lab/stem_tool_typingpractice.js',
+      'packets_runtime/stem_lab/stem_tool_typingpractice.js',
       'packets-typing.js',
     ]) {
       window.eval(read(rel));
@@ -1153,7 +1155,10 @@ describe('Suite-wide VPAT 2.5, Shared Display/Focus Supports, and Cross-Domain S
     // 1. #107 Typing UX: summary N/R/M shortcuts + clickable A-Z ribbon with theme-safe palette.onAccent
     const tpSrc = read('stem_lab/stem_tool_typingpractice.js');
     expect(tpSrc).toContain('data-tp-summary-shortcuts');
-    expect(tpSrc).toContain('Shortcuts: Alt+N Next · Alt+R Retry · Alt+M Menu');
+    expect(tpSrc).toContain('Enter or Alt+N · Continue   Alt+R · Retry   Alt+M · Menu');
+    expect(tpSrc).toContain('Enter · Progress   Alt+M · Menu');
+    expect(tpSrc).toContain('continueSummary(activeSum)');
+    expect(tpSrc).toContain('!activeSum.drillId || activeSum.probe');
     expect(tpSrc).toContain('data-tp-ribbon-key');
     expect(tpSrc).toContain('focusPinKey');
     expect(tpSrc).toContain('palette.onAccent');
@@ -2109,7 +2114,10 @@ describe('Suite-wide VPAT 2.5, Shared Display/Focus Supports, and Cross-Domain S
 
     // Truthful proof line in packets-typing.html (zero inline styles)
     const tpHtml = read('packets-typing.html');
-    expect(tpHtml).toContain('unless your school connects a Mailbox Lite room or District Progress Hub');
+    expect(tpHtml).toContain('Practice saves in this browser when storage is available.');
+    expect(tpHtml).toContain('District Progress Hub for automatic reports');
+    expect(tpHtml).toContain('Mailbox Lite room for optional turn-in');
+    expect(tpHtml).toContain('The session bar shows connected services.');
     expect(tpHtml).not.toMatch(/\sstyle=/i);
   });
 });

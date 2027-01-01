@@ -16130,7 +16130,8 @@
     "restart_all": "Anza upya jozi zote",
     "mode_smart": "Mahiri (Picha na Maana)",
     "mode_mixed": "Changamoto Mchanganyiko",
-    "mixed_instructions": "Oanisha kila neno na maana yake, picha, au tafsiri."
+    "mixed_instructions": "Oanisha kila neno na maana yake, picha, au tafsiri.",
+    "language_print_instructions": "Andika herufi ya tafsiri inayolingana kando ya kila neno."
   },
   "baking": {
     "title": "Baking maabara",

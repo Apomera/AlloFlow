@@ -263,7 +263,41 @@ describe('Pre-Lesson Rule & Worked Model Intro Cards (morph_model, comp_model, g
     dom.window.close();
   });
 
-  it('prepends gram_model across all 12 grammar units, toggles Before -> After interactively in JSDOM, and omits it in Check mode', () => {
+  it('keeps the two parts of Spot & Fix reachable by arrow keys without answering on focus', () => {
+    const { dom, makeCtx } = makeDomHelper();
+    const { window } = dom;
+    const ctx = makeCtx();
+    const q = gramBuilder.buildLesson({ unitId: 'gram_z1_pos' }).blocks[1].items[0];
+    gramBuilder.ADAPTERS.gram_spot.render(q, ctx);
+    const tokens = [...ctx.root.querySelectorAll('[data-gram-tok]')];
+    const fixes = [...ctx.root.querySelectorAll('[data-gram-fix]')];
+    const submit = ctx.root.querySelector('[data-gram-submit]');
+    const move = key => window.document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true }));
+    expect(tokens.filter(b => b.tabIndex === 0)).toHaveLength(1);
+    expect(fixes.filter(b => b.tabIndex === 0)).toHaveLength(1);
+    tokens[0].focus();
+    move('End');
+    expect(window.document.activeElement).toBe(tokens.at(-1));
+    move('Home');
+    for (let i = 0; i < q.errorIndex; i++) move('ArrowRight');
+    expect(window.document.activeElement).toBe(tokens[q.errorIndex]);
+    expect(ctx.root.querySelector('[aria-pressed="true"]')).toBeNull();
+    tokens[q.errorIndex].click();
+    expect(ctx.root.querySelector('[data-gram-fix-prompt]').textContent).toContain(q.segments[q.errorIndex]);
+    expect(submit.disabled).toBe(true);
+    fixes[0].focus();
+    move('ArrowLeft');
+    expect(window.document.activeElement).toBe(fixes.at(-1));
+    fixes[q.fixChoices.indexOf(q.targetFix)].click();
+    expect(ctx._answers).toHaveLength(0);
+    expect(submit.disabled).toBe(false);
+    submit.click();
+    expect(ctx._answers).toEqual([{ val: q.target, ok: true }]);
+    expect(submit.hidden).toBe(true);
+    dom.window.close();
+  });
+
+  it('prepends gram_model across all grammar units, toggles Before -> After interactively in JSDOM, and omits it in Check mode', () => {
     for (const u of gramBank.UNITS) {
       const les = gramBuilder.buildLesson({ unitId: u.id, itemCount: 6, mode: 'practice' });
       expect(les.blocks[0].activity, u.id).toBe('gram_model');
@@ -315,6 +349,10 @@ describe('Pre-Lesson Rule & Worked Model Intro Cards (morph_model, comp_model, g
     expect(afterBox.hidden).toBe(false);
     expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
     expect(ctx._supports.model_viewed).toBe(1);
+    expect(afterBox.querySelector('.gr-model-draft').textContent).toBe(modelItem.beforeText);
+    expect(afterBox.querySelector('.gr-model-text').textContent).toBe(modelItem.afterText);
+    expect(afterBox.querySelector('mark').textContent).toBe('quickly');
+    expect(startBtn.hidden).toBe(false);
     expect(startBtn.disabled).toBe(false);
 
     // Second toggle switches back to Before (Draft) while Start Practice remains unlocked

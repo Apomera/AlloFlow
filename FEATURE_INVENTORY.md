@@ -12,10 +12,10 @@
 > [architecture.md](architecture.md). The two documents pair deliberately:
 > feature inventory for product/educator review, architecture for engineering review.
 
-> **December 29, 2026 snapshot**
-> This build includes 152 STEM Lab tools, 72 SEL Hub tools, 101 AlloPacks, 419 command-palette entries,
+> **January 1, 2027 snapshot**
+> This build includes 152 STEM Lab tools, 72 SEL Hub tools, 101 AlloPacks, 420 command-palette entries,
 > 34 panels, 26 resource types, 246 `build.js` CDN modules, 63 language packs and 8 Apps Script projects.
-> The registry counted 11,480 unit test files and 2,003 end-to-end specs.
+> The registry counted 11,703 unit test files and 2,009 end-to-end specs.
 > [December Packets additions](#145-december-2026-packets-waves-19) cover guided practice, Story Trail, adult study,
 > blind and low-vision access and district tools. See [§15.4](#154-platform--data-services) for deployment options.
 > Sections dated earlier in the year describe those releases. The [July review](docs/codebase_review_2026-07-03.md)
@@ -29,7 +29,7 @@
 > current. Public privacy wording should say "FERPA-aligned/supports" rather
 > than "guaranteed compliant."
 
-**Generated:** 2026-05-09; narrative updated 2026-12-29 (headline counts in the snapshot callout above; §13.12 is the May running delta table and the dated entries in §3–§13 are point-in-time snapshots)
+This guide was generated on May 9, 2026 and updated on January 1, 2027. The snapshot above gives current headline counts. Section 13.12 tracks the May changes, and the dated entries in §§3–13 describe earlier releases.
 **Codebase scale:** November 27, 2026 recount with cloc 1.98 at commit `c44df57`: ~3.2M lines of hand-written product code (code lines only, without blanks or comments; ~3.7M physical lines) and ~2.1M lines of tests. Left out of the product count: tests, build and developer tools, docs and reports, vendored and minified libraries, language and wording packs, content packs and data files, deploy copies (`desktop/web-app/public/`, `app/`, and `desktop/web-app/src/App.jsx`, which `build.js` generates from `AlloFlowANTI.txt`), and the 166 root `*_module.js` files compiled from a matching `*_source.jsx`. This supersedes the July 3, 2026 review's ~2.70M canonical-ish figure, which used a different method.
 **Monolith size:** 51,917 physical lines / 3,340,761 bytes as of November 27, 2026 (50,394 lines on November 20; down from 55,296 lines on August 13 as extraction continued: cold-path screens/surfaces, guided-mode config, persona workspace and other view modules moved to CDN modules; see `docs/anti_extraction_plan_2026-11-09.md`). Earlier extraction batches moved AppStyles, Live AAC, SharedActivity, and GuidedModeConfig into canonical core CDN modules; `AlloFlowANTI.txt` remains the Gemini Canvas orchestration source.
 **Inventory scope:** 720+ grouped and granular entries in this evolving catalog; do not treat this taxonomy count as a count of distinct shipped tools
@@ -2064,13 +2064,16 @@ Start at [Packets](packets.html) for a goal-based choice or open one of the foll
 |---|---|---|
 | Plan and practice reading | [Guided Reading](packets-pathway.html) and the [3.3 reading kit guide](docs/packets-reading-school-guide.md) | Steps 1–10 introduce foundational skills. Steps 11–16 add a reading studio and Secondary PowerUp across Word Study, Academic Syntax and Comprehension. The teacher guide includes a rehearsal with fictional codes. |
 | Practice math | [Guided Math](packets-math-pathway.html) | Steps 1–10 move between objects, representations and symbols. Steps 11–20 cover secondary math. Students can use worked examples and hints. |
-| Choose an adventure | [Story Trail](packets-story-trail.html) | Keep the Village errands or pick Beach, Ocean, Space, Cave, Dinosaurs, Rainforest, Arctic or Castle. The same lesson and practice route keep the same questions. In each of the eight stories, learners can hear the clues, choose either path and retell it with pictures. **Read together** and creative projects also work without starting a scored lesson. Teachers can print the choice board, stories, cards and projects. The sound bridge plays recorded parts in order and offers **Auto-play word**. Students can replay greetings and tips in the Village. |
-| Begin adult study | [PAE Learning Lab](pae-study.html) and [Typing practice](packets-typing.html) | The Waitlist Bridge starts with language, goal and a short activity. Learners can try a second practice set and bring a personal study receipt to intake. Coordinator tools include a WIOA CSV rollup and a separate Teacher Verification Model (TVM) sign-off. The core `pae_audio/` directory contains 237 offline MP3s. Short typing sets give corrections without a timer. |
+| Choose an adventure | [Story Trail](packets-story-trail.html) | Try a Village errand or choose Beach, Ocean, Space, Cave, Dinosaurs, Rainforest, Arctic or Castle. Changing settings keeps the same questions for the same lesson and route. Each story has two paths, spoken clues and a picture retelling. **Read together** and creative projects work without starting a scored lesson. Teachers can print the choice board, stories, cards and projects. **Download just this trail** makes a smaller file with three stops in one setting. Students can pause while the tab stays open and save results. Use the full file for setting choices, books and listening lessons. |
+| Hear a word in parts | [Story Trail](packets-story-trail.html) and [Phonics & Sounds](packets-make.html) | **Auto-play word** models the word before and after a successful build. The final sound finishes before the word repeats. **Hear my planks** replays a partial answer. **Hear my last try** plays the learner’s previous sequence after a mix-up. Screen reader mode stops automatic speech. In Break it Down, use **Hear all** for the choices and **Play my sounds** for the answer in the boxes. |
+| Begin adult study | [PAE Learning Lab](pae-study.html), [full study library](pae-library.html) and [Typing practice](packets-typing.html) | The Waitlist Bridge offers 16 languages, six goals and a short first activity. Packets carries quiet mode, large text and high contrast into the bridge. **Read step by step** presents one visible item at a time. **Find on page** returns the learner to that item. Learners can bring a personal study receipt to intake. Coordinator tools include a WIOA CSV rollup and a separate Teacher Verification Model (TVM) sign-off. The core `pae_audio/` directory contains 237 offline MP3s. Short typing sets give corrections without a timer. |
 | Read an illustrated article | [AlloPedia K–3](allopedia-k3.html) | Its [audio manifest](allopedia_audio/manifest.json) lists 104 articles with six recordings each. The original 520 MP3s in English, Spanish, French, Portuguese and Arabic are joined by 104 Somali recordings for 624 total. |
 | Collect work and review progress | [Add up results](packets-results.html), [Collect results by QR code](packets-qr.html) and [District Progress Console](packets-district-console.html) | File import offers a keyboard alternative to the camera. Inline status messages keep feedback near the relevant control at high zoom. District progress sync uses a separately configured service in §15.4. |
 | Review access and purchasing scope | [ADA Title II Workbench](ada-title2-workbench.html), [manual test plan](docs/accessibility-manual-test-plan.md) and [Procurement Trust Pack](docs/procurement-trust-pack/03_SCOPED_VPAT_ACR_RFQ_AND_GRANT_BUDGET.md) | Build a review list, test the workflows in scope and obtain separate estimates for assessment and retesting. The documents distinguish automated checks, user testing and an independent report. |
 
 **Reading Comfort** has labels in 23 languages, with right-to-left support for Arabic, Persian, Pashto and Urdu. Slower voice uses 0.85× playback on supported activities. Screen reader mode quiets automatic audio and turns off the optional Guided Page Reader. The reader supports navigation by headings, landmarks, sections, tables and controls, optional local speech, and text sizing through 200%. It starts off and works alongside keyboard navigation even when a matching local voice is unavailable. A home-language selection changes supported labels. Lesson language depends on the material.
+
+On the [Packets home page](packets.html), [Literacy](packets-literacy.html), [Math](packets-math.html), [Phonics & Sounds](packets-make.html) and [Symbol Runner](packets-symbol-runner.html), try the reader from Reading Comfort. On pages with **Display & focus**, hide extra menus or use a one-, three- or five-line reading ruler. Move the ruler with touch, a pointer or Alt + Up or Down. Escape closes the open menu first, then the ruler.
 
 **Math and accessible materials** include native MathML and an optional local Speech Rule Engine (SRE) integration. Supported visual models have a text and table view. Step 3 of the [Comprehension maker](packets-comprehension.html) includes one-click student copies for teachers of students with visual impairments (TVIs). Choose APH Large Print at 20 points in DOCX or linear Braille-Prep in DOCX or plain text. The separate teacher worksheet includes the answer key. A teacher or transcriber still reviews equations, descriptions and reading order before use.
 
@@ -2078,7 +2081,7 @@ Start at [Packets](packets.html) for a goal-based choice or open one of the foll
 
 ## 15. Teacher workflow, learning activities & platform services
 
-> Added November 20, 2026 and updated December 29. Names, IDs and counts come from
+> Added November 20, 2026 and updated January 1, 2027. Names, IDs and counts come from
 > [`docs/FEATURE_REGISTRY_INVENTORY.md`](docs/FEATURE_REGISTRY_INVENTORY.md) and from module headers
 > and host wiring (`AlloFlowANTI.txt`, `allo_commands_source.jsx`). Command ids are command-palette ids
 > (Ctrl/⌘+K; voice and AlloBot chat use the same ids). "Panel" means a registry panel id. Modules load
@@ -2141,7 +2144,7 @@ inputs: the keyboard palette, the AlloBot chat router and the voice loop.
 - **How to open it:** **Ctrl+K / ⌘K**, or the `alloflow:open-command-palette` event, which the
   "command-palette card" in About → Start here uses. Saying a command with voice control
   (`voice_start`) or typing it to AlloBot runs the same command.
-- The [command registry](docs/FEATURE_REGISTRY_INVENTORY.md#command-palette) lists **419 entries** across 34 panels and other actions. A command such as `suggest_lesson_adjustments` operates on the lesson. `suggest_resource_adjustments` operates on a single resource. The registry counts the two complete command IDs.
+- The [command registry](docs/FEATURE_REGISTRY_INVENTORY.md#command-palette) lists **420 entries** across 34 panels and other actions. A command such as `suggest_lesson_adjustments` operates on the lesson. `suggest_resource_adjustments` operates on a single resource. The registry counts the two complete command IDs.
 - **Guardrails:** every run is announced (screen-reader announcement + toast), and destructive
   commands ask for confirmation ("Press Enter again"). Student and parent modes see only the
   commands allowed for their audience, and student AI-off blocks AI commands. Matching is

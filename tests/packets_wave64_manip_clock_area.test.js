@@ -562,7 +562,7 @@ describe('Wave 64 — Maker UI, Print/DOCX/Bundle, Reopen & Static Invariants', 
     }
   });
 
-  it('keeps script count unchanged, zero inline styles, zero raw URLs, US English, and accurate loading MB text on packets-manipulatives.html', () => {
+  it('includes teacher drafts, zero inline styles, zero raw URLs, US English, and accurate loading MB text on packets-manipulatives.html', () => {
     const html = read('packets-manipulatives.html');
     const js = read('packets-manipulatives.js');
     const builderJs = read('packet_manipulative_builder.js');
@@ -580,11 +580,12 @@ describe('Wave 64 — Maker UI, Print/DOCX/Bundle, Reopen & Static Invariants', 
       expect(src).not.toMatch(BRITISH);
     }
 
-    // Script count (10 scripts incl. packets_studio_helpers.js) and loading MB text within 0.15 MB of actual file total
+    // Script count (11 scripts incl. packets_teacher_drafts.js) and loading MB text within 0.15 MB of actual file total
     const doc = new JSDOM(html).window.document;
     const scripts = [...doc.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
     // 2026-12-21: 10 initial scripts (packets_studio_helpers.js added; packets_read_aloud_manipulatives.js loads on demand when building with Read aloud on).
-    expect(scripts).toHaveLength(10);
+    expect(scripts).toHaveLength(11);
+    expect(scripts).toContain('packets_teacher_drafts.js');
     const links = [...doc.querySelectorAll('link[href]')].map((l) => l.getAttribute('href'));
     const allFiles = ['packets-manipulatives.html', ...scripts, ...links];
     const totalBytes = allFiles.reduce((sum, rel) => sum + fs.statSync(path.join(ROOT, rel)).size, 0);

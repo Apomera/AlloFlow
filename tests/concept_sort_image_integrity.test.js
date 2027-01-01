@@ -1,9 +1,36 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { checkPackConceptSortImages } = require('../dev-tools/check_concept_sort_image_integrity.cjs');
+
+it('restores the exact image and description for each replacement card', () => {
+  const read = file => JSON.parse(readFileSync(file, 'utf8'));
+  let checked = 0;
+  for (const slug of readdirSync('allopacks/media')) {
+    const dir = 'allopacks/media/' + slug + '/';
+    if (!existsSync(dir + 'current-sort')) continue;
+    const pack = read('allopacks/current/' + slug + '.allopack.json');
+    const items = pack.history.find(r => r.type === 'concept-sort').data.items;
+    const records = read(dir + 'embedded-assets.json').filter(r => r.kind === 'sort');
+    expect(records, slug).toHaveLength(items.length);
+    const files = [];
+    records.forEach((record, i) => {
+      if (!record.file.startsWith('current-sort/')) return;
+      const item = items[i];
+      expect(record.itemId, record.id).toBe(item.id);
+      expect(record.alt, record.id).toBe(item.imageAlt);
+      expect(record.altHash, record.id).toBe(item.imageAltHash);
+      const bytes = readFileSync(dir + record.file);
+      expect(item.image === 'data:image/webp;base64,' + bytes.toString('base64'), record.id).toBe(true);
+      files.push(record.file.slice('current-sort/'.length));
+      checked++;
+    });
+    expect(files.sort(), slug).toEqual(readdirSync(dir + 'current-sort').filter(f => f.endsWith('.webp')).sort());
+  }
+  expect(checked).toBeGreaterThanOrEqual(63);
+});
 
 describe('check_concept_sort_image_integrity guard', () => {
   it('flags duplicate images stamped across all concept-sort cards', () => {

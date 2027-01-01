@@ -1113,6 +1113,8 @@
     function renderUnitPreview() {
       var box = $('ms-unit-preview');
       if (!box || !builder) return;
+      var oldPreview = box.querySelector('.ms-preview-detail');
+      var expanded = oldPreview && oldPreview.open && oldPreview.getAttribute('data-preview-for') === state.unitId;
       box.textContent = '';
       var unit = builder.unitById(state.unitId) || builder.unitsForStrand(state.strand)[0];
       if (!unit) return;
@@ -1124,48 +1126,95 @@
       var perfEl = $('ms-include-perf-task');
       var perfTaskOn = !!(perfEl && perfEl.checked && typeof builder.performanceTaskForUnit === 'function');
       var perfPreview = perfTaskOn ? builder.performanceTaskForUnit(unit.id, unit.strand) : null;
-      var h3 = el('h3', null, unit.title + (fCode === 'B' ? ' (Form B)' : ''));
-      var meta = el('p', 'hint', 'Form ' + fCode + ' \u00b7 Zone ' + unit.zone + ' (' + unit.zoneKey + ') \u00b7 ' + (unit.standards || '') + ' \u00b7 ' + (previewItems.length + (perfPreview ? 1 : 0)) + ' interactive items' + (perfPreview ? ' (incl. 3-Part Performance Task)' : '') + ' + scratchpad, parallel worked example & 3-stage rescue');
+      var check = selectedMode() === 'probe';
+      var modeNote = $('ms-mode-note');
+      if (modeNote) modeNote.textContent = check ? 'One answer per question. No hints or retries.' : 'Students can use hints, examples and retries.';
+      var formNote = $('ms-form-note');
+      if (formNote) formNote.textContent = fCode === 'B' ? 'New numbers for a second attempt.' : 'Start here for the first assignment.';
+      var h3 = el('h3', null, unit.title);
+      h3.id = 'ms-selection-title';
+      h3.tabIndex = -1;
+      var meta = el('p', 'ms-selection-meta', (check ? 'One-try check' : 'Practice') + ' · Form ' + fCode + ' · ' +
+        previewItems.length + (previewItems.length === 1 ? ' question' : ' questions') + (perfPreview ? ' + one three-part task' : ''));
       box.appendChild(h3);
       box.appendChild(meta);
+      if (previewItems.length) {
+        var first = el('p', 'ms-first-question');
+        first.appendChild(el('strong', '', 'First question'));
+        appendMath(first, previewItems[0].prompt || '');
+        box.appendChild(first);
+      }
+      var detail = el('details', 'ms-preview-detail');
+      detail.setAttribute('data-preview-for', unit.id);
+      if (expanded) detail.open = true;
+      detail.appendChild(el('summary', '', 'All questions and teacher notes'));
+      detail.appendChild(el('p', 'hint', 'Zone ' + unit.zone + ' (' + unit.zoneKey + ')' + (unit.standards ? ' · ' + unit.standards : '')));
+      var prompts = el('ol', 'ms-preview-items');
+      previewItems.forEach(function (it) {
+        var li = el('li');
+        appendMath(li, it.prompt || '');
+        prompts.appendChild(li);
+      });
+      if (perfPreview) {
+        var task = el('li', '', perfPreview.title);
+        var parts = el('ol', 'ms-preview-items');
+        (perfPreview.parts || []).forEach(function (part) {
+          var li = el('li');
+          appendMath(li, part.prompt || '');
+          parts.appendChild(li);
+        });
+        task.appendChild(parts);
+        prompts.appendChild(task);
+      }
+      detail.appendChild(prompts);
+      box.appendChild(detail);
 
       if (unit.workedModel) {
         var wmTitle = el('p', null);
-        wmTitle.appendChild(el('strong', null, unit.workedModel.heading + ': '));
+        wmTitle.appendChild(el('strong', null, 'Teacher example · '));
         appendMath(wmTitle, unit.workedModel.problem || '');
-        box.appendChild(wmTitle);
+        detail.appendChild(wmTitle);
         var ol = el('ol', 'ms-preview-steps');
         (unit.workedModel.steps || []).forEach(function (st) {
           var li = el('li');
           appendMath(li, st);
           ol.appendChild(li);
         });
-        box.appendChild(ol);
-      }
-
-      if (Array.isArray(previewItems) && previewItems.length) {
-        var itemHdr = el('p', null);
-        itemHdr.appendChild(el('strong', null, 'Sample prompts in Form ' + fCode + ':'));
-        box.appendChild(itemHdr);
-        var ul = el('ul', 'ms-preview-items');
-        previewItems.forEach(function (it) {
-          var li = el('li');
-          appendMath(li, it.prompt || '');
-          ul.appendChild(li);
-        });
-        box.appendChild(ul);
+        detail.appendChild(ol);
       }
     }
 
-    function renderUnitGrid() {
+    function matchingTerms(value) {
+      return String(value || '').toLowerCase().replace(/%/g, ' percent ').replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+    }
+
+    function renderUnitGrid(browsing) {
       if (!builder) return;
       unitGrid.textContent = '';
-      var units = builder.unitsForStrand(state.strand).filter(function (u) {
+      var search = $('ms-unit-search');
+      var terms = matchingTerms(search && search.value);
+      var searching = terms.length > 0;
+      var filters = $('ms-unit-filters');
+      if (filters) filters.hidden = searching;
+      var panel = $('ms-unit-panel');
+      if (panel) {
+        panel.setAttribute('role', searching ? 'region' : 'tabpanel');
+        panel.setAttribute('aria-labelledby', searching ? 'ms-unit-search' : 'ms-tab-' + state.strand);
+      }
+      unitGrid.setAttribute('aria-label', searching ? 'Matching units' : 'Units in selected strand');
+      var units = searching ? builder.unitsForStrand('').filter(function (u) {
+        var words = matchingTerms([u.title, u.focus, u.strand, u.standards, u.zoneKey].join(' ')).join(' ');
+        return terms.every(function (term) { return words.indexOf(term) >= 0; });
+      }) : builder.unitsForStrand(state.strand).filter(function (u) {
         return state.zone === 'all' || u.zoneKey === state.zone;
       });
-      if (!units.length) units = builder.unitsForStrand(state.strand);
+      if (!searching && !units.length) units = builder.unitsForStrand(state.strand);
+      var count = $('ms-unit-count');
+      if (count) count.textContent = units.length ?
+        units.length + (units.length === 1 ? ' unit' : ' units') + (searching ? ' across all strands. Clear the search to browse.' : '. Choose a unit to preview it.') :
+        'No matching units. Try a shorter term or clear the search. Your packet is unchanged.';
       var foundCurrent = units.some(function (u) { return u.id === state.unitId; });
-      if (!foundCurrent && units[0]) state.unitId = units[0].id;
+      if (!browsing && !searching && !foundCurrent && units[0]) state.unitId = units[0].id;
 
       units.forEach(function (u) {
         var selected = u.id === state.unitId;
@@ -1179,19 +1228,24 @@
         btn.appendChild(el('span', 'ms-unit-focus', u.focus));
         btn.addEventListener('click', function () {
           state.unitId = u.id;
-          var cards = unitGrid.querySelectorAll('.ms-unit-card');
-          for (var i = 0; i < cards.length; i++) {
-            cards[i].setAttribute('aria-pressed', cards[i].getAttribute('data-unit-id') === u.id ? 'true' : 'false');
+          if (search) search.value = '';
+          if (searching && state.zone !== 'all' && state.zone !== u.zoneKey) {
+            state.strand = u.strand;
+            setActiveZone('all', true);
           }
-          renderUnitPreview();
+          setActiveStrand(u.strand, false);
+          var picker = $('ms-unit-picker');
+          if (picker) picker.open = false;
+          var title = $('ms-selection-title');
+          if (title) title.focus();
           announce('Selected ' + u.title + '.');
         });
         unitGrid.appendChild(btn);
       });
-      renderUnitPreview();
+      if (!browsing && !searching) renderUnitPreview();
     }
 
-    function setActiveStrand(strandKey, focusTab) {
+    function setActiveStrand(strandKey, focusTab, browsing) {
       if (!builder || !builder.STRANDS[strandKey]) return;
       state.strand = strandKey;
       var tabs = doc.querySelectorAll('.ms-tab');
@@ -1205,26 +1259,26 @@
         if (on && focusTab && typeof t.focus === 'function') t.focus();
       }
       var units = builder.unitsForStrand(strandKey);
-      if (!units.some(function (u) { return u.id === state.unitId; }) && units[0]) {
+      if (!browsing && !units.some(function (u) { return u.id === state.unitId; }) && units[0]) {
         state.unitId = units[0].id;
       }
-      renderUnitGrid();
+      renderUnitGrid(browsing);
     }
 
-    function setActiveZone(zoneKey) {
+    function setActiveZone(zoneKey, browsing) {
       state.zone = zoneKey || 'all';
       var btns = doc.querySelectorAll('.ms-zone-btn');
       for (var i = 0; i < btns.length; i++) {
         btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-zone') === state.zone ? 'true' : 'false');
       }
-      renderUnitGrid();
+      renderUnitGrid(browsing);
     }
 
     // Wire strand tabs + keyboard navigation
     var tabEls = Array.prototype.slice.call(doc.querySelectorAll('.ms-tab'));
     tabEls.forEach(function (tab, idx) {
       tab.addEventListener('click', function () {
-        setActiveStrand(tab.getAttribute('data-strand'), false);
+        setActiveStrand(tab.getAttribute('data-strand'), false, true);
       });
       tab.addEventListener('keydown', function (ev) {
         var nextIdx = -1;
@@ -1234,7 +1288,7 @@
         else if (ev.key === 'End') nextIdx = tabEls.length - 1;
         if (nextIdx >= 0) {
           ev.preventDefault();
-          setActiveStrand(tabEls[nextIdx].getAttribute('data-strand'), true);
+          setActiveStrand(tabEls[nextIdx].getAttribute('data-strand'), true, true);
         }
       });
     });
@@ -1242,12 +1296,18 @@
     // Wire zone buttons
     Array.prototype.slice.call(doc.querySelectorAll('.ms-zone-btn')).forEach(function (btn) {
       btn.addEventListener('click', function () {
-        setActiveZone(btn.getAttribute('data-zone'));
+        setActiveZone(btn.getAttribute('data-zone'), true);
       });
     });
 
+    var unitSearch = $('ms-unit-search');
+    if (unitSearch) unitSearch.addEventListener('input', function () { renderUnitGrid(true); });
     var modeEl = $('ms-mode');
-    if (modeEl) modeEl.addEventListener('change', renderGlossaryPreview);
+    if (modeEl) modeEl.addEventListener('change', function () {
+      renderGlossaryPreview();
+      renderUnitPreview();
+      announce($('ms-mode-note') ? $('ms-mode-note').textContent : selectedMode());
+    });
     var formEl = $('ms-form');
     if (formEl) {
       formEl.addEventListener('change', function () {
@@ -1669,7 +1729,10 @@
 
     // Apply deep-link hash params (#strand=..., #unit=..., #zone=..., #track=..., #learners=..., #problems=..., #from=...)
     function applyHashRoute() {
-      var params = parseHashParams(win.location && win.location.hash);
+      var route = String(win.location && win.location.hash || '');
+      var params = parseHashParams(route);
+      var intent = /(?:^#|&)(check|practice)-mode(?:&|$)/.exec(route);
+      var requested = intent ? intent[1] : params.mode;
       var mappedStrand = normalizeStrandAlias(params.strand);
       if (params.unit && builder && builder.unitById(params.unit)) {
         var u = builder.unitById(params.unit);
@@ -1688,6 +1751,11 @@
           $('ms-form').value = fNorm;
           renderUnitPreview();
         }
+      }
+      if (modeEl && (requested === 'check' || requested === 'probe' || requested === 'practice')) {
+        modeEl.value = requested === 'practice' ? 'practice' : 'probe';
+        renderGlossaryPreview();
+        renderUnitPreview();
       }
       var shouldScrubHash = false;
       if (params.problems && $('ms-custom-text')) {
@@ -1743,7 +1811,8 @@
       if (shouldScrubHash) {
         try {
           if (win.history && typeof win.history.replaceState === 'function') {
-            win.history.replaceState(null, '', win.location.pathname + (win.location.search || '') + '#strand=' + state.strand);
+            win.history.replaceState(null, '', win.location.pathname + (win.location.search || '') + '#strand=' + state.strand +
+              (selectedMode() === 'probe' ? '&mode=check' : ''));
           }
         } catch (_) {}
       }

@@ -164,7 +164,7 @@
       if (obj.mode === 'probe' || obj.mode === 'practice') state.mode = obj.mode;
       if (typeof obj.form === 'string' && obj.form.trim()) state.form = obj.form.slice(0, 40);
       if (Array.isArray(obj.formats) && obj.formats.length) state.formats = obj.formats.slice();
-      if (Number(obj.itemCount) >= 3) state.itemCount = Math.min(15, Math.floor(Number(obj.itemCount)));
+      if (Number(obj.itemCount) >= 1) state.itemCount = Math.min(15, Math.floor(Number(obj.itemCount)));
       if (typeof obj.readAloud === 'boolean') state.readAloud = obj.readAloud;
       if (Array.isArray(obj.homeLanguages)) state.homeLanguages = obj.homeLanguages.slice(0, 8);
       if (typeof obj.stationMode === 'boolean') state.stationMode = obj.stationMode;
@@ -209,9 +209,8 @@
         box.setAttribute('aria-live', 'polite');
         box.setAttribute('data-handoff-note', '1');
         box.setAttribute('data-handoff-banner', '');
-        var firstBlock = step1.querySelector('.block');
-        if (firstBlock) step1.insertBefore(box, firstBlock);
-        else step1.appendChild(box);
+        var heading = $('step-1-title');
+        step1.insertBefore(box, heading && heading.parentNode === step1 ? heading.nextSibling : step1.firstChild);
       }
       box.textContent = '';
       if (text) box.appendChild(el('p', '', text));
@@ -439,6 +438,17 @@
       });
       host.appendChild(card);
     });
+    if (window.AlloPacketPicker) {
+      var selected = bank.getUnit(state.unitId);
+      var custom = usingCustom();
+      var total = custom ? bank.parseCustomLines(state.customText).length : (selected && selected.items.length || 0);
+      window.AlloPacketPicker(host, {
+        singular: 'unit', plural: 'units', example: 'Try verbs or clauses',
+        title: custom ? 'Your own grammar items' : selected && selected.title,
+        note: total + (total === 1 ? ' item available' : ' items available') + ' · Choose formats next',
+        next: 'Review formats and supports', editor: 'custom-gram-fold'
+      });
+    }
   }
 
   function appendCustomGramLine(line) {
@@ -478,19 +488,57 @@
 
   function syncCustomStatus() {
     var parsed = state.customText.trim() && bank ? bank.parseCustomLines(state.customText) : [];
-    setText('custom-now', parsed.length ? (parsed.length + ' custom items') : 'Using curated unit');
-    setText('custom-status', parsed.length ? (parsed.length + ' valid custom revision items ready.') : (state.customText.trim() ? 'Use pipe-separated format: Prompt | Draft | Correct | Wrong 1 | Wrong 2 | Rule tip' : ''));
+    setText('custom-now', parsed.length ? (parsed.length + ' custom questions') : (state.customText.trim() ? 'Incomplete question' : 'Using curated unit'));
+    if (parsed.length || !state.customText.trim()) setText('step-1-problem', '');
+    var skipped = state.customText.split(/\r?\n/).filter(function (line) { return line.trim(); }).length - parsed.length;
+    setText('custom-status', parsed.length ? (parsed.length + (parsed.length === 1 ? ' custom question ready.' : ' custom questions ready.') + (skipped > 0 ? ' Lines skipped: ' + skipped + '. Check the format or the 16-line limit.' : '')) : (state.customText.trim() ? 'Use Prompt | Draft | Correct | Wrong 1 | Wrong 2 | Wrong 3 | Rule tip' : ''));
+  }
+
+  function selectionPlan() {
+    return builder.questionPlan({
+      bank: bank, unitId: state.unitId, customText: state.customText.trim(),
+      itemCount: state.itemCount, mode: state.mode, formats: state.formats
+    });
+  }
+
+  function questionSummary(count, example) {
+    var label = state.mode === 'probe' ? 'Check' : 'Practice';
+    return label + ' \u00b7 ' + count + (count === 1 ? ' question' : ' questions') + (example ? ' + 1 unscored example' : '');
   }
 
   function renderItemPreview() {
     var host = $('item-preview');
-    if (!host || !bank) return;
+    if (!host || !bank || !builder || !builder.questionPlan) return;
     host.textContent = '';
-    var items = usingCustom()
-      ? bank.parseCustomLines(state.customText)
-      : ((bank.getUnit(state.unitId) && bank.getUnit(state.unitId).items) || []).filter(function (it) {
-        return state.formats.indexOf(it.type) >= 0;
-      }).slice(0, state.itemCount);
+    if (state.customText.trim() && !usingCustom()) {
+      setText('gram-question-count', 'Finish a custom question in Step 1 or clear the custom text.');
+      return;
+    }
+    var plan = selectionPlan();
+    var items = plan.items;
+    show('gram-format-list', !plan.custom);
+    show('gram-custom-format', plan.custom);
+    FORMAT_BOX_IDS.forEach(function (id) {
+      var box = $(id);
+      if (!box) return;
+      var label = box.closest('.activity-check');
+      var count = plan.available[box.value] || 0;
+      box.disabled = !count || plan.custom;
+      if (!label) return;
+      label.hidden = !count;
+      var title = label.querySelector('.activity-check-title');
+      if (title) {
+        if (!title.hasAttribute('data-format-title')) title.setAttribute('data-format-title', title.textContent);
+        title.textContent = title.getAttribute('data-format-title') + ' (' + count + ')';
+      }
+    });
+    var summary = items.length ? questionSummary(items.length, plan.example) : 'Select at least one format to include questions.';
+    if (items.length && items.length < plan.requested && items.length < plan.unit.items.length) {
+      summary += '. Choose another format to include more questions.';
+    }
+    setText('gram-question-count', summary);
+    if (items.length) setText('step-2-problem', '');
+    if ($('next-2')) $('next-2').disabled = !items.length;
     var typeLabels = {
       gram_spot: 'Spot & Fix',
       gram_clause_build: 'Clause Builder',
@@ -513,7 +561,11 @@
           ? (Array.isArray(it.sentences) && it.sentences.length ? it.sentences.join(' ') : (it.segments || []).join(' '))
           : it.type === 'gram_clause_tag'
             ? (it.chunks || []).map(function (c) { return c.text; }).join(' ')
-            : (it.prompt || it.original || '');
+            : it.type === 'gram_clause_build'
+              ? [it.sentenceBefore, '______', it.sentenceAfter].join(' ').replace(/\s+/g, ' ').trim()
+              : it.type === 'gram_sort'
+                ? (it.cards || []).map(function (c) { return c.text; }).join(' ')
+                : (it.original || it.prompt || '');
       li.appendChild(el('p', 'item-preview-text', txt));
       li.appendChild(el('p', 'item-preview-rule', (it.ruleTitle ? it.ruleTitle + ': ' : '') + (it.ruleBody || '')));
       host.appendChild(li);
@@ -684,16 +736,18 @@
       built = { html: res.html, fileName: res.fileName, itemCount: res.itemCount };
       if ($('batch-make')) $('batch-make').disabled = false;
       if (res.lesson.audio && Object.keys(res.lesson.audio).length) {
-        setText('gram-audio-status', 'This unit includes ' + Object.keys(res.lesson.audio).length + ' recordings. They play offline.');
+        var clipCount = Object.keys(res.lesson.audio).length;
+        setText('gram-audio-status', clipCount + (clipCount === 1 ? ' recording plays offline.' : ' recordings play offline.') + ' Other sentences use the device voice when available.');
         show('gram-audio-status', true);
       }
       if ($('f-title') && !$('f-title').value.trim()) $('f-title').value = res.lesson.title;
       var bytes = new Blob([res.html], { type: 'text/html' }).size;
-      setText('summary-facts', res.itemCount + ' items \u00b7 ' + (state.mode === 'probe' ? 'Check mode' : 'Practice mode (Rule Cards on)') + ' \u00b7 ' + fileSize(bytes));
+      var summary = questionSummary(res.itemCount, res.lesson.meta && res.lesson.meta.includeModel);
+      setText('summary-facts', summary + ' \u00b7 ' + fileSize(bytes));
       show('summary', true);
       show('save', true);
       show('try', true);
-      announce('Built ' + res.fileName + ' (' + res.itemCount + ' items, ' + fileSize(bytes) + ').');
+      announce('Built ' + res.fileName + '. ' + summary + '. ' + fileSize(bytes) + '.');
       var actionsRow = doc.querySelector('.actions-file');
       if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
         window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
@@ -743,6 +797,24 @@
   }
 
   function goStep(n) {
+    if (n > 1 && state.customText.trim() && !usingCustom()) {
+      if (step !== 1) goStep(1);
+      if ($('custom-gram-fold')) $('custom-gram-fold').open = true;
+      setText('step-1-problem', 'Finish a custom question or clear the text to use a grammar unit.');
+      if ($('f-custom-gram')) $('f-custom-gram').focus();
+      return;
+    }
+    if (n === 3 && (!builder || !builder.questionPlan || !selectionPlan().items.length)) {
+      if (step !== 2) goStep(2);
+      var problem = $('step-2-problem');
+      setText('step-2-problem', builder && builder.questionPlan
+        ? 'Select at least one format with questions in this unit.'
+        : 'Reload this page to finish loading the grammar maker.');
+      if (problem) { problem.tabIndex = -1; problem.focus(); }
+      return;
+    }
+    setText('step-1-problem', '');
+    setText('step-2-problem', '');
     step = n;
     [1, 2, 3].forEach(function (i) {
       show('step-' + i, i === n);
@@ -769,7 +841,18 @@
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="mode"]'), function (r) { r.checked = r.value === state.mode; });
     show('check-extra', state.mode === 'probe');
     if ($('f-form')) $('f-form').value = state.form;
-    if ($('f-item-count')) $('f-item-count').value = String(state.itemCount);
+    var countSelect = $('f-item-count');
+    if (countSelect) {
+      var oldOption = countSelect.querySelector('[data-reopened]');
+      if (oldOption) oldOption.remove();
+      if (![8, 12, 15].includes(state.itemCount)) {
+        var savedLimit = el('option', '', 'Up to ' + state.itemCount + (state.itemCount === 1 ? ' question' : ' questions'));
+        savedLimit.value = String(state.itemCount);
+        savedLimit.setAttribute('data-reopened', '');
+        countSelect.appendChild(savedLimit);
+      }
+      countSelect.value = String(state.itemCount);
+    }
     if ($('f-read-aloud')) $('f-read-aloud').checked = state.readAloud;
     if ($('f-station-mode')) $('f-station-mode').checked = state.stationMode;
     if ($('f-qr-key')) $('f-qr-key').value = state.qrPublicKey;
@@ -953,8 +1036,6 @@
     Array.prototype.forEach.call(stepTabs, function (tab, idx) {
       tab.addEventListener('click', function () {
         var target = Number(tab.getAttribute('data-go')) || 1;
-        if (target === 3 && !state.formats.length && !usingCustom()) { setText('step-2-problem', 'Select at least one interactive format.'); return; }
-        setText('step-2-problem', '');
         goStep(target);
       });
       tab.addEventListener('keydown', function (ev) {
@@ -996,8 +1077,6 @@
     if ($('next-1')) $('next-1').addEventListener('click', function () { goStep(2); });
     if ($('back-2')) $('back-2').addEventListener('click', function () { goStep(1); });
     if ($('next-2')) $('next-2').addEventListener('click', function () {
-      if (!state.formats.length && !usingCustom()) { setText('step-2-problem', 'Select at least one interactive format.'); return; }
-      setText('step-2-problem', '');
       goStep(3);
     });
     if ($('back-3')) $('back-3').addEventListener('click', function () { goStep(2); });
@@ -1211,9 +1290,7 @@
       var ho = window.AlloPacketHandoff;
       if (!ho || typeof ho.buildCompileDiScriptHtml !== 'function') return;
       var curU = bank.getUnit(state.unitId);
-      var rawItems = curU && Array.isArray(curU.items)
-        ? curU.items.slice(0, state.itemCount || 12).map(function (it) { return { prompt: String(it.prompt || it.sentence || it.draft || ''), answer: String(it.answer || it.correct || '') }; })
-        : [{ prompt: 'Model the target grammar rule with Before/After ear-test comparison.' }];
+      var rawItems = builder.buildDocxModel(currentBuildOptions('')).sections[0].items;
       var htmlDoc = ho.buildCompileDiScriptHtml({
         title: (state.title || (curU && curU.title) || 'Grades 6\u201312 Grammar & Sentences').trim(),
         kind: 'Grades 6\u201312 Grammar & Sentences (' + (state.mode === 'probe' ? 'Check' : 'Practice') + ')',

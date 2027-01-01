@@ -1827,7 +1827,7 @@ function AnalysisView(props) {
   }, analysisLabel('analysis.detailed_level', 'Detailed level check'), ' ', allOnTarget && /*#__PURE__*/React.createElement("span", {
     className: "ms-2 inline-block rounded-full bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-900",
     "data-rubric-match": true
-  }, analysisLabel('analysis.rubric_all_match', 'All three on target'))), /*#__PURE__*/React.createElement("div", {
+  }, analysisLabel('analysis.rubric_all_match', '3 of 3 rubric areas on target'))), /*#__PURE__*/React.createElement("div", {
     className: "pb-3"
   }, levelGroups.length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-source-level-rubric": true

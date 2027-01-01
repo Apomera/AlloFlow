@@ -1,0 +1,779 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Ebru Marbling, Vowel Harmony & Silk Road Bridges — Turkish Arts, Science & Language",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 4–7 Turkish cultural, scientific & linguistic UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "4th–7th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Geography (Anatolia & Silk Road Crossroads); ACTFL World-Readiness Standards (Turkish vowel harmony & phonetic alphabet); NGSS Properties of Matter & Surface Tension (Ebru water marbling); UDL Guidelines 3.0",
+    "createdAt": "2027-01-01T01:32:08.004Z",
+    "updatedAt": "2027-01-01T01:32:08.004Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by a Turkish/Anatolian cultural broker or a native Turkish translator. Before classroom or community distribution, confirm dotted İ / dotless ı orthography, natural Grade 4–7 Turkish definitions, and Ebru marbling accuracy.",
+      "requiredReviewers": [
+        "Turkish / Anatolian Cultural Broker & Arts Educator",
+        "Native Turkish Translator & Linguistics Reviewer"
+      ],
+      "verificationChecklist": [
+        "Confirm accurate Turkish orthography including dotted İ/i vs. dotless I/ı, ğ, ş, ç, ö, ü across every glossary term and definition.",
+        "Confirm clear, accurate explanation of Turkish front/back vowel harmony and agglutinative suffixes.",
+        "Verify respectful, accurate description of UNESCO-recognized Ebru water marbling and Karagöz shadow theater.",
+        "Review upcoming Ebru Water-Marbling & Iznik Tile artwork brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Connects NGSS liquid surface-tension physics (UNESCO-recognized Ebru marbling painted directly on thickened water!) with one of linguistics’ coolest pattern systems: Turkish Vowel Harmony and phonetic dotted/dotless i!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Turkish & Anatolian Silk Road Arts, Science & Linguistic Traditions",
+    "languages": [
+      "English",
+      "Turkish"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Traditional Turkish Ebru Water-Marbling Swirls & Iznik Cobalt-Coral Ceramic Tilework (swirling turquoise, tulip coral, cobalt indigo, saffron ochre, cream paper, zero Turkish or English text)",
+    "publicSchoolGuidance": "100% objective cultural, scientific, and linguistic study aligned with NCSS C3 World History and NGSS Properties of Matter (surface tension & pigments in Ebru marbling)."
+  },
+  "sourceTopic": "Ebru Marbling, Vowel Harmony & Silk Road Bridges: Turkish Arts, Science & Language",
+  "history": [
+    {
+      "id": "tr-directions",
+      "type": "directions",
+      "title": "Explore Ebru Water Physics, Turkish Vowel Harmony & Hospitality",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nCan you paint a floating tulip directly on top of water — and lift the entire swirling artwork onto a single sheet of paper? Across **Türkiye (Anatolia)**, a historic Silk Road bridge linking Asia and Europe, artisans perfected **Ebru** water marbling while speakers developed one of the world’s most musical, rule-guided languages: **Turkish**!\n\n1. Read or listen to **Floating Tulips, Musical Vowel Harmony & Warm Tea**.\n2. Explore **Turkish & Silk Road Word Bank** — spot special Turkish letters like **dotless `ı`**, **`ş`** (*sh*), **`ç`** (*ch*), and soft **`ğ`**, and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword in Turkish**!\n3. Keep **Two Turkish Superpowers: Vowel Harmony & Ebru Surface Tension** open as a quick decoder.\n4. Sort the science, art, and language clues in **Sort Ebru Physics, Vowel Harmony & Hospitality** and click **Why?**.\n5. Practice **Turkish Linguistics & Science Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Vowel-Harmony & Ebru Science Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by a Turkish cultural broker and native Turkish translator before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "tr-goal-match",
+            "label": "Win Matching in Turkish or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "tr-glossary"
+          },
+          {
+            "id": "tr-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "tr-glossary"
+          },
+          {
+            "id": "tr-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "tr-goal-harmony",
+            "label": "I explained how Turkish vowel harmony matches suffixes and how surface tension lets Ebru paint float",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "tr-reading"
+          },
+          {
+            "resourceRef": "tr-glossary"
+          },
+          {
+            "resourceRef": "tr-anchor"
+          },
+          {
+            "resourceRef": "tr-sort"
+          },
+          {
+            "resourceRef": "tr-frames"
+          },
+          {
+            "resourceRef": "tr-memory"
+          },
+          {
+            "resourceRef": "tr-quiz"
+          },
+          {
+            "resourceRef": "tr-faq"
+          },
+          {
+            "resourceRef": "tr-challenge"
+          },
+          {
+            "resourceRef": "tr-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • Turkish vowel harmony, Ebru physics & Silk Road hospitality"
+    },
+    {
+      "id": "tr-reading",
+      "type": "simplified",
+      "title": "Floating Tulips, Musical Vowel Harmony & Warm Tea",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": "## Floating Tulips, Musical Vowel Harmony & Warm Tea\n\nWhere Istanbul’s Bosphorus Strait bridges two continents, **Türkiye** sits at one of history’s liveliest cultural crossroads. Exploring Turkish art and language unlocks both a dazzling **science experiment** and a **musical grammar pattern**!\n\n### Ebru: Painting on Water With Surface-Tension Physics\n**Ebru** (UNESCO Intangible Cultural Heritage) — literally \"cloud art\" — turns liquid physics into luminous swirling designs! First, an artist thickens a shallow tray of water with natural *kitre* (plant gum) so mineral pigments float on the surface instead of sinking. Adding tiny drops of natural surfactant adjusts **surface tension**, letting rings of turquoise, coral, and gold expand gracefully without mixing into mud. Using horsehair brushes and fine combs, the artist draws delicate tulips and waves on water — then lays paper gently atop the tray to lift the entire one-of-a-kind print!\n\n### Turkish Vowel Harmony & Dotless `ı`\n**Turkish** is almost **100% phonetic** — every letter has one steady sound (`ş` = *sh*, `ç` = *ch*, `c` = *j*, `ö`/`ü` rounded front vowels, and **dotless `ı`** pronounced like a soft *\"uh\"* as in **Barış** = peace and **Işık** = light!). Even cooler is **Vowel Harmony**: Turkish divides its 8 vowels into **back vowels** (`a, ı, o, u`) and **front vowels** (`e, i, ö, ü`). When you add a plural ending (`-lar` or `-ler`), the ending automatically harmonizes with the word’s last vowel so every word flows smoothly off the tongue — *arkadaş* → **arkadaşlar** (friends), while *misafir* → **misafirler** (guests)!\n\n### Karagöz Theater & Neighborly Hospitality\nFrom humorous backlit **Karagöz** shadow-puppet plays to pouring ruby-red tea in tulip-shaped glasses for a **Misafir** (honored guest) or **Komşu** (neighbor), Turkish proverbs remind us: *\"Komşu komşunun külüne muhtaçtır\"* — even a neighbor needs a neighbor’s tiny spark of kindness!",
+      "meta": "Grades 4–7 • Ebru surface tension, Turkish vowel harmony & hospitality"
+    },
+    {
+      "id": "tr-glossary",
+      "type": "glossary",
+      "title": "Turkish & Silk Road Word Bank",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": [
+        {
+          "term": "Merhaba (Warm Hello)",
+          "def": "A joyful everyday Turkish greeting welcoming friends, classmates, and guests with spacious warmth.",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "mehr-hah-BAH",
+          "syllables": [
+            "mehr",
+            "hah",
+            "bah"
+          ],
+          "stressedSyllable": 2,
+          "example": "Walking into a Turkish shop or classroom is greeted with a cheerful \"Merhaba!\"",
+          "translations": {
+            "Turkish": {
+              "term": "Merhaba",
+              "definition": "Karşılaşırken söylenen sıcak, dostça ve saygılı selamlama sözü.",
+              "transliteration": "mehr-hah-BAH"
+            }
+          },
+          "etymology": "Shares Silk Road roots with Arabic Marhaban (\"welcome / make room\")!"
+        },
+        {
+          "term": "Ebru (Water Marbling Art)",
+          "def": "UNESCO-recognized Turkish art of floating mineral pigments on thickened water using surface-tension control, combing swirling patterns, and lifting prints onto paper.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "eh-BROO",
+          "syllables": [
+            "eh",
+            "broo"
+          ],
+          "stressedSyllable": 1,
+          "example": "In Ebru marbling, plant gum thickens the water bath so mineral colors float cleanly on the surface.",
+          "translations": {
+            "Turkish": {
+              "term": "Ebru",
+              "definition": "Yoğunlaştırılmış su yüzeyine boyaların serpilip şekillendirilerek kâğıda aktarıldığı geleneksel sanat.",
+              "transliteration": "eh-BROO"
+            }
+          },
+          "etymology": "Connected to Persian abr (\"cloud\") and Chagatai Turkic ebre (\"veined/watered pattern\") — a true Silk Road art!"
+        },
+        {
+          "term": "Barış (Peace)",
+          "def": "Peace, reconciliation, and harmonious living — showcasing Turkish dotless ı and tailed ş (\"sh\")!",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "bah-RISH",
+          "syllables": [
+            "bah",
+            "rish"
+          ],
+          "stressedSyllable": 1,
+          "example": "Notice the dotless ı and tailed ş in Barış — two signature letters of the phonetic Turkish alphabet!",
+          "translations": {
+            "Turkish": {
+              "term": "Barış",
+              "definition": "İnsanlar ve toplumlar arasında uyum, güven ve huzur içinde yaşama durumu.",
+              "transliteration": "bah-RISH"
+            }
+          },
+          "etymology": "Built from Turkic bar- (reconcile/come together) — and uses only back vowels (a, ı) in clean vowel harmony!"
+        },
+        {
+          "term": "Misafir (Honored Guest)",
+          "def": "A guest or visitor welcomed generously with steeped tea, warm meals, and heartfelt Turkish hospitality (misafirperverlik).",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "mee-sah-FEER",
+          "syllables": [
+            "mee",
+            "sah",
+            "feer"
+          ],
+          "stressedSyllable": 2,
+          "example": "Because misafir ends with the front vowel i, vowel harmony makes its plural misafirler!",
+          "translations": {
+            "Turkish": {
+              "term": "Misafir",
+              "definition": "Bir eve veya topluluğa konuk olarak gelen ve özenle ağırlanan kişi.",
+              "transliteration": "mee-sah-FEER"
+            }
+          },
+          "etymology": "Shared along Silk Road routes from Arabic musāfir (\"traveler\") — every traveler is treated as an honored guest!"
+        },
+        {
+          "term": "Teşekkür (Gratitude)",
+          "def": "Sincere thankfulness (\"Teşekkür ederim!\" = Thank you!) — demonstrating front-vowel harmony across all three syllables (e-e-ü)!",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "teh-shek-KOOR",
+          "syllables": [
+            "teh",
+            "shek",
+            "koor"
+          ],
+          "stressedSyllable": 2,
+          "example": "Listen to how every vowel in Teşekkür (e, e, ü) stays smoothly in the front of the mouth!",
+          "translations": {
+            "Turkish": {
+              "term": "Teşekkür",
+              "definition": "Yapılan bir iyilik veya yardım karşısında duyulan minnettarlık ifadesi.",
+              "transliteration": "teh-shek-KOOR"
+            }
+          },
+          "etymology": "Echoes Arabic shukr (thankfulness) adapted cleanly into Turkish front-vowel harmony!"
+        },
+        {
+          "term": "Komşu (Neighbor)",
+          "def": "A neighbor — honored in Turkish proverbs celebrating mutual everyday support and shared kindness.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "kohm-SHOO",
+          "syllables": [
+            "kohm",
+            "shoo"
+          ],
+          "stressedSyllable": 1,
+          "example": "Turkish proverbs advise: \"Do not buy a house, buy a good komşu (neighbor)!\"",
+          "translations": {
+            "Turkish": {
+              "term": "Komşu",
+              "definition": "Yakın çevrede oturan, günlük yaşamda yardımlaşma ve dayanışma kurulan kişi.",
+              "transliteration": "kohm-SHOO"
+            }
+          },
+          "etymology": "Uses back vowels (o, u) — so its plural harmonizes naturally to komşular!"
+        },
+        {
+          "term": "Işık (Light)",
+          "def": "Light, brightness, and illumination — starring two dotless Turkish ı vowels (capital I and lowercase ı)!",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "uh-SHUK",
+          "syllables": [
+            "uh",
+            "shuk"
+          ],
+          "stressedSyllable": 1,
+          "example": "In Turkish, dotless I/ı is a totally separate letter from dotted İ/i — look right at Işık!",
+          "translations": {
+            "Turkish": {
+              "term": "Işık",
+              "definition": "Çevreyi aydınlatan, görmeyi sağlayan parlaklık ve enerji.",
+              "transliteration": "uh-SHUK"
+            }
+          },
+          "etymology": "AlloFlow’s Word Scramble folds dotless ı cleanly to i for US keyboards while keeping authentic ı on every tile!"
+        },
+        {
+          "term": "Karagöz (Shadow Theater)",
+          "def": "Classic Turkish comic shadow-puppet theater featuring witty dialogues behind a glowing screen — UNESCO Intangible Heritage.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "kah-rah-GUHZ",
+          "syllables": [
+            "kah",
+            "rah",
+            "guhz"
+          ],
+          "stressedSyllable": 2,
+          "example": "Translucent colored camel-hide puppets bring Karagöz and his scholarly friend Hacivat alive with playful wordplay!",
+          "translations": {
+            "Turkish": {
+              "term": "Karagöz",
+              "definition": "Işıklı perde arkasında renkli tasvirlerle oynatılan geleneksel Türk gölge oyunu.",
+              "transliteration": "kah-rah-GUHZ"
+            }
+          },
+          "etymology": "Combines kara (\"dark\") + göz (\"eye\") — connecting Mediterranean shadow theater to Indonesia’s Wayang Kulit!"
+        },
+        {
+          "term": "Arkadaş (Friend)",
+          "def": "A loyal friend or teammate — literally built from arka (\"back\") + -daş (\"companion\"), meaning someone who has your back!",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ahr-kah-DAHSH",
+          "syllables": [
+            "ahr",
+            "kah",
+            "dahsh"
+          ],
+          "stressedSyllable": 2,
+          "example": "Because all three vowels in Arkadaş are back vowels (a-a-a), its plural is arkadaşlar!",
+          "translations": {
+            "Turkish": {
+              "term": "Arkadaş",
+              "definition": "Birbirine destek olan, güven veren ve ortak zaman paylaşan yakın dost.",
+              "transliteration": "ahr-kah-DAHSH"
+            }
+          },
+          "etymology": "Turkic arka (\"back\") + -daş (\"fellow/sharer\") = \"the one who stands at your back\"!",
+          "roots": [
+            {
+              "root": "arka + -daş",
+              "lang": "Turkish",
+              "meaning": "back + companion (friend who has your back)"
+            }
+          ]
+        },
+        {
+          "term": "Bilgi (Knowledge & Curiosity)",
+          "def": "Knowledge, information, and understanding built through inquiry, study, and observation — showcasing pure front-vowel harmony (i-i)!",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "beel-GEE",
+          "syllables": [
+            "beel",
+            "gee"
+          ],
+          "stressedSyllable": 1,
+          "example": "Turkish builds entire word families from bil- (\"to know\"): bilgi (knowledge), bilim (science), bilge (wise)!",
+          "translations": {
+            "Turkish": {
+              "term": "Bilgi",
+              "definition": "Öğrenme, araştırma ve gözlem yoluyla edinilen anlayış ve kavrayış.",
+              "transliteration": "beel-GEE"
+            }
+          },
+          "etymology": "From the Turkish verb root bil- (\"to know\") + -gi — watch how agglutinative suffixes build clear word families!",
+          "roots": [
+            {
+              "root": "bil- + -gi",
+              "lang": "Turkish",
+              "meaning": "to know + noun suffix (knowledge)"
+            }
+          ]
+        }
+      ],
+      "meta": "10 concepts • English & Turkish with vowel harmony & dotless ı"
+    },
+    {
+      "id": "tr-anchor",
+      "type": "anchor-chart",
+      "title": "Two Turkish Superpowers: Vowel Harmony & Ebru Surface Tension",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "title": "Two Turkish Superpowers: Vowel Harmony & Ebru Surface Tension",
+        "layout": "columns",
+        "sections": [
+          {
+            "label": "1. TURKISH VOWEL HARMONY",
+            "bullets": [
+              "Back vowels (a, ı, o, u) take -lar: arkadaş → arkadaşlar (friends), komşu → komşular",
+              "Front vowels (e, i, ö, ü) take -ler: misafir → misafirler (guests), bilgi → bilgiler!"
+            ]
+          },
+          {
+            "label": "2. PHONETIC LETTERS TO SPOT",
+            "bullets": [
+              "Dotless ı (soft \"uh\" in Barış, Işık) is a separate letter from dotted İ/i!",
+              "ş = \"sh\", ç = \"ch\", ö & ü = rounded front vowels — one letter, one steady sound!"
+            ]
+          },
+          {
+            "label": "3. EBRU SURFACE-TENSION PHYSICS",
+            "bullets": [
+              "Plant gum thickens water so mineral paints float cleanly on the liquid surface",
+              "Controlling surface tension lets combs sculpt floating tulips before lifting onto paper!"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Turkish vowel harmony, phonetic letters & Ebru physics"
+    },
+    {
+      "id": "tr-sort",
+      "type": "concept-sort",
+      "title": "Sort Ebru Physics, Vowel Harmony & Hospitality (Türkiye)",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "categories": [
+          {
+            "id": "tr-cat-lang",
+            "label": "Turkish Vowel Harmony & Word Building",
+            "color": "bg-indigo-500"
+          },
+          {
+            "id": "tr-cat-art",
+            "label": "Ebru Science & Performing Arts",
+            "color": "bg-sky-500"
+          },
+          {
+            "id": "tr-cat-hosp",
+            "label": "Hospitality, Peace & Community",
+            "color": "bg-amber-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "tr-s1",
+            "content": "Adding -lar to arkadaş (arkadaşlar) and -ler to misafir (misafirler) so vowels harmonize smoothly.",
+            "categoryId": "tr-cat-lang",
+            "explanation": "Turkish back vowels (a, ı, o, u) take -lar while front vowels (e, i, ö, ü) take -ler!"
+          },
+          {
+            "id": "tr-s2",
+            "content": "Distinguishing dotless ı in Barış and Işık from dotted i in Bilgi.",
+            "categoryId": "tr-cat-lang",
+            "explanation": "Dotted i and dotless ı are two distinct letters with different sounds in Turkish."
+          },
+          {
+            "id": "tr-s3",
+            "content": "Growing knowledge words from one verb root bil-: bilgi (knowledge), bilim (science), bilge (wise).",
+            "categoryId": "tr-cat-lang",
+            "explanation": "Turkish builds transparent word families by snapping harmonic suffixes onto roots!"
+          },
+          {
+            "id": "tr-s4",
+            "content": "Thickening a tray of water with natural plant gum so mineral pigments float on the surface (Ebru).",
+            "categoryId": "tr-cat-art",
+            "explanation": "Ebru marbling uses viscosity and surface tension to paint directly on liquid."
+          },
+          {
+            "id": "tr-s5",
+            "content": "Using fine combs to pull floating paint circles into swirling tulips before laying paper atop the water.",
+            "categoryId": "tr-cat-art",
+            "explanation": "Each Ebru print transfers the floating design intact onto a sheet of paper."
+          },
+          {
+            "id": "tr-s6",
+            "content": "Animating colorful translucent puppets behind a glowing screen in witty comic dialogues (Karagöz).",
+            "categoryId": "tr-cat-art",
+            "explanation": "Karagöz shadow theater is a UNESCO-recognized Turkish storytelling art."
+          },
+          {
+            "id": "tr-s7",
+            "content": "Greeting guests with Merhaba and serving warm tea in tulip glasses to a Misafir.",
+            "categoryId": "tr-cat-hosp",
+            "explanation": "Turkish misafirperverlik treats every guest with generous warmth."
+          },
+          {
+            "id": "tr-s8",
+            "content": "Valuing a loyal Arkadaş — literally someone who stands at your back — and a kind Komşu (neighbor).",
+            "categoryId": "tr-cat-hosp",
+            "explanation": "Friendship and neighborly reciprocity anchor Turkish proverbs."
+          },
+          {
+            "id": "tr-s9",
+            "content": "Saying Teşekkür ederim with sincere gratitude while working toward community Barış (peace).",
+            "categoryId": "tr-cat-hosp",
+            "explanation": "Gratitude and peace strengthen everyday community trust."
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "tr-frames",
+      "type": "sentence-frames",
+      "title": "Turkish Linguistics & Ebru Science Talk Frames",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "According to Turkish vowel harmony, the word ____ takes the plural ending ____ because its last vowel is a ____ vowel.",
+            "studyKey": "vowel-harmony"
+          },
+          {
+            "text": "In Ebru water marbling, mineral paints float instead of sinking because ____.",
+            "studyKey": "ebru-physics"
+          },
+          {
+            "text": "The Turkish word Arkadaş literally means ____, which reminds me of ____.",
+            "studyKey": "word-roots"
+          },
+          {
+            "text": "Comparing Turkish Karagöz with Indonesian Wayang Kulit shows that ____.",
+            "studyKey": "silk-road"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Global STEM & Language Scholar |\n|---|---|---|---|\n| Vowel Harmony | Recognizes -lar/-ler | Applies front vs. back vowel harmony accurately to new words | Explains vowel harmony AND agglutinative root families (bil- → bilgi/bilim) |\n| Ebru Science | Describes marbling | Explains how thickened water & surface tension keep pigments floating | Connects material science cleanly to UNESCO Silk Road art |"
+      },
+      "meta": "4 Grades 4–7 linguistics & science talk frames"
+    },
+    {
+      "id": "tr-memory",
+      "type": "memory-aid",
+      "title": "Remember Vowel Harmony (-lar / -ler) & Arkadaş",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Vowel Harmony (-lar / -ler) & Arkadaş",
+        "instructions": "Two crystal-clear tricks for predicting Turkish plurals and remembering dotless ı!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Turkish divides vowels into back (a, ı, o, u → -lar) and front (e, i, ö, ü → -ler). Ebru floats pigments on thickened water via surface tension.",
+        "lessonRef": {
+          "resourceId": "tr-reading",
+          "title": "Floating Tulips, Musical Vowel Harmony & Warm Tea"
+        },
+        "cards": [
+          {
+            "id": "tr-ma-vh",
+            "target": "Predicting -lar vs. -ler instantly with Turkish Vowel Harmony",
+            "essentialFacts": [
+              "No-dot/back vowels (a, ı, o, u) → -lar.",
+              "Dotted/front vowels (e, i, ö, ü) → -ler!"
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Look for DOTS! All the dotted vowels (i, ö, ü) plus e are FRONT vowels → -ler (misafirler, bilgiler); all the undotted vowels (a, ı, o, u) are BACK vowels → -lar (arkadaşlar, komşular)!",
+            "mapping": "The \"dots = front (-ler) vs. undotted = back (-lar)\" visual rule works 100% of the time!",
+            "scaffoldStarter": "Since the last vowel of komşu is undotted (u), its Turkish plural is ____, while bilgi (dotted i) becomes ____!",
+            "scaffoldSteps": [
+              "Test the rule on ışık (undotted ı → ışıklar!) and çiçek (front e → çiçekler!).",
+              "Try Word Scramble in Turkish mode!"
+            ],
+            "coachPrompts": [
+              "Why does vowel harmony make long Turkish words so comfortable to pronounce?"
+            ],
+            "studentPrompt": "Predict the plural of Ebru (last vowel u) and Karagöz (last vowel ö)!",
+            "reasoningPrompt": "How is Turkish vowel harmony a bit like a mathematical rule built right into spoken language?",
+            "hookFact": {
+              "text": "Turkish back vowels (a, ı, o, u) pair with -lar while front vowels (e, i, ö, ü) pair with -ler.",
+              "sourceTitle": "Floating Tulips, Musical Vowel Harmony & Warm Tea"
+            }
+          },
+          {
+            "id": "tr-ma-ebru",
+            "target": "Connecting Ebru physics & Arkadaş (\"has your back\")",
+            "essentialFacts": [
+              "Ebru = painting on thickened water using surface tension.",
+              "Arkadaş = arka (back) + -daş (companion)."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "E-M-A: Ebru (floating surface-tension marbling), Misafir (honored guest), Arkadaş (friend who has your back)!",
+            "mapping": "Connecting surface-tension science with vivid word origins anchors both STEM and culture.",
+            "scaffoldStarter": "In Turkish, Arkadaş literally combines ____ (\"back\") + ____ (\"companion\"), and Ebru lets paint float using ____!",
+            "scaffoldSteps": [
+              "Spot arka inside Arkadaş.",
+              "Compare Ebru water physics with oil-and-water experiments in science class!"
+            ],
+            "coachPrompts": [
+              "Why doesn’t Ebru paint simply sink to the bottom of the tray?"
+            ],
+            "studentPrompt": "Sketch a swirling Ebru tulip border and label two Turkish words using front and back vowels.",
+            "reasoningPrompt": "What other traditional arts around the world use chemistry or physics (like wax resist in Pysanky)?",
+            "hookFact": {
+              "text": "Ebru artists thicken water with plant gum and control surface tension so mineral pigments float.",
+              "sourceTitle": "Floating Tulips, Musical Vowel Harmony & Warm Tea"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • 2 UDL vowel-harmony & science memory cues"
+    },
+    {
+      "id": "tr-quiz",
+      "type": "quiz",
+      "title": "Turkish Vowel Harmony & Ebru Science Check-In",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "Using Turkish vowel harmony (back vowels a, ı, o, u → -lar; front vowels e, i, ö, ü → -ler), what is the correct plural of komşu (neighbor)?",
+            "options": [
+              "komşuler (front-vowel ending)",
+              "komşular (back-vowel ending harmonizing with u)",
+              "komşus (borrowing an English -s suffix)",
+              "komşun (dropping the final vowel completely)"
+            ],
+            "correctAnswer": "komşular (back-vowel ending harmonizing with u)",
+            "conceptLabel": "Turkish vowel harmony",
+            "studyKey": "vowel-harmony",
+            "optionFeedback": [
+              "Remember: u is an undotted back vowel, so it pairs smoothly with -lar!",
+              "Yes! Since komşu ends with back vowel u, vowel harmony chooses -lar → komşular!",
+              "Turkish uses -lar / -ler rather than English -s.",
+              "Turkish keeps the base word intact and adds a harmonic suffix."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "In traditional Turkish Ebru marbling, what scientific principle keeps the mineral pigments floating smoothly on top of the water tray?",
+            "options": [
+              "Freezing the water bath solid into ice cubes before painting",
+              "Mixing iron magnets into every drop of watercolor paint",
+              "Thickening the water with plant gum and balancing liquid surface tension with natural surfactants",
+              "Boiling the tray vigorously until steam lifts the paint into the air"
+            ],
+            "correctAnswer": "Thickening the water with plant gum and balancing liquid surface tension with natural surfactants",
+            "conceptLabel": "Ebru surface-tension physics",
+            "studyKey": "ebru-physics",
+            "optionFeedback": [
+              "Ebru is painted directly on liquid water at room temperature!",
+              "Ebru uses mineral pigments and natural fluid physics rather than magnets.",
+              "Yes! Viscosity from plant gum plus surface-tension control lets swirling colors float cleanly!",
+              "Still, calm thickened water is essential so patterns stay crisp."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What warm, vivid meaning sits inside the Turkish word for friend, Arkadaş (arka + -daş)?",
+            "options": [
+              "Star navigator across open winter oceans",
+              "Water flowing down glacier canyons",
+              "Wax stylus drawing stars on spring eggs",
+              "Someone who stands at your back — a loyal companion"
+            ],
+            "correctAnswer": "Someone who stands at your back — a loyal companion",
+            "conceptLabel": "Turkish Arkadaş morphology",
+            "studyKey": "word-roots",
+            "optionFeedback": [
+              "Ocean star navigation is Pacific wayfinding.",
+              "Glacier rivers connect to Himalayan Chu Bo.",
+              "Beeswax egg-writing is Ukrainian Pysanka.",
+              "Yes! Arka (\"back\") + -daş (\"companion\") literally means someone who has your back!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Why are dotted i (as in Bilgi) and dotless ı (as in Barış and Işık) treated carefully in Turkish writing?",
+            "options": [
+              "Because Turkish treats dotted İ/i and dotless I/ı as two completely separate letters with distinct vowel sounds",
+              "Because dotless ı is only used at the very end of poetry lines",
+              "Because Turkish printers ran out of ink dots during the 19th century",
+              "Because dotless ı is always silent and never pronounced aloud"
+            ],
+            "correctAnswer": "Because Turkish treats dotted İ/i and dotless I/ı as two completely separate letters with distinct vowel sounds",
+            "conceptLabel": "Turkish dotted vs. dotless i",
+            "studyKey": "vowel-harmony",
+            "optionFeedback": [
+              "Yes! Dotted i sounds like \"ee\" (front vowel), while dotless ı sounds like soft \"uh\" (back vowel)!",
+              "Dotless ı appears anywhere in a word (start, middle, or end), like Işık and Barış!",
+              "The 1928 phonetic Turkish alphabet intentionally created separate dotted and dotless letters for clarity.",
+              "Dotless ı is a full pronounced vowel sound!"
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "Compare Turkish vowel harmony with another pattern system in our collection (like Hebrew/Arabic 3-letter roots or Swahili u- prefixes). Which language pattern feels coolest to you and why?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • NGSS Physics & linguistics check"
+    },
+    {
+      "id": "tr-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Turkish & Ebru Art",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": [
+        {
+          "question": "Wait — does English actually use any Turkish words?",
+          "answer": "Yes! Everyday English words like yogurt (yoğurt), kiosk (köşk), tulip (via Turkish tülbent, turban-shaped flower!), and turquoise (\"Turkish stone\") traveled along Silk Road trade routes!"
+        },
+        {
+          "question": "What does the letter ğ (yumuşak g, \"soft g\") do in Turkish?",
+          "answer": "Soft ğ is super friendly: it never makes a hard \"g\" sound! Instead, it gently lengthens the vowel right before it — making words glide smoothly."
+        },
+        {
+          "question": "Why are tulips (lale) so famous in Turkish Ebru and Iznik tile art?",
+          "answer": "Wild tulips are native to Central Asia and Anatolia! Ottoman gardeners bred stunning tulip varieties centuries before tulips ever reached Holland."
+        }
+      ],
+      "meta": "3 Turkish & Silk Road FAQs"
+    },
+    {
+      "id": "tr-challenge",
+      "type": "applied-challenge",
+      "title": "Design an \"Ebru Physics & Vowel Harmony\" Silk Road Card",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design an \"Ebru Physics & Vowel Harmony\" Silk Road Card",
+        "instructions": "Create a marbled-swirl STEM & language card explaining how Ebru surface tension floats paint on water AND showing 2 Turkish words forming their harmonic plurals (-lar vs. -ler).",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Combining surface-tension science with Turkish vowel-harmony rules exercises pattern thinking across STEM and ELA.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your science and world languages teachers are building a \"Hidden Science Inside World Art\" showcase.",
+          "role": "Art-Science & Linguistics Designer",
+          "audience": "Grades 4–7 peers and families",
+          "drivingQuestion": "How do fluid physics in Ebru marbling and vowel harmony in Turkish both rely on elegant natural patterns?",
+          "seedDirection": "Sketch swirling turquoise-and-coral Ebru waves, illustrate 1 back-vowel plural (-lar) + 1 front-vowel plural (-ler), and draw a 3-step mini-diagram showing how paint floats on thickened water.",
+          "lockedLessonFacts": [
+            "Ebru thickens water with natural plant gum and controls surface tension so mineral paints float cleanly.",
+            "Turkish back vowels (a, ı, o, u) take -lar while front vowels (e, i, ö, ü) take -ler.",
+            "Dotted İ/i and dotless I/ı are two distinct letters in phonetic Turkish."
+          ],
+          "openQuestions": [
+            "How can you visually explain why colors swirl without turning muddy?",
+            "Which Turkish root family (like bil- → bilgi/bilim) surprised you most?"
+          ],
+          "stakeholders": [
+            "Students exploring properties of matter and world languages",
+            "Turkish and Anatolian heritage families"
+          ],
+          "criteria": [
+            "Accurate surface-tension Ebru explanation",
+            "Correctly forms 1 back-vowel (-lar) and 1 front-vowel (-ler) Turkish plural",
+            "Uses accurate Turkish diacritics (ı, ş, ö, ü)"
+          ],
+          "constraints": [
+            "One card, diagram, or short science demo"
+          ],
+          "deliverable": "One \"Ebru Physics & Vowel Harmony\" Silk Road Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 6th grader showcased Ebru alongside Arkadaş and Bilgi.",
+            "move": "They drew floating paint droplets atop a gum-water cross-section, then paired arka+daş → arkadaşlar (undotted back vowels!) next to bil+gi → bilgiler (dotted front vowels!).",
+            "whyItHelps": "Viewers grasp fluid physics and vowel harmony in thirty seconds flat."
+          },
+          "frameStarter": "In Ebru, pigments float because ____; in Turkish vowel harmony, ____ becomes ____ because ____.",
+          "frameChoices": [
+            "arkadaş → arkadaşlar",
+            "misafir → misafirler",
+            "komşu → komşular"
+          ],
+          "coachPrompts": [
+            "Did you check dotted vs. dotless i carefully?",
+            "Did you explain why the water needs thickening gum?"
+          ]
+        },
+        "coachHint": "3-step Ebru surface-tension diagram + 1 back-vowel (-lar) + 1 front-vowel (-ler) Turkish plural!",
+        "sourceExcerpt": "Ebru marbling uses plant gum and surface tension to float mineral pigments on water, while Turkish harmonizes suffixes to front or back vowels.",
+        "lessonRef": {
+          "resourceId": "tr-reading",
+          "title": "Floating Tulips, Musical Vowel Harmony & Warm Tea"
+        }
+      },
+      "meta": "Grades 4–7 • Ebru physics & vowel-harmony challenge"
+    },
+    {
+      "id": "tr-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 & NGSS Turkish UDL Guide",
+      "timestamp": "2027-01-01T01:32:08.004Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Turkish / Anatolian Cultural Broker; Native Turkish Translator & Linguistics Reviewer**.\n> **Before classroom use, confirm:**\n> - Verify dotted İ/i vs. dotless I/ı orthography and natural Turkish glossary definitions.\n> - Confirm accuracy of vowel-harmony examples and Ebru/Karagöz cultural notes.\n> - Review upcoming Ebru Water-Marbling artwork brief before generating illustrations.\n\n## Educator Guide — Turkish Language & Ebru Science (Grades 4–7)\n\n- **Keyboard-friendly UDL:** AlloFlow’s Word Scramble folds Turkish dotless `ı`/`İ`, `ş`, `ç`, `ö`, `ü`, and `ğ` for typed answers while displaying exact Turkish letters on every interactive tile!",
+      "meta": "NCSS C3 + Turkish UDL teacher note"
+    }
+  ]
+}

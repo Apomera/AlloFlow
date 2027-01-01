@@ -1096,7 +1096,18 @@
               "A ratio written with a colon"
             ],
             "correctAnswer": "How much there is for exactly one of something",
-            "conceptLabel": "unit rate meaning"
+            "conceptLabel": "unit rate meaning",
+            "optionFeedback": [
+              "A unit rate tells how much goes with one unit. Miles per hour gives the distance for one hour.",
+              "All ratios compare quantities. What is special about the second quantity in a unit rate?",
+              "A price per pencil can be smaller than the number of pencils. Which quantity needs to be one?",
+              "The same ratio can be written several ways. Look for what the numbers mean, regardless of the symbol."
+            ],
+            "transferPrompt": "A bike travels 18 miles in 3 hours at a steady pace. Find the unit rate and say what it means in this situation.",
+            "transferCriteria": [
+              "I found the distance for a single hour.",
+              "I used both miles and hours to label the rate."
+            ]
           },
           {
             "type": "mcq",
@@ -1109,7 +1120,13 @@
             ],
             "correctAnswer": "$0.50 per apple",
             "conceptLabel": "computing unit rate",
-            "studyKey": "question-3bc1ff9fab"
+            "studyKey": "question-3bc1ff9fab",
+            "optionFeedback": [
+              "Dividing 8 by 4 gives apples per dollar. Check the unit you want after the word “per.”",
+              "Divide 400 cents equally among 8 apples. Each share is 50 cents, or half a dollar.",
+              "Eight apples cost four dollars in all. Would one of those dollars buy the whole bag?",
+              "Multiplying by 8 makes the price larger than the total. What operation shares a cost equally?"
+            ]
           },
           {
             "type": "mcq",
@@ -1122,7 +1139,13 @@
             ],
             "correctAnswer": "10:15",
             "conceptLabel": "equivalent ratios",
-            "studyKey": "question-5bb59b6ddd"
+            "studyKey": "question-5bb59b6ddd",
+            "optionFeedback": [
+              "The first number grew by a factor of 10. What would happen if you multiplied the second number by 10 too?",
+              "Check the order. In the original ratio the first number is smaller than the second.",
+              "Multiplying both 2 and 3 by 5 keeps the same relationship. The order stays the same too.",
+              "Count how many groups of 2 make 12. Now try that same number of groups of 3."
+            ]
           },
           {
             "type": "mcq",
@@ -1135,7 +1158,13 @@
             ],
             "correctAnswer": "2 cups",
             "conceptLabel": "scaling ratios",
-            "studyKey": "question-a5efdee250"
+            "studyKey": "question-a5efdee250",
+            "optionFeedback": [
+              "Three parts of water go with one part of rice. Should the rice amount be larger or smaller than the water amount?",
+              "Three cups is the water for one batch. How many such batches can you make with 6 cups of water?",
+              "Equal amounts would give a one-to-one ratio. Which ingredient should have more parts?",
+              "Six cups of water make two groups of 3. Each group needs one cup of rice, so you need two cups."
+            ]
           },
           {
             "type": "mcq",
@@ -1148,7 +1177,13 @@
             ],
             "correctAnswer": "The 10-oz bottle, at $0.25 per ounce versus $0.27",
             "conceptLabel": "best buy comparison",
-            "studyKey": "question-1522b5c306"
+            "studyKey": "question-1522b5c306",
+            "optionFeedback": [
+              "A larger bottle can cost more per ounce. Divide each price in cents by its own number of ounces.",
+              "The smaller bottle costs 250 ÷ 10, or 25 cents per ounce. The larger one costs 432 ÷ 16, or 27 cents per ounce.",
+              "Try calculating in cents so that a small price difference is easier to spot.",
+              "You can compare both prices for the same amount. What would one ounce cost in each bottle?"
+            ]
           },
           {
             "type": "shortAnswer",

@@ -73,13 +73,18 @@ describe('Target-Language Matching Game Mode (RTL, Vowel Marks, Transliteration,
     expect(translitBtn).toBeTruthy();
     click(translitBtn);
     expect(c.querySelector('[data-matching-transliteration]')).toBeTruthy();
+    // WCAG SC 3.1.2: target-language card carries explicit BCP-47 lang attribute
+    const mixedNative = c.querySelector('[data-matching-target-term]');
+    expect(mixedNative.getAttribute('lang')).toMatch(/^[a-z]{2,3}/);
   });
 
   it('auto-selects the matching target language when the app UI language matches a glossary translation', () => {
     game = mountGame('MatchingGame', { data: fiveScriptGlossary.slice(0, 3), onClose: vi.fn(), roundSize: 3 }, { appliedUiLanguage: 'Hebrew' });
     const c = game.container;
     expect(c.querySelector('select').value).toBe('lang:Hebrew');
-    expect(c.querySelectorAll('[data-matching-target-term="Hebrew"]').length).toBeGreaterThanOrEqual(3);
+    const heCards = [...c.querySelectorAll('[data-matching-target-term="Hebrew"]')];
+    expect(heCards.length).toBeGreaterThanOrEqual(3);
+    expect(heCards.every(el => el.getAttribute('lang') === 'he')).toBe(true);
   });
 
   it('renders RTL Hebrew with nikud on by default, transliteration off by default, and toggles both without losing drawn connections', () => {

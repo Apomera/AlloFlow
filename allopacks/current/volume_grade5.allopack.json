@@ -1052,7 +1052,13 @@
             ],
             "correctAnswer": "Because length times width is one layer, and height counts the layers",
             "conceptLabel": "the formula counts layers",
-            "studyKey": "question-0bbf60b53a"
+            "studyKey": "question-0bbf60b53a",
+            "optionFeedback": [
+              "Multiplying three lengths has a meaning here. Picture how you would fill the box with small cubes.",
+              "Build a box from rows of cubes. What do the rows make, and how could you stack them?",
+              "Length times width counts unit cubes in the bottom layer. Height tells how many equal layers fill the box.",
+              "Think of a long, flat shoebox. Could you still count cubes inside even when the edges differ?"
+            ]
           },
           {
             "type": "mcq",
@@ -1065,7 +1071,13 @@
             ],
             "correctAnswer": "60 cubic cm",
             "conceptLabel": "base area times height",
-            "studyKey": "question-5ba0824a32"
+            "studyKey": "question-5ba0824a32",
+            "optionFeedback": [
+              "Adding puts the height next to the area. Think of three equal layers with 20 cubes in each.",
+              "Each 1 cm layer holds 20 unit cubes. Three layers hold 20 × 3, or 60 cubic centimeters.",
+              "Dividing splits one layer into parts. Do you want a part of one layer or a stack of whole layers?",
+              "The base area already counts all 20 squares on the bottom. Count one layer for each centimeter of height."
+            ]
           },
           {
             "type": "mcq",
@@ -1078,7 +1090,13 @@
             ],
             "correctAnswer": "Because you are counting cubes that fit inside",
             "conceptLabel": "units come from what you count",
-            "studyKey": "question-7b3c8857d7"
+            "studyKey": "question-7b3c8857d7",
+            "optionFeedback": [
+              "A unit cube measures one unit in each of three directions. Volume tells how many of those units fill the space.",
+              "A ball also takes up space. What small unit can we use to measure that space?",
+              "Even a tiny box can hold just one unit of volume. What shape is that unit?",
+              "Volume and weight measure different things. Picture the units you would pack into a box to measure space."
+            ]
           },
           {
             "type": "mcq",
@@ -1091,7 +1109,13 @@
             ],
             "correctAnswer": "Cut it into rectangular prisms and add their volumes",
             "conceptLabel": "decompose awkward shapes",
-            "studyKey": "question-5a40744822"
+            "studyKey": "question-5a40744822",
+            "optionFeedback": [
+              "Cubing one edge would fill a whole cube. Would it include space missing from the L?",
+              "A straight cut can make two boxes with no overlap. Adding their volumes counts every part of the L once.",
+              "Perimeter runs around the edge. How could you count all the cubes inside the shape?",
+              "An estimate can include the empty corner. How could you keep the exact shape and still use the box formula?"
+            ]
           },
           {
             "type": "mcq",
@@ -1103,7 +1127,18 @@
               "Nothing else has to be true; only the space matches"
             ],
             "correctAnswer": "Nothing else has to be true; only the space matches",
-            "conceptLabel": "same volume, different shape"
+            "conceptLabel": "same volume, different shape",
+            "optionFeedback": [
+              "Could you make a long row of cubes, then stack the same cubes into two rows? Check the edge lengths.",
+              "Picture the same set of cubes in a tower and in a low box. What stayed the same?",
+              "A box with fewer cubes in each layer can have more layers. What would that do to the total?",
+              "The same number of unit cubes can be arranged in several ways. The total space stays the same."
+            ],
+            "transferPrompt": "Use 12 unit cubes to plan two different box shapes. Give the length, width and height of each box. Show that each uses all the cubes.",
+            "transferCriteria": [
+              "I gave two sets of dimensions that differ even if I turn a box.",
+              "I checked both volumes in cubic units."
+            ]
           },
           {
             "type": "shortAnswer",

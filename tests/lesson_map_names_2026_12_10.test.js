@@ -77,7 +77,10 @@ describe('one name for each thing on the Lesson Map', () => {
 
   it('Step 4 is Deliver on the stepper and at the head of its section', () => {
     open({ history: [{ id: 'r1', type: 'glossary', title: 'Vocabulary', data: [{ term: 'chlorophyll', def: 'Green pigment' }] }] });
-    expect(text(host)).toContain('4. Deliver');
+    const deliver = $('.lm-steps button:nth-of-type(4)');
+    expect(deliver.getAttribute('aria-label')).toBe('4. Deliver');
+    expect(text(deliver.querySelector('.lm-step-mark'))).toBe('4');
+    expect(text(deliver.querySelector('span:last-child'))).toBe('Deliver');
     expect(text($('[data-lesson-map-step="4"] h3'))).toBe('Step 4: Deliver — share, print, or translate');
     // The app reads the heading from the strings file: the same words there, in the file split from it, and in their copies.
     for (const file of ['ui_strings.js', 'ui_strings_core.js', 'desktop/web-app/public/ui_strings.js', 'desktop/web-app/public/ui_strings_core.js']) {

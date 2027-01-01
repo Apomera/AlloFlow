@@ -379,6 +379,76 @@ describe('HS Math RTI Engine — 24-Column Results CSV, Heatmap/PLAAFP Round-Tri
 });
 
 describe('HS Math RTI UI & Strict CSP Integration (packets-math-pathway.html)', () => {
+  it('keeps the answer and graph while opening help and inserts symbols at the cursor', async () => {
+    const { w, d, id } = await openMathPathwayPage('#step=15&zen=1');
+    const answer = id('mpw-hs-answer-input');
+    answer.value = '(42,5)';
+    answer.setSelectionRange(1, 2);
+    d.querySelector('.mpw-hs-symbols summary').click();
+    d.querySelector('.mpw-hs-symbols button').click();
+    expect(answer.value).toBe('(-2,5)');
+    expect(answer.selectionStart).toBe(2);
+    expect(d.activeElement).toBe(answer);
+    const graph = d.querySelector('[data-mpw-plotter-svg]');
+    expect(graph).toBeTruthy();
+    id('mpw-hs-hint-btn').click();
+    expect(id('mpw-hs-answer-input')).toBe(answer);
+    expect(d.querySelector('[data-mpw-plotter-svg]')).toBe(graph);
+    expect(id('mpw-hs-hint-panel-1').hidden).toBe(false);
+    expect(d.activeElement).toBe(id('mpw-hs-hint-stage-1'));
+    expect(id('mpw-hs-hint-panel-2').hidden).toBe(true);
+    id('mpw-hs-hint-stage-1').click();
+    expect(id('mpw-hs-hint-panel-1').hidden).toBe(true);
+    expect(id('mpw-hs-hint-drawer').textContent).not.toContain('Progressive Hints (2');
+    answer.value = '9999';
+    answer.dispatchEvent(new w.Event('input', { bubbles: true }));
+    id('mpw-hs-check-btn').click();
+    expect(id('mpw-hs-answer-input').value).toBe('9999');
+    expect(d.activeElement).toBe(id('mpw-hs-answer-input'));
+    d.querySelector('[data-mpw-hs-new]').click();
+    expect(id('mpw-hs-answer-input').value).toBe('');
+    expect(id('mpw-hs-hint-drawer').hidden).toBe(true);
+    expect(d.activeElement).toBe(id('mpw-hs-question'));
+  });
+
+  it.each(['worked steps', 'graph target', 'hint', 'no help'])('preserves %s evidence through CSV even when help is closed', async (kind) => {
+    const { d, id, downloads } = await openMathPathwayPage('#step=15');
+    const item = bank.getMilestone(15).items.find((problem) => problem.prompt === id('mpw-hs-question').textContent);
+    expect(item).toBeTruthy();
+    const answer = id('mpw-hs-answer-input');
+    answer.value = item.answer;
+    if (kind === 'worked steps') {
+      id('mpw-hs-worked-toggle').click();
+      id('mpw-hs-worked-toggle').click();
+      expect(id('mpw-hs-worked-box').hidden).toBe(true);
+    } else if (kind === 'graph target') {
+      d.querySelector('.mpw-hs-graph summary').click();
+      const reveal = d.querySelector('[data-mpw-plot-reveal]');
+      reveal.click();
+      reveal.click();
+      expect(reveal.getAttribute('aria-pressed')).toBe('false');
+    } else if (kind === 'hint') {
+      id('mpw-hs-hint-btn').click();
+      id('mpw-hs-hint-stage-1').click();
+    }
+    expect(id('mpw-hs-answer-input').value).toBe(item.answer);
+    id('mpw-hs-check-btn').click();
+    expect(id('mpw-feedback').textContent).toContain('Correct');
+    expect(d.activeElement).toBe(d.querySelector('[data-mpw-next]'));
+    id('mpw-hs-export-results-csv').click();
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    const file = downloads[0];
+    const parsed = await reader.read(await file.blob.text(), { name: file.name });
+    expect(parsed.ok).toBe(true);
+    expect(parsed.sessions[0].integrity).toBe('ok');
+    const [row] = parsed.sessions[0].items;
+    expect(row.correct).toBe(true);
+    if (kind === 'no help') expect(row.supports).not.toMatch(/workedExample|hint_1|plot_target/);
+    else if (kind === 'hint') expect(row.supports).toContain('hint_1');
+    else expect(row.supports).toContain('workedExample');
+    if (kind === 'graph target') expect(row.supports).toContain('plot_target');
+  });
+
   it('preserves strict CSP, exact script count (13) and file-count, and runs full HS RTI workflow in browser DOM', async () => {
     const html = read('packets-math-pathway.html');
     expect(html).toContain('id="file-count">nineteen<');

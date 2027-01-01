@@ -128,20 +128,28 @@
   {
     "id": "mix-sort-1",
     "kind": "sort",
-    "file": "mix-sort-1.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A schematic bee flies between two flowers along an arrow.",
-    "altHash": "img-ed3-c4cc3817"
+    "file": "current-sort/mix-sort-1.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A bee with yellow pollen on its legs flies between two apple blossoms.",
+    "altHash": "img-b07-24eb5900",
+    "itemId": "mi1",
+    "source": "embedded-webp",
+    "supersedes": "mix-sort-1.webp",
+    "review": "educator review pending"
   },
   {
     "id": "mix-sort-2",
     "kind": "sort",
-    "file": "mix-sort-2.webp",
-    "width": 320,
-    "height": 320,
-    "alt": "Apples, a bowl of blueberries and almonds in opened shells form a still life.",
-    "altHash": "img-n3b-2a4bd1bb"
+    "file": "current-sort/mix-sort-2.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A basket of apples and peaches sits in an orchard. A few nuts lie in the grass.",
+    "altHash": "img-kx7-f3ff8d5a",
+    "itemId": "mi2",
+    "source": "embedded-webp",
+    "supersedes": "mix-sort-2.webp",
+    "review": "educator review pending"
   },
   {
     "id": "mix-sort-3",
@@ -173,11 +181,15 @@
   {
     "id": "mix-sort-6",
     "kind": "sort",
-    "file": "mix-sort-6.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A schematic bee flies between two flowers along an arrow.",
-    "altHash": "img-ed3-c4cc3817"
+    "file": "current-sort/mix-sort-6.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "One small bud grows on a bare branch. Rows of leafy trees stand behind it.",
+    "altHash": "img-csv-eed17003",
+    "itemId": "mi6",
+    "source": "embedded-webp",
+    "supersedes": "mix-sort-6.webp",
+    "review": "educator review pending"
   },
   {
     "id": "mix-sort-7",
@@ -191,11 +203,15 @@
   {
     "id": "mix-sort-8",
     "kind": "sort",
-    "file": "mix-sort-8.webp",
-    "width": 320,
-    "height": 320,
-    "alt": "Apples, a bowl of blueberries and almonds in opened shells form a still life.",
-    "altHash": "img-n3b-2a4bd1bb"
+    "file": "current-sort/mix-sort-8.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A bee visits white blueberry flowers beside a cluster of ripe berries.",
+    "altHash": "img-cyf-db5c6890",
+    "itemId": "mi8",
+    "source": "embedded-webp",
+    "supersedes": "mix-sort-8.webp",
+    "review": "educator review pending"
   },
   {
     "id": "mix-lesson-1",

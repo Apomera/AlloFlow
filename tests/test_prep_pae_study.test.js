@@ -36,6 +36,26 @@ function openFile({ scores, beforeParse, html = page, url } = {}) {
   return { win, $, click: id => $(id).click() };
 }
 
+function captureStudyCopies() {
+  let last;
+  return {
+    beforeParse(w) {
+      w.Blob = Blob;
+      w.URL.createObjectURL = blob => { last = blob; return 'blob:test'; };
+      w.URL.revokeObjectURL = vi.fn();
+      w.HTMLAnchorElement.prototype.click = vi.fn();
+    },
+    async save(view, action = 'save') {
+      last = null;
+      view.click(action);
+      view.click('confirm-private-file');
+      const html = await last.text();
+      const seed = JSON.parse(html.match(/id="pae-start" type="application\/json">(.*?)<\/script>/)[1]);
+      return { html, seed };
+    },
+  };
+}
+
 function itemScores(track, domain, tried, right) {
   const items = track.items.filter(q => q.domainId === domain).slice(0, tried);
   return Object.fromEntries(items.map((q, i) => [q.id, i < right]));
@@ -70,7 +90,7 @@ describe('Adult education offline study file', () => {
     expect(page.includes("connect-src 'none'")).toBe(true);
     expect(/SpeechRecognition|localStorage|sessionStorage|indexedDB|<script[^>]+src=|\bfetch\(/i.test(page)).toBe(false);
     expect(new Set(civics.map(q => q.id)).size).toBe(100);
-    expect(civics.filter(q => q.is6520)).toHaveLength(20);
+    expect(civics.some(q => 'is6520' in q)).toBe(false);
     expect(bank.map(p => p.title)).toEqual(['HiSET', 'CASAS', 'USCIS']);
     vi.stubGlobal('crypto', webcrypto);
     vi.stubGlobal('fetch', async url => new Response(publicFile(new URL(url, 'https://localhost/').pathname.slice(1))));
@@ -113,6 +133,45 @@ describe('Adult education offline study file', () => {
     expect(questions.get('hiset-070').rationale).toMatch(/natural selection.*inherited/i);
     expect(questions.get('hiset-072').prompt).toContain('dropped from rest');
     expect(parseFloat(keyed('hiset-072'))).toBeCloseTo(2 * 9.8 * 5);
+  });
+
+  it('keeps the optional math reading and sample form instructions with their own question', () => {
+    const { $, click } = openFile({
+      scores: { marks: { 'hiset-047': false, 'casas-009': false }, credMarks: { 'acc-072': false } },
+    });
+    const support = $('prompt-support');
+    click('studio-tab-career');
+    $('cred-tracks').lastElementChild.click();
+    click('cred-retry-btn');
+    expect($('prompt').textContent).toContain('6a^2 b^5');
+    expect($('hear-question').dataset.audioUrl).toBe('./pae_bridge_audio/mcq-acc-072.mp3');
+    expect(support.querySelector('summary').textContent).toBe('Math in words');
+    expect(support.querySelector('p').textContent).toContain('six times a squared times b to the fifth power');
+    expect(support.querySelector('[data-math-voice]').hidden).toBe(true);
+    support.querySelector('details').open = true;
+    click('home');
+    click('studio-tab-dashboard');
+    $('tracks').children[0].click();
+    click('retry');
+    expect(support.querySelector('details').open).toBe(false);
+    expect(support.textContent).toContain('quantity two x minus five');
+    click('home');
+    $('tracks').children[1].click();
+    click('retry');
+    expect(support.textContent).toContain('Monday through Friday');
+    expect(support.querySelector('details')).toBeNull();
+    expect($('prompt').getAttribute('aria-describedby')).toBe(support.id);
+    click('home');
+    click('oral10');
+    expect(support.hidden).toBe(true);
+    expect(support.textContent).toBe('');
+    expect($('prompt').hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('catches stale notation when a question changes', () => {
+    const { questionSupport } = require('../dev-tools/pae-study/question_readings.cjs');
+    expect(() => questionSupport('acc-072', 'New expression')).toThrow(/math reading for acc-072/);
+    expect(questionSupport('hiset-001', 'Read the passage')).toEqual({});
   });
 
   it('prints all 15 skills, distinguishes low coverage and recommends a weak domain', () => {
@@ -172,6 +231,107 @@ describe('Adult education offline study file', () => {
     expect($('coverage').textContent).toBe('5 of 100 tried');
     expect($('domains').textContent).toContain('100%');
     expect($('retry').hidden).toBe(true);
+  });
+
+  it('maps local recordings to both special lists and searches and prints the active edition only', () => {
+    const { win, $, click } = openFile();
+    click('studio-tab-uscis');
+    for (const [year, references] of [
+      ['2025', [2,7,12,20,30,36,38,39,44,52,61,66,74,78,86,94,113,115,121,126]],
+      ['2008', [6,11,13,17,20,27,28,44,45,49,54,56,70,75,78,85,94,95,97,99]]
+    ]) {
+      $('uscis-version').value = year;
+      $('uscis-version').dispatchEvent(new win.Event('change'));
+      if (!$('uscis-6520-sync').checked) click('uscis-6520-sync');
+      expect($('officer-6520-sync').checked).toBe(true);
+      const rows = () => [...$('civics-deck-grid').children].map(tile => ({
+        id: Number(tile.textContent.match(/#(\d+)/)[1]),
+        question: tile.querySelector('h3').textContent,
+        url: tile.querySelector('.actions button').dataset.audioUrl
+      }));
+      const cards = rows();
+      $('civics-deck-nav').querySelector('[data-i18n="studioNext"]').click();
+      cards.push(...rows());
+      expect(cards.map(c => c.id)).toEqual(references);
+      const entry = n => cards.find(c => c.id === n);
+      if (year === '2025') {
+        expect(entry(30).question).toContain('Speaker');
+        expect(entry(30).url).toContain('civics-031.mp3');
+        expect(entry(44).question).toMatch(/veto/i);
+        expect(entry(44).url).toBe('./pae_bridge_audio/uscis-civics-sup-veto.mp3');
+        expect(entry(61).question).toContain('Governor');
+        expect(entry(126).question).toContain('three');
+      } else {
+        expect(entry(6).question).toContain('First Amendment');
+        expect(entry(27).question).toContain('month');
+        expect(entry(70).question).toContain('first person');
+        expect(entry(97).question).toContain('star');
+      }
+      click('civics-print-page');
+      expect($('printed').textContent).toContain(year + ' · 65/20');
+      expect($('printed').querySelectorAll('.civics-handout strong')).toHaveLength(10);
+      expect($('printed').textContent).toContain(cards[19].question);
+      expect($('printed').textContent).not.toContain(cards[0].question);
+      $('civics-search').value = '#' + cards[0].id;
+      $('civics-search').dispatchEvent(new win.Event('input'));
+      expect(rows()).toEqual([cards[0]]);
+    }
+  });
+
+  it('uses one visit reference per handoff and counts a timed minute once on a loaner', () => {
+    vi.useFakeTimers();
+    try {
+      const { win, $, click } = openFile({
+        url: 'https://example.test/pae-library.html?shared=1&activity=diglit-typing&goal=school',
+        beforeParse(w) { w.Date.now = () => Date.now(); }
+      });
+      expect(win.document.activeElement.id).toBe('diglit-typing-title');
+      expect($('pae-activity-return').href).toContain('shared=1');
+      expect($('pae-end-visit').hidden).toBe(false);
+      click('studio-tab-hiset');
+      const firstPrompt = $('hiset-prompt-question').textContent;
+      $('hiset-prompt-select').selectedIndex = 2;
+      $('hiset-prompt-select').dispatchEvent(new win.Event('change'));
+      expect($('hiset-prompt-question').textContent).not.toBe(firstPrompt);
+      $('hiset-draft').value = 'Synthetic writing';
+      $('hiset-draft').dispatchEvent(new win.Event('input'));
+      click('studio-tab-hours');
+      $('log-track').selectedIndex = 2;
+      $('log-note').value = 'Synthetic practice note';
+      click('timer-toggle');
+      vi.advanceTimersByTime(61000);
+      click('timer-log');
+      const payload = () => JSON.parse($('waitlist-slip-qr-wrap').getAttribute('data-qr-payload').slice(5));
+      const first = payload();
+      expect(first.m).toEqual([0,1,1,1]);
+      expect($('todays-goal-pill').textContent).toContain('1/10 min');
+      expect(first.r).toEqual([expect.stringMatching(/^[a-f0-9]{16}$/), 1, 15]);
+      expect(JSON.stringify(first)).not.toContain('Synthetic');
+      $('custom-min').value = '12';
+      click('add-custom-min');
+      expect(payload().r[0]).toBe(first.r[0]);
+      expect(payload().m).toEqual([0,13,13,2]);
+      // Keep the twelve self-reported minutes in history only.
+      expect($('todays-goal-pill').textContent).toContain('1/10 min');
+      click('clear-hours');
+      expect($('hiset-draft').value).toBe('');
+      expect($('hiset-prompt-select').selectedIndex).toBe(0);
+      expect($('hiset-prompt-question').textContent).toBe(firstPrompt);
+      expect($('log-track').selectedIndex).toBe(0);
+      expect($('pae-activity-return')).toBeNull();
+      expect(win.location.search).toBe('?shared=1');
+      click('studio-tab-hours');
+      $('custom-min').value = '5';
+      click('add-custom-min');
+      expect(payload().r[0]).not.toBe(first.r[0]);
+      expect(payload().m).toEqual([0,5,5,1]);
+      expect($('todays-goal-pill').textContent).toContain('0/10 min');
+      $('log-note').value = 'Synthetic second visit';
+      win.dispatchEvent(new win.PageTransitionEvent('pageshow', { persisted: true }));
+      expect($('log-note').value).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it.each([10, 20])('uses %i different oral questions, local speech only and separate self-rated results', count => {
@@ -242,6 +402,7 @@ describe('Adult education offline study file', () => {
       w.HTMLAnchorElement.prototype.click = vi.fn();
     } });
     click('save');
+    click('confirm-private-file');
     const html = await save.mock.calls[0][0].text();
     expect(html.includes('never-include')).toBe(false);
     expect(JSON.parse(html.match(/id="pae-start" type="application\/json">(.*?)<\/script>/)[1])).toEqual({
@@ -258,13 +419,287 @@ describe('Adult education offline study file', () => {
     expect($('last-oral').textContent).toContain('9 of 10');
   });
 
-  it('renders the 6-drill offline typing sandbox, tracks live accuracy/WPM, and intercepts #typing-link when offline, on file:, or SW-cached', () => {
+  it('remembers the day and step in each daily path without counting navigation as completed practice', async () => {
+    const { beforeParse, save } = captureStudyCopies();
+    const first = openFile({ beforeParse });
+    const controls = view => (name, index) => view.$('pae-guided-paths-mount').querySelectorAll('.pae-gp-' + name)[index].click();
+    const choose = controls(first);
+    expect((await save(first)).seed.guided).toBeUndefined();
+    choose('path-card', 1);
+    expect((await save(first)).seed.guided.activePathId).toBe('work-portland-life');
+    choose('day-btn', 5);
+    choose('step-dot', 2);
+    choose('path-card', 2);
+    choose('step-dot', 1);
+    choose('path-card', 0);
+    const leaving = new first.win.MouseEvent('click', { bubbles: true, cancelable: true });
+    expect(first.$('pae-return-guided').dispatchEvent(leaving)).toBe(false);
+    first.click('cancel-private-file');
+    const { html, seed } = await save(first);
+    expect(seed.guided).toMatchObject({
+      activePathId: 'newcomer-starter', activeStepIndex: 0, completedLessonIds: [],
+      lessonIndexByPath: { 'work-portland-life': 5 },
+      stepIndexByPath: { 'work-portland-life': 2, 'citizenship-driving': 1 }
+    });
+    expect(seed.today?.items || []).toEqual([]);
+    const next = openFile({ html, beforeParse });
+    const resume = controls(next);
+    const mount = next.$('pae-guided-paths-mount');
+    resume('path-card', 1);
+    expect(mount.querySelector('[aria-current="step"].pae-gp-day-btn').dataset.lessonIndex).toBe('5');
+    expect(mount.querySelector('.pae-gp-step-badge').dataset.gpStepNumber).toBe('3');
+    resume('path-card', 2);
+    expect(mount.querySelector('.pae-gp-step-badge').dataset.gpStepNumber).toBe('2');
+    next.click('pae-next-student-btn');
+    expect((await save(next)).seed.guided).toBeUndefined();
+  });
+
+  it('resets the actual listening language and both early reading selectors before the next shared visit', () => {
+    const { $, click, win } = openFile({ url: 'https://example.test/pae-library.html?shared=1' });
+    const change = (el, value) => {
+      el.value = value;
+      el.dispatchEvent(new win.Event('change', { bubbles: true }));
+    };
+    const language = () => $('pae-guided-paths-mount').querySelector('.pae-gp-select');
+    const checkLanguages = lang => {
+      expect(language().value).toBe(lang);
+      for (const field of ['prelit-gloss-lang', 'prelit-signs-gloss-lang']) expect($(field).value).toBe(lang);
+      for (const list of ['prelit-sight-grid', 'prelit-signs-grid']) {
+        const voices = Array.from($(list).querySelectorAll('[data-prelit-gloss-lang]'), btn => btn.dataset.prelitGlossLang);
+        expect(new Set(voices)).toEqual(new Set([lang]));
+      }
+    };
+    click('studio-tab-esol');
+    checkLanguages('pt');
+    change(language(), 'ar');
+    change($('prelit-signs-gloss-lang'), 'ar');
+    checkLanguages('ar');
+    click('pae-end-visit');
+    checkLanguages('pt');
+    change($('ui-lang'), 'fa');
+    click('pae-end-visit');
+    expect($('ui-lang').value).toBe('en');
+    checkLanguages('pt');
+  });
+
+  it('keeps practice counts across private copies before the English activities load, then clears the next visit', async () => {
+    const { sentenceBuilder } = require('../dev-tools/pae-study/esol_pronunciation_grammar.json');
+    const { beforeParse, save } = captureStudyCopies();
+    const first = openFile({ beforeParse });
+    const { $, click, win } = first;
+    click('studio-tab-esol');
+    $('prelit-numeracy-mount').querySelector('[data-choice-idx="0"]').click();
+    $('pron-lab-mount').querySelector('[data-ear-side="A"]').click();
+    for (const tile of sentenceBuilder[0].tiles) {
+      const choices = win.document.querySelectorAll('.pae-sent-bank button');
+      Array.from(choices).find(el => !el.disabled && el.dataset.tileWord === tile).click();
+    }
+    win.document.querySelector('.pae-sent-check-btn').click();
+    $('sent-gram-lab-mount').querySelector('[data-sg-mode="grammar"]').click();
+    $('sent-gram-lab-mount').querySelector('[data-choice-idx="0"]').click();
+    $('sent-gram-lab-mount').querySelector('[data-choice-idx="0"]').click();
+    expect($('todays-goal-pill').textContent).toContain('4/5');
+    const { html, seed } = await save(first);
+    expect(seed.today.items).toHaveLength(4);
+    expect(Object.keys(seed.practice).sort()).toEqual(['ears', 'grammar', 'numbers', 'sentences']);
+    const second = openFile({ html, beforeParse });
+    expect(second.$('pron-lab-mount').children).toHaveLength(0);
+    expect((await save(second)).seed.practice).toEqual(seed.practice);
+    second.click('studio-tab-hours');
+    const counts = () => second.win.PaeStudyV4Addons.decodeSlipQrPayload(second.$('waitlist-slip-qr-wrap').dataset.qrPayload).esolDrills;
+    const expected = { minimalPairs: 1, sentenceBuilder: 1, grammarCloze: 1, lesllaNumeracy: 1 };
+    expect(counts()).toMatchObject(expected);
+    second.click('studio-tab-esol');
+    expect(second.$('pron-lab-mount').querySelector('[data-ear-side="A"]').getAttribute('aria-pressed')).toBe('true');
+    second.click('studio-tab-hours');
+    expect(counts()).toMatchObject(expected);
+    second.click('pae-next-student-btn');
+    second.click('studio-tab-hours');
+    expect(Object.values(counts()).every(value => value === 0)).toBe(true);
+    const cleared = await save(second);
+    expect(cleared.seed).not.toHaveProperty('practice');
+    expect(cleared.seed.today?.items || []).toEqual([]);
+  });
+
+  it('keeps cumulative activity separate from today and drops invalid choices and unknown keys', async () => {
+    const { grammarCloze, minimalPairs } = require('../dev-tools/pae-study/esol_pronunciation_grammar.json');
+    const ids = hiset.items.slice(0, 5).map(q => q.id);
+    const old = {
+      marks: Object.fromEntries(ids.map(id => [id, true])),
+      today: { date: '2020-01-01', seconds: 600, items: ids },
+      activeTimeByTrack: { hiset: 700 },
+      practice: {
+        grammar: { [grammarCloze[0].id]: 50, custom: 'private' },
+        ears: { [minimalPairs[0].id]: 'yes' }, numbers: { arbitrary: 0 }
+      },
+      checkDrafts: { formA: Array(15).fill('private'), formB: [2], arbitrary: [1] }
+    };
+    const { beforeParse, save } = captureStudyCopies();
+    const view = openFile({ scores: old, beforeParse });
+    const { $ } = view;
+    expect($('todays-goal-pill').classList.contains('is-met')).toBe(false);
+    expect($('todays-goal-pill').textContent).toContain('0/5');
+    expect($('diag-paused').hidden).toBe(true);
+    const { seed } = await save(view);
+    expect(seed).not.toHaveProperty('practice');
+    expect(seed).not.toHaveProperty('checkDrafts');
+    expect(seed.activeTimeByTrack.hiset).toBe(700);
+    expect(seed.marks).toEqual(old.marks);
+  });
+
+  it('resumes an unscored check in a private file and protects the earlier A and B results until replacement', async () => {
+    const { beforeParse, save } = captureStudyCopies();
+    const first = openFile({ beforeParse, url: 'https://example.test/pae-library.html#tab=diagnostic' });
+    const { $, click } = first;
+    expect($('more-tools-diagnostic').open).toBe(true);
+    expect(first.win.document.activeElement).toBe($('diagnostic-title'));
+    expect($('diagnostic-title').textContent).toBe('15 practice questions');
+    click('diag-start-a');
+    $('diag-choices').querySelector('input[value="1"]').click();
+    click('diag-submit');
+    expect($('diag-results').hidden).toBe(true);
+    expect($('diag-incomplete').textContent).toContain('14');
+    expect(first.win.document.activeElement).toBe($('diag-incomplete'));
+    expect($('diag-q-pos').textContent).toContain('2 of 15');
+    click('diag-cancel');
+    expect(first.win.document.activeElement).toBe($('diag-start-a'));
+    expect($('diag-start-a').textContent).toContain('1/15');
+    expect($('check-resume').hidden).toBe(false);
+    const leaving = new first.win.MouseEvent('click', { bubbles: true, cancelable: true });
+    expect($('pae-return-guided').dispatchEvent(leaving)).toBe(false);
+    expect($('pae-private-file').hasAttribute('open')).toBe(true);
+    expect($('private-leave-note').hidden).toBe(false);
+    expect($('private-leave').href).toBe($('pae-return-guided').href);
+    expect($('include-private-text').checked).toBe(false);
+    click('cancel-private-file');
+    expect($('pae-private-file').hasAttribute('open')).toBe(false);
+    const { html, seed: draft } = await save(first, 'diag-save');
+    expect(draft).not.toHaveProperty('diagResults');
+    expect(draft.checkDrafts.formA).toEqual([1, ...Array(14).fill(null)]);
+    expect(draft.today.items).toEqual(['diag-a-01']);
+    const reopened = openFile({ html, beforeParse });
+    const read = reopened.$, tap = reopened.click;
+    expect(read('check-resume-actions').textContent).toContain('1/15');
+    read('check-resume-actions').querySelector('button').click();
+    expect(read('check-resume').hidden).toBe(true);
+    expect(read('diag-q-pos').textContent).toContain('2 of 15');
+    tap('diag-prev');
+    expect(read('diag-choices').querySelector('input:checked').value).toBe('1');
+    const finish = () => {
+      for (let i = 0; i < 15; i++) {
+        read('diag-palette').children[i].click();
+        read('diag-choices').querySelector('input').click();
+      }
+      tap('diag-submit');
+    };
+    finish();
+    expect(read('diag-answer-review-list').textContent).toContain('during the posted');
+    expect(read('diag-paused').hidden).toBe(true);
+    tap('diag-start-b');
+    finish();
+    expect(read('diag-gain-panel').hidden).toBe(false);
+    tap('diag-start-a');
+    finish();
+    expect(read('diag-replace').hidden).toBe(false);
+    expect(read('diag-replace-note').textContent).toContain('clears B');
+    tap('diag-keep');
+    expect(read('diag-gain-panel').hidden).toBe(false);
+    tap('diag-submit');
+    tap('diag-confirm');
+    expect(read('diag-gain-panel').hidden).toBe(true);
+    const { seed: replaced } = await save(reopened);
+    expect(replaced.diagResults.formB).toBeNull();
+    expect(replaced).not.toHaveProperty('checkDrafts');
+    expect(read('diag-gain-headline').textContent).toBe('');
+    expect(read('diag-skills').querySelectorAll('th[scope="row"]')).toHaveLength(5);
+    expect(read('diag-next-step').querySelector('button')).not.toBeNull();
+    tap('pae-next-student-btn');
+    expect(read('diag-choices').children).toHaveLength(0);
+    expect(read('diag-answer-review-list').children).toHaveLength(0);
+    expect(read('diag-summary-kpis').textContent).toBe('');
+  });
+
+  it('follows old classroom links and jumps from the current view to the chosen station', () => {
+    const { $, win } = openFile({ url: 'https://example.test/pae-library.html#tab-hours' });
+    expect($('tab-hours').hidden).toBe(false);
+    const go = hash => {
+      win.history.replaceState(null, '', hash);
+      win.dispatchEvent(new win.HashChangeEvent('hashchange'));
+    };
+    go('#studio-tab-esol');
+    expect(win.document.activeElement).toBe($('studio-tab-esol'));
+    go('#sub=essays');
+    expect($('more-tools-hiset').open).toBe(true);
+    expect(win.document.activeElement).toBe($('hiset-model-essays-title'));
+    go('#sub=numeracy');
+    expect($('prelit-panel-numeracy').hidden).toBe(false);
+    expect(win.document.activeElement).toBe($('prelit-numeracy-heading'));
+    go('#sub=cdl');
+    expect($('v4-exam-tab-cdl').getAttribute('aria-selected')).toBe('true');
+    expect(win.document.activeElement).toBe($('v4-exam-tab-cdl'));
+    go('#tvm-lab');
+    expect(win.document.documentElement.dataset.paeMode).toBe('coach');
+    expect(win.document.activeElement).toBe($('tvm-title'));
+    go('#tab=constructor');
+    expect($('tab-hours').hidden).toBe(false);
+  });
+
+  it('moves only among visible study areas in either direction and returns to the chosen activity', () => {
+    const { win, $, click } = openFile();
+    const key = (node, key) => node.dispatchEvent(new win.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    const assertArea = name => {
+      const button = $('studio-tab-' + name);
+      expect(win.document.activeElement).toBe(button);
+      expect(button.classList.contains('is-focus-hidden')).toBe(false);
+      expect(button.getAttribute('aria-selected')).toBe('true');
+      expect($('tab-' + name).hidden).toBe(false);
+    };
+    click('goal-focus-toggle');
+    key($('studio-tab-dashboard'), 'ArrowRight');
+    assertArea('esol');
+    key(win.document.activeElement, 'ArrowRight');
+    assertArea('casas');
+    key(win.document.activeElement, 'End');
+    assertArea('hours');
+    key(win.document.activeElement, 'Home');
+    assertArea('dashboard');
+    $('ui-lang').value = 'ar';
+    $('ui-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+    key($('studio-tab-dashboard'), 'ArrowLeft');
+    assertArea('esol');
+    click('studio-activities');
+    const math = () => $('studio-activity-list').querySelector('[data-section="prelit-tab-numeracy"]');
+    math().click();
+    expect($('prelit-tab-numeracy').getAttribute('aria-selected')).toBe('true');
+    expect(win.document.activeElement).toBe($('prelit-numeracy-heading'));
+    expect($('studio-return').nextElementSibling).toBe($('prelit-panel-numeracy'));
+    click('studio-return');
+    expect(win.document.activeElement).toBe(math());
+    const task = () => $('studio-activity-list').querySelector('[data-section="read-along-title"]');
+    task().click();
+    expect(win.document.activeElement).toBe($('read-along-title'));
+    expect($('studio-activity-list').hidden).toBe(true);
+    click('studio-return');
+    expect(win.document.activeElement).toBe(task());
+    key(task(), 'Escape');
+    expect($('studio-activity-list').hidden).toBe(true);
+    expect(win.document.activeElement).toBe($('studio-activities'));
+    key($('studio-tab-esol'), 'ArrowRight');
+    assertArea('dashboard');
+    expect($('studio-return')).toBeNull();
+    click('studio-activities');
+    $('studio-activity-list').querySelector('[data-section="diagnostic-title"]').click();
+    expect($('more-tools-diagnostic').open).toBe(true);
+    expect(win.document.activeElement).toBe($('diagnostic-title'));
+  });
+
+  it('opens the built-in 6-drill typing sandbox online, offline, on file: and with a saved pack', () => {
     const { win, $, click } = openFile({ url: 'https://alloflow.example/pae-library.html' });
     click('studio-tab-diglit');
     expect($('diglit-typing-sandbox')).not.toBeNull();
     expect($('diglit-typing-picker').children).toHaveLength(6);
     expect($('diglit-typing-completed').textContent).toBe('0 of 6 drills completed');
-    expect($('typing-link').getAttribute('href')).toBe('./tool-typing-practice.html');
+    expect($('typing-link').getAttribute('href')).toBe('#diglit-typing-input');
 
     const target = $('diglit-typing-target').textContent;
     expect(target).toBe('Alex Rivera - Student Intake Form');
@@ -297,7 +732,7 @@ describe('Adult education offline study file', () => {
     expect($('diglit-typing-drill-title').textContent).toContain('Portland Address');
     expect($('diglit-typing-target').textContent).toContain('Portland, ME 04101');
 
-    // Online without SW cache: #typing-link is NOT intercepted by our handler
+    // A site-only deployment has no separate typing HTML file.
     let preventedOnline = null;
     const stopNav = ev => {
       preventedOnline = ev.defaultPrevented;
@@ -306,7 +741,8 @@ describe('Adult education offline study file', () => {
     win.document.addEventListener('click', stopNav);
     $('typing-link').dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
     win.document.removeEventListener('click', stopNav);
-    expect(preventedOnline).toBe(false);
+    expect(preventedOnline).toBe(true);
+    expect(win.document.activeElement.id).toBe('diglit-typing-input');
 
     // Offline (!navigator.onLine): #typing-link IS intercepted and focuses typing drill
     Object.defineProperty(win.navigator, 'onLine', { configurable: true, value: false });
@@ -488,7 +924,7 @@ describe('Adult education offline study file', () => {
     }
     expect($('pae-offline-status').classList.contains('is-error')).toBe(true);
     expect($('pae-offline-status').textContent).toBe(
-      'Browser storage is full. Free space on this device or download the smaller Guided pack (~9 MB) instead.'
+      'Browser storage is full. Free space on this device or download the smaller Guided pack instead.'
     );
     expect($('status').textContent).toContain('Browser storage is full');
 
@@ -524,6 +960,10 @@ describe('Adult education offline study file', () => {
     // Removing Somali sends REMOVE_PAE_LANG { homeLang: 'so', mode: 'library' } and updates chips even when uiLang === 'en'
     const soRemoveBtn = $('pae-offline-lang-chips').querySelector('button[data-remove-lang="so"]');
     expect(soRemoveBtn).not.toBeNull();
+    win.confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
+    soRemoveBtn.click();
+    expect(win.confirm.mock.calls[0][0]).toContain('Soomaali');
+    expect(postedToWorker.some(m => m.type === 'REMOVE_PAE_LANG')).toBe(false);
     soRemoveBtn.click();
     await vi.waitFor(() => expect(postedToWorker.some(m => m.type === 'REMOVE_PAE_LANG' && m.homeLang === 'so' && m.mode === 'library')).toBe(true));
     expect(soRemoveBtn.disabled).toBe(true);
@@ -957,7 +1397,11 @@ describe('Adult education offline study file', () => {
 
     // 2. USCIS Civics 100 live search by #number and keyword
     click('studio-tab-uscis');
-    expect($('civics-deck-grid').querySelectorAll('.mod-tile')).toHaveLength(100);
+    expect($('civics-deck-grid').querySelectorAll('.mod-tile')).toHaveLength(10);
+    expect($('civics-deck-nav').textContent).toContain('1–10 / 100');
+    $('civics-deck-more').querySelector('[data-i18n="studioNext"]').click();
+    expect($('civics-deck-nav').textContent).toContain('11–20 / 100');
+    expect($('civics-deck-grid').textContent).toContain(civics[10].q);
     $('civics-search').value = '#23';
     $('civics-search').dispatchEvent(new win.Event('input', { bubbles: true }));
     const numMatches = $('civics-deck-grid').querySelectorAll('.mod-tile');
@@ -983,7 +1427,8 @@ describe('Adult education offline study file', () => {
     expect($('pb-search').value).toBe('');
     expect($('pb-grid').querySelectorAll('.mod-tile')).toHaveLength(60);
     expect($('civics-search').value).toBe('');
-    expect($('civics-deck-grid').querySelectorAll('.mod-tile')).toHaveLength(100);
+    expect($('civics-deck-grid').querySelectorAll('.mod-tile')).toHaveLength(10);
+    expect($('civics-deck-nav').textContent).toContain('1–10 / 100');
   });
 
   it('supports Phase 9 per-choice rationales, Leitner Boxes 1-3 spaced review (prioritizing high-confidence misses), domain mastery bars, 1-tap strikethrough, optional confidence check, and zero-localStorage save/restore', async () => {
@@ -1087,6 +1532,7 @@ describe('Adult education offline study file', () => {
 
     // 3. Offline backup save/restore preserves Leitner queue via #pae-start with zero localStorage
     click('save');
+    click('confirm-private-file');
     expect(blobs).toHaveLength(1);
     const savedHtml = await blobs[0].text();
     const restored = openFile({ html: savedHtml, url: 'https://alloflow.example/pae-library.html' });
@@ -1137,17 +1583,16 @@ describe('Adult education offline study file', () => {
     expect($('spaced-review-btn').hidden).toBe(true);
   });
 
-  it('ships accurate ~87 MB / ~9 MB offline copy with zero stale sizes and isolates English/numeric fragments cleanly in ar/ps/fa RTL', () => {
+  it('gets pack sizes from the worker and isolates English and numeric fragments in ar/ps/fa RTL', () => {
     // 1. Source ui_i18n.json and built pae-library.html contain zero stale ~10 MB / ~6 MB / ~35 MB / ~72 MB / ~80 MB / 237 studio strings
     const rawI18n = JSON.parse(readFileSync(resolve('dev-tools/pae-study/ui_i18n.json'), 'utf8'));
     for (const code of rawI18n.order) {
       const btn = rawI18n.languages[code].strings.offlineHomeSaveBtn;
-      expect(btn, `${code}.offlineHomeSaveBtn`).toMatch(/87\s*(?:MB|Mo|ميجابايت)/);
+      expect(btn, `${code}.offlineHomeSaveBtn`).not.toMatch(/[0-9]\s*(?:MB|Mo|ميجابايت)/);
       expect(JSON.stringify(rawI18n.languages[code].strings)).not.toMatch(/~10\s*(?:MB|Mo|ميجابايت)|约\s*10\s*MB|~6\s*MB|~35\s*MB|~72\s*(?:MB|Mo|ميجابايت)|约\s*72\s*MB|~80\s*(?:MB|Mo|ميجابايت)|约\s*80\s*MB|237/);
     }
     expect(page).not.toMatch(/~10\s*(?:MB|Mo|ميجابايت)|~6\s*MB|~35\s*MB|~72\s*(?:MB|Mo|ميجابايت)|~80\s*(?:MB|Mo|ميجابايت)|all 237 studio audio clips/i);
-    expect(page).toContain('~87 MB');
-    expect(page).toContain('Guided pack (~9 MB)');
+    expect(page).not.toMatch(/~87\s*(?:MB|Mo|ميجابايت)|Guided pack \(~9 MB\)/);
 
     // 2. RTL BiDi isolation across fa, ar, ps with active 1-answer domain state
     for (const rtlLang of ['fa', 'ar', 'ps']) {
@@ -1232,6 +1677,8 @@ describe('Adult education offline study file', () => {
       guidedBytes: 7500000,
     });
     expect($('pae-offline-save-btn').textContent).toContain('~72 MB');
+    expect($('pae-offline-save-btn').textContent.match(/MB/g)).toHaveLength(1);
+    expect($('pae-offline-home-shortcut').textContent).toBe($('pae-offline-save-btn').textContent);
     expect($('pae-offline-track-buttons').querySelectorAll('button[data-offline-track]')).toHaveLength(5);
     const diglitTrackBtn = $('pae-offline-track-buttons').querySelector('[data-offline-track="diglit"]');
     expect(diglitTrackBtn.textContent).toContain('~8.4 MB');
@@ -1251,9 +1698,23 @@ describe('Adult education offline study file', () => {
       fullLibraryBytes: 71500000,
       guidedBytes: 7500000,
     });
+    emit({
+      type: 'PAE_OFFLINE_STATUS', verify: true, lang: 'en', ready: false, present: true, cached: 86, total: 2157,
+      selection: { guided: false, tracks: ['diglit'], cached: 86, total: 86 }, savedTracks: ['diglit'],
+    });
+    expect($('pae-offline-status').classList.contains('is-ready')).toBe(true);
+    expect($('pae-offline-status').textContent).toContain('Digital Skills');
+    expect($('pae-offline-status').textContent).toContain('86 / 86');
+    expect($('pae-offline-status').textContent).not.toContain('2157');
+    click('pae-offline-home-shortcut');
+    expect(win.document.activeElement).toBe($('pae-offline-verify-btn'));
     expect($('pae-offline-saved-tracks').hidden).toBe(false);
     const diglitChipRm = $('pae-offline-track-chips').querySelector('button[data-remove-track="diglit"]');
     expect(diglitChipRm).not.toBeNull();
+    win.confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
+    diglitChipRm.click();
+    expect(win.confirm.mock.calls[0][0]).toContain('all languages');
+    expect(postedToWorker.some(m => m.type === 'REMOVE_PAE_TRACK')).toBe(false);
     diglitChipRm.click();
     await vi.waitFor(() => expect(postedToWorker.some(m => m.type === 'REMOVE_PAE_TRACK' && m.track === 'diglit' && m.homeLang === 'en')).toBe(true));
     emit({
@@ -1302,13 +1763,13 @@ describe('Adult education offline study file', () => {
     // Log 15 min study session -> slip updates live
     $('tab-hours').querySelector('[data-quick-min="15"]').click();
     click('add-custom-min');
-    expect($('waitlist-slip-preview').textContent).toContain('0 h 15 min (1 sessions)');
+    expect($('waitlist-slip-preview').textContent).toContain('15 min total · 0 min active · 0 min timer · 15 min self-reported · 1 log entry');
     // Print 1-Page Intake Slip populates #printed with blank paper-only write-in name line & honest disclaimer
     click('waitlist-slip-print-btn');
     expect(win.print).toHaveBeenCalledOnce();
     expect($('printed').querySelector('.slip-print-sheet')).not.toBeNull();
     expect($('printed').querySelector('.slip-paper-name-line').textContent).toContain('write on paper only');
-    expect($('printed').textContent).toContain('0 h 15 min');
+    expect($('printed').textContent).toContain('15 min total');
     expect($('printed').textContent).toContain('Survival Numeracy: 1/25');
     expect($('printed').textContent).toContain('Independent self-study practice summary only');
     expect($('printed').querySelectorAll('input, textarea')).toHaveLength(0);
@@ -1322,7 +1783,7 @@ describe('Adult education offline study file', () => {
 
     // Clear all wipes LESLLA numeracy, hours, slip preview, and #printed cleanly
     click('pae-next-student-btn');
-    expect($('waitlist-slip-preview').textContent).toContain('0 h 0 min (0 sessions)');
+    expect($('waitlist-slip-preview').textContent).toContain('0 min total · 0 min active · 0 min timer · 0 min self-reported · 0 log entries');
     expect($('waitlist-slip-preview').textContent).toContain('Math 0/25');
     expect($('printed').textContent).toBe('');
   });
@@ -1448,6 +1909,7 @@ describe('Adult education offline study file', () => {
 
       // Save backup HTML preserves lessonsDone & activeTimeByTrack, then Clear All wipes everything cleanly
       click('save');
+      click('confirm-private-file');
       const savedHtml = await downloads.at(-1).text();
       const seed = JSON.parse(savedHtml.match(/id="pae-start" type="application\/json">(.*?)<\/script>/)[1]);
       expect(seed.lessonsDone).toEqual({ 'hiset-reading': true });
@@ -1542,6 +2004,7 @@ describe('Adult education offline study file', () => {
     expect(verificationCode).toBe('PAE-' + expectedHex.slice(0, 4).toUpperCase() + '-' + expectedHex.slice(4, 8).toUpperCase());
 
     click('save');
+    click('confirm-private-file');
     const savedHtml = await downloads.at(-1).text();
     const seed = JSON.parse(savedHtml.match(/id="pae-start" type="application\/json">(.*?)<\/script>/)[1]);
     expect(seed.storiesDone).toEqual({ 'story-efl1-metro': true });
@@ -1699,7 +2162,126 @@ describe('Adult education offline study file', () => {
     expect(tour.$('pae-director-tour').hidden).toBe(true);
   });
 
-  it('supports Phase 15 Career Resume Workshop, 60-Term Vocab Flashcards (with backup save/restore), USCIS 6/10 Oral Officer Mock + Maine Officeholders Card, and PAE 4-Step Roadmap', async () => {
+  it('starts practice clocks on request or first answer and protects work during the tour', () => {
+    vi.useFakeTimers();
+    try {
+      const { $, click } = openFile({ url: 'https://example.test/pae-library.html?shared=1' });
+      click('studio-tab-casas');
+      click('studio-tab-career');
+      const mounts = ['cna-timed-exam-mount', 'cdl-timed-exam-mount', 'casas-v4-sim-mount'].map($);
+      const time = () => mounts.map(p => p.querySelector('.pae-timer-pill').textContent.split(' ').at(-1));
+      const toggle = i => mounts[i].querySelector('.pae-timer-pill + .actions button').click();
+      vi.advanceTimersByTime(61000);
+      expect(time()).toEqual(['20:00', '20:00', '25:00']);
+      mounts[0].querySelector('input[type=radio]').click();
+      vi.advanceTimersByTime(7000);
+      click('v4-exam-tab-cdl');
+      toggle(1);
+      vi.advanceTimersByTime(8000);
+      click('studio-tab-casas');
+      mounts[2].querySelector('input[type=radio]').click();
+      vi.advanceTimersByTime(9000);
+      toggle(2);
+      vi.advanceTimersByTime(5000);
+      expect(time()).toEqual(['19:53', '19:52', '24:51']);
+      toggle(2);
+      vi.advanceTimersByTime(2000);
+      expect(time()[2]).toBe('24:49');
+
+      click('studio-tab-hiset');
+      click('hiset-exam-start');
+      click('hiset-timer-toggle');
+      const hiSet = () => [$('hiset-exam-timer').textContent, $('hiset-timer-display').textContent];
+      const before = hiSet();
+      const scratch = () => $('lesson-toolkit-mount').querySelector('textarea');
+      scratch().value = 'Synthetic learner notes';
+      click('pae-start-tour-btn');
+      vi.advanceTimersByTime(65000);
+      expect(hiSet()).toEqual(before);
+      for (let step = 1; step < 4; step++) click('tour-next');
+      expect(scratch().value).toBe('');
+      scratch().value = 'Example';
+      click('tour-exit');
+      expect(scratch().value).toBe('Synthetic learner notes');
+      vi.advanceTimersByTime(1000);
+      expect(hiSet()).not.toEqual(before);
+      click('pae-start-tour-btn');
+      for (let step = 1; step < 4; step++) click('tour-next');
+      click('pae-end-visit');
+      expect(scratch().value).toBe('');
+      expect(time()).toEqual(['20:00', '20:00', '25:00']);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('shows each tour example on a saved track without adding demo time, practice or scores', async () => {
+    vi.useFakeTimers();
+    try {
+      const { beforeParse, save } = captureStudyCopies();
+      const scores = { pack: casas.id, marks: { [casas.items[0].id]: true }, activeTimeByTrack: { casas: 125 } };
+      const tour = openFile({ url: 'https://example.test/pae-library.html#tour=1', scores,
+        beforeParse(w) { beforeParse(w); w.Date.now = () => Date.now(); },
+      });
+      const { $, click, win } = tour;
+      const example = id => {
+        expect($('tour-example').getAttribute('aria-controls')).toBe(id);
+        expect($(id).classList.contains('is-tour-highlight')).toBe(true);
+        expect($(id).closest('[hidden], details:not([open])')).toBeNull();
+        expect(win.document.activeElement).toBe($('director-tour-title'));
+        click('tour-example');
+        expect($(id).contains(win.document.activeElement)).toBe(true);
+      };
+      example('read-along-lab');
+      vi.advanceTimersByTime(65000);
+      const answers = $('read-along-lab').querySelectorAll('[data-ra-choice][data-choice-idx="0"]');
+      expect(answers.length).toBeGreaterThan(0);
+      answers.forEach(button => button.click());
+      click('tour-next');
+      example('pronunciation-lab');
+      $('pron-lab-mount').querySelector('[data-ear-side="A"]').click();
+      click('tour-next');
+      example('ql-visual-math-mount');
+      $('ql-check-choices').querySelector('[data-ql-choice="0"]').click();
+      expect($('ql-check-fb').hidden).toBe(false);
+      click('tour-next');
+      example('lesson-toolkit-mount');
+      expect($('lesson-toolkit-mount').querySelector('details').open).toBe(true);
+      $('options').querySelector('input').click();
+      click('check');
+      expect($('feedback').hidden).toBe(false);
+      click('tour-next');
+      example('pae-offline-home-panel');
+      expect($('more-tools-offline').open).toBe(true);
+      click('tour-next');
+      example('waitlist-slip-card');
+      click('tour-next');
+      expect($('pae-director-tour').hidden).toBe(true);
+      expect(win.document.querySelector('.is-tour-highlight')).toBeNull();
+      expect(win.document.documentElement.style.scrollPaddingTop).toBe('');
+      const { seed } = await save(tour);
+      expect(seed.pack).toBe(casas.id);
+      expect(seed.marks).toEqual(scores.marks);
+      expect(seed.activeTimeByTrack).toEqual(scores.activeTimeByTrack);
+      // Opening an older saved score seeds one review record. Demo turns must leave it intact.
+      expect(seed.spacedReview).toEqual({
+        [casas.items[0].id]: { box: 3, misses: 0, highConfidenceMiss: false, lastConfidence: '', seq: 1 },
+      });
+      for (const key of ['lessonsDone', 'practice', 'today', 'storiesDone']) {
+        expect(seed[key], key).toBeUndefined();
+      }
+      click('studio-tab-esol');
+      expect($('pron-lab-mount').querySelector('[data-ear-side="A"]').getAttribute('aria-pressed')).toBe('false');
+      $('pron-lab-mount').querySelector('[data-ear-side="A"]').click();
+      vi.advanceTimersByTime(62000);
+      const actual = (await save(tour)).seed;
+      expect(actual.activeTimeByTrack.esol).toBeGreaterThanOrEqual(60);
+      expect(Object.keys(actual.practice.ears)).toHaveLength(1);
+      expect(actual.today.items).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('supports Phase 15 Career Resume Workshop, 60-Term Vocab Flashcards (with backup save/restore), versioned civics interview + Maine Officeholders Card, and PAE 4-Step Roadmap', async () => {
     const downloads = [];
     const audioCalls = [];
     const { win, $, click } = openFile({
@@ -1746,6 +2328,7 @@ describe('Adult education offline study file', () => {
 
     // Save offline backup preserves vocabMastered and restores cleanly (never saves Resume contact name)
     click('save');
+    click('confirm-private-file');
     const savedHtml = await downloads.at(-1).text();
     expect(savedHtml.includes('Sam Portland')).toBe(false);
     const seed = JSON.parse(savedHtml.match(/id="pae-start" type="application\/json">(.*?)<\/script>/)[1]);
@@ -1754,14 +2337,20 @@ describe('Adult education offline study file', () => {
     restored.click('studio-tab-esol');
     expect(restored.$('vocab-flashcard-mount').textContent).toContain('1 of 60 mastered');
 
-    // 3. USCIS 10-Question Oral Officer Mock (6/10 auto-pass) + Maine Officeholders Prep Card
+    // The general deck has recordings. Changing versions clears earlier scores.
     click('studio-tab-uscis');
     const offMount = $('uscis-officer-mount');
     offMount.querySelector('.pae-officer-start-btn').click();
     offMount.querySelector('.pae-officer-play-q').click();
     expect(audioCalls.at(-1).src).toMatch(/^\.\/pae_bridge_audio\/uscis-civics-\d{3}\.mp3$/);
+    offMount.querySelector('.pae-officer-accurate-btn').click();
+    $('officer-version').value = '2008';
+    $('officer-version').dispatchEvent(new win.Event('change'));
+    expect(offMount.querySelector('.pae-officer-scorebar')).toBeNull();
+    expect($('uscis-version').value).toBe('2008');
+    offMount.querySelector('.pae-officer-start-btn').click();
     for (let i = 0; i < 6; i += 1) offMount.querySelector('.pae-officer-accurate-btn').click();
-    expect(offMount.textContent).toContain('Passed Official 6/10');
+    expect(offMount.textContent).toContain('Practice goal reached');
     expect($('uscis-maine-officeholders').textContent).toContain('maine.gov');
     click('uscis-officeholders-print-btn');
     expect($('printed').textContent).toContain('Governor of Maine');
@@ -1776,6 +2365,8 @@ describe('Adult education offline study file', () => {
     expect(resMount.querySelector('.pae-resume-preview').textContent).toContain('[Your Name]');
     expect(resMount.querySelector('.pae-resume-preview').textContent).not.toContain('Sam Portland');
     expect(vocMount.textContent).toContain('0 of 60 mastered');
+    expect($('civics-version').value).toBe('general');
+    expect($('officer-6520-sync').disabled).toBe(true);
   });
 
   it('supports Phase 16 CASAS Listening STEPS, HiSET Chart/Experiment Lab, Score 2/4/6 Model Essays, Maine Paycheck/Budget Simulator, and deep-links', () => {
@@ -1827,7 +2418,7 @@ describe('Adult education offline study file', () => {
     expect(budMount.querySelector('[data-budget-field="wage"]').value).toBe('18.5');
   });
 
-  it('supports Phase 17 Quick-Find activity search (resume, balance scale, listening, N-400), Escape/Clear-All reset, and ~87 MB copy across all 16 locales', () => {
+  it('supports Phase 17 Quick-Find activity search (resume, balance scale, listening, N-400), Escape/Clear-All reset, and language-specific download labels across all 16 locales', () => {
     const { win, $, click } = openFile({
       url: 'https://alloflow.example/pae-library.html',
     });
@@ -1910,18 +2501,18 @@ describe('Adult education offline study file', () => {
     expect(input.value).toBe('');
     expect(resultsBox.hidden).toBe(true);
 
-    // 7. Localized Quick-Find strings & ~87 MB offline copy across all 16 locales
+    // 7. Localized Quick-Find strings & size-free offline labels across all 16 locales
     const rawI18n = JSON.parse(readFileSync(resolve('dev-tools/pae-study/ui_i18n.json'), 'utf8'));
     expect(rawI18n.order).toHaveLength(16);
     for (const code of rawI18n.order) {
       const s = rawI18n.languages[code].strings;
-      expect(s.offlineHomeSaveBtn, `${code}.offlineHomeSaveBtn`).toMatch(/87\s*(?:MB|Mo|ميجابايت)/);
+      expect(s.offlineHomeSaveBtn, `${code}.offlineHomeSaveBtn`).not.toMatch(/[0-9]\s*(?:MB|Mo|ميجابايت)/);
       expect(s.quickFindLabel, `${code}.quickFindLabel`).toBeTruthy();
       expect(s.quickFindPlaceholder, `${code}.quickFindPlaceholder`).toBeTruthy();
       expect(s.quickFindClear, `${code}.quickFindClear`).toBeTruthy();
       expect(s.quickFindEmpty, `${code}.quickFindEmpty`).toBeTruthy();
     }
-    expect(page).toContain('Save for Offline Home Use (~87 MB)');
+    expect(page).toContain('Save for Offline Home Use');
     expect($('pae-offline-save-btn').textContent).not.toContain('~80 MB');
   });
 
@@ -1998,12 +2589,19 @@ describe('Adult education offline study file', () => {
     expect($('tab-diglit').hidden).toBe(false);
     expect($('pps-parent-bridge-mount').textContent).toContain('Sample Student');
     $('pps-parent-bridge-mount').querySelector('[data-pps-item-id="pps-campus-01"] [data-choice-idx="0"]').click();
-    expect($('pps-parent-bridge-mount').textContent).toContain('1 of 7 completed');
+    expect($('pps-parent-bridge-mount').textContent).toContain('1 of 11 completed');
     click('pae-next-student-btn');
-    expect($('pps-parent-bridge-mount').textContent).toContain('0 of 7 completed');
+    expect($('pps-parent-bridge-mount').textContent).toContain('0 of 11 completed');
 
     // 5. Pre -> Post Diagnostic Growth SVG Chart inside Diagnostic summary AND Waitlist Study Summary Slip (screen + print)
     click('diag-start-a');
+    click('diag-submit');
+    expect($('diag-results').hidden).toBe(true);
+    expect($('diag-incomplete').hidden).toBe(false);
+    for (let i = 0; i < 15; i++) {
+      $('diag-choices').querySelector('input').click();
+      if (i < 14) click('diag-next');
+    }
     click('diag-submit');
     expect($('diag-growth-chart-mount').hidden).toBe(false);
     expect($('diag-growth-chart-mount').querySelector('svg[data-diag-growth-svg="strands"]')).not.toBeNull();
@@ -2045,12 +2643,13 @@ describe('Adult education offline study file', () => {
     const qfInput = boot.$('pae-quick-find-input');
     qfInput.value = 'N-400';
     qfInput.dispatchEvent(new boot.win.Event('input', { bubbles: true }));
-    await vi.waitFor(() => expect(boot.$('pae-polite-announcer').textContent).toMatch(/match/i));
+    await vi.waitFor(() => expect(boot.$('pae-polite-announcer').textContent).toBe(rawI18n.languages.en.strings.findCount + ' · 1'));
     const n400Hit = boot.$('pae-quick-find-list').querySelector('button.quick-find-hit');
     n400Hit.click();
     expect(boot.win.__paePerf.isTabMounted('tab-uscis')).toBe(true);
     expect(boot.$('tab-uscis').dataset.mounted).toBe('true');
-    expect(boot.$('civics-deck-grid').children.length).toBe(100);
+    expect(boot.$('civics-deck-grid').children.length).toBe(10);
+    expect(boot.$('civics-deck-nav').textContent).toContain('1–10 / 100');
     expect(boot.win.document.activeElement).toBe(boot.$('uscis-tab-n400'));
 
     // Mount all remaining tabs and confirm substantial initial DOM node savings (>= 40%)

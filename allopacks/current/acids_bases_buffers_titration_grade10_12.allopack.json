@@ -925,7 +925,13 @@
             ],
             "correctAnswer": "Solution A has 100 times higher [H3O+] than Solution B",
             "conceptLabel": "logarithmic ph concentration factor",
-            "studyKey": "question-87662a9a8b"
+            "studyKey": "question-87662a9a8b",
+            "optionFeedback": [
+              "Each decrease of one pH unit means a tenfold increase in hydronium concentration in this model. Two steps give 10 × 10.",
+              "You subtracted the pH values. How do you convert that difference on a logarithmic scale to a concentration ratio?",
+              "The factor accounts for two steps. Now check which solution has the lower pH and hence more hydronium.",
+              "Try writing the two concentrations as powers of ten. What happens to the exponent when the pH changes?"
+            ]
           },
           {
             "type": "mcq",
@@ -938,7 +944,13 @@
             ],
             "correctAnswer": "Conjugate base CH3COO- hydrolyzes water at equivalence to generate excess OH- ions",
             "conceptLabel": "weak acid strong base equivalence ph above 7",
-            "studyKey": "question-79dba1ac8b"
+            "studyKey": "question-79dba1ac8b",
+            "optionFeedback": [
+              "At equivalence the added base matches the original acid mole for mole. Which dissolved species remains after that reaction?",
+              "Acetate accepts a proton from water, forming some acetic acid and hydroxide. This raises the pH at equivalence.",
+              "Check which of these acids is weak. Then consider the behavior of the ion the weak acid leaves behind.",
+              "Compare a weak acid with a strong acid. Would their conjugate bases react with water to the same extent?"
+            ]
           },
           {
             "type": "mcq",
@@ -951,7 +963,13 @@
             ],
             "correctAnswer": "The acid has pKa = 4.76, because [HA] equals [A-] right at half-equivalence",
             "conceptLabel": "half-equivalence point ph equals pka",
-            "studyKey": "question-f634a4715f"
+            "studyKey": "question-f634a4715f",
+            "optionFeedback": [
+              "Mark the two volumes on a titration curve. Does the reading at the halfway point describe the later equivalence point?",
+              "Only half of the equivalence volume has been added. What fraction of the acid has reacted?",
+              "At half-equivalence the acid and its conjugate base have equal concentrations. The log of their ratio is zero, leaving pH equal to pKa.",
+              "A pH measurement at one volume gives no color history. Which ratio can you infer from the two volumes?"
+            ]
           },
           {
             "type": "mcq",
@@ -964,7 +982,13 @@
             ],
             "correctAnswer": "Both buffers start at pH 4.76, but Buffer 2 has 5× higher buffer capacity against added acid",
             "conceptLabel": "buffer ratio sets ph while concentration sets capacity",
-            "studyKey": "question-a15227c20c"
+            "studyKey": "question-a15227c20c",
+            "optionFeedback": [
+              "Both concentrations increase by the same factor. What happens to the ratio of conjugate base to acid?",
+              "Count the amount of conjugate base in equal volumes. Which sample can accept more added protons?",
+              "Equal amounts give a ratio of one. Consider how the two different members of the pair can respond to added acid or base.",
+              "The ratios match, so the starting pH values match in this model. Each liter of Buffer 2 contains five times as much conjugate base to accept protons."
+            ]
           },
           {
             "type": "mcq",
@@ -977,7 +1001,13 @@
             ],
             "correctAnswer": "Phenolphthalein (color change range from pH 8.2 to 10.0)",
             "conceptLabel": "matching indicator transition range to equivalence ph",
-            "studyKey": "question-6c7bac9ef6"
+            "studyKey": "question-6c7bac9ef6",
+            "optionFeedback": [
+              "Compare the top of this range with the bottom of the steep jump. Would the color change before the jump starts?",
+              "This is the first transition of thymol blue. Locate its entire interval on the pH scale relative to the jump.",
+              "The 8.2 to 10.0 transition lies within the steep jump and includes the equivalence pH. A small volume change gives a clear endpoint.",
+              "The visible endpoint depends on the dye's transition range. Where should it fall to minimize the volume error?"
+            ]
           },
           {
             "type": "mcq",
@@ -990,7 +1020,13 @@
             ],
             "correctAnswer": "HCl ionizes ~100% into free charge-carrying ions, while CH3COOH stays mostly intact",
             "conceptLabel": "strong vs weak acid ionization and conductivity",
-            "studyKey": "question-23cace546b"
+            "studyKey": "question-23cace546b",
+            "optionFeedback": [
+              "At equal formal concentrations, HCl produces many more mobile ions. Most acetic acid molecules remain neutral, so that solution conducts less current.",
+              "Brightness measures current through the solution. What has to move to carry charge?",
+              "Check the formula for the acidic hydrogen in the COOH group. How much of the weak acid ionizes?",
+              "There is no temperature difference in the comparison. Look for a difference in how many charged particles are available."
+            ]
           },
           {
             "type": "shortAnswer",

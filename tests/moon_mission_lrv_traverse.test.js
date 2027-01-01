@@ -319,7 +319,7 @@ describe('Moon Mission optional LRV traverse', () => {
     expect(source).toContain("var gtStatus = 'idle', gtStep = 0, gtActive = false");
     expect(source).toContain("gtPanel.id = 'eva-geology-traverse'");
     expect(source).toContain("gtPanel.setAttribute('aria-label', 'Optional Lunar Geology Traverse')");
-    expect(source).toContain('Optional authored route; free roam remains available.');
+    expect(source).toContain('Follow five steps by rover, or explore on foot.');
     expect(source).toContain('Park, exit, and collect with F');
     expect(source).toContain("var stepText = (done ? '✓ ' : (current ? '→ ' : '○ '))");
     expect(source).toContain("gtActionEl.addEventListener('click', onGtAction)");
@@ -423,8 +423,9 @@ describe('Moon Mission optional LRV traverse', () => {
     expect(pickupBlock).toContain('gtSampleResult = sd.name');
     expect(pickupBlock).toContain('!gtSampleEverBanked');
     expect(pickupBlock).toContain('gtSampleEverBanked = true');
-    expect(source).toContain('if (orbT._collected || !orbT.visible || orbT._isTraverseSample) continue');
-    expect(source.match(/else moveState\.sample = true;/g)).toHaveLength(1);
+    expect(source).toContain('if (rock._collected || !rock.visible || rock._isTraverseSample) continue');
+    expect(source.match(/moveState\.sample = true; if \(!e\.repeat\) sampleTap = true;/g)).toHaveLength(1);
+    expect(source).toContain('if (sampleTap) { moveState.sample = !roverBoarded; sampleTap = false; }');
     expect(source.match(/case 'f': moveState\.sample = false; break;/g)).toHaveLength(1);
   });
 

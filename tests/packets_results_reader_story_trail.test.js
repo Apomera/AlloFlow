@@ -42,8 +42,8 @@ describe('packets_results_reader Story Trail Wave 1 fixes', () => {
     ]);
   });
 
-  it('preserves Guided Math Pathway steps 14 through 17 in storyTrailReport and bundle re-reads', async () => {
-    for (const step of [14, 15, 16, 17]) {
+  it('preserves Guided Math Pathway steps 14 through 20 in storyTrailReport and bundle re-reads', async () => {
+    for (const step of [14, 15, 16, 17, 18, 19, 20]) {
       const res = await reader.read(storyTrailJson({
         sessionId: 'st-math-step-' + step,
         trailMeta: { step },
@@ -63,12 +63,12 @@ describe('packets_results_reader Story Trail Wave 1 fixes', () => {
     }
 
     const outOfRange = await reader.read(storyTrailJson({
-      sessionId: 'st-math-step-18',
-      trailMeta: { step: 18 },
+      sessionId: 'st-math-step-21',
+      trailMeta: { step: 21 },
       items: [
         { n: 1, itemId: 'math_rehearsal-0', activity: 'math_rehearsal', word: '6 + 4', target: '10', responses: ['10'], attempts: 1, firstTry: true, correct: true, done: true, ms: 2000, supports: {}, scored: true },
       ],
-    }), { name: 'math-step-18.json' });
+    }), { name: 'math-step-21.json' });
     expect(outOfRange.sessions[0].trailStep).toBeUndefined();
     expect(outOfRange.sessions[0].summary.storyTrail.step).toBe(0);
   });

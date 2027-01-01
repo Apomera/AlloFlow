@@ -1522,12 +1522,14 @@
     };
     if (id === 'meaning') {
       var ex = line(row.example, 180);
+      // The word is already printed. Let the student reason from its use
+      // before offering a second way to compare the possible meanings.
       if (ex && !closeMeaning(ex, item.answer)) {
-        hint2 = (posLabel ? posLabel + ' \u00b7 ' : '') + 'In context: "' + ex + '"';
-      } else if (posLabel) {
-        hint2 = 'Category: ' + posLabel + ' \u2014 rule out choices that describe a different kind of word.';
+        hint1 = 'Which meaning fits this sentence? \u201c' + ex + '\u201d';
+        hint2 = 'Try each meaning in place of the word. Which one keeps the idea of the sentence?';
       } else {
-        hint2 = 'Rule out meanings that clearly describe something else.';
+        hint1 = posLabel ? 'Look for a meaning that fits a ' + posLabel + '.' : 'Picture a time you might use this word.';
+        hint2 = 'Take away one choice that does not fit. Compare the meanings that are left.';
       }
     } else if (id === 'word') {
       var bEx = row.example ? blankSentence(row.example, row.word, { bank: bank, base: row.base || row.word, pos: row.pos }) : null;
@@ -1568,7 +1570,9 @@
         hint2 = 'Look closely at the picture and check the first letter of each choice.';
       }
     }
-    return [hint1, hint2];
+    // A missing word must also make sense in the sentence. Save the
+    // spelling clue for the second request.
+    return id === 'blank' ? [hint2, hint1] : [hint1, hint2];
   }
 
   // The lesson. lessonFromVocab({ loader, rows, types: ['meaning', 'word'], mode: 'practice' | 'check', title, readAloud })

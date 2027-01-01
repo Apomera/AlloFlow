@@ -1,15 +1,17 @@
 // Tightly scoped, opt-in offline Service Worker for AlloFlow Accessible Typing Practice (packets-typing.html).
 // Registered ONLY when a user presses "Save offline" on packets-typing.html.
-// Caches ONLY the 12 static local files required for zero-AI standalone typing practice so Chromebooks and iPads
+// Caches only the static local files required for zero-AI standalone typing practice so Chromebooks and iPads
 // keep working seamlessly if Wi-Fi drops mid-class. Never caches student data, results, query strings, or external URLs.
 (function (sw) {
   'use strict';
 
-  var CACHE_NAME = 'alloflow-packets-typing-shell-v5';
+  var CACHE_NAME = 'alloflow-packets-typing-shell-v9';
   var NAV_TIMEOUT_MS = 2500;
   var ALLOWED_PATHS = [
     'packets-typing.html',
     'packets-typing.css',
+    'packets-guided-reader.css',
+    'packets_guided_reader.js',
     'packets-typing.js',
     'packets-offline-client.js',
     'packets-typing-vpat.html',
@@ -78,9 +80,12 @@
         return Promise.all(ALLOWED_PATHS.map(function (p) {
           var key = './' + p;
           return sw.fetch(key, { cache: 'no-cache' }).then(function (resp) {
-            if (isCacheable(resp)) return cache.put(key, resp);
-            return null;
-          }).catch(function () { return null; });
+            if (resp.redirected && /\.html$/.test(p)) return sw.fetch(key.slice(0, -5), { cache: 'no-cache' });
+            return resp;
+          }).then(function (resp) {
+            if (!isCacheable(resp)) throw new Error('Could not save typing resource ' + p);
+            return cache.put(key, resp);
+          });
         }));
       }).then(function () {
         return sw.skipWaiting();

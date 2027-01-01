@@ -137,20 +137,28 @@
   {
     "id": "dn-sort-2",
     "kind": "sort",
-    "file": "dn-sort-2.webp",
-    "width": 320,
-    "height": 320,
-    "alt": "Layered golden paper circles and short ray strips form a bright disk against dark blue paper.",
-    "altHash": "img-6b7-7c9b3af1"
+    "file": "current-sort/dn-sort-2.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A paper Sun smiles and walks in tiny shoes toward a house.",
+    "altHash": "img-asz-558129ef",
+    "itemId": "dn2",
+    "source": "embedded-webp",
+    "supersedes": "dn-sort-2.webp",
+    "review": "educator review pending"
   },
   {
     "id": "dn-sort-3",
     "kind": "sort",
-    "file": "dn-sort-3.webp",
-    "width": 320,
-    "height": 320,
-    "alt": "Tiny ivory light dots scatter across dark blue textured paper above low layered hill silhouettes.",
-    "altHash": "img-2rr-0deabbd7"
+    "file": "current-sort/dn-sort-3.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "Tiny white stars peek between clouds in a bright blue sky above green hills.",
+    "altHash": "img-4vj-41771197",
+    "itemId": "dn3",
+    "source": "embedded-webp",
+    "supersedes": "dn-sort-3.webp",
+    "review": "educator review pending"
   },
   {
     "id": "dn-sort-4",
@@ -164,11 +172,15 @@
   {
     "id": "dn-sort-5",
     "kind": "sort",
-    "file": "dn-sort-5.webp",
-    "width": 320,
-    "height": 320,
-    "alt": "Layered golden paper circles and short ray strips form a bright disk against dark blue paper.",
-    "altHash": "img-6b7-7c9b3af1"
+    "file": "current-sort/dn-sort-5.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A large golden Sun shines among smaller stars in a dark sky.",
+    "altHash": "img-bs7-fe3cd1cd",
+    "itemId": "dn5",
+    "source": "embedded-webp",
+    "supersedes": "dn-sort-5.webp",
+    "review": "educator review pending"
   },
   {
     "id": "dn-sort-6",
@@ -191,11 +203,15 @@
   {
     "id": "dn-sort-8",
     "kind": "sort",
-    "file": "dn-sort-8.webp",
-    "width": 320,
-    "height": 320,
-    "alt": "Tiny ivory light dots scatter across dark blue textured paper above low layered hill silhouettes.",
-    "altHash": "img-2rr-0deabbd7"
+    "file": "current-sort/dn-sort-8.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "Paper stars trail down through a pink sky over the hills.",
+    "altHash": "img-8pf-d7ffd790",
+    "itemId": "dn8",
+    "source": "embedded-webp",
+    "supersedes": "dn-sort-8.webp",
+    "review": "educator review pending"
   },
   {
     "id": "dn-lesson-1",

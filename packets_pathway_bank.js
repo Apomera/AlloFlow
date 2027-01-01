@@ -6,7 +6,11 @@
 (function (root) {
   'use strict';
 
-  var VERSION = 'alloflow-reading-pathway-bank/1';
+  var VERSION = 'alloflow-reading-pathway-bank/2';
+  var wordModels = root && root.AlloPathwayWordModels;
+  if (!wordModels && typeof module === 'object' && module.exports && typeof require === 'function') {
+    wordModels = require('./packets_pathway_word_models.js');
+  }
   var checks = root && root.AlloPathwayChecks;
   if (!checks && typeof module !== 'undefined' && module.exports && typeof require === 'function') {
     checks = require('./packets_pathway_checks.js');
@@ -311,12 +315,18 @@
       if (numbered) return blockPosition(seed, Number(numbered[1]) - 1, 10, count, 10 * (it.step - 1));
       return Math.floor(positionSeed(seed + it.id) * count / 4294967296);
     }
-    it = placeKey(it, 'choices', 'answer', position('choices'));
+    // The compact sets are already balanced in their source bank. A second
+    // shuffle could turn all four choices in the download into the same key.
+    if (['powerup_core', 'deep_vocab', 'deep_fluency'].indexOf(it.source) < 0)
+      it = placeKey(it, 'choices', 'answer', position('choices'));
     return placeKey(it, 'guidedChoices', 'guidedAnswer', position('guidedChoices'));
   }
 
   function orderWordChainOptions(it) {
     if (!it || it.itemType !== 'word_chain_swap' || !Array.isArray(it.chain) || !it.chain.length) return it;
+    // Authored ladders balance the target across all three rungs and pair each
+    // with a two-choice retry. Shuffle only the older, unpaired format here.
+    if (it.chain.every(function (rung) { return rung && Array.isArray(rung.guidedOptions) && rung.guidedOptions.length === 2; })) return it;
     var changed = false;
     var nextChain = it.chain.map(function (rung, idx) {
       if (!rung || !Array.isArray(rung.options) || rung.options.length < 2) return rung;
@@ -345,6 +355,19 @@
   // Keep answer positions stable across redraws, narration, retries and printable windows.
   // Never mutate a shared bank entry or change the word that earns credit.
   function preparePracticeItem(it) {
+    // Only the rotating, published word pools use the Word Sounds map.
+    // A missing or variable pronunciation keeps its whole-word replay.
+    if (it && !it.soundSpelling && wordModels && it.step >= 3 && it.step <= 8 &&
+        (it.source === 'cat_pool' || it.source === 'wordlist_bank') &&
+        Object.prototype.hasOwnProperty.call(wordModels.spelling, it.targetWord)) {
+      var map = wordModels.spelling[it.targetWord];
+      var parts = map.split(' ').map(function (piece) {
+        var pair = piece.split(':');
+        return pair[0] + (pair[1] === '-' ? ' (silent)' : '');
+      });
+      var sample = { word: it.targetWord, breakdown: parts.join(' · '), cue: 'Check the spelling from left to right.' };
+      it = Object.assign({}, it, { soundSpelling: map, microLesson: Object.assign({}, it.microLesson, { workedExamples: [sample] }) });
+    }
     // Some punctuation questions include a literal space as a choice.
     // Name that option in the question, speech, lesson and returned evidence.
     if (it && /^syntax_/.test(it.skillCode)) {
@@ -846,8 +869,8 @@
     item({
       id: 's3_05', step: 3, strand: 'phonics', skillCode: 'cvc_bd_check', skillName: 'b and d clarity', targetWord: 'bed', guidedPreview: true,
       prompt: 'Which word starts with /b/ and ends with /d/?', stimulus: 'Starts with /b/, short /e/ in the middle, ends with /d/.',
-      choices: ['deb', 'bed', 'bad', 'dad'], answer: 1,
-      guidedChoices: ['bed', 'bad'], guidedAnswer: 0,
+      choices: ['deb', 'bed', 'bag', 'dad'], answer: 1,
+      guidedChoices: ['bed', 'dad'], guidedAnswer: 0,
       visualCue: 'Check the direction of b at the start, short /e/ in the middle, and d at the end.',
       guidedHint: 'Check both the letter directions (b left, d right) and the middle short /e/ vowel.',
       microLesson: {
@@ -900,8 +923,8 @@
     item({
       id: 's3_08', step: 3, strand: 'comprehension', skillCode: 'cvc_detail', skillName: 'Short story detail', targetWord: 'log',
       prompt: 'Where did the tan dog sit?', stimulus: 'Sam has a tan dog. The dog ran to a big log and sat in the sun.',
-      choices: ['In a tub', 'On a big log', 'In a red van', 'By a mud pit'], answer: 1,
-      guidedChoices: ['On a big log', 'In a red van'], guidedAnswer: 0,
+      choices: ['On a red rug', 'On a big log', 'In a tan van', 'In a wet tub'], answer: 1,
+      guidedChoices: ['On a big log', 'On a red rug'], guidedAnswer: 0,
       visualCue: 'Re-read sentence 2 to find the exact spot where the dog sat.',
       guidedHint: 'Look back at the second sentence to find where the dog stopped.',
       microLesson: {
@@ -917,8 +940,8 @@
     item({
       id: 's3_09', step: 3, strand: 'comprehension', skillCode: 'cvc_sequence', skillName: 'Story order', targetWord: 'wet',
       prompt: 'What happened FIRST in this mini-story?', stimulus: 'Meg got wet in the mud. Next, she got in a warm tub. Then she put on a dry hat.',
-      choices: ['Meg put on a dry hat.', 'Meg got in a warm tub.', 'Meg got wet in the mud.', 'Meg ran to a bus.'], answer: 2,
-      guidedChoices: ['Meg got wet in the mud.', 'Meg got in a warm tub.'], guidedAnswer: 0,
+      choices: ['Meg got in a tub.', 'Meg put on a hat.', 'Meg got wet.', 'Meg ran to a bus.'], answer: 2,
+      guidedChoices: ['Meg got wet.', 'Meg got in a tub.'], guidedAnswer: 0,
       visualCue: 'Check the very first sentence before the order word "Next".',
       guidedHint: 'Read the very first sentence before the word Next.',
       microLesson: {
@@ -965,7 +988,7 @@
           { word: 'ship', breakdown: '[sh] · [i] · [p]', cue: '3 sounds, 4 letters.' },
           { word: 'chip', breakdown: '[ch] · [i] · [p]', cue: '3 sounds, 4 letters.' },
         ],
-        checkPrompt: 'Which word starts with /ch/?', checkStimulus: '/ch/ · /i/ · /n/',
+        checkPrompt: 'Which word begins with the sound at the start of cheese?', checkStimulus: '/ch/',
         checkChoices: ['chin', 'shin'], checkAnswer: 0,
       },
     }),
@@ -1098,8 +1121,8 @@
     item({
       id: 's4_09', step: 4, strand: 'vocabulary', skillCode: 'digraph_vocab', skillName: 'Digraph word meaning', targetWord: 'dock',
       prompt: 'What is a DOCK in this sentence?', stimulus: 'Beth tied the rowboat to the wooden dock by the lake.',
-      choices: ['A water bird', 'A platform where boats tie up', 'A round timepiece', 'A tall hill'], answer: 1,
-      guidedChoices: ['A platform where boats tie up', 'A water bird'], guidedAnswer: 0,
+      choices: ['A rope for pulling a boat', 'A place to tie up boats', 'A seat inside a boat', 'A tool for steering boats'], answer: 1,
+      guidedChoices: ['A place to tie up boats', 'A rope for pulling a boat'], guidedAnswer: 0,
       visualCue: 'Notice the action clue ("tied the rowboat") and place clue ("by the lake").',
       guidedHint: 'Look at what Beth tied to the wooden dock.',
       microLesson: {
@@ -1134,7 +1157,7 @@
     item({
       id: 's5_01', step: 5, strand: 'phonics', skillCode: 'initial_blend', skillName: 'Beginning blends', targetWord: 'frog',
       prompt: 'Which word keeps BOTH starting sounds /f/ and /r/?', stimulus: '/f/ · /r/ · /o/ · /g/',
-      choices: ['fog', 'frog', 'log', 'from'], answer: 1,
+      choices: ['fog', 'frog', 'log', 'flat'], answer: 1,
       guidedChoices: ['frog', 'fog'], guidedAnswer: 0,
       visualCue: 'Keep BOTH opening consonant sounds clear (4 distinct sounds total).',
       guidedHint: 'In a blend, each consonant still says its own sound: /f/ then /r/.',
@@ -1188,8 +1211,8 @@
     item({
       id: 's5_04', step: 5, strand: 'phonics', skillCode: 'three_letter_blend', skillName: '3-letter blends', targetWord: 'strap', guidedPreview: true,
       prompt: 'Which word starts with the three-letter blend STR-?', stimulus: 'Check all three starting consonants and the short /a/ vowel.',
-      choices: ['trap', 'step', 'strap', 'strip'], answer: 2,
-      guidedChoices: ['strap', 'strip'], guidedAnswer: 0,
+      choices: ['trap', 'step', 'strap', 'stamp'], answer: 2,
+      guidedChoices: ['strap', 'stamp'], guidedAnswer: 0,
       visualCue: 'Read all three opening consonants in order, then check the middle short /a/ vowel.',
       guidedHint: 'Check all three start letters (s-t-r) and the short /a/ vowel.',
       microLesson: {
@@ -1206,8 +1229,8 @@
     item({
       id: 's5_05', step: 5, strand: 'phonics', skillCode: 'blend_vs_digraph', skillName: 'Blend with digraph', targetWord: 'bench', guidedPreview: true,
       prompt: 'Which word ends with an /n/ + /ch/ pattern?', stimulus: 'Check the short /e/ vowel and the final blend + digraph.',
-      choices: ['bent', 'bench', 'bunch', 'belt'], answer: 1,
-      guidedChoices: ['bench', 'bunch'], guidedAnswer: 0,
+      choices: ['bent', 'bench', 'best', 'belt'], answer: 1,
+      guidedChoices: ['bench', 'best'], guidedAnswer: 0,
       visualCue: 'Check both the middle short /e/ vowel and the nasal + digraph ending.',
       guidedHint: 'Check the short /e/ vowel and the -nch ending.',
       microLesson: {
@@ -1258,8 +1281,8 @@
     item({
       id: 's5_08', step: 5, strand: 'comprehension', skillCode: 'blend_cause_effect', skillName: 'Cause and effect', targetWord: 'lamp',
       prompt: 'Why did Grant turn on the camp lamp?', stimulus: 'Dusk fell fast at camp. Because the trail grew dark, Grant lit his small lamp and checked his map.',
-      choices: ['Because he lost his tent', 'Because the trail grew dark', 'Because the wind stopped', 'Because a frog jumped'], answer: 1,
-      guidedChoices: ['Because the trail grew dark', 'Because he lost his tent'], guidedAnswer: 0,
+      choices: ['The map got wet.', 'The trail grew dark.', 'His lamp went out.', 'His friends got lost.'], answer: 1,
+      guidedChoices: ['The trail grew dark.', 'The map got wet.'], guidedAnswer: 0,
       visualCue: 'Spot the cause signal word ("Because") in sentence 2 to find the reason.',
       guidedHint: 'Look right after the word "Because" to find the cause.',
       microLesson: {
@@ -1274,9 +1297,9 @@
     }),
     item({
       id: 's5_09', step: 5, strand: 'comprehension', skillCode: 'blend_detail', skillName: 'Text detail', targetWord: 'stump',
-      prompt: 'Where did the green frog rest?', stimulus: 'A swift frog swam across the pond and hopped onto a flat stump beside a tall fern.',
-      choices: ['Inside a tent', 'On a flat stump', 'Under a desk', 'On a red sled'], answer: 1,
-      guidedChoices: ['On a flat stump', 'Inside a tent'], guidedAnswer: 0,
+      prompt: 'Where did the frog land?', stimulus: 'A swift frog swam across the pond and hopped onto a flat stump beside a tall fern.',
+      choices: ['Under a fern', 'On a stump', 'On a stone', 'Near a fence'], answer: 1,
+      guidedChoices: ['On a stump', 'Under a fern'], guidedAnswer: 0,
       visualCue: 'Re-read the second half of the sentence to see where the frog landed.',
       guidedHint: 'Look back at where the frog landed after swimming.',
       microLesson: {
@@ -1292,8 +1315,8 @@
     item({
       id: 's5_10', step: 5, strand: 'vocabulary', skillCode: 'blend_vocab', skillName: 'Context clues', targetWord: 'swift',
       prompt: 'What does SWIFT mean in this sentence?', stimulus: 'The swift fox dashed past the brush before anyone could blink.',
-      choices: ['Very slow', 'Moving very fast', 'Heavy and loud', 'Sleepy'], answer: 1,
-      guidedChoices: ['Moving very fast', 'Very slow'], guidedAnswer: 0,
+      choices: ['Careful', 'Fast', 'Quiet', 'Slow'], answer: 1,
+      guidedChoices: ['Fast', 'Careful'], guidedAnswer: 0,
       visualCue: 'Use the speed clues: "dashed" and "before anyone could blink".',
       guidedHint: 'If the fox moved before anyone could blink, how fast was it?',
       microLesson: {
@@ -1436,8 +1459,8 @@
     item({
       id: 's6_08', step: 6, strand: 'vocabulary', skillCode: 'vce_meaning', skillName: 'Word meaning in context', targetWord: 'glide',
       prompt: 'What does GLIDE mean in this sentence?', stimulus: 'The paper plane began to glide smoothly across the gym without flapping.',
-      choices: ['Crash loudly', 'Move smoothly through the air', 'Spin in mud', 'Stop right away'], answer: 1,
-      guidedChoices: ['Move smoothly through the air', 'Stop right away'], guidedAnswer: 0,
+      choices: ['Drop at once', 'Move with ease', 'Rise in short hops', 'Spin in circles'], answer: 1,
+      guidedChoices: ['Move with ease', 'Drop at once'], guidedAnswer: 0,
       visualCue: 'Read the describing clues beside the verb ("smoothly" and "without flapping").',
       guidedHint: 'Look at the word "smoothly" right after glide.',
       microLesson: {
@@ -1453,8 +1476,8 @@
     item({
       id: 's6_09', step: 6, strand: 'comprehension', skillCode: 'vce_main_idea', skillName: 'Main idea', targetWord: 'kite',
       prompt: 'What is this short paragraph mostly about?', stimulus: 'Kate made a wide kite from thin sticks and bright paper. She tied a long string to the frame. When a steady breeze rose, the kite sailed high over the lake.',
-      choices: ['How to swim in a lake', 'Making and flying a paper kite', 'Fixing a broken bike', 'Baking a cake at home'], answer: 1,
-      guidedChoices: ['Making and flying a paper kite', 'Baking a cake at home'], guidedAnswer: 0,
+      choices: ['Taking a walk by the lake', 'Building and flying a kite', 'Finding the best paper', 'Testing the strength of sticks'], answer: 1,
+      guidedChoices: ['Building and flying a kite', 'Taking a walk by the lake'], guidedAnswer: 0,
       visualCue: 'Look for the single project that connects sentences 1, 2, and 3.',
       guidedHint: 'Ask what all three sentences talk about together.',
       microLesson: {
@@ -1470,8 +1493,8 @@
     item({
       id: 's6_10', step: 6, strand: 'comprehension', skillCode: 'vce_inference', skillName: 'Simple inference', targetWord: 'shade',
       prompt: 'Why did Luke sit under the pine tree?', stimulus: 'After biking three miles in the hot sun, Luke wiped his face and rested in the cool shade of a pine tree.',
-      choices: ['He wanted to cool off and rest.', 'He was looking for a kite.', 'He forgot his helmet.', 'It started to snow.'], answer: 0,
-      guidedChoices: ['He wanted to cool off and rest.', 'It started to snow.'], guidedAnswer: 0,
+      choices: ['He needed a cool break.', 'He wanted to fix his bike.', 'He needed to read a map.', 'He wanted to pick pine cones.'], answer: 0,
+      guidedChoices: ['He needed a cool break.', 'He wanted to fix his bike.'], guidedAnswer: 0,
       visualCue: 'Combine the heat clue ("hot sun") with where Luke sat ("cool shade").',
       guidedHint: 'Put the clues "hot sun" and "cool shade" together.',
       microLesson: {
@@ -1613,8 +1636,8 @@
     item({
       id: 's7_08', step: 7, strand: 'vocabulary', skillCode: 'vt_context', skillName: 'Context vocabulary', targetWord: 'gleam',
       prompt: 'What does GLEAM mean in this sentence?', stimulus: 'After the rain stopped, sunlight made the wet oak leaves gleam.',
-      choices: ['Fall off quickly', 'Shine softly with reflected light', 'Turn completely dry', 'Make a loud snap'], answer: 1,
-      guidedChoices: ['Shine softly with reflected light', 'Make a loud snap'], guidedAnswer: 0,
+      choices: ['Turn brown and dry', 'Shine in the light', 'Shake in the breeze', 'Fall to the ground'], answer: 1,
+      guidedChoices: ['Shine in the light', 'Turn brown and dry'], guidedAnswer: 0,
       visualCue: 'Combine the light clue ("sunlight") with the surface clue ("wet leaves").',
       guidedHint: 'Think about what wet leaves do when sunlight hits them.',
       microLesson: {
@@ -1630,8 +1653,8 @@
     item({
       id: 's7_09', step: 7, strand: 'comprehension', skillCode: 'vt_cause', skillName: 'Cause and effect', targetWord: 'storm',
       prompt: 'Why did the rowers wait under the porch roof?', stimulus: 'Dark storm clouds rolled in from the north. Because rain began to pour, the rowers waited under the porch roof until the sky cleared.',
-      choices: ['Their boat was missing an oar.', 'Rain began to pour from the storm.', 'They wanted to see a star.', 'The lake was frozen.'], answer: 1,
-      guidedChoices: ['Rain began to pour from the storm.', 'The lake was frozen.'], guidedAnswer: 0,
+      choices: ['The storm had passed.', 'Rain began to pour.', 'The boat had a leak.', 'Their oars were lost.'], answer: 1,
+      guidedChoices: ['Rain began to pour.', 'The storm had passed.'], guidedAnswer: 0,
       visualCue: 'Find the cause signal word ("Because") in sentence 2 to trace why they stopped.',
       guidedHint: 'Look for the cause right after the word Because.',
       microLesson: {
@@ -1647,8 +1670,8 @@
     item({
       id: 's7_10', step: 7, strand: 'comprehension', skillCode: 'vt_detail', skillName: 'Compare details', targetWord: 'oak',
       prompt: 'What detail tells us the boat is sturdy?', stimulus: 'Grandpa built the boat from thick oak planks and painted a bright green stripe along each side.',
-      choices: ['It has a green stripe.', 'It is built from thick oak planks.', 'It floats near ferns.', 'It has a brass horn.'], answer: 1,
-      guidedChoices: ['It is built from thick oak planks.', 'It has a green stripe.'], guidedAnswer: 0,
+      choices: ['The bright green paint', 'The thick oak planks', 'The stripes on each side', 'The color of the boat'], answer: 1,
+      guidedChoices: ['The thick oak planks', 'The bright green paint'], guidedAnswer: 0,
       visualCue: 'Separate details about appearance (paint) from details about building strength.',
       guidedHint: 'Paint color changes how something looks, while sturdy materials make a boat strong.',
       microLesson: {
@@ -1738,7 +1761,7 @@
     item({
       id: 's8_05', step: 8, strand: 'phonics', skillCode: 'silent_kn_wr', skillName: 'Silent kn- and wr-', targetWord: 'knot', guidedPreview: true,
       prompt: 'Which word has a silent first letter before /n/?', stimulus: 'Find the word with a silent consonant before /n/.',
-      choices: ['not', 'knot', 'note', 'knob'], answer: 1,
+      choices: ['not', 'knot', 'note', 'nail'], answer: 1,
       guidedChoices: ['knot', 'not'], guidedAnswer: 0,
       visualCue: 'Check the beginning for a silent consonant paired right before n.',
       guidedHint: 'In words like knee and know, the opening k stays silent while n makes /n/.',
@@ -1792,8 +1815,8 @@
     item({
       id: 's8_08', step: 8, strand: 'vocabulary', skillCode: 'complex_vocab', skillName: 'Word meaning in context', targetWord: 'cautious',
       prompt: 'What does CAUTIOUS mean in this sentence?', stimulus: 'Because the stone ledge was icy, the hikers took cautious, slow steps.',
-      choices: ['Careless and rushed', 'Careful to avoid danger', 'Loud and joyful', 'Tired from running'], answer: 1,
-      guidedChoices: ['Careful to avoid danger', 'Careless and rushed'], guidedAnswer: 0,
+      choices: ['Careless and rushed', 'Alert to danger', 'Tired from running', 'Sure of the path'], answer: 1,
+      guidedChoices: ['Alert to danger', 'Careless and rushed'], guidedAnswer: 0,
       visualCue: 'Combine the hazard clue ("icy ledge") with the movement clue ("slow steps").',
       guidedHint: 'How do people walk when a rock ledge is covered in ice?',
       microLesson: {
@@ -1809,8 +1832,8 @@
     item({
       id: 's8_09', step: 8, strand: 'comprehension', skillCode: 'complex_evidence', skillName: 'Text evidence', targetWord: 'bridge',
       prompt: 'Which detail explains why the city turned on the bridge lights early?', stimulus: 'A thick gray cloud bank drifted over the harbor at four o\'clock. Since fog hid the water below, workers switched on the bright bridge lights an hour early.',
-      choices: ['A parade was starting.', 'Fog hid the harbor and water below.', 'The sun was too bright.', 'A hawk perched on the tower.'], answer: 1,
-      guidedChoices: ['Fog hid the harbor and water below.', 'A parade was starting.'], guidedAnswer: 0,
+      choices: ['The clouds drifted away.', 'Fog hid the water.', 'Traffic had stopped.', 'The water level rose.'], answer: 1,
+      guidedChoices: ['Fog hid the water.', 'The clouds drifted away.'], guidedAnswer: 0,
       visualCue: 'Find the cause signal word ("Since") in sentence 2 to locate the reason.',
       guidedHint: 'Look at the clause starting with "Since".',
       microLesson: {
@@ -1819,15 +1842,15 @@
         workedExamples: [
           { word: 'Since fog hid water -> turned on lights', breakdown: 'cause -> effect', cue: 'Direct evidence.' },
         ],
-        checkPrompt: 'When did the cloud bank drift over the harbor?', checkStimulus: 'at four o\'clock',
-        checkChoices: ['at four o\'clock', 'at sunrise'], checkAnswer: 0,
+        checkPrompt: 'Why did the club meet in the gym?', checkStimulus: 'Since rain had soaked the field, the club met in the gym.',
+        checkChoices: ['The field was wet.', 'A game had started.'], checkAnswer: 0,
       },
     }),
     item({
       id: 's8_10', step: 8, strand: 'comprehension', skillCode: 'complex_summary', skillName: 'Best summary', targetWord: 'knot',
       prompt: 'Which sentence best sums up this paragraph?', stimulus: 'Sailors tie different knots for different jobs. A square knot joins two ropes of the same width, while a bowline makes a sturdy loop that will not slip under weight.',
-      choices: ['Ropes should always be kept dry.', 'Sailors pick specific knots to match each job.', 'Only one knot works on a boat.', 'A bowline is the easiest knot for shoes.'], answer: 1,
-      guidedChoices: ['Sailors pick specific knots to match each job.', 'Only one knot works on a boat.'], guidedAnswer: 0,
+      choices: ['One kind of knot works for every job.', 'Different jobs need different knots.', 'The safest knots always slip.', 'Bowlines join ropes of equal width.'], answer: 1,
+      guidedChoices: ['Different jobs need different knots.', 'One kind of knot works for every job.'], guidedAnswer: 0,
       visualCue: 'Combine the opening topic sentence with BOTH examples (square knot and bowline).',
       guidedHint: 'Look for the sentence that covers BOTH examples, not just one detail.',
       microLesson: {
@@ -1899,7 +1922,7 @@
     item({
       id: 's9_04', step: 9, strand: 'structural', skillCode: 'syllable_flex', skillName: 'Flex V|CV to VC|V', targetWord: 'cabin',
       prompt: 'If CA-BIN (long a) does not sound like a real word, how should we flex it?', stimulus: 'cabin',
-      choices: ['cab · in (short a)', 'ca · bin (long a)', 'cabi · n', 'cab · ine'], answer: 0,
+      choices: ['cab · in (short a)', 'ca · bin (long a)', 'cab · in (long a)', 'ca · bin (long i)'], answer: 0,
       guidedChoices: ['cab · in (short a)', 'ca · bin (long a)'], guidedAnswer: 0,
       visualCue: 'If an open first syllable (V | CV) does not sound right, close it after the consonant (VC | V).',
       guidedHint: 'If the long vowel does not make a real word you recognize, close the first syllable and test the short vowel.',
@@ -1970,8 +1993,8 @@
     item({
       id: 's9_08', step: 9, strand: 'vocabulary', skillCode: 'two_syl_vocab', skillName: 'Context vocabulary', targetWord: 'shelter',
       prompt: 'What does SHELTER mean in this sentence?', stimulus: 'During the sudden hailstorm, hikers found shelter inside a dry wooden cabin.',
-      choices: ['A loud storm', 'A place that protects from weather', 'A steep trail', 'A heavy backpack'], answer: 1,
-      guidedChoices: ['A place that protects from weather', 'A steep trail'], guidedAnswer: 0,
+      choices: ['A path up the mountain', 'Protection from the storm', 'A warning about the weather', 'Equipment to carry supplies'], answer: 1,
+      guidedChoices: ['Protection from the storm', 'A path up the mountain'], guidedAnswer: 0,
       visualCue: 'Use the weather clue ("hailstorm") and example clue ("dry wooden cabin").',
       guidedHint: 'Think about what a dry cabin gives hikers during a hailstorm.',
       microLesson: {
@@ -1987,8 +2010,8 @@
     item({
       id: 's9_09', step: 9, strand: 'comprehension', skillCode: 'two_syl_compare', skillName: 'Compare and contrast', targetWord: 'maple',
       prompt: 'How are maple trees and pine trees DIFFERENT in this passage?', stimulus: 'Both maple trees and pine trees grow tall in Maine forests. However, maple trees drop their wide leaves each autumn, while pine trees keep their green needles all winter.',
-      choices: ['Only maple trees grow in Maine.', 'Maple trees lose leaves in autumn, while pines keep needles all winter.', 'Pine trees are always shorter than maples.', 'Neither tree grows in winter.'], answer: 1,
-      guidedChoices: ['Maple trees lose leaves in autumn, while pines keep needles all winter.', 'Only maple trees grow in Maine.'], guidedAnswer: 0,
+      choices: ['Maples grow tall. Pines stay short.', 'Maples shed leaves. Pines keep needles.', 'Maples grow in Maine. Pines grow elsewhere.', 'Maples keep leaves. Pines shed needles.'], answer: 1,
+      guidedChoices: ['Maples shed leaves. Pines keep needles.', 'Maples grow tall. Pines stay short.'], guidedAnswer: 0,
       visualCue: 'Spot the contrast words ("However" and "while") in sentence 2.',
       guidedHint: 'Look at the sentence starting with "However" to spot the difference.',
       microLesson: {
@@ -2004,8 +2027,8 @@
     item({
       id: 's9_10', step: 9, strand: 'comprehension', skillCode: 'two_syl_main_idea', skillName: 'Main idea', targetWord: 'magnet',
       prompt: 'What is the main point of this lab note?', stimulus: 'Maya tested six classroom items with a bar magnet. The magnet pulled steel paper clips and iron nails, but it did not pull plastic rulers, wooden pencils, or brass keys.',
-      choices: ['Magnets pull only certain metals like iron and steel.', 'Plastic rulers are heavier than iron nails.', 'All shiny objects stick to magnets.', 'Maya lost her brass keys.'], answer: 0,
-      guidedChoices: ['Magnets pull only certain metals like iron and steel.', 'All shiny objects stick to magnets.'], guidedAnswer: 0,
+      choices: ['Only some metals were attracted.', 'All six objects moved toward the magnet.', 'Large objects were harder to pull.', 'Only the plastic and wooden objects moved.'], answer: 0,
+      guidedChoices: ['Only some metals were attracted.', 'All six objects moved toward the magnet.'], guidedAnswer: 0,
       visualCue: 'Compare the materials that stuck against the ones (including brass) that did not.',
       guidedHint: 'Notice which materials stuck and which ones (including brass!) did not.',
       microLesson: {
@@ -2041,8 +2064,8 @@
     item({
       id: 's10_02', step: 10, strand: 'structural', skillCode: 'prefix_dis_pre', skillName: 'Prefix dis-', targetWord: 'disagree',
       prompt: 'Peel the prefix off DISAGREE. What does the whole word mean?', stimulus: 'disagree',
-      choices: ['Agree before', 'Not agree / hold a different view', 'Agree quickly', 'Agree twice'], answer: 1,
-      guidedChoices: ['Not agree / hold a different view', 'Agree before'], guidedAnswer: 0,
+      choices: ['Agree again', 'Not agree', 'Agree in advance', 'Agree quickly'], answer: 1,
+      guidedChoices: ['Not agree', 'Agree again'], guidedAnswer: 0,
       visualCue: 'Peel the opening prefix off the base word and notice how it flips the meaning.',
       guidedHint: 'dis- reverses the base word, just like disconnect and disappear.',
       microLesson: {
@@ -2059,8 +2082,8 @@
     item({
       id: 's10_03', step: 10, strand: 'structural', skillCode: 'suffix_ful_less', skillName: 'Suffixes -ful and -less', targetWord: 'careless',
       prompt: 'How does changing -FUL to -LESS change CAREFUL -> CARELESS?', stimulus: 'careful  vs  careless',
-      choices: ['From full of care to without care', 'From past to future', 'From one to many', 'From small to giant'], answer: 0,
-      guidedChoices: ['From full of care to without care', 'From one to many'], guidedAnswer: 0,
+      choices: ['From having care to lacking it', 'From one instance of care to many', 'From caring now to caring later', 'From giving care to getting it'], answer: 0,
+      guidedChoices: ['From having care to lacking it', 'From one instance of care to many'], guidedAnswer: 0,
       visualCue: 'Compare the two opposite endings on the same base word (like helpful vs helpless).',
       guidedHint: 'Think of helpful vs helpless: the two endings show opposite amounts of the base word.',
       microLesson: {
@@ -2131,8 +2154,8 @@
     item({
       id: 's10_07', step: 10, strand: 'vocabulary', skillCode: 'root_port_spect', skillName: 'Latin root clues', targetWord: 'transport',
       prompt: 'The root PORT means "carry." What does TRANSPORT mean?', stimulus: 'transport',
-      choices: ['Look closely at something', 'Carry across from one place to another', 'Write a story', 'Build a wall'], answer: 1,
-      guidedChoices: ['Carry across from one place to another', 'Look closely at something'], guidedAnswer: 0,
+      choices: ['Carry back to the starting point', 'Carry from place to place', 'Carry in a circle', 'Carry into a building'], answer: 1,
+      guidedChoices: ['Carry from place to place', 'Carry back to the starting point'], guidedAnswer: 0,
       visualCue: 'Combine the front prefix (trans- = across) with the root meaning given in the question.',
       guidedHint: 'Think about what trucks and ferries do when they move goods across a distance.',
       microLesson: {
@@ -2149,8 +2172,8 @@
     item({
       id: 's10_08', step: 10, strand: 'vocabulary', skillCode: 'context_academic', skillName: 'Academic vocabulary', targetWord: 'conserve',
       prompt: 'What does CONSERVE mean in this sentence?', stimulus: 'During the dry summer, towns asked families to conserve water by taking shorter showers.',
-      choices: ['Use carefully so it is not wasted', 'Boil quickly', 'Pour onto sidewalks', 'Measure in liters'], answer: 0,
-      guidedChoices: ['Use carefully so it is not wasted', 'Measure in liters'], guidedAnswer: 0,
+      choices: ['Avoid wasting it', 'Store it for later', 'Use it more quickly', 'Find another source'], answer: 0,
+      guidedChoices: ['Avoid wasting it', 'Store it for later'], guidedAnswer: 0,
       visualCue: 'Pair the shortage clue ("dry summer") with the action clue ("shorter showers").',
       guidedHint: 'Shorter showers during a dry summer help save water.',
       microLesson: {
@@ -2166,8 +2189,8 @@
     item({
       id: 's10_09', step: 10, strand: 'comprehension', skillCode: 'multi_evidence', skillName: 'Evidence-based claim', targetWord: 'reusable',
       prompt: 'Which detail from the passage best supports the claim that reusable solar lanterns help rural clinics?', stimulus: 'Solar lanterns store daytime sunlight in small batteries. Clinics without steady power lines use them for evening care without buying kerosene fuel each week.',
-      choices: ['Sunlight feels warm in summer.', 'Clinics use them for evening care without buying kerosene each week.', 'Batteries come in many colors.', 'Lanterns are smaller than trucks.'], answer: 1,
-      guidedChoices: ['Clinics use them for evening care without buying kerosene each week.', 'Batteries come in many colors.'], guidedAnswer: 0,
+      choices: ['The lanterns keep sunlight in batteries for later use.', 'Clinics can give care after dark without buying fuel.', 'Some rural clinics lack a steady supply of power.', 'Clinics once had to buy kerosene every week.'], answer: 1,
+      guidedChoices: ['Clinics can give care after dark without buying fuel.', 'The lanterns keep sunlight in batteries for later use.'], guidedAnswer: 0,
       visualCue: 'Find the exact sentence showing HOW clinics benefit directly.',
       guidedHint: 'Pick the sentence that directly shows HOW clinics benefit.',
       microLesson: {
@@ -2201,30 +2224,636 @@
 
   // Quick Adaptive Placement Bank: 2 clean calibrated items per Step (1..10) = 20 items.
   var PLACEMENT_ITEMS = [
-    { id: 'pl_1a', step: 1, strand: 'phonological', prompt: 'Which word rhymes with SUN?', stimulus: 'sun', choices: ['fun', 'sit', 'cup', 'dog'], answer: 0 },
-    { id: 'pl_1b', step: 1, strand: 'phonological', prompt: 'How many syllable beats are in TIGER?', stimulus: 'tiger', choices: ['1 beat', '2 beats', '3 beats', '4 beats'], answer: 1 },
-    { id: 'pl_2a', step: 2, strand: 'phonological', prompt: 'Which word rhymes with CAP and starts with the same sound as MOON?', stimulus: 'Check the starting sound and ending rhyme.', choices: ['mop', 'map', 'mat', 'nap'], answer: 1 },
-    { id: 'pl_2b', step: 2, strand: 'phonics', prompt: 'Which word has the short /e/ sound (like EDGE)?', stimulus: 'short /e/', choices: ['pig', 'peg', 'pug', 'pat'], answer: 1 },
-    { id: 'pl_3a', step: 3, strand: 'phonics', prompt: 'Choose the short-vowel word that completes the sentence.', stimulus: 'The frog can ___ over the wet log.', choices: ['hap', 'hop', 'hip', 'hub'], answer: 1 },
-    { id: 'pl_3b', step: 3, strand: 'comprehension', prompt: 'Which word completes the sentence?', stimulus: 'The tired cat took a long ___.', choices: ['map', 'nap', 'tap', 'cap'], answer: 1 },
-    { id: 'pl_4a', step: 4, strand: 'phonics', prompt: 'Choose the right spelling for the water bird that quacks (short vowel + /k/ ending).', stimulus: 'The ___ swam across the pond.', choices: ['duk', 'duck', 'duc', 'dukk'], answer: 1 },
-    { id: 'pl_4b', step: 4, strand: 'phonics', prompt: 'Which word starts with the /sh/ digraph?', stimulus: 'Listen for the first sound.', choices: ['chip', 'ship', 'sip', 'skip'], answer: 1 },
-    { id: 'pl_5a', step: 5, strand: 'phonics', prompt: 'Choose the word with BOTH a beginning blend and an ending blend that fits the sentence.', stimulus: 'Water the green ___ on the sunny sill.', choices: ['plan', 'pant', 'plant', 'plate'], answer: 2 },
-    { id: 'pl_5b', step: 5, strand: 'phonics', prompt: 'Choose the ending-blend word that fits the sentence.', stimulus: 'Turn on the bright ___ so we can read.', choices: ['lap', 'lamp', 'limp', 'lump'], answer: 1 },
-    { id: 'pl_6a', step: 6, strand: 'phonics', prompt: 'Add silent e to CAP to spell the long /a/ word.', stimulus: 'cap + e', choices: ['clap', 'cape', 'cope', 'caps'], answer: 1 },
-    { id: 'pl_6b', step: 6, strand: 'phonics', prompt: 'Combine MAKE + ING cleanly.', stimulus: 'make + ing', choices: ['makeing', 'making', 'makking', 'mackin'], answer: 1 },
-    { id: 'pl_7a', step: 7, strand: 'phonics', prompt: 'Choose the right vowel-team spelling for water falling from clouds.', stimulus: 'The ___ fell from the dark clouds.', choices: ['ran', 'rain', 'rayn', 'rane'], answer: 1 },
-    { id: 'pl_7b', step: 7, strand: 'phonics', prompt: 'Which word has the r-controlled /or/ sound?', stimulus: 'Listen for the vowel sound.', choices: ['hard', 'horn', 'herd', 'hurt'], answer: 1 },
-    { id: 'pl_8a', step: 8, strand: 'phonics', prompt: 'Choose the right spelling for the structure that carries a road over a river.', stimulus: 'Cars crossed the steel ___ over the river.', choices: ['brige', 'bridge', 'brij', 'bridg'], answer: 1 },
-    { id: 'pl_8b', step: 8, strand: 'phonics', prompt: 'In which word does C make the soft /s/ sound?', stimulus: 'Say the first sound in each word.', choices: ['cabin', 'city', 'cup', 'cold'], answer: 1 },
-    { id: 'pl_9a', step: 9, strand: 'structural', prompt: 'How do we split CANDLE using the consonant-le rule?', stimulus: 'candle', choices: ['cand · le', 'can · dle', 'ca · ndle', 'c · andle'], answer: 1 },
-    { id: 'pl_9b', step: 9, strand: 'structural', prompt: 'Where should we split RABBIT into two closed syllables?', stimulus: 'rabbit', choices: ['ra · bbit', 'rab · bit', 'rabb · it', 'r · abbit'], answer: 1 },
-    { id: 'pl_10a', step: 10, strand: 'structural', prompt: 'Break UNHELPFUL into prefix + base + suffix.', stimulus: 'unhelpful', choices: ['un · help · ful', 'unh · elp · ful', 'un · hel · pful', 'unhelp · f · ul'], answer: 0 },
-    { id: 'pl_10b', step: 10, strand: 'vocabulary', prompt: 'The root PORT means "carry." What does TRANSPORT mean?', stimulus: 'transport', choices: ['Look closely', 'Carry across from one place to another', 'Write a report', 'Build a bridge'], answer: 1 },
+    { id: 'pl_1a', step: 1, strand: 'phonological', prompt: 'Which word rhymes with MOON?', stimulus: 'moon', choices: ['cook', 'mile', 'soon', 'rain'], answer: 2 },
+    { id: 'pl_1b', step: 1, strand: 'phonological', prompt: 'How many beats do you hear in the word TOMATO?', stimulus: 'tomato', choices: ['1 beat', '2 beats', '3 beats', '4 beats'], answer: 2 },
+    { id: 'pl_2a', step: 2, strand: 'phonological', prompt: 'Put these sounds together. Which word do they make?', stimulus: '/r/ · /u/ · /g/', choices: ['rag', 'run', 'rug', 'hug'], answer: 2 },
+    { id: 'pl_2b', step: 2, strand: 'phonics', prompt: 'Which word has the same middle vowel sound as YES?', stimulus: 'short /e/', choices: ['bin', 'bun', 'ban', 'hen'], answer: 3 },
+    { id: 'pl_3a', step: 3, strand: 'phonics', prompt: 'Choose the spelling for /j/ · /o/ · /g/.', stimulus: 'I can ___ up the hill.', choices: ['jog', 'jug', 'job', 'jet'], answer: 0 },
+    { id: 'pl_3b', step: 3, strand: 'comprehension', prompt: 'Which word makes sense in the gap?', stimulus: 'The pup can wag its tail and ___ in the sun.', choices: ['pen', 'tin', 'sip', 'run'], answer: 3 },
+    { id: 'pl_4a', step: 4, strand: 'phonics', prompt: 'Choose the word spelled with the /k/ sound after the short /i/.', stimulus: 'Give the ball a ___.', choices: ['kic', 'kick', 'kik', 'kikk'], answer: 1 },
+    { id: 'pl_4b', step: 4, strand: 'phonics', prompt: 'Which word starts with the same sound as SHELL?', stimulus: 'Listen to the first sound.', choices: ['chin', 'sink', 'shed', 'skin'], answer: 2 },
+    { id: 'pl_5a', step: 5, strand: 'phonics', prompt: 'Spell the word with these sounds in order.', stimulus: '/g/ · /l/ · /a/ · /d/', choices: ['gold', 'glad', 'lad', 'gad'], answer: 1 },
+    { id: 'pl_5b', step: 5, strand: 'phonics', prompt: 'Which spelling keeps both sounds at the end of /n/ · /e/ · /s/ · /t/?', stimulus: 'The bird sat in its ___.', choices: ['net', 'nest', 'next', 'nests'], answer: 1 },
+    { id: 'pl_6a', step: 6, strand: 'phonics', prompt: 'Add silent e to change the vowel sound in TAP.', stimulus: 'tap + e', choices: ['trap', 'tame', 'taps', 'tape'], answer: 3 },
+    { id: 'pl_6b', step: 6, strand: 'phonics', prompt: 'Join RIDE and ING to describe an action.', stimulus: 'ride + ing', choices: ['rideing', 'ridding', 'riding', 'ridign'], answer: 2 },
+    { id: 'pl_7a', step: 7, strand: 'phonics', prompt: 'Choose the usual spelling of /t/ · /r/ · /ay/ · /n/.', stimulus: 'The ___ stopped at the station.', choices: ['tran', 'trane', 'trayn', 'train'], answer: 3 },
+    { id: 'pl_7b', step: 7, strand: 'phonics', prompt: 'Which word has the same vowel sound as FORK?', stimulus: 'Listen for /or/.', choices: ['corn', 'card', 'curl', 'fern'], answer: 0 },
+    { id: 'pl_8a', step: 8, strand: 'phonics', prompt: 'Spell the word that ends in /j/ after a short /e/.', stimulus: 'The ___ of the desk felt rough.', choices: ['ej', 'edg', 'edge', 'ege'], answer: 2 },
+    { id: 'pl_8b', step: 8, strand: 'phonics', prompt: 'In which word does the first letter sound like /s/?', stimulus: 'Say each word.', choices: ['cell', 'call', 'cost', 'cut'], answer: 0 },
+    { id: 'pl_9a', step: 9, strand: 'structural', prompt: 'How does the final consonant-le rule divide BUNDLE?', stimulus: 'b u n d l e', choices: ['bund · le', 'bun · dle', 'bu · ndle', 'bundl · e'], answer: 1 },
+    { id: 'pl_9b', step: 9, strand: 'structural', prompt: 'Divide MUFFIN between the two consonants to make two closed syllables.', stimulus: 'm u f f i n', choices: ['mu · ffin', 'muf · fin', 'muff · in', 'muffi · n'], answer: 1 },
+    { id: 'pl_10a', step: 10, strand: 'structural', prompt: 'Separate REPLAYED into a prefix,  a base and an ending.', stimulus: 'replayed', choices: ['rep · lay · ed', 're · play · ed', 're · pla · yed', 're · playe · d'], answer: 1 },
+    { id: 'pl_10b', step: 10, strand: 'vocabulary', prompt: 'The root VIS means see. What does INVISIBLE mean?', stimulus: 'in + vis + ible', choices: ['Possible to see', 'Difficult to carry', 'Unable to be seen', 'Easy to look at'], answer: 2 },
   ].map(function (question, i) {
     var slot = blockPosition('placement/' + Math.floor(i / 4), i % 4, 4, 4, 0);
     return placeKey(question, 'choices', 'answer', slot);
   });
+
+  // The school rule is shared by the full pathway and the saved HTML reader.
+  // Practice can stay open after a check. Coverage never certifies a reading level.
+  function stepRule(step) {
+    var s = Number(step);
+    return {
+      version: 'coverage-2',
+      strands: s < 3 ? ['phonological', 'phonics', 'fluency', 'vocabulary']
+        : [s < 9 ? 'phonics' : 'structural', 'fluency', 'vocabulary', 'comprehension'],
+      perStrand: 2, target: 8, storyRequired: true
+    };
+  }
+
+  // Only the compiled, reordered choices enter a learner file. An independent
+  // response and its supported retry always have separate records.
+  function newExample(id, source, row) {
+    var key = row[2], near = row[3];
+    var clue = row[6] || source.guidedHint;
+    var model = row[7] || source.microLesson.ruleBody;
+    var lesson = source.microLesson;
+    return preparePracticeItem({
+      id: id, step: source.step, skillCode: source.skillCode, strand: source.strand,
+      skillName: source.skillName, targetWord: row[8] || (key.length < 26 ? key : source.skillName),
+      prompt: row[0], stimulus: row[1], choices: [key, near, row[4], row[5]], answer: 0,
+      guidedChoices: [key, near], guidedAnswer: 0, visualCue: clue, guidedHint: clue,
+      microLesson: {
+        ruleTitle: source.skillName, ruleBody: model, fresh: true,
+        workedExamples: lesson.workedExamples || [],
+        checkPrompt: lesson.checkPrompt, checkStimulus: lesson.checkStimulus || '',
+        checkChoices: lesson.checkChoices.slice(), checkAnswer: lesson.checkAnswer
+      }
+    });
+  }
+
+  function schoolExample(code, step, strand, name, row, check) {
+    var model = row[7];
+    return newExample('school_' + code, {
+      step: step, strand: strand, skillCode: code, skillName: name,
+      microLesson: {
+        workedExamples: [{ word: row[1], breakdown: row[2], cue: row[6] }],
+        checkPrompt: check[0], checkStimulus: check[1], checkChoices: [check[2], check[3]], checkAnswer: 0
+      }
+    }, row);
+  }
+
+  // Extra examples for the smallest standalone window. The two-choice exit
+  // checks belong to instruction and never count toward independent coverage.
+  var SCHOOL_ITEMS = [
+    schoolExample('letter_m', 1, 'phonics', 'First letter in mat',
+      ['What letter starts the missing word that rhymes with cat?', 'A small rug at the door. It ends in –at.', 'm', 'n', 'f', 's',
+        'Hold the first sound with your lips together.', 'My lips close at the start of map. I write m for that first sound.'],
+      ['What letter starts milk?', 'milk', 'm', 'n']),
+    schoolExample('letter_s', 1, 'phonics', 'First letter in sock',
+      ['What letter starts the missing word that rhymes with rock?', 'Something you wear on a foot. It ends in –ock.', 's', 'f', 't', 'l',
+        'Stretch the sound before the vowel.', 'The first sound of sun is a long hiss. We write s for that sound.'],
+      ['What letter starts sand?', 'sand', 's', 'f']),
+    schoolExample('letter_t', 1, 'phonics', 'First letter in tub',
+      ['What letter starts the missing word that rhymes with club?', 'A deep basin for a bath. It ends in –ub.', 't', 'p', 'l', 'h',
+        'Feel your tongue tap just behind your top teeth.', 'At the start of ten I hear a short tap of air. I write t.'],
+      ['What letter starts top?', 'top', 't', 'p']),
+    schoolExample('letter_f', 1, 'phonics', 'First letter in fish',
+      ['What letter starts the missing word that rhymes with dish?', 'An animal with fins and gills. It ends in –ish.', 'f', 'v', 'l', 'm',
+        'Feel the air between your teeth and lip.', 'In fin, the sound of air comes first. This sound is written f.'],
+      ['What letter starts fog?', 'fog', 'f', 'm']),
+    schoolExample("main_ramp", 11, "comprehension", "Central idea",
+      ["Which idea connects both changes?","The library put a return bin at the bus stop. It also began taking returns at the front door before work hours.","The library made returns more convenient.","Readers could keep books for longer.","The library began running a bus route.","Readers could borrow books before work.","Find what people can do in both places.","Cover the details. A main idea must still explain each one. Both of these changes affect returning a book."],
+      ["What connects these actions?","The cook sealed the flour and covered the fruit.","Keeping food protected","Buying supplies"]),
+    schoolExample("main_heat", 11, "comprehension", "Central idea",
+      ["Which heading fits the whole note?","Workers painted the roof white to reflect sunlight. They planted shade trees by the west wall to keep hot afternoon sun off the bricks.","Two ways to cool a building","How to choose a roof color","How to grow trees in shade","Two signs of a hot afternoon","Name the shared purpose of both jobs.","A roof color and new trees are different details. Ask why workers changed both."],
+      ["What is the purpose of both actions?","I zip my coat and pull on gloves.","Staying warm","Finding a coat"]),
+    schoolExample("detail_bike", 12, "comprehension", "Evidence for a claim",
+      ["Which observation supports the claim that riders need more places to park?","The school counted bikes for a week. Thirty bikes arrived each day. The rack holds twenty. Most riders wore helmets.","Ten bikes a day had no space in the rack.","Most riders brought helmets each day.","The school tracked arrivals for a week.","Twenty bikes could fit into the rack.","Compare demand with available space.","A claim about a shortage needs evidence about both what is available and what people need."],
+      ["Which detail shows a shortage?","There are 12 seats and 16 guests.","Four guests have no seat.","Sixteen guests arrived."]),
+    schoolExample("detail_bus", 12, "comprehension", "Evidence for a claim",
+      ["Which detail best supports keeping the late bus?","The debate team meets twice a week. Most members live across town. After the late bus began, nine members who had missed practice could stay every week.","Nine more members could attend regularly.","The team holds two meetings every week.","Many students live across the city.","The late bus runs after team practice.","Look for a change in attendance.","A reason to keep a service is a benefit observed after it began. Look for who could join."],
+      ["Which detail supports the new schedule?","After the switch, tardiness fell. The new bell rings at nine.","Fewer students were late.","The bell rings at nine."]),
+    schoolExample("infer_studio", 13, "comprehension", "Inference from actions",
+      ["Why did Eva likely move the microphone?","A fan hummed beside the microphone. Eva played back the first interview, frowned, and set up the next interview at the other end of the room.","To reduce noise in the recording","To make room for a larger audience","To bring the fan closer to the guest","To finish the interviews more quickly","Link the sound with the change in location.","Infer a reason by looking for a detail that the change could fix. A noisy fan can affect a recording."],
+      ["What was likely wrong?","I shaded my eyes and pulled down the blind.","The sun was too bright.","The room was too cold."]),
+    schoolExample("infer_field", 13, "comprehension", "Inference from details",
+      ["Why did the groundskeeper probably close the field?","No rain fell that morning. A boot left a deep print near home plate. Water rose into the print. The groundskeeper locked the gate.","The ground was still too wet to play.","The field had not had enough water.","The players had lost a pair of boots.","The rain was getting heavier again.","Use the boot print as well as the weather.","Distinguish what happened this morning from what the soil shows now. A water-filled footprint is evidence about the ground."],
+      ["Why wait to paint?","Drops rolled down the wall. Ana put her brush away.","The wall was wet.","The brush was too big."]),
+    schoolExample("purpose_mural", 14, "comprehension", "Author purpose",
+      ["What is the notice asking readers to do?","Our underpass could become an outdoor gallery. Bring a sketch to the design meeting on Friday. Your idea could fill one of six panels.","Contribute an idea for a public mural","Buy artwork from the outdoor gallery","Find out how the underpass was built","Learn to paint a panel in six steps","Find the action the reader can take.","A notice can include details and still aim to persuade. The action verb tells us what participation looks like."],
+      ["What is the aim?","Join our cleanup. Bring gloves on Saturday.","Recruit volunteers","List supplies for sale"]),
+    schoolExample("purpose_lake", 14, "comprehension", "Purpose and perspective",
+      ["What is the writer doing here?","A boardwalk would give more visitors access to the marsh. Yet building it could disturb nesting birds. The town will consider both effects on Tuesday.","Outlining a benefit and a concern","Arguing to close the entire marsh","Explaining how to build a walkway","Reporting a final vote by the town","Notice the turn after the first sentence.","When a writer presents two effects and leaves a decision open, describe both sides in the purpose."],
+      ["What does this do?","A roof garden is costly, yet it can cool a building.","Weighs two effects","Gives planting instructions"]),
+    schoolExample("evaluate_lamp", 15, "comprehension", "Evaluate a comparison",
+      ["What most limits the claim that the new lamp improved accuracy?","A repair team made six errors with its old lamp on Monday. With its new lamp on Tuesday it made two. On Tuesday the team repaired half as many devices.","The number of repairs changed too.","The team recorded mistakes on both days.","The team tried the old lamp first.","The two workdays were consecutive.","Ask whether the team had equal chances to make errors.","A fair comparison uses a rate for the same amount of work. Totals alone can change with workload."],
+      ["What comparison is fairer?","One driver travels twice as far as another.","Fuel per mile","Total fuel used"]),
+    schoolExample("evaluate_map", 15, "comprehension", "Evaluate a comparison",
+      ["Which follow-up would best test whether new signs reduce wrong turns?","A museum added arrows at two stairwells. A guide says fewer visitors seem lost. The next exhibit opens on Friday.","Compare wrong turns per 100 visits before and after.","Survey visitors about the colors used for the arrows.","Count wrong turns only on the opening day of the exhibit.","Compare the number of visitors at the two stairwells.","Look for a measure of the claim and a baseline.","Evaluate a change by measuring the same behavior before and after. Allow for differences in the size of the crowd."],
+      ["Which comparison tests improvement?","A coach says practice improves aim.","Hits per ten shots before and after","Number of balls bought for practice"]),
+    schoolExample("cross_train", 16, "comprehension", "Combine two sources",
+      ["Which proposal uses information from both sources?","Route survey — Riders want an earlier train to reach the hospital by seven. Maintenance log — The east track is closed until eight each morning. The west track is clear by six.","Test an earlier hospital run on the west track.","Delay the hospital train until the east track opens.","Run an earlier hospital train on the east track.","Use the west track only after both tracks open.","Check the travel goal against each track schedule.","Keep the request from one source and the constraint from the other. Reject any plan that drops either."],
+      ["Which plan respects both notes?","Practice needs daylight. The field is busy until noon.","Practice in the afternoon.","Practice before dawn."]),
+    schoolExample("cross_seeds", 16, "comprehension", "Combine two sources",
+      ["What do these records together suggest?","Seed log — Most seeds in tray A sprouted. Few in tray B sprouted. Room log — Tray A was warmer and received more light. Both trays received the same amount of water.","Either warmth or light could explain the difference.","Extra water was the main advantage for tray A.","Light alone accounts for the higher sprouting rate.","Tray B was warmer but produced fewer seedlings.","Identify what varied and what stayed the same.","When two conditions change together, their separate effects remain uncertain. Check both records before making a claim."],
+      ["What remains uncertain?","Group A had extra time and a hint. Group B had neither. A finished more tasks.","Which change helped most","Which group had extra time"]),
+    schoolExample("build_refix", 11, "structural", "Prefix and base",
+      ["Which word means to fasten again?","The strap came loose. I had to ___ it.","refasten","unfasten","fastener","fastening","Separate the prefix from fasten.","When we rebuild something, we build it again. Try the same prefix on fasten."],
+      ["Which word means wash again?","The first rinse left soap.","rewash","unwashed"]),
+    schoolExample("meaning_adjust", 11, "vocabulary", "Meaning in context",
+      ["What does adjust mean in this direction?","If your seat is too high, adjust it until your feet rest flat.","Change the setting","Replace the seat","Check your shoes","Stand up straight","Find the problem and the desired result.","If a seat starts too high and ends up lower, its setting has changed."],
+      ["What might you adjust to read a dim screen?","The text is clear but dark.","Brightness","File name"]),
+    schoolExample("build_agree", 12, "structural", "Subject and verb",
+      ["Which verb agrees with the subject?","The list of missing parts ___ on the wall.","hangs","hang","hanging","have hung","Temporarily remove the phrase beginning with of.","The box of tools stays here. The singular box is the subject even when the tools are plural."],
+      ["Complete the sentence.","The row of trees ___ shade.","gives","give"]),
+    schoolExample("meaning_limit", 12, "vocabulary", "Constraints in context",
+      ["What does constraint mean here?","We have many ideas for the trip. Our main constraint is that the bus must return by four.","A limit on the plan","A reason to travel","An idea for a stop","A change in the route","Ask which plans the time rules out.","A deadline limits what can fit. That limit is a constraint on the plan."],
+      ["Which is a constraint?","We have a budget of $20 and a choice of colors.","The spending limit","The preferred color"]),
+    schoolExample("build_reason", 13, "structural", "Cause and contrast",
+      ["Which word signals the reason for the move?","The concert moved inside ___ lightning was nearby.","because","although","unless","before","Ask why the concert moved.","Because introduces a reason. The reason can come after the event it explains."],
+      ["Which word introduces the cause?","We stopped ___ the trail ended.","because","although"]),
+    schoolExample("meaning_restore", 13, "vocabulary", "Precise word meaning",
+      ["What did the team do when it restored the path?","A landslide blocked the trail. Volunteers restored the path and hikers used it again.","Returned it to usable condition","Found a completely new route","Closed it during a second storm","Drew it on a more detailed map","Compare the condition before and after the work.","To restore a thing is to bring it back to an earlier condition. Hikers could use the trail again."],
+      ["Which action restores a damaged bench?","The seat broke yesterday.","Repairing the seat","Posting a warning"]),
+    schoolExample("build_despite", 14, "structural", "Contrast in a sentence",
+      ["Which word makes clear that the second event was unexpected?","___ the hall was nearly empty, the band played an encore.","Although","Because","Before","Once","What might a band expect from a small audience?","Although connects a condition with a surprising result. The audience was small, yet the band kept playing."],
+      ["Which word marks a contrast?","___ I was tired, I finished the race.","Although","Because"]),
+    schoolExample("meaning_derive", 14, "vocabulary", "Reason from data",
+      ["What does derive mean here?","The team used travel logs to derive an estimate of the fuel needed next month.","Work out from information","Copy without making changes","Pay for in advance","Disregard as inaccurate","Identify what the logs supply and what the team produces.","We can derive an average from daily counts. We use available information to work out a new value."],
+      ["Which can you derive from five prices?","The list has only prices.","Their average","The buyers’ names"]),
+    schoolExample("build_link", 15, "structural", "Link two clauses",
+      ["Which punctuation fits between these complete thoughts?","The lab door was locked ___ we waited outside.","A semicolon","A comma alone","An apostrophe","A hyphen","Read each side as a complete sentence.","A semicolon can join two closely related sentences. A comma alone cannot join them."],
+      ["Which joins two complete thoughts?","The bus stopped ___ we boarded.","A semicolon","A comma alone"]),
+    schoolExample("meaning_claim", 15, "vocabulary", "Evaluate a source",
+      ["What does tentative mean here?","The first six samples support the idea, but the conclusion is tentative until the rest arrive.","Open to revision","Independently verified","Widely accepted","Based on all the data","Notice how much evidence is still missing.","A tentative conclusion can change as new information arrives. Look for the condition that may change it."],
+      ["Which date is tentative?","A trip depends on the weather.","A date that may change","A final confirmed date"]),
+    schoolExample("build_list", 16, "structural", "Introducing a list",
+      ["Which opening can correctly end with a colon before this list?","___ maps, boots and gloves.","We packed three things","Our equipment included","We left home with","We brought items such as","Check whether the opening can stand as a sentence.","A full statement can introduce a list. Do not separate a verb or preposition from its objects."],
+      ["Which opening is complete?","A list of two materials follows.","We need two materials","Our project requires"]),
+    schoolExample("meaning_scope", 16, "vocabulary", "Limit a conclusion",
+      ["What is the scope of this survey most directly about?","A researcher asked all evening bus riders on Route 4 about weekend service.","Evening riders on Route 4","All residents along Route 4","Drivers on weekend routes","All users of the bus system","Identify exactly who was asked.","Scope sets the limits of a claim. The question concerns weekends, but the people sampled are evening riders on one route."],
+      ["Whose views are recorded?","Only the school choir was polled.","Choir members","All students"]),
+  ];
+
+  // A review uses the same skill and strand as its source, with new material.
+  // [source, prompt, stimulus, key, three distractors, clue, optional model and target]
+  // Do not expose this pool during initial teaching or routine practice.
+  var REVIEW_ROWS = [
+    ["pu11_morph_1","What did the band do if it reformed after ten years apart?","re + form","Came together again","Split up for the first time","Changed its style of music","Released a first recording","Use the prefix to tell whether forming happened more than once."],
+    ["pu11_morph_1","What does reconnect mean here?","Please reconnect the two cables.","Join them again","Take them apart","Mark their lengths","Replace both parts","What happens when a connection is restored?"],
+    ["pu11_morph_1","Why would you reassemble a machine?","It came apart during shipping.","To put it together again","To disconnect its power","To send it somewhere else","To count its spare parts","Separate the meaning of re from the meaning of assemble."],
+    ["pu13_gram_1","Join the ideas to show the reason.","The crew waited ___ the tracks were blocked.","because","unless","though","before","Select the word that tells why the crew waited."],
+    ["pu14_gram_1","Which connector signals an unexpected outcome?","The film had a small budget. ___, the effects looked convincing.","Even so","As a result","For instance","In other words","Choose the phrase showing that the result defied expectations."],
+    ["pu13_comp_1","Why is the team unlikely to announce a winner yet?","The first vote ended with 20 votes for each plan. Two unopened ballots are on the table.","Those votes could change the outcome.","The first count produced a clear winner.","Both plans have been withdrawn.","There are no remaining votes to count.","Ask whether the unopened ballots could break the tie."],
+    ["s1_01","What rhymes with ROCK?","rock","sock","rice","soap","cat","Keep the vowel and the last sound. Change just the first sound."],
+    ["s1_02","Which word rhymes with FEET?","feet","seat","fig","fit","seal","Listen for the long vowel and the final t together."],
+    ["s1_03","Which one has a different rhyme?","Listen to the last part.","hen","hat","rat","mat","Three words end in the sounds of at."],
+    ["s1_04","How many beats can you tap for MUSIC?","music","2 beats","1 beat","3 beats","4 beats","Tap once for each part you say."],
+    ["s1_05","Count the syllables in POTATO.","potato","3 beats","2 beats","4 beats","1 beat","Say it slowly and tap once for each vowel sound."],
+    ["s1_06","What word do these two parts make?","rain + bow","rainbow","rowboat","raincoat","elbow","Say the first part and slide right into the second."],
+    ["s1_07","What starts with the same sound as LEMON?","lemon","lion","mouse","nail","sun","Hold the first sound before saying the rest."],
+    ["s1_08","What begins the way PENCIL begins?","pencil","pan","tan","book","net","Listen for a quick puff of air at the start."],
+    ["s1_09","What else belongs in this group?","drum · flute · ___","guitar","pillow","window","carpet","Both things are used to make music."],
+    ["s1_10","Which word means the opposite of EMPTY?","empty","full","open","wide","bare","Think of a cup with water all the way to the top."],
+    ["s2_01","Blend the three sounds. Which word do you get?","/f/ · /i/ · /n/","fin","fit","fun","pin","Keep the last sound as you blend."],
+    ["s2_02","Join these sounds in order.","/r/ · /a/ · /t/","rat","rot","rag","sat","Listen to the middle sound and then the last."],
+    ["s2_03","What sound comes last in CUP?","cup","/p/","/k/","/u/","/b/","Say cup slowly. Feel your lips close at the end."],
+    ["s2_04","Count the sounds in NET.","net","3 sounds","2 sounds","4 sounds","1 sound","Move one finger for each sound, including the vowel."],
+    ["s2_05","What has the middle sound of SAT?","short a","rag","rig","rug","red","Stretch the vowel in sat, then try it in each word."],
+    ["s2_06","Which word has the middle sound of PEN?","short e","jet","jam","jug","jog","Listen to the sound between p and n."],
+    ["s2_07","Which word has the middle vowel of TOP?","short o","rod","red","rid","rag","Say top slowly. Keep its vowel sound."],
+    ["s2_08","Which word has the middle sound of BUS?","short u","nut","net","nit","nod","Hold the sound between b and s."],
+    ["s2_09","Choose the first letter for the word that means very warm.","_ot","h","p","c","l","Say the word that means the opposite of cold. Listen for its first sound."],
+    ["s2_10","Change the first sound in TIP to /l/. What is the new word?","tip","lip","lit","lap","sip","Keep the last two sounds together."],
+    ["s3_01","How do you spell the word for a little animal you care for?","Our dog is a ___.","pet","pit","pat","pen","Say the word with a short e between p and t."],
+    ["s3_02","Change the middle sound in HIT to short o.","hit","hot","hat","hut","hop","Keep the h and the t when you change the vowel."],
+    ["s3_03","Which word names a container with a handle for a hot drink?","I held my ___ of tea.","mug","mud","rug","bug","Try an m at the start and keep the short u."],
+    ["s3_04","Which word matches the sounds in this order?","/l/ · /i/ · /d/","lid","led","lip","did","Check the vowel and the very last sound."],
+    ["s3_05","Choose the word that begins with /d/ and ends with /b/.","A small spot of paint","dab","bad","dad","bat","Find the first letter with the tall line on the right."],
+    ["s3_06","Which phrase completes the sentence?","The hen sat on ___.","a red rug","a rug red","red on a","sat a hen","Try the words as one group that tells where the hen sat."],
+    ["s3_07","Which word makes sense here?","The lid can ___ on the pot.","fit","fog","fin","fig","Try the word that means it is the right size."],
+    ["s3_08","Where did the pup get wet?","Ben set a tub in the sun. His pup got in the tub and got wet. Ben sat on a mat.","In the tub","On the mat","In a van","On a bed","Find the place the pup got into."],
+    ["s3_09","What did Kim do just after the run?","Kim had a run. She sat on a mat. Then she had a sip.","She sat on a mat.","She had a sip.","She got in a cab.","She fed a cat.","Find what comes between the run and the sip."],
+    ["s3_10","What does DAMP mean here?","A bit of mist fell. It left my cap damp. I let it dry.","A little wet","Full of dust","Very hot","Too small","Notice what the mist did and why the cap had to dry."],
+    ["s4_01","Which word begins with the sound at the start of CHEESE?","Listen for the short burst of air.","chat","shut","sat","hat","Compare the beginning of chair with the beginning of shoe."],
+    ["s4_01","Choose the word that starts with the first sound of SHOE.","Hear the sound before the first vowel.","shop","chop","sop","stop","The smooth sound of shoe has no quick tap at its start."],
+    ["s4_01","Which word starts like CHAIR?","Listen to the onset.","chest","shell","test","rest","Chair begins with a burst, then a stream of air."],
+    ["s4_01","Choose the word that starts with the same sound as SHOW.","Say each choice slowly.","shade","chain","fade","said","Try the first sound of show. You can hold it without a tap."],
+    ["s4_01","Which word starts with the sound you hear first in CHALK?","Listen for a quick burst.","check","shack","deck","neck","Say chalk and sheet. The first sound in chalk has a quick release."],
+    ["s4_02","Which word ends with the last sound of MOUTH?","Say the end slowly.","bath","bash","back","bat","Feel the air with your tongue between your teeth."],
+    ["s4_03","Which spelling names a pile of books?","A ___ of books sat on the desk.","stack","stak","stac","stakk","The final k sound follows one short vowel."],
+    ["s4_04","Which word ends the same way as SONG?","Listen for the final sound.","wing","win","wig","wind","Say the end of song with the back of your tongue raised."],
+    ["s4_05","How do you spell the word for a steep rock face?","We saw a ___ by the sea.","cliff","clif","cliv","clift","A single short vowel comes before the last f sound."],
+    ["s4_06","Which spelling is a question about time?","___ will we go?","when","wen","then","hen","Several question words begin with w and one other letter."],
+    ["s4_07","How many speech sounds are in CHIN?","chin","3 sounds","4 sounds","2 sounds","1 sound","The first two letters work together for one sound."],
+    ["s4_08","Choose the plural of BRUSH.","One brush, three ___.","brushes","brushs","brushed","brushing","Say the plural aloud. Hear the extra syllable after sh."],
+    ["s4_09","What is the SHED in this sentence?","We put our rakes in the shed and shut its door.","A small storage building","A tool for digging holes","A path through a garden","A patch of wet soil","Use both the door and the place where the tools went."],
+    ["s4_10","Which word fits the action?","Use the cloth to ___ the wet dish.","wash","watch","wish","whisk","Look for a word that ends in the sound at the end of dish."],
+    ["s5_01","Which word begins with both /b/ and /r/?","Two sounds before the vowel","brag","bag","rag","drag","Say each beginning slowly and check for both sounds."],
+    ["s5_02","How do you spell the word for a small outdoor shelter?","We slept in a ___.","tent","ten","tet","tend","Listen for n followed by a quick t."],
+    ["s5_03","Which word has two separate consonant sounds before and after the vowel?","Check both ends.","crust","cut","rust","crab","Tap the first two and last two sounds separately."],
+    ["s5_04","Which word starts with all three sounds in /s/ · /p/ · /l/?","Three sounds before the vowel","split","spit","slit","slip","Slow down and keep the p between the other two sounds."],
+    ["s5_05","Which word ends with /n/ followed by the last sound of MATCH?","Listen closely at the end.","lunch","lush","luck","lung","First feel the n, then listen for the quick release."],
+    ["s5_06","Which word makes the sentence sound right?","A ___ of birds flew past.","flock","lock","flick","flag","Look for the blend at the beginning of a word that means group."],
+    ["s5_07","Which word fits this direction?","Please ___ your hands after the song.","clap","lap","cap","clip","Say both beginning sounds, then check the vowel."],
+    ["s5_08","Why did Brent stop the van?","A branch fell across the road. Brent stopped the van and put on the flashers.","A branch blocked the road.","The flashers stopped working.","A van came up behind him.","The sun set behind the van.","Find what changed just before the van stopped."],
+    ["s5_09","Where did Fran set the drum?","Fran took a drum from the trunk, set it on the grass, then stepped onto the stage.","On the grass","In the trunk","On the stage","By the stand","Follow the drum, not the person."],
+    ["s5_10","What does GRASP mean here?","Grasp the strap so the bag will not drop.","Hold firmly","Move aside","Let go slowly","Step around","Think about the action that keeps the bag from falling."],
+    ["s6_01","What word do you make by adding a silent e to CAN?","can + e","cane","came","cone","can","Keep the first three letters. Add the final e to make the vowel long."],
+    ["s6_02","Which word has a long i marked by a silent e?","Read the words.","five","fit","fist","fin","Look for i, one consonant and a final e."],
+    ["s6_03","Which spelling completes the sentence with a long o?","Please shut the gate when you get ___.","home","hum","hom","hoe","Say the missing word slowly and listen for m after the vowel."],
+    ["s6_04","Which word uses final e to make a long u?","Read each word.","mule","mud","mull","must","Check for a u followed by one consonant and a silent e."],
+    ["s6_05","Which word begins with a blend and ends in silent e?","Check the first sounds and the end.","slide","side","slid","silk","The first two sounds must stay separate."],
+    ["s6_06","What is the spelling after adding ING to SHINE?","shine + ing","shining","shineing","shinning","shinig","Look for a silent e before the vowel ending."],
+    ["s6_07","Which word fits the sentence?","Be sure to ___ the date on the card.","write","right","white","rote","Find the verb that means put words on paper."],
+    ["s6_08","What does HIDE mean here?","The cub will hide in the cave until the dog goes away.","Stay out of sight","Move in a circle","Make a loud cry","Look for a meal","Think about what the cave lets the cub do."],
+    ["s6_09","What is the main idea?","Jane dug holes beside the gate. She set a pine in each hole. Then she gave each tree some water.","Jane planted trees by a gate.","Jane fixed a hole in the gate.","Jane filled a pond with water.","Jane took a walk in the pines.","Choose an idea that explains all three actions."],
+    ["s6_10","Why did Mike close the window?","Mike set his notes near the window. A wind blew a page onto the floor. Mike shut the window.","To keep his papers in place","To hear a bird more clearly","To let a friend come inside","To see what was on the page","Think about what would happen to the notes if the wind kept blowing."],
+    ["s7_01","Choose the spelling with a vowel team inside the word.","I will ___ here until noon.","wait","wayt","wet","wat","The long a comes before the last t. Look for the usual team inside a word."],
+    ["s7_02","Which word has a vowel team making a long e?","Read the vowel in each word.","dream","bread","steak","head","Say each vowel team aloud. The same letters can make different sounds."],
+    ["s7_03","Which spelling names the outer layer you wear in cold weather?","Wear a warm ___.","coat","coet","cote","cot","Listen for the long o spelled by a vowel pair inside the word."],
+    ["s7_04","Which word has the vowel sound in PARK?","Check the sound before r.","shark","short","shirt","sheet","Hold the vowel and r together in park."],
+    ["s7_05","Which word shares the vowel sound in STORM?","Listen to the vowel and r.","sport","start","stir","skirt","Listen for the or sound in storm."],
+    ["s7_06","Which group shares the vowel sound of HER?","Different spellings can sound alike.","fern · dirt · burn","fern · barn · burn","corn · dirt · turn","farm · fork · fern","Say the middle of each word before you choose a group."],
+    ["s7_07","Which word fits this instruction?","Keep the ___ out of your eyes with a hat.","rain","ran","rein","ring","Think about the weather. Look for a long a inside the word."],
+    ["s7_08","What does DRIFT mean here?","With the motor off, the boat began to drift with the current.","Move along with the water","Push hard against the flow","Stay anchored in one place","Turn the engine on again","The motor is off. Think about what is moving the boat."],
+    ["s7_09","Why did the coach end practice?","Thunder rolled over the park. The coach sent the team indoors even though ten minutes remained.","A storm was approaching.","The team ran out of time.","The coach lost the ball.","The indoor game was over.","Find the change in the weather just before the decision."],
+    ["s7_10","Which detail shows how the crew kept the boxes dry?","A storm hit the dock. The crew covered the boxes with a sheet of plastic and waited for the rain to stop.","They spread plastic over the boxes.","They stopped working at the dock.","They watched the storm move in.","They waited for the rain to end.","Look for something that kept water off the cargo."],
+    ["s8_01","Which word uses ou for the vowel in COW?","Compare the vowel sounds.","shout","soup","young","group","Try the sound in cow in the middle of each word."],
+    ["s8_02","Which word has the vowel sound in TOY inside its syllable?","Listen for the vowel team.","point","paint","pout","plant","Listen for the glide from one vowel sound to another."],
+    ["s8_03","Choose the usual spelling with a three-letter vowel team.","A dark sky at ___.","night","nite","neat","net","The team comes between n and t and says long i."],
+    ["s8_04","Which spelling names the thing you wear to show membership?","Pin the ___ on your shirt.","badge","bage","baj","badg","The last sound follows one short vowel. Use the three-letter ending."],
+    ["s8_05","Which word begins with a silent letter before n?","Read each beginning.","knee","near","keen","new","The first letter can be silent even when it usually makes a k sound."],
+    ["s8_06","Why is the first sound in CENT an s sound?","cent","The c comes before e.","The c comes before n.","The word ends in t.","The vowel is short.","Look at the letter directly after c."],
+    ["s8_07","Which word uses aw for its vowel?","Say the word in the gap. The dog lifted one ___.","paw","pay","pow","pan","Listen for the sound in saw."],
+    ["s8_08","What does WEARY mean here?","After the long climb, Mo was too weary to take another step. She sat down.","Very tired","Very eager","Too curious","Quite calm","What might make a climber need to rest?"],
+    ["s8_09","What detail best explains the delayed start?","The race was set for noon. Ice still covered the first turn. A truck brought sand. The race began an hour late.","Ice covered part of the route.","The race was set for noon.","A truck arrived with sand.","Runners started an hour late.","Find the hazard that had to be fixed."],
+    ["s8_10","What sums up the whole note?","At dawn the crew checks the ropes. They look for cracks in the hull and test each light. Only then can the boat leave.","The crew checks the boat before leaving.","The crew repairs a crack after the trip.","The crew learns how to tie new knots.","The crew sails at night to test lights.","Choose the idea shared by all three jobs."],
+    ["s9_01","Where do we divide SUMMER between the doubled consonants?","summer","sum · mer","su · mmer","summ · er","summe · r","Split the double consonant between the two letters."],
+    ["s9_02","How does the first syllable of PILOT sound?","pilot","Long i as in pie","Short i as in pit","Long e as in see","Short e as in set","Try ending the first syllable just after the vowel."],
+    ["s9_03","Split PUZZLE using the final consonant-le rule.","puzzle","puz · zle","puzz · le","pu · zzle","puzzl · e","Keep the consonant just before le with the last syllable."],
+    ["s9_04","Which split keeps the short e sound in SEVEN?","seven","sev · en with short e","se · ven with long e","sev · en with long e","se · ven with long i","Listen for the first vowel in seven. Try closing the first syllable with v."],
+    ["s9_05","What are the two parts in BEDTIME?","bedtime","bed · time","be · dtime","bedt · ime","bedti · me","Find two whole words. The second has silent e."],
+    ["s9_06","Which first syllable contains a vowel followed by r?","Listen to the first vowel.","market","basket","picnic","sunset","Check if the vowel and r belong to the same first syllable."],
+    ["s9_07","Which word best completes the lab note?","We measured the width of the leaf with a ___.","ruler","roller","river","runner","Choose the two-syllable word for a measuring tool."],
+    ["s9_08","What does FRAGILE mean here?","The label read fragile, so we wrapped each glass in a towel.","Easily broken","Heavy to lift","Recently made","Difficult to see","Ask why each glass needs a soft covering."],
+    ["s9_09","How do the animals differ in this report?","The beaver swims at night and rests by day. The otter hunts in the morning and rests after lunch. Both swim in the lake.","They are active at different times.","They live in different bodies of water.","Only the beaver is able to swim.","Only the otter rests during the day.","Compare when each animal moves and when it rests."],
+    ["s9_10","Which claim fits both observations?","A metal spoon warmed quickly in the soup. The handle of a wooden spoon stayed cool in the same bowl.","Materials pass heat at different rates.","The entire bowl cooled at the same rate.","Wooden spoons warm faster than metal ones.","The size of the spoon controls the heat.","Both spoons are in the same soup. Compare the materials."],
+    ["s10_01","How does RE change the meaning of READ in REREAD?","reread","Read again","Read aloud","Read first","Stop reading","Think about what you do when you return to a page for a second look."],
+    ["s10_02","What does DIS add to the meaning of TRUST in DISTRUST?","distrust","A lack of trust","Trust in advance","Trust once more","Complete trust","Consider the negative sense of dis in dislike."],
+    ["s10_03","How does the suffix change HOPEFUL to HOPELESS?","hope + ful → hope + less","From having hope to lacking it","From losing hope to finding it","From hoping once to hoping again","From hoping now to hoping later","Compare the meaning of full of and without."],
+    ["s10_04","What verb is the base of PAYMENT?","payment","pay","pave","payment","meant","Remove the ending that turns the action into a noun."],
+    ["s10_05","Split UNKINDNESS into its three meaningful parts.","unkindness","un · kind · ness","unk · ind · ness","un · kin · dness","unkind · ne · ss","Find the adjective in the middle before peeling off the two affixes."],
+    ["s10_06","How many syllables are in FANTASTIC?","fantastic","3 syllables","2 syllables","4 syllables","5 syllables","Tap once for each vowel sound you hear."],
+    ["s10_07","If PORT means carry and IM means in, what does IMPORT mean here?","Stores import fruit.","Bring goods into a country","Send goods out of a country","Sell goods below their cost","Grow goods near the store","Use the direction in the prefix to decide where the goods go."],
+    ["s10_08","What does MAINTAIN mean here?","We oil the gears each month to maintain the old machine.","Keep in good condition","Take apart completely","Replace with a new one","Turn off after use","Think about the purpose of regular care."],
+    ["s10_09","What is the strongest evidence that the repair saved water?","A pipe leaked behind school. A team sealed it on Monday. The meter showed 200 fewer liters used each day after the repair.","Daily use fell by 200 liters.","The team worked on Monday.","The pipe ran behind school.","The team sealed the leak.","Choose the measurement that shows the result."],
+    ["s10_10","How is this paragraph organized?","One bike has thick tires for dirt. The other has thin tires for pavement. Both have hand brakes.","Comparison and contrast","Events in time order","Problem and solution","One cause and its effects","Notice the similarities and differences across the two bikes."],
+    ["pu11_morph_1","If construct means build, what did the crew do when it reconstructed the pier?","re + construct","Built the pier again","Took the pier apart","Planned the first pier","Moved the pier away","Think about a structure that is built a second time."],
+    ["pu11_morph_2","What does dis suggest in disassemble?","A mechanic must disassemble the motor.","Take the motor apart","Set the motor in motion","Put the motor together","Design a second motor","Consider the opposite of assembling something."],
+    ["pu11_gram_1","Which choice turns this group of words into a complete statement?","The oldest bridge in town ___ the canal.","crosses","crossing","to cross","across","The subject needs a verb that tells what it does."],
+    ["pu11_gram_2","Choose the version with a clear break after the opening clause.","Read it aloud or mark the pause.","When the lights dimmed, the band began.","When the lights, dimmed the band began.","When, the lights dimmed the band began.","When the lights dimmed the band, began.","Find the whole group of words telling when the band began."],
+    ["pu11_comp_1","What is the main point?","The kitchen began weighing leftovers. Cooks used the totals to make smaller batches of unpopular dishes. By spring they were throwing out less food.","Tracking leftovers helped reduce waste.","The cooks replaced every unpopular dish.","Buying more scales made meals cheaper.","By spring students were eating less food.","Connect the first action to the result at the end."],
+    ["pu11_comp_2","What does preserve mean here?","A dry case helps preserve delicate documents by shielding them from damp air.","Protect from damage","Put in time order","Make a copy of","Prepare for sale","Notice what the case prevents."],
+    ["pu12_morph_1","What does the root tract suggest in retract?","A snail can retract its feelers.","Pull back inside","Push farther out","Turn to one side","Break into parts","Use the meaning pull with the direction given by re."],
+    ["pu12_morph_2","Which word uses port to describe something easy to carry?","We need a light ___ radio for the trip.","portable","distant","powerful","reliable","Look for the root meaning carry and the ending meaning able to be."],
+    ["pu12_gram_1","Which verb agrees with the subject?","The shelves above the window ___ extra jars.","hold","holds","holding","has held","Temporarily skip the words above the window and find the subject."],
+    ["pu12_gram_2","Which transition shows the unexpected change?","The route was longer than usual. ___, we arrived early.","Even so","As a result","For example","In addition","The second idea runs against what the first leads you to expect."],
+    ["pu12_comp_1","Which detail best supports the claim that a shelter improved access?","The bus stop gained a covered bench in May. On wet days the number of riders using the stop doubled. The shelter is painted blue.","Twice as many riders used it on wet days.","The shelter had a blue painted surface.","A covered bench was installed in May.","The bench was placed beside a bus stop.","Look for a measured change in how people used the stop."],
+    ["pu12_comp_2","Which word most precisely describes a plan achievable with our resources?","The cost is within budget and we have enough staff.","Feasible","Ambitious","Familiar","Original","Ask whether the team can carry out the plan."],
+    ["pu13_morph_1","What is a chronic problem?","A chronic shortage has affected the clinic for years.","One lasting a long time","One that began yesterday","One with a known solution","One confined to a single room","Use chron, meaning time, and the clue about years."],
+    ["pu13_morph_2","Which field studies living things?","Choose the word with the Greek element meaning life.","Biology","Geology","Geometry","Chronology","Recall what the prefix bio refers to in a biography."],
+    ["pu13_gram_1","Which opening signals the reason the game stopped?","___ the court was flooded, the referee stopped play.","Because","Although","Before","Unless","Ask which clause answers why the referee stopped play."],
+    ["pu13_gram_1","Which word makes a cause explicit?","We brought a second battery ___ the first one often failed.","because","although","unless","before","The first battery explains why the group packed a spare."],
+    ["pu13_gram_2","Who ran? Choose the sentence that clearly describes a runner seeing a light.","The runner, not the light, was moving.","Running uphill, Kai saw the porch light.","Running uphill, the porch light met Kai.","Running uphill, the light came into view.","Running uphill, the porch looked bright.","The person doing the opening action should appear right after the comma."],
+    ["pu13_comp_1","What can you infer about the new time slot?","Last month the clinic added a Saturday session. By Tuesday every Saturday visit was booked. Staff began a waiting list.","Demand exceeded the available visits.","Most patients preferred weekday times.","The clinic had canceled its new session.","Staff had stopped accepting reservations.","Explain both the full schedule and the waiting list."],
+    ["pu13_comp_1","Why might the editor ask for a new photograph?","The article describes crowded platforms every morning. The submitted picture shows an empty station at midnight.","The picture misses the time in the article.","The editor wants a different station name.","The station is closed on weekday mornings.","The article describes a quiet evening trip.","Compare the time shown with the time of the claim."],
+    ["pu13_comp_1","Which inference fits both details?","A worker checked the thermometer in a parcel, added ice and chose the next flight instead of the weekly truck.","The contents need to stay cold in transit.","The contents can be kept at any temperature.","The worker is testing a new truck route.","The worker wants to reduce the shipping fee.","Connect the temperature check with the shorter journey."],
+    ["pu13_comp_2","Which observation most clearly shows resilience?","The garden was hit by a late frost.","New shoots grew after the leaves died.","The plants grew taller before the frost.","No garden had been planted near the path.","Some beds had more sun than the others.","Look for recovery after a setback."],
+    ["pu14_morph_1","What does the ending add to the verb when we form the noun migration?","migrate → migration","The process of moving","A person who moves","A refusal to move","The ability to move","Consider how an action can become the name of a process."],
+    ["pu14_morph_2","Which meaning of significant fits this report?","The change was significant for commuters. It cut the trip from an hour to twenty minutes.","Large enough to matter","Difficult to measure","Unexpectedly expensive","Too small to notice","Compare the two travel times and the effect on commuters."],
+    ["pu14_gram_1","Which connector acknowledges a difficulty while introducing a surprising result?","The team had little practice. ___, it set a new record.","Nevertheless","Consequently","For instance","In particular","The new record goes against the expectation set by the first sentence."],
+    ["pu14_gram_1","Which opening keeps the contrast between effort and result?","___ the panels were cleaned twice, their output barely changed.","Even though","As soon as","Because","Whenever","Choose the expression that signals an unexpected result."],
+    ["pu14_gram_2","Which ending keeps the three actions parallel?","The editor asked us to check dates, verify names and ___.","correct errors","correcting errors","errors corrected","the correction of errors","Match the form of check and verify."],
+    ["pu14_comp_1","What is the main purpose of this notice?","The footbridge closes at dusk for repairs. Walkers should follow the marked route along the river until work ends Friday.","Give a temporary route during repairs","Persuade readers to fund a new bridge","Describe a permanent river crossing","Explain how workers replace the boards","Look for the action the reader should take and the time limit."],
+    ["pu14_comp_2","Which statement interprets the figures instead of copying a value?","The shop served 40 people on Monday and 80 on Tuesday.","Traffic doubled in one day.","Monday brought 40 people.","Tuesday brought 80 people.","Prices were lower on Tuesday.","Explain what changed between the two numbers without inventing a cause.","Compare the quantities to describe a pattern. A pattern alone does not explain why it happened.","interpret"],
+    ["pu15_morph_1","What does irreversible mean when describing a change?","ir + reverse + ible","Unable to be undone","Likely to occur twice","Simple to carry out","Already partly reversed","Combine a negative prefix with the meaning of reverse and able."],
+    ["pu15_morph_2","Which evidence would independently corroborate an account of a road closure?","A driver says the street was blocked at noon.","A time-stamped photo by a shopkeeper","A second telling by the same driver","A repost of the original statement","A map of the usual route to town","Look for another source with direct evidence of the event."],
+    ["pu15_gram_1","What punctuation belongs on either side of therefore?","The path flooded ___ therefore ___ we took the ridge.","Semicolon then comma","Comma then semicolon","Comma then comma","Colon then semicolon","Each side is a full clause. Set off the transition after the stronger break."],
+    ["pu15_gram_2","Choose the most concise sentence that preserves the full meaning.","All eight of the samples were examined on two separate occasions.","All eight samples were examined twice.","Some samples were examined twice.","Eight samples were examined on one day.","All eight of the samples were examined two times.","Keep both numbers while removing needless words."],
+    ["pu15_comp_1","Which test best supports a claim that a shade lowers classroom temperature?","One room received a new shade this week.","Compare readings at matched times and weather with and without it.","Ask the teacher how many students sit near the shaded window.","Compare a cool morning with a hot afternoon in the same room.","Count how often the shade is opened during a normal school day.","Measure the claimed outcome and control other changes."],
+    ["pu15_comp_2","Which statement reports empirical evidence?","A class is comparing two fabrics.","The first fabric absorbed 12 grams of water.","The first fabric should feel more comfortable.","The second fabric looks like a better choice.","The second fabric might last longer outdoors.","Choose a result from an observation or measurement."],
+    ["pu16_morph_1","Which action is a synthesis?","Two teams studied heat in the same city.","Combining both reports into one explanation","Listing the authors of the two reports","Copying the first paragraph of each report","Choosing one report and ignoring the other","The word part syn signals bringing things together."],
+    ["pu16_morph_2","What is one practical implication of this forecast?","Heavy snow will close the pass during the delivery window.","Drivers may need another route.","The pass is always closed in winter.","The forecast was made too late.","Deliveries caused the road closure.","Look for a possible consequence of the forecast."],
+    ["pu16_gram_1","Choose the opening that can introduce this list with a colon.","___ water, fuel and spare tools.","We checked three supplies:","The supplies we checked were:","Our inventory consisted of:","At the depot we checked:","A complete statement comes before the colon introducing a list."],
+    ["pu16_gram_2","Which claim stays within the evidence?","Eight volunteers tried a new schedule. Six reported better sleep after one week. There was no comparison group.","Most of these volunteers reported sleeping better.","The schedule improves sleep for all adults.","The schedule caused lasting changes in sleep.","Every volunteer slept longer under this schedule.","Keep the sample, source and time span in view. Avoid assigning a cause."],
+    ["pu16_comp_1","Which conclusion uses both reports?","A town survey found strong interest in weekend classes. A building report found only two rooms available on Saturdays.","Demand is high but Saturday space is limited.","Weekend interest is low and many rooms are free.","The survey shows that two rooms will be enough.","The building report explains why people enroll.","Keep the finding about interest and the constraint about space."],
+    ["pu16_comp_2","Which set gives criteria for judging a design?","A class needs a bridge model it can test.","Cost, load capacity and span","Names of the three designers","The date and place of the meeting","A list of available team members","Identify features that can be used to evaluate the finished design."],
+  ];
+
+  // Revisit a known word in an unseen context. A new word from the same
+  // list would not answer the teacher's original question.
+  var REVIEW_SENTENCES = {
+    the: ["Please set ___ plate on this mat."],
+    to: ["We want ___ help."],
+    of: ["I had a cup ___ milk."],
+    is: ["The bus ___ red."],
+    my: ["I put on ___ hat."],
+    was: ["Last night it ___ cold."],
+    for: ["I baked this cake just ___ you.","far","form","fun"],
+    you: ["Can ___ help me?"],
+    said: ["Dad ___ it was late."],
+    are: ["The cats ___ asleep."],
+    they: ["When will ___ come home?"],
+    from: ["A letter arrived ___ my aunt.","free","frog","form"],
+    have: ["Do you ___ any pencils?","hat","gave","hive"],
+    one: ["I need just ___ more cup."],
+    what: ["___ color is your coat?","that","want","when"],
+    come: ["Please ___ sit by me."],
+    does: ["How ___ a lock work?"],
+    done: ["I am ___ with my work."],
+    some: ["We saved ___ cake for later."],
+    were: ["They ___ here yesterday."],
+    there: ["Put the box over ___."],
+    where: ["___ is the dog hiding? Look under the bed.","wear","were","there"],
+    could: ["I wish I ___ fly."],
+    would: ["If I had a bell, I ___ ring it."],
+    should: ["What ___ we do if the lights go out?"],
+    which: ["Tell me ___ bus goes to the park."],
+    their: ["The kids put away ___ books."],
+    both: ["The twins ___ like to swim."],
+    other: ["One shoe fits but the ___ is tight."],
+    many: ["How ___ cups do we need?"],
+    every: ["The dog ran to us ___ time we called."],
+    water: ["Pour clean ___ into the bowl."],
+    friend: ["I invited my best ___ to play.","find","front","fried"],
+    front: ["The driver sat at the ___ of the bus."],
+    bring: ["Please ___ a towel to the pool."],
+    plant: ["We will ___ a seed in this pot."],
+    trust: ["I ___ you to keep my secret."],
+    world: ["We drew a map of the ___."],
+    great: ["The bell made a ___ deal of noise."],
+    small: ["The hole is too ___ for the box.","smile","stall","smell"],
+    change: ["Wet socks? Please ___ into dry ones."],
+    place: ["Save a ___ for me in line."],
+    write: ["Please ___ your name on the card."],
+    whole: ["She ate the ___ apple, even the skin."],
+    move: ["We need to ___ the chair out of the way."],
+    prove: ["Can you ___ your answer is correct?"],
+    because: ["I took a coat ___ the wind was cold.","below","beside","become"],
+    before: ["Line up ___ the bell rings."],
+    through: ["The train went ___ a long tunnel."],
+    thought: ["I ___ the gate was locked, but it was open."],
+    though: ["Even ___ the rain stopped, we stayed inside."],
+    enough: ["There is ___ soup for everyone."],
+    heart: ["After running, I could feel my ___ beating."],
+    earth: ["They dug a hole in the soft ___."],
+    ocean: ["The boat crossed the ___ in ten days."],
+    people: ["A hundred ___ gathered to vote.","paper","pebble","purple"],
+    answer: ["Can you ___ the last question?"],
+    island: ["Water surrounds the entire ___."],
+    listen: ["Please ___ to the sound of the rain."],
+    castle: ["A moat surrounded the old stone ___."],
+    science: ["We tested soil samples in ___ class."],
+    rhythm: ["The drummer tapped a steady ___."],
+    minute: ["There are sixty seconds in one ___."],
+    certain: ["I am ___ the box is empty. I checked twice."],
+    different: ["The two keys open ___ doors."],
+    important: ["It is ___ to wear a helmet."],
+    separate: ["Keep the two liquids in ___ jars.","separately","sentence","service"],
+    calendar: ["Find the last Friday of May on the ___."],
+    continue: ["After a short break, we will ___ the hike."],
+    describe: ["Use three details to ___ the scene.","destroy","decide","divide"],
+    material: ["This fabric is a strong ___ for tents.","memorial","manual","meadow"],
+    schedule: ["The train ___ lists all departure times."],
+    evidence: ["Which detail provides ___ for the claim?"],
+    analyze: ["We will ___ the data to find a pattern."],
+    contrast: ["Compare the poems and ___ their endings."],
+    structure: ["The frame gives the tent its ___."],
+    conclusion: ["What ___ follows from the results?"],
+    perspective: ["Retell the event from a witness’s ___."],
+    environment: ["Fish need an ___ with enough oxygen."],
+    phenomenon: ["A rainbow is a natural ___ we can observe."],
+    nap: ["I fell asleep for a short ___ before lunch.","trip","walk","meal"],
+    damp: ["The towel is still a bit ___. Let it dry.","warm","soft","flat"],
+    grin: ["I saw his wide ___ when he heard the joke.","chin","belt","coat"],
+    tug: ["To ring the bell, give the rope a quick ___.","look","nod","nap"],
+    dim: ["The light was too ___ to read by.","loud","fast","wet"],
+    hut: ["We slept in a tiny ___ made of mud and grass.","log","jar","bag"],
+    pal: ["I play tag with my best ___.","pen","pot","hat"],
+    sob: ["She was so sad she began to ___ into her sleeve.","skip","grin","clap"],
+    jog: ["We ___ at an easy running pace, saving energy for later.","sit","dig","nap"],
+    lid: ["Put the ___ on the jar to keep the jam fresh.","leg","lip","log"],
+    snug: ["The thick quilt kept us warm and ___.","sore","tired","cold"],
+    dash: ["We had to ___ to catch the bus before it left.","rest","sit","wait"],
+    glum: ["He looked sad and ___ when the picnic was canceled.","proud","brave","glad"],
+    mend: ["A needle and thread will help me ___ this rip.","sell","open","hide"],
+    brisk: ["The ___ fall air felt cool and fresh on my face.","stale","hot","humid"],
+    gulp: ["In one big ___, she swallowed the last of the water.","bite","splash","jump"],
+    plump: ["The round, ___ berries were full of juice.","flat","thin","dry"],
+    tilt: ["If you ___ the bowl a little, the water runs out.","fill","seal","dry"],
+    yelp: ["The pup let out a sharp ___ when it was startled.","wink","leap","sniff"],
+    drift: ["The wind made the empty raft ___ away slowly.","dive","race","climb"],
+    chomp: ["Hear the horse ___ down on a crunchy apple.","gaze","lick","smell"],
+    stash: ["Where did the squirrel ___ its nuts for winter?","grow","count","chew"],
+    brag: ["I won, but I will not ___ about how great I am.","whine","worry","ask"],
+    clash: ["The metal pans hit each other with a loud ___.","whisper","sigh","rustle"],
+    drench: ["One big wave can ___ you from head to toe.","dry","shade","warm"],
+    flock: ["A ___ of birds flew in a V overhead.","herd","school","pack"],
+    glint: ["I saw a tiny ___ of light on the metal ring.","loop","drop","mark"],
+    prank: ["Hiding a toy bug in my shoe was a silly ___.","rule","planter","skill"],
+    shrub: ["The nest is in a low, leafy ___ by the fence.","step","brick","path"],
+    thrift: ["Reusing scraps to save money shows ___.","speed","haste","luck"],
+    glaze: ["The baker brushed a thin sweet ___ over each bun.","grain","slice","crumb"],
+    stride: ["The tall runner crossed the gap in one long ___.","pause","turn","breath"],
+    brave: ["Even though she was scared, she was ___ enough to speak.","shy","late","quiet"],
+    crave: ["After a long dry hike, I ___ a cold drink.","fold","skip","pour"],
+    doze: ["On the warm bus I began to ___ until a bump woke me.","hide","sing","write"],
+    fume: ["The unfair call made the coach ___ with anger.","cheer","smile","dance"],
+    glide: ["The kite can ___ smoothly through the air.","stumble","crawl","stop"],
+    probe: ["Scientists will ___ deeper to find the cause.","rest","drift","wait"],
+    scale: ["Place the bag on a ___ to find its weight.","chair","shelf","bench"],
+    trace: ["With thin paper over the map, ___ the path with a pencil.","erase","forget","cover"],
+    gleam: ["After polishing, the silver began to ___ in the light.","fade","bend","crack"],
+    boast: ["He likes to ___ that nobody can beat him.","doubt","hide","forget"],
+    faint: ["The sound was so ___ that I could barely hear it.","harsh","deep","loud"],
+    hoist: ["Pull the rope to ___ the flag to the top of the pole.","fold","lower","hide"],
+    loom: ["Through the mist a huge ship began to ___ above us.","shrink","sink","fade"],
+    roam: ["The horses ___ freely across the open land.","stand","sleep","wait"],
+    scout: ["Go ahead and ___ the trail for a safe crossing.","block","flood","build"],
+    strain: ["Trying to lift too much can ___ your back.","rest","cool","protect"],
+    treaty: ["The countries signed a peace ___ to end the war.","speech","map","notice"],
+    yield: ["One apple tree can ___ several baskets of fruit.","carry","buy","cost"],
+    scarce: ["Fresh food was ___, so each family got only one apple.","plentiful","cheap","ripe"],
+    sturdy: ["We need a ___ shelf that will hold these heavy books.","fragile","narrow","loose"],
+    swerve: ["The rider had to ___ sharply to miss the hole.","park","brake","wait"],
+    urgent: ["The message said to act now. It was ___.","ordinary","optional","outdated"],
+    verge: ["The cup was on the ___ of falling off the table.","base","bottom","center"],
+    orbit: ["A satellite can ___ Earth for years.","cross","touch","enter"],
+    harbor: ["The boats tied up in a sheltered ___ to escape the waves.","trail","field","valley"],
+    marsh: ["Reeds grow in this wet, muddy ___ near the river.","cliff","hill","desert"],
+    perch: ["The top branch makes a good ___ for an owl to rest on.","pond","path","nestling"],
+    spurt: ["With a sudden ___ of speed, the runner took the lead.","loss","drop","lack"],
+    cautious: ["He was ___ and tested each step before crossing.","careless","reckless","eager"],
+    loyal: ["A ___ friend stands by you when things get tough.","distant","casual","timid"],
+    moist: ["Keep the soil slightly ___ by adding a little water.","dry","solid","empty"],
+    brawl: ["The argument turned into a noisy ___ with people throwing punches.","race","debate","game"],
+    flaw: ["A small crack was the only ___ in the otherwise perfect vase.","pattern","color","shape"],
+    drought: ["After months without rain, the ___ dried up the lake.","flood","mist","tide"],
+    shroud: ["Thick fog can ___ a tower until it disappears from view.","reveal","light","frame"],
+    poise: ["The dancer kept her ___ on the narrow beam, calm and steady.","distance","promise","ticket"],
+    launch: ["The team will ___ the rocket into space at dawn.","recover","weigh","assemble"],
+    boundless: ["The puppy seemed to have ___ energy. It never grew tired.","limited","fading","uneven"],
+    gentle: ["Use a ___ touch so the tiny pet feels safe.","rough","sudden","sharp"],
+    civic: ["Voting in a town election is a ___ responsibility.","private","family","business"],
+    pledge: ["We made a ___ to clean the park every week and keep our promise.","poster","guess","list"],
+    sketch: ["Make a quick ___ in pencil before painting the portrait.","speech","copybook","sample"],
+    gnaw: ["Rabbits ___ on hard twigs to wear down their teeth.","rest","hop","sit"],
+    knack: ["Jo has a ___ for fixing radios without any training.","tool","manual","plan"],
+    wrestle: ["The team had to ___ with a difficult problem for hours.","dance","rest","travel"],
+    fragile: ["Pack the ___ cups carefully because they break easily.","durable","heavy","empty"],
+    century: ["The clock is a ___ old. It was built a hundred years ago.","decade","season","generation"],
+    dodge: ["To ___ the ball, jump out of its way.","catch","throw","hold"],
+    abundant: ["The harvest was so ___ that every family had extra food.","modest","limited","uncertain"],
+    adapt: ["To ___ to winter, some animals grow thicker coats.","return","object","listen"],
+    clarify: ["Could you ___ that confusing sentence by giving an example?","repeat","hide","copy"],
+    collaborate: ["The two groups will ___ to create a single shared report.","compete","separate","withdraw"],
+    conserve: ["Turn off unused lights to ___ energy.","produce","waste","measure"],
+    diligent: ["Our ___ editor carefully checked every line twice.","careless","impatient","absent"],
+    erode: ["Over the years, waves ___ the cliff by wearing away rock.","raise","build","shelter"],
+    habitat: ["This wet forest is the natural ___ of the frog.","enemy","diet","season"],
+    observe: ["Use binoculars to ___ the birds without disturbing them.","feed","catch","scatter"],
+    reliable: ["The clock is ___. It has kept perfect time for years.","decorative","expensive","unpredictable"],
+    audible: ["The music was barely ___ above the noise of traffic.","visible","portable","familiar"],
+    chronicle: ["The book is a ___ of events arranged by date.","prediction","diagram","sample"],
+    contradict: ["The two reports ___ each other. One says yes and the other says no.","confirm","support","repeat"],
+    extract: ["A tool helped us ___ a splinter from the wood.","insert","hide","measure"],
+    inscribe: ["We will ___ the date into the stone with a chisel.","erase","read","estimate"],
+    portable: ["The device is light and folds into a bag. It is ___.","permanent","stationary","fragile"],
+    predictable: ["The same event occurs at noon every day, making its timing ___.","uncertain","irregular","random"],
+    revise: ["After feedback, I will ___ my draft to strengthen the ending.","submit","discard","print"],
+    telegraph: ["Operators sent coded messages over wires using a ___.","telescope","typewriter","thermometer"],
+    unanimous: ["Every member voted yes. The decision was ___.","divided","disputed","delayed"],
+  };
+
+  // The review is a different sentence. Keep the new words and picture
+  // together. Its model is revealed only after a reader asks for support.
+  var reviewScene = {
+    of: 'milk', is: 'bus', my: 'hat', for: 'cake', are: 'cat',
+    come: 'sit', does: 'lock', one: 'cup', what: 'coat', some: 'cake',
+    there: 'box', where: 'bed', would: 'bell', which: 'bus', their: 'book',
+    both: 'swim', other: 'shoe', many: 'cup', every: 'dog', water: 'water',
+    friend: 'friend', front: 'bus', bring: 'swim', plant: 'plant', trust: 'friend',
+    world: 'world', great: 'bell', small: 'box', change: 'sock', write: 'pen',
+    whole: 'apple', move: 'chair', before: 'bell', through: 'train', thought: 'gate',
+    though: 'rain', enough: 'soup', heart: 'heart', earth: 'soil', ocean: 'boat',
+    island: 'island', listen: 'rain', castle: 'castle', science: 'soil', minute: 'clock',
+    certain: 'box', important: 'helmet', calendar: 'calendar', continue: 'path', schedule: 'train',
+    structure: 'tent', environment: 'fish'
+  };
+  var reviewClue = {
+    the: 'Say the words “the plate” together. Listen to the quick vowel before plate.',
+    to: 'Read the two words “to help” together. Notice the vowel at the end of to.',
+    there: 'There tells us where to put the box. Notice how there ends.',
+    their: 'Their shows who the books belong to. Look at the spelling at the end.',
+    separate: 'Here separate means kept apart. Look for both a letters.',
+    contrast: 'Here contrast asks you to tell how the two endings differ. Notice the first part of the word.',
+    world: 'World means the place we all live. Listen to the vowel and r together.',
+    different: 'The keys open two doors. Notice the two f letters in different.'
+  };
+
+  function wordReview(it) {
+    if (!it || !['deep_fluency', 'deep_vocab'].includes(it.source)) return null;
+    var key = it.targetWord, spec = REVIEW_SENTENCES[key];
+    if (!Array.isArray(spec)) return null;
+    var distractors = spec.length > 1 ? spec.slice(1) : it.choices.filter(function (v) { return v !== key; });
+    var context = it.source === 'deep_fluency' && Object.prototype.hasOwnProperty.call(reviewClue, key) && reviewClue[key];
+    var ready = newExample('recheck_' + it.id, it, [
+      'Read the new sentence. Which word fits?', spec[0], key,
+      distractors[0], distractors[1], distractors[2],
+      it.source === 'deep_vocab' ? 'Look for a word meaning ' + it.choices[it.answer] + '.' : context || it.guidedHint,
+      it.source === 'deep_vocab' ? 'In the first sentence, ' + key + ' meant ' + it.choices[it.answer] + '. Try that meaning here.' : context || it.microLesson.ruleBody,
+      key
+    ]);
+    ready.originalId = it.id;
+    if (it.source === 'deep_fluency') {
+      ready.heartPart = it.heartPart;
+      ready.heartSound = it.heartSound;
+      ready.sentencePicture = Object.prototype.hasOwnProperty.call(reviewScene, key) ? reviewScene[key] : '';
+      ready.microLesson.workedExamples = [{ word: key, breakdown: key.replace(it.heartPart, '[' + it.heartPart + ']'), cue: ready.guidedHint }];
+    }
+    if (it.fluencyTargetMs) ready.fluencyTargetMs = it.fluencyTargetMs;
+    return ready;
+  }
+
+  function matchedReviews(step, skillCode, pool) {
+    var byId = Object.create(null), counts = Object.create(null), out = [];
+    (pool || []).forEach(function (it) {
+      if (it && it.step === step && it.skillCode === skillCode) byId[it.id] = it;
+    });
+    Object.keys(byId).forEach(function (id) {
+      var variant = wordReview(byId[id]);
+      if (variant) out.push(variant);
+    });
+    REVIEW_ROWS.forEach(function (row) {
+      var id = row[0], original = byId[id];
+      if (!original) return;
+      counts[id] = (counts[id] || 0) + 1;
+      var it = newExample('recheck_' + id + '_' + counts[id], original, row.slice(1));
+      it.originalId = id;
+      out.push(it);
+    });
+    return out;
+  }
+
+  // Independent alternatives stay out of placement and worked examples. Each
+  // references the exact skill it checks and keeps its own sentence and hint.
+  var EXTENSIONS = [
+    ['s3_08', 'Where did the cat sit?', 'A cat ran up. It sat on a mat in a hut.', 'On a mat', 'On a log', 'On a bed', 'On a rug', 'Find the word just after “sat on a”.'],
+    ['s3_09', 'What did Pam do first?', 'Pam fed a pet. Pam got a bag. Pam ran.', 'Fed a pet', 'Got a bag', 'Ran', 'Had a nap', 'Read the first sentence again.'],
+    ['s4_reading_detail_0', 'Who got the red dish?', 'Chad has a shop. Beth got a red dish. Kim got a fish. Rick got a ship.', 'Beth', 'Chad', 'Rick', 'Kim', 'Find dish. Look back to see who got it.'],
+    ['s4_reading_detail_1', 'What did Josh put in the box?', 'Josh had a shell and a chip. The chip fell in the sand. Josh put the shell in a box.', 'A shell', 'A chip', 'A fish', 'Some sand', 'Read the last sentence again.'],
+    ['s5_08', 'Why did Glen stop?', 'Glen ran on the track. A strap on his bag split, so he had to stop and fix it.', 'His strap split.', 'His leg hurt.', 'The track was wet.', 'His bag got lost.', 'Look just before the word “so”.'],
+    ['s5_09', 'Which plant was next to the steps?', 'Fran put a plum tree near the pond and a mint plant next to the steps. She left the grass by the fence.', 'Mint', 'Plum', 'Grass', 'Flax', 'Look for the words “next to”.'],
+    ['s6_09', 'Which title fits both sentences?', 'Jade set a plate by each seat. She put a cup and a fork by each plate.', 'Setting the table', 'Choosing a plate', 'Fixing a chair', 'Sharing a snack', 'Which job includes both plates and cups?'],
+    ['s6_10', 'Why might the dog be by the gate?', 'At five, the same blue van came up the lane. The dog ran to the gate with a ball as Mike got out.', 'It wanted to play.', 'It needed a drink.', 'It hid from the van.', 'It had lost its ball.', 'What could a dog do with Mike and a ball?'],
+    ['s7_09', 'What caused the delay?', 'The crew was ready at noon. A thick fog hid the coast, so the boat stayed at the dock until three.', 'Poor visibility', 'A missing crew', 'A damaged boat', 'A high tide', 'Ask why the boat could not leave at noon.'],
+    ['s7_10', 'What did the team measure?', 'The team set a pail under each spout. After the storm they measured how deep the rainwater was in each pail.', 'Water depth', 'Storm length', 'Spout height', 'Number of pails', 'Look for the words “how deep”.'],
+    ['s8_09', 'Which fact shows that the owl was feeding?', 'We waited by the barn. An owl flew low. It swallowed a mouse, then flew to a post.', 'It swallowed a mouse.', 'It flew near the ground.', 'We waited by the barn.', 'It landed on a post.', 'Feeding means eating. Find an action that shows this.'],
+    ['s8_10', 'Which summary keeps the main events?', 'A storm tore the sail. The crew rowed to shore and patched the tear. By noon the boat was back on the lake.', 'The crew fixed the sail and returned.', 'The crew tried to find a lost oar.', 'The crew stayed ashore all day.', 'The crew planned a trip before noon.', 'Include the damage and what happened after it.'],
+    ['s9_09', 'How were the trips alike?', 'The morning group rode bikes to the lookout. The sunset group walked there. Both groups used the river trail.', 'They took the same trail.', 'They went at the same time.', 'They walked to the lookout.', 'They used the same bikes.', 'Read the sentence that begins with “Both”.'],
+    ['s9_10', 'Which idea fits the entire notice?', 'The shelter needs blankets for the kennels. It also needs towels for wet dogs and dishes for water.', 'Supplies for a shelter', 'How to wash wet dogs', 'Water for one kennel', 'Caring for a blanket', 'Find the one idea that includes every request.'],
+    ['s10_09', 'Which fact supports the claim that the update saved time?', 'The new catalog used larger print. Searches took 20 seconds instead of 50. Most users liked the colors.', 'Search time fell by 30 seconds.', 'The letters became easier to read.', 'Readers commented on the colors.', 'The catalog had a new design.', 'Look for a comparison of durations.'],
+    ['s10_10', 'How does the writer organize the information?', 'The soil washed down the slope. To keep it in place, residents planted grasses with deep roots.', 'Problem and solution', 'Two competing opinions', 'Steps in a planting guide', 'Two places compared', 'What went wrong, and what did the residents do about it?'],
+    ['pu11_morph_1', 'Which word means to calculate again?', 'A new price meant we had to ___ the total.', 'recalculate', 'miscalculate', 'calculation', 'calculator', 'Use the prefix that means again.'],
+    ['pu11_gram_2', 'Where should the comma go after the opening clause?', 'When the doors open the first group will enter.', 'After open', 'After doors', 'After group', 'After first', 'Find the end of the part that tells when.'],
+    ['pu11_comp_1', 'Which headline covers the news?', 'The pool will open an hour earlier on weekdays. On Saturdays it will stay open until nine.', 'Pool adds hours', 'Pool adds classes', 'Pool opens on Sundays', 'Pool closes early', 'What changes on weekdays and on Saturday?'],
+    ['pu11_comp_2', 'What does scarce mean here?', 'Seats were scarce. Only two remained for the entire class.', 'Hard to find', 'Hard to move', 'Easy to spot', 'Easy to book', 'Compare the number of seats with the size of a class.'],
+    ['pu12_morph_1', 'Which word has a root meaning pull?', 'The tractor pulls a plow. Which word uses that same root?', 'attract', 'transmit', 'transport', 'attach', 'Look for tract in the word.'],
+    ['pu12_gram_2', 'Which transition signals the contrast?', 'The two bridges look alike. ___, they support very different loads.', 'However', 'Therefore', 'For example', 'In addition', 'One idea is about sameness, the other about a difference.'],
+    ['pu12_comp_1', 'Which detail supports the claim that the event was accessible without a car?', 'The hall sits beside a train stop. The show ended at eight. The nearest lot charged a fee. Admission was free.', 'A train stops nearby.', 'The event ended at eight.', 'Parking had a fee.', 'Entry was free.', 'Find another way to reach the hall.'],
+    ['pu12_comp_2', 'Which word most precisely describes the change?', 'The temperature went from 15 to 14 degrees over two hours.', 'dipped', 'plunged', 'soared', 'stabilized', 'Notice both the direction and the small size of the change.'],
+    ['pu13_gram_1', 'Which connector makes the first clause the reason for the second?', '___ our only printer jammed, we handed in written notes.', 'Because', 'Although', 'Whenever', 'Unless', 'Supply a word that answers why.'],
+    ['pu13_gram_2', 'Who should come immediately after the comma?', 'Studying the weather radar, ___', 'the pilot saw a storm.', 'a storm appeared nearby.', 'the plane began to shake.', 'a warning sounded twice.', 'Who can study radar?'],
+    ['pu13_comp_1', 'What is the best inference about the floor?', 'At the entrance, a custodian put up a caution sign. Wet footprints stretched from the door to the stairs.', 'It may be slippery.', 'It was just replaced.', 'It needs fresh paint.', 'It is closed for repairs.', 'Connect a safety warning with the wet footprints.'],
+    ['pu13_comp_2', 'Which action shows resilience?', 'After losing their first two matches, four players responded in different ways.', 'Training and trying again', 'Ignoring the next practice', 'Leaving the team for good', 'Refusing to play again', 'A resilient person recovers after a setback.'],
+    ['pu14_morph_1', 'Which word names the quality of being active?', 'Use the suffix that changes active into a noun.', 'activity', 'activate', 'actively', 'inactive', 'The suffix -ity can name a quality.'],
+    ['pu14_gram_2', 'Which phrase finishes a parallel list?', 'The job involves testing samples, labeling tubes and ___.', 'recording results', 'to record results', 'a record of results', 'results are recorded', 'Match the -ing form of both earlier actions.'],
+    ['pu14_comp_1', 'What is the main purpose of the message?', 'Ask the board to restore the evening route. Sign the petition by Friday so night workers can travel safely.', 'To urge action', 'To explain a delay', 'To outline a timetable', 'To compare transit fares', 'Look at what the opening verbs ask you to do.'],
+    ['pu14_comp_2', 'Which action best illustrates interpreting data?', 'The team has recorded soil temperatures for six weeks.', 'Explaining a trend', 'Copying the readings', 'Sorting by test date', 'Storing the charts', 'An interpretation explains what the numbers mean.'],
+    ['pu15_morph_1', 'Which analysis keeps the base equal between a negative prefix and a noun suffix?', 'inequality', 'in- + equal + -ity', 'ine- + qual + -ity', 'ine- + quali + -ty', 'inequ- + al + -ity', 'Keep the base equal intact.'],
+    ['pu15_gram_2', 'Which revision keeps the meaning with the fewest unnecessary words?', 'At this point in time, the grant is under review.', 'The grant is under review.', 'The grant has been approved.', 'The grant is now under review at present.', 'The review will start tomorrow.', 'Keep the timing and remove redundancy.'],
+    ['pu15_comp_1', 'What weakens the claim?', 'A coach asked only the starting players about longer practices. She concluded that every player wanted extra time.', 'Some players had no voice.', 'The question was about time.', 'The answers came from players.', 'The coach knew the starters.', 'Compare the people asked with the people named in the claim.'],
+    ['pu15_comp_2', 'Which source provides empirical evidence of a quieter room?', 'A sound panel was added to one classroom.', 'Sound readings before and after', 'A prediction from the installer', 'A sketch of the proposed design', 'A theory about sound absorption', 'Look for observations or measurements.'],
+    ['pu16_gram_1', 'Which punctuation introduces the list after a complete clause?', 'We measured two factors ___ light and temperature.', 'A colon', 'A comma', 'An apostrophe', 'A semicolon', 'The list explains what the complete clause names.'],
+    ['pu16_gram_2', 'Which conclusion stays within the evidence?', 'In one trial, six of ten seeds sprouted in shade.', 'Some seeds sprouted in this trial.', 'Shade always speeds germination.', 'All seeds need shade to sprout.', 'These seeds never grow in sunlight.', 'Limit the claim to this group and trial.'],
+    ['pu16_comp_1', 'Which statement reconciles the two reports?', 'Report A says weekend visits rose by 60. Report B says total visits were unchanged. Both compare the same two weeks.', 'Weekday visits fell by 60.', 'Weekday visits rose by 60.', 'Total visits doubled that week.', 'Weekend visits stayed the same.', 'If the total stays fixed, what offsets a weekend increase?'],
+    ['pu16_comp_2', 'Which detail identifies a selection criterion?', 'Judges score designs on durability. They meet on Thursday and announce results on Friday.', 'Resistance to wear', 'The day judges meet', 'The date of the results', 'The number of judges', 'A criterion is a standard used to judge quality.']
+  ];
+  function schoolAlternates(step, pool) {
+    var items = Object.create(null), out = [];
+    pool.forEach(function (it) { if (it.step === step) items[it.id] = it; });
+    EXTENSIONS.forEach(function (row) {
+      var source = items[row[0]], id = 'extend_' + row[0];
+      if (source && !items[id]) out.push(newExample(id, source, row.slice(1)));
+    });
+    return out;
+  }
+
+  function getSchoolItems(step) {
+    return SCHOOL_ITEMS.filter(function (it) { return it.step === Number(step); });
+  }
 
   function getMilestone(step) {
     var n = Math.max(1, Math.min(MILESTONES.length, Math.round(Number(step) || 1)));
@@ -2241,6 +2870,27 @@
       if (ITEMS[i].id === id) return ITEMS[i];
     }
     return null;
+  }
+
+  // Use the actual order of presentation, including steps skipped by the
+  // staircase. A stable choice ID survives a different visual position.
+  function preparePlacementItem(question, seed, offset) {
+    if (!question || question.choices.length !== 4) return null;
+    var block = Math.floor(offset / 4);
+    var base = 'pathway-3/' + seed + '/';
+    var slot = blockPosition(base + block, offset % 4, 4, 4, 0);
+    var order = [0, 1, 2, 3].filter(function (n) { return n !== question.answer; });
+    for (var i = order.length - 1; i > 0; i--) {
+      var j = positionSeed(base + question.id + '/' + i) % (i + 1);
+      var t = order[i]; order[i] = order[j]; order[j] = t;
+    }
+    order.splice(slot, 0, question.answer);
+    var ids = order.map(function (original) { return question.id + ':' + original; });
+    return Object.assign({}, question, {
+      formVersion: 'pathway-3',
+      answer: slot, optionIds: ids, targetId: ids[slot],
+      choices: order.map(function (n) { return question.choices[n]; }),
+    });
   }
 
   function getPlacementItemsForStep(step) {
@@ -2655,7 +3305,308 @@
       'corroborate qualify synthesize contrast evidence scope criteria converge'),
   };
 
+  // Teacher-only prompts for a different day. Never ship the keys in
+  // a learner packet or count these observations as online mastery.
+  // [fresh prompt, what a teacher might hear or see]
+  var LATER_CHECKS = {
+    parts: ['“A tiny bird sang softly.” Which word describes the bird? Which word describes the singing?', 'Tiny describes the bird. Softly tells how it sang.'],
+    tense: ['Revise “Yesterday I catch the ball and threw it back.” Explain your change.', 'Caught shows the completed action, as do yesterday and threw.'],
+    participle: ['Complete “The mail carrier has ___ the parcel.” Choose took or taken. Explain.', 'Has taken. After has, use taken. Compare “She took the parcel.”'],
+    pronoun: ['“Lee texted Sam after he left.” Show two different ways to tell the reader who left.', 'After Lee left, Lee texted Sam. After Sam left, Lee texted Sam. Accept other clear versions.'],
+    caseForm: ['The guide gave a map to Ana and (I or me). Which fits? Test it by dropping Ana.', 'Me. The map went to me. The pronoun follows to.'],
+    commas: ['Set off the extra information in “Mount Fuji a volcano in Japan appears in the painting.”', 'Mount Fuji, a volcano in Japan, appears in the painting. Check that the remaining sentence still works.'],
+    joining: ['Repair “It was cold, I put on gloves” in two ways. Keep both thoughts.', 'It was cold. I put on gloves. Or “It was cold, so I put on gloves.” A semicolon also works.'],
+    possession: ['Show that the books belong to one student. Now show that they belong to two students.', 'One student’s books. Two students’ books. Check the position of the apostrophe.'],
+    hyphen: ['A play lasts twenty minutes. Write “a ___ play” using that information.', 'A twenty-minute play. The words work together before play.'],
+    dash: ['Add two dashes in “My bicycle a gift from my aunt needs a new tire.” Show what you can leave out.', 'My bicycle — a gift from my aunt — needs a new tire. The main thought still works without the interruption.'],
+    ending: ['Say “patch.” Have the reader spell it, then point to all the letters for the last sound.', 'Patch. The letters tch represent the last sound.'],
+    silent: ['Read “knot” and “wrap.” Mark the silent first letter in each.', 'The k in knot and the w in wrap are silent.'],
+    flexible: ['Read “show” and “clown.” Which word shares its vowel sound with “down”? Say a sentence with it.', 'Clown has the sound in down. Check that the sentence uses the word meaningfully.'],
+    rhyme: ['Say “seed, sail, bead.” Ask which two rhyme. Ask the reader to say or show another rhyme.', 'Seed and bead rhyme. Another possibility is need. Accept a rhyme in the reader’s variety of English.'],
+    beats: ['Say “tomato.” Ask the reader to tap its beats, then put the word back together.', 'Three spoken syllables. Accept different vowel pronunciations.'],
+    firstSound: ['Say “leaf, lake, rake.” Which two start with the same sound? Show a letter for that sound.', 'Leaf and lake start alike. Look for L or l.'],
+    soundMap: ['Say “net.” Ask for one counter per sound. Replace the last sound with the first sound in “kite.” Blend again.', 'Three counters. Replacing the final sound produces neck. Accept a point to a letter or a spoken blend.'],
+    short: ['Read “cot” and “cut.” Mark the letter that changes. Say another word with the middle sound in cut.', 'The o changes to u. One example is nut. Use words that contrast in the reader’s pronunciation.'],
+    digraph: ['Say “chin.” Have the reader draw a box per sound and write the letters in each box.', 'Three boxes. Ch stays together, followed by i and n.'],
+    doubled: ['Dictate “hill” in “I ran up the hill.” Ask how many sounds the final two letters represent.', 'Hill ends in ll. The two letters represent one sound.'],
+    blend: ['Read “stop” and “top.” Point to the missing sound. Now say the longer word again.', 'Stop starts with the sound of s, followed by t. Top starts with t.'],
+    silentE: ['Read “kit” and “kite.” What happened to the middle vowel? Show which letter was added.', 'The final e is silent. The short vowel in kit changes to the long vowel in kite.'],
+    vowelTeam: ['Read “trail” and “tray.” Underline the vowel spellings and compare their sounds.', 'The ai in trail and the ay in tray represent the same long vowel.'],
+    rVowel: ['Read “farm” and “fork.” Show each vowel and r together. Give one more example for either spelling.', 'Ar in farm and or in fork. Examples include yard and corn. Respect local pronunciation.'],
+    glide: ['Read “join” and “toy.” Which letters give the shared vowel sound?', 'Oi in join and oy in toy.'],
+    complex: ['Read “flight.” Underline the letters for its vowel sound and blend the word.', 'Igh represents one long vowel. Listen for both sounds at the start and the final t.'],
+    soft: ['Read “cent” and “cup.” Which c sounds like the start of “sky”? What letter follows that c?', 'Cent begins with that sound. The following letter is e. Cup starts with the sound in kite.'],
+    syllable: ['Split “sunset” into two readable parts. Read each part, put them together and use the word.', 'Sun and set. Look for short vowels and a meaningful use of sunset.'],
+    affixes: ['“We had to replant the garden.” Which part tells what happened before? Explain replant.', 'Re- means again here. The garden had been planted before.'],
+    powerupAffixes: ['Break “unbreakable” into three parts. Use it in a sentence that begins with “Although.”', 'Un- means not, break is the base, and -able means capable of being. Look for a complete main clause, as in “Although the case looks unbreakable, I handle it carefully.”'],
+    roots: ['Compare “transport” and “portable.” What shared part helps explain both words?', 'Port means carry here. To transport is to carry or move something. A portable object can be carried.'],
+    suffix: ['“The two teams compete. The ___ takes place on Friday.” Make a noun from compete.', 'Competition names the event. Accept an explanation of the spelling change.'],
+    vocabulary: ['“The trail was steep, so we stopped twice to rest on the climb.” What does steep mean? Give a clue.', 'It rises sharply. The climb and the stops to rest support that answer.'],
+    academic: ['“Both teams reached consistent results. Each trial produced the same pattern.” Explain consistent with a clue.', 'The results were alike across trials. The repeated pattern supports this interpretation.'],
+    interpret: ['A tank held 50 liters on Monday and 38 liters on Tuesday. State one conclusion the readings support and one they do not.', 'The amount fell by 12 liters. The readings alone do not tell whether water leaked or was used.'],
+    phrase: ['Read “Before the storm began, the boats returned to shore.” Mark a place to pause. Explain what the opening group tells you.', 'A pause after began separates the time information from what happened. Accept other phrasing that preserves the meaning.'],
+    heart: ['Embed the focus word in two new, meaningful sentences. Ask the reader to find it, read both sentences and explain one.', 'Listen for accurate recognition in both places. Note any supplied words. Keep speed separate.'],
+    clause: ['Complete “Although the road was closed” without dropping the opening words. Which part can stand alone?', 'Although the road was closed, the hikers reached camp. The hikers reached camp can stand alone.'],
+    agreement: ['“The windows of the cabin (need or needs) paint.” Choose a verb. Name the word that controls it.', 'Need agrees with windows. Cabin belongs to the intervening phrase.'],
+    cause: ['“It froze overnight. The path was icy.” Join the ideas using because. Which part gives the reason?', 'The path was icy because it froze overnight. Freezing is the reason.'],
+    contrast: ['“The line was long. It moved quickly.” Connect the thoughts using although. What is surprising?', 'Although the line was long, it moved quickly. A long line might make us expect a long wait.'],
+    modifier: ['Clarify who was walking in “Walking toward the station, a bus passed Mina.”', 'Walking toward the station, Mina saw a bus pass. The opening phrase now describes Mina.'],
+    parallel: ['Make this list parallel. “Our goals are reducing waste, saving water and to plant trees.”', 'Our goals are reducing waste, saving water and planting trees. All three use the same form.'],
+    punctuation: ['Punctuate “The route was longer however the traffic was lighter.” Explain the connection.', 'The route was longer. However, the traffic was lighter. A semicolon before however is another option. The second idea introduces a contrast.'],
+    colon: ['Introduce “a pencil, a ruler and a compass” with a colon. Show where the complete thought ends.', 'We need three tools: a pencil, a ruler and a compass. The words before the colon form a sentence.'],
+    concise: ['Shorten “At the present time the east door is currently closed for repairs.” Keep the important details.', 'The east door is closed for repairs.'],
+    voice: ['Put the actor first in “The last box was carried upstairs by Dev.” Keep the place and the tense.', 'Dev carried the last box upstairs.'],
+    comparison: ['Revise “The roof of the school is higher than the library.” Make it clear that you are comparing roofs.', 'The roof of the school is higher than the roof of the library.'],
+    degrees: ['Complete “This is the ___ of two paths. It is also the ___ in the park.” Use short. The park has five paths.', 'Shorter compares two paths. Shortest selects one from the five.'],
+    register: ['One bus arrived seven minutes late. Replace “The awful buses are always late” with a statement a reporter can verify.', 'One bus arrived seven minutes late. This observation alone says nothing about the rest of the schedule.'],
+    cohesion: ['“The town added a bike lane. More students cycled to school that month.” Link the facts by naming the change. Does this prove cause?', 'That month, after the new bike lane opened, more students cycled to school. The timing alone does not prove the lane caused the change.'],
+    combine: ['“Rosa interviewed a nurse. The nurse works at the new clinic.” Combine the ideas without losing either fact.', 'Rosa interviewed a nurse who works at the new clinic.'],
+    qualify: ['Nine volunteers tried a new reading lamp. Seven preferred it. Revise “Every reader prefers this lamp.”', 'Seven of nine volunteers preferred this lamp. Do not generalize to all readers.'],
+    detail: ['“Luz left a note under the blue bowl.” Where was the note? Point to the exact words.', 'Under the blue bowl.'],
+    sequence: ['“Before Jay packed the lunch, he washed the fruit.” What happened first? Which word helps?', 'Jay washed the fruit first. Before signals the order.'],
+    inference: ['“Jo shook drops from a coat. A wet umbrella stood by the door.” What might the weather be like? Give two clues.', 'It may be raining. The drops on the coat and the wet umbrella support the inference. Accept another explanation that fits both clues.'],
+    mainIdea: ['“Tree roots hold the riverbank together. Branches shade the water. Birds nest above the stream.” Give a title that fits all three details.', 'One possibility is “How trees help a river habitat.” Check that the reader connects more than one detail.'],
+    evidence: ['The class claims the new schedule reduced waiting. The first bus is blue. Before the change, the average wait was 18 minutes. Now it is 11. Which facts support the claim?', 'The averages fell from 18 to 11 minutes. The color is unrelated. The figures alone cannot establish the cause.'],
+    craft: ['Compare “A door clicked shut” with “A door slammed shut.” Which suggests a stronger emotion? Explain the word choice.', 'Slammed suggests force and may imply anger or urgency. Accept another interpretation supported by the verbs.'],
+    synthesis: ['A report says 60 families asked for a Saturday class. The building schedule shows one free room with 20 seats. Propose a plan using both sources. What else must you check?', 'One possibility is three sessions of 20 with one seat per family. Verify how many seats each family needs, the time available and staffing.']
+  };
+
+  // Warm-up cards are practice only. Keep their prompts separate from
+  // placement, scored questions, guided examples and follow-up forms.
+  var WARM_UP = [
+    // Step 1
+    { prompt: "Which word rhymes?", pairs: [
+      ["kite","bright"],
+      ["tub","cub"],
+      ["pan","van"],
+      ["bell","shell"],
+      ["mud","bud"],
+      ["rock","sock"],
+      ["gate","late"],
+      ["moon","spoon"],
+      ["red","bed"],
+      ["nail","sail"]
+    ] },
+    // Step 2
+    { prompt: "Which word begins with the same sound?", pairs: [
+      ["peach","piano"],
+      ["nest","noodle"],
+      ["lime","lemon"],
+      ["fox","finger"],
+      ["rain","rope"],
+      ["goat","gift"],
+      ["dog","daisy"],
+      ["worm","water"],
+      ["seal","soup"],
+      ["zip","zebra"]
+    ] },
+    // Step 3
+    { prompt: "Which short-vowel word fits the clue?", pairs: [
+      ["lid","It goes on a pot."],
+      ["web","A bug can get in it."],
+      ["rug","It covers part of a floor."],
+      ["cot","A bed for a nap."],
+      ["fan","It can blow cool air."],
+      ["jet","A plane with a powerful engine."],
+      ["bus","We ride it to school."],
+      ["map","It shows a route."],
+      ["pig","It can grunt in a pen."],
+      ["fin","It helps a fish swim."]
+    ] },
+    // Step 4
+    { prompt: "Which word fits the clue?", pairs: [
+      ["chin","Below your mouth"],
+      ["ship","A large boat"],
+      ["sock","Clothing for one foot"],
+      ["path","A way to walk"],
+      ["hill","A small high area of land"],
+      ["bell","It can ring."],
+      ["brush","Use it to paint."],
+      ["chick","A young chicken"],
+      ["glass","You can see through it."],
+      ["cliff","A steep wall of rock"]
+    ] },
+    // Step 5
+    { prompt: "Read the blends. Which word fits the clue?", pairs: [
+      ["flag","Cloth that waves on a pole"],
+      ["drum","Hit it to play a beat."],
+      ["crab","It has claws and walks sideways."],
+      ["nest","A place for birds to lay eggs"],
+      ["stamp","Stick it on a letter."],
+      ["plum","A fruit with a pit"],
+      ["sled","Ride it down a snowy hill."],
+      ["frog","An animal that hops and croaks"],
+      ["plant","It can grow from a seed."],
+      ["grin","A wide smile"]
+    ] },
+    // Step 6
+    { prompt: "Which silent-e word fits?", pairs: [
+      ["tape","A sticky strip"],
+      ["kite","It flies on a string."],
+      ["cone","A pointed shape with a round base"],
+      ["cube","A solid with six square faces"],
+      ["bike","Pedal it to move."],
+      ["wave","A rise in the water"],
+      ["bone","Part of a skeleton"],
+      ["gate","An opening in a fence"],
+      ["rope","Twisted strands used for tying"],
+      ["mule","An animal related to a donkey"]
+    ] },
+    // Step 7
+    { prompt: "Read the vowel patterns and choose the word.", pairs: [
+      ["train","A ride on rails"],
+      ["feet","Parts of the body in shoes"],
+      ["boat","Travel on water in one."],
+      ["fork","Utensil with prongs"],
+      ["star","A light in the night sky"],
+      ["chair","A seat with a back"],
+      ["beach","Sand by the sea"],
+      ["corn","A crop that grows on a cob"],
+      ["shirt","Clothing with sleeves"],
+      ["cloud","A white or gray shape in the sky"]
+    ] },
+    // Step 8
+    { prompt: "Choose the word that fits the clue.", pairs: [
+      ["city","A large town"],
+      ["gem","A precious stone"],
+      ["cage","A space enclosed by bars"],
+      ["cent","One hundredth of a dollar"],
+      ["giant","An enormous person in a tale"],
+      ["pencil","A tool with a point and an eraser"],
+      ["bridge","A crossing over water"],
+      ["badge","A small sign worn on clothing"],
+      ["circle","A shape with no corners"],
+      ["juice","A drink made from fruit"]
+    ] },
+    // Step 9
+    { prompt: "Read both syllables. Which word fits?", pairs: [
+      ["basket","A container woven from strips"],
+      ["picnic","A meal eaten outdoors"],
+      ["mitten","A hand covering with one space for four fingers"],
+      ["napkin","Use one to wipe your mouth."],
+      ["insect","An animal with six legs"],
+      ["rabbit","A long-eared animal that hops"],
+      ["ticket","Proof of entry to a show"],
+      ["helmet","A hard covering for the head"],
+      ["sunset","When the sun goes below the horizon"],
+      ["goblin","A creature from a folk tale"]
+    ] },
+    // Step 10
+    { prompt: "Use the parts to find the meaning.", pairs: [
+      ["unlocked","No longer fastened with a key"],
+      ["careless","Acting without enough attention"],
+      ["repaint","Put on another coat of color"],
+      ["preview","See before a full showing"],
+      ["helpful","Giving useful support"],
+      ["misread","Get the written words wrong"],
+      ["builder","A person who constructs something"],
+      ["darkness","An absence of light"],
+      ["fearless","Showing no fear"],
+      ["refill","Make full again"]
+    ] },
+    // Step 11
+    { prompt: "Choose the word that matches the clue.", pairs: [
+      ["reconsider","Think about a choice again"],
+      ["unusable","Unable to serve its purpose"],
+      ["miscount","Get a total wrong"],
+      ["disagree","Have a different opinion"],
+      ["preheat","Warm up before cooking"],
+      ["friendship","A bond between people who like each other"],
+      ["employment","Having paid work"],
+      ["restless","Unable to settle down"],
+      ["disappear","Pass out of sight"],
+      ["readable","Clear enough to make out in print"]
+    ] },
+    // Step 12
+    { prompt: "Use a root to find the best match.", pairs: [
+      ["interrupt","Break into the middle of a conversation"],
+      ["construct","Build from separate parts"],
+      ["attract","Draw something closer"],
+      ["transport","Carry from one place to another"],
+      ["instruction","A direction explaining how to do a task"],
+      ["rupture","A break or tear"],
+      ["extract","Pull out from inside something"],
+      ["portable","Easy to carry"],
+      ["destruction","The act of tearing something down"],
+      ["contract","A formal agreement between people"]
+    ] },
+    // Step 13
+    { prompt: "Use the Greek word parts to find the match.", pairs: [
+      ["geology","Study of rocks and Earth’s history"],
+      ["biology","Study of living things"],
+      ["chronology","Order of events in time"],
+      ["autograph","A person’s own handwritten signature"],
+      ["telescope","Tool for viewing distant objects"],
+      ["microphone","Device that converts sound into a signal"],
+      ["biography","A written account of another person’s life"],
+      ["geography","Study of places and environments"],
+      ["chronometer","An instrument for precise timekeeping"],
+      ["photograph","An image recorded with light"]
+    ] },
+    // Step 14
+    { prompt: "Choose the most precise word.", pairs: [
+      ["contrast","Show how two things differ"],
+      ["justify","Give reasons for a decision"],
+      ["predict","Tell what is likely to happen"],
+      ["define","Explain the meaning of a term"],
+      ["revise","Improve an earlier draft"],
+      ["nevertheless","In spite of that"],
+      ["therefore","As a result"],
+      ["similarly","In much the same way"],
+      ["meanwhile","At the same time"],
+      ["specifically","To name one exact detail"]
+    ] },
+    // Step 15
+    { prompt: "Read the word parts. Which word fits?", pairs: [
+      ["inaccurate","Containing an error"],
+      ["misinterpret","Give the wrong meaning to something"],
+      ["reorganization","A change in how parts are arranged"],
+      ["interdependence","Reliance on each other"],
+      ["unpredictable","Hard to forecast"],
+      ["adaptability","Capacity to adjust to change"],
+      ["counterargument","A reason offered against a claim"],
+      ["disproportionate","Out of balance in size or amount"],
+      ["inconclusive","Insufficient to settle the question"],
+      ["redistribution","Sharing something out in a different way"]
+    ] },
+    // Step 16
+    { prompt: "Choose the term that fits the evidence.", pairs: [
+      ["corroborate","Support a finding with another source"],
+      ["qualify","Limit the scope of a claim"],
+      ["refute","Show with evidence that a claim is false"],
+      ["synthesize","Combine ideas from several sources"],
+      ["attribute","Identify who supplied the idea"],
+      ["assumption","An idea taken for granted"],
+      ["limitation","A boundary on what a study can show"],
+      ["inference","A conclusion drawn from clues"],
+      ["counterexample","A case that challenges a general rule"],
+      ["citation","A reference identifying a source"]
+    ] }
+  ];
+  function getWarmUpCards(step) {
+    step = Number(step);
+    var set = WARM_UP[step - 1];
+    if (!set) return [];
+    return set.pairs.map(function (pair, i) {
+      var base = i < 5 ? 0 : 5;
+      var others = set.pairs.slice(base, base + 5).map(function (option) { return option[0]; });
+      others.splice(i - base, 1);
+      others.splice((i + step) % 4, 1);
+      var answer = ([2, 0, 3, 1, 3, 2, 1, 0, 1, 2][i] + step) % 4;
+      others.splice(answer, 0, pair[0]);
+      return { id: 'warm-' + step + '-' + (i + 1), step: step, skillCode: 'warmup',
+        prompt: set.prompt, stimulus: pair[1], choices: others, answer: answer, practice: true };
+    });
+  }
+
   var api = {
+    preparePlacementItem: preparePlacementItem,
+    matchedReviews: matchedReviews,
+    schoolAlternates: schoolAlternates,
+    getSchoolItems: getSchoolItems,
+    stepRule: stepRule,
+    LATER_CHECKS: LATER_CHECKS,
+    getWarmUpCards: getWarmUpCards,
     TEACHER_LESSONS: TEACHER_LESSONS,
     VERSION: VERSION,
     STRANDS: STRANDS,

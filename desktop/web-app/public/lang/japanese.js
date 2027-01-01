@@ -18913,7 +18913,8 @@
     "language_instructions": "言葉を選んでから、対応する訳語とつなげてください。",
     "mode_smart": "スマート（画像と定義）",
     "mode_mixed": "ミックスチャレンジ",
-    "mixed_instructions": "各単語を定義・画像・翻訳と組み合わせましょう。"
+    "mixed_instructions": "各単語を定義・画像・翻訳と組み合わせましょう。",
+    "language_print_instructions": "各単語の横に一致する翻訳の記号を書きましょう。"
   },
   "bingo": {
     "generator_title": "ビンゴジェネレーター",

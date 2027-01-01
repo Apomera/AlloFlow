@@ -82,6 +82,23 @@ const makeDeps = (label, restoreBuilderDraft, state) => {
 };
 
 describe('general project-load asynchronous ownership', () => {
+  it.each([
+    [undefined, ['toasts.project_loaded']],
+    ['Your sample is ready.', ['Your sample is ready.']],
+    [false, []],
+  ])('preserves saved work while respecting the import success message %s', async (successMessage, expected) => {
+    const { handleLoadProject } = makeRuntime();
+    const state = {};
+    const { deps, toasts } = makeDeps('lesson', async () => true, state);
+    const owner = handleLoadProject(
+      { target: { files: [{ contents: makeProject('lesson') }] } },
+      { ...deps, successMessage }
+    );
+    expect(await owner.completion).toMatchObject({ success: true });
+    expect(state.history[0].id).toBe('lesson');
+    expect(toasts.filter(([, type]) => type === 'success').map(([message]) => message)).toEqual(expected);
+  });
+
   it('prevents deferred A Builder restoration from overwriting B after B owns the load', async () => {
     const { handleLoadProject, readers } = makeRuntime();
     const state = {};

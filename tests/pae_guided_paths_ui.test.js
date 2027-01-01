@@ -114,6 +114,98 @@ describe('PAE Guided 3-Path Stepper — Strict CSP, Offline & Static Scan Contra
 });
 
 describe('PAE Guided 3-Path Daily Learner Stepper — Full Interactive Flow', () => {
+  it('keeps focus through choices and navigation, announces the current step and follows RTL day order', () => {
+    const { doc, win, mount } = createTestHost();
+    const outside = doc.createElement('button');
+    doc.body.prepend(outside);
+    outside.focus();
+    const ctrl = GuidedPaths.mountGuidedPaths(mount, {
+      pathsData, paeData: realPaeData, lang: 'en', nativeLang: 'fr', playAudio: vi.fn(),
+    });
+    cleanups.push(() => ctrl.destroy());
+    const one = (selector, index = 0) => mount.querySelectorAll('.pae-gp-' + selector)[index];
+    const activate = (selector, index) => {
+      const button = one(selector, index);
+      button.focus();
+      button.click();
+    };
+    const description = () => doc.getElementById(doc.activeElement.getAttribute('aria-describedby'));
+
+    expect(doc.activeElement).toBe(outside);
+    for (const idx of [1, 0]) {
+      activate('path-card', idx);
+      expect(doc.activeElement).toBe(one('path-card.is-selected'));
+    }
+    const language = one('select');
+    language.focus();
+    language.value = 'ar';
+    language.dispatchEvent(new win.Event('change'));
+    expect(doc.activeElement).toBe(one('select'));
+    expect(one('select').value).toBe('ar');
+
+    outside.focus();
+    ctrl.setLanguage('ar');
+    expect(doc.activeElement).toBe(outside);
+    one('day-btn').focus();
+    for (const [key, index] of [['ArrowLeft', 1], ['ArrowRight', 0]]) {
+      doc.activeElement.dispatchEvent(new win.KeyboardEvent('keydown', { key, bubbles: true }));
+      expect(doc.activeElement).toBe(one('day-btn', index));
+    }
+    ctrl.setLanguage('en');
+    activate('day-btn');
+    expect(doc.activeElement).toBe(one('runner-title'));
+    activate('step-dot', 2);
+    expect(doc.activeElement).toBe(one('step-title'));
+    expect(description().getAttribute('data-gp-step-number')).toBe('3');
+
+    const status = one('quiz-feedback');
+    expect(status.getAttribute('role')).toBe('status');
+    const answers = [one('choice-btn'), one('choice-btn', 1)];
+    for (const [index, button] of answers.entries()) {
+      activate('choice-btn', index);
+      expect(doc.activeElement).toBe(button);
+      expect(button.getAttribute('aria-pressed')).toBe('true');
+      expect(answers[1 - index].getAttribute('aria-pressed')).toBe('false');
+      expect(one('quiz-feedback')).toBe(status);
+      expect(status.textContent.trim().length).toBeGreaterThan(0);
+    }
+
+    for (const [action, step] of [['back-btn', 2], ['next-btn', 3], ['next-btn', 4]]) {
+      activate(action);
+      expect(doc.activeElement).toBe(one('step-title'));
+      expect(description().getAttribute('data-gp-step-number')).toBe(String(step));
+    }
+    activate('complete-btn');
+    expect(doc.activeElement).toBe(one('runner-title'));
+    expect(description().textContent).toContain(pathsData.i18n.en.strings.lessonComplete);
+  });
+
+  it('keeps English lesson text left to right and preserves localized controls and examples', () => {
+    const { mount } = createTestHost();
+    const ctrl = GuidedPaths.mountGuidedPaths(mount, { pathsData, paeData: realPaeData, lang: 'ar' });
+    cleanups.push(() => ctrl.destroy());
+    const check = (selector, lang, dir) => {
+      const nodes = mount.querySelectorAll(selector);
+      expect(nodes.length).toBeGreaterThan(0);
+      for (const el of nodes) {
+        expect(el.closest('[lang]').lang).toBe(lang);
+        expect(el.closest('[dir]').dir).toBe(dir);
+      }
+    };
+    for (const code of ['ar', 'fa', 'ps', 'fr']) {
+      ctrl.setLanguage(code);
+      const dir = code === 'fr' ? 'ltr' : 'rtl';
+      check('.pae-gp-runner-title, .pae-gp-listen-en, .pae-gp-next-btn, .pae-gp-step-badge', code, dir);
+      check('.pae-gp-item-gloss', code, dir);
+      check('.pae-gp-runner-title bdi, .pae-gp-item-title, .pae-gp-item-sentence, .pae-gp-step-title, .pae-gp-step-prompt', 'en', 'ltr');
+    }
+    ctrl.setLanguage('ar');
+    mount.querySelectorAll('.pae-gp-step-dot')[2].click();
+    mount.querySelector('.pae-gp-choice-btn').click();
+    check('.pae-gp-quiz-prompt, .pae-gp-choice-btn, .pae-gp-quiz-feedback', 'en', 'ltr');
+    check('.pae-gp-listen-en, .pae-gp-back-btn', 'ar', 'rtl');
+  });
+
   it('mounts with real guided_learning_paths.json + PAE data, walks Path A Lesson 1 Steps 1→4 → Complete Lesson ✓, verifies real audio URLs, practice unit references, and Lesson 2 advance', async () => {
     const { win, doc, mount } = createTestHost();
     const playAudio = vi.fn();
@@ -275,6 +367,36 @@ describe('PAE Guided 3-Path Daily Learner Stepper — Full Interactive Flow', ()
     expect(state.completedTvmUnitIds).toEqual(['tvm-prelit-phonics']);
     expect(mount.querySelector('[data-gp-action="start-continue"]').textContent).toContain('Continue Lesson 2');
   }, 20000);
+
+  it('reads older single-step copies, ignores invalid positions and resets only the path being advanced', () => {
+    const { mount } = createTestHost();
+    const ctrl = GuidedPaths.mountGuidedPaths(mount, {
+      pathsData, paeData: realPaeData, lang: 'ar', nativeLang: 'pt',
+      savedProgress: {
+        activePathId: 'work-portland-life', activeStepIndex: 2,
+        lessonIndexByPath: { 'work-portland-life': 4, 'citizenship-driving': 99 },
+        stepIndexByPath: { 'newcomer-starter': '3', 'citizenship-driving': 1, unknown: 2 }
+      }
+    });
+    cleanups.push(() => ctrl.destroy());
+    expect(ctrl.getState().stepIndexByPath).toEqual({
+      'newcomer-starter': 0, 'work-portland-life': 2, 'citizenship-driving': 0
+    });
+    ctrl.selectPath('newcomer-starter');
+    mount.querySelector('[data-gp-action="next-step"]').click();
+    ctrl.selectPath('work-portland-life');
+    expect(ctrl.getState()).toMatchObject({ activeLessonIndex: 4, activeStepIndex: 2 });
+    mount.querySelector('[data-gp-action="next-step"]').click();
+    mount.querySelector('[data-gp-action="complete-lesson"]').click();
+    expect(ctrl.getState()).toMatchObject({ activeLessonIndex: 5, activeStepIndex: 0 });
+    ctrl.selectPath('newcomer-starter');
+    expect(ctrl.getState().activeStepIndex).toBe(1);
+    ctrl.selectPath('newcomer-starter', 1);
+    expect(ctrl.getState().activeStepIndex).toBe(0);
+    ctrl.reset('en');
+    expect(ctrl.getState()).toMatchObject({ lang: 'en', glossLang: 'pt', completedLessonIds: [] });
+    expect(Object.values(ctrl.getState().stepIndexByPath)).toEqual([0, 0, 0]);
+  });
 
   it('supports selectPath deep-linking across Path 2 (Work & Portland Life) and Path 3 (Citizenship & Maine Driving) with 0 axe violations', async () => {
     const { win, doc, mount } = createTestHost();

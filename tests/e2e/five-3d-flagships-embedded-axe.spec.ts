@@ -23,7 +23,7 @@ async function embedTool(page: Page, headerHeight = 134) {
 }
 
 async function axeScan(page: Page) {
-  await page.addScriptTag({ path: '../node_modules/axe-core/axe.min.js' });
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const violations = await page.evaluate(async () => {
     const res = await (window as any).axe.run('#wrap', {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] },

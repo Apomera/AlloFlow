@@ -155,11 +155,15 @@
   {
     "id": "agx-sort-3",
     "kind": "sort",
-    "file": "agx-sort-3.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A schematic sports ball has a polygon pattern.",
-    "altHash": "img-o0v-e539a14c"
+    "file": "current-sort/agx-sort-3.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A soccer team in teal jerseys gathers by a ball, cones and a blank calendar on the grass.",
+    "altHash": "img-c93-532e7fbe",
+    "itemId": "ag3",
+    "source": "embedded-webp",
+    "supersedes": "agx-sort-3.webp",
+    "review": "educator review pending"
   },
   {
     "id": "agx-sort-4",
@@ -182,38 +186,54 @@
   {
     "id": "agx-sort-6",
     "kind": "sort",
-    "file": "agx-sort-6.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A schematic sports ball has a polygon pattern.",
-    "altHash": "img-o0v-e539a14c"
+    "file": "current-sort/agx-sort-6.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A clipboard shows six orange dots in one row and five teal dots in the row below it.",
+    "altHash": "img-ajf-14c16c0c",
+    "itemId": "ag6",
+    "source": "embedded-webp",
+    "supersedes": "agx-sort-6.webp",
+    "review": "educator review pending"
   },
   {
     "id": "agx-sort-7",
     "kind": "sort",
-    "file": "agx-sort-7.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A gold plank connects two separated teal supports.",
-    "altHash": "img-3xr-34996204"
+    "file": "current-sort/agx-sort-7.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "Students gather around a lamp at a library table. Others read near the tall windows.",
+    "altHash": "img-fhr-dfe89c64",
+    "itemId": "ag7",
+    "source": "embedded-webp",
+    "supersedes": "agx-sort-7.webp",
+    "review": "educator review pending"
   },
   {
     "id": "agx-sort-8",
     "kind": "sort",
-    "file": "agx-sort-8.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A gold plank connects two separated teal supports.",
-    "altHash": "img-3xr-34996204"
+    "file": "current-sort/agx-sort-8.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "Players gather around a coach holding a clipboard on a basketball court.",
+    "altHash": "img-efn-8bf7a644",
+    "itemId": "ag8",
+    "source": "embedded-webp",
+    "supersedes": "agx-sort-8.webp",
+    "review": "educator review pending"
   },
   {
     "id": "agx-sort-9",
     "kind": "sort",
-    "file": "agx-sort-9.webp",
-    "width": 1000,
-    "height": 1000,
-    "alt": "A gold plank connects two separated teal supports.",
-    "altHash": "img-3xr-34996204"
+    "file": "current-sort/agx-sort-9.webp",
+    "width": 280,
+    "height": 280,
+    "alt": "A student in an apron looks at a jar of coins and a calendar beside a bowl and vegetables.",
+    "altHash": "img-ekr-8148dfff",
+    "itemId": "ag9",
+    "source": "embedded-webp",
+    "supersedes": "agx-sort-9.webp",
+    "review": "educator review pending"
   },
   {
     "id": "agx-lesson-1",

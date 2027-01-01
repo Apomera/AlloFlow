@@ -17,7 +17,7 @@ const TUTOR_TRACKS = Object.freeze([
     title: 'LESLLA & Beginning ESOL',
     audience: 'Adults new to English or building foundational print & number skills',
     whereToOpen: 'Guided Bridge (pae-study.html) + Library → ESOL → Pre-Literate & Phonics',
-    offlinePack: 'Guided (~8–9\u00a0MB) or ESOL track (~34–36\u00a0MB)',
+    offlinePack: 'Guided (~5–7\u00a0MB) or ESOL track (~42–45\u00a0MB)',
     steps: [
       {
         time: 'Min 0–2',
@@ -25,14 +25,14 @@ const TUTOR_TRACKS = Object.freeze([
         bullets: [
           'Greet warmly and pick the learner’s home language in Guided Bridge or the Library header.',
           'Invite (never require) them to show their optional Waitlist Study Summary Slip or paper phrase cards.',
-          'Confirm headphones or Quiet mode; never push sound or reading aloud if they prefer pointing.',
+          'Check whether the learner would like headphones, reading or a quiet activity.',
         ],
       },
       {
         time: 'Min 2–6',
         heading: 'Review Due Items & Slow Audio',
         bullets: [
-          'Open Review due items or repeat 1 familiar lesson from Learn English (3 min practice works well).',
+          'Choose a familiar topic in Learn English. Try the short lesson, or open Review due items in the library.',
           'Tap Listen at 1.0×, then Play slowly (0.75×); model tapping Strike out on 1 clearly wrong picture or option.',
           'Read the plain-language About your choice feedback aloud together so the learner hears why an option fits.',
         ],
@@ -50,9 +50,9 @@ const TUTOR_TRACKS = Object.freeze([
         time: 'Min 12–15',
         heading: 'Save Offline & Shared-Device Close',
         bullets: [
-          'Learner’s own phone (Wi-Fi): save Guided learning (~8–9\u00a0MB) or Save just one track → ESOL, then Test saved audio.',
+          'Learner’s own phone (Wi-Fi): save Guided learning (~5–7\u00a0MB) or Save just one track → ESOL, then Test saved audio.',
           'Offer to print a fresh Waitlist Study Summary Slip (blank paper name line only) if they want a takeaway.',
-          'Shared Chromebook/loaner: tap Switch learner (Guided) or Clear all (Library) before standing up.',
+          'On a loaner use Next Student in the library and Switch learner in the guide.',
         ],
       },
     ],
@@ -62,9 +62,9 @@ const TUTOR_TRACKS = Object.freeze([
       '“Which one phrase would help at the clinic, bus stop, or school this week? Let’s save or print it.”',
     ],
     privacy: [
-      'Voluntary practice only: zero effect on waitlist order, placement, or official attendance.',
-      'Zero login and zero browser localStorage in the Library; optional backup files stay with the learner.',
-      'Always clear shared Lab browsers (Clear all / Switch learner) and keep personal info off staff forms.',
+      'Participation is voluntary. Keep placement and attendance separate.',
+      'Personal phones can remember guide progress. Use a guest visit on shared devices.',
+      'Check the blank screen, other tabs, downloads and printer before leaving.',
     ],
     slipCue: 'Look for completed Pre-Literate signs, Survival Numeracy count (of 25), and 1-2 saved everyday phrases to rehearse next visit.',
   },
@@ -75,13 +75,13 @@ const TUTOR_TRACKS = Object.freeze([
     title: 'ESOL & Workplace English',
     audience: 'ESOL Levels 1–5 learners preparing for Maine hospitality, retail, care, trades & office jobs',
     whereToOpen: 'Library (pae-library.html) → ESOL & Workplace (25 modules, 12 stories, 10 roleplays)',
-    offlinePack: 'Save just one track → ESOL (~34–36\u00a0MB)',
+    offlinePack: 'Save just one track → ESOL (~42–45\u00a0MB)',
     steps: [
       {
         time: 'Min 0–2',
         heading: 'Check Goals & Summary Slip',
         bullets: [
-          'Review the learner’s optional Waitlist Study Summary Slip to see recent ESOL modules and hours practiced.',
+          'If offered, look at the practice slip together. Ask which task they would like to repeat.',
           'Pick one real-world goal together (clinic call, landlord heat repair, pay stub check, interview, or job safety).',
           'Set the UI language for comfort while keeping workplace listening passages in clear spoken English.',
         ],
@@ -108,9 +108,9 @@ const TUTOR_TRACKS = Object.freeze([
         time: 'Min 12–15',
         heading: 'Offline Track Pack & Privacy Close',
         bullets: [
-          'Learner’s phone: under Save just one track, save ESOL (~34–36\u00a0MB) and run Verify saved files before leaving Wi-Fi.',
-          'Offer to print a 1-page Waitlist Study Summary Slip or download an offline backup HTML file for home.',
-          'Shared Chromebook: click Clear all → Yes, clear scores so the next learner starts with a blank slate.',
+          'Learner’s phone: under Save just one track, save ESOL (~42–45\u00a0MB) and run Verify saved files before leaving Wi-Fi.',
+          'Offer an optional printed slip. Only save a private copy on the learner’s own device.',
+          'On a loaner tap Next Student in the library and Switch learner in the guide.',
         ],
       },
     ],
@@ -122,7 +122,7 @@ const TUTOR_TRACKS = Object.freeze([
     privacy: [
       'Never ask a learner to type real phone numbers, addresses, or employer names into shared Lab devices.',
       'Use fictional 555-01xx roleplay numbers; optional Waitlist Study Summary Slips keep name lines paper-only.',
-      'Confirm Clear all on loaner Chromebooks before ending the session so zero marks remain in memory.',
+      'Check other tabs, downloads and the printer before handing over the device.',
     ],
     slipCue: 'Check ESOL & Workforce module count, high-confidence Review due items, and pick 1 workplace topic pack from Everyday phrase cards.',
   },
@@ -133,7 +133,7 @@ const TUTOR_TRACKS = Object.freeze([
     title: 'CASAS Reading, Listening & Applied Math',
     audience: 'Learners building everyday reading, listening, and math skills aligned with CASAS STEPS & GOALS',
     whereToOpen: 'Library → Practice (CASAS 100) + CASAS Tab (Listening STEPS, 40 Sim, 36 Docs, Diag)',
-    offlinePack: 'Save just one track → ESOL (~34–36\u00a0MB)',
+    offlinePack: 'Save just one track → ESOL (~42–45\u00a0MB)',
     steps: [
       {
         time: 'Min 0–2',
@@ -167,8 +167,8 @@ const TUTOR_TRACKS = Object.freeze([
         heading: 'Next-Week Target, Offline & Clear',
         bullets: [
           'Set 1 concrete home goal (for example, 5 CASAS items or 2 Authentic Documents) on their personal device.',
-          'Save just the ESOL/CASAS selective track pack (~34–36\u00a0MB) on Wi-Fi and verify saved files offline.',
-          'Print an optional Waitlist Study Summary Slip if desired; click Clear all on any shared Chromebook.',
+          'Save just the ESOL/CASAS selective track pack (~42–45\u00a0MB) on Wi-Fi and verify saved files offline.',
+          'Offer an optional printed slip. Use Next Student in the library and Switch learner in the guide.',
         ],
       },
     ],
@@ -179,8 +179,8 @@ const TUTOR_TRACKS = Object.freeze([
     ],
     privacy: [
       'Independent practice only—never represent practice percentages as official CASAS or NRS EFL levels.',
-      'All Diagnostic and Simulator marks live only in tab memory (zero localStorage) until saved to a private file.',
-      'On Lab computers, verify Clear all resets Coverage to 0 of 100 tried and clears Diagnostic review.',
+      'In the library, scores can go into a private file. Anyone with that file can read them.',
+      'On shared devices check the blank start, downloads and any printouts before handoff.',
     ],
     slipCue: 'Compare CASAS Domain mastery bars, Diagnostic Form A/B review notes, and remaining Review due items to select next week’s focus.',
   },
@@ -191,13 +191,13 @@ const TUTOR_TRACKS = Object.freeze([
     title: 'HiSET High School Equivalency & College Transitions',
     audience: 'Learners studying for HiSET Reading, Writing, Math, Science, Social Studies & ACCUPLACER',
     whereToOpen: 'Library → Practice (HiSET/ACC) + HiSET Tab (Chart/Exp Lab, Score 2/4/6 Essays)',
-    offlinePack: 'Save just one track → HiSET (~21–22\u00a0MB)',
+    offlinePack: 'Save just one track → HiSET (~25–27\u00a0MB)',
     steps: [
       {
         time: 'Min 0–2',
         heading: 'Inspect Slip & Weakest Domain',
         bullets: [
-          'Check the learner’s optional Waitlist Study Summary Slip (active minutes + PAE-XXXX-XXXX code) and My Personal Study Plan.',
+          'Ask about the next study goal. Review a shared slip only if the learner offers one.',
           'Choose one focused goal for the 15 minutes: 5 targeted MCQs, 1 Math Formula check, or 1 Writing outline.',
           'Remind them official HiSET centers provide an approved formula sheet and timed proctoring.',
         ],
@@ -224,9 +224,9 @@ const TUTOR_TRACKS = Object.freeze([
         time: 'Min 12–15',
         heading: 'Save HiSET Pack, Backup & Privacy Close',
         bullets: [
-          'Learner’s device: save only the HiSET selective track pack (~21–22\u00a0MB) instead of the ~80\u00a0MB full library.',
-          'Download an offline backup HTML file (preserves Leitner spaced-review boxes) or print a 1-page Summary Slip.',
-          'Shared Chromebook: tap Clear all → Yes, clear scores before logging out of the Lab session.',
+          'Use the learner’s own device to save the HiSET track (~25–27\u00a0MB) and test one task offline.',
+          'A private copy can include a draft essay. Print or save only with the learner’s permission.',
+          'On a loaner choose Next Student in the library and Switch learner in the guide.',
         ],
       },
     ],
@@ -237,8 +237,8 @@ const TUTOR_TRACKS = Object.freeze([
     ],
     privacy: [
       'Practice scores build readiness only and do not award HiSET credit, ACCUPLACER placement, or attendance.',
-      'Essays typed in the Writing Workshop stay in tab memory only—copy or print before closing if the learner wants them.',
-      'Always tap Clear all on shared Lab computers so previous scores and spaced-review boxes are wiped.',
+      'A private copy leaves out the essay unless the learner chooses to include it. Anyone with the file can read it.',
+      'Check other tabs, files and printed work before handing over a shared device.',
     ],
     slipCue: 'Track all 5 HiSET domain mastery bars, ACCUPLACER accuracy, and high-priority Review due items from the learner’s optional slip.',
   },
@@ -246,59 +246,59 @@ const TUTOR_TRACKS = Object.freeze([
     id: 'uscis',
     num: 5,
     shortLabel: '5. USCIS Citizenship',
-    title: 'USCIS Citizenship, Civics 100 & N-400 Interview',
+    title: 'USCIS Citizenship, Civics & N-400 Interview',
     audience: 'Learners preparing for the naturalization civics, English reading/writing & N-400 oral interview',
-    whereToOpen: 'Library → Practice (USCIS 100) + USCIS Tab (Civics Deck, N-400 Simulator, Read/Write)',
-    offlinePack: 'Save just one track → USCIS (~13–15\u00a0MB)',
+    whereToOpen: 'Library → USCIS → Civics Deck, interview or reading and writing',
+    offlinePack: 'Save just one track → USCIS (~16–18\u00a0MB)',
     steps: [
       {
         time: 'Min 0–2',
-        heading: 'Check Progress & 65/20 Eligibility Note',
+        heading: 'Choose a study version privately',
         bullets: [
-          'Review the learner’s optional Waitlist Study Summary Slip (USCIS mastery bars and last oral mock count).',
-          'Note whether the learner wants all 100 Civics questions or the 20 starred 65/20 questions filter.',
-          'Remind the learner never to share private immigration case numbers or legal facts during Lab practice.',
+          'Use general practice if unsure. Never ask for a filing date, case number or other personal details.',
+          'N-400 filed before Oct 20, 2025 uses 2008. On or after that date uses 2025.',
+          'For 65/20 choose the version first. Each has its own 20 questions. Do not decide eligibility.',
         ],
       },
       {
         time: 'Min 2–6',
-        heading: 'Review Due Civics & Distractor Check',
+        heading: 'Practice one topic together',
         bullets: [
-          'Run 4–5 questions in Review due items or USCIS Practice MCQs using studio audio + Strike out.',
-          'Read About your choice on missed items so dates, branches of government, and amendments stay distinct.',
-          'Use live Civics 100 search to look up any recurring tricky topic (for example, Constitution or Maine reps).',
+          'Search for a familiar topic. The deck shows 10 cards at a time. Print just the current group if helpful.',
+          'Use the official USCIS updates page for current officials. Read together when there is no recording.',
+          'Ask the learner to explain the answer in their own words before showing the sample.',
         ],
       },
       {
         time: 'Min 6–12',
         heading: 'Oral Civics, N-400 Safe Replies & Writing',
         bullets: [
-          'Play 4–5 Civics Q&A cards at 1.0× or 0.75× Slow; learner answers aloud first, then listens to the example answer.',
-          'Practice 2 turns in the N-400 Officer Simulator with safe sample replies (plus polite “Could you repeat that?”).',
-          'Finish with 2 official-style USCIS Writing sentences using the accessible word-diff check.',
+          'Try four oral questions. Let the learner rate their own answers. Explain that the result is for practice.',
+          'For 2025 stop at 12 correct or 9 missed. For 2008 or either 65/20 set stop at 6 correct or 5 missed.',
+          'Try a fictional N-400 reply and one writing sentence. Invite the learner to ask for a repeat.',
         ],
       },
       {
         time: 'Min 12–15',
         heading: 'Save USCIS Offline Pack & Privacy Close',
         bullets: [
-          'Learner’s phone: under Save just one track, download USCIS (~13–15\u00a0MB) and tap Verify saved files on Wi-Fi.',
-          'Offer a blank-name-line Waitlist Study Summary Slip or private offline backup HTML to track weak civics domains.',
-          'Shared Chromebook: verify any local mic preview stopped, then tap Clear all to wipe scores cleanly.',
+          'Learner’s phone: under Save just one track, download USCIS (~16–18\u00a0MB) and tap Verify saved files on Wi-Fi.',
+          'Offer a printed practice sheet. Do not keep a copy of personal work.',
+          'On a loaner stop the mic, use Next Student in the library and Switch learner in the guide.',
         ],
       },
     ],
     prompts: [
-      '“Answer out loud in a short, clear phrase first—then tap to check the studio example answer.”',
+      '“Try a short answer. We can read or listen to the example together.”',
       '“If an officer speaks quickly, practice saying calmly: ‘Could you please repeat that question?’”',
-      '“Check your spelling on the two writing sentences using the diff highlights before moving on.”',
+      '“Which word would you like to write again?”',
     ],
     privacy: [
       'AlloFlow offers independent study practice only—never give legal immigration advice or collect A-numbers.',
       'Optional microphone self-checks stay strictly in tab memory and are revoked on navigation or tab close.',
-      'Always tap Clear all on shared Lab computers so zero practice scores or responses remain.',
+      'Check other tabs, downloads and printouts before the next guest.',
     ],
-    slipCue: 'Look at USCIS Civics oral self-rated count, Domain mastery bars, and Review due items to select 10 focus cards for home.',
+    slipCue: 'Use a volunteered slip to choose a topic. An oral self-rating cannot predict the outcome of a USCIS interview.',
   },
   {
     id: 'workforce',
@@ -307,7 +307,7 @@ const TUTOR_TRACKS = Object.freeze([
     title: 'Maine CNA, Driver/CDL-B & Northstar Digital Skills',
     audience: 'Job seekers preparing for Maine CNA Registry, Maine BMV/CDL-B permits, NMRC interviews & computer skills',
     whereToOpen: 'Library → Career Credentials (CNA/CDL) + Career Tab (Signs, Clinical Math) + Digital Skills',
-    offlinePack: 'Save just one track → Workforce (~19–21\u00a0MB) or DigLit (~9–10\u00a0MB)',
+    offlinePack: 'Save just one track → Workforce (~24–25\u00a0MB) or DigLit (~12–13\u00a0MB)',
     steps: [
       {
         time: 'Min 0–2',
@@ -340,9 +340,9 @@ const TUTOR_TRACKS = Object.freeze([
         time: 'Min 12–15',
         heading: 'Selective Track Download & Privacy Close',
         bullets: [
-          'Learner’s phone: save just Workforce (~19–21\u00a0MB) or DigLit (~9–10\u00a0MB) on Wi-Fi and run Verify saved files.',
-          'Offer to print a 1-page Waitlist Study Summary Slip or save an offline backup HTML for home study.',
-          'Shared Chromebook: tap Clear all → Yes, clear scores so the shared browser leaves zero session traces.',
+          'Learner’s phone: save just Workforce (~24–25\u00a0MB) or DigLit (~12–13\u00a0MB) on Wi-Fi and run Verify saved files.',
+          'Offer a printed slip. Save a private copy only on the learner’s own device.',
+          'On a loaner tap Next Student in the library and Switch learner in the guide.',
         ],
       },
     ],
@@ -354,7 +354,7 @@ const TUTOR_TRACKS = Object.freeze([
     privacy: [
       'Not an official Maine DHHS CNA Registry, Maine BMV, FMCSA, or Northstar certificate examination.',
       'In Digital Skills typing/email drills, use only sample intake text—never real SSNs, passwords, or bank logins.',
-      'Always clear shared Lab browsers (Clear all) before finishing; zero browser localStorage is ever written.',
+      'Check other tabs, files, printer and the blank start before handing over a loaner.',
     ],
     slipCue: 'Check CNA/CDL Domain mastery bars, Clinical Math & Road Signs counts, and completed Digital Literacy modules to set next week’s drill.',
   },

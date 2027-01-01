@@ -699,7 +699,18 @@
               "They were added because students asked for them"
             ],
             "correctAnswer": "They can encourage checking; effects vary by person",
-            "conceptLabel": "attention is pulled on purpose"
+            "conceptLabel": "attention is pulled on purpose",
+            "optionFeedback": [
+              "Think about what the badge invites you to do. Is that effect just a result of the phone's shape?",
+              "Each cue can pull attention back to the phone. The same cue may affect two people differently.",
+              "Check the word “only.” Could even an occasional user wonder who sent a message?",
+              "Look for evidence about what the features do. Does the reading say who requested them?"
+            ],
+            "transferPrompt": "A game flashes a reminder about a daily streak during reading time. Describe two ways different people might respond and one choice each could make.",
+            "transferCriteria": [
+              "I connected each response to the reminder without assuming everyone feels the same.",
+              "I described a choice each reader can make about attention."
+            ]
           },
           {
             "type": "mcq",
@@ -712,7 +723,13 @@
             ],
             "correctAnswer": "Where your attention goes should be your choice, not someone else's",
             "conceptLabel": "choice not pull",
-            "studyKey": "question-15f89104d9"
+            "studyKey": "question-15f89104d9",
+            "optionFeedback": [
+              "A phone can be useful in some situations. What does the author want the person using it to control?",
+              "A collection rule tells everyone to do the same thing. Who gets to decide in the examples in the reading?",
+              "Nadia kept her phone out of sight. What part of the lesson still slipped past her?",
+              "The reading asks you to decide when to give a device your attention. Different choices can work for different people."
+            ]
           },
           {
             "type": "mcq",
@@ -725,7 +742,13 @@
             ],
             "correctAnswer": "The three minutes part of her spent on the buzz, and the first example",
             "conceptLabel": "the hidden cost",
-            "studyKey": "question-a6cd840197"
+            "studyKey": "question-a6cd840197",
+            "optionFeedback": [
+              "Nadia kept thinking about the buzz for three minutes. During that time she missed the first math example.",
+              "Imagine trying to follow an example while wondering who messaged. Does anyone have to see that distraction for it to matter?",
+              "Check the events after the buzz. Does the story describe a teacher response or something Nadia notices herself?",
+              "Compare the length of the distraction with the length of the class. How much does the story say she missed?"
+            ]
           },
           {
             "type": "mcq",
@@ -738,7 +761,13 @@
             ],
             "correctAnswer": "A boundary is a line you choose ahead of time; a ban comes from someone else",
             "conceptLabel": "boundary not ban",
-            "studyKey": "question-b3e5910b8e"
+            "studyKey": "question-b3e5910b8e",
+            "optionFeedback": [
+              "The same device could be covered by either rule. Look for who made the decision.",
+              "Two rules could have the same limit. What would change if one came from someone else?",
+              "In this reading, a boundary is a plan you make for yourself. A ban is a restriction another person sets.",
+              "Someone could choose a quiet time and keep the phone nearby. Must every limit involve taking it away?"
+            ]
           },
           {
             "type": "mcq",
@@ -751,7 +780,13 @@
             ],
             "correctAnswer": "Noticing where your attention went, without judging it",
             "conceptLabel": "mindful is noticing",
-            "studyKey": "question-3d28c0e2de"
+            "studyKey": "question-3d28c0e2de",
+            "optionFeedback": [
+              "Guilt adds a judgment. Which choice lets you notice a distraction without blaming yourself?",
+              "A timed exercise is one possible activity. What could you do in the moment a notification arrives?",
+              "A thought can pop up even when you want to focus. What could you notice before deciding where to turn next?",
+              "You can notice “I was thinking about the buzz” and then choose where to put your attention."
+            ]
           },
           {
             "type": "shortAnswer",

@@ -1360,6 +1360,10 @@
     "ohms_law_doublev": "Quadratic power law: doubling V (9 V → 18 V) doubles current (2.00×) and quadruples power (4.00×, P = V² / R).",
     "ohms_law_custom": "Comparing live circuit solver readings against your frozen baseline.",
     "iv_curve_led_aria": "Current versus voltage includes an LED turn-on threshold; at {volts} volts the current is {amps} amps.",
-    "iv_curve_linear_aria": "Current versus voltage is a straight line through the origin; at {volts} volts the current is {amps} amps."
+    "iv_curve_linear_aria": "Current versus voltage is a straight line through the origin; at {volts} volts the current is {amps} amps.",
+    "cutaway_held_aria": "Held component cutaway",
+    "cutaway_cursor_aria": "Cursor component cutaway",
+    "compare_apply_one_edit_title": "Apply this change as one edit",
+    "compare_keep_original_title": "Continue the experiment while keeping the original"
   }
 }

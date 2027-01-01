@@ -146,7 +146,10 @@ describe('Wave 33: Student Activity UI/UX Refinements', () => {
     // Re-pinned 2026-12-09 from 200000 (math practice file ~253 KB, as in packets_math_practice.test.js): growth from the 12-02 to 12-07 releases plus about 7-8 KB of 12-08/09 Packets loader work.
     // Re-pinned 2026-12-14 from 265000 (285,113 B; packets_math_practice.test.js went to 290000 on 12-12 at 277,734 B): the 12-12/13
     // releases (fa4ff5a8f9, 311a3ff572, 47369aed58) grew the shell every file carries (teach cards, resume, lite mailbox turn-in).
-    expect(Buffer.byteLength(mathHtml, 'utf8')).toBeLessThan(299500);
+    // 2027-01-01: match the 320 KB Cover, Copy, Compare limit in packets_math_practice.test.js.
+    // This fixture already measured 317,455 bytes before the math support fix. Check offline use too.
+    expect(Buffer.byteLength(mathHtml, 'utf8')).toBeLessThan(320000);
+    expect((await V.verifyPacket(mathHtml)).result).toBe('closed');
     expect(mathHtml).not.toContain('.ra-tools-bar button{min-height:38px');
 
     const ancSample = COMP.samples().find((s) => s.kind === 'anchor_chart');

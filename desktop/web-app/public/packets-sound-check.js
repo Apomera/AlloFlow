@@ -738,6 +738,7 @@
     // In student mode the prompt is said, not printed (see speakPrompt). The adult's screen keeps the sound notation.
     $('sc-prompt-text').textContent = currentMode === 'student' ? LISTEN_LINE : printed(cur.item.prompt);
 
+    if ($('sc-prompt-label')) $('sc-prompt-label').hidden = currentMode !== 'adult';
     var hint = $('sc-answer-hint');
     var adultRow = $('sc-adult-controls');
     var studentBox = $('sc-student-choices');
@@ -746,9 +747,11 @@
       hint.textContent = 'Expected answer: ' + cur.item.answer;
       adultRow.hidden = false;
       studentBox.hidden = true;
+      studentBox.textContent = '';
     } else {
       hint.hidden = true;
       adultRow.hidden = true;
+      hint.textContent = '';
       studentBox.hidden = false;
       studentBox.textContent = '';
       // Fisher-Yates shuffle so the correct answer never sits in a predictable slot cycle.
@@ -1166,17 +1169,33 @@
       });
       zip.add('Teacher-Form-Key.csv', '\uFEFF' + csvRows.join('\r\n') + '\r\n');
       var zipBlob = new Blob(zip.finish(), { type: 'application/zip' });
-      var zipName = 'Sound-Skills-Check-Class-Batch.zip';
+      var zipName = 'Sound-Skills-Check-' + (mode === 'adult' ? 'Adult-Led' : 'Student') + '-Class-Batch.zip';
       downloadBlob(zipName, zipBlob);
       var formCount = Object.keys(usedForms).length;
       if (status) {
-        status.textContent = 'Saved ' + zipName + ' (' + names.length + ' student ' + (names.length === 1 ? 'file' : 'files') + ' across ' + formCount + ' ' + (formCount === 1 ? 'form' : 'forms') + ' + Teacher-Form-Key.csv' + (qrFp ? ', sealed QR key ' + qrFp : '') + ').';
+        status.textContent = 'Saved ' + zipName + ' (' + names.length + (mode === 'adult' ? ' adult-led ' : ' student ') + (names.length === 1 ? 'file' : 'files') + ' across ' + formCount + ' ' + (formCount === 1 ? 'form' : 'forms') + ' + Teacher-Form-Key.csv' + (qrFp ? ', sealed QR key ' + qrFp : '') + ').';
       }
     } catch (_) {
       if (status) status.textContent = 'Could not build the class batch ZIP on this browser.';
     } finally {
       if (btn) btn.disabled = false;
     }
+  }
+
+  function syncSetupMode() {
+    var selected = document.querySelector('input[name="sc-mode"]:checked');
+    var student = !!(selected && selected.value === 'student');
+    if ($('sc-autoplay-setup-wrap')) $('sc-autoplay-setup-wrap').hidden = student;
+    if ($('sc-student-timing')) $('sc-student-timing').hidden = !student;
+    if ($('sc-file-role')) $('sc-file-role').textContent = student
+      ? 'Student check. Give the student this screen or their own file. They listen and choose an answer.'
+      : 'Adult-led check. Keep this screen and file with you. They show the expected answers.';
+    if ($('sc-begin')) $('sc-begin').textContent = student ? 'Start student check' : 'Start adult-led check';
+    if ($('sc-save-offline')) $('sc-save-offline').textContent = student ? 'Save student file (.html)' : 'Save adult-led file (.html)';
+    if ($('sc-batch-role')) $('sc-batch-role').textContent = student
+      ? 'Give each student only their own HTML file.'
+      : 'Use these files yourself. They include the expected answers.';
+    if ($('sc-batch-zip')) $('sc-batch-zip').textContent = student ? 'Download student checks (.zip)' : 'Download adult-led checks (.zip)';
   }
 
   function applySetup(cfg, note) {
@@ -1200,10 +1219,7 @@
       slowAudio = cfg.slowAudio;
       syncSlowUi();
     }
-    if ($('sc-autoplay-setup-wrap')) {
-      var mRadio = document.querySelector('input[name="sc-mode"]:checked');
-      $('sc-autoplay-setup-wrap').hidden = !!(mRadio && mRadio.value === 'student');
-    }
+    syncSetupMode();
     var langPick = cfg.homeLang !== undefined ? cfg.homeLang
       : (cfg.bilingualLang !== undefined ? cfg.bilingualLang
         : (Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages[0] : undefined));
@@ -1314,14 +1330,11 @@
         else if (id === 'sc-start') announce('Selected starting level ' + ($(id).value || '3') + '.');
       });
     });
-    function syncSetupAutoplayVisibility() {
-      var modeRadio = document.querySelector('input[name="sc-mode"]:checked');
-      var isStudent = !!(modeRadio && modeRadio.value === 'student');
-      if ($('sc-autoplay-setup-wrap')) $('sc-autoplay-setup-wrap').hidden = isStudent;
-    }
     Array.prototype.forEach.call(document.querySelectorAll('input[name="sc-mode"]'), function (r) {
       r.addEventListener('change', function () {
-        syncSetupAutoplayVisibility();
+        syncSetupMode();
+        if ($('sc-setup-said')) $('sc-setup-said').textContent = '';
+        if ($('sc-batch-status')) $('sc-batch-status').textContent = '';
         syncReadinessBar();
         announce(r.value === 'student' ? 'Switched to Student 4-choice mode.' : 'Switched to Adult-led mode.');
       });
@@ -1344,7 +1357,7 @@
       });
     }
     syncSlowUi();
-    syncSetupAutoplayVisibility();
+    syncSetupMode();
     if ($('sc-lang')) {
       $('sc-lang').addEventListener('change', function () {
         biOn = true;
@@ -1400,6 +1413,7 @@
         return;
       }
       var beginCheckNow = function () {
+        syncSetupMode();
         if ($('sc-setup-said')) $('sc-setup-said').textContent = '';
         var form = ($('sc-form') && $('sc-form').value) || 'A';
         var start = Number(($('sc-start') && $('sc-start').value) || 3);
@@ -1468,8 +1482,9 @@
           if (homeLang) extras.push('bilingual notes (' + homeLang + ')');
           if (qrPub && autoQr) extras.push('sealed QR key ' + autoQr.getFingerprint());
           if (!qrPub && autoQr && typeof autoQr.isWaiting === 'function' && autoQr.isWaiting()) extras.push('no QR code, because the QR password is not set yet');
-          $('sc-setup-said').textContent = 'Saved ' + built.filename + ' (' + Math.max(1, Math.round(built.bytes / 1024)) + ' KB' + (extras.length ? ', ' + extras.join(' + ') : '') + '). It runs offline in any browser.';
-          announce('Saved offline check file ' + built.filename + '.');
+          $('sc-setup-said').textContent = 'Saved ' + built.filename + ' (' + Math.max(1, Math.round(built.bytes / 1024)) + ' KB' + (extras.length ? ', ' + extras.join(' + ') : '') + '). ' +
+            (mode === 'student' ? 'Give this file to the student.' : 'Keep this file with you. It shows the expected answers.');
+          announce('Saved ' + (mode === 'student' ? 'student' : 'adult-led') + ' check file ' + built.filename + '.');
         };
         if ((window.AlloSoundCheckAudio && window.AlloSoundCheckAudio.clips) || (typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || '')))) {
           saveOfflineNow();
@@ -1772,7 +1787,7 @@
         clearScPrefs();
         if ($('sc-autoplay-setup')) $('sc-autoplay-setup').checked = true;
         syncSlowUi();
-        syncSetupAutoplayVisibility();
+        syncSetupMode();
         syncBiUi();
         showScreen('sc-setup');
         if ($('forget-said')) $('forget-said').textContent = 'Page choices reset.';

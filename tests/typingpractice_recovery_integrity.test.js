@@ -59,7 +59,10 @@ const fixtureDefaults = {
     view: 'menu',
     mode: 'solo',
     personalBest: { cleared: 0, longestStreak: 0, durationSec: 0 },
-    personalBestVsBot: { wins: 0, losses: 0, ties: 0 }
+    personalBestVsBot: { wins: 0, losses: 0, ties: 0 },
+    personalBestRail: { score: 0, cleared: 0, bestWpm: 0, bestAccuracy: 0 },
+    personalBestSky: { score: 0, cleared: 0, golden: 0, bestAccuracy: 0 },
+    personalBestRelay: { bestWpm: 0, bestAccuracy: 0, bestTimeSec: 0, runs: 0 }
   },
   personalBest: {},
   aggregateErrors: {},
@@ -161,7 +164,10 @@ describe('Typing Practice recovery integrity', () => {
       view: 'menu',
       mode: 'vs-bot',
       personalBest: { cleared: 4, longestStreak: 0, durationSec: 0 },
-      personalBestVsBot: { wins: 0, losses: 0, ties: 0 }
+      personalBestVsBot: { wins: 0, losses: 0, ties: 0 },
+      personalBestRail: fixtureDefaults.battle.personalBestRail,
+      personalBestSky: fixtureDefaults.battle.personalBestSky,
+      personalBestRelay: fixtureDefaults.battle.personalBestRelay
     });
     expect(restored).not.toHaveProperty('unknownFutureField');
     expect(restored.view).toBe('menu');
@@ -196,19 +202,22 @@ describe('Typing Practice recovery integrity', () => {
 
   it('requires an explicit, accessible replacement decision before fresh capture', () => {
     expect(source).toContain('var beginPreparedDrill = async function(requestedUpdates)');
-    expect(source).toContain("title: 'Replace saved practice?'");
-    expect(source).toContain("confirmText: 'Replace draft and start'");
-    expect(source).toContain("cancelText: 'Keep saved draft'");
+    expect(source).toContain("title: __alloT('stem.typingpractice.draft_replace_title', 'Replace saved practice?')");
+    expect(source).toContain("confirmText: __alloT('stem.typingpractice.draft_replace_yes', 'Replace draft and start')");
+    expect(source).toContain("cancelText: __alloT('stem.typingpractice.draft_replace_no', 'Keep saved draft')");
     expect(source).toContain('if (hasConflict && !isWarmup)');
     expect(source).toContain('updates.interruptedDrill = null');
     expect(source).toContain("beginPreparedDrill({ view: 'drill' });");
     expect(source).toContain("beginPreparedDrill({ view: 'drill', currentDrill: s.drillId });");
 
     const warmupBranch = source.indexOf('if (isWarmup) {', source.indexOf('// Handle drill completion'));
-    const matchingCleanup = source.indexOf("upd('interruptedDrill', null);", warmupBranch);
+    const matchingDraft = source.indexOf('var finishedDraft = interruptedDraftMatches(state.interruptedDrill, activeDrill && activeDrill.id, state.drillRunId);', warmupBranch);
+    const matchingCleanup = source.indexOf('if (finishedDraft) nextUpdates.interruptedDrill = null;', matchingDraft);
     expect(warmupBranch).toBeGreaterThan(-1);
-    expect(matchingCleanup).toBeGreaterThan(warmupBranch);
-    expect(source.slice(matchingCleanup - 240, matchingCleanup)).toContain('interruptedDraftMatches');
+    expect(matchingDraft).toBeGreaterThan(warmupBranch);
+    expect(matchingCleanup).toBeGreaterThan(matchingDraft);
+    expect(source.slice(warmupBranch, matchingDraft)).not.toContain("upd('interruptedDrill', null)");
+    expect(matchingCleanup).toBeLessThan(source.indexOf('updMulti(nextUpdates);', matchingDraft));
   });
 
   it('atomically replaces records and invalidates prior learner async work', () => {

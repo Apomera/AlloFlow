@@ -159,6 +159,18 @@ describe('Typing Practice Focused Practice', () => {
     const learned = core.typingPracticeUpdateKeyStats(null, session('f j '.repeat(10).trim(), [], T0));
     expect(core.typingPracticeBuildAdaptivePractice(learned, ['f', 'j'], 1, 'short', T0 + 2 * DAY).reason).toBe('review');
   });
+
+  it('starts weak-key focused practice with a brief unlocked contrast warm-up before real-word transfer', () => {
+    const plan = core.typingPracticeBuildAdaptivePractice(weakQzStats(), ALL_LETTERS, 3, 'medium', T0 + 5000);
+    expect(plan.hasContrastStage).toBe(true);
+    expect(plan.transferStartIdx).toBeGreaterThan(0);
+    expect(plan.transferStartIdx).toBeLessThan(plan.text.length);
+    expect(plan.evidence.topErrorRatePct).toBeGreaterThan(0);
+    const warmup = plan.text.slice(0, plan.transferStartIdx).trim();
+    expect(warmup).not.toMatch(/(.)\1\1/);
+    expect(core.typingPracticeCheckTextKeys(warmup, ALL_LETTERS).ok).toBe(true);
+    expect(plan.text.slice(plan.transferStartIdx).trim().length).toBeGreaterThan(10);
+  });
 });
 
 describe('Typing Practice next-step recommendation', () => {
@@ -237,6 +249,6 @@ describe('Typing Practice lesson data in saves', () => {
   it('normalises older saves on load and repairs restored lesson fields', () => {
     expect(source).toContain('state.keyStats = typingPracticeNormalizeKeyStats(rawState.keyStats);');
     expect(source).toContain('state.lessonsDone = typingPracticeNormalizeLessonsDone(rawState.lessonsDone);');
-    expect(source).toContain('restoredState.lessonsDone = typingPracticeNormalizeLessonsDone(restoredState.lessonsDone);');
+    expect(extractFunction('typingPracticeReadBackup')).toContain('restored.lessonsDone = typingPracticeNormalizeLessonsDone(restored.lessonsDone);');
   });
 });

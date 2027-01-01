@@ -75,6 +75,49 @@ async function waitForTypingApp(page) {
   await page.waitForTimeout(150);
 }
 
+// Navigate through the same two levels a learner sees. A direct lesson
+// opens live practice. The library and its lesson path keep an introduction.
+async function openTypingLibrary(page, name = 'Choose practice') {
+  await page.getByRole('button', { name, exact: true }).click();
+  await page.locator('#tp-drill-library').waitFor({ state: 'visible' });
+}
+
+async function startTypingLesson(page) {
+  await page.locator('[data-tp-primary]').click();
+  await page.locator('#tp-typing-capture').waitFor({ state: 'visible' });
+}
+
+async function startTypingIntro(page) {
+  await page.locator('#typing-app-root button', { hasText: /Start drill/i }).click();
+  await page.locator('#tp-typing-capture').waitFor({ state: 'visible' });
+}
+
+// A small phone should show the first action before scrolling, even when
+// the teacher controls and localized host buttons share the same screen.
+async function checkTypingStart(page) {
+  const viewport = page.viewportSize();
+  try {
+    await page.setViewportSize({ width: 320, height: 568 });
+    return await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const controls = ['[data-tp-primary]', '#tp-teacher-link-builder > summary', '#udl-comfort-bar > summary'];
+      const bottom = {};
+      const visible = controls.every(selector => {
+        const el = document.querySelector(selector);
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        bottom[selector] = Math.ceil(r.bottom);
+        return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth
+          && r.height >= 44 && el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      });
+      return { bottom, fits: visible && document.documentElement.scrollWidth <= innerWidth };
+    });
+  } finally {
+    await page.setViewportSize(viewport);
+  }
+}
+
 async function runAxe(page, baseUrl, label) {
   const hasAxe = await page.evaluate(() => Boolean(window.axe));
   if (!hasAxe) await page.addScriptTag({ url: `${baseUrl}/__axe_audit__.js` });
@@ -158,7 +201,7 @@ async function main() {
     await page.waitForSelector('#vpat-selfcheck-output:not([hidden])');
     report.push(await runAxe(page, baseUrl, '1. packets-vpat.html (Light + ROI + IT Self-Check)'));
 
-    await page.click('#packets-display-menu > summary');
+    await page.click('#packets-display-menu');
     await page.selectOption('#packets-font-select', 'lexend');
     await page.click('#packets-ruler-toggle');
     await page.waitForTimeout(120);
@@ -206,40 +249,43 @@ async function main() {
 
     await gotoClean(page, `${baseUrl}/packets-typing.html`);
     await waitForTypingApp(page);
-    await page.locator('button', { hasText: /Lesson Path/i }).first().click();
+    await openTypingLibrary(page);
+    await page.locator('#typing-app-root button', { hasText: /Lesson Path \(/i }).first().click();
+    await page.locator('[data-tp-lesson-tile-grid]').first().waitFor({ state: 'visible' });
     await page.waitForTimeout(250);
     report.push(await runAxe(page, baseUrl, '12. Lesson Path'));
 
-    await page.locator('button', { hasText: /Start|Practice/i }).first().click();
-    await page.waitForTimeout(250);
-    await page.keyboard.type('fjjz');
-    await page.waitForTimeout(150);
+    await page.locator('[data-tp-lesson-tile-grid] button', { hasText: /Start lesson/i }).first().click();
+    await startTypingIntro(page);
+    const firstKey = (await page.locator('#tp-target-transcript span').textContent())[0];
+    await page.keyboard.type(firstKey + 'z', { delay: 80 });
+    await page.locator('#tp-mistake-feedback').waitFor({ state: 'visible' });
     report.push(await runAxe(page, baseUrl, '13. Live Typing Drill (Active + Error Cue)'));
 
     await gotoClean(page, `${baseUrl}/packets-typing.html#switchScan=1`);
     await waitForTypingApp(page);
-    await page.locator('button', { hasText: /Start Next Lesson|Continue|Start Lesson|Home Row/i }).first().click();
-    await page.waitForTimeout(250);
-    await page.locator('button', { hasText: /Begin|Start|Ready|Type/i }).first().click();
+    await startTypingLesson(page);
     await page.waitForSelector('[data-tp-switch-scan="true"]', { timeout: 5000 });
     report.push(await runAxe(page, baseUrl, '14. Row-Column Switch Scanning Drill (#switchScan=1)'));
 
     await gotoClean(page, `${baseUrl}/packets-typing.html`);
     await waitForTypingApp(page);
+    await openTypingLibrary(page);
     await page.locator('[data-drill-filter="all"]').first().click();
     await page.waitForTimeout(150);
     await page.locator('button', { hasText: /Picture Words/i }).first().click();
-    await page.waitForTimeout(450);
+    await startTypingIntro(page);
     report.push(await runAxe(page, baseUrl, '15. K-2 Picture Words Drill'));
 
     await gotoClean(page, `${baseUrl}/packets-typing.html#copyTyping=1`);
     await waitForTypingApp(page);
-    await page.locator('button', { hasText: /Start Next Lesson|Continue|Start Lesson|Home Row/i }).first().click();
-    await page.waitForTimeout(250);
+    await startTypingLesson(page);
+    await page.locator('[data-tp-copy-typing]').waitFor({ state: 'visible' });
     report.push(await runAxe(page, baseUrl, '16. Split-Screen Copy-Typing'));
 
     await gotoClean(page, `${baseUrl}/packets-typing.html`);
     await waitForTypingApp(page);
+    await openTypingLibrary(page);
     await page.locator('[data-drill-filter="cte"]').first().click();
     await page.waitForTimeout(150);
     await page.locator('button', { hasText: /10-Key Number Pad/i }).first().click();
@@ -248,6 +294,7 @@ async function main() {
 
     await gotoClean(page, `${baseUrl}/packets-typing.html`);
     await waitForTypingApp(page);
+    await openTypingLibrary(page);
     await page.locator('[data-drill-filter="cte"]').first().click();
     await page.waitForTimeout(150);
     await page.locator('button', { hasText: /State Test Writing/i }).first().click();
@@ -256,7 +303,7 @@ async function main() {
 
     await gotoClean(page, `${baseUrl}/packets-typing.html`);
     await waitForTypingApp(page);
-    await page.locator('button', { hasText: /Progress/i }).first().click();
+    await page.getByRole('button', { name: 'My progress', exact: true }).click();
     await page.waitForTimeout(250);
     await page.click('[data-tp-ot-rubric="true"] > summary');
     await page.waitForTimeout(150);
@@ -264,21 +311,40 @@ async function main() {
 
     await gotoClean(page, `${baseUrl}/packets-typing.html`);
     await waitForTypingApp(page);
+    await openTypingLibrary(page);
     await page.locator('button', { hasText: /Curated Passages/i }).first().click();
     await page.waitForTimeout(950);
     report.push(await runAxe(page, baseUrl, '20. Curated Passages'));
 
     await gotoClean(page, `${baseUrl}/packets-typing.html`);
     await waitForTypingApp(page);
+    await openTypingLibrary(page);
     await page.locator('button', { hasText: /Shortcuts/i }).first().click();
     await page.waitForTimeout(250);
     report.push(await runAxe(page, baseUrl, '21. Everyday Shortcuts Lab'));
 
     await gotoClean(page, `${baseUrl}/packets-typing.html`);
     await waitForTypingApp(page);
+    await openTypingLibrary(page);
     await page.locator('button', { hasText: /Accommodations/i }).first().click();
     await page.waitForTimeout(250);
     report.push(await runAxe(page, baseUrl, '22. Settings & Accommodations'));
+    for (const group of ['toggles', 'reading', 'motor', 'feedback', 'appearance', 'sample-len', 'student', 'presets', 'clinician', 'profile']) {
+      const entry = page.locator('[data-tp-settings-group="tp-s-' + group + '"]');
+      await entry.focus();
+      await entry.press('Enter');
+      await page.locator('#tp-s-' + group + ':focus').waitFor();
+      report.push(await runAxe(page, baseUrl, '22. Settings · ' + group));
+      await page.locator('[data-tp-all-settings]').first().click();
+      await page.locator('#return-tp-s-' + group + ':focus').waitFor();
+    }
+    await gotoClean(page, `${baseUrl}/packets-typing.html#demo=1`);
+    for (const group of ['filter', 'history', 'reports', 'keys', 'checks', 'calendar']) {
+      const panel = page.locator('[data-tp-progress-panel="' + group + '"]');
+      await panel.locator(':scope > summary').click();
+      await panel.locator(':scope > div').first().waitFor();
+    }
+    report.push(await runAxe(page, baseUrl, '19. Progress with history, reports and goals'));
 
     await gotoClean(page, `${baseUrl}/packets-typing.html#preset=low-vision`);
     await waitForTypingApp(page);
@@ -492,12 +558,20 @@ async function main() {
     const qrValid = /^data:image\/png;base64,/.test(String(qrSrc || ''));
     e2eChecks.push({ name: 'stem-chemistry-task-and-turnin-qr', taskShown, qrValid, ok: taskShown && qrValid });
 
-    // E2E 4: Typing #demo=1 opens straight to populated Progress & IEP with 8-Finger Mastery & Proficient badge
+    // E2E 4: Keep layout estimates separate from the counted benchmark rating.
     await gotoClean(page, `${baseUrl}/packets-typing.html#demo=1`);
-    await page.waitForSelector('[data-tp-finger-mastery="true"]', { timeout: 10000 });
-    const demoFingerTxt = await page.locator('[data-tp-finger-mastery="true"]').innerText();
-    const demoHasFinger = /8-Finger Mastery/i.test(demoFingerTxt) && /Proficient|Exceeding/i.test(demoFingerTxt);
-    e2eChecks.push({ name: 'typing-demo-mode-analytics', demoHasFinger, ok: demoHasFinger });
+    await page.locator('[data-tp-progress-panel="keys"] > summary').click();
+    await page.locator('[data-tp-progress-panel="checks"] > summary').click();
+    const groups = page.locator('[data-tp-finger-mastery="true"]');
+    await groups.waitFor({ state: 'visible', timeout: 10000 });
+    const demoFingerTxt = await groups.innerText();
+    const demoHasFinger = /Keys by keyboard layout/i.test(demoFingerTxt)
+      && /cannot tell which finger/i.test(demoFingerTxt)
+      && !/Proficient|Exceeding|Approaching/i.test(demoFingerTxt);
+    const demoBenchmarks = await page.locator('section[aria-labelledby="tp-probe-title"]').innerText();
+    const demoHasRating = /Approaching/i.test(demoBenchmarks) && /Median of the latest 3 checks/i.test(demoBenchmarks)
+      && /23 net WPM/i.test(demoBenchmarks) && /93% accuracy/i.test(demoBenchmarks);
+    e2eChecks.push({ name: 'typing-demo-mode-analytics', demoHasFinger, demoHasRating, ok: demoHasFinger && demoHasRating });
 
     // E2E 5: Results #demo=1 opens straight to 6-student Typing Rollup + Synergy Gradebook CSV + Class RTI Sheet + STEM Rollup
     await gotoClean(page, `${baseUrl}/packets-results.html#demo=1`);
@@ -565,8 +639,26 @@ async function main() {
     // E2E 9: Live Turn-In QR (tp-qr/1 + st-qr/1) PNG round-trip into packets-qr.html (NO password/key, real jsQR decode) -> packets-results.html
     const qrTmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-turnin-qr-'));
     try {
-      // 9a. Generate real Typing Turn-In QR PNG from packets-typing.html#demo=1 (verifying lazy-load of packets_qr_crypto.js + Copy code fallback)
-      await gotoClean(page, `${baseUrl}/packets-typing.html#demo=1`);
+      // 9a. Generate real Typing Turn-In QR PNG from a saved learner session (sample #demo=1 intentionally hides Turn-In)
+      await gotoClean(page, `${baseUrl}/packets-typing.html#student=DemoRiverJay`);
+      await waitForTypingApp(page);
+      await page.evaluate(() => {
+        localStorage.setItem('alloflow-packets-typing-state/1::demoriverjay', JSON.stringify({
+          studentName: 'DemoRiverJay',
+          sessions: [{
+            date: new Date().toISOString(),
+            drillId: 'home-row',
+            drillName: 'Home Row',
+            wpm: 28,
+            netWpm: 26,
+            accuracy: 96,
+            durationSec: 60,
+            errors: 2,
+            charCount: 140
+          }]
+        }));
+      });
+      await page.reload({ waitUntil: 'networkidle' });
       await waitForTypingApp(page);
       const tpQrLazyBefore = await page.evaluate(() => !window.AlloPacketQrCrypto);
       await page.locator('#tp-host-turnin-qr-btn').click();
@@ -779,7 +871,7 @@ async function main() {
       await swContext.close();
     }
 
-    // E2E 12: All 10 standalone STEM labs interactive + 1366x768 & 820x1180 viewport polish + Typing 3-step lesson stage pill
+    // E2E 12: All 10 standalone STEM labs interactive + 1366x768 & 820x1180 viewport polish + Typing lesson progress
     const stemPages = [
       'packets-graphcalc.html', 'packets-algebra.html', 'packets-stats.html', 'packets-calculus.html',
       'packets-physics.html', 'packets-optics.html', 'packets-magnetism.html', 'packets-chemistry.html',
@@ -804,19 +896,19 @@ async function main() {
       stemLabResults.push({ page: rel, scrollW: hostChrome.scrollW, clientW: hostChrome.clientW, ok });
     }
 
-    // Verify Track F Typing 3-step guided lesson stage pill inside an active lesson drill
+    // The heading reports real position even for patterns that have no words.
     await gotoClean(page, `${baseUrl}/packets-typing.html#student=StageFox&autoStart=next-lesson`);
     await waitForTypingApp(page);
-    await page.waitForTimeout(250);
-    const stageStartBtn = page.locator('#typing-app-root button:visible', { hasText: /Start|Begin|Ready|Type/i }).first();
-    if ((await stageStartBtn.count()) > 0) {
-      await stageStartBtn.click();
-      await page.waitForTimeout(250);
-    }
-    const lessonStageOk = await page.evaluate(() => {
-      const el = document.querySelector('[data-tp-lesson-stage="true"]');
-      return Boolean(el && /Meet Keys/i.test(el.textContent || '') && /Guided Reach/i.test(el.textContent || '') && /Real Words/i.test(el.textContent || ''));
-    });
+    await startTypingIntro(page);
+    const lessonStage = page.locator('[data-tp-lesson-stage="true"]');
+    const lessonText = await page.locator('#tp-target-transcript span').textContent();
+    const firstHeading = await lessonStage.innerText();
+    await page.keyboard.type(lessonText.slice(0, 3), { delay: 90 });
+    const progress = '3 / ' + lessonText.length;
+    await lessonStage.filter({ hasText: progress }).waitFor({ state: 'visible' });
+    const lessonStageOk = /F and J/i.test(firstHeading)
+      && firstHeading.endsWith('0 / ' + lessonText.length)
+      && (await lessonStage.innerText()).endsWith(progress);
 
     // Verify 1366x768 & 820x1180 zero horizontal overflow across key classroom & procurement pages
     const viewportPages = [
@@ -851,7 +943,7 @@ async function main() {
       ok: stemFailed.length === 0 && lessonStageOk && viewportFailures.length === 0,
     });
 
-    // E2E 13: Typing #theme=contrast (black inner #typing-app-root), #demo=1 (26/26 A-Z keys), and #drillLang=es|fr|de 3-Card Quick-Start labels
+    // E2E 13: Typing #theme=contrast (black inner #typing-app-root), #demo=1 (26/26 A-Z keys), and #drillLang=es|fr|de learner actions and library labels
     const e2e13ErrBefore = pageErrors.length;
     await gotoClean(page, `${baseUrl}/packets-typing.html#theme=contrast`);
     await waitForTypingApp(page);
@@ -876,6 +968,7 @@ async function main() {
       await demoMenuBtn.click();
       await page.waitForTimeout(200);
     }
+    await openTypingLibrary(page);
     const demoLessonPathBtn = page.locator('#typing-app-root button:visible', { hasText: /Lesson Path/i }).first();
     if ((await demoLessonPathBtn.count()) > 0) {
       await demoLessonPathBtn.click();
@@ -890,14 +983,17 @@ async function main() {
     });
 
     const langExpectations = [
-      { lang: 'es', card2: 'Prueba de 1 minuto', card3: 'Historias sin conexión y Español' },
-      { lang: 'fr', card2: "Test chrono d'1 minute", card3: 'Histoires hors ligne et Français' },
-      { lang: 'de', card2: '1-Minuten-Tipptest', card3: 'Offline-Geschichten & Deutsch' },
+      { lang: 'es', start: 'Comenzar F y J', browse: 'Elegir práctica', card2: 'Prueba de 1 minuto', card3: 'Historias sin conexión y Español' },
+      { lang: 'fr', start: 'Commencer F et J', browse: 'Choisir un exercice', card2: "Test chrono d'1 minute", card3: 'Histoires hors ligne et Français' },
+      { lang: 'de', start: 'F und J starten', browse: 'Übung wählen', card2: '1-Minuten-Tipptest', card3: 'Offline-Geschichten & Deutsch' },
     ];
     const worldLangChecks = [];
     for (const item of langExpectations) {
       await gotoClean(page, `${baseUrl}/packets-typing.html#drillLang=${item.lang}`);
       await waitForTypingApp(page);
+      const startsInLanguage = (await page.locator('[data-tp-primary]').innerText()).trim() === item.start;
+      const phone = await checkTypingStart(page);
+      await openTypingLibrary(page, item.browse);
       const res = await page.evaluate((exp) => {
         const qs = document.querySelector('[data-tp-quickstart-row="true"]');
         const txt = qs ? String(qs.textContent || '') : '';
@@ -908,7 +1004,7 @@ async function main() {
           overflowOk: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2,
         };
       }, item);
-      worldLangChecks.push({ lang: item.lang, ...res, ok: res.hasQuickStart && res.hasCard2 && res.hasCard3 && res.overflowOk });
+      worldLangChecks.push({ lang: item.lang, startsInLanguage, phone, ...res, ok: phone.fits && startsInLanguage && res.hasQuickStart && res.hasCard2 && res.hasCard3 && res.overflowOk });
     }
     // Track U Arcade Hub smoke check: verify 5-mode hub opens cleanly and launches rail-runner, sky-drift, and turbo-relay with 0 overflow
     const arcadeSmoke = [];
@@ -919,6 +1015,7 @@ async function main() {
     ]) {
       await gotoClean(page, `${baseUrl}/packets-typing.html`);
       await waitForTypingApp(page);
+      await openTypingLibrary(page);
       await page.locator('[data-tp-arcade-entry="true"]').first().click();
       await page.waitForTimeout(150);
       await page.locator('#typing-app-root button:visible', { hasText: modeSpec.btnRe }).first().click();
@@ -1319,7 +1416,7 @@ async function main() {
 
       const consoleDomCheck = await bpPage.evaluate(() => {
         const skillTxt = String(document.getElementById('dc-skill-groups')?.innerText || '');
-        const hasTypingSkillGroup = /Assign Focused Typing Practice/i.test(skillTxt)
+        const hasTypingSkillGroup = /Practice these keys|Assign Focused Typing Practice/i.test(skillTxt)
           && /BackpackFox/i.test(skillTxt)
           && /\bR\b/.test(skillTxt);
         const stemPanel = document.querySelector('[data-dc-stem-labs="true"]');

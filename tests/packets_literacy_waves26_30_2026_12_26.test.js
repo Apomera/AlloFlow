@@ -27,7 +27,7 @@ describe('Literacy Enhancements Waves 26-30 (2026-12-26)', () => {
     expect(raHtml).toContain('id="download-family-echo-slip"');
     expect(raJs).toContain("'packets_family_note.js'");
     expect(raJs).toContain("literacySkill: 'phrase_fluency'");
-    expect(raJs).toContain('RA.phraseCueText');
+    expect(raJs).toContain('builder.phraseCueText(raw)');
   });
 
   it('Wave 28: Sound Skills Check and Word Reading Check (CAT) expose orthographic next-step links and Sound-Wall Desk Card download', () => {

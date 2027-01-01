@@ -14,7 +14,7 @@ function snippet(marker, length = 1100) {
 describe('Typing Practice focus order and visibility', () => {
   it('uses one focus owner for every route transition', () => {
     const routeEffect = snippet('// Move focus to the newly rendered view', 1000);
-    expect(routeEffect).toContain("if (state.view === 'drill' || state.view === 'battle') return");
+    expect(routeEffect).toContain("if (state.view === 'drill' || state.view === 'battle' || (state.view === 'settings' && settingsGroup[0])) return;");
     expect(routeEffect).toContain('region.focus({ preventScroll: true })');
     expect(routeEffect).toContain("scrollTypingPracticeIntoView(region, 'start')");
 
@@ -25,7 +25,7 @@ describe('Typing Practice focus order and visibility', () => {
   });
 
   it('keeps preparation context focused without jumping directly to Start', () => {
-    const introEffect = snippet('Keyboard shortcut: space/enter on the intro screen', 1300);
+    const introEffect = snippet('Keyboard shortcut: space/enter on the intro screen', 1900);
     expect(source).not.toContain('startBtnRef');
     expect(introEffect).not.toContain('setTimeout');
     expect(introEffect).toContain("if (typingPracticeIsInteractiveTarget(e.target)) return");
@@ -55,6 +55,6 @@ describe('Typing Practice focus order and visibility', () => {
     const shell = snippet("ref: viewRegionRef", 500);
     expect(shell).toContain("role: 'group'");
     expect(shell).toContain('tabIndex: -1');
-    expect(shell).toContain("'aria-label': typingPracticeViewLabel(state.view)");
+    expect(shell).toContain("'aria-label': typingPracticeViewLabel(state.view, tpTextAiOn)");
   });
 });

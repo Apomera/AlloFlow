@@ -771,7 +771,13 @@
             ],
             "correctAnswer": "Takes care of something that belongs to everyone",
             "conceptLabel": "stewardship",
-            "studyKey": "question-bb72a0d73e"
+            "studyKey": "question-bb72a0d73e",
+            "optionFeedback": [
+              "Reporting damage can be one action. What can someone do for shared equipment even when nothing has gone wrong?",
+              "Stewardship means caring for a shared resource so the next person can use it too.",
+              "Who uses the equipment? Consider whether you need to own it to look after it.",
+              "Deciding who can borrow something is a rule about access. Which choice describes caring for it?"
+            ]
           },
           {
             "type": "mcq",
@@ -784,7 +790,13 @@
             ],
             "correctAnswer": "Restorative asks who was affected and how to make it right",
             "conceptLabel": "restorative approach",
-            "studyKey": "question-bcebaca5d0"
+            "studyKey": "question-bcebaca5d0",
+            "optionFeedback": [
+              "A restorative approach looks at the impact on people and what action would help repair the harm.",
+              "Consider who needs to take action to put things right. Is a repair possible without responsibility?",
+              "Speed is hard to predict. Compare what each approach asks people to focus on.",
+              "People of different ages can use either approach. Which question would guide a repair?"
+            ]
           },
           {
             "type": "mcq",
@@ -797,7 +809,13 @@
             ],
             "correctAnswer": "Say what you need, such as the charger back or a heads-up",
             "conceptLabel": "affected person names needs",
-            "studyKey": "question-71023a9557"
+            "studyKey": "question-71023a9557",
+            "optionFeedback": [
+              "The loss affects what you can do. How could the other person find out what would help you?",
+              "A leader can offer support. What information about your own needs can you give them?",
+              "Another loss would affect a second person. What would help solve the problem with your charger?",
+              "Explaining what you need gives the group a concrete goal for the repair. You can ask for help doing this."
+            ]
           },
           {
             "type": "mcq",
@@ -810,7 +828,13 @@
             ],
             "correctAnswer": "Fixing it, because he has not helped the Crew yet",
             "conceptLabel": "apology is first move",
-            "studyKey": "question-895a1d40ec"
+            "studyKey": "question-895a1d40ec",
+            "optionFeedback": [
+              "Find the words that describe what happened to the speaker. Which step do those words already cover?",
+              "Read “that part was my fault” again. What responsibility has Jonah already accepted?",
+              "Jonah described the accident and took responsibility. The Crew still needs a practical step to address the damage.",
+              "An apology can matter. What will the group need if the speaker is still damaged tomorrow?"
+            ]
           },
           {
             "type": "mcq",
@@ -823,7 +847,13 @@
             ],
             "correctAnswer": "Because it is done so that most of the time nothing needs repairing",
             "conceptLabel": "stewardship prevents harm",
-            "studyKey": "question-a9fc24c4b0"
+            "studyKey": "question-a9fc24c4b0",
+            "optionFeedback": [
+              "“Quiet” describes an effect people may barely notice. Would speaking up about a loose cable still help?",
+              "Regular care can prevent a problem. When everything is ready for the next person, the work may go unnoticed.",
+              "Think about what caring for supplies prevents, whatever time of day it happens.",
+              "Anyone using shared equipment can help. What happens when people consistently put things back in good shape?"
+            ]
           },
           {
             "type": "shortAnswer",

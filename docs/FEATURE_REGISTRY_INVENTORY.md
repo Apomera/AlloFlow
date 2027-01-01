@@ -9,7 +9,7 @@ narrative lives in `FEATURE_INVENTORY.md`; this file is the count-and-name layer
 
 | Registry | Count |
 | --- | ---: |
-| commands | 419 |
+| commands | 420 |
 | panels | 34 |
 | resourceTypes | 26 |
 | sidebarControls | 18 |
@@ -20,8 +20,8 @@ narrative lives in `FEATURE_INVENTORY.md`; this file is the count-and-name layer
 | appsScripts | 8 |
 | modules | 246 |
 | langPacks | 63 |
-| unitTestFiles | 11801 |
-| e2eSpecs | 2006 |
+| unitTestFiles | 11703 |
+| e2eSpecs | 2009 |
 
 ## Command palette
 
@@ -184,6 +184,7 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | open_history | Open history | all |  |  |
 | open_it_coach | Coach me through another website | all |  |  |
 | open_jigsaw_builder | Build a jigsaw activity |  |  |  |
+| open_keyboard_shortcuts | Keyboard shortcuts | all |  |  |
 | open_leadership_hub | Open the Leadership Hub | teacher |  |  |
 | open_learning_hub | Open the Learning Hub | all | learningHub |  |
 | open_learning_web_explorer | Open Learning Web: Explore | all | learningWebExplorer |  |
@@ -907,5 +908,5 @@ accessibility_evidence_module.js, accessibility_lab_module.js, adaptive_controll
 
 ## Tests
 
-- Unit test files: 11801
-- End-to-end specs: 2006
+- Unit test files: 11703
+- End-to-end specs: 2009

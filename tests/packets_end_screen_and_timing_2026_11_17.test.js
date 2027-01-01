@@ -88,7 +88,7 @@ describe('1. the end screen of a practice file', () => {
     const save = t.q('[data-save-csv]');
     expect([save.textContent, save.className, t.seen(save)]).toEqual(['Save my work', 'primary big', true]);
     expect(save.querySelector('.save-icon').getAttribute('aria-hidden')).toBe('true');
-    expect(t.q('[data-last-step]').textContent).toBe('Last step: save your work for your teacher.');
+    expect(t.q('[data-last-step]').textContent).toBe('Choose Save my work. Give your teacher the CSV file it downloads.');
     // Outside the fold: the big button, Practice again, and the lines that answer a press.
     const outside = [...t.d.querySelectorAll('#app .card button')].filter((b) => !b.closest('details') && t.seen(b)).map((b) => b.textContent);
     expect(outside).toEqual(['Save my work', 'Practice again']);
@@ -143,12 +143,14 @@ describe('2. the recall time of math fact practice', () => {
     expect([file.summary.recallItems, file.summary.recallMedianMs]).toEqual([9, 3000]);
   });
 
-  it('adds two cells to the end of the CSV summary row, and leaves the item rows as they were', () => {
+  it('carries recall in the optional item column as well as the CSV summary row', () => {
     const t = playedFacts();
     const text = t.csv().body;
     const lines = text.slice(1).split('\r\n').filter(Boolean);
-    expect(lines[0].split(',').length).toBe(24);
-    expect(lines.slice(1, 11).map((line) => line.split('","').length)).toEqual(Array(10).fill(24));
+    expect(lines[0].split(',')).toHaveLength(25);
+    expect(lines[0]).toMatch(/recall_ms"?$/);
+    expect(lines.slice(1, 11).map((line) => line.split('","').length)).toEqual(Array(10).fill(25));
+    expect(lines[1]).toMatch(/,"2000"$/);
     const summary = lines.find((line) => line.startsWith('"#summary"'));
     expect(summary.split('","').slice(-3).join(' ')).toBe('accuracy_of_attempted_pct=100 recall_items=9 recall_median_ms=3000"');
     // A file that timed no recall (Word Sounds, vocabulary, a check) has neither cell.
@@ -185,8 +187,16 @@ describe('2. the recall time of math fact practice', () => {
       expect(got.sessions[0].recall).toEqual({ items: 9, medianMs: 3000 });
       expect(got.sessions[0].integrity).toBe('ok');
     }
-    // An older file states none.
-    const older = await reader.read(csv.body.replace(',"recall_items=9","recall_median_ms=3000"', ''), { name: csv.name, lastModified: LAST_CHANGED });
+    // A current file still carries item-level recall without the summary.
+    const itemOnly = await reader.read(csv.body.replace(',"recall_items=9","recall_median_ms=3000"', ''), { name: csv.name, lastModified: LAST_CHANGED });
+    expect(itemOnly.sessions[0].recall).toEqual({ items: 9, medianMs: 3000 });
+    // An older file has neither the per-item column nor the summary fields.
+    const legacy = structuredClone(json);
+    legacy.items.forEach(it => { delete it.recallMs; });
+    delete legacy.summary.recallItems;
+    delete legacy.summary.recallMedianMs;
+    const table = TH.resultsCsv(legacy);
+    const older = await reader.read(table.text({ method: 'fnv1a', value: fnv(table.basis) }), { name: csv.name, lastModified: LAST_CHANGED });
     expect([older.sessions[0].recall, older.sessions[0].integrity]).toEqual([null, 'ok']);
   });
 });

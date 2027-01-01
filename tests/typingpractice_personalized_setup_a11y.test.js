@@ -28,12 +28,12 @@ describe('Typing Practice personalized setup accessibility and recovery', () => 
     expect(custom).toContain('id: editingEntry ? editingEntry.id');
     expect(custom).toContain('savedAt: editingEntry ? editingEntry.savedAt');
     expect(custom).toContain('x.id !== entry.id');
-    expect(custom).toContain("editingEntry ? 'Update and open'");
+    expect(custom).toContain("editingEntry ? __alloT('stem.typingpractice.custom_update', 'Update and open')");
   });
 
   it('delays custom text errors until blur and avoids announcing every keystroke', () => {
     const custom = snippetBetween('function renderCustomSetup()', 'function renderPassageSetup()');
-    expect(custom).toContain('var showDraftError = customTextTouched && draftTooShort;');
+    expect(custom).toContain('var showDraftError = customTextTouched && draftHasContent && !isValidDraft;');
     expect(custom).toContain('onBlur: function() { setCustomTextTouched(true); }');
     expect(custom).toContain("'aria-invalid': showDraftError ? 'true' : 'false'");
     expect(custom).toContain("'aria-live': showDraftError || atCapacity ? 'polite' : 'off'");
@@ -41,8 +41,8 @@ describe('Typing Practice personalized setup accessibility and recovery', () => 
 
   it('provides specific, comfortably sized custom library actions', () => {
     const custom = snippetBetween('function renderCustomSetup()', 'function renderPassageSetup()');
-    expect(custom).toContain("'Edit ' + (entry.label || 'untitled custom drill')");
-    expect(custom).toContain("'Delete ' + (entry.label || 'untitled custom drill')");
+    expect(custom).toContain("'Edit {name}').replace('{name}', function() { return entry.label || __alloTPT('stem.typingpractice.a11y_untitled_custom_drill', 'untitled custom drill')");
+    expect(custom).toContain("'Delete {name}').replace('{name}', function() { return entry.label || __alloTPT('stem.typingpractice.a11y_untitled_custom_drill', 'untitled custom drill')");
     expect(custom).toContain("minHeight: '44px'");
     expect(custom).toContain("setAnnounceText('Editing ' + (entry.label || 'untitled custom drill') + '.')");
     expect(custom).toContain("setAnnounceText(removedLabel + ' removed from saved custom drills.')");

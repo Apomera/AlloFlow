@@ -16,7 +16,7 @@ const marker = "window.StemLab.registerTool('dinoLab'";
 const registration = {};
 window.StemLab = { ensureThree: () => new Promise(() => {}), registerTool(id, config) { registration.id = id; registration.config = config; } };
 new Function(source.replace(marker,
-  'globalThis.__anatomyExplorerContract = { DINOS, DINO_ANATOMY_SOURCES, DINO_ANATOMY_GUIDES, dinoBodyPartDefinitions, dinoDetailedBodyPartDefinitions, dinoAnatomyQuizDeck, skeletalAnatomyProfileFor, reconstructionHypothesesFor, resetFieldStationForTest: function () { DinoFieldStation3DStable = null; } }; ' + marker))();
+  'globalThis.__anatomyExplorerContract = { DINOS, DINO_ANATOMY_SOURCES, DINO_ANATOMY_GUIDES, dinoBodyPartDefinitions, dinoDetailedBodyPartDefinitions, dinoAnatomyQuizDeck, skeletalAnatomyProfileFor, reconstructionHypothesesFor, dinoLivingPlanFor, dinoLivingRig, dinoLivingPartPoint, resetFieldStationForTest: function () { DinoFieldStation3DStable = null; } }; ' + marker))();
 const art = globalThis.__anatomyExplorerContract;
 delete globalThis.__anatomyExplorerContract;
 function block(start, end) {
@@ -319,75 +319,44 @@ describe('Dino Lab anatomy explorer contract', () => {
   });
 });
 
-// 79e3e5eae appended surface-normal blends (neck, limbs, tail) and beak closure after the
-// landmarks; they shade geometry and add no landmarks, so the landmark slice stops before them.
-const landmarkSource = block('            // DINO_DETAILED_LANDMARKS_V2', '            // Soften only the rear cranial join');
-const anchorSource = block('            function addBodyPartAnchor(', '            function addTextLabel(');
-// Capture generic landmark bounds through their public metadata materialization.
-// Subsequent species-specific focus caches have separate native geometry tests.
-const boundsStart = source.indexOf('            var bodyPartStudyBounds = {};');
-const boundsMetadata = source.indexOf('            model.userData.anatomyPartBounds = {};', boundsStart);
-const boundsEnd = source.indexOf('            });', boundsMetadata);
-if (boundsStart < 0 || boundsMetadata <= boundsStart || boundsEnd <= boundsMetadata) throw Error('Generic landmark bounds capture missing');
-const boundsSource = source.slice(boundsStart, boundsEnd + '            });'.length);
-const sceneNames = ['THREE','model','bodyPartDefinitions','bodyPartAnchors','bodyShell','headShell','lowerJawShell','idleMotion','head','hip','tail','shoulder','bodyCenter','surfaceSnout','surfaceHeadDepth','surfaceHeadHeight','surfaceHeadLength','surfaceBodyHeight','surfaceBodyDepth','eyeCenterX','ht','len','bodyDepth','bodyHeight'];
-const buildLandmarks = new Function(...sceneNames, 'function vec(x,y,z){return new THREE.Vector3(x,y,z);}\n' + anchorSource + landmarkSource + '\nreturn anatomyMeshParts;');
-const buildBounds = new Function('THREE','model','bodyPartDefinitions','bodyPartAnchors','anatomyMeshParts','studyBounds','ht','len','dn','dromaeosaurHeadFocus','sauropodHeadFocus',boundsSource + '\nreturn bodyPartStudyBounds;');
-function sceneFixture() {
-  const model = new THREE.Group(); model.position.set(.4,.2,-.3); model.rotation.y=.31;
-  function mesh(name, position, feature) {
-    const part = new THREE.Mesh(new THREE.BoxGeometry(.3,.24,.12)); part.name=name; part.position.copy(position);
-    if(feature) part.userData.dinoFeature=feature; model.add(part); return part;
+describe('Dino Lab anatomy landmark contract (Living 3D rig)', () => {
+  function livingAnimalFixture(speciesId) {
+    const dn = art.DINOS.find(d => d.id === speciesId);
+    const entry = art.dinoLivingPlanFor(dn);
+    const rig = art.dinoLivingRig(entry.plan);
+    const root = new THREE.Group();
+    root.scale.setScalar(entry.scale);
+    const byName = {};
+    for (const j of rig.joints) {
+      const b = new THREE.Object3D();
+      b.position.set(j.at[0], j.at[1], j.at[2]);
+      root.add(b);
+      byName[j.n] = b;
+    }
+    root.updateMatrixWorld(true);
+    return {
+      dn, parts: definitions(speciesId),
+      animal: { root, sculpt: { plan: entry.plan, rig, scale: entry.scale }, bone: name => byName[name] || null }
+    };
   }
-  const head=new THREE.Vector3(-1,1,0), hip=new THREE.Vector3(.5,.7,0), tail=new THREE.Vector3(1.8,.55,0), shoulder=new THREE.Vector3(-.4,.8,0), bodyCenter=new THREE.Vector3(0,.75,0);
-  const bodyShell=mesh('torso',bodyCenter),headShell=mesh('head',head),lowerJawShell=mesh('jaw',head.clone().add(new THREE.Vector3(0,-.1,0)));
-  const neck=mesh('neck',head.clone().lerp(shoulder,.5)), tailMesh=mesh('tail',hip.clone().lerp(tail,.5)), limb=mesh('arm',shoulder.clone().add(new THREE.Vector3(0,-.2,.2)));
-  limb.userData.dinoPartIds=['forelimb','elbow','wrist'];
-  for(let i=0;i<120;i++) { const vane=mesh('vane-'+i,new THREE.Vector3(.1+i*.007,.7,i%2?.25:-.25),'feather'); vane.userData.featherTract='forewing'; }
-  const parts=definitions('archaeopteryx'), anchors=[];
-  model.updateMatrixWorld(true);
-  const attachAnchor = new Function('THREE','model','bodyPartAnchors',anchorSource+'\nreturn addBodyPartAnchor;')(THREE,model,anchors);
-  for(const part of art.dinoBodyPartDefinitions(false)) attachAnchor(part.id,part.id==='head'?head:part.id==='tail'?tail:bodyCenter,part.id==='head'?headShell:bodyShell);
-  attachAnchor('elbow',limb.position.clone(),limb); attachAnchor('wrist',limb.position.clone().add(new THREE.Vector3(-.1,-.12,0)),limb);
-  const values=[THREE,model,parts,anchors,bodyShell,headShell,lowerJawShell,{neck,tail:tailMesh},head,hip,tail,shoulder,bodyCenter,head.clone().add(new THREE.Vector3(-.3,0,0)),.12,.18,.3,.24,.2,-1.06,1,3,.2,.24];
-  const meshParts=buildLandmarks(...values);
-  model.updateMatrixWorld(true);
-  const full=new THREE.Box3().setFromObject(model), seed=new THREE.Box3(new THREE.Vector3(-.4,.4,-.3),new THREE.Vector3(.6,1,.3));
-  const study={full,head:seed.clone(),body:seed.clone(),tail:seed.clone()};
-  const bounds=buildBounds(THREE,model,parts,anchors,meshParts,study,1,3,art.DINOS.find(dn=>dn.id==='archaeopteryx'),null,null);
-  return {model,parts,anchors,meshParts,bounds,headShell,limb};
-}
 
-describe('Dino Lab anatomy landmark contract', () => {
-  it('provides metadata and finite study bounds for every applicable part, including full-region covering', () => {
-    const scene=sceneFixture();
-    expect(scene.model.userData.anatomyParts.map(part=>part.id)).toEqual(scene.parts.map(part=>part.id));
-    for(const part of scene.model.userData.anatomyParts) {
-      expect(part.anchorCount,part.id).toBeGreaterThan(0); expect(part.meshCount).toBeGreaterThanOrEqual(0);
-      const bounds=scene.model.userData.anatomyPartBounds[part.id]; expect(bounds,part.id).toBeDefined();
-      expect([...bounds.min,...bounds.max].every(Number.isFinite),part.id).toBe(true);
-      bounds.min.forEach((minimum,axis)=>expect(bounds.max[axis]).toBeGreaterThan(minimum));
-    }
-    expect(scene.model.userData.anatomyPartBounds.feathers).toBeDefined();
-  });
-
-  it('bounds dense feather tracts with all visible geometry but limits representative landmarks per side', () => {
-    const scene=sceneFixture(), anchors=scene.anchors.filter(anchor=>anchor.userData.dinoBodyPart==='feathers');
-    expect(anchors.length).toBeLessThanOrEqual(3); expect(anchors.length).toBeGreaterThan(0);
-    expect(scene.meshParts.wing).toHaveLength(120);
-    for(const mesh of scene.meshParts.wing) {
-      expect(new Set(mesh.userData.dinoPartIds).size).toBe(mesh.userData.dinoPartIds.length);
-      const box=mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
-      expect(scene.bounds.wing.containsBox(box)).toBe(true);
+  it('resolves finite rigged 3D anchor points for every applicable anatomy part across body plans', () => {
+    for (const id of ['archaeopteryx', 'tyrannosaurus', 'triceratops', 'brachiosaurus', 'stegosaurus']) {
+      const { animal, parts } = livingAnimalFixture(id);
+      for (const part of parts) {
+        const pt = art.dinoLivingPartPoint(THREE, animal, part.id);
+        expect(pt, `${id}:${part.id}`).not.toBeNull();
+        expect([pt.x, pt.y, pt.z].every(Number.isFinite), `${id}:${part.id} finite`).toBe(true);
+      }
     }
   });
 
-  it('keeps cranial and aliased forearm landmarks attached to their moving owner meshes', () => {
-    const scene=sceneFixture(), eye=scene.anchors.find(anchor=>anchor.userData.dinoBodyPart==='eyes'), arm=scene.anchors.find(anchor=>anchor.userData.dinoBodyPart==='forearm');
-    expect(eye.parent).toBe(scene.headShell); expect(arm.parent).toBe(scene.limb);
-    const eyeLocal=eye.position.clone(), armLocal=arm.position.clone();
-    scene.headShell.rotation.y=.4; scene.limb.rotation.z=.2; scene.model.updateMatrixWorld(true);
-    expect(eye.getWorldPosition(new THREE.Vector3()).distanceTo(scene.headShell.localToWorld(eyeLocal))).toBeLessThan(1e-10);
-    expect(arm.getWorldPosition(new THREE.Vector3()).distanceTo(scene.limb.localToWorld(armLocal))).toBeLessThan(1e-10);
+  it('keeps cranial and limb landmarks attached to their moving rigged bones', () => {
+    const { animal } = livingAnimalFixture('archaeopteryx');
+    const headBefore = art.dinoLivingPartPoint(THREE, animal, 'eyes').clone();
+    animal.bone('head').position.x += 0.5;
+    animal.root.updateMatrixWorld(true);
+    const headAfter = art.dinoLivingPartPoint(THREE, animal, 'eyes');
+    expect(headAfter.x - headBefore.x).toBeCloseTo(0.5 * animal.sculpt.scale, 5);
   });
 });

@@ -14432,7 +14432,8 @@
     "restart_all": "Reiniciar todos los pares",
     "mode_smart": "Inteligente (imágenes y definiciones)",
     "mode_mixed": "Desafío mixto",
-    "mixed_instructions": "Relaciona cada palabra con su definición, imagen o traducción."
+    "mixed_instructions": "Relaciona cada palabra con su definición, imagen o traducción.",
+    "language_print_instructions": "Escribe la letra de la traducción correspondiente junto a cada palabra."
   },
   "review_game": {
     "title": "Desafío de Repaso",

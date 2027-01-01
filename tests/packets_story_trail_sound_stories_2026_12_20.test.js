@@ -1,5 +1,6 @@
 import {afterEach,describe,expect,it} from 'vitest';
 import {createRequire} from 'node:module';
+import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import {JSDOM} from 'jsdom';
 
@@ -979,16 +980,27 @@ describe('Recorded sound and spelling partners',()=>{
   });
   it('delivers every reviewed oi/oy clip through the live and take-home banks',()=>{
     const edits=JSON.parse(read('dev-tools/story_trail_oy_en.json')).words;
+    const transcodes=JSON.parse(read('dev-tools/story_trail_base_mp3_en.json')).clips;
+    // The base bank transcodes its four recordings. Extra packs retain the reviewed originals.
+    function reviewedClip(key) {
+      const uri=edits[key].audio;
+      if (bank.wordPacks[key]) return uri;
+      if (!uri.startsWith('data:audio/webm')) return uri;
+      const hash=createHash('sha256').update(Buffer.from(uri.split(',')[1],'base64')).digest('hex');
+      expect(transcodes[hash]).toMatch(/^data:audio\/mpeg;base64,/);
+      return transcodes[hash];
+    }
     expect(Object.keys(edits)).toHaveLength(46);
     for (const [key,item] of Object.entries(edits)) {
-      if(item.audio!==bank.words[key])throw Error('Wrong word recording for '+key);
+      if(reviewedClip(key)!==bank.words[key])throw Error('Wrong word recording for '+key);
       expect(trail.soundLabels(key)).toContain('oy');
       expect(bank.wordVoices[key]).toMatch(/oy/);
       expect(item.original).toMatch(/^[0-9a-f]{64}$/);
     }
     const [,book]=extract({words:['boy','toy','coin','soil'],subject:'phonics'});
     for(const key of ['boy','toy','coin','soil']) {
-      expect(book.words[key]).toBe(edits[key].audio);
+      expect(bank.wordPacks[key]).toBeFalsy();
+      expect(book.words[key]).toBe(reviewedClip(key));
     }
   });
   it('starts the rhyme at the spoken vowel even with a final e or a consonant blend',()=>{

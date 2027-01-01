@@ -131,15 +131,15 @@ describe('Literacy Hub & Tool Chooser (packets-literacy.html): security, a11y, a
     expect(html).not.toMatch(/\son[a-z]+\s*=/i);
     expect(html).not.toMatch(/https?:\/\//i);
 
-    // Proof file counts: 6 files (1 html + 2 css + 2 js + 1 icon)
+    // Each hub includes the local Page Reader and its stylesheet.
     const scripts = doc.querySelectorAll('script[src]').length;
     const styles = doc.querySelectorAll('link[rel="stylesheet"]').length;
     const icons = doc.querySelectorAll('link[rel="icon"]').length;
-    expect(scripts).toBe(2);
-    expect(styles).toBe(2);
+    expect(scripts).toBe(3);
+    expect(styles).toBe(3);
     expect(icons).toBe(1);
-    expect(1 + scripts + styles + icons).toBe(6);
-    expect(html).toContain('six files');
+    expect(1 + scripts + styles + icons).toBe(8);
+    expect(html).toContain('eight files');
 
     // Product name once in #product-name; zero in CSS/JS
     expect((html.match(/AlloFlow Packets/g) || []).length).toBe(1);

@@ -137,6 +137,29 @@
 
 /* Quick-start recipes and opt-in Simple view (2026-12-18). Shared strip styles come from packets-make.css. */
 .vocab-quick-recipes { margin: 0.75rem 0 1rem; }
+.vocab-week-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+.vocab-week-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: clamp(0.6rem, 2vw, 1rem);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--note);
+  overflow-wrap: anywhere;
+}
+.vocab-week-plan > :is(h3, p, .field) { margin: 0; }
+.vocab-week-plan > .btn { margin-top: auto; }
+.vocab-week-plan :is(.btn, textarea) { min-width: 0; max-width: 100%; }
+#vocab-practice-extras .paper-row { flex-wrap: wrap; }
+#vocab-extra-status, #week-status { overflow-wrap: anywhere; }
+main.vocab-simple-view #vocab-practice-extras,
 main.vocab-simple-view #week-prior-fold,
 main.vocab-simple-view #paper-more,
 main.vocab-simple-view #station-bilingual-fold,

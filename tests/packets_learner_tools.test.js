@@ -141,7 +141,9 @@ describe('every file carries the reading tools', () => {
     // Re-pinned 2026-11-26 (Wave K) from 36000 (40,763 B): Waves A–J added Audio speed (0.75x), Switch auto-scan, and Keyboard shortcuts legend.
     // Re-pinned 2026-12-01 from 43000 (47,158 B): added 3 Reading Tools tabs (Look | Read | Access), sticky header, and always-available Reading Ruler.
     // Re-pinned 2026-12-14 from 50000 (50,051 B, red on CI since 12-13): the tools grew by about 2.9 KB over the 12-02 to 12-13 releases.
-    expect(bytes).toBeLessThan(52500);
+    // The shipped Countdown bar option and access controls bring the
+    // unmodified shared tools to 54,652 bytes. Keep the standalone budget tight.
+    expect(bytes).toBeLessThan(55000);
     // The copy in the file is the loader's own function, without its indentation.
     // 2026-11-23: the file's copy also leaves out whole-line comments and blank lines (the loader's stripSrc, since 11-21).
     // 2026-12-01: stripSrc also compacts keyword/paren spaces ("function (", "if (", ") {", "} else {").
@@ -207,6 +209,7 @@ describe('the button and the panel', () => {
       ['lens', 'Magnifier', ['Off=true', 'On=false']],
       ['scan', 'Switch scan', ['Off=true', 'Slow (4s)=false', 'Medium (2.5s)=false', 'Fast (1.5s)=false']],
       ['motion', 'Motion', ['Usual=true', 'Less=false']],
+      ['hideTimer', 'Countdown bar', ['Show=true', 'Hide=false']],
     ]);
     expect(t.q('[data-tool-group="speed"]').hidden).toBe(false);
     expect(t.q('[data-tool-group="sounds"]').hidden).toBe(true);

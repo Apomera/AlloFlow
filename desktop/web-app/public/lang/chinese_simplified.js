@@ -23965,7 +23965,8 @@
     "language_instructions": "先选择一个词语，再将其与对应的译文配对。",
     "mode_smart": "智能（图片与释义）",
     "mode_mixed": "综合挑战",
-    "mixed_instructions": "将每个词与其释义、图片或翻译配对。"
+    "mixed_instructions": "将每个词与其释义、图片或翻译配对。",
+    "language_print_instructions": "在每个词语旁写出对应翻译的字母。"
   },
   "probes": {
     "benchmark_battery": "基准探测组合",

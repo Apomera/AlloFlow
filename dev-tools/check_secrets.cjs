@@ -110,6 +110,9 @@ const reviewedAudio = new Map([
   ['packets_story_trail_linden_math.js', [
     'e71d4aab1cc60efb0a8dc7513df7dcb39b77e659681d92699be30fc17f919604',
   ]],
+  ['packets_story_trail_examples.js', [
+    '7d2742589e83b908511a1cee8eb7c7089e716ab6a13f7d7611cc786b60f207c3',
+  ]],
 ]);
 
 function isReviewedAudioMatch(text, file, index) {

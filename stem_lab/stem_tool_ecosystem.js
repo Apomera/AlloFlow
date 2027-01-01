@@ -13877,7 +13877,7 @@ function EcoPairMeasurement(props) {
                 ),
                 h('svg', {
                   'data-eco-shock-svg': 'true', viewBox: '0 0 360 102', role: 'img',
-                  'aria-label': 'Baseline dashed versus current solid deterministic predator-prey curves. Peak prey ' + bSt.pMax + ' to ' + cSt.pMax + '; peak predator ' + bSt.dMax + ' to ' + cSt.dMax + '.',
+                  'aria-label': __alloT('stem.ecosystem.shock_svg_aria', 'Baseline dashed versus current solid deterministic predator-prey curves. Peak prey {basePrey} to {curPrey}; peak predator {basePred} to {curPred}.').replace('{basePrey}', String(bSt.pMax)).replace('{curPrey}', String(cSt.pMax)).replace('{basePred}', String(bSt.dMax)).replace('{curPred}', String(cSt.dMax)),
                   style: { width: '100%', maxHeight: 112, display: 'block', background: isContrast ? '#000000' : '#ffffff', borderRadius: 8, border: '1px solid ' + (isContrast ? '#ffff00' : '#a7f3d0') }
                 },
                   h('line', { x1: 16, y1: 88, x2: 348, y2: 88, stroke: 'var(--eco-axis)', strokeWidth: 1 }),

@@ -188,6 +188,9 @@ function createDistrictHubServer(options = {}) {
     }
     if (actor.role === 'teacher' || actor.role === 'specialist') {
       const allowedClassIds = resolveEducatorClassIds(actor);
+      if (!allowedClassIds.length) {
+        return { ok: false, status: 403, error: 'Educator account is not assigned to any classes.' };
+      }
       if (reqSchool) {
         const allowedSchools = resolveEducatorSchoolIds(actor);
         const actorSchool = cleanCodeParam(actor.schoolId || '');
@@ -465,6 +468,25 @@ function createDistrictHubServer(options = {}) {
           if (existingSt) {
             if (!canAccessStudent(actor, code)) {
               return sendJson(res, 403, { error: 'Not authorized to submit sessions for this student.' }, corsOrigin);
+            }
+            const reqClassExisting = cleanCodeParam(body.classId || '');
+            if (reqClassExisting) {
+              const targetClsExisting = store.getClassById(reqClassExisting);
+              const canTargetClass = targetClsExisting
+                ? canAccessClass(actor, targetClsExisting)
+                : (actor.role !== 'principal' && resolveEducatorClassIds(actor).includes(reqClassExisting));
+              if (!canTargetClass) {
+                return sendJson(res, 403, { error: 'Not authorized to submit sessions for this class.' }, corsOrigin);
+              }
+            }
+            const reqSchoolExisting = cleanCodeParam(body.schoolId || '');
+            if (reqSchoolExisting) {
+              const allowedSchoolsExisting = actor.role === 'principal'
+                ? new Set([cleanCodeParam(actor.schoolId || '')].filter(Boolean))
+                : resolveEducatorSchoolIds(actor);
+              if (!allowedSchoolsExisting.has(reqSchoolExisting)) {
+                return sendJson(res, 403, { error: 'Not authorized to submit sessions for this school.' }, corsOrigin);
+              }
             }
             sessionSchoolId = existingSt.school_id;
             sessionClassId = existingSt.class_id;

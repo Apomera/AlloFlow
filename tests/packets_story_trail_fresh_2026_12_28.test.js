@@ -146,7 +146,10 @@ describe('Story Trail Wave 11 — Polish Wins & Fresh Expansions', () => {
     expect(api.ALL_SENTENCE_IDS).toHaveLength(15);
     expect(api.SENTENCE_EVIDENCE_IDS).toEqual(['sentence10', 'sentence11', 'sentence12', 'sentence13', 'sentence14', 'sentence15']);
     expect(api.listeningIds('sentence-evidence')).toHaveLength(6);
-    expect(api.LISTENING_TASKS).toHaveLength(63);
+    expect(api.listeningIds('read-all')).toHaveLength(45);
+    expect(api.LISTENING_TASKS).toHaveLength(78);
+    expect(new Set(api.LISTENING_TASKS.map(t => t.id))).toEqual(
+      new Set([...api.listeningIds('read-all'), ...api.ALL_MATH_IDS, ...api.ALL_SENTENCE_IDS]));
     // Every new math story renders a painted scene cleanly
     for (const id of api.MATH_MULTISTEP_IDS) {
       const t = api.listeningTask(id);

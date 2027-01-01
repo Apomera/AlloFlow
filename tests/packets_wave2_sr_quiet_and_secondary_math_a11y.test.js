@@ -1084,9 +1084,17 @@ describe('Wave 2 Blind/Screen-Reader Accessibility — srQuiet & Secondary Math 
   it('18. Wave 10: Typing dialogs/headings, Math Pathway focus & spoken operators, PAE calculator labels, CAT/Sound Check skip-btn, VPAT/Quiz export tables, and mirrors', () => {
     // 1. Typing Practice: aria-modal="true" on both dialogs, h1->h2 heading hierarchy, hidden file inputs unreachable
     const typHtml = read('packets-typing.html');
-    expect(typHtml).toContain('id="tp-turnin-qr-panel" role="dialog" aria-modal="true" aria-labelledby="tp-turnin-qr-title"');
+    // Both panels use the browser's native dialog role and focus handling.
+    const typePage = new JSDOM(typHtml).window;
+    opened.push(typePage);
+    for (const [id, titleId] of [['tp-turnin-qr-panel', 'tp-turnin-qr-title'], ['tp-switch-dialog', 'tp-switch-dialog-title']]) {
+      const panel = typePage.document.getElementById(id);
+      expect(panel).toBeInstanceOf(typePage.HTMLDialogElement);
+      expect(panel.getAttribute('aria-modal')).toBe('true');
+      expect(panel.getAttribute('aria-labelledby')).toBe(titleId);
+      expect(panel.querySelector('#' + titleId)?.textContent.trim()).toBeTruthy();
+    }
     expect(typHtml).toContain('<h2 id="tp-turnin-qr-title">');
-    expect(typHtml).toContain('id="tp-switch-dialog" role="dialog" aria-modal="true" aria-labelledby="tp-switch-dialog-title"');
     expect(typHtml).toContain('<h2 id="tp-switch-dialog-title">');
     expect(typHtml).not.toMatch(/<h3\b/i);
     expect(typHtml).toContain('id="tp-host-restore-file" accept=".json,application/json" hidden aria-hidden="true" tabindex="-1"');
@@ -1662,14 +1670,15 @@ describe('Wave 2 Blind/Screen-Reader Accessibility — srQuiet & Secondary Math 
         .replace(/<style\b[\s\S]*?<\/style>/gi, '')
         .replace(/<!--[\s\S]*?-->/g, '');
       const idCounts = new Map();
-      const idRe = /\bid=["']([^"']+)["']/gi;
+      // Match attributes, excluding metadata such as data-sor-for and data-id.
+      const idRe = /\sid\s*=\s*["']([^"']+)["']/gi;
       let m;
       while ((m = idRe.exec(clean)) !== null) idCounts.set(m[1], (idCounts.get(m[1]) || 0) + 1);
       for (const [id, cnt] of idCounts.entries()) {
         if (cnt > 1) dupIds.push(`${f}:${id}(${cnt})`);
       }
 
-      const refRe = /\b(for|aria-labelledby|aria-describedby|aria-controls)=["']([^"']+)["']/gi;
+      const refRe = /\s(for|aria-labelledby|aria-describedby|aria-controls)\s*=\s*["']([^"']+)["']/gi;
       while ((m = refRe.exec(clean)) !== null) {
         for (const r of m[2].trim().split(/\s+/).filter(Boolean)) {
           if (!idCounts.has(r)) danglingRefs.push(`${f}: ${m[1]}="${r}"`);

@@ -421,8 +421,8 @@
     },
     "brf": {
       "file": "06_BRAILLE_GRADE1.brf",
-      "bytes": 7671,
-      "sha256": "fcdc6adb771cdffdec8ba49a9596fb1699c264fbbd6c5d87ac411c5f08823a14",
+      "bytes": 6996,
+      "sha256": "99958e97dbc8b03d89a64a0f0cc51f2858d81474306909fd36a39b4afa4b79dd",
       "standard": "UEB-Grade-1",
       "engine": "fallback-nabcc",
       "droppedCharacters": 0,
@@ -442,8 +442,8 @@
     },
     "beforeAfter": {
       "file": "04_BEFORE_AFTER_TRANSCRIPT.html",
-      "bytes": 30198,
-      "sha256": "88bf894acc52430a68f135f02f5708b98f76d836cb0457374067c0ed5a4683ef"
+      "bytes": 6189,
+      "sha256": "c9eefa51419585589a0db30c1ee4a7a885f5fbbbf42e97480274f7bc62201f61"
     },
     "epub": {
       "file": "08_EBOOK_EPUB3.epub",

@@ -2473,6 +2473,7 @@
     var h = React.createElement;
     var isDark = props && props.isDark !== false;
     var isContrast = !!(props && props.isContrast);
+    var cvdSafe = !!(props && props.cvdSafe);
 
     var momentState = React.useState((props && props.initialMoment != null) ? props.initialMoment : 0.8);
     var magnetMoment = momentState[0], setMagnetMoment = momentState[1];
@@ -2557,9 +2558,23 @@
         cv.setAttribute('data-hidpi-dpr', String(dpr));
         if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        var bg = isContrast ? '#000000' : (isDark ? '#07111f' : '#f8fafc');
-        var ink = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a');
-        var gridCol = isContrast ? 'rgba(255,255,0,0.28)' : (isDark ? 'rgba(148,163,184,0.2)' : 'rgba(100,116,139,0.22)');
+        var effectiveDark = isDark;
+        if (!isContrast && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+          try {
+            var hostCard = (wrap && wrap.closest && wrap.closest('.mag-card')) || wrap || cv;
+            var bgSample = window.getComputedStyle(hostCard).backgroundColor || '';
+            var rgbMatch = bgSample.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+            if (rgbMatch) {
+              var lum = (0.2126 * Number(rgbMatch[1]) + 0.7152 * Number(rgbMatch[2]) + 0.0722 * Number(rgbMatch[3])) / 255;
+              effectiveDark = lum < 0.45;
+            }
+          } catch (_) {}
+        }
+
+        var bg = isContrast ? '#000000' : (effectiveDark ? '#07111f' : '#f8fafc');
+        var ink = isContrast ? '#ffffff' : (effectiveDark ? '#e2e8f0' : '#0f172a');
+        var softInk = isContrast ? '#ffff00' : (effectiveDark ? '#94a3b8' : '#475569');
+        var gridCol = isContrast ? 'rgba(255,255,0,0.28)' : (effectiveDark ? 'rgba(148,163,184,0.18)' : 'rgba(100,116,139,0.22)');
         var cuCol = isContrast ? '#ffff00' : '#f97316';
         var alCol = isContrast ? '#00ffff' : '#38bdf8';
         var pvcCol = isContrast ? '#00ff66' : '#94a3b8';
@@ -2569,8 +2584,8 @@
         ctx2.fillRect(0, 0, W, H);
 
         // Left pane: 3 animated tubes (Copper, Aluminum, PVC)
-        var splitX = Math.round(W * 0.44);
-        var tubeTop = 32, tubeBot = H - 36;
+        var splitX = Math.round(W * 0.43);
+        var tubeTop = 34, tubeBot = H - 38;
         var tubeH = Math.max(80, tubeBot - tubeTop);
         var tubes = [
           { name: 'Copper', sim: cuSim, col: cuCol, cx: splitX * 0.2 },
@@ -2578,47 +2593,79 @@
           { name: 'PVC', sim: pvcSim, col: pvcCol, cx: splitX * 0.8 }
         ];
 
-        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.font = 'bold 11.5px system-ui, sans-serif';
         ctx2.fillStyle = ink;
-        ctx2.fillText('Lenz Tube Drop (t = ' + tSec.toFixed(2) + ' s)', 10, 18);
+        ctx2.fillText('Lenz Tube Drop (t = ' + tSec.toFixed(2) + ' s)', 10, 19);
 
         tubes.forEach(function (tb) {
           var st = sampleAt(tb.sim, tSec);
           var fracFall = 1 - Math.max(0, Math.min(1, st.z / Math.max(0.05, dropHeightM)));
-          var magY = tubeTop + 10 + fracFall * (tubeH - 20);
+          var magY = tubeTop + 11 + fracFall * (tubeH - 22);
 
-          // Tube walls
-          ctx2.fillStyle = isContrast ? 'rgba(255,255,255,0.06)' : (isDark ? 'rgba(30,41,59,0.55)' : 'rgba(226,232,240,0.7)');
-          ctx2.fillRect(tb.cx - 14, tubeTop, 28, tubeH);
+          // Cylindrical shaded tube walls
+          var tGrad = ctx2.createLinearGradient(tb.cx - 15, 0, tb.cx + 15, 0);
+          if (isContrast) {
+            tGrad.addColorStop(0, 'rgba(255,255,255,0.12)');
+            tGrad.addColorStop(0.5, 'rgba(0,0,0,0.9)');
+            tGrad.addColorStop(1, 'rgba(255,255,255,0.12)');
+          } else {
+            tGrad.addColorStop(0, tb.col + (effectiveDark ? '38' : '2c'));
+            tGrad.addColorStop(0.45, effectiveDark ? 'rgba(15,23,42,0.5)' : 'rgba(241,245,249,0.75)');
+            tGrad.addColorStop(1, tb.col + (effectiveDark ? '33' : '26'));
+          }
+          ctx2.fillStyle = tGrad;
+          ctx2.fillRect(tb.cx - 15, tubeTop, 30, tubeH);
           ctx2.strokeStyle = tb.col;
-          ctx2.lineWidth = 2.6;
-          ctx2.strokeRect(tb.cx - 14, tubeTop, 28, tubeH);
+          ctx2.lineWidth = 2.4;
+          ctx2.strokeRect(tb.cx - 15, tubeTop, 30, tubeH);
+          // Open top rim ellipse for 3D cylinder depth
+          ctx2.beginPath();
+          ctx2.ellipse(tb.cx, tubeTop, 15, 3.6, 0, 0, Math.PI * 2);
+          ctx2.fillStyle = bg;
+          ctx2.fill();
+          ctx2.lineWidth = 1.6;
+          ctx2.stroke();
 
           // Induced Lenz eddy-current rings (proportional to eddyForceN)
           if (!st.done && st.eddyForceN > 0.005) {
-            var glowAlpha = Math.min(0.95, 0.25 + (st.eddyForceN / Math.max(0.05, tb.sim.magnetMassKg * 9.81)) * 0.7);
+            var glowAlpha = Math.min(0.95, 0.3 + (st.eddyForceN / Math.max(0.05, tb.sim.magnetMassKg * 9.81)) * 0.65);
             ctx2.strokeStyle = isContrast ? '#00ffff' : ('rgba(56,189,248,' + glowAlpha.toFixed(2) + ')');
             ctx2.lineWidth = 2;
             ctx2.beginPath();
-            ctx2.ellipse(tb.cx, magY - 11, 20, 5.5, 0, 0, Math.PI * 2);
+            ctx2.ellipse(tb.cx, magY - 12, 21, 5.5, 0, 0, Math.PI * 2);
             ctx2.stroke();
             ctx2.beginPath();
-            ctx2.ellipse(tb.cx, magY + 11, 20, 5.5, 0, 0, Math.PI * 2);
+            ctx2.ellipse(tb.cx, magY + 12, 21, 5.5, 0, 0, Math.PI * 2);
             ctx2.stroke();
           }
 
-          // Falling neodymium bar magnet (N red / S blue)
-          ctx2.fillStyle = '#ef4444';
-          ctx2.fillRect(tb.cx - 8, magY - 8, 16, 8);
-          ctx2.fillStyle = '#2563eb';
-          ctx2.fillRect(tb.cx - 8, magY, 16, 8);
+          // Falling brushed neodymium bar magnet (N red/vermilion / S blue/cerulean + white pole stripes)
+          var nGrad = ctx2.createLinearGradient(tb.cx - 9, 0, tb.cx + 9, 0);
+          nGrad.addColorStop(0, cvdSafe ? '#F59E0B' : '#f87171'); nGrad.addColorStop(1, cvdSafe ? '#9A3412' : '#b91c1c');
+          var sGrad = ctx2.createLinearGradient(tb.cx - 9, 0, tb.cx + 9, 0);
+          sGrad.addColorStop(0, cvdSafe ? '#56B4E9' : '#60a5fa'); sGrad.addColorStop(1, cvdSafe ? '#0C4A6E' : '#1e3a8a');
+          ctx2.fillStyle = nGrad;
+          ctx2.fillRect(tb.cx - 9, magY - 8, 18, 8);
+          ctx2.fillStyle = sGrad;
+          ctx2.fillRect(tb.cx - 9, magY, 18, 8);
+          ctx2.strokeStyle = '#0f172a';
+          ctx2.lineWidth = 1;
+          ctx2.strokeRect(tb.cx - 9, magY - 8, 18, 16);
+          ctx2.strokeStyle = 'rgba(255,255,255,0.85)';
+          ctx2.lineWidth = 1.1;
+          ctx2.beginPath();
+          ctx2.moveTo(tb.cx - 5, magY - 4.5); ctx2.lineTo(tb.cx + 5, magY - 4.5);
+          ctx2.moveTo(tb.cx - 5, magY + 2.8); ctx2.lineTo(tb.cx + 5, magY + 2.8);
+          ctx2.moveTo(tb.cx - 5, magY + 5.5); ctx2.lineTo(tb.cx + 5, magY + 5.5);
+          ctx2.stroke();
 
           // Label & drop time under tube
           ctx2.fillStyle = tb.col;
-          ctx2.font = 'bold 10.5px system-ui, sans-serif';
+          ctx2.font = 'bold 11px system-ui, sans-serif';
           ctx2.textAlign = 'center';
-          ctx2.fillText(tb.name, tb.cx, H - 20);
+          ctx2.fillText(tb.name, tb.cx, H - 21);
           ctx2.fillStyle = ink;
+          ctx2.font = 'bold 10.5px system-ui, sans-serif';
           ctx2.fillText(tb.sim.dropTimeSec.toFixed(2) + 's', tb.cx, H - 7);
         });
         ctx2.textAlign = 'left';
@@ -2632,15 +2679,15 @@
         ctx2.stroke();
 
         // Right pane: v(t) velocity-vs-time curve comparing Copper, Aluminum & PVC
-        var pL = splitX + 46, pR = W - 16, pT = 28, pB = H - 30;
+        var pL = splitX + 46, pR = W - 16, pT = 30, pB = H - 30;
         var pW = Math.max(80, pR - pL), pH = Math.max(80, pB - pT);
         var maxV = Math.max(1.5, pvcSim.impactSpeedMs * 1.12);
         var xOf = function (ts) { return pL + (Math.min(maxT, ts) / maxT) * pW; };
         var yOf = function (vv) { return pT + (1 - Math.min(maxV, Math.max(0, vv)) / maxV) * pH; };
 
         ctx2.fillStyle = ink;
-        ctx2.font = 'bold 11px system-ui, sans-serif';
-        ctx2.fillText('Fall Speed v(t) [m/s] — Terminal Velocity vs Free Fall', pL, 18);
+        ctx2.font = 'bold 11.5px system-ui, sans-serif';
+        ctx2.fillText('Fall Speed v(t) [m/s] — Terminal Velocity vs Free Fall', pL, 19);
 
         ctx2.strokeStyle = gridCol;
         ctx2.font = '10px system-ui, sans-serif';
@@ -2648,20 +2695,47 @@
           var vTick = (maxV * gi) / 4;
           var gy = yOf(vTick);
           ctx2.beginPath(); ctx2.moveTo(pL, gy); ctx2.lineTo(pR, gy); ctx2.stroke();
-          ctx2.fillStyle = ink;
-          ctx2.fillText(vTick.toFixed(1), pL - 30, gy + 3);
+          ctx2.fillStyle = softInk;
+          ctx2.textAlign = 'right';
+          ctx2.fillText(vTick.toFixed(1), pL - 7, gy + 3.5);
         }
+        ctx2.textAlign = 'center';
         for (var ti = 0; ti <= 4; ti++) {
           var tTick = (maxT * ti) / 4;
           var gx = xOf(tTick);
           ctx2.beginPath(); ctx2.moveTo(gx, pT); ctx2.lineTo(gx, pB); ctx2.stroke();
-          ctx2.fillStyle = ink;
-          ctx2.fillText(tTick.toFixed(1) + 's', gx - 10, H - 12);
+          ctx2.fillStyle = softInk;
+          ctx2.fillText(tTick.toFixed(1) + 's', gx, H - 11);
+        }
+        ctx2.textAlign = 'left';
+
+        // Vertical time playhead indicator
+        if (tSec > 0.01 && tSec < maxT - 0.01) {
+          ctx2.save();
+          ctx2.strokeStyle = isContrast ? '#ffff00' : 'rgba(52,211,153,0.45)';
+          ctx2.lineWidth = 1.2;
+          ctx2.setLineDash([4, 3]);
+          ctx2.beginPath();
+          ctx2.moveTo(xOf(tSec), pT);
+          ctx2.lineTo(xOf(tSec), pB);
+          ctx2.stroke();
+          ctx2.restore();
         }
 
-        function drawCurve(simObj, col, dashed) {
+        function drawCurve(simObj, col, dashed, fillAlpha) {
           var arr = simObj.series || [];
           if (arr.length < 2) return;
+          if (fillAlpha && !isContrast) {
+            ctx2.save();
+            ctx2.fillStyle = col + fillAlpha;
+            ctx2.beginPath();
+            ctx2.moveTo(xOf(arr[0].t), pB);
+            for (var fi = 0; fi < arr.length; fi++) ctx2.lineTo(xOf(arr[fi].t), yOf(arr[fi].v));
+            ctx2.lineTo(xOf(arr[arr.length - 1].t), pB);
+            ctx2.closePath();
+            ctx2.fill();
+            ctx2.restore();
+          }
           ctx2.save();
           ctx2.strokeStyle = col;
           ctx2.lineWidth = 2.5;
@@ -2674,24 +2748,54 @@
           ctx2.stroke();
           ctx2.restore();
 
-          // Live playhead dot
+          // Live playhead dot with crisp outline
           var cur = sampleAt(simObj, tSec);
           var dotT = Math.min(tSec, simObj.dropTimeSec);
           ctx2.beginPath();
-          ctx2.arc(xOf(dotT), yOf(cur.v), 4.2, 0, Math.PI * 2);
+          ctx2.arc(xOf(dotT), yOf(cur.v), 4.5, 0, Math.PI * 2);
           ctx2.fillStyle = col;
           ctx2.fill();
+          ctx2.strokeStyle = bg;
+          ctx2.lineWidth = 1.5;
+          ctx2.stroke();
         }
 
-        drawCurve(pvcSim, pvcCol, true);
-        drawCurve(alSim, alCol, false);
-        drawCurve(cuSim, cuCol, false);
+        drawCurve(pvcSim, pvcCol, true, null);
+        drawCurve(alSim, alCol, false, '1a');
+        drawCurve(cuSim, cuCol, false, '1c');
 
-        // Compact legend inside graph
+        // Clean top-right legend card (completely clear of PVC free-fall line on the left)
+        var legW = Math.min(156, Math.max(122, pW * 0.48));
+        var legH = 54;
+        var legX = pR - legW - 6;
+        var legY = pT + 6;
+        ctx2.save();
+        ctx2.fillStyle = isContrast ? '#000000' : (effectiveDark ? 'rgba(11,18,32,0.88)' : 'rgba(255,255,255,0.92)');
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        ctx2.beginPath();
+        if (typeof ctx2.roundRect === 'function') ctx2.roundRect(legX, legY, legW, legH, 6);
+        else ctx2.rect(legX, legY, legW, legH);
+        ctx2.fill();
+        ctx2.stroke();
+        var legRows = [
+          { col: cuCol, dashed: false, txt: 'Cu v\u209C = ' + (cuSim.terminalSpeedMs != null ? cuSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s' },
+          { col: alCol, dashed: false, txt: 'Al v\u209C = ' + (alSim.terminalSpeedMs != null ? alSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s' },
+          { col: pvcCol, dashed: true, txt: 'PVC free fall' }
+        ];
         ctx2.font = 'bold 10px system-ui, sans-serif';
-        ctx2.fillStyle = cuCol; ctx2.fillText('Cu v_t=' + (cuSim.terminalSpeedMs != null ? cuSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s', pL + 6, pT + 14);
-        ctx2.fillStyle = alCol; ctx2.fillText('Al v_t=' + (alSim.terminalSpeedMs != null ? alSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s', pL + 6, pT + 27);
-        ctx2.fillStyle = pvcCol; ctx2.fillText('PVC free fall', pL + 6, pT + 40);
+        legRows.forEach(function (row, ri) {
+          var ry = legY + 14 + ri * 15;
+          ctx2.save();
+          ctx2.strokeStyle = row.col;
+          ctx2.lineWidth = 2.2;
+          if (row.dashed) ctx2.setLineDash([4, 3]);
+          ctx2.beginPath(); ctx2.moveTo(legX + 8, ry - 3); ctx2.lineTo(legX + 24, ry - 3); ctx2.stroke();
+          ctx2.restore();
+          ctx2.fillStyle = row.col;
+          ctx2.fillText(row.txt, legX + 30, ry);
+        });
+        ctx2.restore();
       }
 
       drawScene(playing && !reducedMotion ? 0 : maxT);
@@ -2738,17 +2842,18 @@
           document.removeEventListener('visibilitychange', onVis);
         }
       };
-    }, [cuSim, alSim, pvcSim, dropHeightM, playing, replaySeq, isDark, isContrast]);
+    }, [cuSim, alSim, pvcSim, dropHeightM, playing, replaySeq, isDark, isContrast, cvdSafe]);
 
-    var panelBg = isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.85)' : '#fff7ed');
-    var borderCol = isContrast ? '#fbbf24' : 'rgba(249,115,22,0.45)';
-    var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
-    var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var panelBg = isContrast ? '#000000' : 'var(--allo-stem-instrument, var(--allo-stem-panel, #0f172a))';
+    var cardBg = isContrast ? '#000000' : 'var(--allo-stem-panel, #1e293b)';
+    var borderCol = isContrast ? '#fbbf24' : 'var(--allo-stem-border, #334155)';
+    var ink = isContrast ? '#ffffff' : 'var(--allo-stem-text, #e2e8f0)';
+    var muted = isContrast ? '#ffff00' : 'var(--allo-stem-text-soft, #94a3b8)';
     var actBtn = function (active) {
       return {
         minHeight: 44, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', fontSize: 12.5, fontWeight: 700,
         border: active ? ('2px solid ' + (isContrast ? '#ffff00' : '#f97316')) : ('1px solid ' + borderCol),
-        background: active ? (isContrast ? '#000000' : (isDark ? 'rgba(249,115,22,0.22)' : '#ffedd5')) : (isContrast ? '#000000' : (isDark ? 'rgba(30,41,59,0.86)' : '#ffffff')),
+        background: active ? (isContrast ? '#000000' : 'rgba(249,115,22,0.2)') : cardBg,
         color: active ? (isContrast ? '#ffff00' : ink) : ink
       };
     };
@@ -2757,11 +2862,11 @@
       'data-mag-eddy-drop-widget': 'true',
       'aria-labelledby': headingId,
       style: {
-        marginTop: 14, padding: 12, borderRadius: 12, background: panelBg,
+        marginTop: 14, padding: 13, borderRadius: 12, background: panelBg,
         border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: ink
       }
     },
-      h('h4', { id: headingId, style: { margin: '0 0 4px', fontSize: 14, fontWeight: 800, color: isContrast ? '#ffff00' : (isDark ? '#fdba74' : '#c2410c') } },
+      h('h4', { id: headingId, style: { margin: '0 0 4px', fontSize: 14, fontWeight: 800, color: isContrast ? '#ffff00' : ink } },
         'Lenz Eddy-Current Magnetic Braking ODE & Biot–Savart Loop Probe'),
       h('p', { style: { margin: '0 0 10px', fontSize: 12, color: muted, lineHeight: 1.5 } },
         'Integrating m·z̈ = −mg + k_eddy(σ)·v compares Copper (5.96×10⁷ S/m), Aluminum (3.50×10⁷ S/m), and insulating PVC tubes in real time.'),
@@ -2826,18 +2931,18 @@
           style: { width: '100%', display: 'block' }
         })
       ),
-      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 8, marginTop: 8, fontSize: 12 } },
-        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
-          h('strong', null, 'Copper drop: '), cuSim.dropTimeSec.toFixed(2) + ' s (v_t ' + (cuSim.terminalSpeedMs != null ? cuSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s)'
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8, marginTop: 10, fontSize: 12 } },
+        h('div', { style: { padding: '8px 10px', borderRadius: 9, background: cardBg, border: '1px solid ' + borderCol, borderTop: '2.5px solid #f97316' } },
+          h('strong', { style: { display: 'block', marginBottom: 2 } }, 'Copper drop'), cuSim.dropTimeSec.toFixed(2) + ' s (vₜ ' + (cuSim.terminalSpeedMs != null ? cuSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s)'
         ),
-        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
-          h('strong', null, 'Aluminum drop: '), alSim.dropTimeSec.toFixed(2) + ' s (v_t ' + (alSim.terminalSpeedMs != null ? alSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s)'
+        h('div', { style: { padding: '8px 10px', borderRadius: 9, background: cardBg, border: '1px solid ' + borderCol, borderTop: '2.5px solid #38bdf8' } },
+          h('strong', { style: { display: 'block', marginBottom: 2 } }, 'Aluminum drop'), alSim.dropTimeSec.toFixed(2) + ' s (vₜ ' + (alSim.terminalSpeedMs != null ? alSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s)'
         ),
-        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
-          h('strong', null, 'PVC free fall: '), pvcSim.dropTimeSec.toFixed(2) + ' s (impact ' + pvcSim.impactSpeedMs.toFixed(2) + ' m/s)'
+        h('div', { style: { padding: '8px 10px', borderRadius: 9, background: cardBg, border: '1px solid ' + borderCol, borderTop: '2.5px solid #94a3b8' } },
+          h('strong', { style: { display: 'block', marginBottom: 2 } }, 'PVC free fall'), pvcSim.dropTimeSec.toFixed(2) + ' s (impact ' + pvcSim.impactSpeedMs.toFixed(2) + ' m/s)'
         ),
-        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
-          h('strong', null, 'Biot–Savart B_z(z): '), biotRead.B_mT.toFixed(3) + ' mT (' + Math.round(biotRead.centerRatio * 100) + '% of peak)'
+        h('div', { style: { padding: '8px 10px', borderRadius: 9, background: cardBg, border: '1px solid ' + borderCol, borderTop: '2.5px solid #a78bfa' } },
+          h('strong', { style: { display: 'block', marginBottom: 2 } }, 'Biot–Savart Bz(z)'), biotRead.B_mT.toFixed(3) + ' mT (' + Math.round(biotRead.centerRatio * 100) + '% of peak)'
         )
       )
     );
@@ -4711,6 +4816,16 @@
       var INSTRUMENT = 'var(--allo-stem-instrument, var(--allo-stem-panel, #0b1220))';
       // #be123c keeps white text on selected controls above WCAG AA's 4.5:1 threshold.
       var ACTIVE = '#be123c';
+      var POLE_N_HI = magCvdSafe ? '#F59E0B' : '#f87171';
+      var POLE_N_MID = magCvdSafe ? '#D55E00' : '#ef4444';
+      var POLE_N_LO = magCvdSafe ? '#B45309' : '#dc2626';
+      var POLE_N_DARK = magCvdSafe ? '#9A3412' : '#b91c1c';
+      var POLE_N_DEEP = magCvdSafe ? '#7C2D12' : '#991b1b';
+      var POLE_S_HI = magCvdSafe ? '#56B4E9' : '#60a5fa';
+      var POLE_S_MID = magCvdSafe ? '#0072B2' : '#3b82f6';
+      var POLE_S_LO = magCvdSafe ? '#0284C7' : '#2563eb';
+      var POLE_S_DARK = magCvdSafe ? '#0369A1' : '#1d4ed8';
+      var POLE_S_DEEP = magCvdSafe ? '#0C4A6E' : '#1e3a8a';
       var _sliderUid = 0;
 
       var CAUSAL_FEEDBACK = {
@@ -5030,7 +5145,8 @@
           '.mag-root .mag-sronly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}' +
           ".mag-root .mag-instrument{min-width:0;overflow:hidden;border:1px solid var(--allo-stem-border,#334155);border-radius:14px;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220));box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}\n.mag-root .mag-instrument svg{display:block;width:100%;height:auto}\n.mag-root .mag-instrument-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:10px 13px;border-bottom:1px solid var(--allo-stem-border,#334155);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--allo-stem-text-soft,#94a3b8)}\n.mag-root .mag-instrument-head b{color:var(--allo-stem-text,#e2e8f0);font-weight:700;letter-spacing:0;text-transform:none}\n.mag-root .mag-readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}\n.mag-root .mag-readout{position:relative;min-width:0;display:flex;flex-direction:column;gap:6px;padding:13px 14px;border:1px solid var(--allo-stem-border,#334155);border-radius:11px;background:var(--allo-stem-panel,#1e293b);border-top:2px solid var(--mag-readout-tone,#38bdf8)}\n.mag-root .mag-readout small{font-size:11px;font-weight:700;line-height:1.4;color:var(--allo-stem-text-soft,#94a3b8)}\n.mag-root .mag-readout b{font-size:clamp(19px,2.1vw,27px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:var(--allo-stem-text,#e2e8f0);overflow-wrap:anywhere}\n.mag-root .mag-readout[data-compact=true] b{font-size:16px;letter-spacing:0;line-height:1.35}\n.mag-root .mag-readout span{font-size:11px;line-height:1.4;color:var(--allo-stem-text-soft,#94a3b8)}\n.mag-root .mag-plot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 10px}\n.mag-root .mag-motion-layout{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.65fr);gap:18px;align-items:start;margin-top:12px}\n.mag-root .mag-motion-controls{min-width:0;padding:14px;border:1px solid var(--allo-stem-border,#334155);border-radius:12px;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220))}\n.mag-root .mag-motion-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:14px}\n.mag-root .mag-motion-presets button{padding:8px 6px!important;font-size:12px!important;line-height:1.4;white-space:normal}\n.mag-root .mag-motion-controls>.mag-section-label{display:block;margin:0 0 10px}\n.mag-root .mag-section-label{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--allo-stem-text-soft,#94a3b8)}\n.mag-root .mag-motion-result{min-width:0}\n.mag-root .mag-motion-run{width:100%}\n.mag-root .mag-motion-notice{border-left:3px solid #38bdf8;padding:9px 12px;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220));border-radius:0 8px 8px 0}\n.mag-root .mag-motion-empty{display:flex;align-items:center;gap:14px;min-width:0;padding:24px;border:1px dashed var(--allo-stem-border,#334155);border-radius:12px;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220));color:var(--allo-stem-text-soft,#94a3b8);font-size:13px;line-height:1.6}\n.mag-root .mag-motion-empty>span{flex:0 0 44px;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--allo-stem-border,#334155);border-radius:12px;font-size:24px;color:var(--allo-stem-text,#e2e8f0)}\n.mag-root .mag-motion-empty b{display:block;color:var(--allo-stem-text,#e2e8f0);font-size:15px;margin-bottom:4px}\n.mag-root .mag-motion-reading{border:1px solid var(--allo-stem-border,#334155);border-left:3px solid #fbbf24;border-radius:10px;padding:12px!important;margin:10px 0;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220))}\n.mag-root .mag-motion-reading b{display:block;margin-bottom:5px}\n.mag-root #mag-motion-sample{font-variant-numeric:tabular-nums}\n.mag-root [data-induction-motion-studio] table tbody tr[aria-current=true]{background:color-mix(in srgb,#38bdf8 15%,var(--allo-stem-panel,#1e293b));outline:2px solid var(--allo-stem-text-soft,#94a3b8);outline-offset:-2px}\n.mag-root .mag-hand-stage{max-width:760px;margin:0 auto 14px}\n.mag-root .mag-readouts-hand{grid-template-columns:repeat(2,minmax(0,1fr))}\n@media(max-width:760px){.mag-root .mag-motion-layout{grid-template-columns:1fr}.mag-root .mag-plot-grid{grid-template-columns:1fr}.mag-root .mag-motion-controls{padding:12px}.mag-root .mag-motion-controls .mag-motion-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.mag-root .mag-motion-controls .mag-range{margin-bottom:0}}\n@media(max-width:480px){.mag-root .mag-readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.mag-root .mag-readouts:not(.mag-readouts-hand)>.mag-readout:last-child{grid-column:1/-1}.mag-root .mag-readout{padding:11px 12px}.mag-root .mag-readout b{font-size:23px}.mag-root .mag-motion-empty{padding:16px}.mag-root .mag-motion-layout{gap:12px}.mag-root .mag-instrument-head{padding:9px 11px}}\n@media(forced-colors:active){.mag-root .mag-readout,.mag-root .mag-instrument,.mag-root .mag-motion-controls,.mag-root .mag-motion-empty,.mag-root .mag-motion-reading{border-color:CanvasText;background:Canvas;color:CanvasText}.mag-root [data-induction-motion-studio] table tbody tr[aria-current=true]{outline-color:Highlight;background:Canvas}.mag-root .mag-motion-notice{border-color:Highlight}}\n\n.mag-root .mag-hand-workbench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:16px;align-items:start;margin-bottom:14px}\n.mag-root .mag-hand-workbench>div{min-width:0}.mag-root .mag-hand-stage{margin-bottom:0}.mag-root .mag-hand-workbench .mag-readouts{margin-bottom:0}\n.mag-root .mag-particle-workbench{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:16px;align-items:start}\n.mag-root .mag-particle-workbench>div{min-width:0}.mag-root .mag-particle-workbench .mag-sim-grid{grid-template-columns:1fr!important;gap:12px!important}\n@media(max-width:760px){.mag-root .mag-hand-workbench,.mag-root .mag-particle-workbench{grid-template-columns:1fr}.mag-root .mag-mode-rail{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important;padding:6px 6px 9px;scroll-padding-inline:6px}.mag-root .mag-mode-rail button{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}}\n@media(max-width:480px){.mag-root .mag-readouts:not(.mag-readouts-hand)>.mag-readout:last-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:12px}.mag-root .mag-readouts:not(.mag-readouts-hand)>.mag-readout:last-child b{grid-column:2;grid-row:1/3;text-align:right}.mag-root .mag-readouts:not(.mag-readouts-hand)>.mag-readout:last-child span{grid-column:1;grid-row:2}}\n\n@media(max-width:480px){.mag-root .mag-motion-controls .mag-motion-sliders{grid-template-columns:repeat(2,minmax(0,1fr))}.mag-root .mag-motion-sliders>.mag-range:last-child{grid-column:1/-1}.mag-root .mag-motion-sliders .mag-range-head{gap:5px}.mag-root .mag-motion-sliders .mag-range-value{min-width:35px;padding:3px 5px}}\n@media(max-width:760px){.mag-root .mag-mode-rail>span{display:none}}\n" +
           '.mag-root{--mag-rose:#f43f5e;--mag-active:#be123c;--mag-gold:#fbbf24;--mag-green:#34d399}' +
-          '.mag-root button{min-height:36px}' +
+          '.mag-root button{min-height:36px;transition:transform .12s ease,border-color .14s ease,background-color .14s ease,box-shadow .14s ease}' +
+          '.mag-root button:active:not(:disabled){transform:translateY(1px)}' +
           '.mag-root button:disabled{cursor:not-allowed!important;opacity:.55}' +
           '.mag-root button:disabled:hover{transform:none!important}' +
           '.mag-root .mag-card{--mag-accent:#f43f5e;position:relative;isolation:isolate;padding:14px;border:1px solid ' + BORDER + ';border-left:3px solid var(--mag-accent);border-radius:14px;background-color:' + PANEL + ';background-image:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--mag-accent) 11%,transparent),transparent 36%),linear-gradient(145deg,color-mix(in srgb,var(--mag-accent) 4%,' + PANEL + '),' + PANEL + ' 62%);box-shadow:0 9px 24px rgba(2,6,23,.13),inset 0 1px 0 rgba(255,255,255,.025);margin-bottom:12px;animation:mag-card-enter .28s ease-out both;transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}' +
@@ -5060,8 +5176,8 @@
           '.mag-root .mag-range-input::-moz-range-thumb{width:18px;height:18px;border:2px solid ' + PANEL + ';border-radius:50%;background:var(--mag-range-tone);box-shadow:0 0 0 1px color-mix(in srgb,var(--mag-range-tone) 72%,' + BORDER + '),0 4px 10px rgba(2,6,23,.3);transition:transform .14s ease,box-shadow .14s ease}' +
           '.mag-root .mag-range:not([data-disabled=true]) .mag-range-input:hover::-moz-range-thumb{transform:scale(1.1);box-shadow:0 0 0 4px color-mix(in srgb,var(--mag-range-tone) 13%,transparent),0 4px 11px rgba(2,6,23,.35)}' +
           '.mag-root .mag-range-input:focus-visible{outline:3px solid #fbbf24;outline-offset:1px;border-radius:999px}' +
-          '.mag-root .mag-range-scale{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:-2px;color:' + SOFT + ';font-size:8.5px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.1}' +
-          '.mag-root .mag-range-scale>span:last-child{text-align:right}.mag-root .mag-range-hint{color:color-mix(in srgb,var(--mag-range-tone) 68%,' + SOFT + ');font-size:7.5px;font-weight:900;letter-spacing:.075em;text-transform:uppercase}' +
+          '.mag-root .mag-range-scale{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:-2px;color:' + SOFT + ';font-size:8.5px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.1}' +
+          '.mag-root .mag-range-scale>span:first-child{text-align:left}.mag-root .mag-range-scale>span:last-child{text-align:right}.mag-root .mag-range-hint{color:color-mix(in srgb,var(--mag-range-tone) 68%,' + SOFT + ');font-size:7.5px;font-weight:900;letter-spacing:.075em;text-transform:uppercase;text-align:center}' +
           '.mag-root .mag-range[data-disabled=true]{--mag-range-tone:#94a3b8;border-style:dashed;background:rgba(148,163,184,.035)}.mag-root .mag-range[data-disabled=true] .mag-range-input{cursor:not-allowed;opacity:.55}.mag-root .mag-range[data-disabled=true] .mag-range-value{opacity:.72}.mag-root .mag-range[data-disabled=true] .mag-range-hint{color:' + TEXT + '}' +
           '@media(pointer:coarse){.mag-root .mag-range-input{height:38px}.mag-root .mag-range-input::-webkit-slider-runnable-track{height:9px}.mag-root .mag-range-input::-webkit-slider-thumb{width:25px;height:25px;margin-top:-8px}.mag-root .mag-range-input::-moz-range-track,.mag-root .mag-range-input::-moz-range-progress{height:9px}.mag-root .mag-range-input::-moz-range-thumb{width:22px;height:22px}}' +
           '@media(max-width:420px){.mag-root .mag-range{padding:8px 9px 6px}.mag-root .mag-range-head{gap:7px}.mag-root .mag-range-label{font-size:11px}.mag-root .mag-range-value{min-width:43px;padding:3px 6px;font-size:10.5px}.mag-root .mag-range-hint{font-size:7px}}' +
@@ -5069,8 +5185,13 @@
           '.mag-root .mag-pole-key{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 9px;color:' + SOFT + ';font-size:11.5px}' +
           '.mag-root .mag-pole-key span{display:inline-flex;align-items:center;gap:5px}' +
           '.mag-root .mag-pole-chip{display:inline-grid;place-items:center;width:22px;height:22px;border:2px solid currentColor;border-radius:5px;color:#ffffff;font-style:normal;font-size:11px;font-weight:800}' +
-          '.mag-root .mag-scene-text{margin:7px 0 10px;color:' + SOFT + ';font-size:11.5px;line-height:1.45}' +
-          '.mag-root .mag-scene-text summary{color:' + TEXT + ';font-weight:700;cursor:pointer;min-height:28px;display:flex;align-items:center}' +
+          '.mag-root .mag-scene-text{margin:8px 0 10px;padding:7px 11px;border:1px solid ' + BORDER + ';border-radius:10px;background:color-mix(in srgb,' + INSTRUMENT + ' 72%,' + PANEL + ');color:' + SOFT + ';font-size:11.5px;line-height:1.45;transition:border-color .15s ease}' +
+          '.mag-root .mag-scene-text:hover{border-color:color-mix(in srgb,var(--mag-accent,#38bdf8) 45%,' + BORDER + ')}' +
+          '.mag-root .mag-scene-text summary{color:' + TEXT + ';font-weight:700;cursor:pointer;min-height:30px;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}' +
+          '.mag-root .mag-scene-text summary::-webkit-details-marker{display:none}' +
+          '.mag-root .mag-scene-text summary:after{content:"▸";color:' + SOFT + ';font-size:12px;flex:0 0 auto}' +
+          '.mag-root .mag-scene-text[open] summary{padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid ' + BORDER + '}' +
+          '.mag-root .mag-scene-text[open] summary:after{content:"▾";color:var(--mag-accent,#38bdf8)}' +
           '.mag-root .mag-scene-frame{position:relative;margin-bottom:7px}' +
           '.mag-root .mag-scene-frame canvas{box-shadow:inset 0 0 0 1px rgba(148,163,184,.12),0 14px 34px rgba(2,6,23,.24)}' +
           '.mag-root .mag-scene-hud{position:absolute;left:10px;top:10px;right:48px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}' +
@@ -5170,10 +5291,10 @@
           '.mag-root .mag-station-tab-icon{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:color-mix(in srgb,var(--mag-passport-tone) 13%,transparent);font-size:15px}.mag-root .mag-station-tab-copy{min-width:0}.mag-root .mag-station-tab-copy b{display:block;overflow:hidden;color:' + TEXT + ';font-size:10.5px;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}.mag-root .mag-station-tab-copy small{display:block;overflow:hidden;margin-top:2px;color:' + SOFT + ';font-size:8.5px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}.mag-root .mag-station-tab-count{display:grid;place-items:center;min-width:24px;height:22px;padding:0 4px;border:1px solid ' + BORDER + ';border-radius:999px;color:' + SOFT + ';font-size:8.5px;font-weight:900}.mag-root .mag-station-tab[data-evidence-status="complete"] .mag-station-tab-count{border-color:rgba(52,211,153,.42);color:#6ee7b7}.mag-root .mag-station-tab-track{position:absolute;inset:auto 7px 3px;height:3px;overflow:hidden;border-radius:999px;background:rgba(148,163,184,.15)}.mag-root .mag-station-tab-track i{display:block;height:100%;border-radius:inherit;background:var(--mag-passport-tone)}' +
           '@media(max-width:640px){.mag-root .mag-passport-title span{display:none}.mag-root .mag-station-tab{min-width:116px}.mag-root .mag-passport-head{padding-top:7px}}' +
           '@media(max-width:420px){.mag-root .mag-passport-head{grid-template-columns:minmax(0,1fr) auto;gap:8px}.mag-root .mag-passport-overall{grid-template-columns:72px}.mag-root .mag-passport-overall span{display:none}.mag-root .mag-station-tab{min-width:112px}}' +
-          '.mag-root .mag-guide{margin-bottom:10px;overflow:hidden;border:1px solid ' + BORDER + ';border-radius:12px;background:rgba(148,163,184,.055)}' +
-          '.mag-root .mag-guide>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;min-height:48px;padding:8px 10px;list-style:none;cursor:pointer;color:' + TEXT + '}' +
+          '.mag-root .mag-guide{margin-bottom:10px;overflow:hidden;border:1px solid ' + BORDER + ';border-radius:12px;background:' + PANEL + ';box-shadow:0 6px 18px rgba(2,6,23,.12)}' +
+          '.mag-root .mag-guide>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;min-height:48px;padding:8px 12px;list-style:none;cursor:pointer;color:' + TEXT + ';font-weight:700}' +
           '.mag-root .mag-guide>summary::-webkit-details-marker{display:none}' +
-          '.mag-root .mag-guide>summary:after{content:"Open +";color:' + SOFT + ';font-size:10.5px;font-weight:800}' +
+          '.mag-root .mag-guide>summary:after{content:"Open +";justify-self:end;padding:4px 10px;border:1px solid ' + BORDER + ';border-radius:999px;background:' + INSTRUMENT + ';color:' + TEXT + ';font-size:10.5px;font-weight:800;white-space:nowrap}' +
           '.mag-root .mag-guide[open]>summary:after{content:"Close \u2212"}' +
           '.mag-root .mag-guide-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(56,189,248,.1);font-size:17px}' +
           '.mag-root .mag-guide-phase{min-width:0;font-size:12.5px;font-weight:850;line-height:1.25}' +
@@ -5401,7 +5522,7 @@
           '.mag-root .mag-quiz-feedback{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:start;margin-top:9px;padding:10px;border:1px solid rgba(56,189,248,.3);border-radius:11px;background:rgba(56,189,248,.07);color:' + SOFT + ';font-size:11.5px;line-height:1.42}' +
           '.mag-root .mag-quiz-feedback[data-state="correct"]{border-color:rgba(52,211,153,.44);background:rgba(52,211,153,.075)}.mag-root .mag-quiz-feedback[data-state="revised"]{border-color:rgba(251,191,36,.48);background:rgba(251,191,36,.075)}' +
           '.mag-root .mag-quiz-feedback-icon{font-size:19px}.mag-root .mag-quiz-feedback b{display:block;color:' + TEXT + ';font-size:12px}.mag-root .mag-quiz-feedback p{margin:2px 0 5px}.mag-root .mag-quiz-next-cue{display:block;color:' + TEXT + ';font-size:10.5px;font-weight:800}' +
-          '.mag-root .mag-quiz-evidence-summary{text-align:center;color:' + SOFT + ';font-size:10.5px;font-weight:750;font-variant-numeric:tabular-nums}' +
+          '.mag-root .mag-quiz-evidence-summary{margin-top:2px;padding:9px 14px;border:1px solid ' + BORDER + ';border-radius:10px;background:' + PANEL + ';text-align:center;color:' + TEXT + ';font-size:11.5px;font-weight:750;font-variant-numeric:tabular-nums}' +
           '.mag-root .mag-quiz-results{display:grid;gap:11px}' +
           '.mag-root .mag-quiz-results-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:13px;border:1px solid rgba(244,63,94,.28);border-radius:14px;background:linear-gradient(145deg,rgba(244,63,94,.08),rgba(56,189,248,.035))}' +
           '.mag-root .mag-quiz-results[data-pass="true"] .mag-quiz-results-hero{border-color:rgba(52,211,153,.38);background:linear-gradient(145deg,rgba(52,211,153,.09),rgba(56,189,248,.035))}' +
@@ -5467,7 +5588,7 @@
           '.mag-root .mag-shell-panel-frame[hidden]{display:none!important}.mag-root .mag-shell-panel-frame{margin:0 0 10px;padding:10px;border:1px solid ' + BORDER + ';border-radius:14px;background:' + PANEL + ';box-shadow:0 8px 20px rgba(2,6,23,.14);scroll-margin-top:72px}.mag-root .mag-shell-panel-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid ' + BORDER + '}.mag-root .mag-shell-panel-icon{font-size:17px}.mag-root .mag-shell-panel-head small,.mag-root .mag-shell-panel-head b{display:block}.mag-root .mag-shell-panel-head small{color:var(--mag-muted);font-size:12px;font-weight:900;text-transform:uppercase}.mag-root .mag-shell-panel-head b{color:' + TEXT + ';font-size:14px}.mag-root .mag-shell-panel-frame>:last-child{margin-bottom:0}.mag-root .mag-passport.is-shell-passport{margin-bottom:9px;box-shadow:0 6px 16px rgba(2,6,23,.15)}.mag-root .mag-passport.is-shell-passport .mag-passport-head{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.mag-root .mag-passport.is-shell-passport .mag-tabs{padding:6px}.mag-root .mag-passport.is-shell-passport .mag-station-tab{min-width:112px;min-height:45px;padding:5px 7px 8px}.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy b{font-size:12px}.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy small{display:none}.mag-root .mag-passport.is-shell-passport .mag-station-tab-count{font-size:10px}' +
           '.mag-root .mag-lab-toolbar.is-signal-only{display:block;padding:0;margin:0 0 8px;border:0;background:transparent}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-strip{padding:8px}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-head{margin-bottom:5px}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-node b{font-size:11px}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-node span{font-size:9.5px}.mag-root .mag-active-panel{scroll-margin-top:72px}.mag-root .mag-card-title{font-size:15px}.mag-root .mag-range-label{font-size:13px}.mag-root .mag-range-value{font-size:12px}.mag-root .mag-range-scale{font-size:10px}.mag-root .mag-range-hint{font-size:9px}.mag-root .mag-scene-text{font-size:12.5px}.mag-root .mag-model-badge{font-size:11px}.mag-root .mag-kicker{font-size:10.5px}' +
           `.mag-root{container:magnetism / inline-size;box-sizing:border-box;width:100%;--mag-ui:var(--allo-stem-panel,#1e293b);--mag-ink:var(--allo-stem-text,#e2e8f0);--mag-muted:var(--allo-stem-text-soft,#94a3b8);--mag-line:var(--allo-stem-border,#334155)}
-.mag-root .mag-adaptive-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(345px,43%);align-items:center;gap:8px 14px;margin-bottom:5px;padding:7px 10px;background:var(--mag-ui);border:1px solid var(--mag-line);border-radius:13px}
+.mag-root .mag-adaptive-shell{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;margin-bottom:6px;padding:8px 11px;background:var(--mag-ui);border:1px solid var(--mag-line);border-radius:14px;box-shadow:0 6px 20px rgba(2,6,23,.14),inset 0 1px 0 rgba(255,255,255,.04)}
 .mag-root .mag-shell-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
 .mag-root .mag-shell-emblem{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#0b2344}
 .mag-root .mag-shell-emblem svg{width:38px;height:38px}.mag-root .mag-shell-orbit{fill:none;stroke:var(--mag-shell-tone);stroke-width:1.8}.mag-root .orbit-b{stroke:#fbbf24}.mag-root .mag-shell-pole.n{fill:#f43f5e}.mag-root .mag-shell-pole.s{fill:#3b82f6}.mag-root .mag-shell-spark{fill:#fbbf24}
@@ -5479,9 +5600,9 @@
 .mag-root .mag-shell-status progress::-webkit-progress-bar{background:var(--mag-line)}
 .mag-root .mag-shell-status progress::-webkit-progress-value{background:var(--mag-shell-ink,var(--mag-shell-tone))}
 .mag-root .mag-shell-status progress::-moz-progress-bar{background:var(--mag-shell-ink,var(--mag-shell-tone))}
-.mag-root .mag-shell-actions{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:7px;min-width:0}
-@container magnetism (min-width:936px){.mag-root .mag-adaptive-shell{grid-template-columns:minmax(0,1fr) auto}.mag-root .mag-shell-actions{grid-template-columns:repeat(4,auto);gap:6px}.mag-root .mag-shell-actions>button{padding:6px 10px!important;min-height:40px;white-space:nowrap}}
+.mag-root .mag-shell-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
 .mag-root .mag-shell-actions>button{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 5px;min-width:0;min-height:44px;padding:7px 5px!important;line-height:1.3;overflow-wrap:anywhere}
+@container magnetism (min-width:760px){.mag-root .mag-adaptive-shell{grid-template-columns:minmax(0,1fr) auto}.mag-root .mag-shell-actions{grid-template-columns:repeat(4,auto);gap:6px}.mag-root .mag-shell-actions>button{padding:6px 10px!important;min-height:44px;white-space:nowrap;font-size:12.5px!important}}
 .mag-root .mag-shell-actions b{min-width:0;font-size:13px}.mag-root .mag-shell-actions .mag-shell-next{box-shadow:none!important}
 .mag-root .mag-shell-menu{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:7px}
 .mag-root .mag-shell-menu-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;align-items:center;padding:9px 10px;border:1px solid var(--mag-line);border-radius:10px;background:var(--allo-stem-instrument,var(--mag-ui));color:var(--mag-ink);text-align:start;cursor:pointer}
@@ -5755,16 +5876,16 @@
               h('path', { d: 'M20 0H0V20', fill: 'none', stroke: '#6795ba', strokeOpacity: .18, strokeWidth: .8 }),
               h('circle', { r: 1, fill: '#bfdbfe', opacity: .4 })),
             h('linearGradient', { id: 'mag-north-metal', x1: '0', y1: '0', x2: '0', y2: '1' },
-              h('stop', { offset: '0%', stopColor: '#f87171' }),
-              h('stop', { offset: '36%', stopColor: '#ef4444' }),
-              h('stop', { offset: '78%', stopColor: '#b91c1c' }),
-              h('stop', { offset: '100%', stopColor: '#991b1b' })
+              h('stop', { offset: '0%', stopColor: POLE_N_HI }),
+              h('stop', { offset: '36%', stopColor: POLE_N_MID }),
+              h('stop', { offset: '78%', stopColor: POLE_N_DARK }),
+              h('stop', { offset: '100%', stopColor: POLE_N_DEEP })
             ),
             h('linearGradient', { id: 'mag-south-metal', x1: '0', y1: '0', x2: '0', y2: '1' },
-              h('stop', { offset: '0%', stopColor: '#60a5fa' }),
-              h('stop', { offset: '36%', stopColor: '#3b82f6' }),
-              h('stop', { offset: '78%', stopColor: '#1d4ed8' }),
-              h('stop', { offset: '100%', stopColor: '#1e3a8a' })
+              h('stop', { offset: '0%', stopColor: POLE_S_HI }),
+              h('stop', { offset: '36%', stopColor: POLE_S_MID }),
+              h('stop', { offset: '78%', stopColor: POLE_S_DARK }),
+              h('stop', { offset: '100%', stopColor: POLE_S_DEEP })
             ),
             h('linearGradient', { id: 'mag-compass-bezel', x1: '0', y1: '0', x2: '1', y2: '1' },
               h('stop', { offset: '0%', stopColor: '#f8fafc' }),
@@ -5775,11 +5896,25 @@
               h('stop', { offset: '0%', stopColor: '#1e293b' }),
               h('stop', { offset: '75%', stopColor: '#0f172a' }),
               h('stop', { offset: '100%', stopColor: '#020617' })
+            ),
+            h('radialGradient', { id: 'mag-pole-glow-n', cx: '50%', cy: '50%', r: '50%' },
+              h('stop', { offset: '0%', stopColor: POLE_N_MID, stopOpacity: '0.26' }),
+              h('stop', { offset: '100%', stopColor: POLE_N_MID, stopOpacity: '0' })
+            ),
+            h('radialGradient', { id: 'mag-pole-glow-s', cx: '50%', cy: '50%', r: '50%' },
+              h('stop', { offset: '0%', stopColor: POLE_S_MID, stopOpacity: '0.26' }),
+              h('stop', { offset: '100%', stopColor: POLE_S_MID, stopOpacity: '0' })
             )
           )
         ];
         kids.push(h('rect', { key: 'bg', width: W, height: HH, fill: 'url(#mag-field-ground)' }));
         kids.push(h('rect', { key: 'grid', width: W, height: HH, fill: 'url(#mag-field-grid)' }));
+        d.magnets.forEach(function (m, mi) {
+          var nX = m.x + Math.cos(m.angle) * 20 * m.polarity, nY = m.y + Math.sin(m.angle) * 20 * m.polarity;
+          var sX = m.x - Math.cos(m.angle) * 20 * m.polarity, sY = m.y - Math.sin(m.angle) * 20 * m.polarity;
+          kids.push(h('circle', { key: 'pg-n-' + mi, cx: sx(nX), cy: sy(nY), r: 42, fill: 'url(#mag-pole-glow-n)', pointerEvents: 'none' }));
+          kids.push(h('circle', { key: 'pg-s-' + mi, cx: sx(sX), cy: sy(sY), r: 42, fill: 'url(#mag-pole-glow-s)', pointerEvents: 'none' }));
+        });
 
         // Start a lone dipole's loops at the midline, so both arms remain
         // symmetric even when the loop turns back outside the window.
@@ -5947,12 +6082,13 @@
         var bang = reading.angle;
         var cxp = sx(d.compass.x), cyp = sy(d.compass.y);
         kids.push(h('g', { key: 'compass', pointerEvents: 'none', transform: 'translate(' + cxp + ',' + cyp + ')' },
+          h('circle', { r: 22.5, fill: 'rgba(56,189,248,0.12)' }),
           h('circle', { r: 20, fill: 'rgba(2,6,23,0.48)', cy: 1.5 }),
           h('circle', { r: 18.5, fill: 'url(#mag-compass-dial)', stroke: 'url(#mag-compass-bezel)', strokeWidth: 2 }),
           h('circle', { r: 15.2, fill: 'none', stroke: 'rgba(148,163,184,0.28)', strokeWidth: 0.8, strokeDasharray: '1.5 4.4' }),
           reading.magnitude < 1e-10 ? h('text', { y: 4, fill: '#fff', textAnchor: 'middle', fontSize: 12 }, '0') : h('g', { transform: 'rotate(' + (bang * 180 / Math.PI).toFixed(1) + ')' },
-            h('polygon', { points: '15.5,0 -3,-4.2 -3,0', fill: '#f87171' }),
-            h('polygon', { points: '15.5,0 -3,0 -3,4.2', fill: '#dc2626' }),
+            h('polygon', { points: '15.5,0 -3,-4.2 -3,0', fill: POLE_N_HI }),
+            h('polygon', { points: '15.5,0 -3,0 -3,4.2', fill: POLE_N_LO }),
             h('polygon', { points: '-15.5,0 3,-4.2 3,0', fill: '#f8fafc' }),
             h('polygon', { points: '-15.5,0 3,0 3,4.2', fill: '#94a3b8' }),
             h('circle', { r: 2.6, fill: '#fbbf24', stroke: '#fef3c7', strokeWidth: 0.7 })),
@@ -7037,9 +7173,19 @@
           var length = Math.hypot(sx, sy);
           return length > 0 && Number.isFinite(length) ? { x: sx / length, y: sy / length } : { x: 0, y: 0 };
         }
-        var visual = [];
+        var visual = [
+          h('defs', { key: 'map-defs' },
+            h('linearGradient', { id: 'mag-map-n', x1: '0', y1: '0', x2: '0', y2: '1' },
+              h('stop', { offset: '0%', stopColor: POLE_N_HI }),
+              h('stop', { offset: '45%', stopColor: POLE_N_MID }),
+              h('stop', { offset: '100%', stopColor: POLE_N_DARK })),
+            h('linearGradient', { id: 'mag-map-s', x1: '0', y1: '0', x2: '0', y2: '1' },
+              h('stop', { offset: '0%', stopColor: POLE_S_HI }),
+              h('stop', { offset: '45%', stopColor: POLE_S_LO }),
+              h('stop', { offset: '100%', stopColor: POLE_S_DEEP })))
+        ];
         visual.push(h('rect', { key: 'bg', x: 0, y: 0, width: 400, height: 304, rx: 12, fill: INSTRUMENT }));
-        visual.push(h('text', { key: 'mapTitle', x: 199, y: 20, fill: TEXT, fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, 'HALL-PROBE FIELD MAP'));
+        visual.push(h('text', { key: 'mapTitle', x: mapLeft + mapW / 2, y: 20, fill: TEXT, fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, 'HALL-PROBE FIELD MAP'));
         for (var gridRow = 0; gridRow < 8; gridRow++) {
           for (var gridColumn = 0; gridColumn < 12; gridColumn++) {
             var gx = ((gridColumn + 0.5) / 12 * 2 - 1) * mapRadiusX;
@@ -7056,27 +7202,32 @@
           for (var vectorColumn = 0; vectorColumn < 6; vectorColumn++) {
             var vx = ((vectorColumn + 0.5) / 6 * 2 - 1) * mapRadiusX;
             var vy = ((vectorRow + 0.5) / 4 * 2 - 1) * mapRadiusY;
-            if (Math.abs(vx) < 45 && Math.abs(vy) < 24) continue;
+            if (Math.abs(vx) < 58 && Math.abs(vy) < 34) continue;
             var vector = fieldProbeReading(vx, vy, sources, 0);
             if (!Number.isFinite(vector.magnitude) || vector.magnitude < 1e-9) continue;
             var vectorLevel = Math.max(0, Math.min(1, (Math.log10(vector.magnitude + 0.08) + 1.1) / 2.5));
             var vectorLength = 5 + vectorLevel * 12;
             var direction = mapDirection(vector.bx / vector.magnitude, vector.by / vector.magnitude);
             var vx1 = mapX(vx), vy1 = mapY(vy), vx2 = vx1 + direction.x * vectorLength, vy2 = vy1 + direction.y * vectorLength;
+            if (Math.abs(vx2 - mapX(0)) < 40 && Math.abs(vy2 - mapY(0)) < 18) continue;
             visual.push(h('g', { key: 'vector-' + vx + '-' + vy },
-              h('line', { x1: vx1, y1: vy1, x2: vx2, y2: vy2, stroke: '#fbbf24', strokeWidth: 1.5 }),
+              h('line', { x1: vx1, y1: vy1, x2: vx2, y2: vy2, stroke: '#fbbf24', strokeWidth: 1.5, strokeLinecap: 'round' }),
               h('circle', { cx: vx2, cy: vy2, r: 2.1, fill: '#fbbf24' })));
           }
         }
         visual.push(h('rect', { key: 'mapBorder', x: mapLeft, y: mapTop, width: mapW, height: mapH, rx: 7, fill: 'none', stroke: BORDER }));
         visual.push(h('g', { key: 'magnet', transform: 'translate(' + mapX(0) + ',' + mapY(0) + ')' },
-          h('rect', { x: -36, y: -13, width: 36, height: 26, fill: '#2563eb' }),
-          h('rect', { x: 0, y: -13, width: 36, height: 26, fill: '#ef4444' }),
-          h('text', { x: -18, y: 4, fill: '#fff', fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, 'S'),
-          h('text', { x: 18, y: 4, fill: '#fff', fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, 'N'),
-          h('line', { x1: 27, y1: -13, x2: 27, y2: 13, stroke: '#fff', strokeWidth: 2 }),
-          h('line', { x1: -25, y1: -13, x2: -25, y2: 13, stroke: '#fff', strokeWidth: 2 }),
-          h('line', { x1: -30, y1: -13, x2: -30, y2: 13, stroke: '#fff', strokeWidth: 2 })));
+          h('rect', { x: -35, y: -11.5, width: 72, height: 26, rx: 3, fill: 'rgba(2,6,23,0.42)' }),
+          h('rect', { x: -36, y: -13, width: 36, height: 26, rx: 2, fill: 'url(#mag-map-s)' }),
+          h('rect', { x: 0, y: -13, width: 36, height: 26, rx: 2, fill: 'url(#mag-map-n)' }),
+          h('line', { x1: -35, y1: -11.5, x2: 35, y2: -11.5, stroke: 'rgba(255,255,255,0.4)', strokeWidth: 1.2 }),
+          h('line', { x1: 0, y1: -13, x2: 0, y2: 13, stroke: 'rgba(248,250,252,0.48)', strokeWidth: 1 }),
+          h('rect', { x: -36, y: -13, width: 72, height: 26, rx: 2, fill: 'none', stroke: 'rgba(226,232,240,0.32)', strokeWidth: 0.9 }),
+          h('text', { x: -16, y: 4.5, fill: '#fff', fontSize: 12, fontWeight: 900, textAnchor: 'middle' }, 'S'),
+          h('text', { x: 16, y: 4.5, fill: '#fff', fontSize: 12, fontWeight: 900, textAnchor: 'middle' }, 'N'),
+          h('line', { x1: 29, y1: -10, x2: 29, y2: 10, stroke: '#fff', strokeWidth: 1.7 }),
+          h('line', { x1: -26, y1: -10, x2: -26, y2: 10, stroke: '#fff', strokeWidth: 1.7 }),
+          h('line', { x1: -31, y1: -10, x2: -31, y2: 10, stroke: '#fff', strokeWidth: 1.7 })));
         var probeX = mapX(probe.x), probeY = mapY(probe.y);
         var probeVectorLength = Math.min(34, 12 + Math.log10(current.magnitude + 1) * 10);
         var probeDirection = mapDirection(current.magnitude < 1e-9 ? 1 : current.bx / current.magnitude, current.magnitude < 1e-9 ? 0 : current.by / current.magnitude);
@@ -7085,27 +7236,29 @@
           h('circle', { cx: probeX, cy: probeY, r: 9, fill: INSTRUMENT, stroke: '#fbbf24', strokeWidth: 2.5 }),
           h('line', { x1: probeX - 13, y1: probeY, x2: probeX + 13, y2: probeY, stroke: '#fbbf24', strokeWidth: 1 }),
           h('line', { x1: probeX, y1: probeY - 13, x2: probeX, y2: probeY + 13, stroke: '#fbbf24', strokeWidth: 1 }),
-          h('line', { x1: probeX, y1: probeY, x2: probeX + probeUx * probeVectorLength, y2: probeY + probeUy * probeVectorLength, stroke: '#34d399', strokeWidth: 3 }),
+          h('line', { x1: probeX, y1: probeY, x2: probeX + probeUx * probeVectorLength, y2: probeY + probeUy * probeVectorLength, stroke: '#34d399', strokeWidth: 3, strokeLinecap: 'round' }),
           h('circle', { cx: probeX + probeUx * probeVectorLength, cy: probeY + probeUy * probeVectorLength, r: 3, fill: '#34d399' })));
         function markRecordedPoint(item, label) {
           if (!item) return;
           var x = mapX(item.row.x), y = mapY(item.row.y);
           var color = TEXT;
-          var labelY = y < mapTop + 24 ? y + 27 : y - 17;
-          var labelX = Math.max(mapLeft + 24, Math.min(mapLeft + mapW - 24, x + (label === 'A' ? -18 : 18)));
+          var nearMagnet = Math.abs(x - mapX(0)) < 52 && Math.abs(y - mapY(0)) < 26;
+          var labelY = y < mapTop + 34 ? y + 28 : nearMagnet ? y - 24 : y - 20;
+          var labelX = Math.max(mapLeft + 18, Math.min(mapLeft + mapW - 18, nearMagnet && x >= mapX(0) ? x + 10 : x + (label === 'A' ? -14 : 16)));
+          labelY = Math.max(mapTop + 14, Math.min(mapTop + mapH - 12, labelY));
           visual.push(h('g', { key: 'recorded-marker-' + label, 'data-field-recorded-marker': label, 'data-run': item.run, 'data-point': item.index + 1, 'data-x': item.row.x, 'data-y': item.row.y, style: { pointerEvents: 'none' } },
             h('title', null, label + ': ' + item.run + ' reading ' + (item.index + 1) + ', x ' + item.row.x + ', y ' + item.row.y),
             label === 'A' ? h('circle', { cx: x, cy: y, r: 11, fill: 'none', stroke: color, strokeWidth: 2.5 }) : h('path', { d: 'M' + x + ',' + (y - 15) + 'L' + (x + 15) + ',' + y + 'L' + x + ',' + (y + 15) + 'L' + (x - 15) + ',' + y + 'Z', fill: 'none', stroke: color, strokeWidth: 2.5 }),
-            h('rect', { x: labelX - 10, y: labelY - 11, width: 20, height: 17, rx: 4, fill: INSTRUMENT, stroke: color }),
-            h('text', { x: labelX, y: labelY + 2, textAnchor: 'middle', fill: TEXT, fontSize: 12, fontWeight: 900 }, label)));
+            h('rect', { x: labelX - 10, y: labelY - 10, width: 20, height: 17, rx: 4, fill: INSTRUMENT, stroke: color, strokeWidth: 1.2 }),
+            h('text', { x: labelX, y: labelY + 2.5, textAnchor: 'middle', fill: TEXT, fontSize: 11.5, fontWeight: 900 }, label)));
         }
         markRecordedPoint(inspected, 'A');
         markRecordedPoint(compared, 'B');
-        visual.push(h('text', { key: 'map-x-range', x: mapLeft, y: mapTop + mapH + 12, fill: SOFT, fontSize: 9 }, 'x: ±' + formatReading(mapRadiusX) + ' · y: ±' + formatReading(mapRadiusY)));
-        visual.push(h('text', { key: 'mapX', x: mapLeft + mapW / 2, y: 291, fill: SOFT, fontSize: 13, textAnchor: 'middle' }, 'x position · relative units'));
-        visual.push(h('text', { key: 'mapY', x: 10, y: mapTop + mapH / 2, fill: SOFT, fontSize: 13, textAnchor: 'middle', transform: 'rotate(-90 10 ' + (mapTop + mapH / 2) + ')' }, 'y position'));
+        visual.push(h('text', { key: 'map-x-range', x: mapLeft, y: mapTop + mapH + 12, fill: SOFT, fontSize: 9.5 }, 'x: ±' + formatReading(mapRadiusX) + ' · y: ±' + formatReading(mapRadiusY)));
+        visual.push(h('text', { key: 'mapX', x: mapLeft + mapW / 2, y: 295, fill: SOFT, fontSize: 11.5, textAnchor: 'middle' }, 'x position · relative units'));
+        visual.push(h('text', { key: 'mapY', x: 14, y: mapTop + mapH / 2, fill: SOFT, fontSize: 11, textAnchor: 'middle', transform: 'rotate(-90 14 ' + (mapTop + mapH / 2) + ')' }, 'y position'));
 
-        var graphLeft = 74, graphTop = 40, graphW = 292, graphH = 208;
+        var graphLeft = 78, graphTop = 40, graphW = 290, graphH = 206;
         var graph = [];
         var graphRows = plotted.concat(reference.samples).filter(function (row) { return row.distance > 0 && row.measuredMagnitude > 0; });
         var minR = Math.max(1, Math.floor(graphRows.reduce(function (v, row) { return Math.min(v, row.distance); }, 50) / 10) * 10);
@@ -7120,16 +7273,18 @@
         function graphX(distance) { return graphLeft + (logScale ? Math.log(distance / minR) / Math.log(maxR / minR) : (distance - minR) / (maxR - minR)) * graphW; }
         function graphY(magnitude) { return graphTop + graphH - (logScale ? Math.log(Math.max(minB, magnitude) / minB) / Math.log(maxB / minB) : magnitude / maxB) * graphH; }
         graph.push(h('rect', { key: 'background', width: 400, height: 304, rx: 12, fill: INSTRUMENT }));
-        graph.push(h('text', { key: 'heading', x: 214, y: 19, textAnchor: 'middle', fill: TEXT, fontSize: 12, fontWeight: 800 }, samples.length ? 'RECORDED FIELD VS DISTANCE' : 'LIVE FIELD VS DISTANCE'));
+        graph.push(h('text', { key: 'heading', x: graphLeft + graphW / 2, y: 20, textAnchor: 'middle', fill: TEXT, fontSize: 12, fontWeight: 800 }, samples.length ? 'RECORDED FIELD VS DISTANCE' : 'LIVE FIELD VS DISTANCE'));
         [0, 0.5, 1].forEach(function (fraction) {
           var value = logScale ? minB * Math.pow(maxB / minB, fraction) : maxB * fraction;
           var y = graphY(value);
-          graph.push(h('line', { key: 'grid-' + fraction, x1: graphLeft, y1: y, x2: graphLeft + graphW, y2: y, stroke: BORDER }));
-          graph.push(h('text', { key: 'label-' + fraction, x: graphLeft - 7, y: y + 4, textAnchor: 'end', fill: SOFT, fontSize: 12 }, formatReading(value)));
+          graph.push(h('line', { key: 'grid-' + fraction, x1: graphLeft, y1: y, x2: graphLeft + graphW, y2: y, stroke: BORDER, strokeOpacity: fraction === 0 ? 0.9 : 0.45 }));
+          graph.push(h('text', { key: 'label-' + fraction, x: graphLeft - 7, y: y + 4, textAnchor: 'end', fill: SOFT, fontSize: 11.5 }, formatReading(value)));
           var r = logScale ? minR * Math.pow(maxR / minR, fraction) : minR + (maxR - minR) * fraction;
-          graph.push(h('text', { key: 'x-' + fraction, x: graphX(r), y: graphTop + graphH + 18, textAnchor: 'middle', fill: SOFT, fontSize: 13 }, Math.round(r)));
+          var rx = graphX(r);
+          if (fraction > 0) graph.push(h('line', { key: 'vgrid-' + fraction, x1: rx, y1: graphTop, x2: rx, y2: graphTop + graphH, stroke: BORDER, strokeOpacity: 0.25, strokeDasharray: '3 4' }));
+          graph.push(h('text', { key: 'x-' + fraction, x: rx, y: graphTop + graphH + 22, textAnchor: 'middle', fill: SOFT, fontSize: 12.5 }, Math.round(r)));
         });
-        if (curve.length) graph.push(h('polyline', { key: 'model', points: curve.map(function (row) { return graphX(row.distance).toFixed(2) + ',' + graphY(row.measuredMagnitude).toFixed(2); }).join(' '), fill: 'none', stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '6 4' }));
+        if (curve.length) graph.push(h('polyline', { key: 'model', points: curve.map(function (row) { return graphX(row.distance).toFixed(2) + ',' + graphY(row.measuredMagnitude).toFixed(2); }).join(' '), fill: 'none', stroke: '#38bdf8', strokeWidth: 2.2, strokeDasharray: '6 4' }));
         function plotReading(row, index, isReference) {
           if (!(row.distance > 0) || !(row.measuredMagnitude > 0)) return;
           var x = graphX(row.distance), y = graphY(row.measuredMagnitude);
@@ -7137,6 +7292,10 @@
           var comparedPoint = (samples.length || isReference) && compared && compareIndex === (isReference ? samples.length + index : index);
           var color = isReference ? '#c4b5fd' : '#fbbf24';
           var low = graphY(Math.max(0, row.measuredMagnitude - (row.uncertainty || 0))), high = graphY(row.measuredMagnitude + (row.uncertainty || 0));
+          var badgeText = selected && comparedPoint ? 'A/B' : selected ? 'A' : 'B';
+          var badgeW = badgeText.length > 1 ? 28 : 18;
+          var badgeX = x < graphLeft + 26 ? x + 22 : x > graphLeft + graphW - 22 ? x - 20 : x;
+          var badgeY = y < graphTop + 26 ? y + 4 : y - 22;
           graph.push(h('g', { key: (isReference ? 'reference-' : 'current-') + index,
             onClick: function (event) { event.stopPropagation(); if (samples.length || isReference) selectReading(isReference ? samples.length + index : index); }, style: { cursor: 'pointer' } },
             h('title', null, (isReference ? 'Reference' : samples.length ? 'Current' : 'Live') + ' reading ' + (index + 1) + ': distance ' + row.distance.toFixed(1) + ', field ' + formatReading(row.measuredMagnitude)),
@@ -7144,14 +7303,16 @@
             h('path', { d: 'M' + x + ',' + low + 'V' + high + 'M' + (x - 4) + ',' + low + 'H' + (x + 4) + 'M' + (x - 4) + ',' + high + 'H' + (x + 4), fill: 'none', stroke: color, strokeWidth: 1.5 }),
             isReference ? h('rect', { x: x - 4, y: y - 4, width: 8, height: 8, transform: 'rotate(45 ' + x + ' ' + y + ')', fill: INSTRUMENT, stroke: color, strokeWidth: selected ? 3 : 2 }) : h('circle', { cx: x, cy: y, r: selected ? 6 : 4, fill: INSTRUMENT, stroke: color, strokeWidth: selected ? 3 : 2 }),
             selected ? h('circle', { cx: x, cy: y, r: 10, fill: 'none', stroke: TEXT, strokeWidth: 1, strokeDasharray: '2 2' }) : null,
-            comparedPoint ? h('rect', { x: x - 12, y: y - 12, width: 24, height: 24, rx: 3, fill: 'none', stroke: TEXT, strokeWidth: 1.5 }) : null,
-            selected || comparedPoint ? h('text', { x: x, y: y < graphTop + 24 ? y + 27 : y - 16, textAnchor: 'middle', fill: TEXT, fontSize: 12, fontWeight: 900 }, selected && comparedPoint ? 'A/B' : selected ? 'A' : 'B') : null));
+            comparedPoint ? h('rect', { x: x - 9, y: y - 9, width: 18, height: 18, rx: 3, fill: 'none', stroke: TEXT, strokeWidth: 1.5 }) : null,
+            selected || comparedPoint ? h('g', { 'aria-hidden': 'true' },
+              h('rect', { x: badgeX - badgeW / 2, y: badgeY - 9, width: badgeW, height: 16, rx: 4, fill: INSTRUMENT, stroke: color, strokeWidth: 1.2 }),
+              h('text', { x: badgeX, y: badgeY + 3, textAnchor: 'middle', fill: TEXT, fontSize: 11, fontWeight: 900 }, badgeText)) : null));
         }
         reference.samples.forEach(function (row, index) { plotReading(row, index, true); });
         plotted.forEach(function (row, index) { plotReading(row, index, false); });
         graph.push(h('path', { key: 'axes', d: 'M' + graphLeft + ',' + graphTop + 'V' + (graphTop + graphH) + 'H' + (graphLeft + graphW), fill: 'none', stroke: BORDER, strokeWidth: 1.5 }));
-        graph.push(h('text', { key: 'x-title', x: 218, y: 290, textAnchor: 'middle', fill: SOFT, fontSize: 13 }, 'Distance from center' + (logScale ? ' · log scale' : ' · relative units')));
-        graph.push(h('text', { key: 'y-title', x: 14, y: 142, transform: 'rotate(-90 14 142)', textAnchor: 'middle', fill: SOFT, fontSize: 13 }, '|B| · relative units' + (logScale ? ' · log' : '')));
+        graph.push(h('text', { key: 'x-title', x: graphLeft + graphW / 2, y: 294, textAnchor: 'middle', fill: SOFT, fontSize: 12.5 }, 'Distance from center' + (logScale ? ' · log scale' : ' · relative units')));
+        graph.push(h('text', { key: 'y-title', x: 16, y: graphTop + graphH / 2, transform: 'rotate(-90 16 ' + (graphTop + graphH / 2) + ')', textAnchor: 'middle', fill: SOFT, fontSize: 12.5 }, '|B| · relative units' + (logScale ? ' · log' : '')));
         var aria = 'Hall-probe magnetic field map. Probe at x ' + probe.x.toFixed(0) + ', y ' + probe.y.toFixed(0) + '. Measured field ' + current.measuredMagnitude.toFixed(2) + ' relative field units, components B x ' + current.measuredBx.toFixed(2) + ' and B y ' + current.measuredBy.toFixed(2) + '. ' + samples.length + ' readings recorded.' + (inspected ? ' Recorded marker A is ' + inspected.run + ' reading ' + (inspected.index + 1) + '; marker B is ' + compared.run + ' reading ' + (compared.index + 1) + '. The gold crosshair remains the live probe.' : '');
 
         var tableRows = inspectedRows.length ? inspectedRows : [{ row: current, run: 'Live', index: 0 }];
@@ -7381,28 +7542,32 @@
               return h('td', { key: cellIndex, style: { textAlign: 'right', padding: '6px 5px', borderBottom: '1px solid ' + BORDER, whiteSpace: 'nowrap' } }, Number(value || 0).toFixed(cellIndex < 2 ? 0 : 2));
             }));
         });
-        var mapLeft = 30, mapTop = 36, mapW = 494, mapH = 236;
+        var mapLeft = 56, mapTop = 36, mapW = 480, mapH = 232;
         function mapX(x) { return mapLeft + (x + 150) / 300 * mapW; }
         function mapY(y) { return mapTop + (y + 100) / 200 * mapH; }
         var coverageHull = fieldHuntCoverageHull(samples);
         var nextSample = survey.ready ? null : fieldHuntNextSample(samples);
         var fitUncertainty = displayAnalysis ? fieldHuntUncertainty(displayAnalysis, survey) : null;
         var visual = [h('rect', { key: 'bg', x: 0, y: 0, width: 560, height: 320, rx: 12, fill: INSTRUMENT }),
-          h('text', { key: 'title', x: 280, y: 20, fill: TEXT, fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, 'HIDDEN-SOURCE MAP')];
+          h('text', { key: 'title', x: mapLeft + mapW / 2, y: 21, fill: TEXT, fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, 'HIDDEN-SOURCE MAP')];
         [-120, -60, 0, 60, 120].forEach(function (x) {
-          visual.push(h('line', { key: 'gx' + x, x1: mapX(x), y1: mapTop, x2: mapX(x), y2: mapTop + mapH, stroke: 'rgba(148,163,184,.14)', strokeWidth: 1 }));
-          visual.push(h('text', { key: 'gxl' + x, x: mapX(x), y: mapTop + mapH + 15, fill: SOFT, fontSize: 10.5, textAnchor: 'middle' }, String(x)));
+          visual.push(h('line', { key: 'gx' + x, x1: mapX(x), y1: mapTop, x2: mapX(x), y2: mapTop + mapH, stroke: 'rgba(148,163,184,.15)', strokeWidth: 1 }));
+          visual.push(h('text', { key: 'gxl' + x, x: mapX(x), y: mapTop + mapH + 16, fill: SOFT, fontSize: 10.5, textAnchor: 'middle' }, String(x)));
         });
         [-80, -40, 0, 40, 80].forEach(function (y) {
-          visual.push(h('line', { key: 'gy' + y, x1: mapLeft, y1: mapY(y), x2: mapLeft + mapW, y2: mapY(y), stroke: 'rgba(148,163,184,.14)', strokeWidth: 1 }));
-          visual.push(h('text', { key: 'gyl' + y, x: mapLeft - 7, y: mapY(y) + 3, fill: SOFT, fontSize: 10.5, textAnchor: 'end' }, String(y)));
+          visual.push(h('line', { key: 'gy' + y, x1: mapLeft, y1: mapY(y), x2: mapLeft + mapW, y2: mapY(y), stroke: 'rgba(148,163,184,.15)', strokeWidth: 1 }));
+          visual.push(h('text', { key: 'gyl' + y, x: mapLeft - 8, y: mapY(y) + 3.5, fill: SOFT, fontSize: 10.5, textAnchor: 'end' }, String(y)));
         });
         visual.push(h('text', { key: 'x-axis-label', x: mapLeft + mapW / 2, y: 310, fill: SOFT, fontSize: 10.5, textAnchor: 'middle' }, 'x position · field units'));
-        visual.push(h('text', { key: 'y-axis-label', x: 10, y: mapTop + mapH / 2, fill: SOFT, fontSize: 10.5, textAnchor: 'middle', transform: 'rotate(-90 10 ' + (mapTop + mapH / 2) + ')' }, 'y position · field units'));
+        visual.push(h('text', { key: 'y-axis-label', x: 15, y: mapTop + mapH / 2, fill: SOFT, fontSize: 10.5, textAnchor: 'middle', transform: 'rotate(-90 15 ' + (mapTop + mapH / 2) + ')' }, 'y position · field units'));
         if (nextSample) {
+          var ncx = mapX(nextSample.x), ncy = mapY(nextSample.y);
+          var sampleLabelY = ncy < mapTop + 44 ? ncy + 34 : ncy - 30;
+          var sampleLabelX = Math.max(mapLeft + 34, Math.min(mapLeft + mapW - 34, ncx));
           visual.push(h('g', { key: 'next-sample-region' },
-            h('circle', { cx: mapX(nextSample.x), cy: mapY(nextSample.y), r: 22, fill: 'rgba(56,189,248,.08)', stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '5 4' }),
-            h('text', { x: mapX(nextSample.x), y: mapY(nextSample.y) + 4, fill: '#7dd3fc', fontSize: 10.5, fontWeight: 800, textAnchor: 'middle' }, 'sample')));
+            h('circle', { cx: ncx, cy: ncy, r: 22, fill: 'rgba(56,189,248,.08)', stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '5 4' }),
+            h('rect', { x: sampleLabelX - 24, y: sampleLabelY - 9, width: 48, height: 15, rx: 4, fill: INSTRUMENT, stroke: '#38bdf8', strokeWidth: 1 }),
+            h('text', { x: sampleLabelX, y: sampleLabelY + 2, fill: '#38bdf8', fontSize: 9.5, fontWeight: 800, textAnchor: 'middle' }, 'sample')));
         }
         if (coverageHull.length >= 3) {
           visual.push(h('polygon', { key: 'coverage-footprint', points: coverageHull.map(function (point) { return mapX(point.x).toFixed(1) + ',' + mapY(point.y).toFixed(1); }).join(' '), fill: 'rgba(251,191,36,.07)', stroke: 'rgba(251,191,36,.55)', strokeWidth: 1.5, strokeDasharray: '5 4' }));
@@ -7413,41 +7578,53 @@
         samples.forEach(function (sample, index) {
           var magnitude = Math.sqrt(Number(sample.bx) * Number(sample.bx) + Number(sample.by) * Number(sample.by));
           if (magnitude < 1e-9) return;
-          var length = Math.min(30, 9 + Math.log10(magnitude + 1) * 7);
+          var length = Math.min(30, 10 + Math.log10(magnitude + 1) * 7);
           var ux = Number(sample.bx) / magnitude, uy = Number(sample.by) / magnitude;
           var px = mapX(sample.x), py = mapY(sample.y), tx = px + ux * length, ty = py + uy * length;
+          var numX = px + (ux > 0 ? -11 : 11), numY = py + (uy > 0 ? -9 : 13);
           visual.push(h('g', { key: 'sample-' + index },
-            h('circle', { cx: px, cy: py, r: 5, fill: INSTRUMENT, stroke: '#fbbf24', strokeWidth: 2 }),
-            h('line', { x1: px, y1: py, x2: tx, y2: ty, stroke: '#fbbf24', strokeWidth: 2 }),
-            h('circle', { cx: tx, cy: ty, r: 2.5, fill: '#fbbf24' }),
-            h('text', { x: px + 7, y: py - 7, fill: TEXT, fontSize: 10, fontWeight: 800 }, String(index + 1))));
+            h('circle', { cx: px, cy: py, r: 4.5, fill: INSTRUMENT, stroke: '#fbbf24', strokeWidth: 2 }),
+            h('line', { x1: px, y1: py, x2: tx - ux * 4, y2: ty - uy * 4, stroke: '#fbbf24', strokeWidth: 2, strokeLinecap: 'round' }),
+            h('polygon', { points: tx.toFixed(1) + ',' + ty.toFixed(1) + ' ' + (tx - ux * 7 - uy * 3.2).toFixed(1) + ',' + (ty - uy * 7 + ux * 3.2).toFixed(1) + ' ' + (tx - ux * 7 + uy * 3.2).toFixed(1) + ',' + (ty - uy * 7 - ux * 3.2).toFixed(1), fill: '#fbbf24' }),
+            h('circle', { cx: numX, cy: numY - 3, r: 7, fill: INSTRUMENT, stroke: BORDER, strokeWidth: 0.9 }),
+            h('text', { x: numX, y: numY + 0.5, fill: TEXT, fontSize: 9.5, fontWeight: 800, textAnchor: 'middle' }, String(index + 1))));
         });
         var probeX = mapX(probe.x), probeY = mapY(probe.y);
         var probeMagnitude = Math.sqrt(current.bx * current.bx + current.by * current.by);
-        var probeLength = probeMagnitude > 1e-9 ? Math.min(36, 12 + Math.log10(probeMagnitude + 1) * 8) : 0;
+        var probeLength = probeMagnitude > 1e-9 ? Math.min(36, 13 + Math.log10(probeMagnitude + 1) * 8) : 0;
         var probeUx = probeMagnitude > 1e-9 ? current.bx / probeMagnitude : 1, probeUy = probeMagnitude > 1e-9 ? current.by / probeMagnitude : 0;
+        var ptx = probeX + probeUx * probeLength, pty = probeY + probeUy * probeLength;
         visual.push(h('g', { key: 'probe' },
           h('circle', { cx: probeX, cy: probeY, r: 9, fill: INSTRUMENT, stroke: '#34d399', strokeWidth: 2.5 }),
           h('line', { x1: probeX - 13, y1: probeY, x2: probeX + 13, y2: probeY, stroke: '#34d399', strokeWidth: 1 }),
           h('line', { x1: probeX, y1: probeY - 13, x2: probeX, y2: probeY + 13, stroke: '#34d399', strokeWidth: 1 }),
-          probeLength ? h('line', { x1: probeX, y1: probeY, x2: probeX + probeUx * probeLength, y2: probeY + probeUy * probeLength, stroke: '#34d399', strokeWidth: 3 }) : null));
+          probeLength ? h('g', null,
+            h('line', { x1: probeX, y1: probeY, x2: ptx - probeUx * 5, y2: pty - probeUy * 5, stroke: '#34d399', strokeWidth: 2.8, strokeLinecap: 'round' }),
+            h('polygon', { points: ptx.toFixed(1) + ',' + pty.toFixed(1) + ' ' + (ptx - probeUx * 8 - probeUy * 3.8).toFixed(1) + ',' + (pty - probeUy * 8 + probeUx * 3.8).toFixed(1) + ' ' + (ptx - probeUx * 8 + probeUy * 3.8).toFixed(1) + ',' + (pty - probeUy * 8 - probeUx * 3.8).toFixed(1), fill: '#34d399' })) : null));
         var guessX = mapX(guess.x), guessY = mapY(guess.y);
         visual.push(h('polygon', { key: 'guess', points: guessX + ',' + (guessY - 10) + ' ' + (guessX + 10) + ',' + guessY + ' ' + guessX + ',' + (guessY + 10) + ' ' + (guessX - 10) + ',' + guessY, fill: 'none', stroke: '#fb7185', strokeWidth: 2, strokeDasharray: '4 3' }));
         if (displayAnalysis && displayAnalysis.x != null) {
-          visual.push(h('ellipse', { key: 'fit-zone', cx: mapX(displayAnalysis.x), cy: mapY(displayAnalysis.y), rx: fitUncertainty.rx / 300 * mapW, ry: fitUncertainty.ry / 200 * mapH, fill: 'rgba(167,139,250,.07)', stroke: '#a78bfa', strokeWidth: 2, strokeDasharray: '4 3' }));
-          visual.push(h('circle', { key: 'fit-center', cx: mapX(displayAnalysis.x), cy: mapY(displayAnalysis.y), r: 3.5, fill: '#a78bfa' }));
-          visual.push(h('text', { key: 'fitLabel', x: mapX(displayAnalysis.x) + 14, y: mapY(displayAnalysis.y) + 4, fill: '#c4b5fd', fontSize: 10.5, fontWeight: 800 }, 'fit zone'));
+          var fx = mapX(displayAnalysis.x), fy = mapY(displayAnalysis.y);
+          var flx = Math.min(mapLeft + mapW - 56, fx + 14);
+          visual.push(h('ellipse', { key: 'fit-zone', cx: fx, cy: fy, rx: fitUncertainty.rx / 300 * mapW, ry: fitUncertainty.ry / 200 * mapH, fill: 'rgba(167,139,250,.07)', stroke: '#a78bfa', strokeWidth: 2, strokeDasharray: '4 3' }));
+          visual.push(h('circle', { key: 'fit-center', cx: fx, cy: fy, r: 3.5, fill: '#a78bfa' }));
+          visual.push(h('rect', { key: 'fitLabelBg', x: flx - 4, y: fy - 8, width: 48, height: 15, rx: 4, fill: INSTRUMENT, stroke: '#a78bfa', strokeWidth: 0.9 }));
+          visual.push(h('text', { key: 'fitLabel', x: flx + 20, y: fy + 3, fill: '#a78bfa', fontSize: 10, fontWeight: 800, textAnchor: 'middle' }, 'fit zone'));
         }
         if (d.fieldHuntSolved) {
           var sourceX = mapX(target.x), sourceY = mapY(target.y);
           var sourceAngle = target.angle + (target.polarity < 0 ? Math.PI : 0);
+          var slx = Math.max(mapLeft + 46, Math.min(mapLeft + mapW - 46, sourceX));
+          var sly = sourceY < mapTop + 34 ? sourceY + 24 : sourceY - 22;
           visual.push(h('g', { key: 'revealed-source' },
             h('g', { transform: 'translate(' + sourceX + ' ' + sourceY + ') rotate(' + (sourceAngle * 180 / Math.PI) + ')' },
-              h('rect', { x: -20, y: -8, width: 40, height: 16, rx: 4, fill: 'rgba(34,211,238,.16)', stroke: '#22d3ee', strokeWidth: 2.5 }),
-              h('line', { x1: 0, y1: -8, x2: 0, y2: 8, stroke: '#22d3ee', strokeWidth: 1.5 }),
-              h('text', { x: -10, y: 4, fill: TEXT, fontSize: 9, fontWeight: 900, textAnchor: 'middle' }, 'S'),
-              h('text', { x: 10, y: 4, fill: TEXT, fontSize: 9, fontWeight: 900, textAnchor: 'middle' }, 'N')),
-            h('text', { x: sourceX + 23, y: sourceY - 11, fill: '#67e8f9', fontSize: 10.5, fontWeight: 800 }, 'source revealed')));
+              h('rect', { x: -20, y: -8, width: 20, height: 16, rx: 2, fill: '#2563eb' }),
+              h('rect', { x: 0, y: -8, width: 20, height: 16, rx: 2, fill: '#ef4444' }),
+              h('rect', { x: -20, y: -8, width: 40, height: 16, rx: 3, fill: 'none', stroke: '#22d3ee', strokeWidth: 2 }),
+              h('text', { x: -10, y: 3.5, fill: '#fff', fontSize: 9, fontWeight: 900, textAnchor: 'middle' }, 'S'),
+              h('text', { x: 10, y: 3.5, fill: '#fff', fontSize: 9, fontWeight: 900, textAnchor: 'middle' }, 'N')),
+            h('rect', { x: slx - 42, y: sly - 9, width: 84, height: 15, rx: 4, fill: INSTRUMENT, stroke: '#22d3ee', strokeWidth: 1 }),
+            h('text', { x: slx, y: sly + 2, fill: TEXT, fontSize: 9.5, fontWeight: 800, textAnchor: 'middle' }, 'source revealed')));
         }
         var aria = 'Hidden-source magnetometer map. ' + (d.fieldHuntSolved ? 'The hidden source is revealed after the check. ' : 'The source is not drawn. ') + samples.length + ' vector readings are recorded. ' + (coverageHull.length >= 3 ? 'A shaded polygon shows the survey footprint. ' : '') + (nextSample ? 'A blue dashed circle suggests a useful next sampling region. ' : '') + 'Live probe at ' + probe.x + ', ' + probe.y + ' with field magnitude ' + current.magnitude.toFixed(2) + ' relative field units. Map clicks currently move the ' + (mapMode === 'estimate' ? 'source estimate' : 'survey probe') + '.';
         function huntMark(symbol, color) {
@@ -7801,7 +7978,7 @@
         var maxLog = Math.log10(Math.max(1e-6, magnetPairForce(evidence.strength1, evidence.strength2, 40)));
         function graphY(v) {
           var frac = (Math.log10(Math.max(1e-6, v)) - minLog) / Math.max(1e-6, maxLog - minLog);
-          return 205 - frac * 56;
+          return 210 - frac * 54;
         }
         for (var gi = 0; gi <= 25; gi++) {
           var gd = 40 + gi * 4;
@@ -7820,8 +7997,8 @@
         function forceArrow(key, origin, dir) {
           var x2 = origin + dir * arrowLength;
           return h('g', { key: key },
-            h('line', { x1: origin, y1: 23, x2: x2, y2: 23, stroke: '#34d399', strokeWidth: arrowWidth, strokeLinecap: 'round' }),
-            h('polygon', { points: x2 + ',23 ' + (x2 - dir * 9) + ',18 ' + (x2 - dir * 9) + ',28', fill: '#34d399' }));
+            h('line', { x1: origin, y1: 30, x2: x2, y2: 30, stroke: '#34d399', strokeWidth: arrowWidth, strokeLinecap: 'round' }),
+            h('polygon', { points: x2 + ',30 ' + (x2 - dir * 9) + ',25 ' + (x2 - dir * 9) + ',35', fill: '#34d399' }));
         }
         var leftArrow = forceArrow('la', leftX + 35, evidence.attract ? 1 : -1);
         var rightArrow = forceArrow('ra', rightX + 35, evidence.attract ? -1 : 1);
@@ -7894,34 +8071,66 @@
             h('div', { className: 'mag-force-metric', style: { '--mag-force-tone': '#38bdf8' } }, h('small', null, 'Relative force'), h('b', null, forceLabel(force)), h('span', null, evidence.direction)),
             evidence.resultCaptured ? h('div', { className: 'mag-force-metric', 'data-metric': 'comparison', style: { '--mag-force-tone': '#34d399' } }, h('small', null, 'Versus baseline'), h('b', null, evidence.ratioToBaseline < 1 ? (1 / Math.max(1e-12, evidence.ratioToBaseline)).toFixed(evidence.ratioToBaseline < 0.1 ? 1 : 2) + '× weaker' : evidence.ratioToBaseline.toFixed(2) + '×'), h('span', null, evidence.currentComparison)) : null),
           h('figure', { className: 'mag-force-figure' },
-            h('svg', { viewBox: '0 0 320 220', width: '100%', role: 'img',
+            h('svg', { viewBox: '0 0 320 236', width: '100%', role: 'img',
               'aria-label': __alloFill(__alloT('stem.magnetism.a11y_two_magnets_units_apart_set_to_with_relative_force_arrow', 'Two magnets {distance} units apart, set to {direction}, with relative force {value1}. Arrow length and thickness show force magnitude. {value2}'), { distance: distance, direction: evidence.direction, value1: forceLabel(force), value2: evidence.resultCaptured ? __alloT('stem.magnetism.a11y_the_revealed_force_versus_distance_curve_falls_steeply', 'The revealed force-versus-distance curve falls steeply.') : __alloT('stem.magnetism.a11y_the_distance_response_curve_is_hidden_until_the_doubled_gap', 'The distance-response curve is hidden until the doubled-gap result is captured.') }) },
-              h('rect', { x: 0, y: 0, width: 320, height: 220, fill: INSTRUMENT, rx: 10 }),
-              h('text', { x: 160, y: 14, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, evidence.attract ? 'opposite facing poles · attraction' : 'like facing poles · repulsion'),
+              h('defs', null,
+                h('linearGradient', { id: 'mag-fb-n', x1: '0', y1: '0', x2: '0', y2: '1' },
+                  h('stop', { offset: '0%', stopColor: POLE_N_HI }),
+                  h('stop', { offset: '45%', stopColor: POLE_N_MID }),
+                  h('stop', { offset: '100%', stopColor: POLE_N_DARK })),
+                h('linearGradient', { id: 'mag-fb-s', x1: '0', y1: '0', x2: '0', y2: '1' },
+                  h('stop', { offset: '0%', stopColor: POLE_S_HI }),
+                  h('stop', { offset: '45%', stopColor: POLE_S_LO }),
+                  h('stop', { offset: '100%', stopColor: POLE_S_DEEP }))),
+              h('rect', { x: 0, y: 0, width: 320, height: 236, fill: INSTRUMENT, rx: 10 }),
+              h('text', { x: 160, y: 16, fill: SOFT, fontSize: 11, fontWeight: 700, textAnchor: 'middle' }, evidence.attract ? 'opposite facing poles · attraction' : 'like facing poles · repulsion'),
               leftArrow, rightArrow,
-              h('rect', { x: leftX, y: 36, width: 35, height: 30, rx: 4, fill: '#3b82f6' }),
-              h('rect', { x: leftX + 35, y: 36, width: 35, height: 30, rx: 4, fill: '#ef4444' }),
-              h('text', { x: leftX + 17.5, y: 56, fill: '#fff', fontSize: 11, fontWeight: 800, textAnchor: 'middle' }, 'S'),
-              h('text', { x: leftX + 52.5, y: 56, fill: '#fff', fontSize: 11, fontWeight: 800, textAnchor: 'middle' }, 'N'),
-              h('rect', { x: rightX, y: 36, width: 35, height: 30, rx: 4, fill: evidence.attract ? '#3b82f6' : '#ef4444' }),
-              h('rect', { x: rightX + 35, y: 36, width: 35, height: 30, rx: 4, fill: evidence.attract ? '#ef4444' : '#3b82f6' }),
-              h('text', { x: rightX + 17.5, y: 56, fill: '#fff', fontSize: 11, fontWeight: 800, textAnchor: 'middle' }, evidence.attract ? 'S' : 'N'),
-              h('text', { x: rightX + 52.5, y: 56, fill: '#fff', fontSize: 11, fontWeight: 800, textAnchor: 'middle' }, evidence.attract ? 'N' : 'S'),
-              h('line', { x1: leftX + magnetW, y1: 82, x2: rightX, y2: 82, stroke: '#fbbf24', strokeWidth: 1.5 }),
-              h('line', { x1: leftX + magnetW, y1: 78, x2: leftX + magnetW, y2: 86, stroke: '#fbbf24' }),
-              h('line', { x1: rightX, y1: 78, x2: rightX, y2: 86, stroke: '#fbbf24' }),
-              h('text', { x: (leftX + magnetW + rightX) / 2, y: 96, fill: '#fbbf24', fontSize: 11, textAnchor: 'middle' }, distance + ' distance units'),
-              h('line', { x1: 20, y1: 124, x2: 300, y2: 124, stroke: '#334155' }),
-              h('text', { x: 28, y: 140, fill: SOFT, fontSize: 11 }, 'relative force · log scale'),
-              h('line', { x1: 28, y1: 205, x2: 292, y2: 205, stroke: '#475569' }),
-              evidence.resultCaptured ? h('polyline', { className: 'mag-force-distance-curve', points: curve.join(' '), fill: 'none', stroke: '#38bdf8', strokeWidth: 2.5 }) : null,
+              h('rect', { x: leftX + 1.5, y: 46, width: 70, height: 30, rx: 4, fill: 'rgba(2,6,23,0.4)' }),
+              h('rect', { x: leftX, y: 44, width: 35, height: 30, rx: 3, fill: 'url(#mag-fb-s)' }),
+              h('rect', { x: leftX + 35, y: 44, width: 35, height: 30, rx: 3, fill: 'url(#mag-fb-n)' }),
+              h('line', { x1: leftX + 2, y1: 45.5, x2: leftX + 68, y2: 45.5, stroke: 'rgba(255,255,255,0.4)', strokeWidth: 1.2 }),
+              h('line', { x1: leftX + 35, y1: 44, x2: leftX + 35, y2: 74, stroke: 'rgba(248,250,252,0.45)', strokeWidth: 1 }),
+              h('line', { x1: leftX + 5, y1: 48, x2: leftX + 5, y2: 70, stroke: '#fff', strokeWidth: 1.3, strokeOpacity: 0.9 }),
+              h('line', { x1: leftX + 8.5, y1: 48, x2: leftX + 8.5, y2: 70, stroke: '#fff', strokeWidth: 1.3, strokeOpacity: 0.9 }),
+              h('line', { x1: leftX + 64.5, y1: 48, x2: leftX + 64.5, y2: 70, stroke: '#fff', strokeWidth: 1.3, strokeOpacity: 0.9 }),
+              h('rect', { x: leftX, y: 44, width: 70, height: 30, rx: 3, fill: 'none', stroke: 'rgba(226,232,240,0.3)', strokeWidth: 0.9 }),
+              h('text', { x: leftX + 20, y: 63.5, fill: '#fff', fontSize: 12, fontWeight: 900, textAnchor: 'middle' }, 'S'),
+              h('text', { x: leftX + 50, y: 63.5, fill: '#fff', fontSize: 12, fontWeight: 900, textAnchor: 'middle' }, 'N'),
+              h('rect', { x: rightX + 1.5, y: 46, width: 70, height: 30, rx: 4, fill: 'rgba(2,6,23,0.4)' }),
+              h('rect', { x: rightX, y: 44, width: 35, height: 30, rx: 3, fill: evidence.attract ? 'url(#mag-fb-s)' : 'url(#mag-fb-n)' }),
+              h('rect', { x: rightX + 35, y: 44, width: 35, height: 30, rx: 3, fill: evidence.attract ? 'url(#mag-fb-n)' : 'url(#mag-fb-s)' }),
+              h('line', { x1: rightX + 2, y1: 45.5, x2: rightX + 68, y2: 45.5, stroke: 'rgba(255,255,255,0.4)', strokeWidth: 1.2 }),
+              h('line', { x1: rightX + 35, y1: 44, x2: rightX + 35, y2: 74, stroke: 'rgba(248,250,252,0.45)', strokeWidth: 1 }),
+              evidence.attract
+                ? h('g', { stroke: '#fff', strokeWidth: 1.3, strokeOpacity: 0.9 },
+                  h('line', { x1: rightX + 5, y1: 48, x2: rightX + 5, y2: 70 }),
+                  h('line', { x1: rightX + 8.5, y1: 48, x2: rightX + 8.5, y2: 70 }),
+                  h('line', { x1: rightX + 64.5, y1: 48, x2: rightX + 64.5, y2: 70 }))
+                : h('g', { stroke: '#fff', strokeWidth: 1.3, strokeOpacity: 0.9 },
+                  h('line', { x1: rightX + 5.5, y1: 48, x2: rightX + 5.5, y2: 70 }),
+                  h('line', { x1: rightX + 61.5, y1: 48, x2: rightX + 61.5, y2: 70 }),
+                  h('line', { x1: rightX + 65, y1: 48, x2: rightX + 65, y2: 70 })),
+              h('rect', { x: rightX, y: 44, width: 70, height: 30, rx: 3, fill: 'none', stroke: 'rgba(226,232,240,0.3)', strokeWidth: 0.9 }),
+              h('text', { x: rightX + 20, y: 63.5, fill: '#fff', fontSize: 12, fontWeight: 900, textAnchor: 'middle' }, evidence.attract ? 'S' : 'N'),
+              h('text', { x: rightX + 50, y: 63.5, fill: '#fff', fontSize: 12, fontWeight: 900, textAnchor: 'middle' }, evidence.attract ? 'N' : 'S'),
+              h('line', { x1: leftX + magnetW, y1: 88, x2: rightX, y2: 88, stroke: '#fbbf24', strokeWidth: 1.5 }),
+              h('line', { x1: leftX + magnetW, y1: 84, x2: leftX + magnetW, y2: 92, stroke: '#fbbf24', strokeWidth: 1.5 }),
+              h('line', { x1: rightX, y1: 84, x2: rightX, y2: 92, stroke: '#fbbf24', strokeWidth: 1.5 }),
+              h('text', { x: (leftX + magnetW + rightX) / 2, y: 104, fill: '#fbbf24', fontSize: 11, fontWeight: 700, textAnchor: 'middle' }, distance + ' distance units'),
+              h('line', { x1: 20, y1: 122, x2: 300, y2: 122, stroke: BORDER, strokeOpacity: 0.75 }),
+              h('text', { x: 28, y: 138, fill: SOFT, fontSize: 11, fontWeight: 700 }, 'relative force · log scale'),
+              [156, 183, 210].map(function (gy) {
+                return h('line', { key: 'fgrid-' + gy, x1: 28, y1: gy, x2: 292, y2: gy, stroke: BORDER, strokeOpacity: gy === 210 ? 0.9 : 0.35, strokeDasharray: gy === 210 ? undefined : '3 4' });
+              }),
+              evidence.resultCaptured ? h('polyline', { className: 'mag-force-distance-curve', points: curve.join(' '), fill: 'none', stroke: '#38bdf8', strokeWidth: 2.5, strokeLinecap: 'round' }) : null,
               evidence.baseline ? h('circle', { cx: baselineGraphX, cy: baselineGraphY, r: 4.5, fill: INSTRUMENT, stroke: '#a78bfa', strokeWidth: 2 }) : null,
               evidence.resultCaptured ? h('circle', { cx: targetGraphX, cy: targetGraphY, r: 4.5, fill: INSTRUMENT, stroke: '#34d399', strokeWidth: 2 }) : null,
-              h('line', { x1: pointX, y1: 145, x2: pointX, y2: 207, stroke: 'rgba(251,191,36,.45)', strokeDasharray: '3 3' }),
+              h('line', { x1: pointX, y1: 148, x2: pointX, y2: 212, stroke: 'rgba(251,191,36,.45)', strokeDasharray: '3 3' }),
               h('circle', { className: 'mag-force-point-ring', cx: pointX, cy: pointY, r: 9, fill: 'none', stroke: '#fbbf24', strokeWidth: 2 }),
               h('circle', { cx: pointX, cy: pointY, r: 5, fill: '#fbbf24', stroke: '#0b1220', strokeWidth: 2 }),
-              h('text', { x: 28, y: 216, fill: SOFT, fontSize: 11 }, '40'),
-              h('text', { x: 292, y: 216, fill: SOFT, fontSize: 11, textAnchor: 'end' }, '140 distance')),
+              h('text', { x: 28, y: 225, fill: SOFT, fontSize: 10.5 }, '40'),
+              h('text', { x: 160, y: 225, fill: SOFT, fontSize: 10.5, textAnchor: 'middle' }, '90'),
+              h('text', { x: 292, y: 225, fill: SOFT, fontSize: 10.5, textAnchor: 'end' }, '140 distance')),
             h('figcaption', null, h('b', null, 'Live force signature'), evidence.resultCaptured ? 'The revealed distance curve uses a logarithmic vertical axis so both strong and faint interactions remain visible.' : 'The distance-response curve stays hidden until you commit an estimate and run the doubled-gap test.'),
             h('div', { role: 'group', className: 'mag-force-legend', 'aria-label': __alloT('stem.magnetism.a11y_force_graph_legend', 'Force graph legend') },
               evidence.resultCaptured ? h('span', null, h('i', { className: 'mag-force-key is-curve', 'aria-hidden': 'true' }), 'revealed distance curve') : null,
@@ -7969,7 +8178,7 @@
 
       function electro3DSaturationGraph() {
         var state = currentElectro3DState(), selected = state.material;
-        var airPoints = [], corePoints = [], W = 500, H = 170, left = 46, right = 12, top = 18, bottom = 30;
+        var airPoints = [], corePoints = [], W = 500, H = 192, left = 58, right = 18, top = 36, bottom = 36;
         var values = [];
         for (var amp = 0; amp <= 6.0001; amp += 0.15) {
           var air = finiteSolenoidCenterField(state.turns, amp, state.lengthM, state.radiusM, 'air');
@@ -7979,25 +8188,48 @@
         var maxB = Math.max(0.001, values.reduce(function (m, v) { return Math.max(m, v.air, v.core); }, 0));
         function gx(amp) { return left + amp / 6 * (W - left - right); }
         function gy(value) { return H - bottom - value / maxB * (H - top - bottom); }
+        function fmtB(val) {
+          var mt = val * 1000;
+          return mt >= 100 ? mt.toFixed(0) : mt >= 10 ? mt.toFixed(1) : mt.toFixed(2);
+        }
         values.forEach(function (v) { airPoints.push(gx(v.amp).toFixed(1) + ',' + gy(v.air).toFixed(1)); corePoints.push(gx(v.amp).toFixed(1) + ',' + gy(v.core).toFixed(1)); });
         var currentB = finiteSolenoidCenterField(state.turns, state.current, state.lengthM, state.radiusM, selected);
+        var airAtCurrent = finiteSolenoidCenterField(state.turns, state.current, state.lengthM, state.radiusM, 'air');
+        var curX = gx(state.current), curY = gy(currentB);
+        var flipLabel = curX > W - 115;
+        var badgeText = (currentB * 1000).toFixed(1) + ' mT';
+        var badgeW = Math.max(54, badgeText.length * 6.8 + 14);
+        var badgeX = flipLabel ? curX - 10 - badgeW : curX + 10;
+        var badgeY = Math.max(top + 4, Math.min(H - bottom - 22, curY - 24));
         return h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', style: { display: 'block', margin: '0 auto 8px' },
           'aria-label': __alloFill(__alloT('stem.magnetism.a11y_center_field_versus_current_graph_for_air_and_a', 'Center field versus current graph for air and {value1}. At {value2} amps the selected field is {value3} millitesla.'), { value1: CORE_MATERIALS[selected].name, value2: state.current, value3: (currentB * 1000).toFixed(1) })},
           h('rect', { x: 0, y: 0, width: W, height: H, rx: 10, fill: INSTRUMENT }),
-          h('line', { x1: left, y1: H - bottom, x2: W - right, y2: H - bottom, stroke: BORDER, strokeWidth: 1 }),
-          h('line', { x1: left, y1: top, x2: left, y2: H - bottom, stroke: BORDER, strokeWidth: 1 }),
-          h('polyline', { points: airPoints.join(' '), fill: 'none', stroke: '#38bdf8', strokeWidth: 2 }),
-          h('polyline', { points: corePoints.join(' '), fill: 'none', stroke: '#f59e0b', strokeWidth: 2.5 }),
-          h('line', { x1: gx(state.current), y1: top, x2: gx(state.current), y2: H - bottom, stroke: 'rgba(52,211,153,.58)', strokeDasharray: '4 3' }),
-          h('circle', { cx: gx(state.current), cy: gy(finiteSolenoidCenterField(state.turns, state.current, state.lengthM, state.radiusM, 'air')), r: 3.5, fill: INSTRUMENT, stroke: '#38bdf8', strokeWidth: 2 }),
-          h('circle', { cx: gx(state.current), cy: gy(currentB), r: 5, fill: INSTRUMENT, stroke: '#f59e0b', strokeWidth: 2.5 }),
-          h('line', { x1: left + 6, y1: top + 10, x2: left + 27, y2: top + 10, stroke: '#38bdf8', strokeWidth: 2 }),
-          h('text', { x: left + 33, y: top + 14, fill: TEXT, fontSize: 11 }, 'air · linear'),
-          h('line', { x1: W - right - 225, y1: top + 10, x2: W - right - 202, y2: top + 10, stroke: '#f59e0b', strokeWidth: 2.5 }),
-          h('text', { x: W - right, y: top + 14, fill: TEXT, fontSize: 11, textAnchor: 'end' }, CORE_MATERIALS[selected].name + (selected === 'air' ? '' : ' · bends toward saturation')),
-          h('text', { x: W - right, y: H - 8, fill: SOFT, fontSize: 11, textAnchor: 'end' }, 'current (A) →'),
-          h('text', { x: 10, y: 14, fill: SOFT, fontSize: 11 }, 'B'),
-          h('text', { x: gx(state.current) + 7, y: Math.max(top + 30, gy(currentB) - 8), fill: TEXT, fontSize: 11 }, (currentB * 1000).toFixed(1) + ' mT'));
+          h('text', { x: 10, y: 20, fill: SOFT, fontSize: 10.5, fontWeight: 700 }, 'B (mT)'),
+          h('line', { x1: left + 4, y1: 16, x2: left + 26, y2: 16, stroke: '#38bdf8', strokeWidth: 2.2 }),
+          h('text', { x: left + 32, y: 20, fill: TEXT, fontSize: 11 }, 'air · linear'),
+          h('line', { x1: left + 124, y1: 16, x2: left + 146, y2: 16, stroke: '#f59e0b', strokeWidth: 2.6 }),
+          h('text', { x: left + 152, y: 20, fill: TEXT, fontSize: 11 }, CORE_MATERIALS[selected].name + (selected === 'air' ? '' : ' · bends toward saturation')),
+          [0, 0.5, 1].map(function (frac) {
+            var val = maxB * frac, y = gy(val);
+            return h('g', { key: 'ygrid-' + frac },
+              h('line', { x1: left, y1: y, x2: W - right, y2: y, stroke: BORDER, strokeOpacity: frac === 0 ? 0.95 : 0.38, strokeDasharray: frac === 0 ? undefined : '3 4' }),
+              h('text', { x: left - 7, y: y + 3.5, fill: SOFT, fontSize: 10, textAnchor: 'end' }, fmtB(val)));
+          }),
+          [0, 2, 4, 6].map(function (ampTick) {
+            var tx = gx(ampTick);
+            return h('g', { key: 'xgrid-' + ampTick },
+              ampTick > 0 ? h('line', { x1: tx, y1: top, x2: tx, y2: H - bottom, stroke: BORDER, strokeOpacity: 0.25, strokeDasharray: '3 4' }) : null,
+              h('text', { x: tx, y: H - bottom + 14, fill: SOFT, fontSize: 10, textAnchor: 'middle' }, ampTick + ' A'));
+          }),
+          h('line', { x1: left, y1: top, x2: left, y2: H - bottom, stroke: BORDER, strokeWidth: 1.2 }),
+          h('polyline', { points: airPoints.join(' '), fill: 'none', stroke: '#38bdf8', strokeWidth: 2, strokeLinecap: 'round' }),
+          h('polyline', { points: corePoints.join(' '), fill: 'none', stroke: '#f59e0b', strokeWidth: 2.6, strokeLinecap: 'round' }),
+          h('line', { x1: curX, y1: top, x2: curX, y2: H - bottom, stroke: 'rgba(52,211,153,.58)', strokeDasharray: '4 3' }),
+          h('circle', { cx: curX, cy: gy(airAtCurrent), r: 3.5, fill: INSTRUMENT, stroke: '#38bdf8', strokeWidth: 2 }),
+          h('circle', { cx: curX, cy: curY, r: 5.2, fill: INSTRUMENT, stroke: '#f59e0b', strokeWidth: 2.5 }),
+          h('rect', { x: badgeX, y: badgeY, width: badgeW, height: 18, rx: 5, fill: INSTRUMENT, stroke: '#f59e0b', strokeWidth: 1.2 }),
+          h('text', { x: badgeX + badgeW / 2, y: badgeY + 12.5, fill: TEXT, fontSize: 10.5, fontWeight: 800, textAnchor: 'middle' }, badgeText),
+          h('text', { x: left + (W - left - right) / 2, y: H - 6, fill: SOFT, fontSize: 10.5, textAnchor: 'middle' }, 'current (A) →'));
       }
 
       function initElectro3DCanvas(cv) {
@@ -8521,8 +8753,8 @@
         var rel = B / solenoidField(20, 2, 0.1, 1); // strength vs the default air coil
         var bars = Math.max(1, Math.min(40, Math.round(rel * 4)));
         return h('div', null,
-          h('div', { role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_electromagnet_view', 'Electromagnet view'), style: { display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 } },
-            h('span', { style: { color: SOFT, fontSize: 11.5, fontWeight: 700 } }, 'Explore the coil in'),
+          h('div', { role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_electromagnet_view', 'Electromagnet view'), style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12, padding: '6px 10px', borderRadius: 11, background: PANEL, border: '1px solid ' + BORDER } },
+            h('span', { style: { color: SOFT, fontSize: 12, fontWeight: 750, marginRight: 2 } }, 'Explore the coil in'),
             h('button', { type: 'button', 'aria-pressed': d.electroView !== '3d' ? 'true' : 'false', onClick: function () { upd({ electroView: '2d' }); announceToSR(__alloT('stem.magnetism.sr_two_dimensional_electromagnet_investigation_selec', 'Two-dimensional electromagnet investigation selected.')); }, style: btn(d.electroView !== '3d') }, '2D fair test'),
             h('button', { type: 'button', 'aria-pressed': d.electroView === '3d' ? 'true' : 'false', onClick: function () { if (d.electroView === '3d') return; upd({ electroView: '3d', electro3dStatus: 'loading', electro3dUsed: true, coilTouched: true, electro3dMaterial: d.core ? (d.electro3dMaterial === 'air' ? 'soft' : d.electro3dMaterial) : 'air' }); announceToSR(__alloT('stem.magnetism.sr_three_dimensional_electromagnet_engineering_lab_s', 'Three-dimensional electromagnet engineering lab selected.')); }, style: btn(d.electroView === '3d') }, '3D engineering lab')),
           d.electroView === '3d' ? electro3DCard() : card('Build an electromagnet', h('div', null,
@@ -8545,9 +8777,11 @@
                 upd({ windingDir: -d.windingDir, coilTouched: true, directionSeen: true });
                 announceToSR(__alloT('stem.magnetism.sr_coil_winding_reversed_electromagnet_poles_swapped', 'Coil winding reversed. Electromagnet poles swapped.'));
               }, style: btn(d.windingDir < 0) }, '↻ Reverse winding')),
-            h('label', { style: { display: 'flex', alignItems: 'center', gap: 8, color: TEXT, fontSize: 14, minHeight: 44, margin: '6px 0 10px', cursor: 'pointer' } },
-              h('input', { type: 'checkbox', 'aria-labelledby': 'mag-core-label', checked: !!d.core, onChange: function () { upd({ core: !d.core, coilTouched: true }); } }),
-              h('span', { id: 'mag-core-label' }, 'Slide in a soft-iron core')))),
+            h('label', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, color: TEXT, fontSize: 13.5, fontWeight: 700, minHeight: 44, margin: '8px 0 10px', padding: '8px 12px', borderRadius: 10, background: d.core ? 'rgba(56,189,248,0.12)' : PANEL, border: '1px solid ' + (d.core ? '#38bdf8' : BORDER), cursor: 'pointer', transition: 'border-color .15s ease, background .15s ease' } },
+              h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 9 } },
+                h('input', { type: 'checkbox', 'aria-labelledby': 'mag-core-label', checked: !!d.core, onChange: function () { upd({ core: !d.core, coilTouched: true }); }, style: { width: 18, height: 18, margin: 0, accentColor: '#38bdf8', cursor: 'pointer' } }),
+                h('span', { id: 'mag-core-label' }, 'Slide in a soft-iron core')),
+              h('span', { 'aria-hidden': 'true', style: { padding: '2px 8px', borderRadius: 999, fontSize: 10.5, fontWeight: 800, background: d.core ? 'rgba(56,189,248,0.22)' : INSTRUMENT, border: '1px solid ' + (d.core ? '#38bdf8' : BORDER), color: d.core ? TEXT : SOFT, whiteSpace: 'nowrap' } }, d.core ? 'Active · 600×' : '~600× boost'))),),
             h('div', { className: 'mag-observe' },
               h('span', { 'aria-hidden': 'true' }, '🧪'),
               h('span', null, h('b', null, 'Run a fair test: '), 'lock setup A, change exactly one control, then use the live B comparison to decide what caused the result. Try doubling turns; start a new A and double current next.')),
@@ -8587,6 +8821,16 @@
               h('stop', { offset: '0%', stopColor: '#fbbf24', stopOpacity: (0.14 + currentRatio * 0.22).toFixed(2) }),
               h('stop', { offset: '60%', stopColor: '#f59e0b', stopOpacity: (0.05 + currentRatio * 0.10).toFixed(2) }),
               h('stop', { offset: '100%', stopColor: '#f59e0b', stopOpacity: 0 })
+            ),
+            h('linearGradient', { id: 'mag-el-n', x1: '0', y1: '0', x2: '0', y2: '1' },
+              h('stop', { offset: '0%', stopColor: POLE_N_HI }),
+              h('stop', { offset: '45%', stopColor: POLE_N_LO }),
+              h('stop', { offset: '100%', stopColor: POLE_N_DEEP })
+            ),
+            h('linearGradient', { id: 'mag-el-s', x1: '0', y1: '0', x2: '0', y2: '1' },
+              h('stop', { offset: '0%', stopColor: POLE_S_HI }),
+              h('stop', { offset: '45%', stopColor: POLE_S_DARK }),
+              h('stop', { offset: '100%', stopColor: POLE_S_DEEP })
             )
           ),
           h('rect', { key: 'bg', width: 560, height: 280, fill: INSTRUMENT })
@@ -8630,17 +8874,19 @@
           [['left', 96, poleDir > 0 ? 'S' : 'N'], ['right', 464, poleDir > 0 ? 'N' : 'S']].forEach(function (pole) {
             var north = pole[2] === 'N', x = pole[1];
             kids.push(h('g', { key: pole[0], 'data-electro-pole': pole[0] },
-              h('rect', { x: x - 20, y: 101, width: 40, height: 38, rx: 8, fill: north ? '#dc2626' : '#1d4ed8' }),
+              h('rect', { x: x - 18.5, y: 103, width: 40, height: 38, rx: 8, fill: 'rgba(2,6,23,0.38)' }),
+              h('rect', { x: x - 20, y: 101, width: 40, height: 38, rx: 8, fill: north ? 'url(#mag-el-n)' : 'url(#mag-el-s)', stroke: 'rgba(226,232,240,0.28)', strokeWidth: 0.9 }),
               h('line', { x1: x - 13, x2: x + 13, y1: 107, y2: 107, stroke: '#fff', strokeWidth: 2 }),
               north ? null : h('line', { x1: x - 13, x2: x + 13, y1: 112, y2: 112, stroke: '#fff', strokeWidth: 2 }),
               h('text', { x: x, y: 131, textAnchor: 'middle', fill: '#fff', fontSize: 20, fontWeight: 800 }, pole[2])));
           });
         }
         kids.push(h('text', { key: 'coreLabel', x: 280, y: 28, textAnchor: 'middle', fill: TEXT, fontSize: 15, fontWeight: 700 }, d.core ? 'SOFT-IRON CORE' : 'AIR CORE'));
-        kids.push(h('text', { key: 'turnLabel', x: 280, y: 202, textAnchor: 'middle', fill: TEXT, fontSize: 14 }, loopText));
-        kids.push(h('path', { key: 'battery', d: 'M258 218V254 M274 226V246', fill: 'none', stroke: TEXT, strokeWidth: 4 }));
-        kids.push(h('text', { key: 'battery-plus', x: 242, y: 222, textAnchor: 'middle', fill: TEXT, fontSize: 15 }, '+'));
-        kids.push(h('text', { key: 'battery-label', x: 280, y: 271, textAnchor: 'middle', fill: SOFT, fontSize: 14 }, active ? 'DC source · circuit on' : 'circuit off · no magnetic field'));
+        kids.push(h('text', { key: 'turnLabel', x: 280, y: 202, textAnchor: 'middle', fill: TEXT, fontSize: 13.5 }, loopText));
+        kids.push(h('path', { key: 'battery', d: 'M258 218V254 M274 226V246', fill: 'none', stroke: TEXT, strokeWidth: 4, strokeLinecap: 'round' }));
+        kids.push(h('text', { key: 'battery-plus', x: 241, y: 225, textAnchor: 'middle', fill: TEXT, fontSize: 15, fontWeight: 800 }, '+'));
+        kids.push(h('text', { key: 'battery-minus', x: 291, y: 225, textAnchor: 'middle', fill: SOFT, fontSize: 15, fontWeight: 800 }, '−'));
+        kids.push(h('text', { key: 'battery-label', x: 280, y: 271, textAnchor: 'middle', fill: SOFT, fontSize: 13.5 }, active ? 'DC source · circuit on' : 'circuit off · no magnetic field'));
         return h('div', { className: 'mag-instrument', 'data-electro-instrument': 'true' },
           h('div', { className: 'mag-instrument-head' }, h('span', null, 'Solenoid · 10 cm coil'), h('b', null, active ? 'Field points ' + (poleDir > 0 ? '→ right' : '← left') : 'No current · field off')),
           h('svg', { viewBox: '0 0 560 280', width: '100%', role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_a_wire_coil_with_turns_and_amps_the_loops_and_field_paths', 'A wire coil with {turns} turns and {current} amps, {core}; {field}. {loopText}. The loops and field paths are schematic.'), { turns: d.turns, current: d.current, core: d.core ? __alloT('stem.magnetism.a11y_with_an_iron_core', 'with an iron core') : __alloT('stem.magnetism.a11y_with_an_air_core', 'with an air core'), field: active ? (poleDir > 0 ? __alloT('stem.magnetism.a11y_field_points_right', 'field points right') : __alloT('stem.magnetism.a11y_field_points_left', 'field points left')) : __alloT('stem.magnetism.a11y_no_magnetic_field', 'no magnetic field'), loopText: loopText }) }, kids),
@@ -8675,6 +8921,12 @@
           if (message) announceToSR(message);
         }
         var aria = 'Right-hand-rule force lab. Current ' + state.current.toFixed(1) + ', field ' + state.field.toFixed(1) + ', wire length ' + state.length.toFixed(1) + ', angle ' + state.angle.toFixed(0) + ' degrees from the field. Force magnitude ' + state.magnitude.toFixed(2) + ' relative units; ' + (state.deadSpot ? 'no force direction' : forceLabel) + '. Parallel current fraction ' + state.parallelFraction.toFixed(2) + ', perpendicular fraction ' + state.perpendicularFraction.toFixed(2) + '.';
+        var thetaBadgeX = 186;
+        var thetaBadgeY = 158;
+        var iPillW = state.current > 1e-9 ? 20 : 36;
+        var iPillX = state.angle < 22 ? 148 : Math.max(142, Math.min(220, wireEndX - iPillW / 2));
+        var iPillY = state.angle < 22 ? 54 : Math.max(30, wireEndY - 24);
+        var curveFill = '300,192 ' + curve.join(' ') + ' 498,192';
         return h('section', { 'aria-label': __alloT('stem.magnetism.a11y_right_hand_rule_wire_force_lab', 'Right-hand-rule wire-force lab'), style: { margin: '12px 0 8px' } },
           h('div', { style: { color: TEXT, fontSize: 12.5, fontWeight: 800, marginBottom: 4 } }, 'Right-hand-rule force lab'),
           h('p', { style: { color: SOFT, fontSize: 12, margin: '0 0 8px', lineHeight: 1.45 } }, 'Rotate a current-carrying wire through a uniform field. The vector view shows ', h('b', null, 'F = I L × B'), '; the curve makes the ', h('b', null, 'sin θ'), ' dependence visible.'),
@@ -8685,31 +8937,38 @@
                 h('rect', { x: 0, y: 24, width: 260, height: 184, fill: INSTRUMENT }),
                 h('line', { x1: cx, y1: cy, x2: 212, y2: cy, stroke: SOFT, strokeWidth: 1.5 }),
                 h('polygon', { points: '220,' + cy + ' 210,' + (cy - 4) + ' 210,' + (cy + 4), fill: SOFT }),
-                h('text', { x: 218, y: cy - 7, fill: TEXT, fontSize: 12 }, 'x'),
+                h('text', { x: 222, y: cy - 7, fill: TEXT, fontSize: 12, fontWeight: 700 }, 'x'),
                 h('line', { x1: cx, y1: cy, x2: cx, y2: 47, stroke: SOFT, strokeWidth: 1.5 }),
                 h('polygon', { points: cx + ',39 ' + (cx - 4) + ',49 ' + (cx + 4) + ',49', fill: SOFT }),
-                h('text', { x: cx + 7, y: 48, fill: TEXT, fontSize: 12 }, 'y'),
+                h('text', { x: cx + 7, y: 48, fill: TEXT, fontSize: 12, fontWeight: 700 }, 'y'),
                 state.field > 1e-9 ? [64, 98, 164, 198].map(function (x, index) {
                   var y1 = state.fieldSign > 0 ? 180 : 68, y2 = state.fieldSign > 0 ? 68 : 180;
                   return h('g', { key: 'field-arrow-' + index },
-                    h('line', { 'data-wire-field-arrow': 'true', x1: x, y1: y1, x2: x, y2: y2, stroke: '#0284c7', strokeWidth: 2, opacity: 0.85 }),
+                    h('line', { 'data-wire-field-arrow': 'true', x1: x, y1: y1, x2: x, y2: y2, stroke: '#0284c7', strokeWidth: 2, opacity: 0.78 }),
                     h('polygon', { points: x + ',' + y2 + ' ' + (x - 5) + ',' + (y2 + (state.fieldSign > 0 ? 9 : -9)) + ' ' + (x + 5) + ',' + (y2 + (state.fieldSign > 0 ? 9 : -9)), fill: '#0284c7' }));
                 }) : null,
-                h('text', { x: 70, y: 57, fill: TEXT, fontSize: 12 }, state.field > 1e-9 ? 'B' : 'B = 0'),
-                h('line', { 'data-wire-axis': 'true', x1: cx, y1: cy, x2: wireEndX, y2: wireEndY, stroke: '#d97706', strokeWidth: 7, strokeLinecap: 'round' }),
+                h('rect', { x: 56, y: 42, width: state.field > 1e-9 ? 22 : 42, height: 17, rx: 4, fill: INSTRUMENT, stroke: '#0284c7', strokeWidth: 0.9, 'aria-hidden': 'true' }),
+                h('text', { x: state.field > 1e-9 ? 67 : 77, y: 54.5, fill: TEXT, fontSize: 11.5, fontWeight: 800, textAnchor: 'middle' }, state.field > 1e-9 ? 'B' : 'B = 0'),
+                h('line', { 'data-wire-axis': 'true', x1: cx, y1: cy, x2: wireEndX, y2: wireEndY, stroke: '#d97706', strokeWidth: 7.5, strokeLinecap: 'round' }),
+                h('line', { x1: cx, y1: cy, x2: wireEndX, y2: wireEndY, stroke: '#fde68a', strokeWidth: 1.5, strokeOpacity: 0.55, strokeLinecap: 'round', 'aria-hidden': 'true' }),
                 state.current > 1e-9 ? h('g', null,
                   h('line', { 'data-wire-current-arrow': 'true', x1: arrowStartX, y1: arrowStartY, x2: arrowEndX, y2: arrowEndY, stroke: TEXT, strokeWidth: 2.5 }),
                   h('polygon', { points: arrowEndX + ',' + arrowEndY + ' ' + (arrowEndX - currentDX * 10 - currentDY * 4) + ',' + (arrowEndY - currentDY * 10 + currentDX * 4) + ' ' + (arrowEndX - currentDX * 10 + currentDY * 4) + ',' + (arrowEndY - currentDY * 10 - currentDX * 4), fill: TEXT })) : null,
-                h('text', { x: wireEndX + 7, y: wireEndY - 5, fill: TEXT, fontSize: 12 }, state.current > 1e-9 ? 'I' : 'I = 0'),
-                h('path', { 'data-wire-angle-arc': 'true', d: 'M' + cx + ' ' + (cy - 26) + ' A26 26 0 0 1 ' + (cx + Math.sin(theta) * 26) + ' ' + (cy - Math.cos(theta) * 26), fill: 'none', stroke: '#d97706', strokeWidth: 1.5 }),
-                h('text', { x: cx + 30, y: cy - 18, fill: TEXT, fontSize: 12 }, 'θ = ' + state.angle.toFixed(0) + '°'),
-                h('circle', { cx: cx, cy: cy, r: 15, fill: INSTRUMENT, stroke: state.deadSpot ? BORDER : '#e11d48', strokeWidth: 2 }),
+                h('rect', { x: iPillX, y: iPillY, width: iPillW, height: 16, rx: 4, fill: INSTRUMENT, stroke: '#d97706', strokeWidth: 0.9, 'aria-hidden': 'true' }),
+                h('text', { x: iPillX + iPillW / 2, y: iPillY + 12, fill: TEXT, fontSize: 11.5, fontWeight: 800, textAnchor: 'middle' }, state.current > 1e-9 ? 'I' : 'I = 0'),
+                h('path', { 'data-wire-angle-arc': 'true', d: 'M' + cx + ' ' + (cy - 26) + ' A26 26 0 0 1 ' + (cx + Math.sin(theta) * 26) + ' ' + (cy - Math.cos(theta) * 26), fill: 'none', stroke: '#d97706', strokeWidth: 1.8 }),
+                h('rect', { x: thetaBadgeX - 24, y: thetaBadgeY - 12, width: 52, height: 18, rx: 5, fill: INSTRUMENT, stroke: '#d97706', strokeWidth: 1.1, 'aria-hidden': 'true' }),
+                h('text', { x: thetaBadgeX + 2, y: thetaBadgeY + 1, fill: TEXT, fontSize: 11.5, fontWeight: 800, textAnchor: 'middle' }, 'θ = ' + state.angle.toFixed(0) + '°'),
+                h('circle', { cx: cx, cy: cy, r: 15, fill: INSTRUMENT, stroke: state.deadSpot ? BORDER : '#e11d48', strokeWidth: 2.2 }),
                 state.deadSpot ? h('text', { 'data-wire-zero': 'true', x: cx, y: cy + 4, textAnchor: 'middle', fill: TEXT, fontSize: 12, fontWeight: 800 }, '0') : forceSign > 0 ? h('circle', { 'data-wire-force-glyph': '+z', cx: cx, cy: cy, r: 4.5, fill: '#e11d48' }) : h('path', { 'data-wire-force-glyph': '−z', d: 'M' + (cx - 6) + ' ' + (cy - 6) + ' L' + (cx + 6) + ' ' + (cy + 6) + ' M' + (cx + 6) + ' ' + (cy - 6) + ' L' + (cx - 6) + ' ' + (cy + 6), stroke: '#e11d48', strokeWidth: 2.5 })),
               h('div', { className: 'mag-wire-caption' }, h('b', { 'data-wire-force-direction': 'true' }, state.deadSpot ? 'No magnetic force' : 'F: ' + forceLabel), h('span', null, '⊙ +z out · ⊗ −z into the screen'), h('span', null, 'θ is wire tilt from the field axis; arrow reversals set direction.'))),
             h('figure', { className: 'mag-wire-figure' },
               h('figcaption', { className: 'mag-wire-heading' }, h('b', null, 'FORCE CURVE · |F| ∝ sin θ'), h('span', null, 'Marker follows the selected wire tilt')),
               h('svg', { 'data-wire-curve-plane': 'true', viewBox: '280 32 240 168', role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_force_magnitude_across_wire_tilt_selected_angle_degrees_and', 'Force magnitude across wire tilt. Selected angle {value1} degrees and force {value2} relative units.'), { value1: state.angle.toFixed(0), value2: state.magnitude.toFixed(2) }) },
                 h('rect', { x: 280, y: 32, width: 240, height: 168, fill: INSTRUMENT }),
+                [80, 136].map(function (gy) { return h('line', { key: 'wc-grid-' + gy, x1: 300, y1: gy, x2: 500, y2: gy, stroke: BORDER, strokeOpacity: 0.4, strokeDasharray: '3 4' }); }),
+                h('line', { x1: 399, y1: 44, x2: 399, y2: 192, stroke: BORDER, strokeOpacity: 0.3, strokeDasharray: '3 4' }),
+                h('polygon', { points: curveFill, fill: 'rgba(2,132,199,0.12)', 'aria-hidden': 'true' }),
                 h('line', { x1: 300, y1: 192, x2: 500, y2: 192, stroke: SOFT }),
                 h('line', { x1: 300, y1: 44, x2: 300, y2: 192, stroke: SOFT }),
                 h('polyline', { 'data-wire-force-curve': 'true', points: curve.join(' '), fill: 'none', stroke: '#0284c7', strokeWidth: 2.5 }),
@@ -8942,68 +9201,84 @@
 
       function motorGeneratorBenchSVG(model) {
         var clockwise = d.motorCurrentDir * d.motorFieldDir > 0;
-        var usefulWidth = model.inputPower > 0 ? 440 * model.efficiency : 0;
-        var lossWidth = model.inputPower > 0 ? 440 - usefulWidth : 0;
-        var lampGlow = Math.min(0.9, 0.12 + model.outputPower / 18);
+        var barW = 508;
+        var usefulWidth = model.inputPower > 0 ? barW * model.efficiency : 0;
+        var lossWidth = model.inputPower > 0 ? barW - usefulWidth : 0;
+        var lampGlow = Math.min(0.92, 0.14 + model.outputPower / 18);
         var shaftOpacity = model.rpm > 1 ? 1 : 0.28;
         var aria = 'Motor generator energy bench. A 12 volt battery supplies ' + model.inputPower.toFixed(1) +
           ' watts. The shared shaft turns at ' + Math.round(model.rpm) + ' RPM. The generator produces ' +
           model.generatedVoltage.toFixed(1) + ' volts and ' + model.outputPower.toFixed(1) +
           ' watts at a ' + Math.round(model.efficiency * 100) + ' percent overall efficiency.';
-        return h('svg', { viewBox: '0 0 520 230', width: '100%', style: { maxWidth: 760, display: 'block', margin: '0 auto 10px' }, role: 'img', 'aria-label': aria },
-          h('rect', { x: 0, y: 0, width: 520, height: 230, rx: 12, fill: INSTRUMENT }),
-          h('text', { x: 260, y: 21, fill: TEXT, fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, 'electrical → magnetic force → shaft rotation → electrical'),
+        return h('svg', { viewBox: '0 0 580 242', width: '100%', style: { maxWidth: 760, display: 'block', margin: '0 auto 10px' }, role: 'img', 'aria-label': aria },
+          h('defs', null,
+            h('pattern', { id: 'mag-bench-loss-hatch', width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+              h('line', { x1: 0, y1: 0, x2: 0, y2: 7, stroke: 'rgba(255,255,255,0.2)', strokeWidth: 2 })),
+            h('radialGradient', { id: 'mag-bench-lamp-glow', cx: '50%', cy: '50%', r: '50%' },
+              h('stop', { offset: '0%', stopColor: '#fde047', stopOpacity: (lampGlow * 0.45).toFixed(2) }),
+              h('stop', { offset: '100%', stopColor: '#fde047', stopOpacity: 0 })),
+            h('linearGradient', { id: 'mag-bench-shaft', x1: '0', y1: '0', x2: '0', y2: '1' },
+              h('stop', { offset: '0%', stopColor: '#6ee7b7' }),
+              h('stop', { offset: '50%', stopColor: '#10b981' }),
+              h('stop', { offset: '100%', stopColor: '#047857' }))),
+          h('rect', { x: 0, y: 0, width: 580, height: 242, rx: 12, fill: INSTRUMENT }),
+          h('text', { x: 290, y: 22, fill: TEXT, fontSize: 12.5, fontWeight: 800, textAnchor: 'middle' }, 'electrical → magnetic force → shaft rotation → electrical'),
 
           h('g', null,
-            h('rect', { x: 20, y: 73, width: 38, height: 56, rx: 5, fill: 'rgba(251,191,36,.14)', stroke: '#fbbf24', strokeWidth: 2 }),
-            h('line', { x1: 32, y1: 68, x2: 46, y2: 68, stroke: '#fbbf24', strokeWidth: 3 }),
-            h('line', { x1: 36, y1: 63, x2: 42, y2: 63, stroke: '#fbbf24', strokeWidth: 3 }),
-            h('text', { x: 39, y: 102, fill: TEXT, fontSize: 12, fontWeight: 900, textAnchor: 'middle' }, '12 V'),
-            h('text', { x: 39, y: 146, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'battery')),
-          h('line', { x1: 58, y1: 101, x2: 92, y2: 101, stroke: '#fbbf24', strokeWidth: 4, strokeLinecap: 'round' }),
-          h('polygon', { points: '98,101 87,95 87,107', fill: '#fbbf24' }),
-          h('text', { x: 77, y: 90, fill: SOFT, fontSize: 10, textAnchor: 'middle' }, model.inputPower.toFixed(1) + ' W in'),
+            h('rect', { x: 18, y: 76, width: 42, height: 58, rx: 6, fill: 'rgba(251,191,36,.15)', stroke: '#fbbf24', strokeWidth: 2 }),
+            h('line', { x1: 31, y1: 71, x2: 47, y2: 71, stroke: '#fbbf24', strokeWidth: 3, strokeLinecap: 'round' }),
+            h('line', { x1: 36, y1: 66, x2: 42, y2: 66, stroke: '#fbbf24', strokeWidth: 3, strokeLinecap: 'round' }),
+            h('text', { x: 39, y: 109, fill: TEXT, fontSize: 12.5, fontWeight: 900, textAnchor: 'middle' }, '12 V'),
+            h('text', { x: 39, y: 152, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'battery')),
+          h('line', { x1: 64, y1: 105, x2: 110, y2: 105, stroke: '#fbbf24', strokeWidth: 4, strokeLinecap: 'round' }),
+          h('polygon', { points: '117,105 106,99 106,111', fill: '#fbbf24' }),
+          h('rect', { x: 63, y: 74, width: 54, height: 17, rx: 4, fill: INSTRUMENT, stroke: BORDER, strokeWidth: 1, 'aria-hidden': 'true' }),
+          h('text', { x: 90, y: 86, fill: TEXT, fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, model.inputPower.toFixed(1) + ' W in'),
 
           h('g', null,
-            h('circle', { cx: 135, cy: 101, r: 38, fill: 'rgba(56,189,248,.10)', stroke: '#38bdf8', strokeWidth: 3 }),
-            h('circle', { cx: 135, cy: 101, r: 8, fill: '#0f172a', stroke: '#7dd3fc', strokeWidth: 2 }),
-            h('g', { transform: 'rotate(' + d.motorAngle + ' 135 101)' },
-              h('line', { x1: 109, y1: 101, x2: 161, y2: 101, stroke: '#fb7185', strokeWidth: 7, strokeLinecap: 'round' }),
-              h('circle', { cx: 109, cy: 101, r: 5, fill: '#fbbf24' }),
-              h('circle', { cx: 161, cy: 101, r: 5, fill: '#fbbf24' })),
-            h('path', { d: clockwise ? 'M 111 65 A 42 42 0 0 1 159 65' : 'M 159 65 A 42 42 0 0 0 111 65', fill: 'none', stroke: '#34d399', strokeWidth: 2.5, strokeLinecap: 'round', opacity: shaftOpacity }),
-            h('polygon', { points: clockwise ? '160,65 151,60 153,70' : '110,65 119,60 117,70', fill: '#34d399', opacity: shaftOpacity }),
-            h('text', { x: 135, y: 154, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'motor')),
+            h('circle', { cx: 159, cy: 105, r: 38, fill: 'rgba(56,189,248,.10)', stroke: '#38bdf8', strokeWidth: 3 }),
+            h('circle', { cx: 159, cy: 105, r: 8, fill: '#0f172a', stroke: '#7dd3fc', strokeWidth: 2 }),
+            h('g', { transform: 'rotate(' + d.motorAngle + ' 159 105)' },
+              h('line', { x1: 133, y1: 105, x2: 185, y2: 105, stroke: '#fb7185', strokeWidth: 7, strokeLinecap: 'round' }),
+              h('circle', { cx: 133, cy: 105, r: 5, fill: '#fbbf24' }),
+              h('circle', { cx: 185, cy: 105, r: 5, fill: '#fbbf24' })),
+            h('path', { d: clockwise ? 'M 135 67 A 42 42 0 0 1 183 67' : 'M 183 67 A 42 42 0 0 0 135 67', fill: 'none', stroke: '#34d399', strokeWidth: 2.5, strokeLinecap: 'round', opacity: shaftOpacity }),
+            h('polygon', { points: clockwise ? '184,67 175,62 177,72' : '134,67 143,62 141,72', fill: '#34d399', opacity: shaftOpacity }),
+            h('text', { x: 159, y: 158, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'motor')),
 
-          h('line', { x1: 173, y1: 101, x2: 307, y2: 101, stroke: '#34d399', strokeWidth: 10, strokeLinecap: 'round', opacity: shaftOpacity }),
-          h('rect', { x: 234, y: 89, width: 20, height: 24, rx: 4, fill: '#064e3b', stroke: '#6ee7b7', strokeWidth: 2, opacity: shaftOpacity }),
-          h('line', { x1: 244, y1: 90, x2: 244, y2: 112, stroke: '#a7f3d0', strokeWidth: 2, opacity: shaftOpacity }),
-          h('text', { x: 240, y: 78, fill: TEXT, fontSize: 13, fontWeight: 900, textAnchor: 'middle' }, Math.round(model.rpm) + ' RPM'),
-          h('text', { x: 240, y: 126, fill: SOFT, fontSize: 10, textAnchor: 'middle' }, 'shared shaft'),
-
-          h('g', null,
-            h('circle', { cx: 345, cy: 101, r: 38, fill: 'rgba(245,158,11,.09)', stroke: '#f59e0b', strokeWidth: 3 }),
-            h('ellipse', { cx: 345, cy: 101, rx: 24, ry: 10, fill: 'none', stroke: '#fbbf24', strokeWidth: 2.4, transform: 'rotate(' + (-d.motorAngle) + ' 345 101)' }),
-            h('ellipse', { cx: 345, cy: 101, rx: 24, ry: 10, fill: 'none', stroke: '#fb7185', strokeWidth: 2.4, transform: 'rotate(' + (60 - d.motorAngle) + ' 345 101)' }),
-            h('circle', { cx: 345, cy: 101, r: 7, fill: '#0f172a', stroke: '#fde68a', strokeWidth: 2 }),
-            h('text', { x: 345, y: 154, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'generator')),
-          h('line', { x1: 383, y1: 101, x2: 420, y2: 101, stroke: '#fbbf24', strokeWidth: 4, strokeLinecap: 'round' }),
-          h('polygon', { points: '426,101 415,95 415,107', fill: '#fbbf24' }),
-          h('text', { x: 405, y: 88, fill: TEXT, fontSize: 11, fontWeight: 800, textAnchor: 'middle' }, model.generatedVoltage.toFixed(1) + ' V'),
+          h('rect', { x: 197, y: 100, width: 154, height: 10, rx: 5, fill: 'url(#mag-bench-shaft)', opacity: shaftOpacity }),
+          h('rect', { x: 264, y: 92, width: 22, height: 26, rx: 4, fill: '#064e3b', stroke: '#6ee7b7', strokeWidth: 2, opacity: shaftOpacity }),
+          h('line', { x1: 275, y1: 93, x2: 275, y2: 117, stroke: '#a7f3d0', strokeWidth: 2, opacity: shaftOpacity }),
+          h('text', { x: 275, y: 80, fill: TEXT, fontSize: 13.5, fontWeight: 900, textAnchor: 'middle' }, Math.round(model.rpm) + ' RPM'),
+          h('text', { x: 275, y: 133, fill: SOFT, fontSize: 10.5, textAnchor: 'middle' }, 'shared shaft'),
 
           h('g', null,
-            h('circle', { cx: 461, cy: 101, r: 25, fill: 'rgba(250,204,21,' + lampGlow.toFixed(2) + ')', stroke: '#fde047', strokeWidth: 2.5 }),
-            h('path', { d: 'M 451 98 Q 461 87 471 98 M 452 104 Q 461 115 470 104', fill: 'none', stroke: '#713f12', strokeWidth: 2 }),
-            h('line', { x1: 453, y1: 126, x2: 469, y2: 126, stroke: '#fde047', strokeWidth: 3 }),
-            h('text', { x: 461, y: 146, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'load ' + Math.round(model.loadOhms) + ' Ω')),
+            h('circle', { cx: 389, cy: 105, r: 38, fill: 'rgba(245,158,11,.09)', stroke: '#f59e0b', strokeWidth: 3 }),
+            h('ellipse', { cx: 389, cy: 105, rx: 24, ry: 10, fill: 'none', stroke: '#fbbf24', strokeWidth: 2.4, transform: 'rotate(' + (-d.motorAngle) + ' 389 105)' }),
+            h('ellipse', { cx: 389, cy: 105, rx: 24, ry: 10, fill: 'none', stroke: '#fb7185', strokeWidth: 2.4, transform: 'rotate(' + (60 - d.motorAngle) + ' 389 105)' }),
+            h('circle', { cx: 389, cy: 105, r: 7, fill: '#0f172a', stroke: '#fde68a', strokeWidth: 2 }),
+            h('text', { x: 389, y: 158, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'generator')),
+          h('line', { x1: 431, y1: 105, x2: 477, y2: 105, stroke: '#fbbf24', strokeWidth: 4, strokeLinecap: 'round' }),
+          h('polygon', { points: '484,105 473,99 473,111', fill: '#fbbf24' }),
+          h('rect', { x: 433, y: 74, width: 48, height: 17, rx: 4, fill: INSTRUMENT, stroke: BORDER, strokeWidth: 1, 'aria-hidden': 'true' }),
+          h('text', { x: 457, y: 86, fill: TEXT, fontSize: 10.5, fontWeight: 800, textAnchor: 'middle' }, model.generatedVoltage.toFixed(1) + ' V'),
 
-          h('text', { x: 40, y: 178, fill: SOFT, fontSize: 11 }, 'Energy ledger · input ' + model.inputPower.toFixed(1) + ' W'),
-          h('text', { x: 480, y: 178, fill: TEXT, fontSize: 11, fontWeight: 800, textAnchor: 'end' }, Math.round(model.efficiency * 100) + '% useful'),
-          h('rect', { x: 40, y: 188, width: 440, height: 14, rx: 7, fill: model.inputPower > 0 ? 'rgba(251,113,133,.58)' : 'rgba(148,163,184,.18)' }),
-          h('rect', { x: 40, y: 188, width: usefulWidth, height: 14, rx: Math.min(7, usefulWidth / 2), fill: '#34d399' }),
-          h('line', { x1: 40 + usefulWidth, y1: 186, x2: 40 + usefulWidth, y2: 204, stroke: TEXT, strokeWidth: usefulWidth > 1 && lossWidth > 1 ? 1.5 : 0 }),
-          h('text', { x: 40, y: 218, fill: TEXT, fontSize: 10 }, '■ useful output ' + model.outputPower.toFixed(1) + ' W'),
-          h('text', { x: 480, y: 218, fill: TEXT, fontSize: 10, textAnchor: 'end' }, '▨ losses ' + model.losses.toFixed(1) + ' W'));
+          h('g', null,
+            model.outputPower > 0.2 ? h('circle', { cx: 522, cy: 105, r: 36, fill: 'url(#mag-bench-lamp-glow)' }) : null,
+            h('circle', { cx: 522, cy: 105, r: 25, fill: 'rgba(250,204,21,' + lampGlow.toFixed(2) + ')', stroke: '#fde047', strokeWidth: 2.5 }),
+            h('path', { d: 'M 512 102 Q 522 91 532 102 M 513 108 Q 522 119 531 108', fill: 'none', stroke: '#713f12', strokeWidth: 2 }),
+            h('line', { x1: 514, y1: 130, x2: 530, y2: 130, stroke: '#fde047', strokeWidth: 3, strokeLinecap: 'round' }),
+            h('text', { x: 522, y: 152, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'load ' + Math.round(model.loadOhms) + ' Ω')),
+
+          h('line', { x1: 36, y1: 170, x2: 544, y2: 170, stroke: BORDER, strokeOpacity: 0.55, 'aria-hidden': 'true' }),
+          h('text', { x: 36, y: 189, fill: SOFT, fontSize: 11 }, 'Energy ledger · input ' + model.inputPower.toFixed(1) + ' W'),
+          h('text', { x: 544, y: 189, fill: TEXT, fontSize: 11, fontWeight: 800, textAnchor: 'end' }, Math.round(model.efficiency * 100) + '% useful'),
+          h('rect', { x: 36, y: 198, width: barW, height: 15, rx: 7.5, fill: model.inputPower > 0 ? 'rgba(251,113,133,.56)' : 'rgba(148,163,184,.18)' }),
+          model.inputPower > 0 ? h('rect', { x: 36 + usefulWidth, y: 198, width: Math.max(0, lossWidth), height: 15, rx: 7.5, fill: 'url(#mag-bench-loss-hatch)' }) : null,
+          h('rect', { x: 36, y: 198, width: usefulWidth, height: 15, rx: Math.min(7.5, usefulWidth / 2), fill: '#34d399' }),
+          h('line', { x1: 36 + usefulWidth, y1: 196, x2: 36 + usefulWidth, y2: 215, stroke: TEXT, strokeWidth: usefulWidth > 1 && lossWidth > 1 ? 1.6 : 0 }),
+          h('text', { x: 36, y: 230, fill: TEXT, fontSize: 10.5 }, '■ useful output ' + model.outputPower.toFixed(1) + ' W'),
+          h('text', { x: 544, y: 230, fill: TEXT, fontSize: 10.5, textAnchor: 'end' }, '▨ losses ' + model.losses.toFixed(1) + ' W'));
       }
 
       function benchControlsFrom(state) {
@@ -9162,15 +9437,26 @@
           function yAt(value) { return panel.top + panel.height - Math.max(0, Math.min(panel.max, value)) / panel.max * panel.height; }
           var bandTop = panel.targetMax == null ? panel.top : yAt(panel.targetMax);
           var bandBottom = yAt(panel.targetMin);
-          kids.push(h('rect', { key: 'band' + pi, 'data-bench-band': 'true', x: left, y: bandTop, width: plotW, height: Math.max(0, bandBottom - bandTop), fill: 'rgba(52,211,153,.10)' }));
+          var midY = panel.top + panel.height * 0.5;
+          var midX = left + plotW * 0.5;
+          kids.push(h('line', { key: 'hgrid' + pi, x1: left, y1: midY, x2: W - right, y2: midY, stroke: BORDER, strokeWidth: 0.7, strokeDasharray: '2 4', opacity: 0.45 }));
+          kids.push(h('line', { key: 'vgrid' + pi, x1: midX, y1: panel.top, x2: midX, y2: panel.top + panel.height, stroke: BORDER, strokeWidth: 0.7, strokeDasharray: '2 4', opacity: 0.45 }));
+          kids.push(h('rect', { key: 'band' + pi, 'data-bench-band': 'true', x: left, y: bandTop, width: plotW, height: Math.max(0, bandBottom - bandTop), fill: 'rgba(52,211,153,.13)' }));
           kids.push(h('line', { key: 'base' + pi, x1: left, y1: panel.top + panel.height, x2: W - right, y2: panel.top + panel.height, stroke: BORDER, strokeWidth: 1 }));
-          kids.push(h('line', { key: 'target' + pi, 'data-bench-target': 'true', x1: left, y1: bandBottom, x2: W - right, y2: bandBottom, stroke: '#059669', strokeWidth: 1, strokeDasharray: '4 4' }));
+          kids.push(h('line', { key: 'target' + pi, 'data-bench-target': 'true', x1: left, y1: bandBottom, x2: W - right, y2: bandBottom, stroke: '#059669', strokeWidth: 1.1, strokeDasharray: '4 4' }));
+          if (panel.targetMax != null) kids.push(h('line', { key: 'targetmax' + pi, x1: left, y1: bandTop, x2: W - right, y2: bandTop, stroke: '#059669', strokeWidth: 1.1, strokeDasharray: '4 4', opacity: 0.85 }));
           if (comparisonSamples.length) {
             var comparisonPoints = comparisonSamples.map(function (sample) { return xAt(sample).toFixed(1) + ',' + yAt(Number(sample[panel.key]) || 0).toFixed(1); }).join(' ');
             kids.push(h('polyline', { key: 'comparison' + pi, 'data-bench-series': 'comparison', points: comparisonPoints, fill: 'none', stroke: panel.color, strokeWidth: 2,
               strokeDasharray: '3 4', strokeLinecap: 'round', strokeLinejoin: 'round', opacity: 1 }));
           }
-          var points = samples.map(function (sample) { return xAt(sample).toFixed(1) + ',' + yAt(Number(sample[panel.key]) || 0).toFixed(1); }).join(' ');
+          var pointsArr = samples.map(function (sample) { return xAt(sample).toFixed(1) + ',' + yAt(Number(sample[panel.key]) || 0).toFixed(1); });
+          var points = pointsArr.join(' ');
+          if (pointsArr.length > 1) {
+            var lastX = xAt(samples[samples.length - 1]).toFixed(1);
+            var baseYStr = (panel.top + panel.height).toFixed(1);
+            kids.push(h('polygon', { key: 'area' + pi, points: left.toFixed(1) + ',' + baseYStr + ' ' + points + ' ' + lastX + ',' + baseYStr, fill: panel.color, fillOpacity: 0.11 }));
+          }
           kids.push(h('polyline', { key: 'line' + pi, 'data-bench-series': 'current', points: points, fill: 'none', stroke: panel.color, strokeWidth: 3,
             strokeDasharray: projected ? '6 4' : 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }));
           var end = samples[samples.length - 1] || {};
@@ -9741,17 +10027,19 @@
               h('line', { x1: ax + 4, y1: ay - 4, x2: ax - 4, y2: ay + 4 })));
           }
         }
+        var arcs = [], arcDots = [], analyzerMinY = 0;
         function analyzerArc(key, item, selected) {
           var arcState = velocitySelectorState(d.analyzerE, d.analyzerSelectorB, d.analyzerSpeed, d.analyzerB, item.mass, item.charge);
           var radius = Math.max(38, Math.min(215, 38 + arcState.analyzerRadius * 19));
           var endX = 300 + radius;
           var endY = 150 - radius;
           analyzerMinY = Math.min(analyzerMinY, endY - 14);
+          var col = analyzerColors[key] || item.color;
+          arcDots.push(h('circle', { key: 'dot-' + key, cx: endX.toFixed(1), cy: endY.toFixed(1), r: selected ? 5.2 : 3.4, fill: INSTRUMENT, stroke: col, strokeWidth: selected ? 2.6 : 1.8 }));
           return h('path', { key: 'arc-' + key, 'data-analyzer-species': key, 'data-analyzer-selected': selected ? 'true' : 'false', d: 'M300 150 A' + radius.toFixed(1) + ' ' + radius.toFixed(1) + ' 0 0 0 ' + endX.toFixed(1) + ' ' + endY.toFixed(1),
-            fill: 'none', stroke: analyzerColors[key] || item.color, strokeWidth: selected ? 4.5 : 2.4, strokeDasharray: selected ? 'none' : item.dash,
+            fill: 'none', stroke: col, strokeWidth: selected ? 4.5 : 2.4, strokeDasharray: selected ? 'none' : item.dash,
             strokeLinecap: 'round', opacity: 1 });
         }
-        var arcs = [], analyzerMinY = 0;
         if (state.passes) {
           if (d.analyzerShowAll) Object.keys(ANALYZER_SPECIES).forEach(function (key) {
             if (key !== speciesKey) arcs.push(analyzerArc(key, ANALYZER_SPECIES[key], false));
@@ -9853,37 +10141,62 @@
             h('figure', { className: 'mag-analyzer-figure' },
               h('figcaption', { className: 'mag-analyzer-heading' }, h('span', null, h('b', null, '1 · Velocity selector'), h('small', null, 'Crossed E/B · ⊗ B into screen')), h('strong', null, species.symbol)),
               h('svg', { viewBox: '0 0 310 300', role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_velocity_selector', 'Velocity selector. {statusText}. {balanceText}.'), { statusText: statusText, balanceText: balanceText }) },
+                h('defs', null,
+                  h('linearGradient', { id: 'mag-an-pos', x1: '0', y1: '0', x2: '0', y2: '1' },
+                    h('stop', { offset: '0%', stopColor: '#fb7185' }),
+                    h('stop', { offset: '100%', stopColor: '#be123c' })),
+                  h('linearGradient', { id: 'mag-an-neg', x1: '0', y1: '0', x2: '0', y2: '1' },
+                    h('stop', { offset: '0%', stopColor: '#38bdf8' }),
+                    h('stop', { offset: '100%', stopColor: '#0369a1' }))),
                 h('rect', { x: 0, y: 0, width: 310, height: 300, fill: INSTRUMENT }),
                 h('rect', { x: 55, y: 58, width: 240, height: 190, rx: 10, fill: 'rgba(56,189,248,.045)', stroke: BORDER }),
-                h('rect', { x: 65, y: 70, width: 220, height: 10, rx: 4, fill: '#e11d48' }),
-                h('rect', { x: 65, y: 220, width: 220, height: 10, rx: 4, fill: '#0284c7' }),
-                h('text', { x: 78, y: 67, fill: TEXT, fontSize: 14, fontWeight: 800 }, '+ + +'),
-                h('text', { x: 78, y: 246, fill: TEXT, fontSize: 14, fontWeight: 800 }, '− − −'),
+                state.electricForce > 1e-9 ? [106, 178, 250].map(function (ex) {
+                  return h('g', { key: 'efield-' + ex, opacity: 0.24, 'aria-hidden': 'true' },
+                    h('line', { x1: ex, y1: 84, x2: ex, y2: 212, stroke: '#fb7185', strokeWidth: 1.2, strokeDasharray: '4 4' }),
+                    h('polygon', { points: ex + ',216 ' + (ex - 3.5) + ',208 ' + (ex + 3.5) + ',208', fill: '#fb7185' }));
+                }) : null,
+                h('rect', { x: 65, y: 70, width: 220, height: 10, rx: 4, fill: 'url(#mag-an-pos)' }),
+                h('rect', { x: 65, y: 220, width: 220, height: 10, rx: 4, fill: 'url(#mag-an-neg)' }),
+                h('text', { x: 78, y: 66, fill: TEXT, fontSize: 13.5, fontWeight: 800 }, '+ + +'),
+                h('text', { x: 78, y: 246, fill: TEXT, fontSize: 13.5, fontWeight: 800 }, '− − −'),
                 markerGroups,
-                h('rect', { x: 294, y: 44, width: 12, height: 96, fill: '#64748b' }),
-                h('rect', { x: 294, y: 160, width: 12, height: 98, fill: '#64748b' }),
-                h('text', { x: 298, y: 280, fill: SOFT, fontSize: 13, textAnchor: 'end' }, 'slit'),
+                h('rect', { x: 294, y: 44, width: 12, height: 96, rx: 2, fill: '#64748b' }),
+                h('rect', { x: 294, y: 160, width: 12, height: 98, rx: 2, fill: '#64748b' }),
+                h('text', { x: 298, y: 280, fill: SOFT, fontSize: 12.5, fontWeight: 700, textAnchor: 'end' }, 'slit'),
                 h('path', { 'data-selector-path': 'true', d: selectorPath, fill: 'none', stroke: analyzerColors[speciesKey], strokeWidth: 4.5, strokeLinecap: 'round' }),
-                h('circle', { cx: 35, cy: 150, r: 12, fill: INSTRUMENT, stroke: analyzerColors[speciesKey], strokeWidth: 2 }),
+                h('circle', { cx: 35, cy: 150, r: 12.5, fill: INSTRUMENT, stroke: analyzerColors[speciesKey], strokeWidth: 2.2 }),
                 h('text', { x: 35, y: 154, fill: TEXT, fontSize: 11, fontWeight: 900, textAnchor: 'middle' }, species.symbol),
                 state.electricForce > 1e-9 ? h('g', { 'data-selector-force': 'electric' },
-                  h('line', { x1: 152, y1: 150, x2: 152, y2: 150 + electricLength, stroke: '#e11d48', strokeWidth: 2.5 }),
-                  h('polygon', { points: '152,' + (156 + electricLength) + ' 146,' + (146 + electricLength) + ' 158,' + (146 + electricLength), fill: '#e11d48' }),
-                  h('text', { x: 160, y: 165 + electricLength, fill: TEXT, fontSize: 14 }, 'FE')) : h('text', { x: 152, y: 179, fill: TEXT, fontSize: 13, textAnchor: 'middle' }, 'FE = 0'),
+                  h('line', { x1: 146, y1: 150, x2: 146, y2: 150 + electricLength, stroke: '#e11d48', strokeWidth: 2.6 }),
+                  h('polygon', { points: '146,' + (157 + electricLength) + ' 140,' + (147 + electricLength) + ' 152,' + (147 + electricLength), fill: '#e11d48' }),
+                  h('rect', { x: 156, y: Math.min(198, 139 + electricLength), width: 26, height: 18, rx: 4, fill: INSTRUMENT, stroke: '#e11d48', strokeWidth: 1.1, 'aria-hidden': 'true' }),
+                  h('text', { x: 169, y: Math.min(198, 139 + electricLength) + 13, fill: TEXT, fontSize: 12.5, fontWeight: 800, textAnchor: 'middle' }, 'FE')) : h('g', null,
+                  h('rect', { x: 126, y: 164, width: 42, height: 18, rx: 4, fill: INSTRUMENT, stroke: BORDER, strokeWidth: 1, 'aria-hidden': 'true' }),
+                  h('text', { x: 147, y: 177, fill: TEXT, fontSize: 12, fontWeight: 700, textAnchor: 'middle' }, 'FE = 0')),
                 state.magneticForce > 1e-9 ? h('g', { 'data-selector-force': 'magnetic' },
-                  h('line', { x1: 198, y1: 150, x2: 198, y2: 150 - magneticLength, stroke: '#059669', strokeWidth: 2.5 }),
-                  h('polygon', { points: '198,' + (144 - magneticLength) + ' 192,' + (154 - magneticLength) + ' 204,' + (154 - magneticLength), fill: '#059669' }),
-                  h('text', { x: 207, y: 144 - magneticLength, fill: TEXT, fontSize: 14 }, 'FB')) : h('text', { x: 198, y: 130, fill: TEXT, fontSize: 13, textAnchor: 'middle' }, 'FB = 0')),
+                  h('line', { x1: 198, y1: 150, x2: 198, y2: 150 - magneticLength, stroke: '#059669', strokeWidth: 2.6 }),
+                  h('polygon', { points: '198,' + (143 - magneticLength) + ' 192,' + (153 - magneticLength) + ' 204,' + (153 - magneticLength), fill: '#059669' }),
+                  h('rect', { x: 208, y: Math.max(84, 142 - magneticLength), width: 26, height: 18, rx: 4, fill: INSTRUMENT, stroke: '#059669', strokeWidth: 1.1, 'aria-hidden': 'true' }),
+                  h('text', { x: 221, y: Math.max(84, 142 - magneticLength) + 13, fill: TEXT, fontSize: 12.5, fontWeight: 800, textAnchor: 'middle' }, 'FB')) : h('g', null,
+                  h('rect', { x: 177, y: 116, width: 42, height: 18, rx: 4, fill: INSTRUMENT, stroke: BORDER, strokeWidth: 1, 'aria-hidden': 'true' }),
+                  h('text', { x: 198, y: 129, fill: TEXT, fontSize: 12, fontWeight: 700, textAnchor: 'middle' }, 'FB = 0'))),
               h('div', { className: 'mag-analyzer-caption' }, h('b', { 'data-selector-balance': 'true' }, balanceText), h('span', null, 'Electric force ↓ · magnetic force ↑. The slit tests the moving beam.'))),
             h('figure', { className: 'mag-analyzer-figure' },
               h('figcaption', { className: 'mag-analyzer-heading' }, h('span', null, h('b', null, '2 · Mass analyzer'), h('small', null, '⊗ B into screen · schematic arcs')), h('strong', null, !state.moving ? 'STILL' : state.passes ? 'PASS' : 'BLOCKED')),
               h('svg', { 'data-analyzer-plane': 'true', viewBox: '292 ' + analyzerMinY + ' 308 ' + (300 - analyzerMinY), role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_mass_analyzer_numerical_radius_is_relative_units', 'Mass analyzer. {statusText}. {value1}Numerical radius is {value2} relative units.'), { statusText: statusText, value1: mystery.scan ? __alloT('stem.magnetism.a11y_saved_unknown_trace_retained', 'Saved unknown trace retained. ') : '', value2: state.analyzerRadius.toFixed(2) }) },
                 h('rect', { x: 292, y: analyzerMinY, width: 308, height: 300 - analyzerMinY, fill: INSTRUMENT }),
                 h('rect', { x: 312, y: analyzerMinY < 0 ? analyzerMinY + 8 : 42, width: 276, height: 258 - (analyzerMinY < 0 ? analyzerMinY + 8 : 42), rx: 10, fill: 'rgba(167,139,250,.045)', stroke: BORDER }),
+                [76, 133, 190].filter(function (rr) { return 150 - rr >= (analyzerMinY < 0 ? analyzerMinY + 12 : 46); }).map(function (rr) {
+                  return h('path', { key: 'ref-arc-' + rr, d: 'M300 150 A' + rr + ' ' + rr + ' 0 0 0 ' + (300 + rr) + ' ' + (150 - rr), fill: 'none', stroke: BORDER, strokeWidth: 0.9, strokeDasharray: '3 5', opacity: 0.45, 'aria-hidden': 'true' });
+                }),
                 analyzerMarkers,
-                h('rect', { x: 294, y: 44, width: 12, height: 96, fill: '#64748b' }),
-                h('rect', { x: 294, y: 160, width: 12, height: 98, fill: '#64748b' }),
-                arcs),
+                h('rect', { x: 294, y: 44, width: 12, height: 96, rx: 2, fill: '#64748b' }),
+                h('rect', { x: 294, y: 160, width: 12, height: 98, rx: 2, fill: '#64748b' }),
+                arcs,
+                arcDots.length ? h('g', { 'aria-hidden': 'true' }, arcDots) : null,
+                h('g', { 'aria-hidden': 'true' },
+                  h('rect', { x: 498, y: 268, width: 82, height: 20, rx: 10, fill: INSTRUMENT, stroke: 'rgba(167,139,250,0.48)', strokeWidth: 1 }),
+                  h('text', { x: 539, y: 281.5, fill: TEXT, fontSize: 10.5, fontWeight: 700, textAnchor: 'middle' }, 'B₂ ⊗ into'))),
               state.passes || mystery.scan ? h('div', { className: 'mag-analyzer-key-wrap' },
                 h('small', null, 'Ion paths · m/|q|'),
                 h('ul', { className: 'mag-analyzer-key', 'aria-label': __alloT('stem.magnetism.a11y_ion_path_key', 'Ion path key') },
@@ -9925,9 +10238,15 @@
       function chargedParticleCard() {
         var pts = chargedParticleTrajectory(d.chargeSign, d.chargeField, d.chargeSpeed, d.chargeB, 36);
         var charge3d = currentCharge3DState();
-        var path = pts.map(function (p) {
-          return (32 + p.x * 1.35).toFixed(1) + ',' + (110 - p.y * 0.55).toFixed(1);
+        var pathCoords = pts.map(function (p) {
+          return { x: 32 + p.x * 1.35, y: 110 - p.y * 0.55 };
+        });
+        var path = pathCoords.map(function (p) {
+          return p.x.toFixed(1) + ',' + p.y.toFixed(1);
         }).join(' ');
+        var pLast = pathCoords[pathCoords.length - 1] || { x: 32, y: 110 };
+        var pPrev = pathCoords[Math.max(0, pathCoords.length - 2)] || { x: 31, y: 110 };
+        var pTipDeg = (Math.atan2(pLast.y - pPrev.y, pLast.x - pPrev.x) * 180 / Math.PI).toFixed(1);
         var bendsUp = chargedParticleBendDirection(d.chargeSign, d.chargeField) === 'up';
         var markers = [];
         for (var my = 34; my <= 176; my += 28) {
@@ -9959,12 +10278,21 @@
               'aria-label': (bendsUp ? __alloFill(__alloT('stem.magnetism.a11y_a_particle_moving_right_through_a_field_curving_up', 'A {chargeName} particle moving right through a field {fieldName}, curving up'), { chargeName: chargeName, fieldName: fieldName }) : __alloFill(__alloT('stem.magnetism.a11y_a_particle_moving_right_through_a_field_curving_down', 'A {chargeName} particle moving right through a field {fieldName}, curving down'), { chargeName: chargeName, fieldName: fieldName })) },
               h('title', null, 'Charged-particle path and perpendicular magnetic force'),
               h('desc', null, 'The field symbols fill a uniform magnetic field. The amber arrow is the incoming velocity, the green arrow is the initial magnetic force, and the rose curve is the particle path. Magnetic force stays perpendicular to the instantaneous velocity.'),
+              h('defs', null,
+                h('radialGradient', { id: 'mag-part-glow', cx: '50%', cy: '50%', r: '50%' },
+                  h('stop', { offset: '0%', stopColor: d.chargeSign > 0 ? '#fb7185' : '#38bdf8', stopOpacity: '0.38' }),
+                  h('stop', { offset: '100%', stopColor: d.chargeSign > 0 ? '#fb7185' : '#38bdf8', stopOpacity: '0' }))),
               h('rect', { x: 0.5, y: 24.5, width: 319, height: 155, fill: INSTRUMENT, stroke: BORDER, rx: 10 }),
               h('rect', { x: 10, y: 28, width: 300, height: 148, rx: 9, fill: 'none', stroke: 'rgba(148,163,184,.19)' }),
               h('path', { d: 'M18 34V170M38 34V170M58 34V170M78 34V170M98 34V170M118 34V170M138 34V170M158 34V170M178 34V170M198 34V170M218 34V170M238 34V170M258 34V170M278 34V170M298 34V170M16 34H304M16 54H304M16 74H304M16 94H304M16 114H304M16 134H304M16 154H304M16 174H304', fill: 'none', stroke: 'rgba(148,163,184,.085)', strokeWidth: 0.7 }),
               h('g', { opacity: 0.72 }, markers.filter(function (_, index) { return index % 2 === 0; })),
               h('line', { x1: 16, y1: 110, x2: 302, y2: 110, stroke: 'rgba(148,163,184,.24)', strokeWidth: 0.8, strokeDasharray: '3 5' }),
+              h('polyline', { points: path, fill: 'none', stroke: 'rgba(244,63,94,0.18)', strokeWidth: 8.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }),
               h('polyline', { 'data-particle-path': 'true', points: path, fill: 'none', stroke: '#f43f5e', strokeWidth: 3.8, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+              h('polygon', { points: '6,0 -4,-4.2 -4,4.2', fill: '#f43f5e', transform: 'translate(' + pLast.x.toFixed(1) + ',' + pLast.y.toFixed(1) + ') rotate(' + pTipDeg + ')', 'aria-hidden': 'true' }),
+              h('g', { 'aria-hidden': 'true' },
+                h('rect', { x: 234, y: bendsUp ? 150 : 33, width: 70, height: 19, rx: 9.5, fill: INSTRUMENT, stroke: 'rgba(56,189,248,0.45)', strokeWidth: 1 }),
+                h('text', { x: 269, y: (bendsUp ? 150 : 33) + 13, fill: TEXT, fontSize: 10.5, fontWeight: 700, textAnchor: 'middle' }, d.chargeField > 0 ? 'B ⊙ out' : 'B ⊗ into')),
               h('line', { x1: 7, y1: 110, x2: 22, y2: 110, stroke: '#d97706', strokeWidth: 2.2, strokeDasharray: '2 3', strokeLinecap: 'round' }),
               h('line', { 'data-particle-velocity': 'true', x1: 31, y1: 110, x2: 70, y2: 110, stroke: '#d97706', strokeWidth: 2.5, strokeLinecap: 'round' }),
               h('polygon', { points: '76,110 66,105 66,115', fill: '#d97706' }),
@@ -9974,6 +10302,7 @@
               h('polygon', { points: bendsUp ? '52,60 46,71 58,71' : '52,160 46,149 58,149', fill: '#059669' }),
               h('rect', { x: 61, y: bendsUp ? 53 : 148, width: 65, height: 20, rx: 5, fill: INSTRUMENT, stroke: 'rgba(52,211,153,.32)' }),
               h('text', { x: 93.5, y: bendsUp ? 67 : 162, fill: TEXT, fontSize: 12, fontWeight: 700, textAnchor: 'middle' }, 'force F'),
+              h('circle', { cx: 32, cy: 110, r: 19, fill: 'url(#mag-part-glow)', 'aria-hidden': 'true' }),
               h('circle', { cx: 32, cy: 110, r: 12.5, fill: INSTRUMENT, stroke: 'rgba(226,232,240,.30)', strokeWidth: 0.8 }),
               h('circle', { cx: 32, cy: 110, r: 9, fill: d.chargeSign > 0 ? '#fb7185' : '#38bdf8', stroke: '#fff', strokeWidth: 1.5 }),
               h('text', { x: 32, y: 114, fill: '#0f172a', fontSize: 12, fontWeight: 900, textAnchor: 'middle' }, d.chargeSign > 0 ? '+' : '−')),
@@ -10096,28 +10425,34 @@
       function motorTorqueGraph() {
         var dir = d.motorCurrentDir * d.motorFieldDir > 0 ? 1 : -1;
         var amplitudeScale = Math.min(1, Math.abs(d.motorCurrent * d.motorField) / 48);
+        var baseY = 53;
         var pts = [];
         for (var a = 0; a <= 360; a += 6) {
           var x = 18 + a / 360 * 284;
-          var y = 46 - dir * Math.abs(Math.sin(a * Math.PI / 180)) * 28 * amplitudeScale;
+          var y = baseY - dir * Math.abs(Math.sin(a * Math.PI / 180)) * 25 * amplitudeScale;
           pts.push(x.toFixed(1) + ',' + y.toFixed(1));
         }
+        var areaPts = '18,' + baseY + ' ' + pts.join(' ') + ' 302,' + baseY;
         var px = 18 + (((d.motorAngle % 360) + 360) % 360) / 360 * 284;
-        var py = 46 - dir * Math.abs(Math.sin(d.motorAngle * Math.PI / 180)) * 28 * amplitudeScale;
-        return h('svg', { viewBox: '0 0 320 82', width: '100%', style: { maxWidth: 520, display: 'block', margin: '0 auto 9px' }, role: 'img',
+        var py = baseY - dir * Math.abs(Math.sin(d.motorAngle * Math.PI / 180)) * 25 * amplitudeScale;
+        return h('svg', { viewBox: '0 0 320 96', width: '100%', style: { maxWidth: 520, display: 'block', margin: '0 auto 9px' }, role: 'img',
           'aria-label': __alloFill(__alloT('stem.magnetism.a11y_torque_versus_coil_angle_graph_current_angle_degrees', 'Torque versus coil angle graph. Current angle {value1} degrees, amplitude {value2} percent of graph scale, torque direction {value3}'), { value1: Math.round(d.motorAngle), value2: Math.round(amplitudeScale * 100), value3: dir > 0 ? __alloT('stem.magnetism.a11y_clockwise', 'clockwise') : __alloT('stem.magnetism.a11y_counter_clockwise', 'counter-clockwise') }) },
-          h('rect', { x: 0, y: 0, width: 320, height: 82, fill: INSTRUMENT, rx: 9 }),
-          h('text', { x: 18, y: 12, fill: SOFT, fontSize: 11 }, 'torque τ ∝ I·B·sin θ'),
-          h('line', { x1: 18, y1: 46, x2: 302, y2: 46, stroke: BORDER }),
-          h('line', { x1: 18, y1: 16, x2: 18, y2: 68, stroke: 'rgba(251,113,133,.28)', strokeWidth: 4 }),
-          h('line', { x1: 160, y1: 16, x2: 160, y2: 68, stroke: 'rgba(251,113,133,.28)', strokeWidth: 4 }),
-          h('line', { x1: 302, y1: 16, x2: 302, y2: 68, stroke: 'rgba(251,113,133,.28)', strokeWidth: 4 }),
-          h('polyline', { points: pts.join(' '), fill: 'none', stroke: '#0284c7', strokeWidth: 2.5 }),
-          h('line', { x1: px, y1: 14, x2: px, y2: 70, stroke: 'rgba(251,191,36,.45)', strokeDasharray: '3 3' }),
-          h('circle', { cx: px, cy: py, r: 4.5, fill: '#fbbf24', stroke: '#0b1220', strokeWidth: 1.5 }),
-          h('text', { x: 18, y: 76, fill: SOFT, fontSize: 11 }, '0°'),
-          h('text', { x: 160, y: 76, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, '180°'),
-          h('text', { x: 302, y: 76, fill: SOFT, fontSize: 11, textAnchor: 'end' }, '360°'));
+          h('rect', { x: 0, y: 0, width: 320, height: 96, fill: INSTRUMENT, rx: 9 }),
+          h('text', { x: 18, y: 16, fill: SOFT, fontSize: 11, fontWeight: 700 }, 'torque τ ∝ I·B·sin θ'),
+          h('text', { x: 302, y: 16, fill: SOFT, fontSize: 10, textAnchor: 'end' }, dir > 0 ? 'CW (+)' : 'CCW (−)'),
+          h('line', { x1: 18, y1: baseY, x2: 302, y2: baseY, stroke: BORDER }),
+          h('line', { x1: 18, y1: 24, x2: 18, y2: 76, stroke: 'rgba(251,113,133,.28)', strokeWidth: 4 }),
+          h('line', { x1: 160, y1: 24, x2: 160, y2: 76, stroke: 'rgba(251,113,133,.28)', strokeWidth: 4 }),
+          h('line', { x1: 302, y1: 24, x2: 302, y2: 76, stroke: 'rgba(251,113,133,.28)', strokeWidth: 4 }),
+          h('polygon', { points: areaPts, fill: 'rgba(2,132,199,0.14)' }),
+          h('polyline', { points: pts.join(' '), fill: 'none', stroke: '#0284c7', strokeWidth: 2.5, strokeLinejoin: 'round' }),
+          h('line', { x1: px, y1: 22, x2: px, y2: 78, stroke: 'rgba(251,191,36,.55)', strokeDasharray: '3 3' }),
+          h('circle', { cx: px, cy: py, r: 4.6, fill: '#fbbf24', stroke: '#0b1220', strokeWidth: 1.5 }),
+          h('text', { x: 18, y: 89, fill: SOFT, fontSize: 10.5 }, '0°'),
+          h('text', { x: 89, y: 89, fill: SOFT, fontSize: 10, textAnchor: 'middle' }, '90°'),
+          h('text', { x: 160, y: 89, fill: SOFT, fontSize: 10.5, textAnchor: 'middle' }, '180°'),
+          h('text', { x: 231, y: 89, fill: SOFT, fontSize: 10, textAnchor: 'middle' }, '270°'),
+          h('text', { x: 302, y: 89, fill: SOFT, fontSize: 10.5, textAnchor: 'end' }, '360°'));
       }
 
       function motorSVG() {
@@ -10125,55 +10460,78 @@
         var loopColor = d.motorCurrent > 0 ? '#d97706' : SOFT;
         var torqueDir = d.motorCurrentDir * d.motorFieldDir > 0 ? 1 : -1;
         var half = ((Math.floor(deg / 180) % 2 === 0) ? 1 : -1) * torqueDir; // commutator + supply/field direction
-        var rotationArc = torqueDir > 0 ? 'M 113 53 Q 150 27 187 53' : 'M 187 53 Q 150 27 113 53';
-        var rotationHead = torqueDir > 0 ? '187,53 176,48 181,59' : '113,53 124,48 119,59';
+        var cy = 108;
+        var rotationArc = torqueDir > 0 ? 'M 118 49 Q 150 36 182 49' : 'M 182 49 Q 150 36 118 49';
+        var rotationHead = torqueDir > 0 ? '183,49 173,44 177,54' : '117,49 127,44 123,54';
         var hasTorque = d.motorCurrent > 0 && Math.abs(Math.sin(deg * Math.PI / 180)) > 1e-6;
+        var torqueText = torqueDir > 0 ? 'clockwise torque' : 'counter-clockwise torque';
+        var torqueW = torqueDir > 0 ? 96 : 138;
         return h('div', { className: 'mag-instrument', 'data-motor-stage': 'true' },
-          h('div', { className: 'mag-instrument-head' }, h('span', null, 'DC motor · force pair'), h('b', null, d.motorCurrent <= 0 ? 'No current · no force' : hasTorque ? (torqueDir > 0 ? 'clockwise torque' : 'counter-clockwise torque') : 'Torque dead spot')),
-          h('svg', { viewBox: '0 0 560 350', width: '100%', role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_motor_model_with_a_amp_current_loop_in_field_se', 'Motor model with a {value1} amp current loop in field setting {value2}, rotated {value3} degrees; opposite wire forces create torque'), { value1: d.motorCurrent, value2: d.motorField, value3: Math.round(deg) })},
-          h('rect', { width: 560, height: 350, fill: INSTRUMENT }),
-          Array.from({ length: 13 }, function (_, index) { return h('line', { key: 'gx' + index, x1: 40 + index * 40, x2: 40 + index * 40, y1: 18, y2: 332, stroke: BORDER, opacity: 0.3 }); }),
-          [40, 80, 120, 160, 200, 240, 280, 320].map(function (y) { return h('line', { key: 'gy' + y, x1: 20, x2: 540, y1: y, y2: y, stroke: BORDER, opacity: 0.3 }); }),
-          h('g', { transform: 'translate(40,4) scale(1.6)' },
-          h('line', { x1: 150, y1: 95, x2: 150, y2: 185, stroke: SOFT, strokeWidth: 5 }),
-          h('circle', { cx: 150, cy: 95, r: 8, fill: INSTRUMENT, stroke: SOFT, strokeWidth: 2 }),
-          h('text', { x: 150, y: 18, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'magnetic field B flows from N → S'),
-          h('rect', { x: 8, y: 64, width: 38, height: 62, fill: d.motorFieldDir > 0 ? '#dc2626' : '#1d4ed8', rx: 4 }),
-          h('text', { 'data-motor-pole': 'left', x: 27, y: 100, fill: '#fff', fontSize: 14, fontWeight: 800, textAnchor: 'middle' }, d.motorFieldDir > 0 ? 'N' : 'S'),
-          h('rect', { x: 254, y: 64, width: 38, height: 62, fill: d.motorFieldDir > 0 ? '#1d4ed8' : '#dc2626', rx: 4 }),
-          h('text', { 'data-motor-pole': 'right', x: 273, y: 100, fill: '#fff', fontSize: 14, fontWeight: 800, textAnchor: 'middle' }, d.motorFieldDir > 0 ? 'S' : 'N'),
+          h('div', { className: 'mag-instrument-head' }, h('span', null, 'DC motor · force pair'), h('b', null, d.motorCurrent <= 0 ? 'No current · no force' : hasTorque ? torqueText : 'Torque dead spot')),
+          h('svg', { viewBox: '0 0 560 366', width: '100%', role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_motor_model_with_a_amp_current_loop_in_field_se', 'Motor model with a {value1} amp current loop in field setting {value2}, rotated {value3} degrees; opposite wire forces create torque'), { value1: d.motorCurrent, value2: d.motorField, value3: Math.round(deg) })},
+          h('defs', null,
+            h('linearGradient', { id: 'mag-mot-n', x1: '0', y1: '0', x2: '0', y2: '1' },
+              h('stop', { offset: '0%', stopColor: POLE_N_HI }),
+              h('stop', { offset: '45%', stopColor: POLE_N_LO }),
+              h('stop', { offset: '100%', stopColor: POLE_N_DEEP })),
+            h('linearGradient', { id: 'mag-mot-s', x1: '0', y1: '0', x2: '0', y2: '1' },
+              h('stop', { offset: '0%', stopColor: POLE_S_HI }),
+              h('stop', { offset: '45%', stopColor: POLE_S_DARK }),
+              h('stop', { offset: '100%', stopColor: POLE_S_DEEP })),
+            h('linearGradient', { id: 'mag-mot-copper', x1: '0', y1: '0', x2: '1', y2: '1' },
+              h('stop', { offset: '0%', stopColor: '#fde68a' }),
+              h('stop', { offset: '45%', stopColor: '#f59e0b' }),
+              h('stop', { offset: '100%', stopColor: '#b45309' }))),
+          h('rect', { width: 560, height: 366, fill: INSTRUMENT }),
+          Array.from({ length: 13 }, function (_, index) { return h('line', { key: 'gx' + index, x1: 40 + index * 40, x2: 40 + index * 40, y1: 14, y2: 352, stroke: BORDER, opacity: 0.28 }); }),
+          [40, 80, 120, 160, 200, 240, 280, 320].map(function (y) { return h('line', { key: 'gy' + y, x1: 20, x2: 540, y1: y, y2: y, stroke: BORDER, opacity: 0.28 }); }),
+          h('g', { transform: 'translate(40,6) scale(1.6)' },
+          h('line', { x1: 150, y1: cy, x2: 150, y2: 188, stroke: SOFT, strokeWidth: 5 }),
+          h('circle', { cx: 150, cy: cy, r: 8, fill: INSTRUMENT, stroke: SOFT, strokeWidth: 2 }),
+          h('text', { x: 150, y: 12, fill: SOFT, fontSize: 10.5, fontWeight: 700, textAnchor: 'middle' }, 'magnetic field B flows from N → S'),
+          h('rect', { x: 9.5, y: 78.5, width: 38, height: 62, fill: 'rgba(2,6,23,0.38)', rx: 5 }),
+          h('rect', { x: 8, y: 77, width: 38, height: 62, fill: d.motorFieldDir > 0 ? 'url(#mag-mot-n)' : 'url(#mag-mot-s)', stroke: 'rgba(226,232,240,0.3)', strokeWidth: 0.8, rx: 5 }),
+          h('line', { x1: 14, y1: 84, x2: 40, y2: 84, stroke: '#fff', strokeWidth: 1.5, strokeOpacity: 0.9 }),
+          d.motorFieldDir > 0 ? null : h('line', { x1: 14, y1: 88, x2: 40, y2: 88, stroke: '#fff', strokeWidth: 1.5, strokeOpacity: 0.9 }),
+          h('text', { 'data-motor-pole': 'left', x: 27, y: 115, fill: '#fff', fontSize: 14, fontWeight: 900, textAnchor: 'middle' }, d.motorFieldDir > 0 ? 'N' : 'S'),
+          h('rect', { x: 255.5, y: 78.5, width: 38, height: 62, fill: 'rgba(2,6,23,0.38)', rx: 5 }),
+          h('rect', { x: 254, y: 77, width: 38, height: 62, fill: d.motorFieldDir > 0 ? 'url(#mag-mot-s)' : 'url(#mag-mot-n)', stroke: 'rgba(226,232,240,0.3)', strokeWidth: 0.8, rx: 5 }),
+          h('line', { x1: 260, y1: 84, x2: 286, y2: 84, stroke: '#fff', strokeWidth: 1.5, strokeOpacity: 0.9 }),
+          d.motorFieldDir > 0 ? h('line', { x1: 260, y1: 88, x2: 286, y2: 88, stroke: '#fff', strokeWidth: 1.5, strokeOpacity: 0.9 }) : null,
+          h('text', { 'data-motor-pole': 'right', x: 273, y: 115, fill: '#fff', fontSize: 14, fontWeight: 900, textAnchor: 'middle' }, d.motorFieldDir > 0 ? 'S' : 'N'),
           // field lines with arrowheads pair direction with the N/S labels.
-          [72, 95, 118].map(function (yy, i) {
+          [86, 108, 130].map(function (yy, i) {
             var fx1 = d.motorFieldDir > 0 ? 50 : 250;
             var fx2 = d.motorFieldDir > 0 ? 250 : 50;
             var fhead = d.motorFieldDir > 0 ? 238 : 62;
             return h('g', { key: 'f' + i },
-              h('line', { x1: fx1, y1: yy, x2: fx2, y2: yy, stroke: SOFT, opacity: 0.75, strokeWidth: 1.2 }),
-              h('polygon', { points: fhead + ',' + yy + ' ' + (fhead - d.motorFieldDir * 8) + ',' + (yy - 4) + ' ' + (fhead - d.motorFieldDir * 8) + ',' + (yy + 4), fill: SOFT }));
+              h('line', { x1: fx1, y1: yy, x2: fx2, y2: yy, stroke: '#38bdf8', opacity: 0.55, strokeWidth: 1.25 }),
+              h('polygon', { points: fhead + ',' + yy + ' ' + (fhead - d.motorFieldDir * 7) + ',' + (yy - 3.5) + ' ' + (fhead - d.motorFieldDir * 7) + ',' + (yy + 3.5), fill: '#38bdf8', opacity: 0.8 }));
           }),
           hasTorque ? h('g', { 'aria-hidden': 'true' },
-            h('path', { d: rotationArc, fill: 'none', stroke: '#d97706', strokeWidth: 2.3, strokeLinecap: 'round' }),
-            h('polygon', { points: rotationHead, fill: '#d97706' }),
-            h('text', { x: 150, y: 39, fill: TEXT, fontSize: 11, textAnchor: 'middle' }, torqueDir > 0 ? 'clockwise torque' : 'counter-clockwise torque')) : null,
+            h('rect', { x: 150 - torqueW / 2, y: 19, width: torqueW, height: 14, rx: 4, fill: INSTRUMENT, stroke: '#d97706', strokeWidth: 0.9 }),
+            h('text', { x: 150, y: 29, fill: TEXT, fontSize: 9.5, fontWeight: 700, textAnchor: 'middle' }, torqueText),
+            h('path', { d: rotationArc, fill: 'none', stroke: '#f59e0b', strokeWidth: 2.2, strokeLinecap: 'round' }),
+            h('polygon', { points: rotationHead, fill: '#f59e0b' })) : null,
           // rotating loop
-          h('g', { transform: 'translate(150,95) rotate(' + deg.toFixed(1) + ')' },
-            h('rect', { x: -50, y: -30, width: 100, height: 60, fill: 'none', stroke: loopColor, strokeWidth: 5, rx: 4 }),
+          h('g', { transform: 'translate(150,' + cy + ') rotate(' + deg.toFixed(1) + ')' },
+            h('rect', { x: -48, y: -28, width: 96, height: 56, fill: 'none', stroke: d.motorCurrent > 0 ? 'url(#mag-mot-copper)' : loopColor, strokeWidth: 5, rx: 4 }),
             // force arrows (up on one side, down on other; flip with commutator)
-            d.motorCurrent > 0 ? h('polygon', { points: '-50,' + (-30 - 6 * half) + ' -56,' + (-14 - 6 * half) + ' -44,' + (-14 - 6 * half), fill: '#059669', transform: half > 0 ? '' : 'rotate(180 -50 -30)' }) : null,
-            d.motorCurrent > 0 ? h('circle', { cx: 50, cy: 30, r: 3, fill: '#059669' }) : null),
+            d.motorCurrent > 0 ? h('polygon', { points: '-48,' + (-28 - 5 * half) + ' -53.5,' + (-14 - 5 * half) + ' -42.5,' + (-14 - 5 * half), fill: '#10b981', transform: half > 0 ? '' : 'rotate(180 -48 -28)' }) : null,
+            d.motorCurrent > 0 ? h('circle', { cx: 48, cy: 28, r: 3.2, fill: '#10b981', stroke: '#0f172a', strokeWidth: 0.8 }) : null),
           d.motorCurrent > 0 ? h('g', { 'data-motor-force-pair': 'true' },
-            h('line', { x1: 82, y1: half > 0 ? 85 : 105, x2: 82, y2: half > 0 ? 45 : 145, stroke: '#059669', strokeWidth: 2.5 }),
-            h('polygon', { points: half > 0 ? '82,39 76,50 88,50' : '82,151 76,140 88,140', fill: '#059669' }),
-            h('text', { x: 68, y: half > 0 ? 42 : 151, fill: TEXT, fontSize: 11, textAnchor: 'end' }, 'force'),
-            h('line', { x1: 218, y1: half > 0 ? 105 : 85, x2: 218, y2: half > 0 ? 145 : 45, stroke: '#059669', strokeWidth: 2.5 }),
-            h('polygon', { points: half > 0 ? '218,151 212,140 224,140' : '218,39 212,50 224,50', fill: '#059669' }),
-            h('text', { x: 232, y: half > 0 ? 151 : 42, fill: TEXT, fontSize: 11 }, 'force')) : null,
-          h('g', { transform: 'translate(150,185) rotate(' + deg.toFixed(1) + ')' },
-            h('path', { d: 'M-3 -13A13 13 0 0 0 -3 13', fill: 'none', stroke: '#d97706', strokeWidth: 6 }),
-            h('path', { d: 'M3 -13A13 13 0 0 1 3 13', fill: 'none', stroke: '#d97706', strokeWidth: 6 })),
-          h('rect', { x: 122, y: 180, width: 11, height: 10, fill: SOFT, rx: 2 }),
-          h('rect', { x: 167, y: 180, width: 11, height: 10, fill: SOFT, rx: 2 }),
-          h('text', { x: 150, y: 208, fill: TEXT, fontSize: 11, textAnchor: 'middle' }, 'split-ring commutator · brushes'))),
+            h('line', { x1: 82, y1: half > 0 ? 96 : 120, x2: 82, y2: half > 0 ? 60 : 156, stroke: '#10b981', strokeWidth: 2.6, strokeLinecap: 'round' }),
+            h('polygon', { points: half > 0 ? '82,53 76.5,64 87.5,64' : '82,163 76.5,152 87.5,152', fill: '#10b981' }),
+            h('text', { x: 70, y: half > 0 ? 60 : 162, fill: TEXT, fontSize: 10.5, fontWeight: 700, textAnchor: 'end' }, 'force'),
+            h('line', { x1: 218, y1: half > 0 ? 120 : 96, x2: 218, y2: half > 0 ? 156 : 60, stroke: '#10b981', strokeWidth: 2.6, strokeLinecap: 'round' }),
+            h('polygon', { points: half > 0 ? '218,163 212.5,152 223.5,152' : '218,53 212.5,64 223.5,64', fill: '#10b981' }),
+            h('text', { x: 230, y: half > 0 ? 162 : 60, fill: TEXT, fontSize: 10.5, fontWeight: 700 }, 'force')) : null,
+          h('g', { transform: 'translate(150,188) rotate(' + deg.toFixed(1) + ')' },
+            h('path', { d: 'M-3 -12A12 12 0 0 0 -3 12', fill: 'none', stroke: '#f59e0b', strokeWidth: 5.5 }),
+            h('path', { d: 'M3 -12A12 12 0 0 1 3 12', fill: 'none', stroke: '#f59e0b', strokeWidth: 5.5 })),
+          h('rect', { x: 123, y: 183, width: 11, height: 10, fill: SOFT, stroke: BORDER, strokeWidth: 0.7, rx: 2 }),
+          h('rect', { x: 166, y: 183, width: 11, height: 10, fill: SOFT, stroke: BORDER, strokeWidth: 0.7, rx: 2 }),
+          h('text', { x: 150, y: 215, fill: TEXT, fontSize: 10.5, fontWeight: 700, textAnchor: 'middle' }, 'split-ring commutator · brushes'))),
           h('div', { className: 'mag-motor-caption' },
             h('b', null, 'Rotor ' + Math.round(deg) + '° · ' + (d.motorRunning ? 'running' : 'paused')),
             h('span', null, 'commutator flips current each half-turn; forces keep the same torque direction.'),
@@ -10527,38 +10885,57 @@
         var magnetX = 280 + x * 1.5;
         return h('div', { className: 'mag-instrument mag-hand-stage' },
           h('div', { className: 'mag-instrument-head' }, h('span', null, 'Hand generator'), h('b', null, 'x ' + Math.round(x) + ' · ' + (voltage === 0 ? 'zero voltage' : 'changing flux'))),
-          h('svg', { viewBox: '0 0 560 270', role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_a_bar_magnet_at_position_near_a_coil_bulb_signed_voltage', 'A bar magnet at position {value1} near a coil; bulb {value2}. Signed voltage {value3} display-scaled volts.'), { value1: Math.round(x), value2: glow > 0.15 ? __alloT('stem.magnetism.a11y_glowing', 'glowing') : __alloT('stem.magnetism.a11y_dark', 'dark'), value3: voltage.toFixed(2) }) },
-            h('rect', { width: 560, height: 270, fill: INSTRUMENT }),
-            Array.from({ length: 13 }, function (_, i) { return h('line', { key: 'gridx' + i, x1: 40 + i * 40, x2: 40 + i * 40, y1: 14, y2: 256, stroke: BORDER, opacity: 0.3 }); }),
-            [40, 80, 120, 160, 200, 240].map(function (y) { return h('line', { key: 'gridy' + y, x1: 20, x2: 540, y1: y, y2: y, stroke: BORDER, opacity: 0.3 }); }),
+          h('svg', { viewBox: '0 0 560 272', role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_a_bar_magnet_at_position_near_a_coil_bulb_signed_voltage', 'A bar magnet at position {value1} near a coil; bulb {value2}. Signed voltage {value3} display-scaled volts.'), { value1: Math.round(x), value2: glow > 0.15 ? __alloT('stem.magnetism.a11y_glowing', 'glowing') : __alloT('stem.magnetism.a11y_dark', 'dark'), value3: voltage.toFixed(2) }) },
+            h('defs', null,
+              h('linearGradient', { id: 'mag-ind-n', x1: '0', y1: '0', x2: '0', y2: '1' },
+                h('stop', { offset: '0%', stopColor: POLE_N_HI }), h('stop', { offset: '45%', stopColor: POLE_N_LO }), h('stop', { offset: '100%', stopColor: POLE_N_DEEP })),
+              h('linearGradient', { id: 'mag-ind-s', x1: '0', y1: '0', x2: '0', y2: '1' },
+                h('stop', { offset: '0%', stopColor: POLE_S_HI }), h('stop', { offset: '45%', stopColor: POLE_S_DARK }), h('stop', { offset: '100%', stopColor: POLE_S_DEEP })),
+              h('linearGradient', { id: 'mag-ind-copper', x1: '0', y1: '0', x2: '0', y2: '1' },
+                h('stop', { offset: '0%', stopColor: '#fde68a' }), h('stop', { offset: '50%', stopColor: '#d97706' }), h('stop', { offset: '100%', stopColor: '#92400e' })),
+              h('radialGradient', { id: 'mag-ind-lamp-glow', cx: '50%', cy: '50%', r: '50%' },
+                h('stop', { offset: '0%', stopColor: '#fef08a', stopOpacity: (0.45 * glow).toFixed(3) }),
+                h('stop', { offset: '55%', stopColor: '#fbbf24', stopOpacity: (0.22 * glow).toFixed(3) }),
+                h('stop', { offset: '100%', stopColor: '#fbbf24', stopOpacity: '0' }))),
+            h('rect', { width: 560, height: 272, fill: INSTRUMENT }),
+            Array.from({ length: 13 }, function (_, i) { return h('line', { key: 'gridx' + i, x1: 40 + i * 40, x2: 40 + i * 40, y1: 14, y2: 256, stroke: BORDER, opacity: 0.28 }); }),
+            [40, 80, 120, 160, 200, 240].map(function (y) { return h('line', { key: 'gridy' + y, x1: 20, x2: 540, y1: y, y2: y, stroke: BORDER, opacity: 0.28 }); }),
             h('line', { x1: 72, x2: 488, y1: 104, y2: 104, stroke: SOFT, strokeDasharray: '3 6', opacity: 0.6 }),
-            h('text', { x: 280, y: 32, textAnchor: 'middle', fill: TEXT, fontSize: 15, fontWeight: 700 }, 'COIL · ' + d.induceTurns + ' TURNS'),
-            h('path', { d: 'M256 140 V200 H126 M304 140 V242 H126', fill: 'none', stroke: '#94a3b8', strokeWidth: 3, strokeLinejoin: 'round' }),
-            h('path', { d: 'M256 200 H390 M304 242 H390', fill: 'none', stroke: '#94a3b8', strokeWidth: 3 }),
-            [0, 1, 2, 3, 4].map(function (i) { return h('ellipse', { key: 'c' + i, cx: 256 + i * 12, cy: 104, rx: 11, ry: 40, fill: 'none', stroke: '#d97706', strokeWidth: 5 }); }),
+            h('text', { x: 280, y: 30, textAnchor: 'middle', fill: TEXT, fontSize: 15, fontWeight: 700 }, 'COIL · ' + d.induceTurns + ' TURNS'),
+            h('path', { d: 'M256 144 V154 H230 V200 H126 M304 144 V154 H330 V242 H126', fill: 'none', stroke: '#94a3b8', strokeWidth: 3, strokeLinejoin: 'round' }),
+            h('path', { d: 'M230 200 H386 M330 242 H386', fill: 'none', stroke: '#94a3b8', strokeWidth: 3 }),
+            [0, 1, 2, 3, 4].map(function (i) { return h('ellipse', { key: 'c' + i, cx: 256 + i * 12, cy: 104, rx: 11, ry: 40, fill: 'none', stroke: 'url(#mag-ind-copper)', strokeWidth: 5.2 }); }),
             h('g', { transform: 'translate(' + magnetX + ',104)' },
-              h('rect', { x: -44, y: -18, width: 88, height: 36, rx: 5, fill: '#1d4ed8', stroke: '#0f172a', strokeWidth: 2 }),
-              h('path', { d: 'M0 -18H39Q44 -18 44 -13V13Q44 18 39 18H0Z', fill: '#dc2626' }),
+              h('rect', { x: -43, y: -15, width: 88, height: 36, rx: 5, fill: 'rgba(2,6,23,0.34)' }),
+              h('rect', { x: -44, y: -18, width: 88, height: 36, rx: 5, fill: 'url(#mag-ind-s)', stroke: '#0f172a', strokeWidth: 1.8 }),
+              h('path', { d: 'M0 -18H39Q44 -18 44 -13V13Q44 18 39 18H0Z', fill: 'url(#mag-ind-n)' }),
+              h('line', { x1: 0, y1: -17, x2: 0, y2: 17, stroke: 'rgba(15,23,42,0.45)', strokeWidth: 1.2 }),
               h('path', { d: 'M-39 -14H39', stroke: '#fff', strokeWidth: 2, opacity: 0.45 }),
               h('line', { x1: -35, y1: -13, x2: -35, y2: 13, stroke: '#fff', strokeWidth: 2 }),
               h('line', { x1: -30, y1: -13, x2: -30, y2: 13, stroke: '#fff', strokeWidth: 2 }),
               h('line', { x1: 35, y1: -13, x2: 35, y2: 13, stroke: '#fff', strokeWidth: 2 }),
               h('text', { x: -17, y: 6, textAnchor: 'middle', fill: '#fff', fontSize: 18, fontWeight: 800 }, 'S'),
               h('text', { x: 17, y: 6, textAnchor: 'middle', fill: '#fff', fontSize: 18, fontWeight: 800 }, 'N')),
-            [0, 1, 2, 3, 4].map(function (i) { return h('path', { key: 'front' + i, d: 'M' + (256 + i * 12) + ' 64 A11 40 0 0 1 ' + (256 + i * 12) + ' 144', fill: 'none', stroke: '#fbbf24', strokeWidth: 3 }); }),
-            h('text', { x: 72, y: 60, fill: SOFT, fontSize: 13 }, '−100'), h('text', { x: 488, y: 60, fill: SOFT, fontSize: 13, textAnchor: 'end' }, '+100'),
-            h('circle', { cx: 104, cy: 221, r: 30, fill: glow > 0 ? 'rgba(251,191,36,' + (glow * 0.17).toFixed(3) + ')' : 'none' }),
-            h('circle', { cx: 104, cy: 216, r: 19, fill: glow > 0 ? 'rgba(251,191,36,' + (0.15 + glow * 0.8).toFixed(3) + ')' : INSTRUMENT, stroke: '#fbbf24', strokeWidth: 2 }),
+            [0, 1, 2, 3, 4].map(function (i) { return h('path', { key: 'front' + i, d: 'M' + (256 + i * 12) + ' 64 A11 40 0 0 1 ' + (256 + i * 12) + ' 144', fill: 'none', stroke: '#fbbf24', strokeWidth: 3.2, strokeLinecap: 'round' }); }),
+            h('text', { x: 72, y: 58, fill: SOFT, fontSize: 12.5, fontWeight: 600 }, '−100'), h('text', { x: 488, y: 58, fill: SOFT, fontSize: 12.5, fontWeight: 600, textAnchor: 'end' }, '+100'),
+            glow > 0 ? h('circle', { cx: 104, cy: 218, r: 36, fill: 'url(#mag-ind-lamp-glow)' }) : null,
+            h('circle', { cx: 104, cy: 216, r: 19, fill: glow > 0 ? 'rgba(251,191,36,' + (0.15 + glow * 0.8).toFixed(3) + ')' : INSTRUMENT, stroke: '#fbbf24', strokeWidth: 2.2 }),
             h('path', { d: 'M97 233V218L104 211L111 218V233 M96 237H112 M98 242H110', fill: 'none', stroke: glow > 0.5 ? '#0f172a' : '#fbbf24', strokeWidth: 2 }),
-            h('text', { x: 104, y: 184, fill: TEXT, fontSize: 14, textAnchor: 'middle' }, 'LAMP'),
-            h('rect', { x: 386, y: 170, width: 150, height: 87, rx: 12, fill: INSTRUMENT, stroke: BORDER }),
+            h('text', { x: 104, y: 184, fill: TEXT, fontSize: 13.5, fontWeight: 700, textAnchor: 'middle' }, 'LAMP'),
+            h('rect', { x: 386, y: 170, width: 150, height: 87, rx: 12, fill: INSTRUMENT, stroke: BORDER, strokeWidth: 1.2 }),
             h('path', { d: 'M415 223 A51 51 0 0 1 507 223', fill: 'none', stroke: SOFT, strokeWidth: 2 }),
-            h('line', { x1: 461, y1: 241, x2: 461 + Math.cos(needleAngle) * 48, y2: 241 + Math.sin(needleAngle) * 48, stroke: '#fbbf24', strokeWidth: 2.5 }),
-            h('circle', { cx: 461, cy: 241, r: 4, fill: TEXT }),
-            h('text', { x: 405, y: 248, fill: SOFT, fontSize: 13 }, '−'), h('text', { x: 461, y: 189, fill: SOFT, fontSize: 12, textAnchor: 'middle' }, '0'), h('text', { x: 517, y: 248, fill: SOFT, fontSize: 13, textAnchor: 'end' }, '+'),
+            [-64, -48, -32, -16, 0, 16, 32, 48, 64].map(function (deg) {
+              var rad = (-90 + deg) * Math.PI / 180;
+              var rIn = deg === 0 ? 44 : 47, rOut = 53;
+              return h('line', { key: 'mtk' + deg, x1: (461 + Math.cos(rad) * rIn).toFixed(1), y1: (241 + Math.sin(rad) * rIn).toFixed(1), x2: (461 + Math.cos(rad) * rOut).toFixed(1), y2: (241 + Math.sin(rad) * rOut).toFixed(1), stroke: deg === 0 ? '#fbbf24' : SOFT, strokeWidth: deg === 0 ? 2 : 1.2, opacity: deg === 0 ? 0.95 : 0.6 });
+            }),
+            h('line', { x1: 461, y1: 241, x2: 461 + Math.cos(needleAngle) * 46, y2: 241 + Math.sin(needleAngle) * 46, stroke: '#fbbf24', strokeWidth: 2.6, strokeLinecap: 'round' }),
+            h('circle', { cx: 461, cy: 241, r: 4.5, fill: TEXT, stroke: '#fbbf24', strokeWidth: 1.2 }),
+            h('text', { x: 405, y: 248, fill: SOFT, fontSize: 13, fontWeight: 700 }, '−'), h('text', { x: 461, y: 185, fill: SOFT, fontSize: 11.5, fontWeight: 700, textAnchor: 'middle' }, '0'), h('text', { x: 517, y: 248, fill: SOFT, fontSize: 13, fontWeight: 700, textAnchor: 'end' }, '+'),
             h('text', { x: 461, y: 159, fill: TEXT, fontSize: 14, fontWeight: 700, textAnchor: 'middle' }, 'SIGNED VOLTAGE'),
-            h('text', { x: 280, y: 186, fill: SOFT, fontSize: 13, textAnchor: 'middle' }, 'Flux ' + flux.toFixed(2)),
-            h('text', { x: 280, y: 262, fill: SOFT, fontSize: 12, textAnchor: 'middle' }, 'schematic circuit · meter range ±' + meterScale.toFixed(2) + ' V')));
+            h('rect', { x: 240, y: 166, width: 80, height: 22, rx: 11, fill: INSTRUMENT, stroke: BORDER, strokeWidth: 1.1 }),
+            h('text', { x: 280, y: 181, fill: TEXT, fontSize: 12, fontWeight: 600, textAnchor: 'middle' }, 'Flux ' + flux.toFixed(2)),
+            h('text', { x: 280, y: 263, fill: SOFT, fontSize: 12, textAnchor: 'middle' }, 'schematic circuit · meter range ±' + meterScale.toFixed(2) + ' V')));
       }
 
 
@@ -10678,31 +11055,51 @@
       function induction3DGraph() {
         var trace = d.ind3dTrace || [];
         var samples = trace.length ? trace : [{ flux: coilFlux3D(d.ind3dMagnet || MAG_DEFAULTS.ind3dMagnet, induction3DCoil()), emf: Number(d.ind3dEMF) || 0 }];
-        var W = 520, H = 190, left = 44, right = 12, topMid = 52, bottomMid = 137;
+        var W = 520, H = 220, left = 48, right = 14, topMid = 62, bottomMid = 165, amp = 27;
         var maxFlux = Math.max(0.01, samples.reduce(function (m, p) { return Math.max(m, Math.abs(p.flux)); }, 0));
         var maxEMF = Math.max(0.05, samples.reduce(function (m, p) { return Math.max(m, Math.abs(p.emf)); }, 0));
         function xAt(index) { return left + (samples.length < 2 ? 0 : index / (samples.length - 1) * (W - left - right)); }
-        var fluxPoints = samples.map(function (p, i) { return xAt(i).toFixed(1) + ',' + (topMid - p.flux / maxFlux * 29).toFixed(1); });
-        var emfPoints = samples.map(function (p, i) { return xAt(i).toFixed(1) + ',' + (bottomMid - p.emf / maxEMF * 29).toFixed(1); });
+        var fluxPoints = samples.map(function (p, i) { return xAt(i).toFixed(1) + ',' + (topMid - p.flux / maxFlux * amp).toFixed(1); });
+        var emfPoints = samples.map(function (p, i) { return xAt(i).toFixed(1) + ',' + (bottomMid - p.emf / maxEMF * amp).toFixed(1); });
         var currentFlux = samples[samples.length - 1].flux, currentEMF = samples[samples.length - 1].emf;
+        var curX = xAt(samples.length - 1);
+        var curFluxY = topMid - currentFlux / maxFlux * amp;
+        var curEmfY = bottomMid - currentEMF / maxEMF * amp;
+        var fluxArea = fluxPoints.length > 1 ? ([left.toFixed(1) + ',' + topMid].concat(fluxPoints, [curX.toFixed(1) + ',' + topMid]).join(' ')) : '';
+        var emfArea = emfPoints.length > 1 ? ([left.toFixed(1) + ',' + bottomMid].concat(emfPoints, [curX.toFixed(1) + ',' + bottomMid]).join(' ')) : '';
         return h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', style: { display: 'block', margin: '0 auto 9px' }, role: 'img',
           'aria-label': __alloFill(__alloT('stem.magnetism.a11y_linked_magnetic_flux_and_induced_voltage_graph', 'Linked magnetic flux and induced voltage graph with {value1} samples. Current flux {value2} and voltage {value3}.'), { value1: samples.length, value2: currentFlux.toFixed(2), value3: currentEMF.toFixed(2) })},
           h('rect', { x: 0, y: 0, width: W, height: H, rx: 10, fill: INSTRUMENT }),
-          h('line', { x1: 9, y1: 12, x2: 27, y2: 12, stroke: '#fb7185', strokeWidth: 2.5 }),
-          h('text', { x: 31, y: 16, fill: TEXT, fontSize: 11 }, 'flux Φ · solid'),
-          h('line', { x1: 9, y1: 97, x2: 27, y2: 97, stroke: '#fbbf24', strokeWidth: 2.5, strokeDasharray: '5 3' }),
-          h('text', { x: 31, y: 101, fill: TEXT, fontSize: 11 }, 'voltage ε · dashed'),
-          h('line', { x1: left, y1: topMid, x2: W - right, y2: topMid, stroke: BORDER, strokeWidth: 1 }),
-          h('line', { x1: left, y1: bottomMid, x2: W - right, y2: bottomMid, stroke: BORDER, strokeWidth: 1 }),
-          h('line', { x1: left, y1: 12, x2: left, y2: 177, stroke: BORDER, strokeWidth: 1 }),
-          fluxPoints.length > 1 ? h('polyline', { points: fluxPoints.join(' '), fill: 'none', stroke: '#fb7185', strokeWidth: 2.5, strokeLinejoin: 'round' }) : h('circle', { cx: left, cy: topMid - currentFlux / maxFlux * 29, r: 4, fill: '#fb7185' }),
-          emfPoints.length > 1 ? h('polyline', { points: emfPoints.join(' '), fill: 'none', stroke: '#fbbf24', strokeWidth: 2.5, strokeLinejoin: 'round', strokeDasharray: '6 3' }) : h('rect', { x: left - 3.5, y: bottomMid - currentEMF / maxEMF * 29 - 3.5, width: 7, height: 7, fill: '#fbbf24', transform: 'rotate(45 ' + left + ' ' + (bottomMid - currentEMF / maxEMF * 29) + ')' }),
-          h('line', { x1: xAt(samples.length - 1), y1: 12, x2: xAt(samples.length - 1), y2: 177, stroke: 'rgba(52,211,153,.55)', strokeWidth: 1, strokeDasharray: '4 3' }),
-          h('circle', { cx: xAt(samples.length - 1), cy: topMid - currentFlux / maxFlux * 29, r: 4, fill: INSTRUMENT, stroke: '#fb7185', strokeWidth: 2 }),
-          h('rect', { x: xAt(samples.length - 1) - 3.5, y: bottomMid - currentEMF / maxEMF * 29 - 3.5, width: 7, height: 7, fill: INSTRUMENT, stroke: '#fbbf24', strokeWidth: 2, transform: 'rotate(45 ' + xAt(samples.length - 1) + ' ' + (bottomMid - currentEMF / maxEMF * 29) + ')' }),
-          h('text', { x: W - right, y: 186, fill: SOFT, fontSize: 11, textAnchor: 'end' }, 'motion samples →'),
-          h('text', { x: W - right, y: 17, fill: SOFT, fontSize: 11, textAnchor: 'end' }, 'current ' + currentFlux.toFixed(2)),
-          h('text', { x: W - right, y: 102, fill: SOFT, fontSize: 11, textAnchor: 'end' }, 'current ' + currentEMF.toFixed(2)));
+          h('line', { x1: 12, y1: 15, x2: 30, y2: 15, stroke: '#fb7185', strokeWidth: 2.5 }),
+          h('text', { x: 36, y: 19, fill: TEXT, fontSize: 11.5, fontWeight: 700 }, 'flux Φ · solid'),
+          h('text', { x: W - right, y: 19, fill: SOFT, fontSize: 11, textAnchor: 'end' }, 'current ' + currentFlux.toFixed(2)),
+          [-1, 0, 1].map(function (lv) {
+            var yy = topMid - lv * amp;
+            return h('g', { key: 'fg' + lv },
+              h('line', { x1: left, y1: yy, x2: W - right, y2: yy, stroke: lv === 0 ? SOFT : BORDER, strokeWidth: lv === 0 ? 1 : 0.8, strokeDasharray: lv === 0 ? undefined : '2 4', opacity: lv === 0 ? 0.65 : 0.45 }),
+              h('text', { x: left - 8, y: yy + 3.5, fill: SOFT, fontSize: 10, textAnchor: 'end' }, lv === 1 ? '+' : lv === -1 ? '−' : '0'));
+          }),
+          h('line', { x1: left, y1: 30, x2: left, y2: 96, stroke: BORDER, strokeWidth: 1 }),
+          fluxArea ? h('polygon', { points: fluxArea, fill: 'rgba(251,113,133,0.12)' }) : null,
+          fluxPoints.length > 1 ? h('polyline', { points: fluxPoints.join(' '), fill: 'none', stroke: '#fb7185', strokeWidth: 2.5, strokeLinejoin: 'round' }) : h('circle', { cx: left, cy: curFluxY, r: 4, fill: '#fb7185' }),
+          h('line', { x1: curX, y1: 30, x2: curX, y2: 96, stroke: 'rgba(52,211,153,.6)', strokeWidth: 1.2, strokeDasharray: '4 3' }),
+          h('circle', { cx: curX, cy: curFluxY, r: 4, fill: INSTRUMENT, stroke: '#fb7185', strokeWidth: 2 }),
+          h('line', { x1: 12, y1: 106, x2: W - 12, y2: 106, stroke: BORDER, strokeWidth: 1, opacity: 0.55 }),
+          h('line', { x1: 12, y1: 120, x2: 30, y2: 120, stroke: '#fbbf24', strokeWidth: 2.5, strokeDasharray: '5 3' }),
+          h('text', { x: 36, y: 124, fill: TEXT, fontSize: 11.5, fontWeight: 700 }, 'voltage ε · dashed'),
+          h('text', { x: W - right, y: 124, fill: SOFT, fontSize: 11, textAnchor: 'end' }, 'current ' + currentEMF.toFixed(2)),
+          [-1, 0, 1].map(function (lv) {
+            var yy = bottomMid - lv * amp;
+            return h('g', { key: 'eg' + lv },
+              h('line', { x1: left, y1: yy, x2: W - right, y2: yy, stroke: lv === 0 ? SOFT : BORDER, strokeWidth: lv === 0 ? 1 : 0.8, strokeDasharray: lv === 0 ? undefined : '2 4', opacity: lv === 0 ? 0.65 : 0.45 }),
+              h('text', { x: left - 8, y: yy + 3.5, fill: SOFT, fontSize: 10, textAnchor: 'end' }, lv === 1 ? '+' : lv === -1 ? '−' : '0'));
+          }),
+          h('line', { x1: left, y1: 134, x2: left, y2: 198, stroke: BORDER, strokeWidth: 1 }),
+          emfArea ? h('polygon', { points: emfArea, fill: 'rgba(251,191,36,0.12)' }) : null,
+          emfPoints.length > 1 ? h('polyline', { points: emfPoints.join(' '), fill: 'none', stroke: '#fbbf24', strokeWidth: 2.5, strokeLinejoin: 'round', strokeDasharray: '6 3' }) : h('rect', { x: left - 3.5, y: curEmfY - 3.5, width: 7, height: 7, fill: '#fbbf24', transform: 'rotate(45 ' + left + ' ' + curEmfY + ')' }),
+          h('line', { x1: curX, y1: 134, x2: curX, y2: 198, stroke: 'rgba(52,211,153,.6)', strokeWidth: 1.2, strokeDasharray: '4 3' }),
+          h('rect', { x: curX - 3.5, y: curEmfY - 3.5, width: 7, height: 7, fill: INSTRUMENT, stroke: '#fbbf24', strokeWidth: 2, transform: 'rotate(45 ' + curX + ' ' + curEmfY + ')' }),
+          h('text', { x: W - right, y: 213, fill: SOFT, fontSize: 11, textAnchor: 'end' }, 'motion samples →'));
       }
       function induction3DCard() {
         var state = currentInduction3DState();
@@ -11232,9 +11629,11 @@
                   h('rect', { x: 0, y: 0, width: W, height: 180, fill: INSTRUMENT }),
                   (isFlux ? [0, 0.5, 1] : [-1, 0, 1]).map(function (v) {
                     var y = isFlux ? fy(v) : ey(v * scale);
-                    return h('g', { key: 'level' + v }, h('line', { x1: left, x2: W - right, y1: y, y2: y, stroke: v === 0 ? SOFT : BORDER, strokeWidth: v === 0 ? 1.2 : 0.7, strokeDasharray: v === 0 ? '4 4' : '2 5' }), h('text', { x: left - 8, y: y + 4, textAnchor: 'end', fill: SOFT, fontSize: 14 }, isFlux ? v : signed(v * scale, 2)));
+                    return h('g', { key: 'level' + v }, h('line', { x1: left, x2: W - right, y1: y, y2: y, stroke: v === 0 ? SOFT : BORDER, strokeWidth: v === 0 ? 1.2 : 0.7, strokeDasharray: v === 0 ? '4 4' : '2 5' }), h('text', { x: left - 8, y: y + 4, textAnchor: 'end', fill: SOFT, fontSize: 11.5 }, isFlux ? v : signed(v * scale, 2)));
                   }),
-                  [0, 0.25, 0.5, 0.75, 1].map(function (f) { return h('text', { key: f, x: xx(f * motion.controls.duration), y: 172, textAnchor: f === 0 ? 'start' : f === 1 ? 'end' : 'middle', fill: SOFT, fontSize: 14 }, (f * motion.controls.duration).toFixed(2) + ' s'); }),
+                  [0.25, 0.5, 0.75, 1].map(function (f) { return h('line', { key: 'vg' + f, x1: xx(f * motion.controls.duration), x2: xx(f * motion.controls.duration), y1: 24, y2: 148, stroke: BORDER, strokeWidth: 0.7, strokeDasharray: '2 4', opacity: 0.45 }); }),
+                  [0, 0.25, 0.5, 0.75, 1].map(function (f) { return h('text', { key: f, x: xx(f * motion.controls.duration), y: 168, textAnchor: f === 0 ? 'start' : f === 1 ? 'end' : 'middle', fill: SOFT, fontSize: 11.5 }, (f * motion.controls.duration).toFixed(2) + ' s'); }),
+                  isFlux && values.length > 1 ? h('polygon', { points: [left + ',' + fy(0)].concat(values.map(function (p) { return xx(p.time).toFixed(2) + ',' + fy(p.flux).toFixed(2); }), [xx(values[values.length - 1].time).toFixed(2) + ',' + fy(0)]).join(' '), fill: 'rgba(225,29,72,0.1)' }) : null,
                   h('polyline', { 'data-motion-series': id, points: values.map(function (p) { return xx(p.time).toFixed(2) + ',' + (isFlux ? fy(p.flux) : ey(p.emf)).toFixed(2); }).join(' '), fill: 'none', stroke: color, strokeWidth: 2.5, strokeDasharray: isFlux ? undefined : '6 3', strokeLinejoin: 'round' }),
                   h('line', { 'data-motion-cursor': id, x1: xx(sample.time), x2: xx(sample.time), y1: 22, y2: 148, stroke: TEXT, strokeDasharray: '3 4' }),
                   isFlux ? h('circle', { 'data-motion-flux-point': 'true', cx: xx(sample.time), cy: fy(sample.flux), r: 4.5, fill: INSTRUMENT, stroke: TEXT, strokeWidth: 2 }) : preceding ? h('rect', { 'data-motion-voltage-point': 'true', x: xx(sample.time) - 4, y: ey(sample.emf) - 4, width: 8, height: 8, fill: INSTRUMENT, stroke: TEXT, strokeWidth: 2 }) : null));
@@ -11289,7 +11688,7 @@
             d.induceMotionSaved ? h('p', { role: 'status', style: { color: TEXT, fontSize: 12 } }, 'Motion saved as trial ' + d.induceMotionSaved + ' with all recorded samples. The notebook keeps your eight most recent trials.') : null,
             !evidenceStudioState(d, d.tab).canRecord ? h('p', { style: { color: SOFT, fontSize: 12 } }, 'Challenge mode: open View motion trials and add a prediction before saving.') : null
           ) : h('div', { className: 'mag-motion-empty' }, h('span', { 'aria-hidden': 'true' }, '↔'), h('div', null, h('b', null, 'Ready for your first recording'), 'Choose a path and run the motion to reveal its flux and voltage. Try a full pass: does zero net change in flux mean no voltage was produced?'))),
-          h('details', { style: { marginTop: 12, color: SOFT, fontSize: 12, lineHeight: 1.6 } }, h('summary', { style: { cursor: 'pointer' } }, 'Model and sign convention'),
+          h('details', { className: 'mag-scene-text', style: { marginTop: 12, fontSize: 12, lineHeight: 1.6 } }, h('summary', null, 'Model and sign convention'),
             h('p', null, 'The schematic flux is Φ = exp(−x²/40²). Each interval uses ε = −N × ΔΦ/Δt with a common 0.04 display scale. Positive flux follows the fixed coil normal. Increasing flux produces negative voltage; decreasing flux produces positive voltage. These relative model values are not a calibrated laboratory voltage.'),
             h('a', { href: 'https://openstax.org/books/college-physics-2e/pages/23-2-faradays-law-of-induction-lenzs-law', target: '_blank', rel: 'noopener noreferrer', style: { color: TEXT } }, 'Faraday’s law and Lenz’s law · OpenStax'))
         ), '#fbbf24');
@@ -11422,8 +11821,13 @@
           emfPts.push(gx.toFixed(1) + ',' + (148 - Math.sin(ga * Math.PI / 180) * 25 * voltagePlotScale).toFixed(1));
         }
         var cursorX = 176 + angle / 360 * 136;
-        var normalX = 80 + Math.cos(angle * Math.PI / 180) * 44;
-        var normalY = 100 + Math.sin(angle * Math.PI / 180) * 44;
+        var normalCos = Math.cos(angle * Math.PI / 180);
+        var normalSin = Math.sin(angle * Math.PI / 180);
+        var normalX = 80 + normalCos * 44;
+        var normalY = 100 + normalSin * 44;
+        var normalLabX = Math.max(24, Math.min(144, 80 + normalCos * 54 + (Math.abs(normalCos) < 0.35 ? 30 : 0)));
+        var normalLabY = Math.max(58, Math.min(145, 100 + normalSin * 50 + (Math.abs(normalSin) < 0.35 ? -16 : 0)));
+        var normalTipDeg = (Math.atan2(normalSin, normalCos) * 180 / Math.PI).toFixed(1);
         var phaseNote = d.genRPM === 0
           ? 'The coil is stopped: flux can exist, but it is not changing, so induced voltage is exactly zero.'
           : Math.abs(emfNorm) < 0.05
@@ -11449,30 +11853,37 @@
                 h('line', { x1: 12, y1: yy, x2: 148, y2: yy, stroke: 'rgba(56,189,248,.35)', strokeWidth: 1.5 }),
                 h('polygon', { points: '148,' + yy + ' 139,' + (yy - 4) + ' 139,' + (yy + 4), fill: 'rgba(56,189,248,.60)' }));
             }),
-            h('text', { x: 18, y: 59, fill: TEXT, fontSize: 11 }, 'B field'),
-            h('path', { d: 'M 46 50 Q 80 27 114 50', fill: 'none', stroke: '#fbbf24', strokeWidth: 2 }),
-            h('polygon', { points: '114,50 104,45 108,56', fill: '#fbbf24' }),
-            h('text', { x: 80, y: 38, fill: TEXT, fontSize: 11, textAnchor: 'middle' }, 'rotation ω'),
+            h('text', { x: 12, y: 46, fill: '#38bdf8', fontSize: 10.5, fontWeight: 700 }, 'B field'),
+            h('path', { d: 'M 48 51 Q 80 28 112 51', fill: 'none', stroke: '#fbbf24', strokeWidth: 2 }),
+            h('polygon', { points: '112,51 102,46 106,57', fill: '#fbbf24' }),
+            h('text', { x: 80, y: 36, fill: TEXT, fontSize: 10.5, fontWeight: 600, textAnchor: 'middle' }, 'rotation ω'),
             h('g', { transform: 'translate(80,100) rotate(' + angle + ')' },
-              h('ellipse', { cx: 0, cy: 0, rx: 8, ry: 39, fill: 'rgba(245,158,11,.10)', stroke: '#f59e0b', strokeWidth: 4 }),
-              h('line', { x1: -8, y1: -39, x2: -8, y2: 39, stroke: '#fbbf24', strokeWidth: 1 }),
-              h('line', { x1: 8, y1: -39, x2: 8, y2: 39, stroke: '#fbbf24', strokeWidth: 1 })),
+              h('ellipse', { cx: 0, cy: 0, rx: 8, ry: 39, fill: 'rgba(245,158,11,.13)', stroke: '#f59e0b', strokeWidth: 4.2 }),
+              h('line', { x1: -8, y1: -39, x2: -8, y2: 39, stroke: '#fde68a', strokeWidth: 1.2 }),
+              h('line', { x1: 8, y1: -39, x2: 8, y2: 39, stroke: '#fde68a', strokeWidth: 1.2 }),
+              h('circle', { cx: 0, cy: 0, r: 3.2, fill: '#94a3b8', stroke: INSTRUMENT, strokeWidth: 1 })),
             h('line', { 'data-generator-normal': 'true', x1: 80, y1: 100, x2: normalX, y2: normalY, stroke: '#34d399', strokeWidth: 2.5 }),
-            h('circle', { cx: normalX, cy: normalY, r: 3, fill: '#34d399' }),
-            h('text', { x: normalX > 80 ? normalX - 5 : normalX + 5, y: normalY - 4, textAnchor: normalX > 80 ? 'end' : 'start', fill: '#34d399', fontSize: 11 }, 'normal'),
-            h('text', { x: 80, y: 164, fill: '#fbbf24', fontSize: 11, textAnchor: 'middle' }, 'θ = ' + angle + '°')
+            h('polygon', { points: '5,0 -3,-3.5 -3,3.5', fill: '#34d399', transform: 'translate(' + normalX.toFixed(1) + ',' + normalY.toFixed(1) + ') rotate(' + normalTipDeg + ')' }),
+            h('rect', { x: normalLabX - 21, y: normalLabY - 8.5, width: 42, height: 15, rx: 7.5, fill: INSTRUMENT, stroke: 'rgba(52,211,153,0.45)', strokeWidth: 1 }),
+            h('text', { x: normalLabX, y: normalLabY + 2.5, textAnchor: 'middle', fill: '#34d399', fontSize: 10, fontWeight: 700 }, 'normal'),
+            h('text', { x: 80, y: 168, fill: '#fbbf24', fontSize: 11, fontWeight: 700, textAnchor: 'middle' }, 'θ = ' + angle + '°')
 ),
               h('figcaption', { className: 'mag-generator-caption' }, 'Arrowheads show the magnetic field. The green ray is perpendicular to the coil.')),
             h('figure', { className: 'mag-generator-figure', 'data-generator-figure': 'phase' },
               h('div', { className: 'mag-generator-heading' }, h('b', null, 'PHASE WHEEL · Φ = cos θ  /  ε = sin θ'), h('span', null, 'Angle marker · ' + angle.toFixed(0) + '°')),
               h('svg', { viewBox: '0 16 168 144', role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_phase_wheel_at_degrees_flux_is_of_its_amplitude', 'Phase wheel at {value1} degrees. Flux is {value2} of its amplitude and voltage is {value3} of its amplitude. The two signals are separated by a 90 degree phase gap.'), { value1: angle, value2: phase.fluxNorm.toFixed(2), value3: phase.emfNorm.toFixed(2) }) },
-                h('circle', { cx: phaseCx, cy: phaseCy, r: phaseR, fill: 'none', stroke: BORDER, strokeWidth: 1.5 }),
+                h('circle', { cx: phaseCx, cy: phaseCy, r: phaseR, fill: 'rgba(148,163,184,0.04)', stroke: BORDER, strokeWidth: 1.5 }),
                 h('line', { x1: phaseCx - phaseR - 8, y1: phaseCy, x2: phaseCx + phaseR + 8, y2: phaseCy, stroke: BORDER }),
                 h('line', { x1: phaseCx, y1: phaseCy - phaseR - 8, x2: phaseCx, y2: phaseCy + phaseR + 8, stroke: BORDER }),
+                h('line', { x1: phaseRayX, y1: phaseRayY, x2: phaseRayX, y2: phaseCy, stroke: 'rgba(244,63,94,0.55)', strokeWidth: 1.2, strokeDasharray: '3 2' }),
+                h('line', { x1: phaseRayX, y1: phaseRayY, x2: phaseCx, y2: phaseRayY, stroke: 'rgba(251,191,36,0.55)', strokeWidth: 1.2, strokeDasharray: '3 2' }),
+                h('line', { x1: phaseCx, y1: phaseCy, x2: phaseRayX, y2: phaseCy, stroke: '#f43f5e', strokeWidth: 3, strokeLinecap: 'round', opacity: 0.78 }),
+                h('line', { x1: phaseCx, y1: phaseCy, x2: phaseCx, y2: phaseRayY, stroke: '#fbbf24', strokeWidth: 3, strokeLinecap: 'round', opacity: 0.78 }),
                 h('line', { 'data-generator-phase-ray': 'true', x1: phaseCx, y1: phaseCy, x2: phaseRayX, y2: phaseRayY, stroke: '#fbbf24', strokeWidth: 3, strokeLinecap: 'round' }),
                 h('circle', { cx: phaseRayX, cy: phaseRayY, r: 4.5, fill: INSTRUMENT, stroke: '#fbbf24', strokeWidth: 2 }),
-                h('text', { x: phaseCx + phaseR + 10, y: phaseCy + 4, fill: SOFT, fontSize: 10.5 }, 'Φ max'),
-                h('text', { x: phaseCx + 4, y: phaseCy - phaseR - 10, fill: SOFT, fontSize: 10.5 }, 'ε max')),
+                h('circle', { cx: phaseCx, cy: phaseCy, r: 2.5, fill: TEXT }),
+                h('text', { x: phaseCx + phaseR + 10, y: phaseCy + 4, fill: '#f43f5e', fontSize: 10.5, fontWeight: 700 }, 'Φ max'),
+                h('text', { x: phaseCx + 5, y: phaseCy - phaseR - 10, fill: '#fbbf24', fontSize: 10.5, fontWeight: 700 }, 'ε max')),
               h('div', { className: 'mag-generator-normalized' },
               h('div', { className: 'mag-generator-meter', role: 'meter', 'aria-label': __alloT('stem.magnetism.a11y_normalized_flux', 'Normalized flux Φ'), 'aria-valuemin': -1, 'aria-valuemax': 1, 'aria-valuenow': Number(phase.fluxNorm.toFixed(6)) },
                 h('span', null, 'Normalized flux Φ'), h('b', { 'data-generator-normalized': 'flux' }, phase.fluxNorm.toFixed(2)),
@@ -11489,16 +11900,18 @@
             h('figure', { className: 'mag-generator-figure', 'data-generator-figure': 'flux' },
               h('div', { className: 'mag-generator-heading' }, h('b', null, 'flux Φ · cos θ · solid'), h('span', null, 'Circle marks the selected coil angle')),
               h('svg', { viewBox: '168 36 152 76', role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_normalized_flux_over_one_revolution_solid_curve_with_a', 'Normalized flux over one revolution. Solid curve with a circle at {angle} degrees.'), { angle: angle }) },
+                [210, 244, 278].map(function (qx) { return h('line', { key: 'fq' + qx, x1: qx, y1: 42, x2: qx, y2: 102, stroke: BORDER, strokeWidth: 0.7, strokeDasharray: '2 3', opacity: 0.55 }); }),
                 h('line', { x1: 176, y1: 72, x2: 312, y2: 72, stroke: BORDER, strokeDasharray: '3 3' }),
-                h('polyline', { 'data-generator-series': 'flux', points: fluxPts.join(' '), fill: 'none', stroke: '#f43f5e', strokeWidth: 2 }),
+                h('polyline', { 'data-generator-series': 'flux', points: fluxPts.join(' '), fill: 'none', stroke: '#f43f5e', strokeWidth: 2.2 }),
                 h('line', { 'data-generator-cursor': 'flux', x1: cursorX, y1: 38, x2: cursorX, y2: 106, stroke: SOFT, strokeDasharray: '3 3' }),
                 h('circle', { 'data-generator-point': 'flux', cx: cursorX, cy: 72 - fluxNorm * 25, r: 4, fill: INSTRUMENT, stroke: '#f43f5e', strokeWidth: 2 })),
               h('figcaption', { className: 'mag-generator-axis' }, h('span', null, '0°'), h('span', null, 'One revolution'), h('span', null, '360°'))),
             h('figure', { className: 'mag-generator-figure', 'data-generator-figure': 'voltage' },
               h('div', { className: 'mag-generator-heading' }, h('b', null, 'voltage ε · sin θ · dashed'), h('span', null, 'Diamond marks the selected coil angle')),
               h('svg', { viewBox: '168 112 152 76', role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_induced_voltage_over_one_revolution_scaled_by_crank_speed', 'Induced voltage over one revolution, scaled by crank speed. Dashed curve with a diamond at {angle} degrees.'), { angle: angle }) },
+                [210, 244, 278].map(function (qx) { return h('line', { key: 'vq' + qx, x1: qx, y1: 118, x2: qx, y2: 178, stroke: BORDER, strokeWidth: 0.7, strokeDasharray: '2 3', opacity: 0.55 }); }),
                 h('line', { x1: 176, y1: 148, x2: 312, y2: 148, stroke: BORDER, strokeDasharray: '3 3' }),
-                h('polyline', { 'data-generator-series': 'voltage', points: emfPts.join(' '), fill: 'none', stroke: '#fbbf24', strokeWidth: 2, strokeDasharray: '6 3' }),
+                h('polyline', { 'data-generator-series': 'voltage', points: emfPts.join(' '), fill: 'none', stroke: '#fbbf24', strokeWidth: 2.2, strokeDasharray: '6 3' }),
                 h('line', { 'data-generator-cursor': 'voltage', x1: cursorX, y1: 114, x2: cursorX, y2: 182, stroke: SOFT, strokeDasharray: '3 3' }),
                 h('rect', { 'data-generator-point': 'voltage', x: cursorX - 3.5, y: 148 - emfNorm * 25 * voltagePlotScale - 3.5, width: 7, height: 7, fill: INSTRUMENT, stroke: '#fbbf24', strokeWidth: 2, transform: 'rotate(45 ' + cursorX + ' ' + (148 - emfNorm * 25 * voltagePlotScale) + ')' })),
               h('figcaption', { className: 'mag-generator-axis' }, h('span', null, '0°'), h('span', null, 'Speed-scaled voltage'), h('span', null, '360°')))),
@@ -11548,13 +11961,18 @@
           h('svg', { viewBox: '0 0 ' + W + ' ' + HH, width: '100%', role: 'img',
             'aria-label': trace.length < 2 ? __alloT('stem.magnetism.a11y_empty_voltage_scope_move_the_magnet_to_draw_a_trace', 'Empty voltage scope — move the magnet to draw a trace') : __alloFill(__alloT('stem.magnetism.a11y_voltage_trace_of_your_last_magnet_movements', 'Voltage trace of your last {value1} magnet movements'), { value1: trace.length }) },
             h('rect', { x: 0, y: 0, width: W, height: HH, fill: INSTRUMENT, rx: 8 }),
-            [mid - (mid - 22) / 2, mid + (mid - 22) / 2].map(function (y) { return h('line', { key: y, x1: 40, y1: y, x2: W - 8, y2: y, stroke: BORDER, strokeWidth: 0.7, strokeDasharray: '2 5' }); }),
+            h('rect', { x: 40, y: 16, width: W - 48, height: HH - 32, fill: 'none', stroke: BORDER, strokeWidth: 0.7, opacity: 0.45 }),
+            [108, 176, 244].map(function (gx) { return h('line', { key: 'sgx' + gx, x1: gx, y1: 16, x2: gx, y2: HH - 16, stroke: BORDER, strokeWidth: 0.7, strokeDasharray: '2 5', opacity: 0.55 }); }),
+            [mid - (mid - 22) / 2, mid + (mid - 22) / 2].map(function (y) { return h('line', { key: y, x1: 40, y1: y, x2: W - 8, y2: y, stroke: BORDER, strokeWidth: 0.7, strokeDasharray: '2 5', opacity: 0.65 }); }),
             h('line', { 'data-scope-zero': 'true', x1: 40, y1: mid, x2: W - 8, y2: mid, stroke: SOFT, strokeWidth: 1.2, strokeDasharray: '6 4' }),
-            h('text', { x: 12, y: 14, fill: SOFT, fontSize: 12 }, '+' + scaleLabel + ' V'),
-            h('text', { x: 32, y: mid + 4, fill: SOFT, fontSize: 12, textAnchor: 'end' }, '0 V'),
-            h('text', { x: 12, y: HH - 6, fill: SOFT, fontSize: 12 }, '−' + scaleLabel + ' V'),
-            pts.length > 1 ? h('polyline', { 'data-scope-trace': 'true', points: pts.join(' '), fill: 'none', stroke: '#d97706', strokeWidth: 2.2, strokeLinejoin: 'round', strokeLinecap: 'round' }) : null,
-            pts.length > 1 ? h('circle', { 'data-scope-newest': 'true', cx: pts[pts.length - 1].split(',')[0], cy: pts[pts.length - 1].split(',')[1], r: 3.5, fill: TEXT, stroke: '#d97706', strokeWidth: 1.5 }) : null,
+            pts.length > 1 ? h('polygon', { points: ['40,' + mid].concat(pts, [pts[pts.length - 1].split(',')[0] + ',' + mid]).join(' '), fill: 'rgba(217,119,6,0.12)' }) : null,
+            pts.length > 1 ? h('polyline', { 'data-scope-trace': 'true', points: pts.join(' '), fill: 'none', stroke: '#d97706', strokeWidth: 2.3, strokeLinejoin: 'round', strokeLinecap: 'round' }) : null,
+            pts.length > 1 ? h('circle', { 'data-scope-newest': 'true', cx: pts[pts.length - 1].split(',')[0], cy: pts[pts.length - 1].split(',')[1], r: 3.8, fill: TEXT, stroke: '#d97706', strokeWidth: 1.6 }) : null,
+            h('rect', { x: 5, y: 4, width: 54, height: 15, rx: 4, fill: INSTRUMENT, opacity: 0.9 }),
+            h('text', { x: 8, y: 14.5, fill: SOFT, fontSize: 10.5, fontWeight: 600 }, '+' + scaleLabel + ' V'),
+            h('text', { x: 34, y: mid + 3.5, fill: SOFT, fontSize: 10.5, fontWeight: 600, textAnchor: 'end' }, '0 V'),
+            h('rect', { x: 5, y: HH - 19, width: 54, height: 15, rx: 4, fill: INSTRUMENT, opacity: 0.9 }),
+            h('text', { x: 8, y: HH - 8, fill: SOFT, fontSize: 10.5, fontWeight: 600 }, '−' + scaleLabel + ' V'),
             pts.length <= 1 ? h('text', { x: 176, y: mid - 10, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'move the magnet to draw your trace…') : null),
             h('div', { className: 'mag-scope-legend', 'aria-hidden': 'true' }, h('span', null, h('i', { className: 'mag-scope-wave-key' }), 'voltage'), h('span', null, h('i', { className: 'mag-scope-zero-key' }), 'zero'), h('span', null, h('i', { className: 'mag-scope-newest-key' }), 'newest sample'))),
           h('div', { className: 'mag-motion-controls mag-scope-notes' },
@@ -11636,19 +12054,33 @@
             'aria-label': __alloFill(__alloT('stem.magnetism.a11y_eddy_current_brake_bench_plate_speed_of_10_and_magnet_field', '{name} eddy-current brake bench. Plate speed {speed} of 10 and magnet field {field} of 10. The current path is {loop}. Relative magnetic drag is {value1} percent, modeled stopping distance is {value2}, and eddy-current heat share is {value3} percent.'), { name: material.name, speed: state.speed, field: state.field, loop: state.loop, value1: Math.round(state.forcePercent), value2: state.stoppingDistance.toFixed(1), value3: Math.round(state.heatShare) }) },
             h('title', null, 'Eddy-current sliding-plate brake bench'),
             h('desc', null, 'A conducting plate in a north-south magnetic gap. ' + (moving ? 'The plate moves right. ' : 'The plate is at rest. ') + (braking ? 'Circulating loops show induced eddy current and a left arrow shows opposing drag. ' : 'No induced current or magnetic drag is shown. ') + 'One white stripe marks the north pole and two mark the south pole.'),
+            h('defs', null,
+              h('linearGradient', { id: 'mag-eddy-n', x1: '0', y1: '0', x2: '0', y2: '1' },
+                h('stop', { offset: '0%', stopColor: POLE_N_HI }), h('stop', { offset: '45%', stopColor: POLE_N_LO }), h('stop', { offset: '100%', stopColor: POLE_N_DEEP })),
+              h('linearGradient', { id: 'mag-eddy-s', x1: '0', y1: '0', x2: '0', y2: '1' },
+                h('stop', { offset: '0%', stopColor: POLE_S_HI }), h('stop', { offset: '45%', stopColor: POLE_S_DARK }), h('stop', { offset: '100%', stopColor: POLE_S_DEEP })),
+              h('linearGradient', { id: 'mag-eddy-plate', x1: '0', y1: '0', x2: '0', y2: '1' },
+                h('stop', { offset: '0%', stopColor: material.color, stopOpacity: '0.32' }),
+                h('stop', { offset: '50%', stopColor: material.color, stopOpacity: '0.16' }),
+                h('stop', { offset: '100%', stopColor: material.color, stopOpacity: '0.28' }))),
             h('rect', { x: 0, y: 0, width: 560, height: 290, fill: INSTRUMENT }),
-            [40, 80, 120, 160, 200, 240].map(function (y) { return h('line', { key: 'grid' + y, x1: 20, x2: 540, y1: y, y2: y, stroke: BORDER, opacity: 0.3 }); }),
+            [40, 80, 120, 160, 200, 240].map(function (y) { return h('line', { key: 'grid' + y, x1: 20, x2: 540, y1: y, y2: y, stroke: BORDER, opacity: 0.28 }); }),
             h('text', { x: 26, y: 30, fill: TEXT, fontSize: 14, fontWeight: 700 }, material.name + ' · ' + d.eddyThickness + ' mm'),
-            h('rect', { x: 25, y: 128, width: 510, height: 64, rx: 7, fill: material.color, fillOpacity: 0.18, stroke: SOFT, strokeWidth: 2 }),
-            [70, 115, 160, 205, 355, 400, 445, 490].map(function (x) { return h('line', { key: 'grain' + x, x1: x, x2: x, y1: 134, y2: 186, stroke: SOFT, opacity: 0.3 }); }),
+            h('rect', { x: 25, y: 128, width: 510, height: 64, rx: 7, fill: 'url(#mag-eddy-plate)', stroke: SOFT, strokeWidth: 2 }),
+            h('line', { x1: 31, x2: 529, y1: 131, y2: 131, stroke: '#ffffff', strokeWidth: 1.2, opacity: 0.25 }),
+            [70, 115, 160, 205, 355, 400, 445, 490].map(function (x) { return h('line', { key: 'grain' + x, x1: x, x2: x, y1: 134, y2: 186, stroke: SOFT, opacity: 0.24 }); }),
             slit ? h('g', { 'data-eddy-slit': 'true' },
               h('line', { x1: 280, x2: 280, y1: 127, y2: 193, stroke: INSTRUMENT, strokeWidth: 10 }),
               h('line', { x1: 280, x2: 280, y1: 129, y2: 191, stroke: TEXT, strokeWidth: 1.5, strokeDasharray: '4 3' }),
-              h('text', { x: 370, y: 178, fill: TEXT, fontSize: 12 }, 'slit breaks loops')) : null,
-            h('rect', { x: 238, y: 40, width: 84, height: 64, rx: 6, fill: '#dc2626' }),
-            h('text', { x: 280, y: 72, fill: '#fff', fontSize: 21, fontWeight: 800, textAnchor: 'middle' }, 'N'),
+              h('rect', { x: 364, y: 163, width: 106, height: 21, rx: 10.5, fill: INSTRUMENT, stroke: BORDER, strokeWidth: 1 }),
+              h('text', { x: 417, y: 177.5, fill: TEXT, fontSize: 11.5, fontWeight: 600, textAnchor: 'middle' }, 'slit breaks loops')) : null,
+            h('rect', { x: 240, y: 43, width: 84, height: 64, rx: 6, fill: 'rgba(2,6,23,0.32)' }),
+            h('rect', { x: 238, y: 40, width: 84, height: 64, rx: 6, fill: 'url(#mag-eddy-n)', stroke: 'rgba(255,255,255,0.22)', strokeWidth: 1 }),
+            h('line', { x1: 244, x2: 316, y1: 44, y2: 44, stroke: '#ffffff', strokeWidth: 1.5, opacity: 0.38 }),
+            h('text', { x: 280, y: 74, fill: '#fff', fontSize: 21, fontWeight: 800, textAnchor: 'middle' }, 'N'),
             h('line', { x1: 246, x2: 314, y1: 96, y2: 96, stroke: '#fff', strokeWidth: 4 }),
-            h('rect', { x: 238, y: 216, width: 84, height: 60, rx: 6, fill: '#1d4ed8' }),
+            h('rect', { x: 240, y: 219, width: 84, height: 60, rx: 6, fill: 'rgba(2,6,23,0.32)' }),
+            h('rect', { x: 238, y: 216, width: 84, height: 60, rx: 6, fill: 'url(#mag-eddy-s)', stroke: 'rgba(255,255,255,0.22)', strokeWidth: 1 }),
             h('line', { x1: 246, x2: 314, y1: 225, y2: 225, stroke: '#fff', strokeWidth: 3 }),
             h('line', { x1: 246, x2: 314, y1: 233, y2: 233, stroke: '#fff', strokeWidth: 3 }),
             h('text', { x: 280, y: 261, fill: '#fff', fontSize: 21, fontWeight: 800, textAnchor: 'middle' }, 'S'),
@@ -11657,13 +12089,21 @@
             braking ? h('g', { 'data-eddy-current-loops': 'true', 'data-loop': state.loop, opacity: loopOpacity }, [0, 1, 2].map(function (ring) {
               var rx = 32 + ring * 21, ry = 9 + ring * 6;
               return slit ? h('path', { key: 'loop' + ring, d: 'M ' + (280 - rx) + ' 160 Q 250 ' + (160 - ry) + ' 271 ' + (160 - ry) + ' M 289 ' + (160 - ry) + ' Q 310 ' + (160 - ry) + ' ' + (280 + rx) + ' 160 Q 310 ' + (160 + ry) + ' 289 ' + (160 + ry) + ' M 271 ' + (160 + ry) + ' Q 250 ' + (160 + ry) + ' ' + (280 - rx) + ' 160', fill: 'none', stroke: '#0284c7', strokeWidth: 2.5, strokeDasharray: '5 4' })
-                : h('g', { key: 'loop' + ring }, h('ellipse', { cx: 280, cy: 160, rx: rx, ry: ry, fill: 'none', stroke: '#0284c7', strokeWidth: 2.5 }), h('polygon', { points: (280 + rx) + ',164 ' + (273 + rx) + ',156 ' + (273 + rx) + ',166', fill: '#0284c7' }));
+                : h('g', { key: 'loop' + ring },
+                    h('ellipse', { cx: 280, cy: 160, rx: rx, ry: ry, fill: 'none', stroke: '#0284c7', strokeWidth: 2.4 }),
+                    h('polygon', { points: (280 + rx) + ',164 ' + (276 + rx) + ',156 ' + (284 + rx) + ',156', fill: '#0284c7' }),
+                    h('polygon', { points: (280 - rx) + ',156 ' + (276 - rx) + ',164 ' + (284 - rx) + ',164', fill: '#0284c7' }));
             })) : null,
             moving ? h('g', { 'data-eddy-motion-arrow': 'true' },
-              h('line', { x1: 50, x2: 178, y1: 92, y2: 92, stroke: '#d97706', strokeWidth: 4 }), h('polygon', { points: '185,92 173,85 173,99', fill: '#d97706' }), h('text', { x: 50, y: 77, fill: TEXT, fontSize: 14 }, 'motion v → ' + state.speed + '/10')) : h('text', { x: 50, y: 91, fill: TEXT, fontSize: 14 }, 'v = 0 · at rest'),
+              h('line', { x1: 42, x2: 178, y1: 94, y2: 94, stroke: '#d97706', strokeWidth: 4, strokeLinecap: 'round' }), h('polygon', { points: '187,94 174,87 174,101', fill: '#d97706' }),
+              h('rect', { x: 42, y: 61, width: 126, height: 22, rx: 11, fill: INSTRUMENT, stroke: 'rgba(217,119,6,0.45)', strokeWidth: 1 }),
+              h('text', { x: 105, y: 76, fill: TEXT, fontSize: 12.5, fontWeight: 700, textAnchor: 'middle' }, 'motion v → ' + state.speed + '/10')) : h('text', { x: 42, y: 91, fill: TEXT, fontSize: 13.5, fontWeight: 600 }, 'v = 0 · at rest'),
             braking ? h('g', { 'data-eddy-drag-arrow': 'true' },
-              h('line', { x1: 194, x2: 194 - dragLength, y1: 223, y2: 223, stroke: '#059669', strokeWidth: 4 }), h('polygon', { points: (186 - dragLength) + ',223 ' + (199 - dragLength) + ',216 ' + (199 - dragLength) + ',230', fill: '#059669' }), h('text', { x: 30, y: 249, fill: TEXT, fontSize: 14 }, 'drag ← ' + Math.round(state.forcePercent) + '%')) : h('text', { x: 30, y: 237, fill: TEXT, fontSize: 14 }, 'no magnetic drag'),
-            h('text', { x: 355, y: 70, fill: TEXT, fontSize: 14 }, 'field B · ' + state.field + '/10'),
+              h('line', { x1: 194, x2: 194 - dragLength, y1: 223, y2: 223, stroke: '#059669', strokeWidth: 4, strokeLinecap: 'round' }), h('polygon', { points: (185 - dragLength) + ',223 ' + (198 - dragLength) + ',216 ' + (198 - dragLength) + ',230', fill: '#059669' }),
+              h('rect', { x: 30, y: 235, width: 106, height: 22, rx: 11, fill: INSTRUMENT, stroke: 'rgba(5,150,105,0.45)', strokeWidth: 1 }),
+              h('text', { x: 83, y: 250, fill: TEXT, fontSize: 12.5, fontWeight: 700, textAnchor: 'middle' }, 'drag ← ' + Math.round(state.forcePercent) + '%')) : h('text', { x: 30, y: 237, fill: TEXT, fontSize: 13.5, fontWeight: 600 }, 'no magnetic drag'),
+            h('rect', { x: 355, y: 53, width: 112, height: 22, rx: 11, fill: INSTRUMENT, stroke: 'rgba(2,132,199,0.45)', strokeWidth: 1 }),
+            h('text', { x: 411, y: 68, fill: TEXT, fontSize: 12.5, fontWeight: 700, textAnchor: 'middle' }, 'field B · ' + state.field + '/10'),
             h('text', { x: 355, y: 253, fill: SOFT, fontSize: 12 }, 'schematic · F ∝ vB²')),
           h('div', { className: 'mag-eddy-caption' }, h('b', null, !moving ? 'No motion → no eddy current' : !fieldOn ? 'No field → no eddy current' : slit ? 'Broken loops → weaker opposing force' : 'Motion + field → circulating current'), h('span', null, braking ? (slit ? 'open path · weak broken loops' : 'closed path · circulating loops') + '. Arrow direction shows motion and opposing drag; loop shape distinguishes solid and slit conductors.' : 'No active current loops or drag arrows: the plate must move through a nonzero field for eddy braking.')));
       }
@@ -11680,15 +12120,23 @@
           upd(Object.assign({ tubeProg: { cu: 0, pl: 0 }, tubeDone: false, tubeRunning: false }, patch));
         }
         function tube(x, label, p, tint, active) {
-          var y = 20 + p * 78;
+          var y = 22 + p * 74;
           return h('g', { key: label },
-            h('rect', { x: x - 13, y: 16, width: 26, height: 96, rx: 4, fill: 'none', stroke: tint, strokeWidth: 3, opacity: 0.9 }),
-            active && d.eddySlit ? h('line', { x1: x + 13, y1: 17, x2: x + 13, y2: 111, stroke: '#0b1220', strokeWidth: 5 }) : null,
-            active && !d.eddySlit && brake > 0.08 ? h('g', { opacity: 0.45 + brake * 0.5 },
-              h('ellipse', { cx: x, cy: y + 5, rx: 18, ry: 5, fill: 'none', stroke: '#38bdf8', strokeWidth: 2 }),
-              h('path', { d: 'M ' + (x + 13) + ' ' + (y + 2) + ' l 5 3 -5 3', fill: 'none', stroke: '#38bdf8', strokeWidth: 2 })) : null,
-            h('rect', { x: x - 9, y: y, width: 18, height: 12, rx: 2, fill: '#ef4444' }),
-            h('text', { x: x, y: 130, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, label));
+            h('rect', { x: x - 15, y: 18, width: 30, height: 100, rx: 5, fill: active ? 'url(#mag-tube-cond)' : 'url(#mag-tube-plastic)', stroke: tint, strokeWidth: 2.8, opacity: 0.94 }),
+            h('ellipse', { cx: x, cy: 18, rx: 15, ry: 4, fill: INSTRUMENT, stroke: tint, strokeWidth: 1.8, opacity: 0.85 }),
+            active && d.eddySlit ? h('line', { x1: x + 15, y1: 22, x2: x + 15, y2: 114, stroke: INSTRUMENT, strokeWidth: 6 }) : null,
+            active && d.eddySlit ? h('line', { x1: x + 15, y1: 22, x2: x + 15, y2: 114, stroke: TEXT, strokeWidth: 1.2, strokeDasharray: '4 3', opacity: 0.75 }) : null,
+            active && !d.eddySlit && brake > 0.08 ? h('g', { opacity: 0.6 + brake * 0.4 },
+              h('ellipse', { cx: x, cy: y + 8, rx: 22, ry: 6, fill: 'none', stroke: '#38bdf8', strokeWidth: 2 }),
+              h('path', { d: 'M ' + (x - 3) + ' ' + (y + 11.2) + ' l 6 2.8 -6 2.8', fill: 'none', stroke: '#38bdf8', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' })) : null,
+            h('g', { transform: 'translate(' + x + ',' + y + ')' },
+              h('rect', { x: -10, y: 0, width: 20, height: 8, rx: 2, fill: 'url(#mag-tube-n)' }),
+              h('rect', { x: -10, y: 8, width: 20, height: 8, rx: 2, fill: 'url(#mag-tube-s)' }),
+              h('rect', { x: -10, y: 0, width: 20, height: 16, rx: 2, fill: 'none', stroke: '#0f172a', strokeWidth: 1.1 }),
+              h('line', { x1: -6, y1: 3, x2: 6, y2: 3, stroke: '#fff', strokeWidth: 1.2, opacity: 0.85 }),
+              h('line', { x1: -6, y1: 11, x2: 6, y2: 11, stroke: '#fff', strokeWidth: 1.1, opacity: 0.8 }),
+              h('line', { x1: -6, y1: 13.5, x2: 6, y2: 13.5, stroke: '#fff', strokeWidth: 1.1, opacity: 0.8 })),
+            h('text', { x: x, y: 138, fill: TEXT, fontSize: 12, fontWeight: 600, textAnchor: 'middle' }, label));
         }
         return card('Eddy-current engineering lab', h('div', null,
           h('p', { style: { color: SOFT, fontSize: 13, margin: '0 0 10px', lineHeight: 1.5 } }, 'Compare two forms of contact-free magnetic braking. First engineer a sliding-plate brake by changing speed and field strength. Then drop identical magnets through a conducting tube and plastic control.'),
@@ -11732,12 +12180,26 @@
           h('section', { className: 'mag-eddy-tube', 'aria-label': __alloT('stem.magnetism.a11y_eddy_current_tube_race', 'Eddy-current tube race') },
             h('div', { style: { color: TEXT, fontSize: 12.5, fontWeight: 800, marginBottom: 5 } }, 'Tube race · conducting wall versus plastic control'),
             h('div', { style: { display: 'flex', justifyContent: 'center', marginBottom: 8 } },
-              h('svg', { viewBox: '0 0 220 148', width: '100%', style: { maxWidth: 270 }, role: 'img',
+              h('svg', { viewBox: '0 0 248 182', width: '100%', style: { maxWidth: 300 }, role: 'img',
                 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_tube_versus_plastic_relative_eddy_braking_percent', '{name} tube versus plastic. Relative eddy braking {value1} percent. {value2}'), { name: material.name, value1: Math.round(brake * 100), value2: d.eddySlit ? __alloT('stem.magnetism.a11y_the_conducting_loop_is_cut_by_a_slit', 'The conducting loop is cut by a slit.') : __alloT('stem.magnetism.a11y_the_conducting_loop_is_closed', 'The conducting loop is closed.') }) },
-                h('rect', { x: 0, y: 0, width: 220, height: 148, fill: INSTRUMENT, rx: 10 }),
-                tube(72, material.name.toLowerCase(), prog.cu, material.color, true),
-                tube(148, 'plastic', prog.pl, '#64748b', false),
-                h('text', { x: 110, y: 144, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'relative braking ' + Math.round(brake * 100) + '%'))),
+                h('defs', null,
+                  h('linearGradient', { id: 'mag-tube-cond', x1: '0', y1: '0', x2: '1', y2: '0' },
+                    h('stop', { offset: '0%', stopColor: material.color, stopOpacity: '0.28' }),
+                    h('stop', { offset: '45%', stopColor: material.color, stopOpacity: '0.07' }),
+                    h('stop', { offset: '100%', stopColor: material.color, stopOpacity: '0.24' })),
+                  h('linearGradient', { id: 'mag-tube-plastic', x1: '0', y1: '0', x2: '1', y2: '0' },
+                    h('stop', { offset: '0%', stopColor: '#94a3b8', stopOpacity: '0.2' }),
+                    h('stop', { offset: '50%', stopColor: '#94a3b8', stopOpacity: '0.04' }),
+                    h('stop', { offset: '100%', stopColor: '#94a3b8', stopOpacity: '0.18' })),
+                  h('linearGradient', { id: 'mag-tube-n', x1: '0', y1: '0', x2: '1', y2: '0' },
+                    h('stop', { offset: '0%', stopColor: POLE_N_HI }), h('stop', { offset: '100%', stopColor: POLE_N_DARK })),
+                  h('linearGradient', { id: 'mag-tube-s', x1: '0', y1: '0', x2: '1', y2: '0' },
+                    h('stop', { offset: '0%', stopColor: POLE_S_HI }), h('stop', { offset: '100%', stopColor: POLE_S_DEEP }))),
+                h('rect', { x: 0, y: 0, width: 248, height: 182, fill: INSTRUMENT, rx: 10 }),
+                tube(76, material.name.toLowerCase(), prog.cu, material.color, true),
+                tube(172, 'plastic', prog.pl, '#64748b', false),
+                h('line', { x1: 20, y1: 150, x2: 228, y2: 150, stroke: BORDER, opacity: 0.55 }),
+                h('text', { x: 124, y: 169, fill: SOFT, fontSize: 11.5, fontWeight: 600, textAnchor: 'middle' }, 'relative braking ' + Math.round(brake * 100) + '%'))),
             h('div', { style: { textAlign: 'center', marginBottom: 8 } },
               h('button', { type: 'button', disabled: d.tubeRunning, onClick: startTubeRace, style: btn(true) }, d.tubeRunning ? 'falling...' : (d.tubeDone ? 'Drop again' : 'Drop both magnets'))),
             h('div', { className: 'mag-observe', role: 'status' },
@@ -11745,7 +12207,7 @@
               h('span', null, h('b', null, d.eddySlit ? 'Broken loop: ' : 'Closed loop: '),
                 d.eddySlit ? 'the longitudinal slit prevents a strong circulating current, so most magnetic braking disappears even though the material still conducts.' : 'the moving field drives eddy currents around the wall. Their field opposes the change, and thicker, better-conducting walls strengthen the braking.')),
             d.tubeDone ? h('p', { style: { color: SOFT, fontSize: 12.5, margin: 0, lineHeight: 1.5 } }, h('b', { style: { color: TEXT } }, 'Engineering connection: '), 'contact-free brakes in trains, rides, and exercise machines tune conductivity, geometry, speed, and field strength to control the opposing force.') : null),
-          h(MagnetismEddyDropCanvas, { React: React, isDark: !!(ctx && ctx.isDark), isContrast: !!(ctx && ctx.isContrast), reducedMotion: !!(_motionPreference.current && _motionPreference.current.reduced) }),
+          h(MagnetismEddyDropCanvas, { React: React, isDark: !!(ctx && ctx.isDark), isContrast: !!(ctx && ctx.isContrast), cvdSafe: magCvdSafe, reducedMotion: !!(_motionPreference.current && _motionPreference.current.reduced) }),
           disclosure('The plate bench is a low-speed relative model: induced current scales with vB and magnetic drag with vB². Its stopping-distance and heat-share values support controlled comparisons, not equipment design. Tube timings are schematic; real behavior also depends on magnet size, gap, temperature, geometry, and material frequency response.')
         ), '#f97316');
       }
@@ -11868,10 +12330,14 @@
           var ang = angRad * 180 / Math.PI;
           var ax = 18 + (i % COLS) * CW, ay = 43 + Math.floor(i / COLS) * 22;
           var domainColor = alignment > 0.05 ? (m < 0 ? '#0284c7' : '#e11d48') : SOFT;
+          var tileFill = alignment > 0.05
+            ? (m < 0 ? 'rgba(2,132,199,' + (0.04 + alignment * 0.14).toFixed(3) + ')' : 'rgba(225,29,72,' + (0.04 + alignment * 0.14).toFixed(3) + ')')
+            : 'rgba(148,163,184,.04)';
+          var tileStroke = alignment > 0.35 ? (m < 0 ? 'rgba(56,189,248,0.35)' : 'rgba(251,113,133,0.35)') : BORDER;
           arrows.push(h('g', { key: 'd' + i, 'data-domain-vector': i, transform: 'translate(' + ax + ',' + ay + ')' },
-            h('rect', { x: -14, y: -9, width: 28, height: 18, rx: 4, fill: 'rgba(148,163,184,.035)', stroke: BORDER, strokeWidth: 0.8 }),
+            h('rect', { x: -14, y: -9, width: 28, height: 18, rx: 4, fill: tileFill, stroke: tileStroke, strokeWidth: 0.9 }),
             h('g', { transform: 'rotate(' + ang.toFixed(1) + ')' },
-              h('line', { x1: -8, y1: 0, x2: 6, y2: 0, stroke: domainColor, strokeWidth: 2.2 }),
+              h('line', { x1: -8, y1: 0, x2: 6, y2: 0, stroke: domainColor, strokeWidth: 2.2, strokeLinecap: 'round' }),
               h('polygon', { points: '10,0 4,-3.4 4,3.4', fill: domainColor }))));
         }
 
@@ -11883,10 +12349,14 @@
           loopUp.push((30 + (hv + 1) * 100).toFixed(1) + ',' + (80 - mu * 56).toFixed(1));
           loopDown.push((30 + (hv + 1) * 100).toFixed(1) + ',' + (80 - md * 56).toFixed(1));
         }
+        var loopAreaPoints = loopDown.concat(loopUp.slice().reverse()).join(' ');
+        var remPosY = 80 - hysteresisMagnetization(0, 1, mat.coercivity, mat.slope, mat.saturation) * 56;
+        var remNegY = 80 - hysteresisMagnetization(0, -1, mat.coercivity, mat.slope, mat.saturation) * 56;
         var pointX = 30 + (memory.field + 1) * 100;
         var pointY = 80 - m * 56;
         var coerciveLeft = 130 - mat.coercivity * 100;
         var coerciveRight = 130 + mat.coercivity * 100;
+        var coerciveTight = (coerciveRight - coerciveLeft) < 34;
         function signed(value) { return (value > 0 ? '+' : '') + value + '%'; }
         function setMemory(patch, message) {
           var next = Object.assign({}, patch);
@@ -11958,12 +12428,12 @@
                 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_grid_of_40_magnetic_domains_applied_field_is_si', 'Grid of 40 magnetic domains. Applied field is {value1}; signed net magnetization is {value2} percent toward {value3}.'), { value1: memory.fieldDirection, value2: memory.signedPercent, value3: memory.magnetizationDirection })},
                 h('title', null, 'Magnetic domain alignment view'),
                 h('rect', { x: 0, y: 0, width: 280, height: 150, fill: INSTRUMENT, rx: 9 }),
-                h('text', { x: 12, y: 21, fill: SOFT, fontSize: 9.5, fontWeight: 700 }, 'APPLIED H · ' + memory.fieldDirection.toUpperCase()),
+                h('text', { x: 10, y: 21, fill: SOFT, fontSize: 9.5, fontWeight: 700 }, 'APPLIED H · ' + memory.fieldDirection.toUpperCase()),
                 memory.fieldDirection === 'off'
-                  ? h('g', null, h('line', { x1: 110, y1: 18, x2: 248, y2: 18, stroke: BORDER, strokeWidth: 2, strokeDasharray: '5 4' }), h('text', { x: 252, y: 21, fill: SOFT, fontSize: 9, textAnchor: 'end' }, 'OFF'))
+                  ? h('g', null, h('line', { x1: 122, y1: 18, x2: 244, y2: 18, stroke: BORDER, strokeWidth: 2, strokeDasharray: '5 4' }), h('text', { x: 268, y: 21, fill: SOFT, fontSize: 9, fontWeight: 700, textAnchor: 'end' }, 'OFF'))
                   : h('g', null,
-                    h('line', { x1: memory.fieldDirection === 'right' ? 110 : 248, y1: 18, x2: memory.fieldDirection === 'right' ? 248 : 110, y2: 18, stroke: '#d97706', strokeWidth: 2.4 }),
-                    h('polygon', { points: memory.fieldDirection === 'right' ? '252,18 244,13.5 244,22.5' : '106,18 114,13.5 114,22.5', fill: '#d97706' })),
+                    h('line', { x1: memory.fieldDirection === 'right' ? 124 : 258, y1: 18, x2: memory.fieldDirection === 'right' ? 258 : 124, y2: 18, stroke: '#d97706', strokeWidth: 2.5, strokeLinecap: 'round' }),
+                    h('polygon', { points: memory.fieldDirection === 'right' ? '263,18 254,13.5 254,22.5' : '119,18 128,13.5 128,22.5', fill: '#d97706' })),
                 arrows),
               h('div', { role: 'group', className: 'mag-domain-legend', 'aria-label': __alloT('stem.magnetism.a11y_domain_direction_legend', 'Domain direction legend') },
                 h('span', null, '↗ Mixed = cancels'), h('span', null, '→ Right = positive M'), h('span', null, '← Left = negative M'))),
@@ -11973,20 +12443,27 @@
                 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_hysteresis_loop_applied_field_signed_magnetization_coercive', '{name} hysteresis loop. Applied field {value1}; signed magnetization {value2}; coercive threshold {value3}.'), { name: mat.name, value1: memory.field.toFixed(2), value2: m.toFixed(2), value3: mat.coercivity.toFixed(2) }) },
                 h('title', null, mat.name + ' magnetic hysteresis loop'),
                 h('rect', { x: 0, y: 0, width: 260, height: 170, fill: INSTRUMENT, rx: 9 }),
-                h('line', { x1: 30, y1: 80, x2: 230, y2: 80, stroke: BORDER, strokeWidth: 1.2 }),
-                h('line', { x1: 130, y1: 15, x2: 130, y2: 146, stroke: BORDER, strokeWidth: 1.2 }),
-                h('line', { x1: coerciveLeft, y1: 24, x2: coerciveLeft, y2: 136, stroke: 'rgba(251,113,133,.38)', strokeWidth: 1, strokeDasharray: '4 4' }),
-                h('line', { x1: coerciveRight, y1: 24, x2: coerciveRight, y2: 136, stroke: 'rgba(251,113,133,.38)', strokeWidth: 1, strokeDasharray: '4 4' }),
-                h('polyline', { 'data-domain-sweep': 'decreasing', points: loopDown.join(' '), fill: 'none', stroke: '#0284c7', strokeWidth: 2.6 }),
-                h('polyline', { 'data-domain-sweep': 'increasing', points: loopUp.join(' '), fill: 'none', stroke: '#7c3aed', strokeWidth: 2.6, strokeDasharray: '7 4' }),
+                [80, 180].map(function (gx) { return h('line', { key: 'hgx' + gx, x1: gx, y1: 22, x2: gx, y2: 138, stroke: BORDER, strokeWidth: 0.7, strokeDasharray: '2 4', opacity: 0.45 }); }),
+                [24, 136].map(function (gy) { return h('line', { key: 'hgy' + gy, x1: 30, y1: gy, x2: 230, y2: gy, stroke: BORDER, strokeWidth: 0.7, strokeDasharray: '2 4', opacity: 0.45 }); }),
+                h('line', { x1: 30, y1: 80, x2: 232, y2: 80, stroke: BORDER, strokeWidth: 1.2 }),
+                h('polygon', { points: '236,80 230,77 230,83', fill: BORDER }),
+                h('line', { x1: 130, y1: 14, x2: 130, y2: 146, stroke: BORDER, strokeWidth: 1.2 }),
+                h('polygon', { points: '130,10 127,16 133,16', fill: BORDER }),
+                h('line', { x1: coerciveLeft, y1: 24, x2: coerciveLeft, y2: 140, stroke: 'rgba(251,113,133,.4)', strokeWidth: 1, strokeDasharray: '4 4' }),
+                h('line', { x1: coerciveRight, y1: 24, x2: coerciveRight, y2: 140, stroke: 'rgba(251,113,133,.4)', strokeWidth: 1, strokeDasharray: '4 4' }),
+                h('polygon', { points: loopAreaPoints, fill: 'rgba(124,58,237,0.12)' }),
+                h('polyline', { 'data-domain-sweep': 'decreasing', points: loopDown.join(' '), fill: 'none', stroke: '#0284c7', strokeWidth: 2.6, strokeLinejoin: 'round' }),
+                h('polyline', { 'data-domain-sweep': 'increasing', points: loopUp.join(' '), fill: 'none', stroke: '#7c3aed', strokeWidth: 2.6, strokeDasharray: '7 4', strokeLinejoin: 'round' }),
+                h('circle', { cx: 130, cy: remPosY, r: 2.8, fill: '#0284c7', stroke: INSTRUMENT, strokeWidth: 1 }),
+                h('circle', { cx: 130, cy: remNegY, r: 2.8, fill: '#7c3aed', stroke: INSTRUMENT, strokeWidth: 1 }),
                 h('circle', { className: 'mag-domain-point-ring', cx: pointX, cy: pointY, r: 9, fill: 'none', stroke: '#d97706', strokeWidth: 2 }),
                 h('circle', { 'data-domain-now': 'true', cx: pointX, cy: pointY, r: 4.8, fill: '#d97706', stroke: TEXT, strokeWidth: 1.2 }),
-                h('text', { x: 232, y: 75, fill: SOFT, fontSize: 10, textAnchor: 'end' }, '+H'),
-                h('text', { x: 28, y: 75, fill: SOFT, fontSize: 10 }, '−H'),
-                h('text', { x: 135, y: 20, fill: SOFT, fontSize: 10 }, '+M'),
-                h('text', { x: 135, y: 143, fill: SOFT, fontSize: 10 }, '−M'),
-                h('text', { x: coerciveLeft, y: 157, fill: '#e11d48', fontSize: 8.5, textAnchor: 'middle' }, '−Hc'),
-                h('text', { x: coerciveRight, y: 157, fill: '#e11d48', fontSize: 8.5, textAnchor: 'middle' }, '+Hc')),
+                h('text', { x: 238, y: 74, fill: SOFT, fontSize: 10, fontWeight: 700, textAnchor: 'end' }, '+H'),
+                h('text', { x: 24, y: 74, fill: SOFT, fontSize: 10, fontWeight: 700 }, '−H'),
+                h('text', { x: 136, y: 19, fill: SOFT, fontSize: 10, fontWeight: 700 }, '+M'),
+                h('text', { x: 136, y: 145, fill: SOFT, fontSize: 10, fontWeight: 700 }, '−M'),
+                h('text', { x: coerciveTight ? coerciveLeft - 4 : coerciveLeft, y: 158, fill: '#e11d48', fontSize: 9, fontWeight: 700, textAnchor: coerciveTight ? 'end' : 'middle' }, '−Hc'),
+                h('text', { x: coerciveTight ? coerciveRight + 4 : coerciveRight, y: 158, fill: '#e11d48', fontSize: 9, fontWeight: 700, textAnchor: coerciveTight ? 'start' : 'middle' }, '+Hc')),
               h('div', { role: 'group', className: 'mag-domain-legend', 'aria-label': __alloT('stem.magnetism.a11y_graph_legend', 'Graph legend') },
                 h('span', { 'data-domain-sweep-key': 'increasing' }, h('i', { className: 'mag-domain-key is-dashed', style: { '--mag-key': '#7c3aed' }, 'aria-hidden': 'true' }), 'increasing H · dashed'),
                 h('span', { 'data-domain-sweep-key': 'decreasing' }, h('i', { className: 'mag-domain-key', style: { '--mag-key': '#0284c7' }, 'aria-hidden': 'true' }), 'decreasing H · solid'),
@@ -12137,30 +12614,48 @@
         var cx = slotX(d.craneSlot);
         var evidence = craneEvidenceState(d.cranePredictions, d.craneTests, d.craneDeposited);
         var kids = [];
+        kids.push(h('defs', { key: 'defs' },
+          h('linearGradient', { id: 'mag-crane-rail', x1: '0', y1: '0', x2: '0', y2: '1' },
+            h('stop', { offset: '0%', stopColor: '#94a3b8' }), h('stop', { offset: '50%', stopColor: '#64748b' }), h('stop', { offset: '100%', stopColor: '#334155' })),
+          h('linearGradient', { id: 'mag-crane-bell-on', x1: '0', y1: '0', x2: '0', y2: '1' },
+            h('stop', { offset: '0%', stopColor: '#f43f5e' }), h('stop', { offset: '55%', stopColor: '#be123c' }), h('stop', { offset: '100%', stopColor: '#881337' })),
+          h('linearGradient', { id: 'mag-crane-bell-off', x1: '0', y1: '0', x2: '0', y2: '1' },
+            h('stop', { offset: '0%', stopColor: '#94a3b8' }), h('stop', { offset: '55%', stopColor: '#64748b' }), h('stop', { offset: '100%', stopColor: '#475569' })),
+          h('radialGradient', { id: 'mag-crane-aura', cx: '50%', cy: '50%', r: '50%' },
+            h('stop', { offset: '0%', stopColor: '#fb7185', stopOpacity: '0.32' }),
+            h('stop', { offset: '60%', stopColor: '#e11d48', stopOpacity: '0.12' }),
+            h('stop', { offset: '100%', stopColor: '#e11d48', stopOpacity: '0' })),
+          h('linearGradient', { id: 'mag-crane-bin', x1: '0', y1: '0', x2: '0', y2: '1' },
+            h('stop', { offset: '0%', stopColor: '#166534' }), h('stop', { offset: '100%', stopColor: '#14532d' }))));
         kids.push(h('rect', { key: 'bg', x: 0, y: 0, width: W, height: HH, fill: INSTRUMENT }));
-        [68, 108, 148, 188].forEach(function (y) { kids.push(h('line', { key: 'grid' + y, x1: 12, y1: y, x2: W - 12, y2: y, stroke: BORDER, opacity: 0.3 })); });
-        kids.push(h('rect', { key: 'focus', x: cx - 25, y: 171, width: 50, height: 103, rx: 7, fill: 'rgba(249,115,22,0.07)', stroke: '#f97316', strokeWidth: 1.5, strokeDasharray: '4 3' }));
-        kids.push(h('rect', { key: 'rail', x: 14, y: 27, width: W - 28, height: 7, rx: 3, fill: SOFT }));
+        [68, 108, 148, 188].forEach(function (y) { kids.push(h('line', { key: 'grid' + y, x1: 12, y1: y, x2: W - 12, y2: y, stroke: BORDER, opacity: 0.28 })); });
+        kids.push(h('rect', { key: 'focus', x: cx - 25, y: 171, width: 50, height: 103, rx: 7, fill: 'rgba(249,115,22,0.08)', stroke: '#f97316', strokeWidth: 1.5, strokeDasharray: '4 3' }));
+        kids.push(h('rect', { key: 'rail', x: 14, y: 27, width: W - 28, height: 7, rx: 3, fill: 'url(#mag-crane-rail)' }));
         for (var si = 0; si <= BIN_SLOT; si++) {
           kids.push(h('line', { key: 'tick' + si, x1: slotX(si), y1: 36, x2: slotX(si), y2: 42, stroke: SOFT, strokeWidth: 1 }));
-          kids.push(h('text', { key: 'slot' + si, x: slotX(si), y: 17, fontSize: 10, fill: SOFT, textAnchor: 'middle' }, si === BIN_SLOT ? 'BIN' : String(si + 1)));
+          kids.push(h('text', { key: 'slot' + si, x: slotX(si), y: 17, fontSize: 10, fontWeight: si === d.craneSlot ? 800 : 600, fill: si === d.craneSlot ? TEXT : SOFT, textAnchor: 'middle' }, si === BIN_SLOT ? 'BIN' : String(si + 1)));
         }
         kids.push(h('rect', { key: 'trolley', x: cx - 16, y: 22, width: 32, height: 17, rx: 4, fill: TEXT, stroke: BORDER }));
-        kids.push(h('line', { key: 'cable', x1: cx, y1: 39, x2: cx, y2: 88, stroke: SOFT, strokeWidth: 3 }));
-        kids.push(h('path', { key: 'disc', d: 'M ' + (cx - 20) + ' 90 A 20 20 0 0 1 ' + (cx + 20) + ' 90 L ' + (cx + 20) + ' 103 L ' + (cx - 20) + ' 103 Z',
-          fill: d.cranePower ? '#be123c' : SOFT, stroke: d.cranePower ? '#fda4af' : TEXT, strokeWidth: 1.5 }));
-        kids.push(h('line', { key: 'coil', x1: cx - 13, y1: 94, x2: cx + 13, y2: 94, stroke: d.cranePower ? '#fff' : INSTRUMENT, strokeWidth: 2, strokeDasharray: '3 3' }));
+        kids.push(h('circle', { key: 'wh1', cx: cx - 9, cy: 30, r: 2.4, fill: INSTRUMENT }));
+        kids.push(h('circle', { key: 'wh2', cx: cx + 9, cy: 30, r: 2.4, fill: INSTRUMENT }));
+        kids.push(h('line', { key: 'cable', x1: cx, y1: 39, x2: cx, y2: 86, stroke: SOFT, strokeWidth: 3.2 }));
+        kids.push(h('line', { key: 'cable-hi', x1: cx - 0.8, y1: 39, x2: cx - 0.8, y2: 86, stroke: '#ffffff', strokeWidth: 0.8, opacity: 0.3 }));
         if (d.cranePower) {
           // Schematic field loops make the on/off distinction visible beyond color.
-          kids.push(h('circle', { key: 'glow', className: 'mag-crane-glow', cx: cx, cy: 100, r: 26, fill: 'none', stroke: 'rgba(244,63,94,0.35)', strokeWidth: 4 }));
+          kids.push(h('circle', { key: 'aura', cx: cx, cy: 106, r: 44, fill: 'url(#mag-crane-aura)' }));
+          kids.push(h('circle', { key: 'glow', className: 'mag-crane-glow', cx: cx, cy: 100, r: 26, fill: 'none', stroke: 'rgba(244,63,94,0.42)', strokeWidth: 3.5 }));
           [0, 1, 2].forEach(function (fi) {
             var spread = Math.min(22 + fi * 9, cx - 6, W - cx - 6);
             kids.push(h('path', { key: 'field' + fi, className: 'mag-crane-field-line',
               d: 'M ' + (cx - 14) + ' 103 C ' + (cx - spread) + ' ' + (122 + fi * 8) + ', ' + (cx - spread) + ' ' + (160 + fi * 5) + ', ' + cx + ' ' + (179 + fi * 3) +
                 ' C ' + (cx + spread) + ' ' + (160 + fi * 5) + ', ' + (cx + spread) + ' ' + (122 + fi * 8) + ', ' + (cx + 14) + ' 103',
-              fill: 'none', stroke: '#e11d48', opacity: 0.8 - fi * 0.15, strokeWidth: 1.5 }));
+              fill: 'none', stroke: '#e11d48', opacity: 0.82 - fi * 0.15, strokeWidth: 1.6 }));
           });
         }
+        kids.push(h('path', { key: 'disc', d: 'M ' + (cx - 21) + ' 90 A 21 19 0 0 1 ' + (cx + 21) + ' 90 L ' + (cx + 21) + ' 103 L ' + (cx - 21) + ' 103 Z',
+          fill: d.cranePower ? 'url(#mag-crane-bell-on)' : 'url(#mag-crane-bell-off)', stroke: d.cranePower ? '#fda4af' : TEXT, strokeWidth: 1.5 }));
+        kids.push(h('rect', { key: 'coilband', x: cx - 18, y: 92, width: 36, height: 6, rx: 2, fill: d.cranePower ? '#fbbf24' : '#334155', opacity: d.cranePower ? 0.9 : 0.6 }));
+        kids.push(h('line', { key: 'coil', x1: cx - 14, y1: 95, x2: cx + 14, y2: 95, stroke: d.cranePower ? '#78350f' : '#94a3b8', strokeWidth: 1.6, strokeDasharray: '3 3' }));
         var held = d.craneHolding ? itemById(d.craneHolding) : null;
         if (held) kids.push(h('text', { key: 'held', 'data-crane-held': held.id, x: cx, y: 132, fontSize: 25, textAnchor: 'middle' }, held.emoji));
         kids.push(h('rect', { key: 'ground', x: 0, y: 230, width: W, height: 50, fill: PANEL, stroke: BORDER }));
@@ -12171,7 +12666,7 @@
           if (here) kids.push(h('text', { key: 'it' + i, x: slotX(i), y: 220, fontSize: 24, textAnchor: 'middle' }, it.emoji));
           else kids.push(h('text', { key: 'empty' + i, x: slotX(i), y: 219, fill: SOFT, fontSize: 15, textAnchor: 'middle' }, itemEvidence.recycled ? '✓' : '·'));
           var words = it.name.split(' ');
-          kids.push(h('text', { key: 'name' + i, x: slotX(i), y: 248, fill: TEXT, fontSize: 9, textAnchor: 'middle' }, words[0]));
+          kids.push(h('text', { key: 'name' + i, x: slotX(i), y: 248, fill: TEXT, fontSize: 9.5, fontWeight: 600, textAnchor: 'middle' }, words[0]));
           kids.push(h('text', { key: 'kind' + i, x: slotX(i), y: 263, fill: SOFT, fontSize: 9, textAnchor: 'middle' }, words.slice(1).join(' ')));
           if (here && (itemEvidence.predicted !== null || itemEvidence.tested)) {
             var mark = itemEvidence.tested ? (itemEvidence.correct ? '✓' : '↺') : '?';
@@ -12179,11 +12674,12 @@
             kids.push(h('text', { key: 'badge' + i, x: slotX(i) + 14, y: 201.5, fill: '#fff', fontSize: 10, fontWeight: 900, textAnchor: 'middle' }, mark));
           }
         });
-        kids.push(h('rect', { key: 'bin', x: slotX(BIN_SLOT) - 24, y: 190, width: 48, height: 40, rx: 5, fill: '#14532d', stroke: '#22c55e', strokeWidth: 1.5 }));
-        kids.push(h('path', { key: 'binlip', d: 'M ' + (slotX(BIN_SLOT) - 27) + ' 189 H ' + (slotX(BIN_SLOT) + 27), stroke: '#22c55e', strokeWidth: 4 }));
+        kids.push(h('rect', { key: 'bin', x: slotX(BIN_SLOT) - 24, y: 190, width: 48, height: 40, rx: 5, fill: 'url(#mag-crane-bin)', stroke: '#22c55e', strokeWidth: 1.5 }));
+        kids.push(h('path', { key: 'binlip', d: 'M ' + (slotX(BIN_SLOT) - 27) + ' 189 H ' + (slotX(BIN_SLOT) + 27), stroke: '#22c55e', strokeWidth: 4, strokeLinecap: 'round' }));
         kids.push(h('text', { key: 'binl', x: slotX(BIN_SLOT), y: 218, fontSize: 22, fill: '#fff', textAnchor: 'middle' }, '♻'));
-        kids.push(h('text', { key: 'binc', 'data-crane-bin-count': 'true', x: slotX(BIN_SLOT), y: 178, fill: TEXT, fontSize: 12, fontWeight: 700, textAnchor: 'middle' }, Object.keys(d.craneDeposited || {}).length + ' / 4'));
-        kids.push(h('text', { key: 'binlabel', x: slotX(BIN_SLOT), y: 248, fill: TEXT, fontSize: 9, textAnchor: 'middle' }, 'Recycle'));
+        kids.push(h('rect', { key: 'binc-bg', x: slotX(BIN_SLOT) - 20, y: 164, width: 40, height: 18, rx: 9, fill: INSTRUMENT, stroke: '#22c55e', strokeWidth: 1 }));
+        kids.push(h('text', { key: 'binc', 'data-crane-bin-count': 'true', x: slotX(BIN_SLOT), y: 176.5, fill: TEXT, fontSize: 11.5, fontWeight: 700, textAnchor: 'middle' }, Object.keys(d.craneDeposited || {}).length + ' / 4'));
+        kids.push(h('text', { key: 'binlabel', x: slotX(BIN_SLOT), y: 248, fill: TEXT, fontSize: 9.5, fontWeight: 600, textAnchor: 'middle' }, 'Recycle'));
         kids.push(h('text', { key: 'binhint', x: slotX(BIN_SLOT), y: 263, fill: SOFT, fontSize: 9, textAnchor: 'middle' }, 'power off'));
         var currentItemId = d.craneHolding || (d.craneItems || {})[d.craneSlot];
         var currentEvidence = evidence.items.find(function (entry) { return entry.id === currentItemId; });
@@ -12335,7 +12831,16 @@
         var W = PAD * 2 + (MAZE_COLS - 1) * CS, HH = PAD * 2 + (MAZE_ROWS - 1) * CS;
         function px(gx) { return PAD + gx * CS; }
         function py(gy) { return PAD + gy * CS; }
-        var kids = [h('rect', { key: 'bg', x: 0, y: 0, width: W, height: HH, fill: INSTRUMENT, rx: 10 })];
+        var kids = [
+          h('defs', { key: 'defs' },
+            h('linearGradient', { id: 'mag-maze-bezel', x1: '0', y1: '0', x2: '1', y2: '1' },
+              h('stop', { offset: '0%', stopColor: '#e2e8f0' }), h('stop', { offset: '50%', stopColor: '#94a3b8' }), h('stop', { offset: '100%', stopColor: '#475569' })),
+            h('linearGradient', { id: 'mag-maze-n', x1: '0', y1: '0', x2: '0', y2: '1' },
+              h('stop', { offset: '0%', stopColor: POLE_N_HI }), h('stop', { offset: '100%', stopColor: POLE_N_DARK })),
+            h('linearGradient', { id: 'mag-maze-s', x1: '0', y1: '0', x2: '0', y2: '1' },
+              h('stop', { offset: '0%', stopColor: POLE_S_HI }), h('stop', { offset: '100%', stopColor: POLE_S_DEEP }))),
+          h('rect', { key: 'bg', x: 0, y: 0, width: W, height: HH, fill: INSTRUMENT, rx: 10 })
+        ];
         for (var col = 0; col < MAZE_COLS; col++) {
           kids.push(h('text', { key: 'column' + col, 'data-maze-grid-label': 'column', x: px(col), y: 19, textAnchor: 'middle', fill: SOFT, fontSize: 12 }, String(col + 1)));
           kids.push(h('line', { key: 'columnLine' + col, x1: px(col), y1: PAD, x2: px(col), y2: py(MAZE_ROWS - 1), stroke: BORDER, opacity: 0.45 }));
@@ -12369,20 +12874,28 @@
           var deg = mag.angle * 180 / Math.PI;
           var sx = W / 2 + mag.x / MAZE_CELL * CS, sy = HH / 2 + mag.y / MAZE_CELL * CS;
           kids.push(h('g', { key: 'mag', 'data-maze-revealed': 'true', transform: 'translate(' + sx + ',' + sy + ') rotate(' + deg.toFixed(1) + ') scale(' + (CS / 26) + ')' },
-            h('rect', { x: 0, y: -8, width: 20, height: 16, fill: '#ef4444' }),
-            h('rect', { x: -20, y: -8, width: 20, height: 16, fill: '#3b82f6' }),
-            h('text', { x: 10, y: 4, fill: '#fff', fontSize: 11, fontWeight: 800, textAnchor: 'middle' }, 'N'),
-            h('text', { x: -10, y: 4, fill: '#fff', fontSize: 11, fontWeight: 800, textAnchor: 'middle' }, 'S')));
+            h('rect', { x: 0, y: -8, width: 20, height: 16, rx: 2, fill: 'url(#mag-maze-n)' }),
+            h('rect', { x: -20, y: -8, width: 20, height: 16, rx: 2, fill: 'url(#mag-maze-s)' }),
+            h('rect', { x: -20, y: -8, width: 40, height: 16, rx: 2, fill: 'none', stroke: '#0f172a', strokeWidth: 0.9 }),
+            h('line', { x1: 16, y1: -6, x2: 16, y2: 6, stroke: '#fff', strokeWidth: 1.1, opacity: 0.85 }),
+            h('line', { x1: -17, y1: -6, x2: -17, y2: 6, stroke: '#fff', strokeWidth: 1, opacity: 0.85 }),
+            h('line', { x1: -14.5, y1: -6, x2: -14.5, y2: 6, stroke: '#fff', strokeWidth: 1, opacity: 0.85 }),
+            h('text', { x: 8, y: 4, fill: '#fff', fontSize: 10.5, fontWeight: 800, textAnchor: 'middle' }, 'N'),
+            h('text', { x: -7, y: 4, fill: '#fff', fontSize: 10.5, fontWeight: 800, textAnchor: 'middle' }, 'S')));
         }
         // player compass: needle shows the REAL local field of the hidden magnet
         var f0 = mazeCellToField(d.mazePx, d.mazePy);
         var b = fieldAt(f0.x, f0.y, [mag]);
         var bang = Math.atan2(b.y, b.x) * 180 / Math.PI;
         kids.push(h('g', { key: 'player', transform: 'translate(' + px(d.mazePx) + ',' + py(d.mazePy) + ')' },
-          h('circle', { r: 18, fill: '#0f172a', stroke: '#e2e8f0', strokeWidth: 1.4 }),
+          h('circle', { r: 19, fill: '#0f172a', stroke: 'url(#mag-maze-bezel)', strokeWidth: 2.2 }),
+          h('circle', { r: 15.5, fill: 'none', stroke: 'rgba(148,163,184,0.3)', strokeWidth: 0.8, strokeDasharray: '2 4' }),
           h('g', { 'data-walk-needle-angle': bang.toFixed(1), transform: 'rotate(' + bang.toFixed(1) + ')' },
-            h('polygon', { points: '15,0 -3,-5 -3,5', fill: '#f43f5e' }),
-            h('polygon', { points: '-15,0 3,-5 3,5', fill: '#e2e8f0' }))));
+            h('polygon', { points: '15,0 -3,-4.8 -3,0', fill: magCvdSafe ? POLE_N_HI : '#fb7185' }),
+            h('polygon', { points: '15,0 -3,0 -3,4.8', fill: magCvdSafe ? POLE_N_MID : '#e11d48' }),
+            h('polygon', { points: '-15,0 3,-4.8 3,0', fill: '#f8fafc' }),
+            h('polygon', { points: '-15,0 3,0 3,4.8', fill: '#94a3b8' }),
+            h('circle', { r: 2.6, fill: '#fbbf24', stroke: '#0f172a', strokeWidth: 0.8 }))));
         var hereBearing = mazeBearingAt(d.mazePx, d.mazePy);
         return h('svg', { className: 'mag-walk-board', viewBox: '0 0 ' + W + ' ' + HH, width: '100%', role: 'img',
           'aria-label': __alloFill(d.mazeWon ? __alloT('stem.magnetism.a11y_field_walk_board_magnet_revealed', 'Field Walk board. Your compass at column {column}, row {row}; red needle points about {word}. Magnet revealed.') : __alloT('stem.magnetism.a11y_field_walk_board_follow_the_needle', 'Field Walk board. Your compass at column {column}, row {row}; red needle points about {word}. The hidden magnet is not visible — follow the needle.'), { column: d.mazePx + 1, row: d.mazePy + 1, word: hereBearing.word }) }, kids);
@@ -12413,7 +12926,11 @@
         var kids = [h('rect', { key: 'bg', x: 0, y: 0, width: W, height: H, rx: 9, fill: INSTRUMENT })];
         [0, 50, 100].forEach(function (level) {
           var y = top + (100 - level) / 100 * chartHeight;
-          kids.push(h('line', { key: 'grid-' + level, x1: left, y1: y, x2: W - right, y2: y, stroke: BORDER, strokeWidth: 1, opacity: level === 0 ? 0.9 : 0.48 }));
+          kids.push(h('line', { key: 'grid-' + level, x1: left, y1: y, x2: W - right, y2: y, stroke: BORDER, strokeWidth: 1, strokeDasharray: level === 50 ? '3 4' : undefined, opacity: level === 0 ? 0.9 : 0.5 }));
+        });
+        [0.25, 0.5, 0.75].forEach(function (frac) {
+          var vx = left + frac * chartWidth;
+          kids.push(h('line', { key: 'vgrid-' + frac, x1: vx, y1: top, x2: vx, y2: top + chartHeight, stroke: BORDER, strokeWidth: 0.7, strokeDasharray: '2 4', opacity: 0.38 }));
         });
         kids.push(h('text', { key: 'strong', x: left - 6, y: top + 4, fill: SOFT, fontSize: 10, fontWeight: 700, textAnchor: 'end' }, 'strong'));
         kids.push(h('text', { key: 'faint', x: left - 6, y: top + chartHeight, fill: SOFT, fontSize: 10, fontWeight: 700, textAnchor: 'end' }, 'faint'));
@@ -12455,12 +12972,22 @@
               h('div', { className: 'mag-motion-controls mag-walk-controls' },
                 h('span', { className: 'mag-section-label' }, 'Read · step · compare'),
                 h('div', { className: 'mag-walk-bearing' },
-                  h('svg', { viewBox: '0 0 80 80', width: 80, height: 80, role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_current_compass_the_red_tip_points_about', 'Current compass. The red tip points about {word}.'), { word: bearing.word }) },
-                    h('text', { x: 40, y: 12, fill: SOFT, fontSize: 10, textAnchor: 'middle' }, 'N'), h('text', { x: 74, y: 43, fill: SOFT, fontSize: 10, textAnchor: 'middle' }, 'E'),
-                    h('text', { x: 40, y: 76, fill: SOFT, fontSize: 10, textAnchor: 'middle' }, 'S'), h('text', { x: 6, y: 43, fill: SOFT, fontSize: 10, textAnchor: 'middle' }, 'W'),
-                    h('circle', { cx: 40, cy: 40, r: 23, fill: '#0f172a', stroke: SOFT, strokeWidth: 1.5 }),
-                    h('g', { 'data-walk-needle-angle': bearing.angle.toFixed(1), transform: 'translate(40,40) rotate(' + bearing.angle.toFixed(1) + ')' },
-                      h('polygon', { points: '21,0 -3,-6 -3,6', fill: '#f43f5e' }), h('polygon', { points: '-21,0 3,-6 3,6', fill: '#e2e8f0' }))),
+                  h('svg', { viewBox: '0 0 92 92', width: 84, height: 84, role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_current_compass_the_red_tip_points_about', 'Current compass. The red tip points about {word}.'), { word: bearing.word }) },
+                    h('defs', null,
+                      h('linearGradient', { id: 'mag-bearing-bezel', x1: '0', y1: '0', x2: '1', y2: '1' },
+                        h('stop', { offset: '0%', stopColor: '#e2e8f0' }), h('stop', { offset: '50%', stopColor: '#94a3b8' }), h('stop', { offset: '100%', stopColor: '#475569' }))),
+                    h('text', { x: 46, y: 13, fill: SOFT, fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, 'N'),
+                    h('text', { x: 82, y: 49.5, fill: SOFT, fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, 'E'),
+                    h('text', { x: 46, y: 87, fill: SOFT, fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, 'S'),
+                    h('text', { x: 10, y: 49.5, fill: SOFT, fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, 'W'),
+                    h('circle', { cx: 46, cy: 46, r: 25, fill: '#0f172a', stroke: 'url(#mag-bearing-bezel)', strokeWidth: 2.4 }),
+                    h('circle', { cx: 46, cy: 46, r: 21, fill: 'none', stroke: 'rgba(148,163,184,0.28)', strokeWidth: 0.9, strokeDasharray: '2 4' }),
+                    h('g', { 'data-walk-needle-angle': bearing.angle.toFixed(1), transform: 'translate(46,46) rotate(' + bearing.angle.toFixed(1) + ')' },
+                      h('polygon', { points: '21,0 -3,-5.5 -3,0', fill: magCvdSafe ? POLE_N_HI : '#fb7185' }),
+                      h('polygon', { points: '21,0 -3,0 -3,5.5', fill: magCvdSafe ? POLE_N_MID : '#e11d48' }),
+                      h('polygon', { points: '-21,0 3,-5.5 3,0', fill: '#f8fafc' }),
+                      h('polygon', { points: '-21,0 3,0 3,5.5', fill: '#94a3b8' }),
+                      h('circle', { r: 3, fill: '#fbbf24', stroke: '#0f172a', strokeWidth: 0.9 }))),
                   h('div', null, h('b', { className: 'mag-walk-position' }, 'Column ' + (d.mazePx + 1) + ' · Row ' + (d.mazePy + 1)), h('span', null, 'Red tip = local field direction'), h('small', null, d.mazeSteps + ' steps · ' + (d.mazeWon ? 'source found' : 'source hidden')))),
             h('div', { className: 'mag-observe' },
               h('span', { 'aria-hidden': 'true', style: { fontSize: 19 } }, bearing.symbol),
@@ -12513,35 +13040,54 @@
         var s2 = Math.max(2, Math.min(12, Math.round(d.xfmrN2 / 25)));
         var vout = transformerOut(120, d.xfmrN1, d.xfmrN2, d.xfmrAC);
         var status = !d.xfmrAC ? 'DC · steady state' : ratio > 1 ? 'STEP-UP ▲' : ratio < 1 ? 'STEP-DOWN ▼' : '1 : 1';
-        var kids = [h('rect', { key: 'bg', width: 560, height: 270, fill: INSTRUMENT })];
+        var kids = [
+          h('defs', { key: 'defs' },
+            h('linearGradient', { id: 'mag-xfmr-core', x1: '0', y1: '0', x2: '1', y2: '1' },
+              h('stop', { offset: '0%', stopColor: '#94a3b8' }), h('stop', { offset: '50%', stopColor: '#64748b' }), h('stop', { offset: '100%', stopColor: '#475569' })),
+            h('linearGradient', { id: 'mag-xfmr-primary', x1: '0', y1: '0', x2: '1', y2: '0' },
+              h('stop', { offset: '0%', stopColor: '#fbbf24' }), h('stop', { offset: '50%', stopColor: '#d97706' }), h('stop', { offset: '100%', stopColor: '#b45309' })),
+            h('linearGradient', { id: 'mag-xfmr-secondary', x1: '0', y1: '0', x2: '1', y2: '0' },
+              h('stop', { offset: '0%', stopColor: '#38bdf8' }), h('stop', { offset: '50%', stopColor: '#0284c7' }), h('stop', { offset: '100%', stopColor: '#0369a1' }))),
+          h('rect', { key: 'bg', width: 560, height: 270, fill: INSTRUMENT })
+        ];
         [40, 80, 120, 160, 200, 240, 280, 320, 360, 400, 440, 480, 520].forEach(function (x) {
-          kids.push(h('line', { key: 'gx' + x, x1: x, x2: x, y1: 18, y2: 250, stroke: BORDER, opacity: 0.3 }));
+          kids.push(h('line', { key: 'gx' + x, x1: x, x2: x, y1: 18, y2: 250, stroke: BORDER, opacity: 0.28 }));
         });
         [40, 80, 120, 160, 200, 240].forEach(function (y) {
-          kids.push(h('line', { key: 'gy' + y, x1: 20, x2: 540, y1: y, y2: y, stroke: BORDER, opacity: 0.3 }));
+          kids.push(h('line', { key: 'gy' + y, x1: 20, x2: 540, y1: y, y2: y, stroke: BORDER, opacity: 0.28 }));
         });
-        kids.push(h('rect', { key: 'core', x: 180, y: 62, width: 200, height: 144, rx: 16, fill: 'none', stroke: SOFT, strokeWidth: 27 }));
-        kids.push(h('rect', { key: 'core-edge', x: 180, y: 62, width: 200, height: 144, rx: 16, fill: 'none', stroke: BORDER, strokeWidth: 18 }));
+        if (d.xfmrAC) kids.push(h('rect', { key: 'core-glow', x: 180, y: 62, width: 200, height: 144, rx: 16, fill: 'none', stroke: 'rgba(217,119,6,0.22)', strokeWidth: 35 }));
+        kids.push(h('rect', { key: 'core', x: 180, y: 62, width: 200, height: 144, rx: 16, fill: 'none', stroke: 'url(#mag-xfmr-core)', strokeWidth: 27 }));
+        kids.push(h('rect', { key: 'core-edge', x: 180, y: 62, width: 200, height: 144, rx: 16, fill: 'none', stroke: BORDER, strokeWidth: 16 }));
+        kids.push(h('rect', { key: 'core-lam', x: 180, y: 62, width: 200, height: 144, rx: 16, fill: 'none', stroke: 'rgba(255,255,255,0.2)', strokeWidth: 1.2, strokeDasharray: '6 4' }));
         if (d.xfmrAC) kids.push(h('g', { key: 'flux', 'data-transformer-flux': 'true' },
-          h('path', { d: 'M196 62H364Q380 62 380 78V190Q380 206 364 206H196Q180 206 180 190V78Q180 62 196 62Z', fill: 'none', stroke: '#d97706', strokeWidth: 3, strokeDasharray: '7 5' }),
-          h('polygon', { points: '290,62 279,56 279,68', fill: '#d97706' }),
-          h('polygon', { points: '270,206 281,200 281,212', fill: '#d97706' })));
+          h('path', { d: 'M196 62H364Q380 62 380 78V190Q380 206 364 206H196Q180 206 180 190V78Q180 62 196 62Z', fill: 'none', stroke: '#f59e0b', strokeWidth: 3, strokeDasharray: '7 5' }),
+          h('polygon', { points: '290,62 279,56 279,68', fill: '#f59e0b' }),
+          h('polygon', { points: '270,206 281,200 281,212', fill: '#f59e0b' })));
         kids.push(h('path', { key: 'primary-leads', d: 'M152 96H60V118 M152 184H60V162', fill: 'none', stroke: '#d97706', strokeWidth: 3, strokeLinejoin: 'round' }));
         kids.push(h('path', { key: 'secondary-leads', d: 'M408 96H500V118 M408 184H500V162', fill: 'none', stroke: '#0284c7', strokeWidth: 3, strokeLinejoin: 'round' }));
         Array.from({ length: p }).forEach(function (_, i) {
-          kids.push(h('ellipse', { key: 'p' + i, cx: 180, cy: 96 + i * 88 / Math.max(1, p - 1), rx: 28, ry: 6, fill: 'none', stroke: '#d97706', strokeWidth: 4 }));
+          var cy = 96 + i * 88 / Math.max(1, p - 1);
+          kids.push(h('ellipse', { key: 'p' + i, cx: 180, cy: cy, rx: 28, ry: 6, fill: 'none', stroke: 'url(#mag-xfmr-primary)', strokeWidth: 4.2 }));
+          kids.push(h('path', { key: 'pf' + i, d: 'M152 ' + cy + ' A28 6 0 0 0 208 ' + cy, fill: 'none', stroke: '#fde68a', strokeWidth: 1.4, opacity: 0.7 }));
         });
         Array.from({ length: s2 }).forEach(function (_, i) {
-          kids.push(h('ellipse', { key: 's' + i, cx: 380, cy: 96 + i * 88 / Math.max(1, s2 - 1), rx: 28, ry: 5, fill: 'none', stroke: '#0284c7', strokeWidth: 3 }));
+          var cy = 96 + i * 88 / Math.max(1, s2 - 1);
+          kids.push(h('ellipse', { key: 's' + i, cx: 380, cy: cy, rx: 28, ry: 5, fill: 'none', stroke: 'url(#mag-xfmr-secondary)', strokeWidth: 3.2 }));
+          kids.push(h('path', { key: 'sf' + i, d: 'M352 ' + cy + ' A28 5 0 0 0 408 ' + cy, fill: 'none', stroke: '#bae6fd', strokeWidth: 1.2, opacity: 0.7 }));
         });
-        kids.push(h('circle', { key: 'source', cx: 60, cy: 140, r: 22, fill: INSTRUMENT, stroke: '#d97706', strokeWidth: 2 }));
+        kids.push(h('circle', { key: 'source', cx: 60, cy: 140, r: 22, fill: INSTRUMENT, stroke: '#d97706', strokeWidth: 2.2 }));
         kids.push(h('text', { key: 'input-symbol', x: 60, y: 149, textAnchor: 'middle', fill: TEXT, fontSize: 28 }, d.xfmrAC ? '~' : '='));
-        kids.push(h('circle', { key: 'output', cx: 500, cy: 140, r: 22, fill: INSTRUMENT, stroke: '#0284c7', strokeWidth: 2 }));
+        kids.push(h('rect', { key: 'vin-bg', x: 90, y: 129, width: 54, height: 22, rx: 11, fill: INSTRUMENT, stroke: '#d97706', strokeWidth: 1.1 }));
+        kids.push(h('text', { key: 'vin-txt', x: 117, y: 144, textAnchor: 'middle', fill: TEXT, fontSize: 12, fontWeight: 700 }, '120 V'));
+        kids.push(h('circle', { key: 'output', cx: 500, cy: 140, r: 22, fill: INSTRUMENT, stroke: '#0284c7', strokeWidth: 2.2 }));
         kids.push(h('text', { key: 'output-symbol', x: 500, y: 147, textAnchor: 'middle', fill: TEXT, fontSize: 20, fontWeight: 700 }, 'V'));
+        kids.push(h('rect', { key: 'vout-bg', x: 414, y: 129, width: 58, height: 22, rx: 11, fill: INSTRUMENT, stroke: '#0284c7', strokeWidth: 1.1 }));
+        kids.push(h('text', { key: 'vout-txt', x: 443, y: 144, textAnchor: 'middle', fill: TEXT, fontSize: 12, fontWeight: 700 }, vout.toFixed(0) + ' V'));
         kids.push(h('text', { key: 'primary-label', x: 82, y: 78, textAnchor: 'middle', fill: TEXT, fontSize: 14, fontWeight: 700 }, 'PRIMARY'));
         kids.push(h('text', { key: 'secondary-label', x: 478, y: 78, textAnchor: 'middle', fill: TEXT, fontSize: 14, fontWeight: 700 }, 'SECONDARY'));
-        kids.push(h('text', { key: 'primary-turns', x: 82, y: 207, textAnchor: 'middle', fill: TEXT, fontSize: 15 }, 'N₁ = ' + d.xfmrN1));
-        kids.push(h('text', { key: 'secondary-turns', x: 478, y: 207, textAnchor: 'middle', fill: TEXT, fontSize: 15 }, 'N₂ = ' + d.xfmrN2));
+        kids.push(h('text', { key: 'primary-turns', x: 82, y: 207, textAnchor: 'middle', fill: TEXT, fontSize: 15, fontWeight: 600 }, 'N₁ = ' + d.xfmrN1));
+        kids.push(h('text', { key: 'secondary-turns', x: 478, y: 207, textAnchor: 'middle', fill: TEXT, fontSize: 15, fontWeight: 600 }, 'N₂ = ' + d.xfmrN2));
         kids.push(h('text', { key: 'flux-label', x: 280, y: 135, textAnchor: 'middle', fill: TEXT, fontSize: 15, fontWeight: 700 }, d.xfmrAC ? 'changing flux Φ' : 'steady flux'));
         kids.push(h('text', { key: 'core-label', x: 280, y: 156, textAnchor: 'middle', fill: SOFT, fontSize: 13 }, 'shared iron core'));
         kids.push(h('text', { key: 'schematic', x: 280, y: 246, textAnchor: 'middle', fill: SOFT, fontSize: 13 }, 'schematic windings · use N₁ and N₂ for actual turns'));
@@ -13190,6 +13736,16 @@
           'aria-label': __alloFill(__alloT('stem.magnetism.a11y_schematic_magnetosphere_at_solar_wind_pressure', 'Schematic magnetosphere at solar-wind pressure {value1} of 10; solar wind arrives from the left. The dayside boundary is {value2} Earth radii, the tail reaches {value3} Earth radii, and the auroral oval is near {value4} degrees magnetic latitude. A dashed outline preserves the quiet reference, and a compass shows declination {value5}'), { value1: windLevel, value2: spaceState.daysideRadiusRE.toFixed(1), value3: spaceState.tailReachRE.toFixed(0), value4: spaceState.auroralLatitude.toFixed(0), value5: decLabel })},
           h('title', null, 'Two-dimensional Earth magnetosphere comparison'),
           h('desc', null, 'A solid green boundary shows the current pressure state and a dashed white boundary shows quiet conditions. Field loops include direction arrowheads. One white pole ring marks magnetic north and two mark magnetic south.'),
+          h('defs', null,
+            h('radialGradient', { id: 'mag-earth-globe', cx: '34%', cy: '38%', r: '66%' },
+              h('stop', { offset: '0%', stopColor: '#38bdf8' }),
+              h('stop', { offset: '45%', stopColor: '#1d4ed8' }),
+              h('stop', { offset: '100%', stopColor: '#0f172a' })),
+            h('radialGradient', { id: 'mag-earth-atmo', cx: '50%', cy: '50%', r: '50%' },
+              h('stop', { offset: '70%', stopColor: '#38bdf8', stopOpacity: '0.28' }),
+              h('stop', { offset: '100%', stopColor: '#38bdf8', stopOpacity: '0' })),
+            h('linearGradient', { id: 'mag-earth-bezel', x1: '0', y1: '0', x2: '1', y2: '1' },
+              h('stop', { offset: '0%', stopColor: '#e2e8f0' }), h('stop', { offset: '50%', stopColor: '#94a3b8' }), h('stop', { offset: '100%', stopColor: '#475569' }))),
           h('rect', { x: 0, y: 0, width: 456, height: 284, fill: INSTRUMENT, rx: 10 }),
           h('text', { x: 12, y: 19, fill: TEXT, fontSize: 11.5, fontWeight: 700 }, 'SUN → solar wind · pressure ' + windLevel + '/10'),
           h('path', { d: quietBoundaryPath, fill: 'none', stroke: SOFT, strokeOpacity: 0.62, strokeWidth: 1.2, strokeDasharray: '3 4' }),
@@ -13214,9 +13770,10 @@
               h('polygon', { points: (cx + rx) + ',' + (cy + 6) + ' ' + (cx + rx - 4) + ',' + (cy - 2) + ' ' + (cx + rx + 4) + ',' + (cy - 2), fill: 'rgba(125,211,252,' + arrowOpacity + ')' }),
               h('polygon', { points: (cx - rx) + ',' + (cy + 6) + ' ' + (cx - rx - 4) + ',' + (cy - 2) + ' ' + (cx - rx + 4) + ',' + (cy - 2), fill: 'rgba(125,211,252,' + arrowOpacity + ')' }));
           }),
-          h('circle', { cx: cx, cy: cy, r: 29, fill: '#1e3a5f', stroke: '#38bdf8', strokeWidth: 1.5 }),
-          h('path', { d: 'M 143 135 Q 158 123 170 130 Q 179 138 190 129 L 194 143 Q 177 156 158 149 Z', fill: 'rgba(52,211,153,0.5)' }),
-          h('path', { d: 'M 166 109 A 29 29 0 0 1 166 167 L 166 109 Z', fill: 'rgba(2,6,23,.34)' }),
+          h('circle', { cx: cx, cy: cy, r: 36, fill: 'url(#mag-earth-atmo)' }),
+          h('circle', { cx: cx, cy: cy, r: 29, fill: 'url(#mag-earth-globe)', stroke: '#38bdf8', strokeWidth: 1.5 }),
+          h('path', { d: 'M 143 135 Q 158 123 170 130 Q 179 138 190 129 L 194 143 Q 177 156 158 149 Z', fill: 'rgba(52,211,153,0.52)' }),
+          h('path', { d: 'M 166 109 A 29 29 0 0 1 166 167 L 166 109 Z', fill: 'rgba(2,6,23,.38)' }),
           h('path', { d: 'M 147 ' + northAuroraY.toFixed(1) + ' Q 166 ' + (northAuroraY - 10).toFixed(1) + ' 185 ' + northAuroraY.toFixed(1), fill: 'none', stroke: '#34d399', strokeWidth: 3, strokeLinecap: 'round' }),
           h('path', { d: 'M 147 ' + southAuroraY.toFixed(1) + ' Q 166 ' + (southAuroraY + 10).toFixed(1) + ' 185 ' + southAuroraY.toFixed(1), fill: 'none', stroke: '#34d399', strokeWidth: 3, strokeLinecap: 'round' }),
           h('line', { x1: cx, y1: 50, x2: cx, y2: 196, stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }),
@@ -13238,12 +13795,15 @@
             h('rect', { x: 0, y: 0, width: 96, height: 134, rx: 9, fill: 'rgba(148,163,184,0.06)', stroke: BORDER, strokeWidth: 1 }),
             h('text', { x: 48, y: 20, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'true N'),
             h('g', { transform: 'translate(48,64)' },
-              h('circle', { r: 28, fill: '#0f172a', stroke: '#64748b', strokeWidth: 1.2 }),
+              h('circle', { r: 28, fill: '#0f172a', stroke: 'url(#mag-earth-bezel)', strokeWidth: 2.2 }),
+              h('circle', { r: 23.5, fill: 'none', stroke: 'rgba(148,163,184,0.28)', strokeWidth: 0.9, strokeDasharray: '2 4' }),
               h('line', { x1: 0, y1: -22, x2: 0, y2: 22, stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }),
               h('g', { transform: 'rotate(' + d.declination + ')' },
-                h('polygon', { points: '0,-22 -4.5,5.5 4.5,5.5', fill: '#ef4444' }),
-                h('polygon', { points: '0,22 -4.5,-5.5 4.5,-5.5', fill: '#e2e8f0' })),
-              h('circle', { r: 2.2, fill: '#0f172a', stroke: '#e2e8f0', strokeWidth: 1 })),
+                h('polygon', { points: '0,-22 -4.5,5 0,5', fill: magCvdSafe ? POLE_N_HI : '#fb7185' }),
+                h('polygon', { points: '0,-22 0,5 4.5,5', fill: magCvdSafe ? POLE_N_MID : '#dc2626' }),
+                h('polygon', { points: '0,22 -4.5,-5 0,-5', fill: '#f8fafc' }),
+                h('polygon', { points: '0,22 0,-5 4.5,-5', fill: '#94a3b8' })),
+              h('circle', { r: 3, fill: '#fbbf24', stroke: '#0f172a', strokeWidth: 0.9 })),
             h('text', { x: 48, y: 118, fill: TEXT, fontSize: 10.5, textAnchor: 'middle' }, 'declination ' + decLabel)),
           h('line', { x1: 12, y1: 242, x2: 444, y2: 242, stroke: BORDER, strokeWidth: 1, strokeOpacity: 0.65, 'aria-hidden': 'true' }),
           h('g', { 'aria-hidden': 'true' },
@@ -13608,8 +14168,8 @@
             h('span', null, range.maxDisplay)));
       }
       function disclosure(text, accent) {
-        return h('div', { style: { padding: 10, borderRadius: 8, background: 'rgba(148,163,184,0.08)', border: '1px dashed ' + BORDER, marginBottom: 12 } },
-          h('div', { style: { color: SOFT, fontSize: 11.5, lineHeight: 1.5 } }, 'ℹ️ ' + text));
+        return h('div', { className: 'mag-disclosure', style: { padding: '10px 13px', borderRadius: 10, background: PANEL, border: '1px solid ' + BORDER, borderLeft: '3px solid ' + (accent || '#38bdf8'), marginBottom: 12 } },
+          h('p', { style: { margin: 0, color: SOFT, fontSize: 12, lineHeight: 1.55 } }, 'ℹ️ ' + text));
       }
       function learningModeSwitch() {
         return h('div', { role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_learning_support_level', 'Learning support level'), style: { display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center' } },
