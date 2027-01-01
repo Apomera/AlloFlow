@@ -11815,6 +11815,316 @@
   }
 
   // ---------------------------------------------------------------------------
+  // 10c. Refreshable Braille & Embosser (.brf) Serializer (UEB Grade 1 + Nemeth Math)
+  // ---------------------------------------------------------------------------
+  // Produces North American Braille Computer Code (NABCC) 64-character ASCII
+  // Braille ready for refreshable braille displays (Focus, Mantis, Brailliant)
+  // and embossers (Index, Romeo, Juliet, ViewPlus).
+  // - 40-cell line wrapping (configurable via opts.cellsPerLine)
+  // - 25-line pagination with CRLF, Braille page numbers, and form-feed (\f)
+  // - UEB Grade 1 (Uncontracted) letter/capital/number/punctuation rules
+  // - UEB-Nemeth math switch indicators (_% ... _:) around math expressions
+  var BRF_DIGIT_MAP = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', '5': 'E', '6': 'F', '7': 'G', '8': 'H', '9': 'I', '0': 'J' };
+  var BRF_NEMETH_DIGIT_MAP = { '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8', '9': '9', '0': '0' };
+  var BRF_UEB_PUNCT = {
+    '.': '4', ',': '1', ';': '2', ':': '3', '?': '8', '!': '6',
+    '-': '-', '\u2013': ',-', '\u2014': ',-', '\'': '\'', '\u2019': '\'', '\u2018': '\'',
+    '"': '8', '\u201c': '8', '\u201d': '0',
+    '(': '"<', ')': '">', '[': '.<', ']': '.>',
+    '/': '_/', '&': '@&', '$': '@S', '%': '.0', '@': '@A', '#': '_?', '*': '"9', '_': '.-'
+  };
+
+  function encodeUebNumber(numStr) {
+    var out = '#';
+    for (var i = 0; i < numStr.length; i++) {
+      var ch = numStr[i];
+      if (BRF_DIGIT_MAP[ch]) out += BRF_DIGIT_MAP[ch];
+      else if (ch === '.') out += '4';
+      else if (ch === ',') out += '1';
+    }
+    return out;
+  }
+
+  function encodeNemethExpr(expr) {
+    var s = String(expr || '')
+      .replace(/\u2212/g, '-')
+      .replace(/\u00d7/g, '*')
+      .replace(/\u00f7/g, '\u00f7')
+      .replace(/\u00b2/g, '^2')
+      .replace(/\u00b3/g, '^3');
+    // Convert simple fractions a/b into Nemeth fraction ?a/b#
+    s = s.replace(/(\d+(?:\.\d+)?|[A-Za-z])\s*\/\s*(\d+(?:\.\d+)?|[A-Za-z])/g, '?$1/$2#');
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (ch === ' ') { out += ' '; continue; }
+      if (BRF_NEMETH_DIGIT_MAP[ch]) {
+        if (i === 0 || s[i - 1] === ' ' || s[i - 1] === '(') out += '#';
+        out += BRF_NEMETH_DIGIT_MAP[ch];
+      } else if (ch === '?') { out += '?'; }
+      else if (ch === '#') { out += '#'; }
+      else if (ch === '/') { out += '/'; }
+      else if (ch === '+') { out += '+'; }
+      else if (ch === '-') { out += '-'; }
+      else if (ch === '*') { out += '@*'; }
+      else if (ch === '\u00f7') { out += './'; }
+      else if (ch === '=') { out += ' .K '; }
+      else if (ch === '<') { out += ' "K '; }
+      else if (ch === '>') { out += ' .1 '; }
+      else if (ch === '\u2264') { out += ' "K: '; }
+      else if (ch === '\u2265') { out += ' .1: '; }
+      else if (ch === '^') { out += '^'; }
+      else if (ch === '\u221a') { out += '>'; }
+      else if (ch === '\u03c0') { out += '.P'; }
+      else if (ch === '%') { out += '@0'; }
+      else if (ch === '(') { out += '('; }
+      else if (ch === ')') { out += ')'; }
+      else if (ch === '.') { out += '.'; }
+      else if (/[A-Z]/.test(ch)) { out += ',' + ch; }
+      else if (/[a-z]/.test(ch)) { out += ch.toUpperCase(); }
+    }
+    return '_% ' + out.replace(/\s+/g, ' ').trim() + ' _:';
+  }
+
+  function looksLikeMathToken(tok) {
+    if (!tok) return false;
+    if (/^\d+\s*\/\s*\d+$/.test(tok)) return true;
+    if (/[+\u2212\u00d7\u00f7=\u2264\u2265\u221a\u03c0\u00b2\u00b3^]/.test(tok)) return true;
+    return false;
+  }
+
+  function encodeUebWord(word) {
+    var s = String(word || '');
+    if (!s) return '';
+    // Normalize ASCII-safe Latin accents for NABCC 64-char ASCII Braille
+    if (typeof s.normalize === 'function') {
+      s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    // Check if entire token is a math fragment (e.g. 3/4, x^2, 2x+5=17)
+    if (looksLikeMathToken(s)) {
+      return encodeNemethExpr(s);
+    }
+    // Split leading/trailing punctuation around core word
+    var leadMatch = /^([(\["'\u201c\u2018]+)/.exec(s);
+    var lead = leadMatch ? leadMatch[1] : '';
+    var rest = s.slice(lead.length);
+    var trailMatch = /([.,;:?!)\]"'\u201d\u2019]+)$/.exec(rest);
+    var trail = trailMatch ? trailMatch[1] : '';
+    var core = trail ? rest.slice(0, rest.length - trail.length) : rest;
+
+    var encPunct = function (str) {
+      var res = '';
+      for (var i = 0; i < str.length; i++) {
+        var c = str[i];
+        res += Object.prototype.hasOwnProperty.call(BRF_UEB_PUNCT, c) ? BRF_UEB_PUNCT[c] : '';
+      }
+      return res;
+    };
+
+    var out = encPunct(lead);
+    if (core) {
+      // Pure numeric token (e.g. 12, 3.5, 1,000, 45%)
+      if (/^\$?\d[\d,.]*%?$/.test(core)) {
+        var hasDollar = core[0] === '$';
+        var hasPct = core[core.length - 1] === '%';
+        var digits = core.replace(/^\$/, '').replace(/%$/, '');
+        if (hasDollar) out += '@S';
+        out += encodeUebNumber(digits);
+        if (hasPct) out += '.0';
+      } else if (/^[A-Z]{2,}$/.test(core)) {
+        // ALL-CAPS word indicator in UEB: ,,WORD
+        out += ',,' + core;
+      } else {
+        var inNumeric = false;
+        for (var i = 0; i < core.length; i++) {
+          var ch = core[i];
+          if (BRF_DIGIT_MAP[ch]) {
+            if (!inNumeric) { out += '#'; inNumeric = true; }
+            out += BRF_DIGIT_MAP[ch];
+          } else if (/[A-Z]/.test(ch)) {
+            inNumeric = false;
+            out += ',' + ch;
+          } else if (/[a-z]/.test(ch)) {
+            if (inNumeric && ch >= 'a' && ch <= 'j') out += ';';
+            inNumeric = false;
+            out += ch.toUpperCase();
+          } else if (Object.prototype.hasOwnProperty.call(BRF_UEB_PUNCT, ch)) {
+            if (!(inNumeric && (ch === '.' || ch === ','))) inNumeric = false;
+            out += BRF_UEB_PUNCT[ch];
+          }
+        }
+      }
+    }
+    out += encPunct(trail);
+    return out;
+  }
+
+  function encodeAsciiBraille(line) {
+    var s = String(line == null ? '' : line).replace(/\r\n?/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    // Keep contiguous math equations (including leading fractions like 3/4 + 1/8) together inside a single Nemeth block
+    var mathEqRe = /(?:\b[a-zA-Z0-9]+(?:\/[a-zA-Z0-9]+)?|\(\s*[a-zA-Z0-9+\-\u2212\s]+\s*\))(?:\s*(?:[+\u2212\u00d7\u00f7=\u2264\u2265<>]|\^|\u00b2|\u00b3)\s*(?:\b[a-zA-Z0-9./]+|\(\s*[a-zA-Z0-9+\-\u2212\s]+\s*\)|_{2,}|\?))+/g;
+    var segments = [];
+    var lastIdx = 0;
+    var m;
+    while ((m = mathEqRe.exec(s)) !== null) {
+      if (m.index > lastIdx) segments.push({ math: false, text: s.slice(lastIdx, m.index) });
+      segments.push({ math: true, text: m[0] });
+      lastIdx = m.index + m[0].length;
+    }
+    if (lastIdx < s.length) segments.push({ math: false, text: s.slice(lastIdx) });
+
+    var parts = [];
+    for (var si = 0; si < segments.length; si++) {
+      var seg = segments[si];
+      if (seg.math) {
+        parts.push(encodeNemethExpr(seg.text));
+      } else {
+        var toks = seg.text.trim().split(/\s+/).filter(Boolean);
+        for (var ti = 0; ti < toks.length; ti++) {
+          var enc = encodeUebWord(toks[ti]);
+          if (enc) parts.push(enc);
+        }
+      }
+    }
+    // Enforce strict NABCC printable 64-char ASCII range (0x20..0x5F)
+    return parts.join(' ').toUpperCase().replace(/[^\x20-\x5F]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function wrapBrailleCells(brfText, maxCells, firstIndent, contIndent) {
+    var width = Math.max(12, Math.min(80, Math.floor(Number(maxCells) || 40)));
+    var p1 = firstIndent || '';
+    var p2 = contIndent || '';
+    var words = String(brfText || '').split(' ').filter(Boolean);
+    if (!words.length) return [''];
+    var out = [];
+    var cur = p1;
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      // Hard-split any single overlong token > width cells
+      while (w.length > width - p2.length) {
+        var spaceLeft = width - cur.length - (cur.trim() ? 1 : 0);
+        if (spaceLeft < 4) {
+          out.push(cur.replace(/\s+$/, ''));
+          cur = p2;
+          spaceLeft = width - cur.length;
+        }
+        cur += (cur.trim() ? ' ' : '') + w.slice(0, spaceLeft);
+        out.push(cur.replace(/\s+$/, ''));
+        cur = p2;
+        w = w.slice(spaceLeft);
+      }
+      if (!w) continue;
+      var sep = cur.trim() ? ' ' : '';
+      if (cur.length + sep.length + w.length <= width) {
+        cur += sep + w;
+      } else {
+        if (cur.trim()) out.push(cur.replace(/\s+$/, ''));
+        cur = p2 + w;
+      }
+    }
+    if (cur.trim() || !out.length) out.push(cur.replace(/\s+$/, ''));
+    return out;
+  }
+
+  function exportBrailleBrf(payload, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var cellsPerLine = Math.max(20, Math.min(44, Math.floor(Number(o.cellsPerLine) || 40)));
+    var linesPerPage = Math.max(15, Math.min(30, Math.floor(Number(o.linesPerPage) || 25)));
+    var linearText = exportBraillePrepText(payload);
+    var srcLines = linearText.replace(/\r\n?/g, '\n').split('\n');
+    var brfLines = [];
+
+    for (var i = 0; i < srcLines.length; i++) {
+      var raw = srcLines[i];
+      var trimmed = raw.trim();
+      if (!trimmed) {
+        if (brfLines.length && brfLines[brfLines.length - 1] !== '') brfLines.push('');
+        continue;
+      }
+      if (/^#\s+/.test(trimmed)) {
+        // Level 1 heading: centered per BANA Braille Formats when <= cellsPerLine
+        var h1 = encodeAsciiBraille(trimmed.replace(/^#\s+/, ''));
+        var h1Wrapped = wrapBrailleCells(h1, cellsPerLine, '', '');
+        if (brfLines.length && brfLines[brfLines.length - 1] !== '') brfLines.push('');
+        h1Wrapped.forEach(function (ln) {
+          var pad = Math.max(0, Math.floor((cellsPerLine - ln.length) / 2));
+          brfLines.push(' '.repeat(pad) + ln);
+        });
+        brfLines.push('');
+      } else if (/^##\s+/.test(trimmed)) {
+        // Level 2 heading: cell-5 heading (4 leading spaces)
+        var h2 = encodeAsciiBraille(trimmed.replace(/^##\s+/, ''));
+        if (brfLines.length && brfLines[brfLines.length - 1] !== '') brfLines.push('');
+        wrapBrailleCells(h2, cellsPerLine, '    ', '    ').forEach(function (ln) { brfLines.push(ln); });
+      } else if (/^\[Graphic description:\s*/i.test(trimmed)) {
+        var cap = trimmed.replace(/^\[Graphic description:\s*/i, '[Tactile graphic: ');
+        wrapBrailleCells(encodeAsciiBraille(cap), cellsPerLine, '  ', '  ').forEach(function (ln) { brfLines.push(ln); });
+      } else if (/^\d+\.\s+/.test(trimmed)) {
+        // Numbered item: 1-3 format (starts cell 1, runover cell 3)
+        wrapBrailleCells(encodeAsciiBraille(trimmed), cellsPerLine, '', '  ').forEach(function (ln) { brfLines.push(ln); });
+      } else if (/^\s+[A-Za-z]\.\s+/.test(raw)) {
+        // Multiple-choice option: 3-5 format (starts cell 3, runover cell 5)
+        wrapBrailleCells(encodeAsciiBraille(trimmed), cellsPerLine, '  ', '    ').forEach(function (ln) { brfLines.push(ln); });
+      } else {
+        // Standard paragraph: 3-1 format (2 leading spaces first line, runover cell 1)
+        wrapBrailleCells(encodeAsciiBraille(trimmed), cellsPerLine, '  ', '').forEach(function (ln) { brfLines.push(ln); });
+      }
+    }
+    while (brfLines.length && brfLines[brfLines.length - 1] === '') brfLines.pop();
+
+    // Paginate into 25-line Braille pages with top-right page numbers & form-feed (\f)
+    var pages = [];
+    var pageNum = 1;
+    var cursor = 0;
+    while (cursor < brfLines.length || pages.length === 0) {
+      var pageLines = [];
+      var maxBody = pageNum === 1 ? linesPerPage : (linesPerPage - 1);
+      if (pageNum > 1) {
+        var pTag = encodeUebNumber(String(pageNum));
+        var spaces = Math.max(1, cellsPerLine - pTag.length);
+        pageLines.push(' '.repeat(spaces) + pTag);
+      }
+      while (cursor < brfLines.length && pageLines.length < linesPerPage) {
+        if (pageLines.length === (pageNum > 1 ? 1 : 0) && brfLines[cursor] === '') {
+          cursor++;
+          continue;
+        }
+        pageLines.push(brfLines[cursor++]);
+      }
+      pages.push(pageLines.join('\r\n'));
+      pageNum++;
+      if (cursor >= brfLines.length) break;
+    }
+    return pages.join('\r\n\f') + '\r\n';
+  }
+
+  function downloadBrf(brfText, filename, win, doc) {
+    var w = win || (typeof window === 'object' && window !== null ? window : root);
+    var d = doc || (w && w.document) || (typeof document === 'object' && document !== null ? document : null);
+    if (!w || !d || typeof w.Blob !== 'function' || !w.URL || typeof w.URL.createObjectURL !== 'function') {
+      return false;
+    }
+    var safeName = String(filename || 'braille-ready.brf').replace(/[\x00-\x1f\x7f\\/:*?"<>|]/g, '').trim() || 'braille-ready.brf';
+    if (!/\.brf$/i.test(safeName)) safeName += '.brf';
+    var blob = new w.Blob([String(brfText == null ? '' : brfText)], { type: 'text/plain;charset=us-ascii' });
+    var url = w.URL.createObjectURL(blob);
+    var link = d.createElement('a');
+    link.href = url;
+    link.download = safeName;
+    link.hidden = true;
+    (d.body || d.documentElement).appendChild(link);
+    link.click();
+    if (link.parentNode) link.parentNode.removeChild(link);
+    if (typeof w.setTimeout === 'function') {
+      w.setTimeout(function () {
+        try { w.URL.revokeObjectURL(url); } catch (_) {}
+      }, 15000);
+    }
+    return true;
+  }
+
+  // ---------------------------------------------------------------------------
   // 11. Browser Download Helper
   // ---------------------------------------------------------------------------
   function downloadDocx(result, win, doc) {
@@ -11854,7 +12164,10 @@
     formatMathRunsXml: formatMathRunsXml,
     buildOmmlEquationXml: buildOmmlEquationXml,
     exportBraillePrepText: exportBraillePrepText,
+    encodeAsciiBraille: encodeAsciiBraille,
+    exportBrailleBrf: exportBrailleBrf,
     downloadText: downloadText,
+    downloadBrf: downloadBrf,
     prepareImagesAsync: prepareImagesAsync,
     buildWordSoundsDocx: buildWordSoundsDocx,
     buildVocabDocx: buildVocabDocx,

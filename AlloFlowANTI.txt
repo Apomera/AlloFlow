@@ -19391,7 +19391,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       loadModule('HubPluginLoader', 'https://alloflow-cdn.pages.dev/hub_plugin_loader_module.js?v=47d706ae');
     }, 'HubPluginLoader');
     window.__alloEnsurePacketExports = () => window.__alloEnsureLazyModule('PacketExports', () => {
-      loadModule('PacketExports', 'https://alloflow-cdn.pages.dev/packet_exports_module.js?v=4b185dd9');
+      loadModule('PacketExports', 'https://alloflow-cdn.pages.dev/packet_exports_module.js?v=86afa282');
     }, 'PacketExports');
     window.__alloEnsureLiveSessionRouting = () => window.__alloEnsureLazyModule('LiveSessionRouting', () => {
       loadModule('LiveSessionRouting', 'https://alloflow-cdn.pages.dev/live_session_routing_module.js?v=3070289a');

@@ -479,7 +479,7 @@ function renderBinderHtml(manifest) {
     }
   }
   const sumsVerifyHtml = sums && sums.verification
-    ? `<p><strong>On-disk SHA-256 verification:</strong> ${escHtml(sums.verification.verifiedCount)}/${escHtml(sums.verification.checked)} matched &middot; ${escHtml(sums.verification.mismatchCount)} mismatch(es) &middot; ${escHtml(sums.verification.missingCount)} missing &middot; ${escHtml(sums.verification.unsafePathCount)} unsafe path(s).</p>`
+    ? `<p><strong>Package SHA-256 verification:</strong> ${escHtml(sums.verification.verifiedCount)}/${escHtml(sums.verification.checked)} matched &middot; ${escHtml(sums.verification.mismatchCount)} mismatch(es) &middot; ${escHtml(sums.verification.missingCount)} missing &middot; ${escHtml(sums.verification.unsafePathCount)} unsafe path(s).</p>`
       + (Array.isArray(sums.verification.issues) && sums.verification.issues.length
         ? `<h3>Integrity Issues (${sums.verification.issues.length})</h3><ul>${sums.verification.issues.slice(0, 20).map((iss) => `<li>${escHtml(iss)}</li>`).join('')}</ul>`
         : '')
@@ -645,7 +645,7 @@ function renderBinderHtml(manifest) {
     <ul>
       <li><strong>Authoring at the Source:</strong> Train staff to publish accessible native HTML or structured Word/Google Docs instead of untagged print-to-PDF exports.</li>
       <li><strong>Weekly Intake &amp; CMS Drift Check:</strong> Scan newly posted PDFs and CMS resource URLs (read-only delta monitor), routing vital updates into the 3-stage human review queue (<code>drafter</code> &rarr; <code>reviewer</code> &rarr; <code>legal_approver</code>).</li>
-      <li><strong>Fail-Closed Re-Approval:</strong> Any wording edit invalidates derived tagged PDFs/audio and automatically reverts legal approval until regenerated and re-checked.</li>
+      <li><strong>Automatic Re-Approval on Edit:</strong> Any wording edit invalidates derived tagged PDFs/audio and automatically reverts legal approval until regenerated and re-checked.</li>
       <li><strong>Accessible Alternative Request Path:</strong> Maintain a published 28 CFR &sect; 35.160 accessible-copy request page${email ? ` (contact: <a href="mailto:${escHtml(email)}">${escHtml(email)}</a>)` : ''} for prompt individual accommodation.</li>
     </ul>
   </section>

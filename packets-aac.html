@@ -17,7 +17,7 @@
 <script src="packets_guided_reader.js" defer></script>
 <script src="word_sounds_take_home_loader.js" defer></script>
 <script src="packet_aac_builder.js" defer></script>
-<script src="packets_aac_audio_bank.js" defer></script>
+<script src="packets_aac_audio_shards/index.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packets_qr_crypto.js" defer></script>
 <script src="packets_verify_core.js" defer></script>
@@ -167,7 +167,7 @@
       <li>Nothing is generated when you make a board or when a student uses it. Every button, spoken phrase, Fitzgerald-key color, and row-column scan order comes directly from your choices.</li>
       <li>The file is assembled in this browser tab. Words, uploaded pictures, and uploaded voice clips stay on this device and are not sent anywhere. The page scripts ask the network for nothing, and the browser enforces the rule below.</li>
       <li>There are no cookies and nothing to sign in to.</li>
-      <li>This page loads <span id="file-count">twenty-three</span> files, all from this site: the page itself, four stylesheets, seventeen scripts (including the 6-language studio AAC audio bank <code>packets_aac_audio_bank.js</code>), and the icon in the browser tab. When you use Find a symbol or offline word audio, it loads symbol, word-audio, and local voice files from this same site only. It loads no fonts, no trackers, and nothing from another site. Try it opens this site's preview page in a new tab.</li>
+      <li>This page loads <span id="file-count">twenty-three</span> files, all from this site: the page itself, four stylesheets, seventeen scripts (including the lazy 6-language studio AAC audio shard index <code>packets_aac_audio_shards/index.js</code>), and the icon in the browser tab. When you pick a board language, use Find a symbol, or load offline word audio, it loads language audio shards, symbol, word-audio, and local voice files from this same site only. It loads no fonts, no trackers, and nothing from another site. Try it opens this site's preview page in a new tab.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
       <li>On this device the page keeps your last text board draft so you can return to it. Student code names are never kept. The button that removes your choices is under About this page, at the bottom.</li>
       <li>Open a file I made reads an AAC board file you saved before, on this device only. Nothing in it is run.</li>
@@ -230,7 +230,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the parts of the page, about 4.5 MB.</p>
+      <p class="count-line" role="status">Getting the parts of the page, about 3.5 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 

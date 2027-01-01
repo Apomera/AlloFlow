@@ -1267,7 +1267,7 @@ function renderReviewQueueHtml(state) {
     <h2 id="table-h" style="margin-top:0;">Queued Documents</h2>
     <div class="table-wrap" data-scroll-label="Day-2 intake review queue table">
       <table>
-        <caption>Day-2 intake documents (fail-closed until 3-stage sign-off completes)</caption>
+        <caption>Day-2 intake documents (held in draft until 3-stage human review completes)</caption>
         <thead>
           <tr>
             <th scope="col">Document &amp; Source Path</th>

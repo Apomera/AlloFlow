@@ -211,6 +211,40 @@ describe('AlloFlow Showcase v10 Core Engine', () => {
       expect(arts.cms_dropin.zeroJs).toBe(true);
       expect(arts.review_copy.v10QaWorkbench).toBe(true);
       expect(arts.audit_report.gateStatus).toBeTruthy();
+
+      // Verify Jan 1 desktop/mcp fixes: file:// media CSP, stale-hash exclusion, no duplicate Kokoro bar, MP3-over-SpeechSynthesis in bundle exporter
+      const UdlBar = require('../desktop/mcp/remediation_udl_reader_bar.cjs');
+      const withKaraoke = UdlBar.injectSyncedReadAlongPlayer(
+        sampleHtml.replace('</main>', '<section data-allo-audio-bar="1"><p>Local Kokoro TTS</p><audio src="old.mp3"></audio><a href="doc.brf">Braille BRF</a></section></main>'),
+        { audioSrc: '06_AUDIO_PHONON_EN.mp3', cues: [{ start: 0, end: 3, text: 'Sample' }], label: 'Listen (EN · Wren Fast Neural TTS)' }
+      );
+      expect(withKaraoke).toContain("media-src 'self' file: data: blob:");
+      expect(withKaraoke).not.toContain('<details class="allo-seek-other"');
+      expect(withKaraoke).not.toContain('Local Kokoro TTS');
+      expect(withKaraoke).toContain('doc.brf');
+      const fpBase = UdlBar.computeHtmlProseFingerprint(sampleHtml);
+      const fpWithAudioChrome = UdlBar.computeHtmlProseFingerprint(
+        sampleHtml.replace('</main>', '<section data-allo-recorded-audio="1"><p>Audio UI chrome</p></section><div data-allo-webform-link="1">Fill form</div></main>')
+      );
+      expect(fpWithAudioChrome).toBe(fpBase);
+
+      const mcpOutMp3 = path.join(root, 'mcp_out_mp3');
+      fs.mkdirSync(mcpOutMp3, { recursive: true });
+      fs.writeFileSync(path.join(mcpOutMp3, '06_AUDIO_PHONON_EN.mp3'), Buffer.from('ID3-fake-wren'));
+      const bundleMp3 = await BundleExport.exportAccessibleBundle({
+        htmlPath: path.join(docDir, '03_ACCESSIBLE_WEB_VERSION.html'),
+        outputDir: mcpOutMp3,
+        stem: 'mcp_mp3_doc',
+        title: 'MCP MP3 Doc',
+        formats: ['html'],
+        includeUdlReaderBar: true,
+        includeReadAloudFallback: true,
+      });
+      expect(bundleMp3.manifest.artifacts.html.audioMode).toBe('recorded-mp3-player');
+      const exportedMp3Html = fs.readFileSync(bundleMp3.manifest.artifacts.html.path, 'utf8');
+      expect(exportedMp3Html).toContain('data-allo-recorded-audio="1"');
+      expect(exportedMp3Html).toContain('Wren Fast Neural TTS');
+      expect(exportedMp3Html).not.toContain('data-allo-v10-speech="1"');
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

@@ -38,7 +38,7 @@
     optionalScripts.set(src, p);
     return p;
   }
-  async function resolveMathReadAloudClips(isSecondary, input) {
+  async function resolveMathReadAloudClips(isSecondary, input, items) {
     const stores = [];
     let voice = '';
     const pushStore = st => {
@@ -55,10 +55,34 @@
     }
     const primaryKey = isSecondary ? 'math_secondary' : 'math_routines';
     const altKey = isSecondary ? 'math_routines' : 'math_secondary';
-    const primaryFile = isSecondary ? 'packets_read_aloud_math_secondary.js' : 'packets_read_aloud_math_routines.js';
+    const primaryIndexFile = isSecondary ? 'packets_math_secondary_audio_shards/index.js' : 'packets_math_routines_audio_shards/index.js';
+    const loaderGlobal = isSecondary ? 'AlloPacketReadAloudMathSecondaryLoader' : 'AlloPacketReadAloudMathRoutinesLoader';
     const globalBank = () => w.AlloPacketReadAloudClips || null;
-    if (!stores.length && !(globalBank() && globalBank()[primaryKey]) && w.document) {
-      await loadOptionalScript(primaryFile, () => !!(globalBank() && globalBank()[primaryKey]));
+    if (!stores.length && w.document) {
+      if (!w[loaderGlobal]) {
+        await loadOptionalScript(primaryIndexFile, () => !!w[loaderGlobal]);
+      }
+      const shardLoader = w[loaderGlobal];
+      if (shardLoader && typeof shardLoader.ensureShard === 'function') {
+        const neededIds = new Set();
+        if (Array.isArray(items) && items.length && typeof shardLoader.shardForText === 'function') {
+          for (const it of items) {
+            if (!it) continue;
+            const cands = [it.prompt, it.word, String(it.prompt || '').replace(/\s*=\s*\?\s*$/, '').trim()];
+            for (const c of cands) {
+              const sid = c ? shardLoader.shardForText(c) : '';
+              if (sid) neededIds.add(sid);
+            }
+          }
+        }
+        try {
+          if (neededIds.size > 0) {
+            await Promise.all([...neededIds].map(sid => shardLoader.ensureShard(sid)));
+          } else if (!(globalBank() && globalBank()[primaryKey]) && typeof shardLoader.ensureAll === 'function') {
+            await shardLoader.ensureAll();
+          }
+        } catch (_) {}
+      }
     }
     const bank = globalBank();
     if (bank) {
@@ -758,7 +782,7 @@
         enableRescue: isSecondary,
         badge: trackLabel
       }));
-      const clipBundle = await resolveMathReadAloudClips(isSecondary, input);
+      const clipBundle = await resolveMathReadAloudClips(isSecondary, input, preparedItems);
       const lessonAudio = {};
       let matchedClips = 0;
       if (clipBundle && clipBundle.stores && clipBundle.stores.length) {

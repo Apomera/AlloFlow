@@ -67,12 +67,12 @@ describe('the gap bank', () => {
     expect(Object.keys(kokoro.isolation)).toEqual([]);
     expect(Object.keys(kokoro.phonemes)).toEqual([]);
     for (const key of ['as_in', 'inst_syllable_blending', 'inst_syllable_counting']) {
-      expect(gemini.instructions[key], 'instructions/' + key).toMatch(/^data:audio\/webm;base64,/);
+      expect(gemini.instructions[key], 'instructions/' + key).toMatch(/^data:audio\/mpeg;base64,/);
     }
     for (const key of ['11th', '12th', 'last', 'middle']) {
-      expect(gemini.isolation[key], 'isolation/' + key).toMatch(/^data:audio\/webm;base64,/);
+      expect(gemini.isolation[key], 'isolation/' + key).toMatch(/^data:audio\/mpeg;base64,/);
     }
-    expect(gemini.phonemes.schwa).toMatch(/^data:audio\/webm;base64,/);
+    expect(gemini.phonemes.schwa).toMatch(/^data:audio\/mpeg;base64,/);
   });
 });
 
@@ -93,10 +93,10 @@ describe('the word bank', () => {
     }
   });
 
-  it('holds only playable webm data URIs (the format new Audio() accepts)', () => {
+  it('holds only playable MP3 data URIs (universal iPad/Safari + Chrome/Edge playback)', () => {
     for (const [w, v] of Object.entries(wordBank.words)) {
       expect(typeof v, w).toBe('string');
-      expect(v, w).toMatch(/^data:audio\/webm;base64,/);
+      expect(v, w).toMatch(/^data:audio\/mpeg;base64,/);
     }
   });
 });

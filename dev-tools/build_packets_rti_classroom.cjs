@@ -21,14 +21,23 @@ const pdf = name => read('output/pdf/' + prefix + name + '.pdf');
 const filename = 'output/' + prefix + 'classroom.zip';
 const stakeholders = 'output/' + prefix + 'pilot-materials.zip';
 
+const supportedLanguages = languages.listLanguages().filter(l => Array.isArray(directions[l.code]));
+
 // Use the standard assigned practice screen to fix the single generic label.
 // Apply these directions only to the classroom copies. The standard player
 // and its other assignments retain their usual file hand-in and language UI.
 const reflectionLanguages = {
   ...languages,
+  listLanguages() {
+    return supportedLanguages.slice();
+  },
   bilingualBundle(...args) {
     const data = languages.bilingualBundle(...args);
     for (const [code, pack] of Object.entries(data.packs)) {
+      if (!Array.isArray(directions[code])) {
+        delete data.packs[code];
+        continue;
+      }
       const [task, reflection] = directions[code];
       pack.strings.intro = task;
       pack.directions = { maze_reading: task };
@@ -73,7 +82,7 @@ function activity(index) {
     return check.blocks[0].items;
   }
   const pack = maze.buildMazePacket({ ...params, mode: 'practice', learner: 'Reader',
-    loader: practiceLoader, stationBilingual: reflectionLanguages, homeLanguages: languages.listLanguages().map(l => l.code),
+    loader: practiceLoader, stationBilingual: reflectionLanguages, homeLanguages: supportedLanguages.map(l => l.code),
     labels: {
       intro: directions.en[0], done_last_step: directions.en[1],
       name_code_name: 'Class practice · {name}', mz_warmup_badge: 'Reading practice',
@@ -97,7 +106,7 @@ function activity(index) {
   assert.equal(reopened.passage, passage);
   assert.equal(reopened.itemCount, 5);
   assert.ok(!reopened.passageId && !reopened.benchmarkBand && !reopened.qrPublicKey);
-  assert.deepEqual(reopened.homeLanguages, languages.listLanguages().map(l => l.code));
+  assert.deepEqual(reopened.homeLanguages, supportedLanguages.map(l => l.code));
   assert.match(pack.html, /connect-src 'none'/);
   return pack;
 }
@@ -146,7 +155,7 @@ function classroom() {
     'The text, choices and some controls and feedback remain in English.',
     'Confirm the language and variety with the student. Arrange additional access as needed.',
     'Rebuilding in the general maker can restore standard name and file hand-in prompts.',
-    ...[{ code: 'en', name: 'English' }, ...languages.listLanguages()]
+    ...[{ code: 'en', name: 'English' }, ...supportedLanguages]
       .map(l => '\r\n' + l.name + ' (' + l.code + ')\r\n' + directions[l.code].join('\r\n'))
   ].join('\r\n'));
   for (let i = 0; i < 4; i++) {

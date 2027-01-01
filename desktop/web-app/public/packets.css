@@ -1701,3 +1701,38 @@ button.sts-queue-pill[data-sts-missed="true"]:not([aria-pressed="true"]) {
 .math-studio-group .actions {
   margin: 0;
 }
+
+/* Zero-AI 5-Second Goal & IEP Command Finder filter pills on packets.html */
+.home-quick-find-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+.home-qf-pill {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+.home-qf-pill[aria-pressed="true"],
+.home-qf-pill[aria-pressed="true"]:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+@media (forced-colors: active) {
+  .home-qf-pill[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+}
+@media print {
+  .home-quick-find-pills { display: none !important; }
+}

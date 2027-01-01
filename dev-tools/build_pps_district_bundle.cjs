@@ -325,6 +325,8 @@ function buildBundle(options) {
     offlineOnly: !!opt.offlineOnly,
     allowLoopbackHub: !!opt.allowLoopbackHub,
     slimVoices: !!opt.slimVoices,
+    packAllopediaAudio: !!opt.packAllopediaAudio,
+    singleTtsEngine: !!opt.singleTtsEngine,
     meaningAudio: opt.meaningAudio,
     districtRtiKey: opt.districtRtiKey,
     districtConfig: opt.districtConfig,
@@ -365,6 +367,12 @@ function buildBundle(options) {
   const audioStats = {};
   let totalMp3s = 0;
   for (const spec of PPS_AUDIO_DIRS) {
+    if (opt.packAllopediaAudio && spec.dir === 'allopedia_audio') {
+      const packsDir = path.join(out, 'allopedia_audio', 'packs');
+      const packFiles = fs.existsSync(packsDir) ? walkSiteFiles(packsDir, 'allopedia_audio/packs') : [];
+      audioStats[spec.dir] = { files: packFiles.length, mp3s: 0, packed: true };
+      continue;
+    }
     if (spec.optional && !fs.existsSync(path.join(ROOT, spec.dir, 'manifest.json'))) {
       audioStats[spec.dir] = { files: 0, mp3s: 0, pending: true };
       continue;
@@ -439,6 +447,8 @@ function buildBundle(options) {
     offlineOnly: !!opt.offlineOnly,
     ...(opt.offlineOnly && opt.allowLoopbackHub ? { allowLoopbackHub: true } : {}),
     ...(opt.slimVoices ? { slimVoices: true } : {}),
+    ...(opt.packAllopediaAudio ? { packAllopediaAudio: true } : {}),
+    ...(opt.singleTtsEngine ? { singleTtsEngine: true } : {}),
     files: entries.length,
     bytes: totalBytes,
     ppsBundle: {
@@ -476,6 +486,8 @@ function parseArgv(argv) {
     offlineOnly: false,
     allowLoopbackHub: false,
     slimVoices: false,
+    packAllopediaAudio: false,
+    singleTtsEngine: false,
     quiet: false,
     help: false,
   };
@@ -486,6 +498,8 @@ function parseArgv(argv) {
     if (a === '--offline-only') { opts.offlineOnly = true; continue; }
     if (a === '--allow-loopback-hub') { opts.allowLoopbackHub = true; continue; }
     if (a === '--slim-voices') { opts.slimVoices = true; continue; }
+    if (a === '--pack-allopedia-audio') { opts.packAllopediaAudio = true; continue; }
+    if (a === '--single-tts-engine') { opts.singleTtsEngine = true; continue; }
     if (a === '--quiet' || a === '-q') { opts.quiet = true; continue; }
     const eq = a.indexOf('=');
     const key = eq >= 0 ? a.slice(0, eq) : a;
@@ -503,7 +517,7 @@ function runCli(argv, io) {
   const errLog = (io && io.error) || console.error;
   const opts = parseArgv(argv);
   if (opts.help) {
-    log('Usage: node dev-tools/build_pps_district_bundle.cjs --out=<folder> [--offline-only] [--slim-voices] [--district-config=<file.json>] [--district-rti-key=<AFPK1>] [--meaning-audio=<folder>] [--quiet]');
+    log('Usage: node dev-tools/build_pps_district_bundle.cjs --out=<folder> [--offline-only] [--slim-voices] [--pack-allopedia-audio] [--single-tts-engine] [--district-config=<file.json>] [--district-rti-key=<AFPK1>] [--meaning-audio=<folder>] [--quiet]');
     return { ok: true, help: true };
   }
   try {

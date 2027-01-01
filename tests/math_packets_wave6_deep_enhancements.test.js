@@ -919,8 +919,8 @@ describe('W6-6. Results extended diagnostics, math_studio_check CSV, Small-Group
     const cpJs = read('packets_class_planning.js');
     expect(cbJs).toContain('classMathCompanionDocxAsync');
     expect(cbJs).toContain('resolveMathReadAloudClips');
-    expect(cbJs).toContain('packets_read_aloud_math_routines.js');
-    expect(cbJs).toContain('packets_read_aloud_math_secondary.js');
+    expect(cbJs).toContain('packets_math_routines_audio_shards/index.js');
+    expect(cbJs).toContain('packets_math_secondary_audio_shards/index.js');
     expect(cmJs).toContain('math-docx-handout');
     expect(cpJs).toContain('data-class-math-plan-docx');
     expect(cbJs).not.toMatch(/\.innerHTML\s*=/);
@@ -1045,8 +1045,8 @@ describe('W6-8. Math Intervention Studio 24-col CSV export, stacked-fraction stu
 
     const siteSrc = read('dev-tools/build_packets_site.cjs');
     expect(siteSrc).toContain('packets-math-routines.js');
-    expect(siteSrc).toContain('packets_read_aloud_math_routines.js');
-    expect(siteSrc).toContain('packets_read_aloud_math_secondary.js');
+    expect(siteSrc).toContain('packets_math_routines_audio_shards/index.js');
+    expect(siteSrc).toContain('packets_math_secondary_audio_shards/index.js');
 
     const planPlacement = site.plan({ pages: ['packets.html', 'packets-math-placement.html'] });
     expect(planPlacement.files.has('packets_docx.js')).toBe(true);
@@ -1055,7 +1055,7 @@ describe('W6-8. Math Intervention Studio 24-col CSV export, stacked-fraction stu
     expect(planRoutines.files.has('packets_docx.js')).toBe(true);
     const planClass = site.plan({ pages: ['packets.html', 'packets-class.html'] });
     expect(planClass.files.has('packets_docx.js')).toBe(true);
-    expect(planClass.files.has('packets_read_aloud_math_routines.js')).toBe(true);
-    expect(planClass.files.has('packets_read_aloud_math_secondary.js')).toBe(true);
+    expect(planClass.files.has('packets_math_routines_audio_shards/index.js')).toBe(true);
+    expect(planClass.files.has('packets_math_secondary_audio_shards/index.js')).toBe(true);
   });
 });

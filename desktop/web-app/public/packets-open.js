@@ -2514,6 +2514,150 @@
           });
         }).catch(launcherFailed);
       });
+      // Opt-in modular Chromebook tool-pack offline saver (wired to packets-offline-sw.js at per-tool scopes).
+      // Never registers any Service Worker automatically on page load.
+      if (!doc.getElementById('offline-packs-fold') && offlineRow.parentNode) {
+        var TOOL_PACKS = [
+          { id: 'typing', scopePath: 'packets-typing', clearMsg: 'CLEAR_TYPING_CACHE', title: 'Accessible Typing Practice', desc: 'K\u201312 keyboarding, motor timing supports, and one-hand layouts.' },
+          { id: 'stem-all', scopePath: 'packets-stem-suite', clearMsg: 'CLEAR_STEM_CACHE', title: '10-Lab NGSS STEM Suite', desc: 'Graphing calculator, Algebra, Stats, Calculus, and 6 science labs.' },
+          { id: 'stem:graphCalc', scopePath: 'packets-graphcalc', clearMsg: 'CLEAR_STEM_CACHE', title: 'Accessible Graphing Calculator', desc: 'Standalone graphing calculator with audio graph sonification.' },
+          { id: 'stem:algebraCAS', scopePath: 'packets-algebra', clearMsg: 'CLEAR_STEM_CACHE', title: 'Algebra & Equation Lab', desc: 'Interactive balance scale and step-by-step equation lab.' }
+        ];
+        var swUrl = new URL('packets-offline-sw.js', window.location.href).href;
+        var packsFold = doc.createElement('details');
+        packsFold.id = 'offline-packs-fold';
+        packsFold.className = 'open-offline-packs no-print';
+        var packsSum = doc.createElement('summary');
+        packsSum.textContent = 'Save Chromebook tool packs for offline use (opt-in)';
+        var packsBody = doc.createElement('div');
+        packsBody.className = 'open-offline-packs-body';
+        var packsIntro = doc.createElement('p');
+        packsIntro.className = 'hint';
+        packsIntro.textContent = 'Only saves public app files for the packs you pick. Never caches student files, scores, or names.';
+        var packsList = doc.createElement('ul');
+        packsList.className = 'offline-packs-list';
+        packsBody.append(packsIntro, packsList);
+        packsFold.append(packsSum, packsBody);
+
+        function sendSwPackMsg(reg, payload) {
+          return new Promise(function (resolve, reject) {
+            var worker = reg && (reg.installing || reg.waiting || reg.active);
+            if (!worker) return reject(new Error('Offline worker unavailable'));
+            var ch = new window.MessageChannel();
+            var timer = window.setTimeout(function () { done(false, null); }, 45000);
+            function done(ok, msg) {
+              window.clearTimeout(timer);
+              worker.removeEventListener('statechange', onState);
+              try { ch.port1.close(); } catch (_) {}
+              if (ok) resolve(msg);
+              else reject(new Error('Could not complete offline request'));
+            }
+            function onState() {
+              if (worker.state === 'redundant') return done(false, null);
+              if (worker.state !== 'activated') return;
+              worker.removeEventListener('statechange', onState);
+              ch.port1.onmessage = function (ev) { done(true, ev.data || {}); };
+              try { worker.postMessage(payload, [ch.port2]); } catch (_) { done(false, null); }
+            }
+            worker.addEventListener('statechange', onState);
+            onState();
+          });
+        }
+
+        TOOL_PACKS.forEach(function (pk) {
+          var li = doc.createElement('li');
+          li.className = 'offline-pack-row';
+          li.setAttribute('data-offline-pack', pk.id);
+          var info = doc.createElement('div');
+          info.className = 'offline-pack-info';
+          var strong = doc.createElement('strong');
+          strong.textContent = pk.title;
+          var desc = doc.createElement('span');
+          desc.className = 'hint';
+          desc.textContent = pk.desc;
+          var status = doc.createElement('span');
+          status.className = 'hint offline-pack-status';
+          status.setAttribute('role', 'status');
+          status.textContent = 'Not saved on this browser.';
+          info.append(strong, desc, status);
+
+          var btns = doc.createElement('div');
+          btns.className = 'offline-pack-actions';
+          var saveBtn = doc.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'btn btn-small';
+          saveBtn.textContent = 'Save offline';
+          var rmBtn = doc.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'btn btn-text btn-small';
+          rmBtn.textContent = 'Remove';
+          rmBtn.hidden = true;
+          btns.append(saveBtn, rmBtn);
+          li.append(info, btns);
+          packsList.appendChild(li);
+
+          var scopeUrl = new URL(pk.scopePath, window.location.href).href;
+          // Passive status check only (never registers!)
+          swApi.getRegistration(scopeUrl).then(function (reg) {
+            if (reg && reg.scope === scopeUrl && reg.active && reg.active.scriptURL === swUrl) {
+              saveBtn.textContent = 'Update offline pack';
+              rmBtn.hidden = false;
+              status.textContent = 'Saved offline on this browser.';
+            }
+          }).catch(function () {});
+
+          saveBtn.addEventListener('click', function () {
+            saveBtn.disabled = true;
+            rmBtn.disabled = true;
+            status.textContent = 'Saving ' + pk.title + ' for offline use\u2026';
+            swApi.getRegistration(scopeUrl).then(function (reg) {
+              if (reg && reg.scope === scopeUrl && [reg.active, reg.installing, reg.waiting].some(function (w) { return w && w.scriptURL !== swUrl; })) {
+                throw new Error('Another offline worker manages this address.');
+              }
+              return swApi.register(swUrl, { scope: scopeUrl });
+            }).then(function (reg) {
+              return sendSwPackMsg(reg, { type: 'CACHE_PACK', pack: pk.id });
+            }).then(function (msg) {
+              if (msg && msg.type === 'PACK_CACHED' && msg.total > 0 && msg.failed === 0) {
+                saveBtn.textContent = 'Update offline pack';
+                rmBtn.hidden = false;
+                status.textContent = 'Ready offline (' + count(msg.cached, 'file', 'files') + ' cached).';
+                say(pk.title + ' saved for offline use.');
+              } else {
+                status.textContent = 'Some files could not be saved right now. Try again when connected.';
+              }
+            }).catch(function () {
+              status.textContent = 'Offline pack saving is unavailable in this browser.';
+            }).then(function () {
+              saveBtn.disabled = false;
+              rmBtn.disabled = false;
+            });
+          });
+
+          rmBtn.addEventListener('click', function () {
+            saveBtn.disabled = true;
+            rmBtn.disabled = true;
+            swApi.getRegistration(scopeUrl).then(function (reg) {
+              if (!reg || reg.scope !== scopeUrl) return null;
+              return sendSwPackMsg(reg, { type: pk.clearMsg }).catch(function () {}).then(function () {
+                return reg.unregister();
+              });
+            }).then(function () {
+              saveBtn.textContent = 'Save offline';
+              rmBtn.hidden = true;
+              status.textContent = 'Removed offline pack from this browser.';
+              say('Removed offline files for ' + pk.title + '.');
+            }).catch(function () {
+              status.textContent = 'Could not remove offline pack.';
+            }).then(function () {
+              saveBtn.disabled = false;
+              rmBtn.disabled = false;
+            });
+          });
+        });
+
+        offlineRow.parentNode.insertBefore(packsFold, offlineRow.nextSibling);
+      }
     }
     $('forget').addEventListener('click', function () {
       if (session) return;

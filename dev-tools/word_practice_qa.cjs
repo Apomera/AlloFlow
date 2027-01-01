@@ -144,10 +144,16 @@ async function main() {
     const relationships = await Promise.all(Object.keys(zip.files).filter(name => name.endsWith('.rels')).map(name => zip.files[name].async('string')));
     assert.ok(!relationships.some(xml => /TargetMode="External"[^>]*audio|audio[^>]*TargetMode="External"/.test(xml)), 'audio must be embedded rather than linked');
     report.checks.push('PowerPoint has all repeated words and embedded audio.');
-    // Use a real, stable Word Sounds recording. A live MediaRecorder fixture
-    // can have no samples when a heavily loaded test host delays its start.
-    const recordedWebm = Object.values(JSON.parse(fs.readFileSync(path.join(root, 'audio_bank/phonemes.json'), 'utf8'))).find(value => typeof value === 'string' && value.startsWith('data:audio/webm;base64,'));
-    assert.ok(recordedWebm, 'the Word Sounds bank supplies a WebM conversion fixture');
+    // Use a real WebM fixture if present in audio_bank/phonemes.json, or synthesize
+    // a tiny valid WebM/Opus tone locally via ffmpeg (now that audio_bank/phonemes.json
+    // ships universal iPad-compatible MP3 clips).
+    let recordedWebm = Object.values(JSON.parse(fs.readFileSync(path.join(root, 'audio_bank/phonemes.json'), 'utf8'))).find(value => typeof value === 'string' && value.startsWith('data:audio/webm;base64,'));
+    if (!recordedWebm) {
+      const { execFileSync } = require('node:child_process');
+      const webmBuf = execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.2', '-c:a', 'libopus', '-f', 'webm', 'pipe:1'], { windowsHide: true });
+      recordedWebm = 'data:audio/webm;base64,' + webmBuf.toString('base64');
+    }
+    assert.ok(recordedWebm, 'supplies a valid WebM conversion fixture');
     const converted = await page.evaluate(async data => {
       const pack = AlloWordPracticeCore.normalizeInput({ words: [{ word: 'Audio conversion test', wordAudio: data }] });
       const options = AlloWordPracticeCore.normalizeOptions({ repetitions: 1 });

@@ -33,6 +33,7 @@ const TranslationKit = require('./multilingual_translation_kit.cjs');
 const SpeechDryRun = require('./accessibility_tree_speech_dryrun.cjs');
 const ImageReview = require('./remediation_image_review.cjs');
 const PdfCore = require('./remediation_pdf_core.cjs');
+const OcrPreReview = require('./ocr_pre_review_qa.cjs');
 
 const GENERIC_ALT_RE = /^(?:image|img|photo|picture|graphic|figure|chart|graph|map|diagram|table|screenshot|icon|banner|slide|page|untitled|logo|seal|emblem|placeholder|thumbnail|watermark|decorative|divider|spacer|tbd|n\/a|none|alt\s+text|no\s+alt\s+text|dsc_?\d+|img_?\d+|\d+\.(?:png|jpe?g|gif|webp|svg))$/i;
 const GENERIC_TITLE_RE = /^(?:document|untitled(?:\s+document)?|page|index|home|new\s+document|accessible\s+document)$/i;
@@ -1579,6 +1580,13 @@ function runComprehensiveQaPass(html, opts) {
   const warnCount = allFindings.filter((f) => f.severity === 'warn').length;
 
   const overallStatus = failCount > 0 ? 'needs_fix' : (warnCount > 0 ? 'ready_for_human_qa' : 'clean_for_human_qa');
+  const ocrPreReview = OcrPreReview.analyzeOcrPreReview(cleanHtml, {
+    lang: o.lang,
+    tesseractTsv: o.tesseractTsv,
+    tesseractTsvPath: o.tesseractTsvPath,
+    pagePngs: o.pagePngs,
+    minConf: o.ocrMinConf,
+  });
 
   return {
     stage: 'stage_1_deterministic_4_pillar',
@@ -1591,6 +1599,7 @@ function runComprehensiveQaPass(html, opts) {
       screen_reader_and_tables: p3,
       multilingual_and_cultural: p4,
     },
+    ocrPreReview,
     findings: allFindings,
     honestyScope: 'Advisory 4-pillar pre-screen covering alt-text descriptiveness, reading-order cues, screen-reader/table naturalness, and multilingual fidelity. Does not certify legal compliance or replace human assistive-technology testing and native-speaker review.',
   };
@@ -1777,4 +1786,5 @@ module.exports = {
   auditMultilingualPillar,
   detectDeclaredLangMismatch,
   auditInlineContrastFindings,
+  analyzeOcrPreReview: OcrPreReview.analyzeOcrPreReview,
 };

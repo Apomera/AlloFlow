@@ -25,6 +25,7 @@ try {
   // Standalone fallback disclaimer remains active.
 }
 
+const OcrPreReview = require('./ocr_pre_review_qa.cjs');
 const WORKBENCH_SCHEMA = 'alloflow.review_workbench.v1';
 const QUEUE_SCHEMA = 'alloflow.day2_intake_queue.v1';
 const WORKBENCH_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'";
@@ -451,6 +452,7 @@ function normalizeItem(raw, index) {
     reviewedAt: typeof it.reviewedAt === 'string' ? it.reviewedAt : '',
     notes: typeof it.notes === 'string' ? it.notes : '',
     rubric: normalizeRubric(it.rubric),
+    ...(it.ocrPreReview && typeof it.ocrPreReview === 'object' ? { ocrPreReview: it.ocrPreReview } : {}),
   };
 
   normalized.originalUrl = sanitizeRelativeUrl(normalized.originalUrlRaw);
@@ -1729,6 +1731,40 @@ function buildReviewWorkbenchHtml(queueState, options) {
     `</label>`
   )).join('\n          ');
 
+  let ocrPreReviewPanelHtml = '';
+  if (opts.ocrPreReview && typeof opts.ocrPreReview === 'object') {
+    ocrPreReviewPanelHtml = OcrPreReview.renderOcrPreReviewPanelHtml(opts.ocrPreReview, { headingTag: 'h2' });
+  } else {
+    const itemFindings = [];
+    let itemHigh = 0;
+    let itemMed = 0;
+    let hasOcrItem = false;
+    for (let i = 0; i < state.items.length; i++) {
+      const it = state.items[i];
+      if (it && it.ocrPreReview && typeof it.ocrPreReview === 'object') {
+        hasOcrItem = true;
+        itemHigh += Number(it.ocrPreReview.highCount || 0);
+        itemMed += Number(it.ocrPreReview.mediumCount || 0);
+        for (const f of (it.ocrPreReview.findings || []).slice(0, 10)) {
+          itemFindings.push({ ...f, detail: `[${it.title || it.id}] ${f.detail}` });
+        }
+      }
+    }
+    if (hasOcrItem && itemFindings.length > 0) {
+      ocrPreReviewPanelHtml = OcrPreReview.renderOcrPreReviewPanelHtml({
+        schema: OcrPreReview.OCR_QA_SCHEMA,
+        complianceClaim: false,
+        lang: 'multi',
+        highCount: itemHigh,
+        mediumCount: itemMed,
+        infoCount: Math.max(0, itemFindings.length - itemHigh - itemMed),
+        totalFlags: itemFindings.length,
+        findings: itemFindings,
+        honestyNotice: OcrPreReview.HONESTY_NOTICE,
+      }, { headingTag: 'h2' });
+    }
+  }
+
   const rolesHtml = ROLES.map((r) => (
     `<option value="${escapeHtml(r.id)}">${escapeHtml(r.label)}</option>`
   )).join('\n            ');
@@ -2316,6 +2352,7 @@ function buildReviewWorkbenchHtml(queueState, options) {
     </section>
   </div>
 
+  ${ocrPreReviewPanelHtml}
   <section id="print-summary" class="card" aria-labelledby="print-summary-h">
     <h2 id="print-summary-h">Printable Review Summary</h2>
     <p id="print-summary-meta" class="doc-meta">Documents: ${counts.all} &middot; Updated: ${escapeHtml(state.updatedAt || 'Loaded locally')}</p>

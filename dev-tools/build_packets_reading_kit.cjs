@@ -98,6 +98,7 @@ function buildKit(assetDir = ROOT, options = {}) {
       '<div class="wrap wrap-narrow top-row"><strong id="product-name">AlloFlow Packets</strong>' +
       '<a class="top-link" href="' + guide + '" target="_blank" rel="noopener">School guide</a>' +
       '<a class="top-link" href="' + errata + '" target="_blank" rel="noopener">Scoring notes</a></div>\n')
+    .replace(/<nav class="sec-ribbon\b[\s\S]*?<\/nav>\s*/g, '')
     .replace(/<a href="packets-pathway.html[^"]+">Open Guided Reading with school checks<\/a>/,
       '<p class="rp-note">After making a plan, choose Teach &amp; share to download one Guided Reading step.</p>')
     .replace(/<p><a href="packets-packs.html">Starter packs[\s\S]+?<\/p>/,

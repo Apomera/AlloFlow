@@ -626,8 +626,8 @@ describe('W4-6. 50-Skill Math Intervention Studio unification & build_packets_si
       'packets-math-secondary.html',
       'packets-math-secondary.js',
       'packets-math-secondary.css',
-      'packets_read_aloud_math_routines.js',
-      'packets_read_aloud_math_secondary.js',
+      'packets_math_routines_audio_shards/index.js',
+      'packets_math_secondary_audio_shards/index.js',
       'packets_math_visual_practice.js',
     ];
     for (const f of requiredWave4) {

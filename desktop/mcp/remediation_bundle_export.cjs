@@ -669,8 +669,43 @@ async function renderBundle(opts, html, requested, outputDir, paths, stem, wantR
     let outHtml = useUdlBar
       ? UdlReaderBar.injectUdlReaderToolbar(html)
       : (opts.includeLowVisionToolbar ? injectLowVisionToolbar(html) : html);
-    if (opts.includeReadAloudFallback && ShowcaseCoreReader && typeof ShowcaseCoreReader.injectSpeechFallback === 'function') {
-      outHtml = ShowcaseCoreReader.injectSpeechFallback(outHtml);
+    let audioMode = null;
+    if (opts.includeReadAloudFallback && ShowcaseCoreReader) {
+      const dirFiles = fs.existsSync(outputDir) ? fs.readdirSync(outputDir) : [];
+      const preferredMp3 = typeof ShowcaseCoreReader.pickPreferredMp3 === 'function'
+        ? ShowcaseCoreReader.pickPreferredMp3(dirFiles)
+        : null;
+      if (preferredMp3 && typeof ShowcaseCoreReader.injectRecordedAudioPlayer === 'function') {
+        const engineLabel = typeof ShowcaseCoreReader.inferAudioEngineLabel === 'function'
+          ? ShowcaseCoreReader.inferAudioEngineLabel(preferredMp3)
+          : 'Recorded Audio';
+        const matchVtt = dirFiles.find((f) => f.toLowerCase() === preferredMp3.replace(/\.mp3$/i, '.vtt').toLowerCase())
+          || dirFiles.find((f) => /\.vtt$/i.test(f));
+        const cues = (matchVtt && UdlReaderBar && typeof UdlReaderBar.parseWebVttCues === 'function')
+          ? UdlReaderBar.parseWebVttCues(fs.readFileSync(path.join(outputDir, matchVtt), 'utf8'))
+          : [];
+        if (cues.length > 0 && UdlReaderBar && typeof UdlReaderBar.injectSyncedReadAlongPlayer === 'function') {
+          outHtml = ShowcaseCoreReader.ensureInteractiveCsp(outHtml, true);
+          outHtml = UdlReaderBar.injectSyncedReadAlongPlayer(outHtml, {
+            id: 'allo-v10-karaoke',
+            label: `Listen & Read Along (${String(lang || 'en').toUpperCase()} · ${engineLabel})`,
+            audioSrc: preferredMp3,
+            cues,
+            srclang: lang,
+          });
+          audioMode = 'synced-mp3-karaoke';
+        } else {
+          outHtml = ShowcaseCoreReader.injectRecordedAudioPlayer(outHtml, {
+            audioSrc: preferredMp3,
+            label: `Listen to Recorded Audio (${String(lang || 'en').toUpperCase()} · ${engineLabel})`,
+            engineLabel,
+          });
+          audioMode = 'recorded-mp3-player';
+        }
+      } else if (typeof ShowcaseCoreReader.injectSpeechFallback === 'function') {
+        outHtml = ShowcaseCoreReader.injectSpeechFallback(outHtml);
+        audioMode = 'speech-fallback';
+      }
     }
     write(dest, outHtml);
     artifacts.html = {
@@ -680,6 +715,7 @@ async function renderBundle(opts, html, requested, outputDir, paths, stem, wantR
       lowVisionToolbar: !useUdlBar && Boolean(opts.includeLowVisionToolbar),
       ...(useUdlBar ? { udlReaderBar: true } : {}),
       ...(opts.includeReadAloudFallback ? { readAloudFallback: true } : {}),
+      ...(audioMode ? { audioMode } : {}),
     };
   }
 

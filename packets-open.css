@@ -128,6 +128,52 @@ body.is-running { overflow: hidden; }
   font-weight: 600;
 }
 .open-offline-banner[hidden] { display: none; }
+.open-offline-packs {
+  margin-top: 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.open-offline-packs > summary {
+  padding: 0.7rem 0.95rem;
+  font-weight: 650;
+  color: var(--ink);
+  cursor: pointer;
+}
+.open-offline-packs-body {
+  padding: 0 0.95rem 0.85rem;
+}
+.offline-packs-list {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+.offline-pack-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.85rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.offline-pack-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+.offline-pack-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
 
 @media (prefers-contrast: more) {
   html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.drop, .found, .open-shelf, .open-progress, .shelf-row, .progress-row) {

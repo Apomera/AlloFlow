@@ -14,11 +14,14 @@
   var SUPPORTED_LANGS = ['en', 'es', 'fr', 'pt', 'ar', 'so'];
   var BATCH_SIZE = 6;
   var MP3_RE = /^allopedia_audio\/(?:cat-(animals|maine|science|earth-space|biographies|communities|health)-(en|es|fr|pt|ar|so)|([a-z0-9-]+)-(en|es|fr|pt|ar|so)(?:-(title|t[1-4]|g[0-2]|act))?)\.mp3$/;
+  var PACK_INDEX_REL = 'allopedia_audio/packs/index.json';
+  var PACK_RE = /^allopedia_audio\/packs\/(en|es|fr|pt|ar|so)-(animals|maine|science|earth-space|biographies|communities|health)\.mp3pack$/;
   var VALID_CATS = ['animals', 'maine', 'science', 'earth-space', 'biographies', 'communities', 'health'];
   var ID_RE = /^[a-z0-9-]+$/;
 
   var allowedMp3Set = null;
   var allowedMp3ByLang = null;
+  var packIndexCache = null;
 
   function own(obj, key) {
     return !!obj && Object.prototype.hasOwnProperty.call(obj, key);
@@ -45,8 +48,8 @@
       var rel = u.pathname.slice(basePath.length);
       if (!rel || rel.indexOf('..') >= 0) return '';
       if (u.pathname !== new URL('./' + rel, sw.location.href).pathname) return '';
-      if (rel === 'allopedia-k3.html' || rel === 'allopedia_audio/manifest.json') return rel;
-      if (MP3_RE.test(rel)) return rel;
+      if (rel === 'allopedia-k3.html' || rel === 'allopedia_audio/manifest.json' || rel === PACK_INDEX_REL) return rel;
+      if (MP3_RE.test(rel) || PACK_RE.test(rel)) return rel;
       return '';
     } catch (_) {
       return '';
@@ -174,6 +177,62 @@
     return Promise.resolve();
   }
 
+  function ensurePackIndex(cache) {
+    if (packIndexCache) return Promise.resolve(packIndexCache);
+    return cache.match('./' + PACK_INDEX_REL).then(function (cached) {
+      if (!cached) return null;
+      return cached.clone().text().then(function (raw) {
+        var parsed = safeParseJson(raw);
+        if (parsed && parsed.format === 'alloflow-allopedia-mp3pack/1' && parsed.packs && parsed.clips) {
+          packIndexCache = parsed;
+          return parsed;
+        }
+        return null;
+      });
+    }).catch(function () { return null; });
+  }
+
+  function tryLoadPackIndexFromNetwork(cache) {
+    return sw.fetch('./' + PACK_INDEX_REL).then(function (resp) {
+      if (!isValidSameOriginResponse(resp)) return null;
+      var copy = resp.clone();
+      return resp.text().then(function (raw) {
+        var parsed = safeParseJson(raw);
+        if (!parsed || parsed.format !== 'alloflow-allopedia-mp3pack/1' || !parsed.packs || !parsed.clips) return null;
+        packIndexCache = parsed;
+        return cache.put('./' + PACK_INDEX_REL, copy).then(function () { return parsed; });
+      });
+    }).catch(function () { return null; });
+  }
+
+  function matchClipFromPacks(cache, relMp3) {
+    var fileName = relMp3.replace(/^allopedia_audio\//, '');
+    return ensurePackIndex(cache).then(function (idx) {
+      if (!idx || !idx.clips || !own(idx.clips, fileName)) return null;
+      var tuple = idx.clips[fileName];
+      if (!Array.isArray(tuple) || tuple.length !== 3) return null;
+      var packId = tuple[0], offset = Number(tuple[1]), length = Number(tuple[2]);
+      var pm = idx.packs && own(idx.packs, packId) ? idx.packs[packId] : null;
+      if (!pm || !pm.file || !(length > 0) || offset < 0) return null;
+      var packRel = 'allopedia_audio/packs/' + pm.file;
+      if (!PACK_RE.test(packRel)) return null;
+      return cache.match('./' + packRel).then(function (packResp) {
+        if (!packResp || typeof packResp.arrayBuffer !== 'function') return null;
+        return packResp.arrayBuffer().then(function (ab) {
+          if (!ab || offset + length > ab.byteLength) return null;
+          var slice = ab.slice(offset, offset + length);
+          if (typeof sw.Response === 'function') {
+            return new sw.Response(slice, {
+              status: 200,
+              headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': String(length) }
+            });
+          }
+          return null;
+        });
+      });
+    }).catch(function () { return null; });
+  }
+
   function inspectOfflineCache() {
     var empty = { cachedCount: 0, cachedLanguages: [], hasHtml: false, audioByLang: {} };
     if (!sw.caches || typeof sw.caches.open !== 'function') return Promise.resolve(empty);
@@ -183,9 +242,10 @@
     return checkExists.then(function (exists) {
       if (!exists) return empty;
       return sw.caches.open(CACHE_NAME).then(function (cache) {
-        return cache.keys();
-      }).then(function (requests) {
-        var list = Array.isArray(requests) ? requests : [];
+        return Promise.all([cache.keys(), ensurePackIndex(cache)]);
+      }).then(function (pair) {
+        var list = Array.isArray(pair[0]) ? pair[0] : [];
+        var packIdx = pair[1];
         var hasHtml = false;
         var audioByLang = Object.create(null);
         for (var i = 0; i < list.length; i++) {
@@ -200,6 +260,15 @@
           if (m) {
             var code = m[2] || m[4];
             audioByLang[code] = (audioByLang[code] || 0) + 1;
+            continue;
+          }
+          var pm = PACK_RE.exec(rel);
+          if (pm && packIdx && packIdx.packs) {
+            var pid = pm[1] + '-' + pm[2];
+            var pmeta = own(packIdx.packs, pid) ? packIdx.packs[pid] : null;
+            if (pmeta && pmeta.clips > 0) {
+              audioByLang[pm[1]] = (audioByLang[pm[1]] || 0) + pmeta.clips;
+            }
           }
         }
         var cachedLanguages = STUDIO_LANGS.filter(function (code) {
@@ -250,7 +319,87 @@
         }
         return cache.put('./allopedia-k3.html', htmlResp.clone());
       }).then(function () {
-        return loadManifestFromNetworkAndCache(cache).then(function (lists) {
+        return Promise.all([loadManifestFromNetworkAndCache(cache), tryLoadPackIndexFromNetwork(cache)]).then(function (pair) {
+          var lists = pair[0];
+          var packIdx = pair[1];
+          var langPacks = [];
+          if (packIdx && packIdx.packs) {
+            for (var ci = 0; ci < VALID_CATS.length; ci++) {
+              var pid = lang + '-' + VALID_CATS[ci];
+              var pmeta = own(packIdx.packs, pid) ? packIdx.packs[pid] : null;
+              if (pmeta && pmeta.file && PACK_RE.test('allopedia_audio/packs/' + pmeta.file)) {
+                langPacks.push({ rel: 'allopedia_audio/packs/' + pmeta.file, clips: pmeta.clips || 0 });
+              }
+            }
+          }
+          if (langPacks.length === VALID_CATS.length) {
+            var totalClips = langPacks.reduce(function (s, p) { return s + p.clips; }, 0);
+            var pTotal = 3 + langPacks.length;
+            var pCached = 3;
+            var pAudio = 0;
+            var pFailed = 0;
+            return postToClient(event, {
+              type: 'ALLOPEDIA_OFFLINE_PROGRESS',
+              cached: pCached,
+              total: pTotal,
+              lang: lang,
+              audioCount: pAudio,
+              audioTotal: totalClips,
+              packed: true
+            }).then(function () {
+              var pi = 0;
+              function nextPack() {
+                if (pi >= langPacks.length) return Promise.resolve();
+                var pk = langPacks[pi++];
+                return cacheSingleUrl(cache, './' + pk.rel).then(function (ok) {
+                  if (ok) { pCached += 1; pAudio += pk.clips; }
+                  else { pFailed += 1; }
+                  return postToClient(event, {
+                    type: 'ALLOPEDIA_OFFLINE_PROGRESS',
+                    cached: pCached,
+                    total: pTotal,
+                    lang: lang,
+                    audioCount: pAudio,
+                    audioTotal: totalClips,
+                    packed: true
+                  });
+                }).then(nextPack);
+              }
+              return nextPack();
+            }).then(function () {
+              return inspectOfflineCache().then(function (status) {
+                if (pFailed > 0) {
+                  return postToClient(event, {
+                    type: 'ALLOPEDIA_OFFLINE_ERROR',
+                    cached: pCached,
+                    total: pTotal,
+                    lang: lang,
+                    audioCount: pAudio,
+                    audioTotal: totalClips,
+                    failedCount: pFailed,
+                    cachedCount: status.cachedCount,
+                    cachedLanguages: status.cachedLanguages,
+                    hasHtml: status.hasHtml,
+                    error: 'Some audio packs could not be saved.'
+                  });
+                }
+                return postToClient(event, {
+                  type: 'ALLOPEDIA_OFFLINE_READY',
+                  cached: pCached,
+                  total: pTotal,
+                  lang: lang,
+                  audioCount: pAudio,
+                  audioTotal: totalClips,
+                  cachedCount: status.cachedCount,
+                  cachedLanguages: status.cachedLanguages,
+                  hasHtml: status.hasHtml,
+                  audioByLang: status.audioByLang,
+                  packed: true
+                });
+              });
+            });
+          }
+
           var relFiles = (lists.byLang[lang] || []).slice();
           var total = 2 + relFiles.length;
           var cached = 2;
@@ -337,6 +486,7 @@
   function clearOfflineCache(event) {
     allowedMp3Set = null;
     allowedMp3ByLang = null;
+    packIndexCache = null;
     return sw.caches.keys().then(function (keys) {
       var targets = keys.filter(function (k) {
         return k === CACHE_NAME || k.indexOf(CACHE_PREFIX) === 0;
@@ -383,22 +533,25 @@
     if (!rel) return;
 
     if (MP3_RE.test(rel)) {
-      // Cache-first for immutable manifest-verified studio MP3s
+      // Cache-first for immutable manifest-verified studio MP3s (loose or sliced from cached .mp3pack)
       event.respondWith(
         sw.caches.open(CACHE_NAME).then(function (cache) {
           return cache.match('./' + rel).then(function (cached) {
             if (cached) return cached;
-            return sw.fetch(event.request).then(function (resp) {
-              if (isValidSameOriginResponse(resp)) {
-                var copy = resp.clone();
-                ensureManifestAllowlist(cache).then(function (lists) {
-                  if (lists && lists.set && lists.set.has(rel)) {
-                    return cache.put('./' + rel, copy);
-                  }
-                  return null;
-                }).catch(function () {});
-              }
-              return resp;
+            return matchClipFromPacks(cache, rel).then(function (packedResp) {
+              if (packedResp) return packedResp;
+              return sw.fetch(event.request).then(function (resp) {
+                if (isValidSameOriginResponse(resp)) {
+                  var copy = resp.clone();
+                  ensureManifestAllowlist(cache).then(function (lists) {
+                    if (lists && lists.set && lists.set.has(rel)) {
+                      return cache.put('./' + rel, copy);
+                    }
+                    return null;
+                  }).catch(function () {});
+                }
+                return resp;
+              });
             });
           });
         })

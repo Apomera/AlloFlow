@@ -134,15 +134,15 @@ async function makeFiles() {
   // 2026-12-23: Grades 6-12 secondary literacy builders added to permanent smoke gate.
   const CPBank = require(path.join(ROOT, 'packets_comp_passages.js'));
   const CP = require(path.join(ROOT, 'packet_comprehension_builder.js'));
-  const cpP = CPBank.passages()[0];
+  const cpP = (typeof CPBank.passages === 'function' ? CPBank.passages() : CPBank.PASSAGES)[0];
   out.comprehension = CP.buildHtml({ loader, title: 'Smoke comprehension', mode: 'practice', passage: cpP, passages: [cpP], passageId: cpP.id, readAloud: true }).html;
   const GRBank = require(path.join(ROOT, 'packets_grammar_bank.js'));
   const GR = require(path.join(ROOT, 'packet_grammar_builder.js'));
-  const grU = GRBank.units()[0];
+  const grU = (typeof GRBank.units === 'function' ? GRBank.units() : GRBank.UNITS)[0];
   out.grammar = GR.buildHtml({ loader, title: 'Smoke grammar', mode: 'practice', unit: grU, unitId: grU.id, readAloud: true }).html;
   const MPBank = require(path.join(ROOT, 'packets_morphology_bank.js'));
   const MORPH = require(path.join(ROOT, 'packet_morphology_builder.js'));
-  const mpS = MPBank.sets()[0];
+  const mpS = (typeof MPBank.sets === 'function' ? MPBank.sets() : MPBank.WORD_SETS)[0];
   out.morphology = MORPH.buildHtml({ loader, title: 'Smoke morphology', mode: 'practice', set: mpS, setId: mpS.id, readAloud: true }).html;
   const HSP = require(path.join(ROOT, 'packet_hs_placement_builder.js'));
   out.hsPlacement = HSP.buildHtml({ loader, title: 'Smoke 6-12 placement' }).html;

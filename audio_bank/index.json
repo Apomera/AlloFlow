@@ -3,19 +3,19 @@
   "categories": {
     "phonemes": {
       "keys": 52,
-      "bytes": 832642
+      "bytes": 157887
     },
     "instructions": {
       "keys": 80,
-      "bytes": 1928785
+      "bytes": 837713
     },
     "letters": {
       "keys": 26,
-      "bytes": 370073
+      "bytes": 159245
     },
     "isolation": {
       "keys": 14,
-      "bytes": 466884
+      "bytes": 222920
     },
     "words": {
       "keys": 173,

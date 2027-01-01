@@ -439,7 +439,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">${robotsMeta}${referrerMeta}
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file: data: blob:; base-uri 'none'; form-action 'none'">
 <title>${escHtml(orgName)} — AlloFlow Accessibility Pilot</title>
 <style>
   :root{--brand:${accentColor};--ink:#0f172a;--muted:#475569;--border:#cbd5e1;--bg:#f8fafc;--focus:#0b57d0;--focus-dark:#ffd166;}
@@ -481,9 +481,11 @@ function buildOrganizationShowcasePortal(opts = {}) {
   .meta-tag{display:inline-block;padding:0.1rem 0.45rem;border-radius:6px;background:#f1f5f9;color:#1e293b;font-size:0.74rem;font-weight:600;border:1px solid #cbd5e1}
   .meta-tag.qa-warn{background:#fef3c7;color:#78350f;border-color:#d97706}
   .meta-tag.qa-ok{background:#ecfdf5;color:#065f46;border-color:#6ee7b7}
-  .links a{display:inline-flex;align-items:center;min-height:26px;margin:0.15rem 0.35rem 0.15rem 0;padding:0.25rem 0.55rem;border-radius:6px;background:#eef2ff;color:#1e3a8a;text-decoration:none;font-weight:600;font-size:0.82rem}
-  .audio-btn{display:inline-flex;align-items:center;min-height:26px;margin:0.15rem 0.35rem 0.15rem 0;padding:0.25rem 0.55rem;border-radius:6px;border:1px solid #1e3a8a;background:#fff;color:#1e3a8a;font-weight:600;font-size:0.82rem;cursor:pointer}
-  .copy-link-btn{display:inline-flex;align-items:center;min-height:26px;margin:0.15rem 0.35rem 0.15rem 0;padding:0.25rem 0.55rem;border-radius:6px;border:1px solid #64748b;background:#fff;color:#0f172a;font-weight:600;font-size:0.82rem;cursor:pointer}
+  .links{display:flex;flex-wrap:wrap;align-items:center;gap:0.3rem}
+  .links a{display:inline-flex;align-items:center;min-height:26px;margin:0;padding:0.25rem 0.55rem;border-radius:6px;background:#eef2ff;color:#1e3a8a;text-decoration:none;font-weight:600;font-size:0.82rem;white-space:nowrap}
+  .audio-btn{display:inline-flex;align-items:center;min-height:26px;margin:0;padding:0.25rem 0.55rem;border-radius:6px;border:1px solid #1e3a8a;background:#fff;color:#1e3a8a;font-weight:600;font-size:0.82rem;cursor:pointer;white-space:nowrap}
+  .copy-link-btn{display:inline-flex;align-items:center;min-height:26px;margin:0;padding:0.25rem 0.55rem;border-radius:6px;border:1px solid #64748b;background:#fff;color:#0f172a;font-weight:600;font-size:0.82rem;cursor:pointer;white-space:nowrap}
+  @media (min-width:721px){.links{flex-wrap:nowrap}}
   .doc-details{margin-top:0.45rem;font-size:0.82rem;color:#334155}
   .doc-details summary{cursor:pointer;font-weight:700;color:var(--brand);display:inline-flex;align-items:center;min-height:26px}
   .doc-details-body{margin-top:0.35rem;padding:0.55rem 0.7rem;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px}
@@ -1069,7 +1071,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">${robotsMeta}${referrerMeta}
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file: data: blob:; base-uri 'none'; form-action 'none'">
 <title>Request an Accessible Copy — ${escHtml(orgName)}</title>
 <style>
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1.25rem;line-height:1.6;color:#0f172a;background:#f8fafc}

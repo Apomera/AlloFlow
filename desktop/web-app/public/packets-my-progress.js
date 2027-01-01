@@ -7460,12 +7460,15 @@
         'packets_zip.js',
         'word_sounds_take_home_loader.js',
         'packets_math_render.js',
-        'packets_read_aloud_math_secondary.js',
+        'packets_math_secondary_audio_shards/index.js',
         'packet_math_secondary_builder.js',
       ];
       return scripts.reduce(function (p, s) {
         return p.then(function () { return loadPackScriptOnce(s).catch(function () {}); });
       }, Promise.resolve()).then(function () {
+        var ldr = win.AlloPacketReadAloudMathSecondaryLoader;
+        return (ldr && typeof ldr.ensureAll === 'function') ? ldr.ensureAll().catch(function () {}) : null;
+      }).then(function () {
         var zipMod = win.AlloPacketZip;
         var thLoader = win.AlloWordSoundsTakeHome;
         var secBuilder = win.AlloPacketMathSecondary;

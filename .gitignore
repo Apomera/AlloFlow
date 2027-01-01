@@ -381,3 +381,8 @@ dev-tools/learning-bridge/README.pilot.local.md
 /Word-Sounds-audio-review.zip
 /Word-Sounds-speed-review.html
 .hermes-tmp.*
+
+# Generated AlloPedia binary .mp3pack bundles (~209 MiB x 2 mirrors; rebuilt on demand by
+# `node dev-tools/pack_allopedia_audio.cjs --build` for --pack-allopedia-audio site builds, never committed)
+/allopedia_audio/packs/
+/desktop/web-app/public/allopedia_audio/packs/

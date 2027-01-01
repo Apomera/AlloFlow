@@ -31,6 +31,15 @@ function staffPage() {
     const attr = node.tagName === 'SCRIPT' ? 'src' : 'href';
     node.setAttribute(attr, 'app/' + node.getAttribute(attr));
   }
+  const rtiEntry = one('script[src="app/packets-rti.js"]');
+  for (const lazy of ['word_sounds_wordlist_en.js', 'word_sounds_take_home_loader.js', 'packet_maze_builder.js', 'packets_qr_crypto.js']) {
+    if (!doc.querySelector('script[src="app/' + lazy + '"]')) {
+      const s = doc.createElement('script');
+      s.setAttribute('src', 'app/' + lazy);
+      s.setAttribute('defer', '');
+      rtiEntry.before(s);
+    }
+  }
   one('.top-menu').remove();
   one('.brand').setAttribute('href', '#main');
   function localLink(node, title, file) {
@@ -59,7 +68,17 @@ function staffPage() {
   }
   assert.ok(reachedPartner);
   one('#generate').closest('details').hidden = true;
-  for (const a of doc.querySelectorAll('a[href]')) assert.ok(['#main', '01-Coordinator-exercise.pdf', '02-Staff-field-guide.pdf'].includes(a.getAttribute('href')));
+  for (const el of doc.querySelectorAll('nav.sec-ribbon')) el.remove();
+  const stepsNav = doc.querySelector('nav.steps');
+  if (stepsNav) stepsNav.classList.remove('rti-role-hidden');
+  const allowedHrefs = new Set(['#main', '01-Coordinator-exercise.pdf', '02-Staff-field-guide.pdf']);
+  for (const a of [...doc.querySelectorAll('a[href]')]) {
+    if (!allowedHrefs.has(a.getAttribute('href'))) {
+      if (a.classList.contains('btn')) a.remove();
+      else a.replaceWith(doc.createTextNode(a.textContent || ''));
+    }
+  }
+  for (const a of doc.querySelectorAll('a[href]')) assert.ok(allowedHrefs.has(a.getAttribute('href')));
   assert.match(one('meta[http-equiv="Content-Security-Policy"]').content, /connect-src 'none'/);
   const html = dom.serialize();
   dom.window.close();
@@ -70,7 +89,9 @@ function runtime() {
   const ctx = { TextEncoder, TextDecoder, btoa, atob, crypto: webcrypto, console, setTimeout, clearTimeout };
   ctx.window = ctx;
   vm.createContext(ctx);
-  for (const file of scripts) {
+  const extraLazy = ['word_sounds_wordlist_en.js', 'word_sounds_take_home_loader.js', 'packet_maze_builder.js', 'packets_qr_crypto.js'].filter(f => !scripts.includes(f));
+  const vmScripts = [...extraLazy, ...scripts];
+  for (const file of vmScripts) {
     if (file === 'packets-page.js' || file === 'packets-rti.js') continue;
     vm.runInContext(text(file), ctx, { filename: file });
   }
@@ -136,13 +157,16 @@ function practiceFiles() {
 function bundle() {
   const allowed = plan({ pages: ['packets.html', 'packets-rti.html'] }).files;
   const files = new Map();
-  files.set('Start-here.html', Buffer.from(staffPage()));
+  const startHtml = staffPage();
+  files.set('Start-here.html', Buffer.from(startHtml));
   files.set('01-Coordinator-exercise.pdf', read('output/pdf/portland-high-school-rti-rehearsal.pdf'));
   files.set('02-Staff-field-guide.pdf', read('output/pdf/portland-high-school-rti-digital-rehearsal.pdf'));
   for (const [name, data] of practiceFiles()) files.set('Practice/' + name, Buffer.from(data));
+  const neededAssets = new Set(['packets_docx.js']);
+  for (const [, asset] of startHtml.matchAll(/(?:src|href)="app\/([^"]+)"/g)) neededAssets.add(asset);
   for (const [file, reasons] of allowed) {
     if (reasons.includes('license')) files.set(file, read(file));
-    else if (!file.endsWith('.html') && file !== 'packets-page.js') files.set('app/' + file, read(file));
+    else if (neededAssets.has(file)) files.set('app/' + file, read(file));
   }
   for (const [, asset] of files.get('Start-here.html').toString().matchAll(/(?:src|href)="(app\/[^"]+)"/g)) {
     assert.ok(files.has(asset), 'Missing offline file ' + asset);

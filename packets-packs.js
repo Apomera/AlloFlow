@@ -816,12 +816,18 @@
   function ensureMathPlacementBuilder() {
     var ua = (typeof navigator !== 'undefined' && navigator && navigator.userAgent) ? String(navigator.userAgent) : '';
     if (/jsdom/i.test(ua)) return null;
-    var hasSecClips = !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.math_secondary);
-    if (window.AlloPacketMathPlacement && window.AlloPacketMathSecondary && window.AlloPacketMathRender && hasSecClips) return null;
+    var secLoader = window.AlloPacketReadAloudMathSecondaryLoader;
+    var secStore = window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.math_secondary;
+    var hasAllSecShards = !!(secStore && (!secLoader || !Array.isArray(secLoader.shards)
+      || secLoader.shards.every(function (s) { return !!(secStore.loadedShards && secStore.loadedShards[s.id]); })));
+    if (window.AlloPacketMathPlacement && window.AlloPacketMathSecondary && window.AlloPacketMathRender && hasAllSecShards) return null;
     return Promise.all([
       loadLocalScript('packets_math_render.js', 'data-allo-math-render', function () { return !!window.AlloPacketMathRender; }).catch(function () {}),
-      loadLocalScript('packets_read_aloud_math_secondary.js', 'data-allo-math-sec-audio', function () {
-        return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.math_secondary);
+      loadLocalScript('packets_math_secondary_audio_shards/index.js', 'data-allo-math-sec-audio', function () {
+        return !!window.AlloPacketReadAloudMathSecondaryLoader;
+      }).then(function () {
+        var ldr = window.AlloPacketReadAloudMathSecondaryLoader;
+        return (ldr && typeof ldr.ensureAll === 'function') ? ldr.ensureAll() : null;
       }).catch(function () {}),
       loadLocalScript('packet_math_placement_builder.js', 'data-allo-math-place', function () { return !!window.AlloPacketMathPlacement; }),
       loadLocalScript('packet_math_secondary_builder.js', 'data-allo-math-sec', function () { return !!window.AlloPacketMathSecondary; }),

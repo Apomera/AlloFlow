@@ -163,91 +163,120 @@
     return (b && b.clips && typeof b.clips === 'object') ? b : null;
   }
 
+  function activeBoardLangs() {
+    var seen = Object.create(null);
+    var out = [];
+    var add = function (code) {
+      var lc = String(code || '').trim().toLowerCase().split(/[-_]/)[0];
+      if (lc && !seen[lc]) { seen[lc] = true; out.push(lc); }
+    };
+    if (state) {
+      add(state.lang || 'en');
+      (Array.isArray(state.folders) ? state.folders : []).forEach(function (folder) {
+        add(folder && folder.lang);
+        (Array.isArray(folder && folder.tiles) ? folder.tiles : []).forEach(function (tile) {
+          add(tile && tile.lang);
+        });
+      });
+    }
+    return out.length ? out : ['en'];
+  }
+
+  function ensureStudioAudioLangs() {
+    var ldr = window.AlloPacketAacAudioLoader;
+    if (ldr && typeof ldr.ensureLangs === 'function') {
+      return ldr.ensureLangs(activeBoardLangs()).then(function () { return studioAudioBank(); }).catch(function () { return studioAudioBank(); });
+    }
+    return Promise.resolve(studioAudioBank());
+  }
+
   function autoHydrateCoreAudio(opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
     var silent = !!o.silent;
     if (!state || !Array.isArray(state.folders)) return Promise.resolve({ hydratedCount: 0, remaining: 0 });
     var token = ++audioHydrateSeq;
     var targetState = state;
-    var studioBank = studioAudioBank();
-    // 1. Immediately hydrate all matching 6-language Gemini AAC studio clips (zero network calls)
-    var studioHydrated = 0;
-    if (studioBank && typeof aac.hydrateTilesAudio === 'function') {
-      var preRes = aac.hydrateTilesAudio(state.folders, state.audio, null, { lang: state.lang, studioBank: studioBank });
-      if (preRes.hydratedCount > 0) {
-        studioHydrated = preRes.hydratedCount;
-        state.folders = preRes.folders;
-        state.audio = preRes.audio;
-        remember();
-        drawTileList();
-        drawSelectedTileEditor();
+    return ensureStudioAudioLangs().then(function (studioBank) {
+      if (token !== audioHydrateSeq || state !== targetState) return { hydratedCount: 0, remaining: 0 };
+      // 1. Hydrate all matching 6-language Gemini AAC studio clips from lazy language shards
+      var studioHydrated = 0;
+      if (studioBank && typeof aac.hydrateTilesAudio === 'function') {
+        var preRes = aac.hydrateTilesAudio(state.folders, state.audio, null, { lang: state.lang, studioBank: studioBank });
+        if (preRes.hydratedCount > 0) {
+          studioHydrated = preRes.hydratedCount;
+          state.folders = preRes.folders;
+          state.audio = preRes.audio;
+          remember();
+          drawTileList();
+          drawSelectedTileEditor();
+        }
       }
-    }
-    var wordsNeeded = [];
-    var englishMissing = 0;
-    var totalTiles = 0;
-    var coveredAll = 0;
-    state.folders.forEach(function (folder) {
-      (Array.isArray(folder.tiles) ? folder.tiles : []).forEach(function (tile) {
-        totalTiles++;
-        var hasAud = !!(tile.audioId && state.audio && state.audio[tile.audioId]);
-        if (hasAud) { coveredAll++; return; }
-        if (!isEnglishCode(effectiveTileLang(tile, folder))) return;
-        englishMissing++;
-        var sk = normalizeWordAudioKey(tile.speak || tile.label);
-        var lk = normalizeWordAudioKey(tile.label);
-        if (sk) wordsNeeded.push(sk);
-        if (lk && lk !== sk) wordsNeeded.push(lk);
+      var wordsNeeded = [];
+      var englishMissing = 0;
+      var totalTiles = 0;
+      var coveredAll = 0;
+      state.folders.forEach(function (folder) {
+        (Array.isArray(folder.tiles) ? folder.tiles : []).forEach(function (tile) {
+          totalTiles++;
+          var hasAud = !!(tile.audioId && state.audio && state.audio[tile.audioId]);
+          if (hasAud) { coveredAll++; return; }
+          if (!isEnglishCode(effectiveTileLang(tile, folder))) return;
+          englishMissing++;
+          var sk = normalizeWordAudioKey(tile.speak || tile.label);
+          var lk = normalizeWordAudioKey(tile.label);
+          if (sk) wordsNeeded.push(sk);
+          if (lk && lk !== sk) wordsNeeded.push(lk);
+        });
       });
-    });
-    if (!englishMissing) {
-      if (studioHydrated > 0 || !silent) {
-        var doneMsg = coveredAll === totalTiles
-          ? ('Studio offline AAC audio: all ' + totalTiles + ' buttons have voice clips attached (works with zero OS voices).')
-          : ('Studio offline AAC audio: ' + coveredAll + ' of ' + totalTiles + ' buttons have voice clips attached.');
-        setAudioBankStatus(doneMsg);
-        if (!silent) announce(doneMsg);
+      if (!englishMissing) {
+        if (studioHydrated > 0 || !silent) {
+          var doneMsg = coveredAll === totalTiles
+            ? ('Studio offline AAC audio: all ' + totalTiles + ' buttons have voice clips attached (works with zero OS voices).')
+            : ('Studio offline AAC audio: ' + coveredAll + ' of ' + totalTiles + ' buttons have voice clips attached.');
+          setAudioBankStatus(doneMsg);
+          if (!silent) announce(doneMsg);
+        }
+        return { hydratedCount: studioHydrated, coveredCount: coveredAll, remaining: Math.max(0, totalTiles - coveredAll) };
       }
-      return Promise.resolve({ hydratedCount: studioHydrated, coveredCount: coveredAll, remaining: Math.max(0, totalTiles - coveredAll) });
-    }
-    if (!wordsNeeded.length) {
-      if (studioHydrated > 0 || !silent) {
-        var customMsg = coveredAll > 0
-          ? ('Studio offline AAC audio: ' + coveredAll + ' of ' + totalTiles + ' buttons have clips (' + englishMissing + ' custom phrase(s) left — use Generate Heart Fast voice or upload).')
-          : 'No single-word English buttons matched the bundled word bank. Use Generate Heart Fast voice for custom phrases.';
-        setAudioBankStatus(customMsg);
-        if (!silent) announce(customMsg);
+      if (!wordsNeeded.length) {
+        if (studioHydrated > 0 || !silent) {
+          var customMsg = coveredAll > 0
+            ? ('Studio offline AAC audio: ' + coveredAll + ' of ' + totalTiles + ' buttons have clips (' + englishMissing + ' custom phrase(s) left — use Generate Heart Fast voice or upload).')
+            : 'No single-word English buttons matched the bundled word bank. Use Generate Heart Fast voice for custom phrases.';
+          setAudioBankStatus(customMsg);
+          if (!silent) announce(customMsg);
+        }
+        return { hydratedCount: studioHydrated, coveredCount: coveredAll, remaining: englishMissing };
       }
-      return Promise.resolve({ hydratedCount: studioHydrated, coveredCount: coveredAll, remaining: englishMissing });
-    }
-    if (!silent) setAudioBankStatus('Loading bundled offline word audio from this site...');
-    return lookupBundledWordClips(wordsNeeded).then(function (clipMap) {
-      if (token !== audioHydrateSeq || state !== targetState) return { hydratedCount: studioHydrated, remaining: 0 };
-      var res = typeof aac.hydrateTilesAudio === 'function'
-        ? aac.hydrateTilesAudio(state.folders, state.audio, clipMap, { lang: state.lang, studioBank: studioBank })
-        : { folders: state.folders, audio: state.audio, hydratedCount: 0, englishTileCount: englishMissing, coveredCount: 0, totalTileCount: totalTiles, coveredAllCount: coveredAll, missingWords: [] };
-      var totalHydrated = studioHydrated + res.hydratedCount;
-      var covAll = typeof res.coveredAllCount === 'number' ? res.coveredAllCount : res.coveredCount;
-      var totAll = typeof res.totalTileCount === 'number' ? res.totalTileCount : res.englishTileCount;
-      var remaining = Math.max(0, totAll - covAll);
-      if (res.hydratedCount > 0) {
-        state.folders = res.folders;
-        state.audio = res.audio;
-        remember();
-        drawTileList();
-        drawSelectedTileEditor();
-      }
-      if (totalHydrated > 0 || !silent) {
-        var msg = covAll > 0
-          ? ('Offline AAC audio: ' + covAll + ' of ' + totAll + ' buttons have bundled clips' + (remaining > 0 ? (' (' + remaining + ' remaining — use Generate Heart Fast voice for custom words or phrases).') : '.'))
-          : 'Bundled word audio did not match these buttons. Use Generate Heart Fast voice or upload clips.';
-        setAudioBankStatus(msg);
-        if (!silent) announce(msg);
-      }
-      return { hydratedCount: totalHydrated, coveredCount: covAll, remaining: remaining };
-    }).catch(function () {
-      if (!silent) setAudioBankStatus('Could not load bundled word audio right now. Buttons will still speak with local device voice.');
-      return { hydratedCount: studioHydrated, remaining: englishMissing };
+      if (!silent) setAudioBankStatus('Loading bundled offline word audio from this site...');
+      return lookupBundledWordClips(wordsNeeded).then(function (clipMap) {
+        if (token !== audioHydrateSeq || state !== targetState) return { hydratedCount: studioHydrated, remaining: 0 };
+        var res = typeof aac.hydrateTilesAudio === 'function'
+          ? aac.hydrateTilesAudio(state.folders, state.audio, clipMap, { lang: state.lang, studioBank: studioBank })
+          : { folders: state.folders, audio: state.audio, hydratedCount: 0, englishTileCount: englishMissing, coveredCount: 0, totalTileCount: totalTiles, coveredAllCount: coveredAll, missingWords: [] };
+        var totalHydrated = studioHydrated + res.hydratedCount;
+        var covAll = typeof res.coveredAllCount === 'number' ? res.coveredAllCount : res.coveredCount;
+        var totAll = typeof res.totalTileCount === 'number' ? res.totalTileCount : res.englishTileCount;
+        var remaining = Math.max(0, totAll - covAll);
+        if (res.hydratedCount > 0) {
+          state.folders = res.folders;
+          state.audio = res.audio;
+          remember();
+          drawTileList();
+          drawSelectedTileEditor();
+        }
+        if (totalHydrated > 0 || !silent) {
+          var msg = covAll > 0
+            ? ('Offline AAC audio: ' + covAll + ' of ' + totAll + ' buttons have bundled clips' + (remaining > 0 ? (' (' + remaining + ' remaining — use Generate Heart Fast voice for custom words or phrases).') : '.'))
+            : 'Bundled word audio did not match these buttons. Use Generate Heart Fast voice or upload clips.';
+          setAudioBankStatus(msg);
+          if (!silent) announce(msg);
+        }
+        return { hydratedCount: totalHydrated, coveredCount: covAll, remaining: remaining };
+      }).catch(function () {
+        if (!silent) setAudioBankStatus('Could not load bundled word audio right now. Buttons will still speak with local device voice.');
+        return { hydratedCount: studioHydrated, remaining: englishMissing };
+      });
     });
   }
 

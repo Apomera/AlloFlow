@@ -24,6 +24,10 @@ const seekStyles = require('node:fs').readFileSync(require('node:path').join(__d
 const PROSE_HASH_EXCLUDE_SELECTOR = [
   '[data-allo-audio-bar]',
   '[data-allo-voice-choice]',
+  '[data-allo-recorded-audio="1"]',
+  '[data-allo-v10-speech="1"]',
+  '[data-allo-webform-link]',
+  '[data-allo-sbs-jump]',
   'script',
   'style',
   'nav',
@@ -59,7 +63,7 @@ function stripExcludedTagBlocks(html) {
   out = out.replace(/<(script|style|nav)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ');
   const attrOrClassRe = /<(div|section|aside|header|footer|p|details)\b([^>]*)>/gi;
   const isExcludedAttrs = (attrs) => (
-    /\bdata-allo-(?:audio-bar\b|voice-choice\b|karaoke="1"|udl-bar="1"|nocost-qa="1"|advisory-banner="1"|review-chrome\b|review-banner="1"|translation-note="true"|framing-banner="1"|low-vision-bar="1")/i.test(attrs)
+    /\bdata-allo-(?:audio-bar\b|voice-choice\b|recorded-audio="1"|v10-speech="1"|webform-link\b|sbs-jump\b|karaoke="1"|udl-bar="1"|nocost-qa="1"|advisory-banner="1"|review-chrome\b|review-banner="1"|translation-note="true"|framing-banner="1"|low-vision-bar="1")/i.test(attrs)
     || /\bid\s*=\s*(?:"allo-lv-bar"|'allo-lv-bar')/i.test(attrs)
     || /\bclass\s*=\s*(?:"[^"]*\b(?:allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner)\b[^"]*"|'[^']*\b(?:allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner)\b[^']*')/i.test(attrs)
   );
@@ -165,16 +169,18 @@ function relaxMetaCsp(html, opts = {}) {
       }
       if (allowMedia) {
         if (/\bmedia-src\s+'none'/i.test(next)) {
-          next = next.replace(/\bmedia-src\s+'none'/i, "media-src 'self' data:");
+          next = next.replace(/\bmedia-src\s+'none'/i, "media-src 'self' file: data: blob:");
         } else if (/\bmedia-src\s+([^;]+)/i.test(next)) {
           next = next.replace(/\bmedia-src\s+([^;]+)/i, (_mm, val) => {
             let v = val.trim();
             if (!/'self'/i.test(v)) v += " 'self'";
+            if (!/\bfile:/i.test(v)) v += ' file:';
             if (!/\bdata:/i.test(v)) v += ' data:';
+            if (!/\bblob:/i.test(v)) v += ' blob:';
             return `media-src ${v}`;
           });
         } else if (/\bdefault-src\s+'none'/i.test(next)) {
-          next = next.trim().replace(/;?\s*$/, "; media-src 'self' data:;");
+          next = next.trim().replace(/;?\s*$/, "; media-src 'self' file: data: blob:;");
         }
       }
       return `${prefix}${q}${next}${q}`;
@@ -508,8 +514,9 @@ function prepareAlternative(html, primary, options = {}) {
     if(!same||!/^readalong_[a-z]+\.html/i.test(src))links.push(tag);
     return '';
   });
+  const isLegacyKokoro = /Local\s+Kokoro\s+TTS|data-allo-legacy-tts="1"/i.test(bar);
   const label=/Piper/i.test(bar)?'Alternative voice · Piper':'Other recording';
-  const voice=same?'':'<details class="allo-seek-other" data-allo-voice-choice><summary lang="en">'+label+'</summary>'+
+  const voice=(same||isLegacyKokoro)?'':'<details class="allo-seek-other" data-allo-voice-choice><summary lang="en">'+label+'</summary>'+
     content.replace(/<audio\b[^>]*>/i,t=>t.replace(/\s+autoplay(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/ig,'')
       .replace(/\s+preload\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/ig,'').replace(/>$/,' preload="none">'))+'</details>';
   const extras=links.length?'<div data-allo-review-chrome data-allo-voice-links>'+links.join(' ')+'</div>':'';

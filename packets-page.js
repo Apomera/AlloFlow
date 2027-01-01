@@ -1509,12 +1509,12 @@
       qfInp.type = 'search';
       qfInp.id = 'home-quick-find-input';
       qfInp.className = 'hub-search-input';
-      qfInp.placeholder = 'Search tools or skills';
+      qfInp.placeholder = 'Search tools, IEP goals, or supports (e.g. fractions, braille, AAC, ORF)';
       qfInp.autocomplete = 'off';
       var qfKbd = document.createElement('kbd');
       qfKbd.className = 'home-quick-find-kbd';
       qfKbd.setAttribute('aria-hidden', 'true');
-      qfKbd.title = 'Press / to search';
+      qfKbd.title = 'Press / or Ctrl+K to search';
       qfKbd.textContent = '/';
       var qfClear = document.createElement('button');
       qfClear.type = 'button';
@@ -1522,6 +1522,42 @@
       qfClear.textContent = 'Clear';
       qfClear.hidden = true;
       qfRow.append(qfInp, qfKbd, qfClear);
+      var qfPills = document.createElement('div');
+      qfPills.className = 'home-quick-find-pills';
+      qfPills.id = 'home-quick-find-pills';
+      qfPills.setAttribute('role', 'group');
+      qfPills.setAttribute('aria-label', 'Filter tools by grade or support');
+      var QF_FILTERS = [
+        ['all', 'All'],
+        ['k2', 'K\u20132'],
+        ['g35', '3\u20135'],
+        ['g612', '6\u201312'],
+        ['adult', 'Adult'],
+        ['audio', 'Studio audio'],
+        ['multilingual', 'Multilingual'],
+        ['braille', 'Braille & low vision'],
+        ['switch', 'Switch & motor'],
+        ['teach', 'Live DI teach'],
+      ];
+      var activeQfFilter = 'all';
+      var qfPillBtns = [];
+      QF_FILTERS.forEach(function (pair, idx) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-small home-qf-pill';
+        btn.setAttribute('data-qf-filter', pair[0]);
+        btn.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+        btn.textContent = pair[1];
+        btn.addEventListener('click', function () {
+          activeQfFilter = (activeQfFilter === pair[0] && pair[0] !== 'all') ? 'all' : pair[0];
+          qfPillBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', b.getAttribute('data-qf-filter') === activeQfFilter ? 'true' : 'false');
+          });
+          updateQuickFind();
+        });
+        qfPillBtns.push(btn);
+        qfPills.appendChild(btn);
+      });
       var qfStatus = document.createElement('p');
       qfStatus.className = 'hub-filter-status';
       qfStatus.setAttribute('role', 'status');
@@ -1530,7 +1566,7 @@
       var qfList = document.createElement('ul');
       qfList.className = 'home-quick-find-results';
       qfList.hidden = true;
-      qf.append(qfLbl, qfRow, qfStatus, qfList);
+      qf.append(qfLbl, qfRow, qfPills, qfStatus, qfList);
       var searchHost = startNav.querySelector('.guide-search');
       if (searchHost) searchHost.prepend(qf);
       else startNav.appendChild(qf);
@@ -1593,10 +1629,90 @@
         'packets-pilot-kit.html': 'school district six week pilot in a box',
         'packets-my-progress.html': 'my reading and math progress students typing',
         'packets-open.html': 'open a saved practice file .html downloaded teacher file launcher offline',
-        'packets-quiz-export.html': 'make a quiz builder write questions download .html print',
-        'packets-results.html': 'read returned results .csv spreadsheet answers import student file',
-        'packets-district-console.html': 'track my classroom progress monitoring reading math minutes pathway steps multiple classes school district progress console'
+        'packets-quiz-export.html': 'make a quiz builder write questions download .html print braille brf aph large print tvi exit ticket',
+        'packets-results.html': 'read returned results .csv spreadsheet answers import student file iep progress report',
+        'packets-district-console.html': 'track my classroom progress monitoring reading math minutes pathway steps multiple classes school district progress console',
+        'packets-aac.html': 'aac communication board fitzgerald core fringe switch scanning single switch two switch bilingual spanish french portuguese arabic somali speech therapy slp non-speaking studio audio',
+        'packets-sel.html': 'focus calm down first then visual timer checklist executive function regulation break cards sensory udl reflection iep behavior',
+        'packets-make.html': 'phonics letter sounds cvc digraphs vowel teams r-controlled blending segmenting rhyming spelling dictation dynamic check dyslexia orton gillingham studio audio multilingual',
+        'packets-pathway.html': 'guided reading pathway steps 1 16 decodable mini-books karaoke read aloud placement spiral review dyslexia studio audio multilingual',
+        'packets-sound-check.html': 'phonemic awareness sound skills check rhyming initial final blending segmenting substitution iep screener studio audio',
+        'packets-cat.html': 'word reading check decoding adaptive screener phonics levels placement iep studio audio',
+        'packets-maze.html': 'maze reading comprehension 3 minute cbm cloze progress monitoring iep large print braille',
+        'packets-read-along.html': 'read aloud passage karaoke sentence highlighting voice audio dyslexia low vision',
+        'packets-comprehension.html': 'guided reading comprehension grades 2 12 split pane evidence look back strategy reflection studio audio multilingual',
+        'packets-morphology.html': 'multisyllabic words prefixes roots suffixes syllables decoding grades 3 12 studio audio',
+        'packets-grammar.html': 'grammar syntax clauses sentence combining editing academic language grades 3 12 studio audio',
+        'packets-vocab.html': 'vocabulary word cards cognates bilingual 22 languages studio audio large print',
+        'packets-packs.html': 'starter packs 67 ready made oer bundles k-12 reading math stem aac sel braille aph large print multilingual',
+        'packets-class.html': 'make for my class differentiation roster tiered groups udl defaults mailbox',
+        'packets-vpat.html': 'vpat accessibility wcag screen reader nvda jaws voiceover braille section 508 it brief',
+        'packets-typing-vpat.html': 'typing accessibility vpat motor one hand switch screen reader',
+        'allopedia-k3.html': 'allopedia k-3 kids encyclopedia picture dictionary science animals earth space studio audio spanish french portuguese arabic somali multilingual'
       };
+      var fileTags = {
+        'packets-make.html': ['k2', 'g35', 'audio', 'multilingual', 'braille'],
+        'packets-pathway.html': ['k2', 'g35', 'audio', 'multilingual', 'braille'],
+        'packets-math-pathway.html': ['k2', 'g35', 'g612', 'audio', 'multilingual', 'braille'],
+        'packets-story-trail.html': ['k2', 'g35', 'audio', 'braille'],
+        'packets-sound-check.html': ['k2', 'audio', 'braille'],
+        'packets-cat.html': ['k2', 'g35', 'g612', 'audio'],
+        'packets-literacy-cbm.html': ['k2', 'g35', 'g612', 'braille'],
+        'packets-symbol-runner.html': ['k2', 'g35', 'audio', 'switch'],
+        'packets-maze.html': ['g35', 'g612', 'braille', 'multilingual'],
+        'packets-read-along.html': ['k2', 'g35', 'g612', 'audio', 'braille', 'multilingual'],
+        'packets-vocab.html': ['k2', 'g35', 'g612', 'audio', 'multilingual', 'braille'],
+        'packets-morphology.html': ['g35', 'g612', 'audio', 'multilingual', 'braille'],
+        'packets-comprehension.html': ['g35', 'g612', 'audio', 'multilingual', 'braille'],
+        'packets-grammar.html': ['g35', 'g612', 'audio', 'multilingual', 'braille'],
+        'packets-choice.html': ['k2', 'g35', 'g612', 'audio', 'multilingual', 'braille'],
+        'packets-typing.html': ['k2', 'g35', 'g612', 'adult', 'switch', 'braille'],
+        'packets-math-practice.html': ['k2', 'g35', 'audio', 'multilingual', 'braille'],
+        'packets-check.html': ['k2', 'g35', 'braille', 'multilingual'],
+        'packets-math-routines.html': ['k2', 'g35', 'g612', 'audio', 'braille', 'teach'],
+        'packets-math-studio.html': ['k2', 'g35', 'audio', 'teach'],
+        'packets-manipulatives.html': ['k2', 'g35', 'g612', 'audio', 'braille'],
+        'packets-math-placement.html': ['g612', 'audio', 'braille'],
+        'packets-math-secondary.html': ['g612', 'audio', 'braille', 'multilingual'],
+        'packets-aac.html': ['k2', 'g35', 'g612', 'adult', 'audio', 'multilingual', 'switch', 'braille'],
+        'packets-sel.html': ['k2', 'g35', 'g612', 'audio', 'multilingual', 'switch'],
+        'packets-life-skills.html': ['g612', 'adult', 'audio', 'multilingual', 'switch'],
+        'packets-quiz-export.html': ['k2', 'g35', 'g612', 'adult', 'braille'],
+        'packets-packs.html': ['k2', 'g35', 'g612', 'audio', 'multilingual', 'braille'],
+        'packets-playlist.html': ['k2', 'g35', 'g612', 'audio', 'multilingual', 'braille'],
+        'packets-stem-suite.html': ['g612', 'braille'],
+        'packets-graphcalc.html': ['g612', 'audio', 'braille'],
+        'packets-algebra.html': ['g612', 'braille'],
+        'packets-stats.html': ['g612', 'braille'],
+        'packets-calculus.html': ['g612', 'braille'],
+        'packets-optics.html': ['g612', 'braille'],
+        'packets-magnetism.html': ['g612', 'braille'],
+        'packets-physics.html': ['g612', 'braille'],
+        'packets-chemistry.html': ['g612', 'braille'],
+        'packets-genetics.html': ['g612', 'braille'],
+        'packets-dna.html': ['g612', 'braille'],
+        'packets-vpat.html': ['braille', 'switch'],
+        'packets-typing-vpat.html': ['braille', 'switch'],
+        'allopedia-k3.html': ['k2', 'g35', 'audio', 'multilingual', 'braille'],
+        'pae-study.html': ['adult', 'audio', 'multilingual', 'braille']
+      };
+      function inferTags(href, group) {
+        var cleanHref = String(href || '').split('#')[0].split('?')[0].toLowerCase();
+        var base = Array.isArray(fileTags[cleanHref]) ? fileTags[cleanHref].slice() : [];
+        if (/-teach\.html$/.test(cleanHref)) {
+          if (base.indexOf('teach') < 0) base.push('teach');
+          if (base.indexOf('audio') < 0) base.push('audio');
+          if (/(?:ratio|coord|geom|data|balance|morphology|sentence)-teach\.html$/.test(cleanHref)) {
+            if (base.indexOf('g612') < 0) base.push('g612');
+            if (base.indexOf('g35') < 0) base.push('g35');
+          } else {
+            if (base.indexOf('k2') < 0) base.push('k2');
+            if (base.indexOf('g35') < 0) base.push('g35');
+          }
+        }
+        if (/literacy|reading/i.test(group) && base.indexOf('k2') < 0 && base.indexOf('g612') < 0) base.push('g35');
+        return base;
+      }
       function pushCatalog(href, title, group) {
         href = rewriteOfflineHref(href);
         if (!href || !title) return;
@@ -1604,7 +1720,8 @@
         if (seenHref[key]) return;
         seenHref[key] = true;
         var alias = pilotTerms.links[key] ? pilotTerms.label + ' ' + pilotTerms.links[key] : '';
-        catalog.push({ href: href, title: title, group: group, haystack: (title + ' ' + group + ' ' + href + ' ' + (fileTerms[key] || '') + ' ' + alias).toLowerCase() });
+        var tags = inferTags(key, group);
+        catalog.push({ href: href, title: title, group: group, tags: tags, haystack: (title + ' ' + group + ' ' + href + ' ' + tags.join(' ') + ' ' + (fileTerms[key] || '') + ' ' + alias).toLowerCase() });
       }
       pushCatalog('packets-literacy.html', 'Literacy Hub & Tool Chooser', 'Reading & sounds');
       pushCatalog('packets-math.html', 'Math Hub & Tool Chooser', 'Math & STEM');
@@ -1612,6 +1729,7 @@
       pushCatalog('packets-typing.html', 'Typing Practice', 'Vocabulary & writing');
       pushCatalog('pae-study.html', 'Adult Study · Start learning while you wait', 'Adult education');
       pushCatalog('packets-math-pathway.html', 'Guided Math Pathway (Steps 1\u201320)', 'Math & STEM');
+      pushCatalog('allopedia-k3.html', 'AlloPedia K\u20133 (6-Language Read & Listen Encyclopedia)', 'Reading & sounds');
       TOP_MENU_GROUPS.forEach(function (g) {
         g.links.forEach(function (pair) { pushCatalog(pair[0], pair[1], g.label); });
       });
@@ -1634,53 +1752,60 @@
       }
       function updateQuickFind() {
         var q = String(qfInp.value || '').trim().toLowerCase();
-        qfClear.hidden = !q;
+        var hasFilter = activeQfFilter && activeQfFilter !== 'all';
+        qfClear.hidden = !q && !hasFilter;
         qfList.textContent = '';
         activeQfIdx = -1;
-        if (!q) {
+        if (!q && !hasFilter) {
           qfList.hidden = true;
           qfStatus.hidden = true;
           qfStatus.textContent = '';
           return;
         }
-        var tokens = q.split(/\s+/).filter(Boolean);
+        var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
         // "Going to the beach" and "Let's go spelunking!" should work
         // alongside short searches. Leave other tools' matching untouched.
         var phrase=q.replace(/[?!.,:;/"“”()&–—-]+/g,' ').replace(/\s+/g,' ').trim();
-        var storyTokens=phrase.split(' ').filter(Boolean).map(function (word) { return word.replace(/['’]s$/, ''); });
+        var storyTokens=phrase ? phrase.split(' ').filter(Boolean).map(function (word) { return word.replace(/['’]s$/, ''); }) : [];
         function matchesPlace(terms) {
           return storyTokens.some(function (token) {
             if (token.length === 3) return terms.split(' ').indexOf(token) >= 0;
             return token.length > 3 && (' ' + terms).indexOf(' ' + token) >= 0;
           });
         }
-        var bookIds=placeNames.filter(function (id) {return (' '+phrase+' ').indexOf(' '+trailBooks[id]+' ')>=0;});
-        var named=bookIds.length || placeNames.some(function (id) {
+        var bookIds=q ? placeNames.filter(function (id) {return (' '+phrase+' ').indexOf(' '+trailBooks[id]+' ')>=0;}) : [];
+        var named=q && (bookIds.length || placeNames.some(function (id) {
           return matchesPlace(trailPlaces[id]) || matchesPlace(trailArt[id].terms);
-        });
+        }));
         if (named) {
           storyTokens=storyTokens.filter(function (t) {
             return !/^(a|an|the|and|or|to|at|in|into|on|with|for|of|under|out|about|i|we|my|me|please|can|want|would|like|love|let|lets|go|going|take|visit|visiting|do|try|explore|exploring|play|game|practice)$/.test(t);
           });
         }
-        var skills = skillRoutes(q);
+        var skills = q ? skillRoutes(q) : [];
         var suggested = [];
         skills.forEach(function (route) {
           var tool = catalog.find(function (item) { return item.href.split(/[?#]/)[0] === route.file; });
-          if (tool) suggested.push({ href: route.href, title: route.label, group: tool.group });
+          if (tool && (!hasFilter || (tool.tags && tool.tags.indexOf(activeQfFilter) >= 0))) {
+            suggested.push({ href: route.href, title: route.label, group: tool.group });
+          }
         });
         var hits = suggested.concat(catalog.filter(function (item) {
+          if (hasFilter && (!item.tags || item.tags.indexOf(activeQfFilter) < 0)) return false;
+          if (!q) return true;
           if (skills.some(function (route) { return route.file === item.href.split(/[?#]/)[0]; })) return false;
           var words = item.href === 'packets-story-trail.html' ? storyTokens : tokens;
           return words.length > 0 && words.every(function (tk) {
             if (tk.length <= 2 && skills.length) return item.haystack.split(/[^a-z0-9]+/).indexOf(tk) >= 0;
             return item.haystack.indexOf(tk) >= 0;
           });
-        })).slice(0, 10);
+        })).slice(0, 12);
         if (!hits.length) {
           qfList.hidden = true;
           qfStatus.hidden = false;
-          qfStatus.textContent = 'No quick match for \u201C' + qfInp.value.trim() + '\u201D. Try another word or browse All tools.';
+          qfStatus.textContent = q
+            ? ('No quick match for \u201C' + qfInp.value.trim() + '\u201D. Try another word or clear the filter.')
+            : 'No tools match that filter. Choose All to see every tool.';
           return;
         }
         hits.forEach(function (item) {
@@ -1766,14 +1891,19 @@
       });
       qfClear.addEventListener('click', function () {
         qfInp.value = '';
+        activeQfFilter = 'all';
+        qfPillBtns.forEach(function (b, idx) { b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false'); });
         updateQuickFind();
         qfInp.focus();
       });
       document.addEventListener('keydown', function (ev) {
-        if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
+        if (ev.isComposing) return;
+        var isSlash = ev.key === '/' && !ev.ctrlKey && !ev.metaKey && !ev.altKey;
+        var isModK = (ev.key === 'k' || ev.key === 'K') && (ev.ctrlKey || ev.metaKey) && !ev.altKey;
+        if (!isSlash && !isModK) return;
         var tgt = ev.target;
         var tag = tgt && tgt.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+        if (isSlash && (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable))) return;
         var targetInput = !qf.hidden ? qfInp : (!toolsRoot.hidden ? input : null);
         if (!targetInput) return;
         ev.preventDefault();
@@ -2132,8 +2262,13 @@
     }
 
     // A maker can opt in at a specific point in the reading order.
+    // Otherwise, auto-mount cleanly after <main> <h1> on interactive Packets pages
+    // (skipping static docs/reports/projector/preview shells) without ever writing
+    // to localStorage until the learner explicitly toggles a comfort preference.
+    var NO_AUTO_UDL_BAR = /^(?:packets-try|packets-lesson|packets-vpat|packets-typing-vpat|packets-it|packets-about|packets-research|packets-feedback|packets-projector|packets-desk-cards|packets-pilot-kit|packets-verify|packets-stem-suite)\.html$/i;
     var host = document.querySelector('main [data-udl-comfort-host]');
     var appendInsideHost = !!host;
+    var insertAfterHost = false;
     if (!host && shouldMountBar) {
       host = document.querySelector('.pw-controls-bar') || document.getElementById('device-pathways-launchpad') || document.getElementById('drop-section') || document.getElementById('shelf-section');
       if (host && host.classList.contains('pw-controls-bar')) {
@@ -2157,6 +2292,13 @@
           host = document.getElementById('reopen') || document.querySelector('#main .wrap');
           appendInsideHost = !!(host && host.id !== 'reopen');
         }
+      }
+    }
+    if (!host && /^packets[\w-]*\.html$/i.test(currentFile) && !NO_AUTO_UDL_BAR.test(currentFile)) {
+      var fallbackH1 = document.querySelector('main h1');
+      if (fallbackH1 && fallbackH1.parentNode) {
+        host = fallbackH1;
+        insertAfterHost = true;
       }
     }
     if (host && !document.getElementById('udl-comfort-bar')) {
@@ -2250,6 +2392,8 @@
       });
       if (appendInsideHost) {
         host.appendChild(foldEl);
+      } else if (insertAfterHost && host.parentNode) {
+        host.parentNode.insertBefore(foldEl, host.nextSibling);
       } else if (host.parentNode) {
         host.parentNode.insertBefore(foldEl, host);
       }

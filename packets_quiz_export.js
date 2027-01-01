@@ -3452,6 +3452,13 @@
           if (format === 'text') {
             filename = builtStudent.slug + '-braille-prep.txt';
             started = api.downloadText(api.exportBraillePrepText(builtStudent.model), filename, win, doc);
+          } else if (format === 'brf') {
+            if (typeof api.exportBrailleBrf !== 'function' || typeof api.downloadBrf !== 'function') {
+              status.textContent = 'Braille Ready File (.brf) tools are unavailable on this page.';
+              return;
+            }
+            filename = builtStudent.slug + '-braille.brf';
+            started = api.downloadBrf(api.exportBrailleBrf(builtStudent.model), filename, win, doc);
           } else {
             filename = builtStudent.slug + (large ? '-large-print.docx' : '-braille-prep.docx');
             var res = api.buildGeneralHandoutDocx(builtStudent.model, {
@@ -3489,6 +3496,13 @@
         b.addEventListener('click', function () { saveQuizTviCopy(pair[0]); });
         btnRow.appendChild(b);
       });
+      var brfBtn = doc.createElement('button');
+      brfBtn.type = 'button';
+      brfBtn.className = 'btn btn-small';
+      brfBtn.setAttribute('data-tvi-brf', '1');
+      brfBtn.textContent = 'Braille Ready File (.brf)';
+      brfBtn.addEventListener('click', function () { saveQuizTviCopy('brf'); });
+      btnRow.appendChild(brfBtn);
 
       sec.appendChild(heading);
       sec.appendChild(hint);

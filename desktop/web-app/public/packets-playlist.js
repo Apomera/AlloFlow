@@ -2322,8 +2322,8 @@
     lifeSkills: { file: 'packets_read_aloud_life_skills.js', key: 'life_skills', attr: 'data-ra-life' },
     sel: { file: 'packets_read_aloud_sel.js', key: 'sel', attr: 'data-ra-sel' },
     choice: { file: 'packets_read_aloud_choice.js', key: 'choice', attr: 'data-ra-choice' },
-    mathPlacement: { file: 'packets_read_aloud_math_secondary.js', key: 'math_secondary', attr: 'data-ra-math-sec' },
-    mathSecondary: { file: 'packets_read_aloud_math_secondary.js', key: 'math_secondary', attr: 'data-ra-math-sec' },
+    mathPlacement: { file: 'packets_math_secondary_audio_shards/index.js', key: 'math_secondary', attr: 'data-ra-math-sec', loaderGlobal: 'AlloPacketReadAloudMathSecondaryLoader' },
+    mathSecondary: { file: 'packets_math_secondary_audio_shards/index.js', key: 'math_secondary', attr: 'data-ra-math-sec', loaderGlobal: 'AlloPacketReadAloudMathSecondaryLoader' },
   };
   function isJsdomEnv() {
     return typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || ''));
@@ -2337,8 +2337,16 @@
       var raSpec = READ_ALOUD_SCRIPT_MAP[src];
       if (raSpec && !seen[raSpec.file]) {
         seen[raSpec.file] = true;
-        var hasClips = function () { return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips[raSpec.key]); };
-        if (!hasClips()) tasks.push(loadLocalScript(raSpec.file, raSpec.attr, hasClips));
+        if (raSpec.loaderGlobal) {
+          var hasLoader = function () { return !!window[raSpec.loaderGlobal]; };
+          tasks.push(loadLocalScript(raSpec.file, raSpec.attr, hasLoader).then(function () {
+            var ldr = window[raSpec.loaderGlobal];
+            return (ldr && typeof ldr.ensureAll === 'function') ? ldr.ensureAll() : null;
+          }).catch(function () {}));
+        } else {
+          var hasClips = function () { return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips[raSpec.key]); };
+          if (!hasClips()) tasks.push(loadLocalScript(raSpec.file, raSpec.attr, hasClips));
+        }
       }
       var blks = (st && Array.isArray(st.blocks) && st.blocks.length) ? st.blocks : (st && st.activity ? [{ activity: st.activity }] : []);
       blks.forEach(function (b) {
@@ -2382,10 +2390,13 @@
             })
           );
         }
-        if ((src === 'mathSecondary' || src === 'mathPlacement' || actSrc === 'mathSecondary' || actSrc === 'mathPlacement' || /^(?:math_sec_|math_placement_|math_visual_)/.test(String(act || ''))) && !seen['packets_read_aloud_math_secondary.js']) {
-          seen['packets_read_aloud_math_secondary.js'] = true;
-          var hasSecAudio = function () { return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.math_secondary); };
-          if (!hasSecAudio()) tasks.push(loadLocalScript('packets_read_aloud_math_secondary.js', 'data-ra-math-sec', hasSecAudio).catch(function () {}));
+        if ((src === 'mathSecondary' || src === 'mathPlacement' || actSrc === 'mathSecondary' || actSrc === 'mathPlacement' || /^(?:math_sec_|math_placement_|math_visual_)/.test(String(act || ''))) && !seen['packets_math_secondary_audio_shards/index.js']) {
+          seen['packets_math_secondary_audio_shards/index.js'] = true;
+          var hasSecLoader = function () { return !!window.AlloPacketReadAloudMathSecondaryLoader; };
+          tasks.push(loadLocalScript('packets_math_secondary_audio_shards/index.js', 'data-ra-math-sec', hasSecLoader).then(function () {
+            var ldr = window.AlloPacketReadAloudMathSecondaryLoader;
+            return (ldr && typeof ldr.ensureAll === 'function') ? ldr.ensureAll() : null;
+          }).catch(function () {}));
         }
       });
     });

@@ -70,6 +70,7 @@ async function run() {
     await load('#open', { name: 'ordinary.json', mimeType: 'application/json', buffer: Buffer.from(ordinary) });
     await check('#status', /fictional practice studies only/);
     await click('#demo');
+    await section('norms');
     await check('#summary', /124/);
     await click('#clear');
     await click('#rehearse');

@@ -24,9 +24,17 @@
       id: 'braillePrepTxt',
       density: 'braillePrep',
       format: 'txt',
-      groupLabel: 'Braille-Prep Linear (.docx / .txt)',
+      groupLabel: 'Braille-Prep Linear (.docx / .txt / .brf)',
       label: 'Braille-Prep Linear (.txt)',
       description: 'Clean linear plain text with [Graphic description: ...] placeholders for Duxbury DBT and BrailleBlaster.'
+    }),
+    Object.freeze({
+      id: 'brailleBrf',
+      density: 'braillePrep',
+      format: 'brf',
+      groupLabel: 'Braille-Prep Linear (.docx / .txt / .brf)',
+      label: 'Braille Ready File (.brf)',
+      description: '40-cell North American ASCII Braille (UEB Grade 1 with Nemeth math delimiters and 25-line pagination) for refreshable braille displays and embossers.'
     })
   ]);
 
@@ -771,6 +779,41 @@
       return { ok: true, density: 'braillePrep', format: 'txt', text, filename };
     };
 
+    const handleExportBrailleBrf = async (opts = {}) => {
+      const payload = buildTviPayload(opts);
+      const docxApi = resolveDocxApi(opts);
+      let brf = '';
+      if (docxApi && typeof docxApi.exportBrailleBrf === 'function') {
+        brf = docxApi.exportBrailleBrf(payload, opts);
+      } else {
+        const plain = (docxApi && typeof docxApi.exportBraillePrepText === 'function')
+          ? docxApi.exportBraillePrepText(payload)
+          : String(payload.title || 'BRAILLE DOCUMENT');
+        brf = plain.toUpperCase().replace(/[^\x20-\x5F\r\n]/g, '') + '\r\n';
+      }
+      const baseSlug = String(payload.title || 'braille-ready').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'braille-ready';
+      const filename = (opts && opts.filename) ? String(opts.filename) : (baseSlug + '-braille.brf');
+      if (opts.download !== false) {
+        if (docxApi && typeof docxApi.downloadBrf === 'function') {
+          docxApi.downloadBrf(brf, filename);
+        } else if (typeof window.Blob === 'function' && window.URL && typeof window.URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+          const url = window.URL.createObjectURL(new window.Blob([brf], { type: 'text/plain;charset=us-ascii' }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.hidden = true;
+          (document.body || document.documentElement).appendChild(a);
+          a.click();
+          if (a.parentNode) a.parentNode.removeChild(a);
+          if (typeof window.setTimeout === 'function') window.setTimeout(() => { try { window.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+        }
+      }
+      if (typeof addToast === 'function') {
+        addToast(t('toasts.tvi_braille_brf_saved') || 'Exported Braille Ready File (.brf).', 'success');
+      }
+      return { ok: true, density: 'braillePrep', format: 'brf', brf, filename };
+    };
+
     const getTviExportOptions = () => TVI_EXPORT_OPTIONS;
 
     return {
@@ -782,6 +825,7 @@
       handleExportAphLargePrintDocx,
       handleExportBraillePrepDocx,
       handleExportBraillePrepText,
+      handleExportBrailleBrf,
       getTviExportOptions
     };
   }
